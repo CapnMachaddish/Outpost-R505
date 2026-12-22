@@ -348,14 +348,10 @@ public sealed partial class WGContractBoardWindow : FancyWindow
         return _tab switch
         {
             Tab.Offers => _state.Offers
-                .Where(c => !WGContractFilters.HiddenGroups.Contains(GroupOf(c)))
-                .Where(c => c.Map?.Band is not { } band || !WGContractFilters.HiddenBands.Contains(band))
-                .Where(c => WGContractFilters.CareerShown(CareerOf(c)?.ID))
-                .Where(c => !WGContractFilters.HiddenTiers.Contains(TierOf(c)))
-                .Where(c => WGContractFilters.Contractor == null || c.Contractor == WGContractFilters.Contractor)
-                .Where(c => !WGContractFilters.CanTake || c.Locked == null)
-                .Where(c => !WGContractFilters.OnFoot || c.OnFoot)
-                .OrderBy(c => BandIndex(c))
+                // Held for the viewer for a few minutes, so listed first whatever the filters.
+                .Where(c => c.Reserved || PassesFilters(c))
+                .OrderByDescending(c => c.Reserved)
+                .ThenBy(c => BandIndex(c))
                 .ThenBy(c => c.Locked != null)
                 .ThenBy(c => c.Tier)
                 .ThenByDescending(c => c.Reward)
@@ -364,6 +360,18 @@ public sealed partial class WGContractBoardWindow : FancyWindow
             Tab.History => _state.History,
             _ => new List<WGContractView>(),
         };
+    }
+
+    /// <summary>Whether the rail's filters let an offer through.</summary>
+    private bool PassesFilters(WGContractView contract)
+    {
+        return !WGContractFilters.HiddenGroups.Contains(GroupOf(contract))
+               && (contract.Map?.Band is not { } band || !WGContractFilters.HiddenBands.Contains(band))
+               && WGContractFilters.CareerShown(CareerOf(contract)?.ID)
+               && !WGContractFilters.HiddenTiers.Contains(TierOf(contract))
+               && (WGContractFilters.Contractor == null || contract.Contractor == WGContractFilters.Contractor)
+               && (!WGContractFilters.CanTake || contract.Locked == null)
+               && (!WGContractFilters.OnFoot || contract.OnFoot);
     }
 
     /// <summary>The career a contract's kind of work belongs to; none for odd jobs and story chapters.</summary>

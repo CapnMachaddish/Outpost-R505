@@ -433,6 +433,15 @@ public sealed class ContractCallInTest
             Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Vending, 1000), Is.EqualTo(1000), "A card worked for someone it isn't made out to.");
             entMan.GetComponent<WGContractChitComponent>(card).Holder = holder;
 
+            // On a sale day the card goes on top, which beats the fifth off of a chit held beside it.
+            contracts.SetSaleDay(Contractor);
+            var saleDiscount = server.ProtoMan.Index<WGContractStandingPrototype>("WGContractStanding").SaleDiscount;
+            var spare = entMan.SpawnAttachedTo("WGContractChitSevastopol", entMan.GetComponent<TransformComponent>(mob).Coordinates);
+            Assert.That(hands.TryPickupAnyHand(mob, spare), Is.True);
+            Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Vending, 1000), Is.EqualTo((int) Math.Round(900 * (1 - saleDiscount))),
+                "A chit held beside a loyalty card raised the price.");
+            entMan.DeleteEntity(spare);
+
             // A drydock note covers drydock work anywhere, free up to its cap.
             var note = entMan.SpawnAttachedTo("WGContractNoteDrydock", entMan.GetComponent<TransformComponent>(mob).Coordinates);
             entMan.DeleteEntity(card);

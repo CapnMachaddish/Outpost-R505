@@ -492,7 +492,8 @@ Medics (`WGCrewMedicComponent`, roles `WGCrewParamedic` and `WGCrewSurgeon` in `
 it: the dead who can be brought back and hearts in arrest, then the unconscious, the downed and bleeding, the downed,
 anyone who called for help, and anyone lying in a bed that heals. A paramedic takes anyone not yet in a bed, and those
 in beds with minor injuries; a surgeon works the beds. `WGCrewMayTreatEvent` on the home grid lets the ship refuse
-someone (ShipCommand refuses the barred and the crew's attackers), and a medic never treats whoever attacked him.
+someone (ShipCommand refuses the barred and the crew's attackers), and a medic never treats whoever attacked him. On a
+ship with no command he doesn't treat his faction's enemies either, so a crew leaves a boarder it shot where he lies.
 Each step reads the patient as they are and is a do-after the medic stands still for: shock a heart that can be
 restarted (`WolfmedRevivalSystem.TryDefibrillate`; a paramedic gives three shocks on the spot), CPR for an arrest
 that can't, a tourniquet on a limb's undressable bleed, gauze on any other bleed, an emergency medipen for the

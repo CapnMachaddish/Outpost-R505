@@ -12,7 +12,7 @@ wg-story-tsf-4 = Keep the Lattice standing
 wg-story-tsf-5 = The names of the ships
 
 wg-contract-tsf-story-report = Report aboard the Halcyon
-wg-contract-tsf-story-report-brief = Your draft's orders came aboard under a UN Command seal. Carry them to the contract pad named on them and set them down there. Use the walk to learn your way around the ship.
+wg-contract-tsf-story-report-brief = Your draft's orders came aboard under a UN Command seal. You are handed them as a parcel when you sign. Carry the parcel to the contract pad named on it and set it down there. The sealed envelope you arrived with is your own copy and doesn't count. Use the walk to learn your way around the ship.
 wg-contract-tsf-story-armoury = Stores for the armoury
 wg-contract-tsf-story-armoury-brief = The detachment fights a long way from any supply line. Pack {$goods} into the manifest parcel and bring it aboard the Halcyon. Keeping the marines supplied is an Engineer's work, as much as keeping their ships flying.
 wg-contract-tsf-story-lanes = The lanes

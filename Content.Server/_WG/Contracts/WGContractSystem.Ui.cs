@@ -4,9 +4,11 @@ using Content.Server.CartridgeLoader;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Contracts;
 using Content.Shared.CartridgeLoader;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Contracts;
 
@@ -286,6 +288,7 @@ public sealed partial class WGContractSystem
             var view = View(contract);
             view.Locked = Locked(holder, contract, viewer, crew);
             view.OnFoot = OnFoot(contract, viewer);
+            view.Reserved = contract.ReservedFor != null && contract.Story == null;
             view.ShortHanded = contractor.ID == _shortHanded;
             SetPay(view, contract, crew?.Item1 ?? 1);
             if (holder is { } taker)
@@ -301,7 +304,10 @@ public sealed partial class WGContractSystem
                     view.NoSwap = contract.AdminPosted;
                 }
                 if (contract.HeldFor == taker && _timing.CurTime < contract.HeldUntil)
+                {
                     view.HeldUntil = contract.HeldUntil;
+                    view.Reserved = true;
+                }
             }
             if (holder is { } applicant && contractor.ID == Fixer)
             {
@@ -446,7 +452,7 @@ public sealed partial class WGContractSystem
                 view.Briefing += " " + Loc.GetString("wg-hollow-fence-risk");
             if (proto.Credits > 0)
                 view.Credits = proto.Prize is { } prize
-                    ? Loc.GetString("wg-hollow-prize", ("amount", proto.Credits), ("item", _proto.Index(prize).Name))
+                    ? Loc.GetString("wg-hollow-prize", ("amount", proto.Credits), ("item", PrizeName(prize)))
                     : Loc.GetString("wg-hollow-credits", ("amount", proto.Credits));
         }
         else if (proto.Credits > 0 && proto.CreditEntity is { } creditEntity && _proto.TryIndex(creditEntity, out var credit))
@@ -666,6 +672,15 @@ public sealed partial class WGContractSystem
             ("target", TargetName(contract)),
             ("km", Km(contract.Distance)),
         ];
+    }
+
+    /// <summary>A prize's name, saying so if it is chameleon clothing, which is otherwise named like what it copies.</summary>
+    private string PrizeName(EntProtoId prize)
+    {
+        var proto = _proto.Index(prize);
+        return proto.HasComp<ChameleonClothingComponent>(EntityManager.ComponentFactory)
+            ? Loc.GetString("wg-hollow-prize-chameleon", ("item", proto.Name))
+            : proto.Name;
     }
 
     private static string Km(float metres) => (metres / 1000f).ToString("0.0");

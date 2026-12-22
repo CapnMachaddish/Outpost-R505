@@ -116,6 +116,7 @@ wg-trade-navy-tsf = the TSF
 wg-trade-navy-pdv = the PDV
 wg-trade-war-effort = War effort: {$navy} adds {$credits} credits.
 wg-trade-defector-warrant = Sold war goods to {$navy} in wartime.
+wg-trade-defector-warrant-paid = Defector warrant on { $name } claimed. { $amount } thlr paid to you.
 
 ## Contraband
 

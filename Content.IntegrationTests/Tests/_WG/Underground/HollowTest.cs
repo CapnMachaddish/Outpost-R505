@@ -504,6 +504,7 @@ public sealed class HollowTest
             var diverted = LoadFreight();
             var transit = contracts.PostOffer("WGContractHollowLostTransit")!;
             Assert.That(transit, Is.Not.Null);
+            Assert.That(contracts.View(transit).Map?.Route, Has.Count.EqualTo(1), "The ledger's chart leaves out freight work (report 2617).");
             Assert.That(contracts.ForceAccept(lead, transit.Id, board), Is.True);
             var wrongRun = em.SpawnAttachedTo(null, map.GridCoords);
             em.EnsureComponent<WGTradeOriginComponent>(wrongRun).Run = "different";

@@ -215,13 +215,20 @@ public sealed partial class WGCrewMedicSystem
         }
     }
 
-    /// <summary>Whether the ship has refused this person since they registered: barred, or an attacker of its crew.</summary>
+    /// <summary>
+    /// Whether the ship has refused this person since they registered: barred, an attacker of its crew or, as in
+    /// <see cref="MayTreat"/>, an enemy.
+    /// </summary>
     private bool CloneRefused(Entity<WGCrewMedicComponent> medic, WGCrewComponent crew, MindComponent mind)
     {
         if (_crew.HomeGrid(medic, crew) is not { } home)
             return false;
 
-        var ev = new WGCrewMayTreatEvent(medic, mind.OwnedEntity ?? EntityUid.Invalid) { PatientUser = mind.UserId };
+        var ev = new WGCrewMayTreatEvent(medic, mind.OwnedEntity ?? EntityUid.Invalid)
+        {
+            PatientUser = mind.UserId,
+            Refused = mind.OwnedEntity is { } body && !TerminatingOrDeleted(body) && _weapons.IsEnemy(medic, body),
+        };
         RaiseLocalEvent(home, ref ev);
         return ev.Refused;
     }

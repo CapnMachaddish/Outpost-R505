@@ -131,6 +131,7 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TourniquetSystem _tourniquet = default!;
     [Dependency] private WGCrewSystem _crew = default!;
+    [Dependency] private WGCrewWeaponSystem _weapons = default!;
     [Dependency] private WolfmedCallForHelpSystem _callForHelp = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
     [Dependency] private WolfmedRevivalSystem _revival = default!;
@@ -1185,7 +1186,8 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
         if (_crew.HasGrudge(medic.Owner, patient))
             return false;
 
-        var ev = new WGCrewMayTreatEvent(medic, patient);
+        // Nor an enemy of its own, such as a boarder the crew shot down, unless the ship's command says otherwise.
+        var ev = new WGCrewMayTreatEvent(medic, patient) { Refused = _weapons.IsEnemy(medic, patient) };
         RaiseLocalEvent(home, ref ev);
         return !ev.Refused;
     }

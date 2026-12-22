@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.Server._Mono.AlertLevel;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.Drydock;
 using Content.Server._WG.Encounters;
 using Content.Server._WG.TradeGoods.Components;
 using Content.Server._WG.TradeGoods.Systems;
@@ -78,6 +79,11 @@ public sealed class TradeWarTest
             }
 
             Assert.That(credits, Is.GreaterThan(0), "A TSF seller should get military credits for war goods in wartime.");
+
+            // One who sells to the enemy is wanted in person, so that the warrant can be claimed (report 2600).
+            var helios = entMan.SpawnAttachedTo("CargoChuteHideout", map.GridCoords);
+            market.Sell(helios, entMan.SpawnAttachedTo(Ammo, map.GridCoords), tsf, fixedAmount: 100);
+            Assert.That(entMan.HasComponent<WGShipbreakerWarrantComponent>(tsf), Is.True, "The defector warrant is not on the seller.");
             }
             finally
             {

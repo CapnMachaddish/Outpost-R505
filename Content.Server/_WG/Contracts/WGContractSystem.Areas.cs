@@ -234,13 +234,23 @@ public sealed partial class WGContractSystem
             case WGContractErrand:
                 AddStop(map, contract.Home);
                 break;
+            // Without a marker the chart, which a board opens on, would leave these out.
+            case WGContractFence:
+            case WGContractResponse:
+            case WGContractPests:
+                AddStop(map, PostedAt(contract, proto));
+                break;
             case WGContractLaunch:
                 AddStop(map, PostedAt(contract, proto));
                 break;
         }
 
-        if (contract.PlanetGround is { } ground && !TerminatingOrDeleted(ground) && WorldCentre(ground) is { } world)
+        // An outpost's supplies are drawn at the world it was built on, not at the board's station.
+        if ((contract.TurnInGround ?? contract.PlanetGround) is { } ground && !TerminatingOrDeleted(ground) && WorldCentre(ground) is { } world)
         {
+            if (contract.TurnInGround != null)
+                map.Route.Clear();
+
             map.Centre = world;
             map.Radius = 0f;
             map.World = Name(ground);

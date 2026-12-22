@@ -84,9 +84,8 @@ public sealed partial class WGShipCommandSystem
     /// <summary>The ship's medics refuse the barred and anyone who attacked the crew.</summary>
     private void OnCrewMayTreat(Entity<WGShipCommandComponent> grid, ref WGCrewMayTreatEvent args)
     {
-        if (args.PatientUser is { } user && Listed(grid.Comp.Barred, null, user)
-            || Exists(args.Patient) && (Attacked(args.Medic, args.Patient) || GetAuthority(args.Patient, grid) == WGShipAuthority.Barred))
-            args.Refused = true;
+        args.Refused = args.PatientUser is { } user && Listed(grid.Comp.Barred, null, user)
+            || Exists(args.Patient) && (Attacked(args.Medic, args.Patient) || GetAuthority(args.Patient, grid) == WGShipAuthority.Barred);
     }
 
     /// <summary>The ship's crew judge visitors by the visitor's standing and the zone they stand in.</summary>

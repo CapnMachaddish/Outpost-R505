@@ -678,13 +678,14 @@ public sealed partial class WGEncounterSchedulerSystem : EntitySystem
 
     /// <summary>
     /// Whether a map is sector space that ships can be put in: not hyperspace, not the shipyard's holding map, not
-    /// an expedition, not a vehicle's interior and not one of a planet's layers.
+    /// an expedition, not a vehicle's interior, not a pocket behind a rift and not one of a planet's layers.
     /// </summary>
     private bool IsSector(MapId map, EntityUid? mapUid)
     {
         if (mapUid is not { } uid || HasComp<Content.Shared.Shuttles.Components.FTLMapComponent>(uid)
             || HasComp<Content.Shared._WG.Planets.WGPlanetHopMapComponent>(uid)
             || HasComp<Content.Shared._WG.Vehicles.Core.VehicleInteriorLinkComponent>(uid)
+            || HasComp<Content.Server._WG.Rests.WGPocketComponent>(uid)
             || HasComp<Content.Server.Salvage.Expeditions.SalvageExpeditionComponent>(uid)
             || EntityManager.System<Content.Server._NF.Shipyard.Systems.ShipyardSystem>().ShipyardMap == map)
             return false;

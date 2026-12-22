@@ -283,6 +283,9 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         if (!TryComp<CryoSleepComponent>(cryopod, out var cryo))
             return;
 
+        if (WgIsStored(bodyId)) // WOLFGATE(Roles): a dialog answered after the pod had put the body away
+            return;
+
         NetUserId? id = null;
         var characterName = "Unknown";
         string? jobTitle = null;
@@ -381,6 +384,7 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         else if (TryComp<MetaDataComponent>(bodyId, out var metadata))
         {
             characterName = metadata.EntityName;
+            WgReopenMindlessJob(bodyId); // WOLFGATE(Roles): a body its player has left gives its job back too
         }
 
         var storage = GetStorageMap();

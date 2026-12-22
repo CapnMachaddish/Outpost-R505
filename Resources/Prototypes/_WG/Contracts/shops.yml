@@ -122,7 +122,7 @@
   parent: WGContractChitBase
   id: WGContractNoteDeposit
   name: deposit box voucher
-  description: Up to 1,000,000 thalers off one safety deposit box at any station that rents them. Hold it when you rent.
+  description: Up to 1,000,000 thalers off one safety deposit box at any station that rents them. It takes the place of a standing discount and doesn't add to it. Hold it when you rent.
   components:
   - type: Sprite
     layers:

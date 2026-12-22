@@ -147,6 +147,7 @@
     slots:
       gun_magazine:
         name: Magazine
+        startingItem: PowerCellIRRevolver # WOLFGATE(PlanetPois): temple loot, and nothing else in the game supplies its cell
         whitelist:
           tags:
           - MilitaryPowerCellRevolver

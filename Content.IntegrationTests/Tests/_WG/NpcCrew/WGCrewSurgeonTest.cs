@@ -24,6 +24,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Traits.Assorted;
 using Content.Shared._WG.Wolfmed.Autodoc;
 using Robust.Shared.GameObjects;
@@ -354,6 +355,17 @@ public sealed class WGCrewSurgeonTest
             entMan.EnsureComponent<UnrevivableComponent>(patient);
             entMan.System<MobStateSystem>().ChangeMobState(patient, MobState.Dead);
             var crew = entMan.GetComponent<WGCrewComponent>(scene.Surgeon);
+
+            // On file from before, an enemy of the crew is not brought back.
+            var factions = entMan.System<NpcFactionSystem>();
+            factions.ClearFactions(scene.Surgeon.Owner);
+            factions.AddFaction(scene.Surgeon.Owner, "PirateNF");
+            scene.Surgeon.Comp.NextCloneCheck = TimeSpan.Zero;
+            medics.TickCloning(scene.Surgeon, crew);
+            Assert.That(pod.BodyContainer.ContainedEntity, Is.Null, "The surgeon cloned his crew's enemy.");
+            factions.ClearFactions(scene.Surgeon.Owner);
+            factions.AddFaction(scene.Surgeon.Owner, "WGCrew");
+
             scene.Surgeon.Comp.NextCloneCheck = TimeSpan.Zero;
             medics.TickCloning(scene.Surgeon, crew);
 

@@ -167,6 +167,9 @@ public sealed partial class WGContractSystem
         args.PushMarkup(Loc.GetString(ent.Comp.Anywhere ? "wg-contract-chit-examine-anywhere" : "wg-contract-chit-examine",
             ("percent", Percent(ent.Comp.Discount)), ("station", station), ("services", services), ("max", ent.Comp.MaxOff),
             ("reusable", ent.Comp.Reusable)));
+        // OnServiceTerms puts only a kept card on top of a rank's rate.
+        if (!ent.Comp.Reusable)
+            args.PushMarkup(Loc.GetString("wg-contract-chit-replaces"));
         if (ent.Comp.Holder is { } bound)
             args.PushMarkup(Loc.GetString("wg-contract-chit-bound", ("name", ShownName(bound.Character))));
     }

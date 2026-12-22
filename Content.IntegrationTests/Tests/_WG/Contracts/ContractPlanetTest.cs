@@ -726,6 +726,7 @@ public sealed class ContractPlanetTest
                 commission = contracts.PostOffer("WGContractOutpostCommission")!;
                 Assert.That(commission, Is.Not.Null);
                 commission.TurnInGround = ground;
+                Assert.That(contracts.View(commission).Map?.World, Is.Not.Null, "The commission is not drawn at its outpost's world (report 2463).");
                 // An empty manifest, so the test is about where it is handed in, not what is packed.
                 commission.Goods.Clear();
                 Assert.That(contracts.ForceAccept(mob, commission.Id, board), Is.True);

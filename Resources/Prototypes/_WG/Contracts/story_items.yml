@@ -32,8 +32,8 @@
 - type: entity
   parent: WGContractParcel
   id: WGContractSealedOrders
-  name: sealed orders
-  description: A draft's orders under a UN Command seal. They are checked aboard the Halcyon.
+  name: draft orders parcel
+  description: Your draft's orders under a UN Command seal, to be left on a contract pad aboard the Halcyon. The envelope you arrived with is a separate copy.
   components:
   - type: Sprite
     sprite: Nyanotrasen/Objects/Specific/Mail/mail.rsi

@@ -16,6 +16,10 @@ public sealed partial class WGShipbreakerWarrantComponent : Component
     [ViewVariables]
     public int Reward;
 
+    /// <summary>The wanted has died, and the reward, or what is left of it, could not be paid yet.</summary>
+    [ViewVariables]
+    public bool Owed;
+
     /// <summary>What each hunter is told when the warrant pays out.</summary>
     [ViewVariables]
     public LocId PaidMessage = "drydock-chop-warrant-paid";

@@ -79,20 +79,23 @@ public sealed partial class WGContractSystem
             bestRule = Loc.GetString("wg-contract-price-sale-day", ("station", StationName(saleHome)));
         }
 
-        if (ev.BasePrice > 0 && Chit(ev.Customer, holder, station, ev.Kind, homes ??= ContractorHomes(), ev.BasePrice) is { } chit)
+        if (ev.BasePrice > 0)
         {
-            var share = ChitShare(chit.Comp, ev.BasePrice);
-            if (chit.Comp.Reusable)
+            homes ??= ContractorHomes();
+            // A loyalty card is kept, and goes on top of whatever else comes off: a Partner's rank rate included.
+            if (Chit(ev.Customer, holder, station, ev.Kind, homes, ev.BasePrice, reusable: true) is { } card)
             {
-                // A loyalty card is kept, and goes on top of whatever else comes off: a Partner's rank rate included.
-                best *= 1f - share;
+                best *= 1f - ChitShare(card.Comp, ev.BasePrice);
                 bestRule = bestRule == null
                     ? Loc.GetString("wg-contract-price-card")
                     : Loc.GetString("wg-contract-price-and-card", ("rule", bestRule));
             }
-            else if (1f - share < best)
+
+            // A chit replaces all of that, so it is spent only for a lower price.
+            if (Chit(ev.Customer, holder, station, ev.Kind, homes, ev.BasePrice, reusable: false) is { } chit
+                && 1f - ChitShare(chit.Comp, ev.BasePrice) < best)
             {
-                best = 1f - share;
+                best = 1f - ChitShare(chit.Comp, ev.BasePrice);
                 bestRule = Loc.GetString("wg-contract-price-chit");
                 spent = chit;
             }
@@ -145,15 +148,19 @@ public sealed partial class WGContractSystem
         return null;
     }
 
-    /// <summary>The held chit that takes most off this price; a bound card works only for its holder. Spent chits don't count.</summary>
+    /// <summary>
+    /// The held chit, or with <paramref name="reusable"/> the held loyalty card, that takes most off this price. A bound one
+    /// works only for its holder. Spent chits don't count.
+    /// </summary>
     private Entity<WGContractChitComponent>? Chit(EntityUid customer, WGContractHolder holder, EntityUid? station, WGShipServiceKind kind,
-        Dictionary<string, EntityUid> homes, int basePrice)
+        Dictionary<string, EntityUid> homes, int basePrice, bool reusable)
     {
         Entity<WGContractChitComponent>? best = null;
         var bestShare = 0f;
         foreach (var held in _hands.EnumerateHeld(customer))
         {
-            if (!TryComp<WGContractChitComponent>(held, out var chit) || !_proto.TryIndex(chit.Contractor, out var contractor)
+            if (!TryComp<WGContractChitComponent>(held, out var chit) || chit.Reusable != reusable
+                || !_proto.TryIndex(chit.Contractor, out var contractor)
                 || chit.Holder is { } bound && bound != holder
                 || TerminatingOrDeleted(held) || EntityManager.IsQueuedForDeletion(held))
                 continue;
@@ -164,7 +171,7 @@ public sealed partial class WGContractSystem
                 continue;
 
             var share = ChitShare(chit, basePrice);
-            if (best == null || share > bestShare || share == bestShare && chit.Reusable && !best.Value.Comp.Reusable)
+            if (best == null || share > bestShare)
             {
                 best = (held, chit);
                 bestShare = share;

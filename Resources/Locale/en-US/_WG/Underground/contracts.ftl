@@ -22,6 +22,7 @@ wg-hollow-risk-low = Low heat for everyone in your crew.
 wg-hollow-risk = Moderate heat for everyone in your crew.
 wg-hollow-risk-high = High heat for everyone in your crew. Recent work may put any of you over the warrant threshold.
 wg-hollow-prize = { $amount } TC + { $item } (lead only)
+wg-hollow-prize-chameleon = chameleon { $item }
 wg-hollow-credits = { $amount } TC (lead only)
 wg-hollow-fence = Sell sealed crates from NPC haulers to the fence at the Filthy Grail ({ $done }/{ $count })
 wg-hollow-evidence = unmarked credits

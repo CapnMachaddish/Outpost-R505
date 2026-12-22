@@ -16,6 +16,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Traits.Assorted;
 using Content.Shared._Onyx.Wounds;
 using Robust.Shared.GameObjects;
@@ -263,6 +264,36 @@ public sealed class WGCrewMedicTest
                 + $"state {entMan.GetComponent<MobStateComponent>(scene.Patient).CurrentState}).");
         });
 
+        await scene.Pair.CleanReturnAsync();
+    }
+
+    /// <summary>A raider crew's medic leaves a boarder his faction fights where he lies, and takes him once he is none.</summary>
+    [Test]
+    public async Task EnemiesAreLeftWhereTheyLie()
+    {
+        var scene = await Setup();
+        var server = scene.Pair.Server;
+        var entMan = server.EntMan;
+        var factions = entMan.System<NpcFactionSystem>();
+        await server.WaitPost(() =>
+        {
+            factions.ClearFactions(scene.Medic.Owner);
+            factions.AddFaction(scene.Medic.Owner, "PirateNF");
+            var torso = Part(entMan, scene.Patient, BodyPartType.Torso);
+            Assert.That(entMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(scene.Patient, torso, Blunt(110)), Is.True);
+        });
+
+        await scene.Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(scene.Medic.Comp.Patient, Is.Null, "The medic doesn't treat his faction's enemy.");
+            factions.ClearFactions(scene.Medic.Owner);
+            factions.AddFaction(scene.Medic.Owner, "WGCrew");
+        });
+
+        await scene.Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+            Assert.That(scene.Medic.Comp.Patient, Is.EqualTo(scene.Patient), "With no quarrel between them he takes him."));
         await scene.Pair.CleanReturnAsync();
     }
 

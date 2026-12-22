@@ -235,5 +235,6 @@ outside and the gas station has none; their traders only breathe, which takes mo
 ## Non-modular edits
 
 - [`Content.Server/Zombies/ZombieSystem.cs`](../../Zombies/ZombieSystem.cs): an inert zombie's kills do not rise
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml): temple loot, and nothing else in the game supplies its cell
 
 <!-- WOLFGATE-GENERATED END -->

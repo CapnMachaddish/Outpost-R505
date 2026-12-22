@@ -125,6 +125,7 @@ wg-contract-chit-examine-anywhere = {$percent ->
     [100] Covers up to {$max} thalers of {$services} anywhere.
    *[other] {$percent}% off {$services} anywhere, up to {$max} thalers off.
 }
+wg-contract-chit-replaces = It doesn't add to other discounts: you pay the lower of the two prices, and it's only spent if its price is the lower one.
 wg-contract-chit-bound = It's made out to {$name} and only works for them.
 wg-contract-chip-short-handed = Short-handed
 wg-contract-short-handed-radio = {$contractor} is short-handed this shift. Finish a job for it and you get {$percent}% off at {$station} until the shift ends.
@@ -138,7 +139,7 @@ wg-contract-callin-tow-kit-desc = 30 m of tow cable and a tether installer, both
 wg-contract-callin-recall = Recall beacon
 wg-contract-callin-recall-desc = Use it in your hand and keep hold of it. After 15 seconds it takes you to their station. Single use.
 wg-contract-callin-deposit-voucher = Deposit box voucher
-wg-contract-callin-deposit-voucher-desc = Up to 1,000,000 thalers off one safety deposit box at any station that rents them.
+wg-contract-callin-deposit-voucher-desc = Up to 1,000,000 thalers off one safety deposit box at any station that rents them. It takes the place of a standing discount and doesn't add to it.
 wg-contract-callin-tug = Luggage tug loan
 wg-contract-callin-tug-desc = A tug and 2 trolleys on loan for 60 minutes, for moving crates around a station.
 wg-contract-callin-maintenance-pass = Maintenance pass

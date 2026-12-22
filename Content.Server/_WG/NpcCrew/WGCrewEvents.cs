@@ -28,8 +28,8 @@ public record struct WGCrewAuthorizeEvent(EntityUid Crew, EntityUid Other)
 }
 
 /// <summary>
-/// Raised on an NPC medic's home grid before it takes a patient: a system that commands the ship sets
-/// <see cref="Refused"/> for someone its crew should not treat. For a clone the body may be gone: <see cref="PatientUser"/>
+/// Raised on an NPC medic's home grid before it takes a patient: a system that commands the ship decides
+/// <see cref="Refused"/>, which starts out true for the medic's enemies. For a clone the body may be gone: <see cref="PatientUser"/>
 /// says whose it was.
 /// </summary>
 [ByRefEvent]

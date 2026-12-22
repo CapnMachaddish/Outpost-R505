@@ -448,9 +448,10 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
         return _tab switch
         {
             WGContractBoardWindow.Tab.Offers => _state.Offers
-                .Where(c => WGContractFilters.CareerShown(CareerOf(c)?.ID))
-                .Where(c => !WGContractFilters.OnFoot || c.OnFoot)
-                .OrderBy(c => c.Locked != null)
+                // Held for the viewer for a few minutes, so listed first whatever the filters.
+                .Where(c => c.Reserved || WGContractFilters.CareerShown(CareerOf(c)?.ID) && (!WGContractFilters.OnFoot || c.OnFoot))
+                .OrderByDescending(c => c.Reserved)
+                .ThenBy(c => c.Locked != null)
                 .ThenBy(c => c.Tier)
                 .ThenByDescending(c => c.Reward)
                 .ToList(),
