@@ -5,7 +5,7 @@ meta:
   forkId: ''
   forkVersion: ''
   time: 01/30/2026 10:09:22
-  entityCount: 292
+  entityCount: 294
 maps: []
 grids:
 - 1
@@ -1499,6 +1499,14 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.5,3.5
       parent: 1
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 308
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -0.5,2.5
+      parent: 1
 - proto: FaxMachineShip
   entities:
   - uid: 117
@@ -1731,6 +1739,13 @@ entities:
       canCollide: false
     - type: InsideEntityStorage
   - uid: 271
+    components:
+    - type: Transform
+      pos: -2.2,-0.65
+      parent: 1
+- proto: KitchenReagentGrinder
+  entities:
+  - uid: 307
     components:
     - type: Transform
       pos: -1.5,-0.5

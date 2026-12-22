@@ -17386,13 +17386,6 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
-- proto: ResearchAndDevelopmentServer
-  entities:
-  - uid: 327
-    components:
-    - type: Transform
-      pos: 4.5,-9.5
-      parent: 1
 - proto: ResearchAndDevelopmentServerMachineCircuitboard
   entities:
   - uid: 3743
@@ -23848,6 +23841,13 @@ entities:
     components:
     - type: Transform
       pos: 1.5,11.5
+      parent: 1
+- proto: WGResearchServerBolted
+  entities:
+  - uid: 3748
+    components:
+    - type: Transform
+      pos: 4.5,-9.5
       parent: 1
 - proto: WindoorSecure
   entities:

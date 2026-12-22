@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/08/2026 23:03:01
-  entityCount: 632
+  entityCount: 633
 maps: []
 grids:
 - 1
@@ -1891,6 +1891,14 @@ entities:
     components:
     - type: Transform
       pos: 5.5,-7.5
+      parent: 1
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 633
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -3.5,-4.5
       parent: 1
 - proto: FaxMachineShip
   entities:

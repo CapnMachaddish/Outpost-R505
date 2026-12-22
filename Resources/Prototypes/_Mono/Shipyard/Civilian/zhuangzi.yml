@@ -3,7 +3,7 @@
   parent: BaseVessel
   name: MSH Zhuangzi
   description: A cheap long-range medium-sized freighter with a large singular cargo bay. Very modular, owing to a NFR able to supply power for any modifications and a large amount of empty hardpoints (for a cargo ship).
-  price: 92450
+  price: 93000 # WOLFGATE(Shipyard): price includes its radiation suit locker
   category: Large
   group: Shipyard
   shuttlePath: /SharedMaps/_Mono/Shuttles/Civilian/zhuangzi.yml

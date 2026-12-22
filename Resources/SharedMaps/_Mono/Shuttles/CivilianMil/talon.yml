@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/10/2026 14:42:51
-  entityCount: 356
+  entityCount: 357
 maps: []
 grids:
 - 1
@@ -1336,6 +1336,14 @@ entities:
       parent: 175
     - type: Physics
       canCollide: False
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 360
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -3.5,-1.5
+      parent: 1
 - proto: GasPassiveVent
   entities:
   - uid: 187

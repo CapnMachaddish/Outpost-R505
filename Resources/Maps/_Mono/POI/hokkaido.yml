@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:34:17
-  entityCount: 6275
+  entityCount: 6281
 maps: []
 grids:
 - 1
@@ -11429,6 +11429,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 32.5,12.5
+  - uid: 6279
+    components:
+    - type: Transform
+      parent: 1
+      pos: -30.5,-0.5
+  - uid: 6281
+    components:
+    - type: Transform
+      parent: 1
+      pos: -29.5,-0.5
 - proto: CableHVStack10
   entities:
   - uid: 1468
@@ -30158,6 +30168,20 @@ entities:
     - type: Transform
       parent: 1
       pos: 44.5,9.5
+- proto: LargeAPC
+  entities:
+  - uid: 6278
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -30.5,-0.5
+  - uid: 6280
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -29.5,-0.5
 - proto: LargeBeaker
   entities:
   - uid: 4084
@@ -34098,6 +34122,13 @@ entities:
       pos: -9.371553,6.9797797
     - type: Physics
       canCollide: False
+- proto: SafetyDepositConsole
+  entities:
+  - uid: 6276
+    components:
+    - type: Transform
+      parent: 1
+      pos: -27.5,-9.5
 - proto: ScrapProcessor
   entities:
   - uid: 4760
@@ -34156,6 +34187,13 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -41.5,17.5
+- proto: ShieldGeneratorPOI
+  entities:
+  - uid: 6277
+    components:
+    - type: Transform
+      parent: 1
+      pos: -31.5,-0.5
 - proto: ShotGunCabinetFilled
   entities:
   - uid: 4766

@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:28:32
-  entityCount: 8675
+  entityCount: 8676
 maps: []
 grids:
 - 1
@@ -47412,6 +47412,13 @@ entities:
       pos: 2.4672017,15.844054
     - type: Physics
       canCollide: False
+- proto: SafetyDepositConsole
+  entities:
+  - uid: 8676
+    components:
+    - type: Transform
+      parent: 1
+      pos: -13.5,8.5
 - proto: SeedExtractor
   entities:
   - uid: 6736

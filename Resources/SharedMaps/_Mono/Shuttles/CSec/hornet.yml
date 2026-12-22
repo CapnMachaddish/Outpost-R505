@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/15/2026 17:27:34
-  entityCount: 744
+  entityCount: 750
 maps: []
 grids:
 - 1
@@ -1758,6 +1758,16 @@ entities:
     - type: Transform
       pos: -0.5,2.5
       parent: 1
+  - uid: 746
+    components:
+    - type: Transform
+      pos: 2.5,9.5
+      parent: 1
+  - uid: 748
+    components:
+    - type: Transform
+      pos: -1.5,9.5
+      parent: 1
 - proto: CableHV
   entities:
   - uid: 273
@@ -1954,6 +1964,16 @@ entities:
     components:
     - type: Transform
       pos: -1.5,11.5
+      parent: 1
+  - uid: 749
+    components:
+    - type: Transform
+      pos: -0.5,9.5
+      parent: 1
+  - uid: 750
+    components:
+    - type: Transform
+      pos: -1.5,9.5
       parent: 1
 - proto: CableMV
   entities:
@@ -3941,6 +3961,14 @@ entities:
     - type: Transform
       pos: 1.5,-5.5
       parent: 1
+- proto: LargeAPC
+  entities:
+  - uid: 747
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -1.5,9.5
+      parent: 1
 - proto: LockerEvidence
   entities:
   - uid: 221
@@ -4151,6 +4179,13 @@ entities:
     components:
     - type: Transform
       pos: 0.5,-4.5
+      parent: 1
+- proto: ShieldGeneratorSmall
+  entities:
+  - uid: 745
+    components:
+    - type: Transform
+      pos: 2.5,9.5
       parent: 1
 - proto: SinkWide
   entities:

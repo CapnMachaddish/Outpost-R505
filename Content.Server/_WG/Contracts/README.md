@@ -61,7 +61,7 @@ the carrier. The client joins the two through `WGContractInbox`.
   20 to 35 minutes. Nothing is posted unless the public board stands on a station.
 - **Boards**: a `WGContractBoard` shows the offers of contractors whose `board` matches its own (`Central`, `TSF`,
   `USSP`, `PDV`, `Colony`, `ASF`, `VG`, `MMC`). A contractor with `companies` only deals with members of those companies. Central has a board at the
-  plaza and one per dock arm; the Halcyon, Camelot and Helios have theirs by their docks (Helios also in the cargo bay),
+  plaza and one per dock arm, and Zeta Node a copy of it; the Halcyon, Camelot and Helios have theirs by their docks (Helios also in the cargo bay),
   as do the Stellar Blessing (`Colony`, TSF civilians) and the ASF Lantern Post (`ASF`, paid in reward grants too).
   The Viper Group's board (`VG`) is in their Camelot office hall; its work costs no standing with anyone and pays ship
   component crates on top, the parts their ship vouchers are printed from. MMC Hokkaido Operations (`MMC`, Mieyo staff)

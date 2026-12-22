@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/10/2026 08:01:46
-  entityCount: 3670
+  entityCount: 3676
 maps: []
 grids:
 - 1
@@ -7456,6 +7456,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.5,-22.5
+    - type: Physics
+      canCollide: False
+  - uid: 3675
+    components:
+    - type: Transform
+      parent: 1
+      pos: -8.5,-22.65
     - type: Physics
       canCollide: False
 - proto: CableHV
@@ -17006,7 +17013,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: -4.5,-6.5
+      pos: -5.2,-6.6
     - type: Physics
       canCollide: False
   - uid: 1451
@@ -17254,6 +17261,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,20.5
+  - uid: 3676
+    components:
+    - type: Transform
+      parent: 1
+      pos: -4.5,-6.5
 - proto: KitchenSpike
   entities:
   - uid: 1236
@@ -17452,6 +17464,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,-28.5
+- proto: MaterialCloth
+  entities:
+  - uid: 3674
+    components:
+    - type: Transform
+      parent: 1
+      pos: -8.25,-22.4
+    - type: Physics
+      canCollide: False
 - proto: MedicalBed
   entities:
   - uid: 1339
@@ -18928,6 +18949,13 @@ entities:
       pos: -8.5,-9.5
     - type: Physics
       canCollide: False
+- proto: SafetyDepositConsole
+  entities:
+  - uid: 3671
+    components:
+    - type: Transform
+      parent: 1
+      pos: -6.5,-2.5
 - proto: SeedExtractor
   entities:
   - uid: 1394
@@ -18951,6 +18979,15 @@ entities:
     - type: Transform
       parent: 1
       pos: -3.5,-31.5
+    - type: Physics
+      canCollide: False
+- proto: SheetPlastic
+  entities:
+  - uid: 3673
+    components:
+    - type: Transform
+      parent: 1
+      pos: -8.75,-22.4
     - type: Physics
       canCollide: False
 - proto: SheetSteel
@@ -23455,4 +23492,12 @@ entities:
       pos: 6.5,-27.5
     - type: DeltaPressure
       gridUid: 1
+- proto: WindowFrostedDirectional
+  entities:
+  - uid: 3672
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: -7.5,20.5
 ...

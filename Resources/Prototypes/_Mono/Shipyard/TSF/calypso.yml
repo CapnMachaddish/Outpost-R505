@@ -5,7 +5,7 @@
   name: TSF-SKR Calypso
   description: A long-range corvette armed with 6 anti-fighter missile pods and 2 90x630mm TARNYX guns, plus some light point-defence.
   # WOLFGATE(ArmorBalance): reverts Monolith#4845.
-  price: 173000
+  price: 174000 # WOLFGATE(Shipyard): price includes its flare launcher
   purchasable: false # voucher only - T1
   category: Medium
   group: Security

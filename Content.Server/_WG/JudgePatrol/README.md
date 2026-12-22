@@ -17,6 +17,10 @@ warned or fired on, and a player vessel may land 40 stray ship hits in 30 s on o
 They mind known threats only (`knownThreatsOnly` on the encounter ship): a player ship with its IFF hidden or
 unlabelled is not warned off or fired on as an unknown, as other patrols do, only answered once it fires on them.
 
+`WGStationPatrolStellarBlessing` keeps one TSF gunboat (`WGEncounterStellarBlessingPatrol`: Banshee, Dagger, Fracture
+or Calypso) 2000 m out round the Stellar Blessing. It has the TSF patrols' enemies and goes after drones within 4000 m,
+which that station does not delete.
+
 The patrol encounters show in the admin encounter window and `wg_encounter list` like any other; ending one there
 starts its respawn timer.
 
@@ -43,6 +47,7 @@ starts its respawn timer.
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/JudgePatrol/patrol.yml`](../../../Resources/Prototypes/_WG/JudgePatrol/patrol.yml)
+- [`Resources/Prototypes/_WG/JudgePatrol/stellar_blessing.yml`](../../../Resources/Prototypes/_WG/JudgePatrol/stellar_blessing.yml)
 
 ### Localization
 

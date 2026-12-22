@@ -852,7 +852,10 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - PDV pack, top-left thruster was mapped disabled.
   - Its air mixer ran at the 50/50 default; set to 21% oxygen, 79% nitrogen.
 - [`Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml): A painted floor marking no longer washes off with a mop.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMed/triage.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMed/triage.yml): Mapped a wall fire extinguisher, as the ship had none.
 - [`Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml): Painted floor markings no longer wash off with a mop.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMil/talon.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMil/talon.yml): Mapped a wall fire extinguisher, as the ship had none.
+- [`Resources/SharedMaps/_Mono/Shuttles/CSec/hornet.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CSec/hornet.yml): Mapped a small shield generator and the large APC that feeds it.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml`](../../Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml): fixing the shield, shuffling some machines around and adding fire extinguishers and a defib
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/bazalt.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/bazalt.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/europa.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/europa.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
@@ -869,6 +872,8 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/osa.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/osa.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/scorpion.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/scorpion.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/tethys.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/tethys.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
+- [`Resources/SharedMaps/_Mono/Shuttles/USSP/strayk.yml`](../../Resources/SharedMaps/_Mono/Shuttles/USSP/strayk.yml): Mapped a wall fire extinguisher, as the ship had none.
+- [`Resources/SharedMaps/_Mono/Shuttles/USSP/tayfun.yml`](../../Resources/SharedMaps/_Mono/Shuttles/USSP/tayfun.yml): Mapped a wall fire extinguisher, as the ship had none.
 - [`Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml`](../../Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml): Swapped out the talonuran's EMP for an EMP burst cannon.
 - [`Resources/SharedMaps/_Mono/Shuttles/VG/wolfsnake.yml`](../../Resources/SharedMaps/_Mono/Shuttles/VG/wolfsnake.yml): The plasma windoor by the shield generator faced the corridor; turned to shut the generator in.
 - [`Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/nuclear_reactor.rsi/`](../../Resources/Textures/_FarHorizons/Structures/Power/Generation/FissionGenerator/nuclear_reactor.rsi/): Licence corrected to CC-BY-NC-SA-3.0, as the sprite is taken from Goonstation, whose assets are BY-NC-SA.

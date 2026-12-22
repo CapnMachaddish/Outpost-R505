@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11274
+  entityCount: 11278
 maps:
 - 2838
 grids:
@@ -50095,6 +50095,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,12.5
+  - uid: 11278
+    components:
+    - type: Transform
+      parent: 1
+      pos: -19.5,46.5
 - proto: MachineElectrolysisUnit
   entities:
   - uid: 4516
@@ -50104,11 +50109,6 @@ entities:
       pos: -11.5,50.5
 - proto: MachineFrameDestroyed
   entities:
-  - uid: 6140
-    components:
-    - type: Transform
-      parent: 1
-      pos: 2.5,36.5
   - uid: 6141
     components:
     - type: Transform
@@ -61283,6 +61283,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,37.5
+  - uid: 11279
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,36.5
 - proto: ShardGlass
   entities:
   - uid: 7674
@@ -76332,6 +76337,14 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+- proto: WGConeDispenser
+  entities:
+  - uid: 11275
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -14.5,55.5
 - proto: WGContractBoard
   entities:
   - uid: 10901
@@ -76437,6 +76450,21 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.5872555,21.629293
+- proto: WGLobsterMemorialPlaque
+  entities:
+  - uid: 11277
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -23.5,33.5
+- proto: WGLobsterMemorialPlushie
+  entities:
+  - uid: 11276
+    components:
+    - type: Transform
+      parent: 1
+      pos: -23.5,36.4
 - proto: WGMeridianClothingAccessoryDogtag
   entities:
   - uid: 10945

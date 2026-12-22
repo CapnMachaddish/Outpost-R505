@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/03/2026 05:26:26
-  entityCount: 1415
+  entityCount: 1416
 maps: []
 grids:
 - 1
@@ -7991,6 +7991,14 @@ entities:
       nextSound: -1859.99814
     - type: Physics
       canCollide: False
+- proto: ExtinguisherCabinetFilled
+  entities:
+  - uid: 1421
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,-1.5
 - proto: Firelock
   entities:
   - uid: 810

@@ -2506,6 +2506,21 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml
     module: Shipyard
     reason: Saved with its air filled in; the starter ship spawned as vacuum.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CSec/hornet.yml
+    module: null
+    reason: Mapped a small shield generator and the large APC that feeds it.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/triage.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/talon.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/USSP/strayk.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
+  - path: Resources/SharedMaps/_Mono/Shuttles/USSP/tayfun.yml
+    module: null
+    reason: Mapped a wall fire extinguisher, as the ship had none.
   - path: Resources/SharedMaps/_Mono/Shuttles/PDV/MotleyAnne/inertia.yml
     module: null
     reason: PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
