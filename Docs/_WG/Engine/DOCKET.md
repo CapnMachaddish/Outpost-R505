@@ -80,3 +80,19 @@ reaches players at the next engine bump.
   resource manager argument. Client and Shared code now also fails the sandbox if it defines types outside the
   `Content` namespaces, implements an engine interface marked `NotContentImplementable`, creates its own IoC container,
   or uses a `RuntimeHelpers` member that `Sandbox.yml` doesn't list.
+
+## Server: a stuck console stops the game thread
+
+- **Where:** `Robust.Shared/Log/ConsoleLogHandler.cs` and `Robust.Server/Log/FileLogHandler.cs`, which write and flush on
+  the thread that logs, the first under a lock shared by all of them.
+- **Evidence:** a live trace of 2026-12-22 (round 536, 157 players) had the game thread waiting in `Sawmill.Log` for 5.3,
+  2.6 and 1.3 s while a pool thread was stuck in a console write.
+- **Done:** Lupine#27 writes both from one background thread. #1265 cut the lines that caused most of the writes.
+
+## Server and client: a replaced fixture proxy reaches the contact search
+
+- **Where:** `SharedBroadphaseSystem.FindGridContacts`.
+- **Evidence:** `EntityTest.SpawnAndDeleteAllEntitiesInTheSameSpot` failed in 4 of 150 CI runs up to 2026-12-22 with
+  `Exception in ParallelManager: DebugAssertException`. Asserts are off in release builds, and the live server has logged
+  none since v299.
+- **Done:** Lupine#28 on the server. Upstream master has the same loop, so the fix can go there too.
