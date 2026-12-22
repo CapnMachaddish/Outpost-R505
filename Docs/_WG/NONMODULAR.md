@@ -857,7 +857,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md)
   - wording
   - typo
-- [`Resources/ServerInfo/Rules.txt`](../../Resources/ServerInfo/Rules.txt): Monolith renamed to Wolfgate in the intro and section headings (#19); the file is unused (server.rules_file is MonolithRuleset).
+- [`Resources/ServerInfo/Rules.txt`](../../Resources/ServerInfo/Rules.txt): Monolith renamed to Wolfgate in the intro and section headings (#19), erotic roleplay rule removed; the file is unused (server.rules_file is MonolithRuleset).
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/autumn.yml`](../../Resources/SharedMaps/_Mono/Shuttles/Civilian/autumn.yml): Mapped directional fans on the two outer side airlocks, which vented the bridge to space.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml`](../../Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml)
   - PDV pack, top-left thruster was mapped disabled.

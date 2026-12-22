@@ -49,6 +49,7 @@ These are the conflict rules of Wolfgate:
 - 4. [Follow the conditions for portstriking.](MonolithRuleConflictFourPortStriking)
 - 5. [Follow the conditions for declaring war.](WGRuleConflictFiveDeclaringWar)
 - 6. [Go easy on new players.](WGRuleConflictSixNewPlayers)
+- 7. [Play xenonids as a hive.](WGRuleConflictSevenXenonids)
 
 ## Admin Decisions
 - [color=#b8860b]**All admin decisions are final.**[/color]

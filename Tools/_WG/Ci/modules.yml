@@ -240,7 +240,7 @@ unmarked:
     reason: dotnet-ef local tool manifest (pinned 10.0.12) for generating EF migrations.
   - path: Resources/ServerInfo/Rules.txt
     module: null
-    reason: Monolith renamed to Wolfgate in the intro and section headings (#19); the file is unused (server.rules_file is MonolithRuleset).
+    reason: Monolith renamed to Wolfgate in the intro and section headings (#19), erotic roleplay rule removed; the file is unused (server.rules_file is MonolithRuleset).
   - path: Resources/Textures/Mobs/Customization/Markings/Genital/
     module: Genitals
     reason: Genital shape and pregnant belly sprites; Wolfgate-only RSIs at an upstream path.

@@ -130,6 +130,7 @@
   - WGLoreJudges
   # WOLFGATE END
   - WGCommonWrit # WOLFGATE(Bench): the Common Writ
+  - WGJudgeProcedure # WOLFGATE(Bench): the judges' procedure page
   - WGLoreAccord # WOLFGATE(LoreBook)
 
 - type: guideEntry

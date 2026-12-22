@@ -4,7 +4,8 @@ The Common Writ, the sector's in-character law, and the tools Caelestinus judges
 `wgLaw` prototypes grouped by `wgLawChapter` (`Resources/Prototypes/_WG/Bench/laws.yml`), which the app reads. The
 Common Writ page (`WGCommonWrit`, under Caelestinus in the lore book) is written by hand: a law added to the prototypes
 needs its line there too. Judges spawn with `WGBookCommonWrit`,
-a book that opens that page. Items listed in the Writ's Schedule of Unlawful Material carry `Contraband` with the
+a book that opens that page. The in-character orders for judges are the Bench Procedure page (`WGJudgeProcedure`), next
+to the Writ in the lore book. Items listed in the Writ's Schedule of Unlawful Material carry `Contraband` with the
 `WGUnlawful` severity, so examine marks them. `Docs/_WG/Bench/LAWBOOK.md` is the review copy.
 
 **Judges.** A judge or the Overseer (`SecurityGuard`, `StationRepresentative`: `WGBenchSystem.JudgeJobs`) has the Bench app preinstalled on their PDA (`SecurityGuardPDA`, `SrPDA`, so a reprinted PDA keeps it), and `WGBenchSystem` installs it on any other PDA a judge spawns with. A
@@ -86,6 +87,7 @@ stop ships that won't heave to.
 ### Guidebook
 
 - [`Resources/ServerInfo/_WG/Bench/Guidebook/CommonWrit.md`](../../../Resources/ServerInfo/_WG/Bench/Guidebook/CommonWrit.md)
+- [`Resources/ServerInfo/_WG/Bench/Guidebook/JudgeProcedure.md`](../../../Resources/ServerInfo/_WG/Bench/Guidebook/JudgeProcedure.md)
 
 ### Docs
 
@@ -94,7 +96,9 @@ stop ships that won't heave to.
 ## Non-modular edits
 
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): A Bench terminal in the hall outside the security office, where fines can be paid.
-- [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml): the Common Writ
+- [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml)
+  - the Common Writ
+  - the judges' procedure page
 - [`Resources/Prototypes/_Mono/Shipyard/CSec/lightning.yml`](../../../Resources/Prototypes/_Mono/Shipyard/CSec/lightning.yml): Bench refit swaps a TOVEK for a SHRIKE ion disruptor
 - [`Resources/Prototypes/_NF/Entities/Objects/Devices/pda.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Devices/pda.yml)
   - judges carry the Bench app from the PDA itself, so a reprinted PDA keeps it

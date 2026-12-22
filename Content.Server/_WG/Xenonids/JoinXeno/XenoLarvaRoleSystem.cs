@@ -60,6 +60,7 @@ public sealed partial class XenoLarvaRoleSystem : EntitySystem
             var role = EnsureComp<GhostRoleComponent>(larva);
             role.RoleName = "cm-job-name-xeno-larva";
             role.RoleDescription = "wg-xeno-larva-role-description";
+            role.RoleRules = "cm-xeno-rules";
             role.MindRoles = new() { WGXenoAlignmentSystem.XenoMindRole };
         }
 

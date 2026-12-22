@@ -75,6 +75,7 @@
     description: roles-lesser-drone-description
     raffle:
       settings: short
+    rules: cm-xeno-rules
   - type: GhostRoleMobSpawner
     availableTakeovers: 2
     deleteOnSpawn: false
@@ -176,6 +177,7 @@
     description: roles-lesser-drone-description
     raffle:
       settings: short
+    rules: cm-xeno-rules
   - type: GhostRoleMobSpawner
     availableTakeovers: 2
     deleteOnSpawn: false

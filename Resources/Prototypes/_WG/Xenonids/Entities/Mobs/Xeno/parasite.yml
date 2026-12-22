@@ -16,6 +16,7 @@
     prob: 0
     raffle:
       settings: parasiteTimeRequirement
+    rules: cm-xeno-rules
   - type: Sprite
     sprite: _WG/Xenonids/Mobs/Xenonids/Parasite/parasite.rsi
   # WOLFGATE: cut FiremanCarriable

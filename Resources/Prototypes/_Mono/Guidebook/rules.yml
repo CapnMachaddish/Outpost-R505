@@ -30,6 +30,7 @@
     - MonolithRuleConflictFourPortStriking
     - WGRuleConflictFiveDeclaringWar # WOLFGATE(ColdWar)
     - WGRuleConflictSixNewPlayers # WOLFGATE(Newbie)
+    - WGRuleConflictSevenXenonids # WOLFGATE(Xenonids)
 
 #MARK: Core Rules
 

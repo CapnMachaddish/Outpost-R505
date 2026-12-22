@@ -29,3 +29,4 @@ guide-entry-xeno-xenonid-structures = Xenonid Structures
 guide-entry-xeno-hive-structures = Hive Structures Guide
 guide-entry-xeno-resin-holes = Resin Holes Guide
 guide-entry-xeno-xenonids = Xenonids
+guide-entry-wg-rule-conflict-seven-xenonids = Conflict Rule 7 - Xenonids

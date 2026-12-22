@@ -118,3 +118,4 @@ wg-bench-warrant-description = { $name } is outlawed by the Bench: { $charges }.
 wg-bench-warrant-paid = Bench warrant on { $name } claimed. { $amount } thlr paid to you.
 
 guide-entry-wg-common-writ = The Common Writ
+guide-entry-wg-judge-procedure = Bench Procedure
