@@ -50,7 +50,7 @@
     baseSprintSpeed : 4.5
 
 # Humans
-# Syndicate Captain, "armed" with AP Python
+# Syndicate Captain, "armed" with a Python
 - type: entity
   name: wayward captain
   parent: MobSyndicateNavalBase
@@ -66,7 +66,7 @@
       rechargeSound:
         path: /Audio/_NF/Effects/silence.ogg
     - type: BasicEntityAmmoProvider
-      proto: Bullet357_magnumAP
+      proto: Bullet357_magnumFMJ
       capacity: 1
       count: 1
     - type: Gun

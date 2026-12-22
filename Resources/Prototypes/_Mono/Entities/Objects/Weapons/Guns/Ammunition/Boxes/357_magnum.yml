@@ -96,19 +96,6 @@
     - state: rubber
 
 #deprecated AP
-- type: entity
-  id: AmmoBox357_magnumAP
-  parent: BaseAmmoBox357_magnum
-  name: ammunition box (.357 magnum extreme armor-piercing)
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge357_magnumAP
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: piercing
-
 # Mono AP syst
 #anti-flesh:
 - type: entity
@@ -136,21 +123,6 @@
     - state: base
       map: ["enum.GunVisualLayers.Base"]
     - state: RIP
-
-#armor-piercing:
-
-- type: entity
-  parent: BaseAmmoBox357_magnum
-  id: AmmoBox357_magnumPlasteelAP
-  name: ammunition box (.357 magnum AP)
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge357_magnumPlasteelAP
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
 
 #big ammo boxes
 - type: entity

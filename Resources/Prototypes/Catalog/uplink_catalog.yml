@@ -18,7 +18,7 @@
   id: UplinkRevolverPython
   name: uplink-revolver-python-name
   description: uplink-revolver-python-desc
-  productEntity: WeaponRevolverPythonAP
+  productEntity: WeaponRevolverPython
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 10 # Mono
@@ -501,11 +501,11 @@
 
 # For the Python
 - type: listing
-  id: UplinkSpeedLoader357_magnumAP
+  id: UplinkSpeedLoader357_magnumFMJ
   name: uplink-speedloader-357_magnum-name
   description: uplink-speedloader-magnu-desc
   icon: { sprite: /Textures/_Mono/Objects/Weapons/Guns/Ammunition/SpeedLoaders/357_magnum/357_magnum_speed_loader.rsi, state: icon }
-  productEntity: SpeedLoader357_magnumAP
+  productEntity: SpeedLoader357_magnumFMJ
   cost:
     Telecrystal: 15 # Mono
   categories:

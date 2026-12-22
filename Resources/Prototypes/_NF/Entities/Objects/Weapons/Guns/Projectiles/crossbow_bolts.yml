@@ -344,38 +344,6 @@
     node: CraftCrossbowBoltSyringe
 
 - type: Tag
-  id: CrossbowBoltPlasteel
-
-- type: entity
-  parent: CrossbowBolt
-  id: CrossbowBoltPlasteel
-  name: plasteel tipped bolt
-  description: A bolt with plasteel tip. Has armor penetrating capabilities.
-  components:
-  - type: Tag
-    tags:
-    - CrossbowBoltPlasteel
-  - type: Sprite
-    layers:
-    - state: tail
-      color: "#8291a1"
-    - state: rod
-      color: "#959595"
-    - state: tip
-      color: "#a7a3a6"
-    - state: solution1
-      map: ["enum.SolutionContainerLayers.Fill"]
-      visible: false
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 20
-    ignoreResistances: true
-  - type: Construction
-    graph: CraftCrossbowBoltPlasteel
-    node: CraftCrossbowBoltPlasteel
-
-- type: Tag
   id: CrossbowBoltExplosive
 
 - type: entity

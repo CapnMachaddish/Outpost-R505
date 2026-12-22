@@ -140,21 +140,6 @@
       map: ["enum.GunVisualLayers.Base"]
     - state: RIP
 
-#armor-piercing:
-
-- type: entity
-  parent: BaseAmmoBox46x30mm
-  id: AmmoBox46x30mmPlasteelAP
-  name: ammunition box (4.6x30mm AP)
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge46x30mmPlasteelAP
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
-
 #big ammo boxes
 - type: entity
   parent: BaseAmmoBox46x30mm

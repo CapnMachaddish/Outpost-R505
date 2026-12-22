@@ -608,6 +608,3 @@
   id: RevolverCapGunFakeGrown
   categories: [ HideSpawnMenu ]
   suffix: Fake, Grown
-  components:
-  - type: RevolverAmmoProvider
-    proto: Cartridge357_magnumFMJ # Base has AP rounds

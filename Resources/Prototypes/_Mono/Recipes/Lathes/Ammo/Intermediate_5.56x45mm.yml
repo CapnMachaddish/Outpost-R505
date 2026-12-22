@@ -6,11 +6,6 @@
   result: Magazine556x45mmFMJ
 
 - type: latheRecipe
-  parent: BaseAmmoPlasteelAPIntermediateMagazineRecipe
-  id: Magazine556x45mmPlasteelAP
-  result: Magazine556x45mmPlasteelAP
-
-- type: latheRecipe
   parent: BaseAmmoRubberIntermediateMagazineRecipe
   id: Magazine556x45mmRubber
   result: Magazine556x45mmRubber
@@ -100,11 +95,6 @@
   parent: BaseAmmoFMJIntermediateAmmoBoxRecipe
   id: MagazineAsmgtUniversal556x45mm
   result: MagazineAsmgtUniversal556x45mm
-
-- type: latheRecipe
-  parent: BaseAmmoPlasteelAPIntermediateAmmoBoxRecipe
-  id: AmmoBox556x45mmPlasteelAP
-  result: AmmoBox556x45mmPlasteelAP
 
 - type: latheRecipe
   parent: BaseAmmoRubberIntermediateAmmoBoxRecipe

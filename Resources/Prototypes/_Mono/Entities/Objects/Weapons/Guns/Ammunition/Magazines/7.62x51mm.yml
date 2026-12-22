@@ -246,19 +246,3 @@
       map: ["enum.GunVisualLayers.Base"]
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
-
-#armor-piercing:
-
-- type: entity
-  id: Magazine762x51mmPlasteelAP
-  name: "magazine (7.62x51mm AP)"
-  parent: BaseMagazine762x51mm
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge762x51mmPlasteelAP
-  - type: Sprite
-    layers:
-    - state: plasteelAP
-      map: ["enum.GunVisualLayers.Base"]
-    - state: mag-1
-      map: ["enum.GunVisualLayers.Mag"]

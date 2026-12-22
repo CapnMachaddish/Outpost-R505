@@ -96,18 +96,3 @@
         Slash: 5
         Piercing: 32
     armorPenetration: -0.9
-
-#armor-piercing:
-
-- type: entity
-  id: Bullet57x28mmPlasteelAP
-  parent: BaseBullet
-  name: bullet (5.7x28mm AP)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 6
-        Structural: 40
-    armorPenetration: 0.8

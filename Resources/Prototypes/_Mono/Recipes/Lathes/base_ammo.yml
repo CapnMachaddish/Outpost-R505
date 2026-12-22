@@ -17,17 +17,6 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPIntermediateMagazineRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 100
-    Plasteel: 375
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
   id: BaseAmmoRubberIntermediateMagazineRecipe
   categories:
   - MiscAmmo
@@ -112,17 +101,6 @@
   abstract: true
   materials:
     Steel: 175
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPIntermediateSpeedloaderRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 35
-    Plasteel: 140
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -211,17 +189,6 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPIntermediateAmmoBoxRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 350
-    Plasteel: 1075
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
   id: BaseAmmoRubberIntermediateAmmoBoxRecipe
   categories:
   - MiscAmmo
@@ -297,17 +264,6 @@
   abstract: true
   materials:
     Steel: 575
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPFullyPoweredMagazineRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 150
-    Plasteel: 425
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -393,17 +349,6 @@
   abstract: true
   materials:
     Steel: 1725
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPFullyPoweredAmmoBoxRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 400
-    Plasteel: 1325
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -498,17 +443,6 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPPistolCaliberPistolMagazineRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 50
-    Plasteel: 125
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
   id: BaseAmmoRubberPistolCaliberPistolMagazineRecipe
   categories:
   - MiscAmmo
@@ -591,17 +525,6 @@
   abstract: true
   materials:
     Steel: 375
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPPistolCaliberSubMachineGunMagazineRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 50
-    Plasteel: 225
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
@@ -751,17 +674,6 @@
   abstract: true
   materials:
     Steel: 1125
-
-- type: latheRecipe
-  parent: BaseAmmoRecipe
-  id: BaseAmmoPlasteelAPPistolCaliberAmmoBoxRecipe
-  categories:
-  - PlasteelAPAmmo
-  - Ammo
-  abstract: true
-  materials:
-    Steel: 200
-    Plasteel: 925
 
 - type: latheRecipe
   parent: BaseAmmoRecipe

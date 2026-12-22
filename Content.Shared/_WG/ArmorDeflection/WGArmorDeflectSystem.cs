@@ -1,4 +1,5 @@
 using Content.Shared._WG.EnergyShield;
+using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -9,6 +10,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -36,6 +38,7 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
         SubscribeLocalEvent<WGArmorDeflectComponent, GotEquippedEvent>(OnEquipped);
         SubscribeLocalEvent<WGArmorDeflectComponent, GotUnequippedEvent>(OnUnequipped);
         SubscribeLocalEvent<WGArmorDeflectComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<WGArmorDeflectComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnDamageModify);
         // After upstream reflection, so a round a reflective item already turned isn't bounced twice.
         SubscribeLocalEvent<WGArmorDeflectWearerComponent, ProjectileReflectAttemptEvent>(OnReflectAttempt,
             after: [typeof(ReflectSystem)]);
@@ -64,17 +67,30 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
     private void OnExamined(Entity<WGArmorDeflectComponent> ent, ref ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString("wg-armor-deflect-examine", ("threshold", ent.Comp.Threshold.Int())));
+        if (ent.Comp.Grazing.Count > 0)
+            args.PushMarkup(Loc.GetString("wg-armor-deflect-examine-grazing"));
+    }
+
+    /// <summary>
+    /// Weakens a round that would have bounced but grazes through; the suit's armour then applies as usual. A gun that adds
+    /// damage can make the same round too heavy to bounce, and that one keeps all of it.
+    /// </summary>
+    private void OnDamageModify(Entity<WGArmorDeflectComponent> ent, ref InventoryRelayedEvent<DamageModifyEvent> args)
+    {
+        if (args.Args.Tool is { } round && TryComp<ProjectileComponent>(round, out var projectile) &&
+            Grazes(ent.Comp, Prototype(round)?.ID) && IsLightRound(ent.Comp, projectile))
+            args.Args.Damage *= ent.Comp.GrazingDamage;
     }
 
     /// <summary>The first worn deflecting piece that would bounce this round, if any.</summary>
     private bool TryGetDeflector(EntityUid wearer, out WGArmorDeflectComponent deflector, EntityUid? except = null,
-        ProjectileComponent? round = null)
+        Entity<ProjectileComponent>? round = null)
     {
         var slots = _inventory.GetSlotEnumerator(wearer);
         while (slots.NextItem(out var item))
         {
             if (item == except || !TryComp(item, out WGArmorDeflectComponent? found) ||
-                round != null && !IsLightRound(found, round))
+                round is { } shot && !Bounces(found, shot.Comp, Prototype(shot)?.ID))
                 continue;
 
             deflector = found;
@@ -87,7 +103,8 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
 
     private void OnReflectAttempt(Entity<WGArmorDeflectWearerComponent> ent, ref ProjectileReflectAttemptEvent args)
     {
-        if (args.Cancelled || !TryGetDeflector(ent.Owner, out var armor, round: args.Component) ||
+        var round = new Entity<ProjectileComponent>(args.ProjUid, args.Component);
+        if (args.Cancelled || !TryGetDeflector(ent.Owner, out var armor, round: round) ||
             !TryComp<PhysicsComponent>(args.ProjUid, out var physics))
             return;
 
@@ -112,8 +129,19 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("wg-armor-deflect-popup", ("target", ent.Owner)), ent.Owner);
     }
 
+    /// <summary>Whether the plate turns this round: light enough, and not one that grazes through.</summary>
+    public static bool Bounces(WGArmorDeflectComponent armor, ProjectileComponent projectile, EntProtoId? id)
+    {
+        return !Grazes(armor, id) && IsLightRound(armor, projectile);
+    }
+
+    private static bool Grazes(WGArmorDeflectComponent armor, EntProtoId? id)
+    {
+        return id is { } round && armor.Grazing.Contains(round);
+    }
+
     /// <summary>
-    /// Whether a round is light enough to bounce. Armour-piercing rounds never are; soft rounds (hollow points, RIP)
+    /// Whether a round is light enough to bounce. One that pierces armour well never is; soft rounds (hollow points, RIP)
     /// carry negative armour penetration and count for that much less against the plate.
     /// </summary>
     public static bool IsLightRound(WGArmorDeflectComponent armor, ProjectileComponent projectile)

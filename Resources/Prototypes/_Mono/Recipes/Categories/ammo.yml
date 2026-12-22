@@ -23,10 +23,6 @@
   name: lathe-category-ship-ammo
 
 - type: latheCategory
-  id: PlasteelAPAmmo
-  name: lathe-category-plasteelap-ammo
-
-- type: latheCategory
   id: HPammo
   name: lathe-category-hp-ammo
 

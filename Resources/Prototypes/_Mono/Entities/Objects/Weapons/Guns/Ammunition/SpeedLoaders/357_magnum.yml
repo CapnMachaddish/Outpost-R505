@@ -86,26 +86,6 @@
   - type: Appearance
 
 - type: entity
-  id: SpeedLoader357_magnumAP
-  name: "speed loader (.357 magnum extreme armor-piercing)"
-  parent: BaseSpeedLoader357_magnum
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge357_magnumAP
-  - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/SpeedLoaders/357_magnum/357_magnum_speed_loader.rsi
-    layers:
-      - state: base
-        map: [ "enum.GunVisualLayers.Base" ]
-      - state: piercing-6
-        map: [ "enum.GunVisualLayers.Mag" ]
-  - type: MagazineVisuals
-    magState: piercing
-    steps: 7
-    zeroVisible: false
-  - type: Appearance
-
-- type: entity
   id: SpeedLoader357_magnumUranium
   name: "speed loader (.357 magnum uranium)"
   parent: BaseSpeedLoader357_magnum
@@ -174,28 +154,6 @@
   components:
   - type: BallisticAmmoProvider
     proto: Cartridge357_magnumRIP
-  - type: Sprite
-    sprite: _Mono/Objects/Weapons/Guns/Ammunition/SpeedLoaders/357_magnum/357_magnum_speed_loader.rsi
-    layers:
-      - state: base
-        map: [ "enum.GunVisualLayers.Base" ]
-      - state: piercing-6
-        map: [ "enum.GunVisualLayers.Mag" ]
-  - type: MagazineVisuals
-    magState: piercing
-    steps: 7
-    zeroVisible: false
-  - type: Appearance
-
-#armor-piercing ammo
-
-- type: entity
-  id: SpeedLoader357_magnumPlasteelAP
-  name: speed loader (.357 magnum AP)
-  parent: BaseSpeedLoader357_magnum
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge357_magnumPlasteelAP
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Ammunition/SpeedLoaders/357_magnum/357_magnum_speed_loader.rsi
     layers:

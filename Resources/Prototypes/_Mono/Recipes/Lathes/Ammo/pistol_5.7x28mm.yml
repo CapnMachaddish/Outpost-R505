@@ -6,11 +6,6 @@
   result: Magazine57x28mmPistolFMJ
 
 - type: latheRecipe
-  parent: BaseAmmoPlasteelAPPistolCaliberPistolMagazineRecipe
-  id: Magazine57x28mmPistolPlasteelAP
-  result: Magazine57x28mmPistolPlasteelAP
-
-- type: latheRecipe
   parent: BaseAmmoRubberPistolCaliberPistolMagazineRecipe
   id: Magazine57x28mmPistolRubber
   result: Magazine57x28mmPistolRubber
@@ -51,11 +46,6 @@
   parent: BaseAmmoFMJPistolCaliberSubMachineGunMagazineRecipe
   id: Magazine57x28mmSubMachineGunFMJ
   result: Magazine57x28mmSubMachineGunFMJ
-
-- type: latheRecipe
-  parent: BaseAmmoPlasteelAPPistolCaliberSubMachineGunMagazineRecipe
-  id: Magazine57x28mmSubMachineGunPlasteelAP
-  result: Magazine57x28mmSubMachineGunPlasteelAP
 
 - type: latheRecipe
   parent: BaseAmmoRubberPistolCaliberSubMachineGunMagazineRecipe
@@ -108,11 +98,6 @@
   parent: BaseAmmoFMJPistolCaliberAmmoBoxRecipe
   id: AmmoBox57x28mmFMJ
   result: AmmoBox57x28mmFMJ
-
-- type: latheRecipe
-  parent: BaseAmmoPlasteelAPPistolCaliberAmmoBoxRecipe
-  id: AmmoBox57x28mmPlasteelAP
-  result: AmmoBox57x28mmPlasteelAP
 
 - type: latheRecipe
   parent: BaseAmmoRubberPistolCaliberAmmoBoxRecipe

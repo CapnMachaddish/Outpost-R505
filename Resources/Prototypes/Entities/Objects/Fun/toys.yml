@@ -1239,7 +1239,7 @@
         - SpeedLoaderCap
         - Cartridge357_magnumFMJ
         - SpeedLoader357_magnumFMJ
-    proto: Cartridge357_magnumAP
+    proto: Cartridge357_magnumFMJ # WOLFGATE(Weapons): armor-piercing rounds were removed
 
 - type: entity
   parent: BaseItem

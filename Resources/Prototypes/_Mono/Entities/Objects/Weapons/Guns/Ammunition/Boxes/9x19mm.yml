@@ -140,21 +140,6 @@
       map: ["enum.GunVisualLayers.Base"]
     - state: RIP
 
-#armor-piercing:
-
-- type: entity
-  parent: BaseAmmoBox9x19mm
-  id: AmmoBox9x19mmPlasteelAP
-  name: ammunition box (9x19mm AP)
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge9x19mmPlasteelAP
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
-
 #big ammo boxes
 - type: entity
   parent: BaseAmmoBox9x19mm

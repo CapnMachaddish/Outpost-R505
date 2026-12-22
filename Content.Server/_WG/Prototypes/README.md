@@ -1,9 +1,10 @@
 # Prototypes
 
 Keeps saved data loading after a Wolfgate prototype is renamed. `WGLegacyPrototypeIds` maps old ids to current ones,
-one table per kind (consent toggles, genital shapes, HUD themes, loadouts, ship alert codes, species), and resolves
+one table per kind (consent toggles, genital shapes, HUD themes, lathe recipes, loadouts, ship alert codes, species, technologies), and resolves
 profiles and character exports. `WGLegacyDbRows` rewrites a loaded profile or consent row, so the load that finds an
-old id also saves the new one. Renamed entity ids go in `Resources/migration.yml` instead.
+old id also saves the new one. `WGLegacyResearchSystem` does the same for research servers, lathes and technology disks
+on a loaded ship, whose consoles break on a technology that no longer exists. Renamed entity ids go in `Resources/migration.yml` instead.
 
 The Wolfgate prefix itself moved from WF to WG. `WGLegacyPrototypeIds.Prefix` carries any saved id across, and
 profile rows are rewritten with it on load. Entities have their old ids in `Resources/migration.yml` and tiles in
@@ -21,9 +22,11 @@ an existing prototype and that no old id still exists.
 
 ### Server
 
+- [`Content.Server/_WG/Prototypes/ResearchSystem.LegacyIds.cs`](ResearchSystem.LegacyIds.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyDbRows.cs`](WGLegacyDbRows.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyMapFilesSystem.cs`](WGLegacyMapFilesSystem.cs)
 - [`Content.Server/_WG/Prototypes/WGLegacyMapText.cs`](WGLegacyMapText.cs)
+- [`Content.Server/_WG/Prototypes/WGLegacyResearchSystem.cs`](WGLegacyResearchSystem.cs)
 
 ### Shared
 
@@ -33,6 +36,7 @@ an existing prototype and that no old id still exists.
 
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyDbRowsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyDbRowsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs)
 
 ### Unit tests
 

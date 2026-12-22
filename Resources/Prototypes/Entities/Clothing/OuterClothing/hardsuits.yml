@@ -1010,7 +1010,12 @@
   components:
   # WOLFGATE(ArmorSpecialization): limb lock.
   - type: WGLimbLock
-  - type: WGArmorDeflect # WOLFGATE(ArmorDeflection): light rounds ricochet off the plate.
+  - type: WGArmorDeflect # WOLFGATE(ArmorDeflection): light rounds ricochet off the plate, and four ordinary ones graze through.
+    grazing:
+    - Bullet9x19mmFMJ
+    - Bullet45_ACPFMJ
+    - Bullet556x45mmFMJ
+    - Bullet68x52mmCaseless
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/cybersun.rsi
   - type: Clothing

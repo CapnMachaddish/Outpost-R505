@@ -60,7 +60,7 @@ namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 [TestOf(typeof(WolfmedExecutionSystem))]
 public sealed class WolfmedExecutionTest : WolfmedGameTest
 {
-    private static readonly EntProtoId Shellshotgun12GaugeflechetteProto = "ShellShotgun12_gaugeFlechette";
+    private static readonly EntProtoId IncendiaryShellProto = "ShellShotgun12_gaugeIncendiary";
 
     private const string Artery = "WGWolfmedArterialBleedWound";
     private const string Gunshot = "WGWolfmedGunshotWound";
@@ -95,8 +95,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         ("CartridgeRocket", WolfmedKillKind.NonLethal, WolfmedKillTier.Weak), // the shell carries the blast; it is not a bullet
         // Heat 15 and a token blast: a bullet that burns, not a carrier shell.
         ("Cartridge68x52mmCaselessPlasma", WolfmedKillKind.Energy, WolfmedKillTier.Weak),
-        // Six pellets of Piercing 7 are 42, under the heavy line: heavy by the pellets alone.
-        ("ShellShotgun12_gaugeFlechette", WolfmedKillKind.Ballistic, WolfmedKillTier.Heavy),
+        // Six pellets of Piercing 5 and Heat 4 are 54, under the heavy line: heavy by the pellets alone.
+        ("ShellShotgun12_gaugeIncendiary", WolfmedKillKind.Ballistic, WolfmedKillTier.Heavy),
     };
 
     private static readonly (string Blade, WolfmedKillTier Tier)[] Blades =
@@ -232,15 +232,15 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
 
-            // The flechette shell is what pins "a spread is heavy whatever it sums to": buckshot reaches the line anyway.
-            var flechette = execution.MeasureRound((weapons["WeaponPistolViper"], pistol),
-                SProtoMan.Index(Shellshotgun12GaugeflechetteProto));
+            // The incendiary shell is what pins "a spread is heavy whatever it sums to": buckshot reaches the line anyway.
+            var incendiary = execution.MeasureRound((weapons["WeaponPistolViper"], pistol),
+                SProtoMan.Index(IncendiaryShellProto));
             Assert.Multiple(() =>
             {
-                Assert.That(flechette.Pellets, Is.EqualTo(6));
-                Assert.That(flechette.Damage, Is.EqualTo(42f).Within(0.01f));
-                Assert.That(flechette.Damage, Is.LessThan(Server.CfgMan.GetCVar(WolfmedCVars.ExecutionHeavy)),
-                    "the flechette fixture reaches the heavy line by its sum, so it pins nothing.");
+                Assert.That(incendiary.Pellets, Is.EqualTo(6));
+                Assert.That(incendiary.Damage, Is.EqualTo(54f).Within(0.01f));
+                Assert.That(incendiary.Damage, Is.LessThan(Server.CfgMan.GetCVar(WolfmedCVars.ExecutionHeavy)),
+                    "the incendiary fixture reaches the heavy line by its sum, so it pins nothing.");
             });
 
             // Buckshot is six pellets and is summed; the Structural on a .45 and the pulse sniper is left out.

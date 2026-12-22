@@ -223,6 +223,12 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/pdvhelios.yml
     module: LiveFixes
     reason: Removed saved configurator lists that held invalid entity references.
+  - path: Resources/Maps/_Mono/POI/anomalouslab.yml
+    module: Weapons
+    reason: Armor-piercing 9x19mm cartridges became ordinary ones.
+  - path: Resources/Maps/centcomm.yml
+    module: Weapons
+    reason: The armor-piercing Mateba and its speed loaders became ordinary ones.
   - path: Resources/Fonts/ComicNeue
     module: Clown
     reason: Comic Neue font and its OFL licence for the Clown trait speech.

@@ -6,6 +6,7 @@ using Content.Shared._WG.ShipPa;
 using Content.Shared.HUD;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences.Loadouts;
+using Content.Shared.Research.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Prototypes;
@@ -26,9 +27,11 @@ public sealed class WGLegacyPrototypeIdsTest
             Check<ConsentTogglePrototype>(proto, WGLegacyPrototypeIds.ConsentToggles);
             Check<GenitalShapePrototype>(proto, WGLegacyPrototypeIds.GenitalShapes);
             Check<HudThemePrototype>(proto, WGLegacyPrototypeIds.HudThemes);
+            Check<LatheRecipePrototype>(proto, WGLegacyPrototypeIds.LatheRecipes);
             Check<LoadoutPrototype>(proto, WGLegacyPrototypeIds.Loadouts);
             Check<ShipAlertCodePrototype>(proto, WGLegacyPrototypeIds.ShipAlertCodes);
             Check<SpeciesPrototype>(proto, WGLegacyPrototypeIds.Species);
+            Check<TechnologyPrototype>(proto, WGLegacyPrototypeIds.Technologies);
         });
 
         await pair.CleanReturnAsync();

@@ -89,8 +89,8 @@
   components:
   - type: StorageFill
     contents:
-      - id: WeaponRevolverPythonAP
-      - id: SpeedLoader357_magnumAP
+      - id: WeaponRevolverPython
+      - id: SpeedLoader357_magnumFMJ
         amount: 2
 
 - type: entity

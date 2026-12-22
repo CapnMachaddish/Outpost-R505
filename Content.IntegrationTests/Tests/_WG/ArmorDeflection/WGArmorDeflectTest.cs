@@ -11,14 +11,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.ArmorDeflection;
 
-/// <summary>Checks light rounds ricochet off the Juggernaut while rifles and armour-piercing rounds get through.</summary>
+/// <summary>Checks light rounds ricochet off the Juggernaut while heavier, piercing and grazing ones get through.</summary>
 [TestFixture]
 public sealed class WGArmorDeflectTest
 {
     private const string Suit = "ClothingOuterHardsuitJuggernaut";
 
-    private static readonly string[] Bounces = ["Bullet9x19mmFMJ", "Bullet9x19mmHP", "Bullet9x19mmRIP", "Bullet45_ACPFMJ"];
-    private static readonly string[] Penetrates = ["Bullet9x19mmPlasteelAP", "Bullet762x39mmFMJ", "Bullet762x51mmFMJ", "Bullet127x99mm"];
+    /// <summary>Light enough to bounce, but the Juggernaut lets them graze through.</summary>
+    private static readonly string[] Grazes = ["Bullet9x19mmFMJ", "Bullet45_ACPFMJ", "Bullet556x45mmFMJ", "Bullet68x52mmCaseless"];
+    private static readonly string[] Bounces = ["Bullet9x19mmHP", "Bullet9x19mmRIP", "Bullet45_ACPUranium", "Bullet762x39mmSubsonic"];
+    private static readonly string[] Penetrates = ["Bullet46x30mm", "Bullet762x39mmFMJ", "Bullet762x51mmFMJ", "Bullet127x99mm"];
 
     [Test]
     public async Task LightRoundsBounceAndHeavyOnesDoNot()
@@ -30,17 +32,21 @@ public sealed class WGArmorDeflectTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index<EntityPrototype>(Suit).TryComp<WGArmorDeflectComponent>(out var armor, factory), Is.True);
-            foreach (var id in Bounces)
+            void Check(string suit, string[] rounds, bool bounces)
             {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
-                Assert.That(WGArmorDeflectSystem.IsLightRound(armor!, round!), Is.True, $"{id} should ricochet.");
+                Assert.That(prototypes.Index<EntityPrototype>(suit).TryComp<WGArmorDeflectComponent>(out var armor, factory), Is.True, suit);
+                foreach (var id in rounds)
+                {
+                    Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
+                    Assert.That(WGArmorDeflectSystem.Bounces(armor!, round!, id), Is.EqualTo(bounces), $"{id} against {suit}");
+                }
             }
-            foreach (var id in Penetrates)
-            {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
-                Assert.That(WGArmorDeflectSystem.IsLightRound(armor!, round!), Is.False, $"{id} should get through.");
-            }
+
+            Check(Suit, Bounces, true);
+            Check(Suit, Grazes, false);
+            Check(Suit, Penetrates, false);
+            Check("ClothingOuterHardsuitUIDirector", Grazes, true);
+            Check("ClothingOuterHardsuitWizard", Grazes, true);
         });
 
         await pair.CleanReturnAsync();
@@ -64,10 +70,10 @@ public sealed class WGArmorDeflectTest
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
             Assert.That(entities.HasComponent<WGArmorDeflectWearerComponent>(human), Is.True);
 
-            var light = entities.Spawn("Bullet9x19mmFMJ", new MapCoordinates(2, 0, mapId));
+            var light = entities.Spawn("Bullet9x19mmHP", new MapCoordinates(2, 0, mapId));
             var lightEv = new ProjectileReflectAttemptEvent(light, entities.GetComponent<ProjectileComponent>(light), false);
             entities.EventBus.RaiseLocalEvent(human, ref lightEv);
-            Assert.That(lightEv.Cancelled, Is.True, "A 9mm round ricochets off the plate.");
+            Assert.That(lightEv.Cancelled, Is.True, "A hollow-point 9mm round ricochets off the plate.");
 
             var heavy = entities.Spawn("Bullet762x51mmFMJ", new MapCoordinates(2, 0, mapId));
             var heavyEv = new ProjectileReflectAttemptEvent(heavy, entities.GetComponent<ProjectileComponent>(heavy), false);
@@ -95,7 +101,7 @@ public sealed class WGArmorDeflectTest
 
         bool Bounces()
         {
-            var round = entities.Spawn("Bullet9x19mmFMJ", new MapCoordinates(2, 0, coords.MapId));
+            var round = entities.Spawn("Bullet9x19mmHP", new MapCoordinates(2, 0, coords.MapId));
             var ev = new ProjectileReflectAttemptEvent(round, entities.GetComponent<ProjectileComponent>(round), false);
             entities.EventBus.RaiseLocalEvent(human, ref ev);
             return ev.Cancelled;

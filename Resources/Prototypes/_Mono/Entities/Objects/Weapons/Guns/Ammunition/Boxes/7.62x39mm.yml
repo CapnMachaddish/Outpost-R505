@@ -126,21 +126,6 @@
       map: ["enum.GunVisualLayers.Base"]
     - state: RIP
 
-#armor-piercing:
-
-- type: entity
-  parent: BaseAmmoBox762x39mm
-  id: AmmoBox762x39mmPlasteelAP
-  name: ammunition box (7.62x39mm AP)
-  components:
-  - type: BallisticAmmoProvider
-    proto: Cartridge762x39mmPlasteelAP
-  - type: Sprite
-    layers:
-    - state: base
-      map: ["enum.GunVisualLayers.Base"]
-    - state: plasteelAP
-
 - type: entity
   parent: BaseAmmoBox762x39mm
   id: AmmoBox762x39mmSubsonic
