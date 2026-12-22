@@ -69,7 +69,7 @@ public sealed partial class ShipyardSystem
             return true;
 
         var appraisal = _wgShipServices.ResaleValue(shuttle, WGShownAppraisal(shuttle));
-        quote = CalculateShipResaleValue((console, comp), appraisal);
+        quote = WGLessBroken(shuttle, CalculateShipResaleValue((console, comp), appraisal));
         return true;
     }
 

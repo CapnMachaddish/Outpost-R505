@@ -95,6 +95,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
             _estimates.Clear();
             _constructionMaterials.Clear();
             _flatpackPrices = null;
+            _voucherCosts = null;
         });
 
         InitializeBerthLights();
@@ -105,6 +106,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
         InitializeTerminal();
         InitializeModules();
         InitializeRecord();
+        InitializeChopShares();
     }
 
     /// <summary>

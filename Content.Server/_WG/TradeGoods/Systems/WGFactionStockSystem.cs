@@ -10,6 +10,7 @@ using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Server.Lathe;
 using Content.Server.Station.Systems;
+using Content.Shared._WG.TradeGoods;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Lathe;
@@ -130,7 +131,7 @@ public sealed partial class WGFactionStockSystem : EntitySystem
         foreach (var uid in args.Goods)
         {
             if (!TryComp<StackComponent>(uid, out var stack)
-                || _shelf.WgGood(stack) is not { } good
+                || StockGood(stack, profile) is not { } good
                 || HasComp<WGNoResaleComponent>(uid)
                 || !TryComp<PhysicalCompositionComponent>(uid, out var composition))
                 continue;
@@ -171,6 +172,17 @@ public sealed partial class WGFactionStockSystem : EntitySystem
 
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(station):station} kept {total} units of material sold there for its ship vouchers");
         RefreshLathes(station);
+    }
+
+    /// <summary>The single-unit prototype of a stack a faction keeps a share of, or null for one it leaves alone.</summary>
+    private string? StockGood(StackComponent stack, WGTradeMarketPrototype profile)
+    {
+        if (_shelf.WgGood(stack) is { } good)
+            return good;
+
+        return _proto.TryIndex<StackPrototype>(stack.StackTypeId, out var proto) && profile.FactionStockGoods.Contains(proto.Spawn)
+            ? proto.Spawn.Id
+            : null;
     }
 
     /// <summary>The materials in the ship vouchers a station's lathes can print, researched or not.</summary>

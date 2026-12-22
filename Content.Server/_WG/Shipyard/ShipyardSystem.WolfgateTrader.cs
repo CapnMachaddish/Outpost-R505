@@ -283,7 +283,13 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public int GetShipResaleValue(EntityUid console, EntityUid shuttle)
     {
-        return CalculateShipResaleValue(new Entity<ShipyardConsoleComponent?>(console, null), GetShipAppraisal(shuttle));
+        return WGLessBroken(shuttle, CalculateShipResaleValue(new Entity<ShipyardConsoleComponent?>(console, null), GetShipAppraisal(shuttle)));
+    }
+
+    /// <summary>A ship's sale payout less what chop shops have already paid for parts of it.</summary>
+    private int WGLessBroken(EntityUid shuttle, int payout)
+    {
+        return Math.Max(0, payout - (CompOrNull<Content.Server._WG.Drydock.WGChopShareComponent>(shuttle)?.Paid ?? 0));
     }
 
     #endregion

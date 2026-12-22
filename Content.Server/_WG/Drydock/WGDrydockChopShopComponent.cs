@@ -14,6 +14,13 @@ public sealed partial class WGDrydockChopShopComponent : Component
     [DataField]
     public float ValueShare = 0.8f;
 
+    /// <summary>
+    /// Share of what a voucher's materials are worth paid for a ship bought with one. Above 0.5 a loop opens: a sheet of
+    /// plastitanium sells for 150 less than PDV Helios charges, and half a sheet, worth 300, stays in the faction's stock.
+    /// </summary>
+    [DataField]
+    public float VoucherShare = 0.4f;
+
     /// <summary>Reward on the warrant posted on whoever breaks lawful property; 0 posts none.</summary>
     [DataField]
     public int WarrantReward = 15000;

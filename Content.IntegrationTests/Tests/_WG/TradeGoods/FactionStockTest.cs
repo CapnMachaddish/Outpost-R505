@@ -17,6 +17,7 @@ using Content.Shared.Materials;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Research.Prototypes;
+using Content.Shared.Research.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -47,9 +48,9 @@ public sealed class FactionStockTest
     }
 
     /// <summary>A powered lathe that prints ship vouchers without research.</summary>
-    internal static Entity<LatheComponent> Lathe(RobustIntegrationTest.ServerIntegrationInstance server, EntityUid grid)
+    internal static Entity<LatheComponent> Lathe(RobustIntegrationTest.ServerIntegrationInstance server, EntityUid grid, string proto = VoucherLathe)
     {
-        var uid = server.EntMan.SpawnAttachedTo(VoucherLathe, new EntityCoordinates(grid, 0.5f, 0.5f));
+        var uid = server.EntMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
         server.System<SharedPowerReceiverSystem>().SetNeedsPower(uid, false);
         server.EntMan.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
         return (uid, server.EntMan.GetComponent<LatheComponent>(uid));
@@ -107,6 +108,61 @@ public sealed class FactionStockTest
             Sale(entMan, grid, MaterialMarketTest.Stacks(entMan, grid, IronOre, 2));
             Assert.That(stock.GetValueOrDefault("Steel"), Is.EqualTo(60000), "Ore should count as what it smelts into.");
             Assert.That(stock.ContainsKey("RawIron"), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The TSF's and PDV's own materials are kept at full pay and pay for a whole T0 voucher each.</summary>
+    [Test]
+    public async Task FactionMaterialsAreKeptAndSpent()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var market = entMan.System<MarketSystem>();
+        var lathes = entMan.System<LatheSystem>();
+        var storage = entMan.System<SharedMaterialStorageSystem>();
+        var research = entMan.System<SharedResearchSystem>();
+        EntityUid station = default, grid = default;
+
+        await server.WaitPost(() =>
+        {
+            (station, grid) = MaterialMarketTest.Market(entMan, map);
+            entMan.System<MetaDataSystem>().SetEntityName(station, server.ProtoMan.Index<GameMapPrototype>("HeliosFortress").MapName);
+        });
+        await pair.RunSeconds(3f);
+
+        await server.WaitAssertion(() =>
+        {
+            var lathe = Lathe(server, grid, "FactionLathe");
+            foreach (var (good, material, voucher) in new[]
+                     {
+                         ("SheetPlastitanium1", "Plastitanium", "ShipVoucherTsfT0Recipe"),
+                         ("SheetPdvComposite1", "PdvComposite", "ShipVoucherPdvT0Recipe"),
+                     })
+            {
+                var goods = new HashSet<EntityUid> { MaterialMarketTest.Stack(entMan, grid, good, 40) };
+                Assert.That(market.WgPalletAdjustment(goods.First(), grid), Is.Zero, $"{material} shouldn't trade on the stock curve.");
+                Sale(entMan, grid, goods);
+
+                var stock = entMan.GetComponent<WGFactionStockComponent>(station).Materials;
+                Assert.That(stock.GetValueOrDefault(material), Is.EqualTo(2000), $"Half of the {material} should reach the faction's stock.");
+                Assert.That(TradeTestWorld.Stock(entMan, station, good), Is.EqualTo(20), $"Half of the {material} should reach the shelf.");
+                Assert.That(market.WgPalletAdjustment(MaterialMarketTest.Stack(entMan, grid, good, 40), grid), Is.Zero, $"{material} should pay the same after a sale.");
+
+                var recipe = server.ProtoMan.Index<LatheRecipePrototype>(voucher);
+                var cost = Cost(lathe, recipe);
+                research.AddLatheRecipe(lathe, voucher);
+                Assert.That(storage.GetMaterialAmount(lathe, material), Is.Zero);
+                Assert.That(lathes.TryAddToQueue(lathe, recipe, 1, lathe.Comp), Is.True);
+                Assert.That(lathes.TryStartProducing(lathe, lathe.Comp), Is.True, $"{voucher} should print from the stock alone.");
+                Assert.That(stock.GetValueOrDefault(material), Is.EqualTo(2000 - cost[material]));
+                lathes.FinishProducing(lathe);
+            }
+
+            Assert.That(Vouchers(entMan, grid), Is.EqualTo(2));
         });
 
         await pair.CleanReturnAsync();

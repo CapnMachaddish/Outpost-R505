@@ -225,6 +225,10 @@ public sealed partial class MarketSystem
         if (market.MarketDataList.FirstOrDefault(entry => entry.Prototype == good) is { } stock)
             market.MarketDataList.Upsert(good, -Math.Min(units, stock.Quantity), stock.Price);
 
+        // Only the goods on the curve are paid by how much a station holds.
+        if (!_tradeMarket.Profile(null).MaterialGoods.Contains(good))
+            return;
+
         var lag = EnsureComp<WGMaterialPriceLagComponent>(station);
         lag.Kept[good] = lag.Kept.GetValueOrDefault(good) + units;
     }

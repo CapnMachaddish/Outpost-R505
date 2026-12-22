@@ -124,7 +124,9 @@ readiness, queue and tooltip count it (`WgMaterialAmount`). Nothing refunds a st
 as sheets. A recipe qualifies only if its voucher has no price, is on the sale blacklist and has no material makeup
 (`IsShipVoucher`). Examining the station's material silo lists the stock. Pallets pay as if the kept half were still on the
 shelf (`WGMaterialPriceLagComponent.Kept`), so sellers are paid the same and a sale split into small lots gains nothing.
-Freight tops the shelf up to the target less what is kept, for the same reason.
+Freight tops the shelf up to the target less what is kept, for the same reason. Plastitanium and composite are kept too
+(`factionStockGoods`). They stay off the curve, so their pay is the same at any stock.
+
 Contraband (`WGTradeContrabandSystem`, `contrabandGoods`): the smuggling crate is sold by the Underground's fence vendor
 (`WGVendingMachineFence`) and bought well by every open chute, after the usual
 haul, at a fixed street price: sales never glut it, no event raises what chutes pay for it and buying it never makes

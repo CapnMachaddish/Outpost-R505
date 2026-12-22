@@ -803,6 +803,9 @@ public sealed partial class WGDrydockSystem
             EndBreak(console, comp, job, end);
         else if (end == JobEnd.Finished)
         {
+            if (job.Refits.Count == 0)
+                ReturnShares(job.Ship);
+
             Notify(console, comp, job, job.Skipped == 0
                 ? Loc.GetString("drydock-console-finished", ("ship", Name(job.Ship)))
                 : job.PaidInMaterials

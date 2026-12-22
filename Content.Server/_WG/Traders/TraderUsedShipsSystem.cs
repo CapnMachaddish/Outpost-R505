@@ -405,6 +405,8 @@ public sealed partial class TraderUsedShipsSystem : EntitySystem
         if (!_shipyard.TryAssignDeed(shuttle, idCard, buyer, _market.GetDesign(listing), listing.ShipName))
             return false;
         EntityManager.System<Content.Server._WG.Companies.WGCompanySystem>().MarkBoughtShip(shuttle, idCard);
+        // The lot sells far under list, so a chop shop goes by what was paid here.
+        EnsureComp<Content.Server._WG.Drydock.WGChopShareComponent>(shuttle).LotPrice = listing.Price;
         return true;
     }
 

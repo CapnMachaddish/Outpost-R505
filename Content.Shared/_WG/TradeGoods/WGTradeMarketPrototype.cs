@@ -182,6 +182,13 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public float FactionStockShare = 0.5f;
 
+    /// <summary>
+    /// Goods a faction keeps its share of besides <see cref="MaterialGoods"/>. Pallets pay the same for them however much a
+    /// station holds.
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> FactionStockGoods = new();
+
     /// <summary>What an ore counts as in a faction's stock, unit for unit, since no voucher is made of ore.</summary>
     [DataField]
     public Dictionary<ProtoId<MaterialPrototype>, ProtoId<MaterialPrototype>> FactionStockOres = new();
