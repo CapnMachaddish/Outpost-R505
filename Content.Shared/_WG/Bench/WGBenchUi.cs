@@ -105,6 +105,9 @@ public sealed class WGBenchUiState : BoundUserInterfaceState
 {
     /// <summary>Whether the viewer may issue, pardon and post. Anyone else only reads the laws.</summary>
     public bool Judge;
+
+    /// <summary>What the viewer themselves still owes the Bench.</summary>
+    public int Owed;
     public List<WGBenchDispatch> Dispatch = new();
     public List<WGBenchPersonView> Nearby = new();
     public List<WGBenchOrdinanceView> Ordinances = new();
@@ -136,6 +139,10 @@ public abstract class WGBenchAction;
 
 [Serializable, NetSerializable]
 public sealed class WGBenchRefreshAction : WGBenchAction;
+
+/// <summary>Pays the presser's own Bench debt.</summary>
+[Serializable, NetSerializable]
+public sealed class WGBenchPayAction : WGBenchAction;
 
 [Serializable, NetSerializable]
 public sealed class WGBenchRespondAction(int id) : WGBenchAction

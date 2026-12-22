@@ -22,6 +22,9 @@ public sealed class WGTradeRow
 
     /// <summary>When the good last turned scarce here, or null if it isn't.</summary>
     public TimeSpan? ScarceSince;
+
+    /// <summary>Whether a shortage opened here that sales haven't filled yet; see <c>WGTradeMarketSystem.Refilling</c>.</summary>
+    public bool Filling;
 }
 
 /// <summary>One station's market, on the grid its chutes stand on. Added on the first quote.</summary>

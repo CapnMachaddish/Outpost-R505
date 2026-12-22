@@ -48,6 +48,7 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
     [Dependency] private BountyContractSystem _board = default!;
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private Content.Server._WG.Companies.WGCompanySystem _companies = default!;
+    [Dependency] private Content.Server._WG.Contracts.WGContractSystem _contracts = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
     [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private MobStateSystem _mobs = default!;
@@ -390,6 +391,10 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
 
     private bool DepositAll(ICommonSession session, int amount)
     {
+        // An Ironman's account is frozen: their share waits in cash at a contracts board.
+        if (_contracts.TryHoldCash(session, amount))
+            return true;
+
         if (session.AttachedEntity is { } mob && HasComp<BankAccountComponent>(mob))
             return _bank.TryBankDeposit(mob, amount, false);
 

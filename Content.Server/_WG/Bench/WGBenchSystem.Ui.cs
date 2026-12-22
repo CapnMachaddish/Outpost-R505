@@ -46,11 +46,20 @@ public sealed partial class WGBenchSystem
         PushTerminal(ent, args.Actor);
     }
 
-    /// <summary>Carries out a button press from the app or terminal. Everything but a refresh needs a judge.</summary>
+    /// <summary>Carries out a button press from the app or terminal. Everything but a refresh and paying one's own debt needs a judge.</summary>
     private void Handle(EntityUid actor, WGBenchAction action)
     {
         if (action is WGBenchRefreshAction)
             return;
+
+        if (action is WGBenchPayAction)
+        {
+            var owed = PayDebt(actor, out var paid);
+            _popup.PopupEntity(paid > 0
+                ? Loc.GetString("wg-bench-pay-done", ("amount", paid), ("owed", owed))
+                : Loc.GetString("wg-bench-pay-nothing"), actor, actor);
+            return;
+        }
 
         if (!IsJudge(actor))
         {
@@ -99,13 +108,14 @@ public sealed partial class WGBenchSystem
             && distance <= range;
     }
 
-    /// <summary>What one viewer sees: the laws always, the ledger and nearby people only for a judge.</summary>
+    /// <summary>What one viewer sees: the laws and their own debt always, the ledger and nearby people only for a judge.</summary>
     public WGBenchUiState State(EntityUid viewer)
     {
         var judge = IsJudge(viewer);
         var state = new WGBenchUiState
         {
             Judge = judge,
+            Owed = TryComp<ActorComponent>(viewer, out var actor) ? Owed(actor.PlayerSession.UserId) : 0,
             Ordinances = _ordinances.Select(o => new WGBenchOrdinanceView
             {
                 Id = o.Id, Title = o.Title, Text = o.Text, Fine = o.Fine, Level = o.Level, PostedBy = o.PostedBy,

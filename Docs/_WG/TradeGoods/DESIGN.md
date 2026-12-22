@@ -113,10 +113,11 @@ level >= 1: factor = 1 - 1.2 x min(level - 1, 0.5)  level 1.25 = 0.7x, 1.5 = 0.4
 - Event modifiers (booms, rushes, blockades, raids, war) multiply on top. Events are capped together at `modifierCap`, and the whole
   price at 3x base.
 - Chutes keep refusing crates bought on their own station, so nothing can be bought and resold on the spot.
-- A chute takes a good off its table only below level 0.3, at the best rate any open chute lists. This keeps the approved rule that
+- A chute starts taking a good off its table below level 0.3, at the best rate any open chute lists, and keeps taking it to
+  0.5 (`refillLevel`), so a shortage is worth at least 24 crates. The vendors hold the good back as long. Freight ends it early. This keeps the approved rule that
   anyone can bring a dry station what it needs.
-- A station never buys a crate for more than it sells one. Below level 0.3 its chutes pay in full and its vendors sell none of the
-  good, so a crate brought to a dry station can't be bought back. From 0.3 up the vendors sell it, and a chute pays at most 0.9 of
+- A station never buys a crate for more than it sells one. While it refills, its chutes pay in full and its vendors sell none of the
+  good, so a crate brought to a dry station can't be bought back. After that the vendors sell it, and a chute pays at most 0.9 of
   the cheapest one's base price, times the events its vendors charge for. That limit is on the final price, so a rush, war or relief
   rate that vendors don't share can't lift it. It has no scarcity in it: a vendor's price trails its stock, so a shelf bought down
   at the old price could otherwise be sold back for more once the price caught up. It

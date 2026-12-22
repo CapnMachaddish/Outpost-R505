@@ -51,7 +51,7 @@ wg-contract-board-no-character = Contracts are signed in a character's name. Gho
 wg-contract-board-owed = You are owed {$pay} {$pay ->
         [one] thaler
        *[other] thalers
-    }. The money will be paid as soon as your account can take it.
+    }. It will be paid when you next open a contracts board.
 
 wg-contract-empty-offers = Nothing on the board matches your filters. New work goes up every few minutes.
 wg-contract-empty-accepted = You have no contracts. Any contract board will have work.
@@ -222,7 +222,7 @@ wg-contract-completed = "{$title}" is done. {$pay} {$pay ->
 wg-contract-completed-owed = "{$title}" is done. You are owed {$pay} {$pay ->
         [one] thaler
        *[other] thalers
-    }. The money will be paid as soon as your account can take it.
+    }. It will be paid when you next open a contracts board.
 wg-contract-failed = "{$title}" failed: {$reason} Any deposit is forfeit.
 wg-contract-void = "{$title}" was called off: {$reason} {$deposit ->
         [0] {""}
@@ -235,6 +235,14 @@ wg-contract-owed-paid = {$pay} {$pay ->
         [one] thaler owed from finished contracts was
        *[other] thalers owed from finished contracts were
     } paid to your account.
+wg-contract-owed-cash = {$pay} {$pay ->
+        [one] thaler owed to you from contracts and bounties was
+       *[other] thalers owed to you from contracts and bounties were
+    } handed to you in cash.
+wg-contract-cash-held = {$pay} {$pay ->
+        [one] thaler is
+       *[other] thalers are
+    } waiting for you in cash at any contracts board.
 wg-contract-owed-items = The items you earned while you were away have been handed to you.
 wg-contract-package-delivered = "{$title}": {$done} of {$count} delivered.
 wg-contract-anomaly-surveyed = "{$title}": {$done} of {$count} anomalies surveyed.

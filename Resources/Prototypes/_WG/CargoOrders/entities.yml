@@ -1,0 +1,8 @@
+# What a telepad packs an order of five or more hand-carried goods in. Worth nothing itself, so ordering never pays for the crate.
+- type: entity
+  parent: CrateGenericSteel
+  id: WGCrateCargoOrder
+  suffix: Cargo order
+  components:
+  - type: StaticPrice
+    price: 0

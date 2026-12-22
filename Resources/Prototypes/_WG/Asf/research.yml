@@ -104,7 +104,6 @@
   completetime: 20
   materials:
     Steel: 5000
-    Copper: 2500
     Plasteel: 2500
     Glass: 2500
 
@@ -115,7 +114,6 @@
   completetime: 30
   materials:
     Steel: 5000
-    Copper: 5000
     Plasteel: 5000
     Glass: 5000
     Plasma: 2500
@@ -125,11 +123,9 @@
   id: WGAsfVoucherLodestar
   result: WGAsfVoucherLodestar
   completetime: 100
-  materials: # matches the TSF tier-2 LPC; the Lodestar is a flagship
+  materials: # the TSF tier-2 LPC without its copper and lithium; the Lodestar is a flagship
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000

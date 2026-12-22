@@ -423,6 +423,9 @@ public sealed partial class MarketUiFragment : BoxContainer
         if (price.Stock is { } stock)
             row.AddChild(Dimmed(Loc.GetString("wg-market-price-stock", ("stock", stock)), 48));
 
+        if (price.Wanted is { } wanted)
+            row.AddChild(Dimmed(Loc.GetString("wg-market-price-wanted", ("count", wanted)), 60));
+
         row.AddChild(Dimmed(Loc.GetString("wg-market-price-weight", ("tonnes", price.Tonnes),
             ("perTonne", price.Tonnes > 0 ? (int) (price.Amount / price.Tonnes) : 0)), 78));
         var reason = Dimmed(price.Reason, 64);

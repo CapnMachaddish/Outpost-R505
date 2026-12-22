@@ -2,8 +2,10 @@ using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server.Popups;
 using Content.Server.Stack;
+using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._WG.Farming;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
@@ -46,6 +48,7 @@ public sealed partial class WGOrderBoardSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private TagSystem _tags = default!;
 
@@ -127,7 +130,7 @@ public sealed partial class WGOrderBoardSystem : EntitySystem
                 pay += order.Bonus;
 
             // Paid first: someone with no bank account keeps their goods rather than handing them over for nothing.
-            if (!_bank.TryBankDeposit(args.User, pay))
+            if (!TryPay(args.User, pay))
             {
                 _popup.PopupEntity(Loc.GetString("wg-order-no-account"), ent, args.User);
                 return;
@@ -142,6 +145,20 @@ public sealed partial class WGOrderBoardSystem : EntitySystem
                 ("count", count), ("name", Loc.GetString(order.Name)), ("pay", pay), ("left", posted.Count - posted.Filled)), ent, args.User);
             return;
         }
+    }
+
+    /// <summary>Pays into the bank, or an Ironman in cash, as their account is frozen.</summary>
+    private bool TryPay(EntityUid user, int pay)
+    {
+        if (!HasComp<IronmanComponent>(user))
+            return _bank.TryBankDeposit(user, pay);
+
+        foreach (var cash in _stack.SpawnMultiple("SpaceCash", pay, Transform(user).Coordinates))
+        {
+            _hands.PickupOrDrop(user, cash);
+        }
+
+        return true;
     }
 
     private void OnExamined(Entity<WGOrderBoardComponent> ent, ref ExaminedEvent args)

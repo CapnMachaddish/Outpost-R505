@@ -38,6 +38,8 @@
   priceSmoothing: 120
   # Under this level a good is scarce: chutes take it off their table, and after the delay it can be reported as a shortage.
   scarceLevel: 0.3
+  # Once scarce, chutes keep taking a good to this level, so a shortage is 24 crates or more and not one.
+  refillLevel: 0.5
   shortageClearLevel: 0.45
   shortageDelay: 900
   # The material prices of a station's console catch up this many seconds after a purchase or sale.

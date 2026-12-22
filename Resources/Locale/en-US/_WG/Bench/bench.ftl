@@ -73,6 +73,14 @@ wg-bench-post-title = Title
 wg-bench-post-text = What it forbids
 wg-bench-post = Post
 
+wg-bench-pay = Pay fines
+wg-bench-pay-owed = You owe the Bench { $owed } thlr.
+wg-bench-pay-done = You paid { $amount } thlr in fines. { $owed ->
+    [0] Your debt is cleared.
+   *[other] { $owed } thlr still owed.
+}
+wg-bench-pay-nothing = You have no money to pay with.
+
 wg-bench-error-not-judge = Only the Bench can do that.
 wg-bench-error-range = They need to be right in front of you.
 wg-bench-error-self = You can't ticket yourself.
@@ -90,7 +98,7 @@ wg-bench-ticket-charge = - { $title } ({ $level }): { $fine } thlr
 wg-bench-ticket-total = [bold]Fine: { $total } thlr. Penalty: { $level }.[/bold]
 wg-bench-ticket-capped = The charges add up to { $uncapped } thlr. The Bench's limit applies.
 wg-bench-ticket-paid = Taken from your account: { $paid } thlr. Owed: { $owed } thlr.
-wg-bench-ticket-debt = What you owe is taken from your earnings. Still owed after { $minutes } minutes, or over the Bench's limit, you are Wanted.
+wg-bench-ticket-debt = What you owe is taken from your earnings, or pay it at the Bench terminal by Central's security office. Still owed after { $minutes } minutes, or over the Bench's limit, you are Wanted.
 wg-bench-ticket-outlawry = You are outlawed. Any citizen may bring you before the Bench.
 wg-bench-ticket-notes = Notes: { $notes }
 

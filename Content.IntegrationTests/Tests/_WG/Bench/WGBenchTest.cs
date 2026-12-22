@@ -132,6 +132,26 @@ public sealed class WGBenchTest : InteractionTest
             Assert.That(Balance(), Is.EqualTo(24_000));
         });
 
+        // An offender pays what is left early, from the bank and then from the thalers in hand.
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(bench.Issue(judge, SPlayer, Charges(("WGLawDeepTrespass", 60_000)), "", "", out var owing), Is.Null);
+            Assert.That(owing!.Owed, Is.EqualTo(36_000));
+            Assert.That(bench.PayDebt(SPlayer, out var none), Is.EqualTo(36_000));
+            Assert.That(none, Is.Zero, "An empty bank and empty hands paid something.");
+
+            var cash = SEntMan.SpawnAttachedTo("SpaceCash", SEntMan.GetCoordinates(PlayerCoords));
+            SEntMan.System<Content.Server.Stack.StackSystem>().SetCount(cash, 40_000);
+            Assert.That(SEntMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(SPlayer, cash, checkActionBlocker: false), Is.True);
+            Assert.That(bench.PayDebt(SPlayer, out var paid), Is.Zero);
+            Assert.That(paid, Is.EqualTo(36_000));
+            Assert.That(SEntMan.GetComponent<Content.Shared.Stacks.StackComponent>(cash).Count, Is.EqualTo(4_000), "It took more than was owed.");
+            Assert.That(owing.Status, Is.EqualTo(WGBenchTicketStatus.Paid));
+            Assert.That(bench.Pardon(owing.Number, "test"), Is.True);
+            Assert.That(bank.TryBankWithdraw(SPlayer, 36_000), Is.True);
+            SEntMan.DeleteEntity(cash);
+        });
+
         // With no deadline, a ticket the bank can't cover turns overdue on the next update.
         WGBenchTicket? late = null;
         await Server.WaitAssertion(() =>

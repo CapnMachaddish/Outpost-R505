@@ -99,6 +99,8 @@ Balance Rework doc.
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml)
   - voucher costs only the faction material, on one ladder from fighter to T2
   - T3 and capitals cost ship parts, the faction material, steel, plasteel and fissile uranium
+  - vouchers from here down no longer cost copper or lithium, as the TSF and PDV ones stopped doing
+  - it was also less copper and lithium, which no voucher costs now
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml): generic T3 voucher
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/tsfmc.yml): generic T3 voucher
 - [`Resources/Prototypes/_Mono/Research/Rogue/rogue_misc.yml`](../../../Resources/Prototypes/_Mono/Research/Rogue/rogue_misc.yml): generic T3 voucher

@@ -14,7 +14,7 @@ wg-contract-story-finished = You have finished {$story}.{$reward ->
     [0] {""}
    *[other] {" "}{$reward} thalers have been paid to your account as well.
 }
-wg-contract-story-finished-owed = You have finished {$story}. The {$reward} thalers it pays are owed to you and will be paid when you next open a board or the Contracts app.
+wg-contract-story-finished-owed = You have finished {$story}. The {$reward} thalers it pays are owed to you and will be paid when you next open a contracts board.
 wg-contract-story-reward-thalers = {$story}: {$pay} thalers have been paid to your account.
 wg-contract-story-reward-items = {$story}: your reward is in your hands, or at your feet if your hands were full.
 wg-contract-reason-story-moved = your place in its story was changed.

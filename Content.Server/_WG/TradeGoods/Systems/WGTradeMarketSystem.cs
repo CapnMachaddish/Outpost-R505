@@ -198,9 +198,9 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         raise = Math.Min(raise, profile.ModifierCap);
         var raised = MathF.Min(price * raise, basePrice * profile.PriceCap);
 
-        // A station short of a good keeps it off its vendors and pays in full. Past that its vendors sell it, and its
+        // A station refilling a good keeps it off its vendors and pays in full. Past that its vendors sell it, and its
         // chutes pay less than a crate there ever cost, whatever raises the chute.
-        if (!Restocking(grid, good) && VendorCeiling(grid, good) is { } ceiling && raised > ceiling.Amount)
+        if (!Refilling(grid, good) && VendorCeiling(grid, good) is { } ceiling && raised > ceiling.Amount)
         {
             basePrice = ceiling.Base;
             raised = ceiling.Amount;

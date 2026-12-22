@@ -65,6 +65,10 @@ public sealed partial class WGBenchPanel : BoxContainer
     private readonly LineEdit _postFine = new() { MinWidth = 80 };
     private readonly OptionButton _postLevel = new();
 
+    // What the viewer owes, under every page.
+    private readonly BoxContainer _debtRow = new() { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(0, 4, 0, 0), Visible = false };
+    private readonly Label _debt = new() { HorizontalExpand = true };
+
     private readonly BoxContainer _dispatch = new() { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
     private readonly EntityUid? _loader;
     private EntityUid? _viewer;
@@ -106,6 +110,12 @@ public sealed partial class WGBenchPanel : BoxContainer
             AddChild(page);
         }
 
+        _debtRow.AddChild(_debt);
+        var pay = new Button { Text = Loc.GetString("wg-bench-pay") };
+        pay.OnPressed += _ => OnAction?.Invoke(new WGBenchPayAction());
+        _debtRow.AddChild(pay);
+        AddChild(_debtRow);
+
         SetTab(Tab.Ticket);
     }
 
@@ -117,6 +127,8 @@ public sealed partial class WGBenchPanel : BoxContainer
         _tabs[Tab.Dispatch].Visible = state.Judge;
         UpdateDispatch(state);
         _postForm.Visible = state.Judge;
+        _debtRow.Visible = state.Owed > 0;
+        _debt.Text = Loc.GetString("wg-bench-pay-owed", ("owed", state.Owed));
         if (!state.Judge && _tab != Tab.Laws)
             SetTab(Tab.Laws);
 

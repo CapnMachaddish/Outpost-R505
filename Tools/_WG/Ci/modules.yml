@@ -3229,6 +3229,9 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/CSec/lightning.yml
     module: Bench
     reason: Bench refit swapped one TOVEK hardpoint for a SHRIKE ion disruptor.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: Bench
+    reason: A Bench terminal in the hall outside the security office, where fines can be paid.
   - path: Resources/Maps/_Mono/POI/sevastopol.yml
     module: null
     reason: The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.

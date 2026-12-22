@@ -60,6 +60,7 @@
   ## Tickets
   Judges ticket from the Bench app on their PDA, or a Bench terminal. The offender must be standing close by. The fine comes out of their account straight away and the judge hands them the stamped ticket.
   - Whatever they can't pay is Bench debt. Half of everything they earn goes to it until it is cleared.
-  - Debt still owed after 30 minutes, or over 50,000, marks them Wanted until it is paid.
+  - Debt can be paid early at the Bench terminal by the security office at Central, from an account or with thalers in hand.
+- Debt still owed after 30 minutes, or over 50,000, marks them Wanted until it is paid.
   - An Outlawry ticket marks them Wanted at once and puts a bounty on them.
   - The Bench's limits: a law counts once per ticket, one ticket fines at most 200,000, and nobody is fined more than 400,000 in a round. Past that, the ticket still stands but the fine stops.

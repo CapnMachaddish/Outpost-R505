@@ -1,6 +1,9 @@
 # Shop chits: a fifth off one purchase at a station's vendors or counters, up to 5,000 thalers, then spent.
 # Transferable. From favours, some contracts and faction scrip stores.
 
+- type: Tag
+  id: WGContractChit
+
 - type: entity
   abstract: true
   parent: BaseItem
@@ -17,6 +20,9 @@
     sprite: _Mono/Objects/Misc/lpcnew.rsi
   - type: StaticPrice
     price: 0
+  - type: Tag
+    tags:
+    - WGContractChit
 
 - type: entity
   parent: WGContractChitBase
@@ -195,6 +201,7 @@
   - type: Tag
     tags:
     - SafetyDepositBlacklist
+    - WGContractChit
 
 # A commendation ribbon, worn at the neck; named for the contractor that awards it.
 - type: entity

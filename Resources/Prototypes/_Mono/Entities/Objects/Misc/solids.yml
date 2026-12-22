@@ -15,7 +15,7 @@
     - WGBaggable
   # WOLFGATE END
   - type: StaticPrice
-    price: 10000 # worth a lot but expensive to make
+    price: 20000 # WOLFGATE(WolfChem): 800 a unit, between crystal and cocaine, 10000 -> 20000
   - type: Food
   - type: FlavorProfile
     flavors:

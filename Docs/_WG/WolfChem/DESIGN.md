@@ -109,7 +109,7 @@ Check that `Solution`'s net serialisation carries the new field to clients; the 
   tester each shift. A reaction with no entry
   has factor 1.0, so existing chemistry passes grades through unchanged.
 - **Botany.** A component `WGProducePurity` on produce sets the grade of its solution from the plant's potency
-  (`lerp(0.5, 1.0, potency / 100)`). Opt-in per plant; only the narcotic plants get it at first. **Open:**
+  (`lerp(0.7, 1.0, potency / 100)`). Opt-in per plant; only the narcotic plants get it at first. **Open:**
   applying it to all produce would change every botany medicine and is a separate balance decision.
 - **Fixed grades.** A component `WGSolutionPurity` (`solution`, `reagents: {id: grade}`) applied at map init, for
   vendor stock, dealer stock and loot.

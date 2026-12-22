@@ -671,7 +671,7 @@ public sealed partial class WGContractSystem : EntitySystem
         if (amount <= 0)
             return true;
 
-        if (MobOf(holder) is { } mob && _bank.TryBankDeposit(mob, amount))
+        if (MobOf(holder) is { } mob && !PaidInCash(mob) && _bank.TryBankDeposit(mob, amount))
             return true;
 
         _owed[holder] = _owed.GetValueOrDefault(holder) + amount;
@@ -689,11 +689,24 @@ public sealed partial class WGContractSystem : EntitySystem
         return _players.TryGetSessionById(holder.User, out var session) ? session : null;
     }
 
-    /// <summary>Pays what a holder is owed, and hands over items they earned while away, if they can be paid now.</summary>
-    private void PayOwed(WGContractHolder holder)
+    /// <summary>
+    /// Pays what a holder is owed, and hands over items they earned while away, if they can be paid now. An Ironman is
+    /// paid in cash, only where there is cash to be had: <paramref name="cash"/>.
+    /// </summary>
+    private void PayOwed(WGContractHolder holder, bool cash = false)
     {
         GiveOwedItems(holder);
-        if (!_owed.TryGetValue(holder, out var owed) || MobOf(holder) is not { } mob || !_bank.TryBankDeposit(mob, owed))
+        if (!_owed.TryGetValue(holder, out var owed) || MobOf(holder) is not { } mob)
+            return;
+
+        if (PaidInCash(mob))
+        {
+            if (cash && owed > 0)
+                PayCash(holder, mob, owed);
+            return;
+        }
+
+        if (!_bank.TryBankDeposit(mob, owed))
             return;
 
         _owed.Remove(holder);

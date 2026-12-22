@@ -8,7 +8,7 @@ namespace Content.Server._WG.WolfChem.Purity;
 public sealed partial class WGProducePurityComponent : Component
 {
     [DataField]
-    public float MinPurity = 0.5f;
+    public float MinPurity = 0.7f;
 
     [DataField]
     public float MaxPurity = 1f;

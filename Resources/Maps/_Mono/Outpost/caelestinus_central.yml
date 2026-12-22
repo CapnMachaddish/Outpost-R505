@@ -76292,6 +76292,13 @@ entities:
       pos: -40.46031,-25.05595
     - type: Physics
       canCollide: False
+- proto: WGBenchTerminal
+  entities:
+  - uid: 11300
+    components:
+    - type: Transform
+      parent: 1
+      pos: -9.5,16.5
 - proto: WGComputerMilitaryCounter
   entities:
   - uid: 6481

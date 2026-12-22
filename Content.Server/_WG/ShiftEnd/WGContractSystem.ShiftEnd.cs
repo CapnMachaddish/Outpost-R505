@@ -11,13 +11,13 @@ public sealed partial class WGContractSystem
         return HolderOf(mob) is { } holder ? _owed.GetValueOrDefault(holder) : 0;
     }
 
-    /// <summary>Pays what a player's character is owed into their bank; the amount paid, or 0.</summary>
+    /// <summary>Pays what a player's character is owed into their bank, or into an Ironman's hands; the amount paid, or 0.</summary>
     public int CollectOwed(EntityUid mob)
     {
         if (HolderOf(mob) is not { } holder || !_owed.TryGetValue(holder, out var owed))
             return 0;
 
-        PayOwed(holder);
+        PayOwed(holder, cash: true);
         return _owed.ContainsKey(holder) ? 0 : owed;
     }
 

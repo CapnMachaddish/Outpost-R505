@@ -587,16 +587,17 @@ namespace Content.Server.Cargo.Systems
             if (!PopFrontOrder(consoleUidList, orderDB, out var order))
                 return false;
 
-            return FulfillOrder(order, spawn, paperProto);
+            return FulfillOrder(order, spawn, paperProto, WgTakeBatch(orderDB, order)); // WOLFGATE(CargoOrders): goods that can be carried come together
         }
 
         /// <summary>
         /// Fulfills the specified cargo order and spawns paper attached to it.
         /// </summary>
-        private bool FulfillOrder(CargoOrderData order, EntityCoordinates spawn, string? paperProto)
+        private bool FulfillOrder(CargoOrderData order, EntityCoordinates spawn, string? paperProto, int count = 1) // WOLFGATE(CargoOrders): how many to send
         {
             // Create the item itself
-            var item = Spawn(order.ProductId, spawn);
+            // WOLFGATE(CargoOrders): a large order comes in a crate, which takes the invoice
+            var item = WgSpawnBatch(order, count, spawn, out var wgName);
 
             // Ensure the item doesn't start anchored
             _transformSystem.Unanchor(item, Transform(item));
@@ -612,7 +613,7 @@ namespace Content.Server.Cargo.Systems
                 _paperSystem.SetContent((printed, paper), Loc.GetString(
                         "cargo-console-paper-print-text",
                         ("orderNumber", order.OrderId),
-                        ("itemName", MetaData(item).EntityName),
+                        ("itemName", wgName), // WOLFGATE(CargoOrders): the goods, not the crate they came in
                         ("orderQuantity", order.OrderQuantity),
                         ("requester", order.Requester),
                         ("reason", order.Reason),

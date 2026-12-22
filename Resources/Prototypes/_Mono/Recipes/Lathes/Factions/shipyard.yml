@@ -245,6 +245,7 @@
     # WOLFGATE END
 
 #USSP
+# WOLFGATE(FactionBalance): vouchers from here down no longer cost copper or lithium, as the TSF and PDV ones stopped doing
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
@@ -254,7 +255,6 @@
   materialDiscountScale: 0.2
   materials:
     Steel: 5000
-    Copper: 5000
     Plasteel: 5000
     Glass: 5000
     Plasma: 2500
@@ -268,9 +268,7 @@
   materials:
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 5000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -286,9 +284,7 @@
   materials:
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 5000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -304,9 +300,7 @@
   materials:
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -325,9 +319,7 @@
   materials:
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -339,12 +331,10 @@
   result: ShipVoucherMieyoSenkusha
   completetime: 30
   materialDiscountScale: 0.2
-  materials: # more steel less copper/lithium
+  materials: # more steel # WOLFGATE(FactionBalance): it was also less copper and lithium, which no voucher costs now
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 20000
-    Copper: 5000
     Plasteel: 5000
-    Lithium: 5000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -361,9 +351,7 @@
   materials:
     WGShipParts: 50000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -380,9 +368,7 @@
   materials:
     WGShipParts: 100000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 15000
-    Copper: 10000
     Plasteel: 24000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -400,9 +386,7 @@
   materials:
     WGShipParts: 100000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 15000
-    Copper: 20000
     Plasteel: 12000
-    Lithium: 20000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -420,9 +404,7 @@
   materials:
     WGShipParts: 200000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 30000
-    Copper: 10000
     Plasteel: 30000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000
@@ -440,7 +422,6 @@
   materialDiscountScale: 0.2
   materials:
     Steel: 5000
-    Copper: 5000
     Plasteel: 5000
     Glass: 5000
     Plasma: 2500
@@ -462,9 +443,7 @@
   materials: # Make cheaper once it requires research!
     WGShipParts: 20000 # WOLFGATE(TradeGoods): ship vouchers use ship parts from ship component crates
     Steel: 7500
-    Copper: 7500
     Plasteel: 4000
-    Lithium: 4000
     Glass: 4000
     Plasma: 4000
     Gold: 4000

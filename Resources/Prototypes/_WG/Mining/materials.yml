@@ -1,4 +1,4 @@
-# One crystallizer batch of plastitanium.
+# Five sheets, as uplinks and supply crates hand them out.
 - type: entity
   parent: SheetPlastitanium
   id: WGSheetPlastitanium5
@@ -6,3 +6,12 @@
   components:
   - type: Stack
     count: 5
+
+# One crystallizer batch of plastitanium.
+- type: entity
+  parent: SheetPlastitanium
+  id: WGSheetPlastitanium8
+  suffix: 8
+  components:
+  - type: Stack
+    count: 8

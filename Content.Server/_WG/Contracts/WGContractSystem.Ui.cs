@@ -43,7 +43,7 @@ public sealed partial class WGContractSystem
     {
         if (HolderOf(args.Actor) is { } holder)
         {
-            PayOwed(holder);
+            PayOwed(holder, cash: true);
             if (ent.Comp.Board == HollowBoard && IsIndependent(args.Actor))
                 _contacts.Add(holder);
         }

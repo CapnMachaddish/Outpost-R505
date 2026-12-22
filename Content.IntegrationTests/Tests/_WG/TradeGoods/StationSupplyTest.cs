@@ -238,6 +238,51 @@ public sealed class StationSupplyTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A shortage that one crate would end keeps taking crates to the refill level, and sells none of them meanwhile.</summary>
+    [Test]
+    public async Task AShortageTakesCratesToTheRefillLevel()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var market = entMan.System<WGTradeMarketSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            entMan.System<WGTradeRushSystem>().Clear();
+            var chute = TradeTestWorld.MarketChute(entMan, map);
+            var dispenser = entMan.GetComponent<DispenserComponent>(chute);
+            var grid = map.Grid.Owner;
+            TradeTestWorld.Station(entMan, map, new Vector2(0f, 60f), "WG test payer", "CargoChuteBaikal");
+            entMan.SpawnAttachedTo(Vendor, map.GridCoords);
+            var profile = market.Profile(grid);
+            var scarce = (int) MathF.Ceiling(profile.StockTarget * profile.ScarceLevel);
+            var full = (int) MathF.Ceiling(profile.StockTarget * profile.RefillLevel);
+
+            market.SetVendorStock(grid, Luxuries, scarce - 1);
+            Assert.That(market.RefillLeft(grid, dispenser, Luxuries), Is.EqualTo(full - scarce + 1));
+
+            for (var stock = scarce; stock < full; stock++)
+            {
+                Assert.That(market.Quote(chute, Luxuries), Is.Not.Null, $"The chute stopped buying at {stock - 1} crates.");
+                market.AddStock(grid, Luxuries, 1f);
+                Assert.That(market.ForSale(grid, Luxuries), Is.Zero, $"The vendor sold from a shelf of {stock} still being refilled.");
+            }
+
+            market.AddStock(grid, Luxuries, 1f);
+            Assert.That(market.Quote(chute, Luxuries), Is.Null, "A refilled shelf should stop taking crates.");
+            Assert.That(market.RefillLeft(grid, dispenser, Luxuries), Is.Null);
+            Assert.That(market.ForSale(grid, Luxuries), Is.EqualTo(full - scarce));
+
+            // Bought back down to the scarce level, it is not short again.
+            market.AddStock(grid, Luxuries, scarce - full);
+            Assert.That(market.Quote(chute, Luxuries), Is.Null, "Buying a shelf down shouldn't open a shortage.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A good on no such manifest would run out for good at a quiet server.</summary>
     [Test]
     public async Task EveryVendorGoodComesByFreightAtAnyPlayerCount()

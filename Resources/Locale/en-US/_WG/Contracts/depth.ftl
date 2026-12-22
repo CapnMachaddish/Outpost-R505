@@ -28,6 +28,6 @@ wg-contract-stage-paid = "{$title}": stage {$stage} done. {$pay} {$pay ->
 wg-contract-stage-paid-owed = "{$title}": stage {$stage} done. You are owed {$pay} {$pay ->
         [one] thaler
        *[other] thalers
-    }. The money will be paid as soon as your account can take it.
+    }. It will be paid when you next open a contracts board.
 wg-contract-reason-stage = its next stage could not be set up.
 wg-contract-stage-share = {$percent}% of the pay

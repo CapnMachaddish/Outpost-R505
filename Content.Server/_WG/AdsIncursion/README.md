@@ -26,7 +26,8 @@ it died in. Every spesos bounty is multiplied by the `population` bracket's `bou
 query it.
 
 ADS crews are numob mobs with traits of their own, named on `WGCrewProfileAds`. On foot `WGAdsAutomaton`
-(`Resources/Prototypes/_WG/AdsIncursion/numob.yml`) lets them see in the dark and never duck between bursts. Their
+(`Resources/Prototypes/_WG/AdsIncursion/numob.yml`) lets them see in the dark and never duck between bursts. A wrecked
+automaton sells for 3,000 thalers (`MobPrice` on `WGMobCrewBodyIpc`). Their
 ships fight by `WGShipDoctrineMachine` (ShipTactics): every unit alike, with no runs, no temper and no pack retreat,
 though a single ship still falls back while its hull is under 0.5 or its shield is down. Two or more sweeps and
 sentinels sent at one ship shadow it until all are in place, for 20 s at most (a lone ship goes straight in), enclose it, take stations as two wings, cross its bow

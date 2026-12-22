@@ -315,7 +315,8 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
                     continue;
 
                 card.Prices.Add(new WGMarketPrice(_market.GoodName(good), quote.Amount, quote.Factor,
-                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), quote.Factor >= profile.Highlight, null, Shelf(grid, good, profile)));
+                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), quote.Factor >= profile.Highlight, null, Shelf(grid, good, profile),
+                    _market.RefillLeft(grid, dispenser, good)));
             }
 
             station.Prices.Sort((a, b) => b.Amount.CompareTo(a.Amount));

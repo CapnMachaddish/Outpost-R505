@@ -15,6 +15,11 @@
   - type: TemperatureImmunity
   - type: Speech
     speechVerb: WGAdsSynth
+  # Salvage: a wrecked unit sells for its full price, where any other dead body is worth next to nothing.
+  - type: MobPrice
+    price: 3000
+    deathPenalty: 1
+    labGrownPenalty: 1
 
 # The Automated Defense System's units: positronic automatons that need no air and shrug off vacuum and its cold. Every crew is at
 # the top of the ladder, and its hulls come plated in durasteel: the system fires on nobody first, so what it does fight
