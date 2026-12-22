@@ -7,8 +7,11 @@ add one (up to 10). The filter button beside the input line edits the selected t
 messages it holds that the selected tab hides. Tabs are the same in every chat box and are saved in the client CVar
 `wg.chat_tabs`; an empty value gives the defaults (All, Local, Radio, OOC).
 
-The default All tab shows every channel but OOC, saved as `*,-OOC`; OOC has its own tab, and All counts nothing unread
-for it. Tabs saved before that change which were still on every channel (`*`) lose OOC once
+OOC relayed from Discord has a channel of its own (`DiscordOOC`), so a player can untick it and keep the server's OOC. A
+tab saved before it existed shows it if it shows OOC (`wg.chat_tabs_discord_ooc_added`, done once).
+
+The default All tab shows every channel but the two OOC ones, saved as `*,-OOC,-DiscordOOC`; OOC has its own tab, and All
+counts nothing unread for it. Tabs saved before that change which were still on every channel (`*`) lose OOC once
 (`wg.chat_tabs_all_ooc_removed`); a player who ticks OOC on a tab again keeps it.
 
 The pop-out button at the end of the tab row moves the tabs and the log into their own OS window, for another monitor.
@@ -81,11 +84,16 @@ when a filter first reveals it.
 
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): collapses the chat window, unbound
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): collapses the chat window
+- [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs)
+- [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs)
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs)
   - a line whose markup does not parse is shown as text instead of throwing out of a refill
   - a line whose tags fail to lay out is shown as text instead of throwing out of a refill
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs)
   - a collapsed box can't be resized either
   - the input line left behind by a popped-out or collapsed log can't be resized
+- [`Content.Server/Chat/Managers/ChatManager.cs`](../../../Content.Server/Chat/Managers/ChatManager.cs): a channel of its own, so players can hide it
+- [`Content.Shared/Chat/ChatChannel.cs`](../../Chat/ChatChannel.cs): OOC relayed from Discord, filtered apart from the server's own
+- [`Content.Shared/Chat/ChatChannelExtensions.cs`](../../Chat/ChatChannelExtensions.cs)
 
 <!-- WOLFGATE-GENERATED END -->

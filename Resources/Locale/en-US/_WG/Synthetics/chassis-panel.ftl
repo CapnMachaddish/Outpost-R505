@@ -35,6 +35,8 @@ wg-chassis-overclock-auto-off = Overclock off. { $reason }
 
 wg-chassis-mute-software-on = Software faults muted.
 wg-chassis-mute-software-off = Software faults shown.
+wg-chassis-mute-battery-on = Low battery sound muted.
+wg-chassis-mute-battery-off = Low battery sound on.
 
 wg-chassis-status-nominal = All systems nominal.
 wg-chassis-status-shutdown = Shut down. Awaiting power.

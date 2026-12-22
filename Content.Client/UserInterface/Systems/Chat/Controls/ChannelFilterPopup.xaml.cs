@@ -23,6 +23,7 @@ public sealed partial class ChannelFilterPopup : Popup
         ChatChannel.LOOC,
         ChatChannel.SubtleOOC, // WOLFGATE(Subtle)
         ChatChannel.OOC,
+        ChatChannel.DiscordOOC, // WOLFGATE(ChatTabs)
         ChatChannel.Dead,
         ChatChannel.Admin,
         ChatChannel.AdminAlert,

@@ -1,4 +1,5 @@
 using Content.Shared._HL.Silicons.Synths.Battery;
+using Content.Shared._WG.Synthetics; // WOLFGATE(Synthetics)
 using Content.Server.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Mobs;
@@ -140,9 +141,12 @@ public sealed partial class SynthBatteryPowerSystem : EntitySystem
             return;
 
         if (ent.Comp.BatteryLowText != null)
-            _popup.PopupEntity(Loc.GetString(ent.Comp.BatteryLowText), ent, PopupType.LargeCaution);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.BatteryLowText), ent, ent, PopupType.LargeCaution); // WOLFGATE(Synthetics): only the synth sees the warning
 
-        PlaySound(ent, ent.Comp.BatteryLowSound);
+        // WOLFGATE(Synthetics) START: only the synth hears it, unless muted on the chassis panel
+        if (ent.Comp.BatteryLowSound != null && !(TryComp(ent, out WGChassisComponent? chassis) && chassis.MuteBattery))
+            _audio.PlayEntity(ent.Comp.BatteryLowSound, ent, ent);
+        // WOLFGATE END
     }
 
     private static float GetChargeLevel(Entity<BatteryComponent> battery)

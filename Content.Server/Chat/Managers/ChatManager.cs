@@ -200,7 +200,7 @@ internal sealed partial class ChatManager : IChatManager
             return;
         }
         var wrappedMessage = Loc.GetString("chat-manager-send-hook-ooc-wrap-message", ("senderName", sender), ("message", FormattedMessage.EscapeText(message)));
-        ChatMessageToAll(ChatChannel.OOC, message, wrappedMessage, source: EntityUid.Invalid, hideChat: false, recordReplay: true);
+        ChatMessageToAll(ChatChannel.DiscordOOC, message, wrappedMessage, source: EntityUid.Invalid, hideChat: false, recordReplay: true); // WOLFGATE(ChatTabs): a channel of its own, so players can hide it
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Hook OOC from {sender}: {message}");
     }
 

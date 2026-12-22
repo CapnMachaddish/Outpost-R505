@@ -181,11 +181,36 @@ public sealed class ChatTabsTest : InteractionTest
             _tabs.Load("All=*|Mine=OOC");
             Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
             Assert.That(_tabs.Tabs[1].Channels, Is.EqualTo(ChatChannel.OOC));
-            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Is.EqualTo("All=*,-OOC|Mine=OOC"));
+            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Is.EqualTo("All=*,-OOC,-DiscordOOC|Mine=OOC"));
 
             // After that, a tab put back on every channel stays there.
             _tabs.Load("All=*|Mine=OOC");
             Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.AllChannels));
+        });
+    }
+
+    /// <summary>Discord's OOC is a channel of its own, and a tab saved before it was shows it where it shows OOC, once.</summary>
+    [Test]
+    public async Task DiscordOocFollowsOocOnSavedTabs()
+    {
+        await Prepare();
+
+        await Client.WaitAssertion(() =>
+        {
+            _cfg.SetCVar(WolfgateCVars.ChatTabsDiscordOocAdded, false);
+            _tabs.Load("All=*,-OOC|Mine=OOC|Close=Local");
+            Assert.Multiple(() =>
+            {
+                Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
+                Assert.That(_tabs.Tabs[1].Channels, Is.EqualTo(ChatChannel.OOC | ChatChannel.DiscordOOC));
+                Assert.That(_tabs.Tabs[2].Channels, Is.EqualTo(ChatChannel.Local));
+            });
+
+            // Taken off after that, it stays off, and only the relayed lines go.
+            _tabs.Load("Mine=OOC");
+            Say(ChatChannel.OOC, "from the game");
+            Say(ChatChannel.DiscordOOC, "from discord");
+            AssertLogShowsSelectedTab(new[] { "from the game" }, new[] { "from discord" });
         });
     }
 
@@ -440,13 +465,14 @@ public sealed class ChatTabsTest : InteractionTest
             Assert.That(_tabs.Move(3, 5), Is.EqualTo(3), "a move off the end does nothing");
 
             var saved = _cfg.GetCVar(WolfgateCVars.ChatTabs);
-            Assert.That(saved, Does.EndWith("|Deadchat=Dead|OOC=LOOC,SubtleOOC,OOC"));
+            Assert.That(saved, Does.EndWith("|Deadchat=Dead|OOC=LOOC,SubtleOOC,OOC,DiscordOOC"));
 
             // Deleting the selected tab selects its neighbour.
             _tabs.Remove(3);
             Assert.That(_tabs.Tabs, Has.Count.EqualTo(4));
             Assert.That(_tabs.Selected, Is.EqualTo(3));
-            Assert.That(_tabs.SelectedTab.Channels, Is.EqualTo(ChatChannel.OOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
+            Assert.That(_tabs.SelectedTab.Channels, 
+                Is.EqualTo(ChatChannel.OOC | ChatChannel.DiscordOOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
 
             // The saved value brings the same tabs back.
             saved = _cfg.GetCVar(WolfgateCVars.ChatTabs);

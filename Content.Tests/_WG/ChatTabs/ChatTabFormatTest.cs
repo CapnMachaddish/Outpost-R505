@@ -37,7 +37,7 @@ public sealed class ChatTabFormatTest
     public void AllButSomeRoundTrips()
     {
         var saved = ChatTab.Format(new[] { new ChatTab("All", ChatTab.DefaultAllChannels) });
-        Assert.That(saved, Is.EqualTo("All=*,-OOC"));
+        Assert.That(saved, Is.EqualTo("All=*,-OOC,-DiscordOOC"));
         Assert.That(ChatTab.Parse(saved)[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
 
         var read = ChatTab.Parse("Most=* , -OOC , -LOOC, -Bogus");

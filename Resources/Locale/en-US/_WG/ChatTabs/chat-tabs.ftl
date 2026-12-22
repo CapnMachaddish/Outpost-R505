@@ -3,6 +3,7 @@ wg-chat-tabs-default-local = Local
 wg-chat-tabs-default-radio = Radio
 wg-chat-tabs-default-ooc = OOC
 wg-chat-tabs-new-name = New tab
+hud-chatbox-channel-DiscordOOC = Discord OOC
 wg-chat-tabs-unread = { $name } ({ $count })
 
 wg-chat-tabs-add = Add a tab

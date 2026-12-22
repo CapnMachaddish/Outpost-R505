@@ -27,6 +27,7 @@ channels. The shortband key left the loadout menu, but still exists for intercom
 - [`Content.Server/Radio/EntitySystems/HeadsetSystem.cs`](../../../Content.Server/Radio/EntitySystems/HeadsetSystem.cs): a headset on a map being edited stays as its prototype has it, whatever is built in
 - [`Content.Shared/Radio/EntitySystems/EncryptionKeySystem.cs`](../../Radio/EntitySystems/EncryptionKeySystem.cs)
   - channels the radio has without a key
+  - someone whose own body holds the keys always sees their channels
   - a keyless radio still lists its built-in channels
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): synthetics have shortband
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): shortband is built into every headset

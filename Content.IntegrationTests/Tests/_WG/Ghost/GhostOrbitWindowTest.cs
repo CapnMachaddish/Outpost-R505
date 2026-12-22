@@ -65,7 +65,7 @@ public sealed class GhostOrbitWindowTest : InteractionTest
 
     /// <summary>
     /// The Faction view puts players and ships under their faction, the unaligned last; the Place view puts everything
-    /// under where it is, the sector first.
+    /// under where it is, the sector first; the Status view puts all players under alive, critical, SSD or dead.
     /// </summary>
     [Test]
     public async Task ViewsGroupByFactionAndByPlace()
@@ -77,6 +77,7 @@ public sealed class GhostOrbitWindowTest : InteractionTest
             new() { Entity = Player, Name = "Free trader", Category = GhostOrbitCategory.Alive, Place = "Asclepiu", PlaceOrder = 1 },
             new() { Entity = Player, Name = "Marine", Category = GhostOrbitCategory.Alive, Faction = "Trans-Solarian Federation", Place = "Sector" },
             new() { Entity = Player, Name = "Frigate", Category = GhostOrbitCategory.Ship, Faction = "Trans-Solarian Federation", Place = "Sector" },
+            new() { Entity = Player, Name = "Fallen marine", Category = GhostOrbitCategory.Dead, Faction = "Trans-Solarian Federation", Place = "Sector" },
         };
 
         List<string> Titles() => window.FindControl<BoxContainer>("Sections").Children
@@ -88,7 +89,7 @@ public sealed class GhostOrbitWindowTest : InteractionTest
             window = new GhostOrbitWindow();
             window.OpenCentered();
             window.FindControl<Button>("FactionViewButton").Pressed = true;
-            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { false });
+            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { GhostOrbitWindow.GhostOrbitView.Faction });
             receive.Invoke(window, new object[] { new GhostOrbitTargetsEvent(targets) });
         });
         await RunTicks(2);
@@ -100,14 +101,21 @@ public sealed class GhostOrbitWindowTest : InteractionTest
             Assert.That(titles[0], Does.Contain("Trans-Solarian Federation"), "A faction comes before the unaligned.");
             Assert.That(titles[1], Does.Contain("Independent"));
 
-            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { true });
+            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { GhostOrbitWindow.GhostOrbitView.Place });
             titles = Titles();
             Assert.That(titles, Has.Count.EqualTo(2), string.Join(", ", titles));
             Assert.That(titles[0], Does.Contain("Sector"), "The sector comes before the worlds.");
             Assert.That(titles[1], Does.Contain("Asclepiu"));
 
+            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { GhostOrbitWindow.GhostOrbitView.Status });
+            titles = Titles();
+            Assert.That(titles, Has.Count.EqualTo(3), string.Join(", ", titles));
+            Assert.That(titles[0], Does.Contain("Alive"), "Every living player is in one section, whatever their faction.");
+            Assert.That(titles[1], Does.Contain("Dead"));
+            Assert.That(titles[2], Does.Contain("Ships"));
+
             // Leave the session's view as players start with it.
-            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { false });
+            typeof(GhostOrbitWindow).GetMethod("SetView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, new object[] { GhostOrbitWindow.GhostOrbitView.Faction });
             window.Close();
         });
     }

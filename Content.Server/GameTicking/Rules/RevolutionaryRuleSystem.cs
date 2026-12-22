@@ -51,6 +51,7 @@ public sealed partial class RevolutionaryRuleSystem : GameRuleSystem<Revolutiona
     [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private StationSystem _stationSystem = default!;
+    [Dependency] private Content.Server._WG.RoundEndNames.WGRoundEndNameSystem _wgRoundEndNames = default!; // WOLFGATE(RoundEndNames)
 
     //Used in OnPostFlash, no reference to the rule component is available
     public readonly ProtoId<NpcFactionPrototype> RevolutionaryNpcFaction = "Revolutionary";
@@ -112,7 +113,7 @@ public sealed partial class RevolutionaryRuleSystem : GameRuleSystem<Revolutiona
 
             args.AddLine(Loc.GetString("rev-headrev-name-user",
                 ("name", name),
-                ("username", data.UserName),
+                ("username", _wgRoundEndNames.Shown(data.UserId, data.UserName)), // WOLFGATE(RoundEndNames): was data.UserName
                 ("count", count)));
 
             // TODO: someone suggested listing all alive? revs maybe implement at some point

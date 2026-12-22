@@ -36,7 +36,7 @@ Join as <rank> in the Companies list without applying.
 Each rank (and the owner's) can have a loadout of up to twenty entries from the loadouts any ship crew job can pick in the
 character loadout. At every spawn as that character, the company pays for each entry while its account covers it (once
 per member per round, so respawning can't farm it), then the member's bank, and anything neither can pay for is skipped. The items go into the bag, or the hands if it's full.
-Custom rank icons also replace the job icon on HUDs, the examine card, the ghost orbit menu, the crew manifest, crew
+Custom rank icons are drawn beside the job icon on HUDs, and replace it on the examine card, the ghost orbit menu, the crew manifest, crew
 monitoring and criminal records: the ID carries the rank, and the station record and suit sensor status copy it.
 Job icon presets in the rank icon editor are read by the client (`WGIconPixelReader`), which draws the icon once into a
 small render target. Reading single pixels off the loaded texture copies its whole atlas for each one and ran clients
@@ -57,7 +57,7 @@ highlights a company). Members also get Overview, Members, Ranks, Ledger and Set
 (pencil, fill, colour pick, palette and the character creator's colour picker, PNG import averaged down to fit) for
 ranks with Design, and the Ranks tab the same editor at 8x8 for each rank's job icon. A member's ID carries their rank
 (`WGCompanyRankIconComponent`; the owner shows the top rank's), every spawned body gets `WGCompanyRankHudComponent`,
-and the client's `WGCompanyRankHudSystem` swaps the HUD job icon for the rank icon, drawn from an in-memory content
+and the client's `WGCompanyRankHudSystem` draws the rank icon beside the HUD job icon, from an in-memory content
 root (`WGCompanyIconResources`). Icons are raw RGBA on the rank row and pushed to every client when they change; logos are raw RGBA in the company row, sent to clients by version on request (`companyart` wipes or
 locks them). Overview links to Crew Setup to find or start company crews, and Crew Setup offers the company when
 creating a crew and on the crew's front page.
@@ -159,6 +159,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 
 ### Shared
 
+- [`Content.Shared/_WG/Companies/StatusIconData.Companies.cs`](../../../Content.Shared/_WG/Companies/StatusIconData.Companies.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyCVars.cs`](../../../Content.Shared/_WG/Companies/WGCompanyCVars.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyIdComponent.cs`](../../../Content.Shared/_WG/Companies/WGCompanyIdComponent.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyLoadouts.cs`](../../../Content.Shared/_WG/Companies/WGCompanyLoadouts.cs)
@@ -223,6 +224,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
 - [`Content.Client/Medical/CrewMonitoring/CrewMonitoringWindow.xaml.cs`](../../../Content.Client/Medical/CrewMonitoring/CrewMonitoringWindow.xaml.cs): rank icon
 - [`Content.Client/RoundEnd/RoundEndSummaryWindow.cs`](../../../Content.Client/RoundEnd/RoundEndSummaryWindow.cs): one bad tag in this text threw and lost the whole window
+- [`Content.Client/StatusIcon/StatusIconOverlay.cs`](../../../Content.Client/StatusIcon/StatusIconOverlay.cs): a company rank icon sits beside the job icon
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
   - test players have no playtime
   - tests check balances without the creation fee

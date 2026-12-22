@@ -16,6 +16,7 @@
                 <Label Text="{Loc 'wg-options-section-chat-input'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="ShowRemainingDropDown" Title="{Loc 'ui-options-wg-chat-show-remaining'}" />
                 <CheckBox Name="EscapeClearsCheckBox" Text="{Loc 'ui-options-wg-chat-escape-clears'}" />
+                <CheckBox Name="GhostHearAllCheckBox" Text="{Loc 'ui-options-wg-ghost-hear-all'}" ToolTip="{Loc 'ui-options-wg-ghost-hear-all-tooltip'}" />
                 <CheckBox Name="GhostHideSubtleCheckBox" Text="{Loc 'ui-options-wg-chat-ghost-hide-subtle'}" ToolTip="{Loc 'ui-options-wg-chat-ghost-hide-subtle-tooltip'}" />
                 <Label Text="{Loc 'wg-options-section-chat-window'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionSlider Name="ChatWindowOpacitySlider" Title="{Loc 'ui-options-chat-window-opacity'}" />

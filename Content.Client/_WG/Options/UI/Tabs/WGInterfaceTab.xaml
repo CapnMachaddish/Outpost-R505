@@ -9,6 +9,7 @@
                 <CheckBox Name="WindowPopoutCheckBox" Text="{Loc 'ui-options-wg-window-popout'}" />
                 <CheckBox Name="DetailedExamineCheckBox" Text="{Loc 'ui-options-detailed-examine'}" />
                 <CheckBox Name="ShowNewbieTagCheckBox" Text="{Loc 'wg-newbie-option-show-tag'}" />
+                <CheckBox Name="HideRoundEndNameCheckBox" Text="{Loc 'wg-round-end-name-option'}" ToolTip="{Loc 'wg-round-end-name-option-tooltip'}" />
                 <CheckBox Name="ShowMentorIconsCheckBox" Text="{Loc 'wg-mentor-option-show-icons'}" ToolTip="{Loc 'wg-mentor-option-show-icons-tooltip'}" />
                 <CheckBox Name="ContractNewcomerStoriesCheckBox" Text="{Loc 'wg-contract-option-newcomer-stories'}" />
                 <Label Text="{Loc 'ui-options-general-cursor'}" StyleClasses="LabelKeyText"/>
@@ -25,6 +26,7 @@
                 <CheckBox Name="RadarIconsOnlyCheckBox" Text="{Loc 'ui-options-wg-radar-icons-only'}" />
                 <CheckBox Name="RadarHoverRevealCheckBox" Text="{Loc 'ui-options-wg-radar-hover-reveal'}" />
                 <Label Text="{Loc 'ui-options-wg-medical'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionDropDown Name="SuitSensorsDropDown" Title="{Loc 'wg-suit-sensors-option'}" ToolTip="{Loc 'wg-suit-sensors-option-tooltip'}" MouseFilter="Pass" />
                 <CheckBox Name="CritHeartbeatCheckBox" Text="{Loc 'ui-options-wg-crit-heartbeat'}" />
                 <CheckBox Name="DyingEffectsCheckBox" Text="{Loc 'ui-options-wg-dying-effects'}" />
                 <CheckBox Name="SyntheticHudCheckBox" Text="{Loc 'ui-options-wg-synthetic-hud'}" />

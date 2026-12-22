@@ -1,7 +1,7 @@
 # Ghost
 
 The ghost orbit menu, in place of the upstream ghost warp window: a searchable list of everything a ghost can follow or
-warp to, in two views the ghost switches between (the choice lasts the session):
+warp to, in three views the ghost switches between (the choice lasts the session):
 
 - **By faction** (the default): players and ships under the faction they fly for, by their company's family (so the
   Federation's navy, civilians and high command are one faction), the unaligned last as Independent. Within a faction,
@@ -11,6 +11,12 @@ warp to, in two views the ghost switches between (the choice lasts the session):
 - **By place**: everything under where it is: the sector first, then each world (surface, caves and orbit together),
   then anything in transit. Within a place, its stations and sites, live events, ships, then players by status. NPCs
   and ghosts keep their own folded sections.
+- **By status**: every player in one list whatever their faction, under alive, critical, SSD or dead, then xenonids and
+  ships, then the rest as in the faction view.
+
+**Ghost hearing.** The hearing toggle on a ghost's action bar is saved on the player's client (`wg.ghost.hear_all`, also
+"Hear Everyone While a Ghost" in Options > Wolfgate > Chat) and `WGGhostHearingSystem` applies it to each new ghost they
+get, admin ghosts included.
 
 Live events are the game loop's own first: warheads (with their arming state), planted nuclear drop beacons, Monolith
 Scions (with their stage) and the Choir's flesh ships. Then singularities, tesla balls, rifts, anomalies and anything with
@@ -53,6 +59,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.cs`](GhostOrbitSystem.cs)
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.GameMode.cs`](GhostOrbitSystem.GameMode.cs)
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.Grouping.cs`](GhostOrbitSystem.Grouping.cs)
+- [`Content.Server/_WG/Ghost/WGGhostHearingSystem.cs`](WGGhostHearingSystem.cs)
 
 ### Shared
 
@@ -61,6 +68,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 - [`Content.Shared/_WG/Ghost/GhostNoticeEvents.cs`](../../../Content.Shared/_WG/Ghost/GhostNoticeEvents.cs)
 - [`Content.Shared/_WG/Ghost/GhostOrbitDiagnosticsCVars.cs`](../../../Content.Shared/_WG/Ghost/GhostOrbitDiagnosticsCVars.cs)
 - [`Content.Shared/_WG/Ghost/GhostOrbitEvents.cs`](../../../Content.Shared/_WG/Ghost/GhostOrbitEvents.cs)
+- [`Content.Shared/_WG/Ghost/WGGhostHearing.cs`](../../../Content.Shared/_WG/Ghost/WGGhostHearing.cs)
 
 ### Client
 
@@ -72,9 +80,11 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 - [`Content.Client/_WG/Ghost/GhostOrbitTile.cs`](../../../Content.Client/_WG/Ghost/GhostOrbitTile.cs)
 - [`Content.Client/_WG/Ghost/GhostOrbitWindow.xaml`](../../../Content.Client/_WG/Ghost/GhostOrbitWindow.xaml)
 - [`Content.Client/_WG/Ghost/GhostOrbitWindow.xaml.cs`](../../../Content.Client/_WG/Ghost/GhostOrbitWindow.xaml.cs)
+- [`Content.Client/_WG/Ghost/WGGhostHearingSystem.cs`](../../../Content.Client/_WG/Ghost/WGGhostHearingSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Ghost/GhostHearingChoiceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostHearingChoiceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostNoticeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostNoticeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitGroupingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitGroupingTest.cs)
@@ -86,6 +96,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Ghost/ghost-hearing.ftl`](../../../Resources/Locale/en-US/_WG/Ghost/ghost-hearing.ftl)
 - [`Resources/Locale/en-US/_WG/Ghost/ghost-notice.ftl`](../../../Resources/Locale/en-US/_WG/Ghost/ghost-notice.ftl)
 - [`Resources/Locale/en-US/_WG/Ghost/ghost-orbit.ftl`](../../../Resources/Locale/en-US/_WG/Ghost/ghost-orbit.ftl)
 
@@ -99,6 +110,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
   - the orbit window requests its targets when it opens
 - [`Content.Client/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml.cs`](../../../Content.Client/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml.cs): orbit menu replaces GhostTargetWindow
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests read the orbit list right after changing the world
+- [`Content.Server/Ghost/GhostSystem.cs`](../../Ghost/GhostSystem.cs): the player's client saves the choice for their next ghost
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs): a dead or critical body stays off the list until OnMobStateChanged revives it
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): ghost orbit link
 - [`Content.Shared/Follower/FollowerSystem.cs`](../../../Content.Shared/Follower/FollowerSystem.cs): only followers inside the saved entities let go; saving an item dropped every orbit on its map

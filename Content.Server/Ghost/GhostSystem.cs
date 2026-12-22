@@ -148,6 +148,7 @@ namespace Content.Server.Ghost
 
             Popup.PopupEntity(str, uid, uid);
             Dirty(uid, component);
+            RaiseNetworkEvent(new Content.Shared._WG.Ghost.WGGhostHearingChosenEvent(HasComp<GhostHearingComponent>(uid)), uid); // WOLFGATE(Ghost): the player's client saves the choice for their next ghost
         }
 
         private void OnActionPerform(EntityUid uid, GhostComponent component, BooActionEvent args)

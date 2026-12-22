@@ -38,6 +38,8 @@ wg-chassis-ui-overclock-off = OVERCLOCK: OFF
 wg-chassis-ui-overclock-on = OVERCLOCK: ON
 wg-chassis-ui-mute-software-off = MUTE SOFTWARE: OFF
 wg-chassis-ui-mute-software-on = MUTE SOFTWARE: ON
+wg-chassis-ui-mute-battery-off = MUTE BATTERY: OFF
+wg-chassis-ui-mute-battery-on = MUTE BATTERY: ON
 
 wg-chassis-ui-bay-banner = CHASSIS BAY OPEN - COMPONENTS EXPOSED
 wg-chassis-ui-overclock-tag = OVERCLOCK
@@ -92,6 +94,7 @@ wg-chassis-ui-tip-overclock-off = Runs the servos 25% faster for 3 times the dra
 wg-chassis-ui-tip-overclock-on = Overclock is running: 25% faster, 3 times the drain. Click to stop it and let the chassis cool.
 wg-chassis-ui-tip-mute-software-off = Running programs list fault lines on your readout and advise a reboot. Click to hide them. Damage still shows, and so do an overdose and the throttling after a program.
 wg-chassis-ui-tip-mute-software-on = Your readout leaves out running programs. Damage still shows, and so do an overdose and the throttling after a program. Click to show the rest again.
+wg-chassis-ui-tip-mute-battery = Turns off the sound of the low battery warning at 20% and 10% charge. The message and the charge gauge still show.
 
 # The radiation collector and the built-in radiation meter.
 wg-chassis-ui-rad-collector = RAD COL

@@ -119,6 +119,13 @@ namespace Content.Shared.Chat
         MentorChat = 1 << 19,
         // WOLFGATE END
 
+        // WOLFGATE(ChatTabs) START: OOC relayed from Discord, filtered apart from the server's own
+        /// <summary>
+        ///     OOC messages relayed from Discord
+        /// </summary>
+        DiscordOOC = 1 << 20,
+        // WOLFGATE END
+
         /// <summary>
         ///     Channels considered to be IC.
         /// </summary>

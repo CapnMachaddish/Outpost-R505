@@ -143,7 +143,7 @@ public sealed partial class WGCompanyTest
             await server.WaitAssertion(() => Assert.That(Title(), Is.Null, "The rank is hidden."));
             await pair.Client.WaitPost(() => pair.Client.CfgMan.SetCVar(WGCompanyCVars.ShowRankTitle, true));
             await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
-            // The HUD swaps the ID's job icon for the rank icon once the client has fetched it.
+            // The HUD draws the rank icon beside the ID's job icon once the client has fetched it.
             await pair.Client.WaitPost(() => client.GetRankIconPath(topRank));
             await pair.RunTicksSync(pair.SecondsToTicks(1f));
             await pair.Client.WaitAssertion(() =>
@@ -154,8 +154,9 @@ public sealed partial class WGCompanyTest
                 var icons = new GetStatusIconsEvent(new System.Collections.Generic.List<StatusIconData> { job });
                 clientEm.EventBus.RaiseLocalEvent(clientBody, ref icons);
                 Assert.That(client.GetRankIconPath(topRank), Is.Not.Null);
-                Assert.That(icons.StatusIcons.OfType<JobIconPrototype>(), Is.Empty, "The rank icon replaces the job icon.");
-                Assert.That(icons.StatusIcons[0].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Texture(client.GetRankIconPath(topRank)!.Value)));
+                Assert.That(icons.StatusIcons, Has.Count.GreaterThan(1), "The rank icon joins the job icon.");
+                Assert.That(icons.StatusIcons[0], Is.SameAs(job), "The job icon stays.");
+                Assert.That(icons.StatusIcons[1].Icon, Is.EqualTo(new Robust.Shared.Utility.SpriteSpecifier.Texture(client.GetRankIconPath(topRank)!.Value)));
             });
             await pair.RunTicksSync(pair.SecondsToTicks(1.5f));
             await server.WaitAssertion(() =>

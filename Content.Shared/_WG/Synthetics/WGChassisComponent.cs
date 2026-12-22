@@ -21,6 +21,10 @@ public sealed partial class WGChassisComponent : Component
     [DataField, AutoNetworkedField]
     public bool MuteSoftware;
 
+    /// <summary>The low battery warning makes no sound; the message still shows.</summary>
+    [DataField, AutoNetworkedField]
+    public bool MuteBattery;
+
     /// <summary>Speed multiplier while overclocked.</summary>
     [DataField]
     public float OverclockSpeed = 1.25f;

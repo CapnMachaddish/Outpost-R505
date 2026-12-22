@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._WG.ShipShields;
 using Robust.Client.Graphics;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -12,6 +13,7 @@ public sealed partial class WGShipShieldOverlaySystem : EntitySystem
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     private readonly Dictionary<EntityUid, List<Impact>> _impacts = new();
     private readonly List<EntityUid> _expired = new();
 
@@ -19,7 +21,9 @@ public sealed partial class WGShipShieldOverlaySystem : EntitySystem
     {
         base.Initialize();
         SubscribeNetworkEvent<WGShipShieldImpactEvent>(OnImpact);
-        _overlays.AddOverlay(new WGShipShieldOverlay(EntityManager, _prototypes, _timing, _impacts));
+        var overlay = new WGShipShieldOverlay(EntityManager, _prototypes, _timing, _impacts);
+        _overlays.AddOverlay(overlay);
+        Subs.CVar(_config, WGShipShieldDisplayCVars.Brightness, value => overlay.Brightness = Math.Clamp(value, 0f, 1f), true);
     }
 
     public override void Shutdown()

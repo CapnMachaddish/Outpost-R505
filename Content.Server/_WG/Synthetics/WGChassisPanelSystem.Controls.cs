@@ -143,6 +143,14 @@ public sealed partial class WGChassisPanelSystem
         SetMuteSoftware(ent, args.On, args.Actor);
     }
 
+    private void OnMuteBatteryMessage(Entity<WGChassisComponent> ent, ref WGChassisMuteBatteryMessage args)
+    {
+        if (!CanSelfControl(ent, args.Actor))
+            return;
+
+        SetMuteBattery(ent, args.On, args.Actor);
+    }
+
     /// <summary>
     /// A dead or shut-down chassis can't work its own panel, nor one strapped into a mech, whose hands it would free;
     /// a mechanic's link still can.
@@ -387,6 +395,19 @@ public sealed partial class WGChassisPanelSystem
 
         _audio.PlayPvs(OverclockSound, body);
         _popup.PopupEntity(Loc.GetString(on ? "wg-chassis-mute-software-on" : "wg-chassis-mute-software-off"), body, user);
+        PushState(body);
+        return true;
+    }
+
+    /// <summary>Silences the low battery warning, or lets it sound again. The message shows either way.</summary>
+    public bool SetMuteBattery(EntityUid body, bool on, EntityUid user)
+    {
+        if (!TryComp(body, out WGChassisComponent? chassis) || chassis.MuteBattery == on)
+            return false;
+
+        chassis.MuteBattery = on;
+        Dirty(body, chassis);
+        _popup.PopupEntity(Loc.GetString(on ? "wg-chassis-mute-battery-on" : "wg-chassis-mute-battery-off"), body, user);
         PushState(body);
         return true;
     }

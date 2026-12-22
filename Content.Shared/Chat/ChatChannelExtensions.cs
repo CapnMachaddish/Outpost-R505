@@ -1,4 +1,4 @@
-﻿namespace Content.Shared.Chat;
+namespace Content.Shared.Chat;
 
 public static class ChatChannelExtensions
 {
@@ -14,6 +14,7 @@ public static class ChatChannelExtensions
             ChatChannel.Radio => Color.LimeGreen,
             ChatChannel.LOOC => Color.MediumTurquoise,
             ChatChannel.OOC => Color.LightSkyBlue,
+            ChatChannel.DiscordOOC => Color.LightSkyBlue, // WOLFGATE(ChatTabs)
             ChatChannel.Dead => Color.MediumPurple,
             ChatChannel.Admin => Color.Red,
             ChatChannel.AdminAlert => Color.Red,

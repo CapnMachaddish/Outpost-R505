@@ -18,9 +18,9 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Ghost;
 
 /// <summary>
-/// Searchable ghost warp menu in the style of TG's orbit menu, replacing GhostTargetWindow. Two views: by faction, where
-/// players and ships sit under the faction they fly for, and by place, where everything sits under the sector, the world
-/// or the transit it is in.
+/// Searchable ghost warp menu in the style of TG's orbit menu, replacing GhostTargetWindow. Three views: by faction, where
+/// players and ships sit under the faction they fly for; by place, where everything sits under the sector, the world
+/// or the transit it is in; and by status, where all players sit under alive, critical, SSD or dead.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class GhostOrbitWindow : FancyWindow
@@ -37,11 +37,18 @@ public sealed partial class GhostOrbitWindow : FancyWindow
     private const string NpcSection = "npc";
     private const string GhostSection = "ghost";
 
+    /// <summary>The sections of the status view, in order.</summary>
+    private static readonly GhostOrbitCategory[] StatusOrder =
+    {
+        GhostOrbitCategory.Antagonist, GhostOrbitCategory.Alive, GhostOrbitCategory.Critical, GhostOrbitCategory.Disconnected,
+        GhostOrbitCategory.Dead, GhostOrbitCategory.Xenonid, GhostOrbitCategory.Ship,
+    };
+
     /// <summary>Collapsed sections by key, kept for the whole client session.</summary>
     private static readonly HashSet<string> Collapsed = new() { NpcSection, GhostSection };
 
     /// <summary>The view last chosen, kept for the whole client session.</summary>
-    private static bool _byPlace;
+    private static GhostOrbitView _view;
 
     private readonly List<Section> _sections = new();
     private List<GhostOrbitTarget> _targets = new();
@@ -69,10 +76,13 @@ public sealed partial class GhostOrbitWindow : FancyWindow
         var views = new ButtonGroup();
         FactionViewButton.Group = views;
         PlaceViewButton.Group = views;
-        FactionViewButton.Pressed = !_byPlace;
-        PlaceViewButton.Pressed = _byPlace;
-        FactionViewButton.OnPressed += _ => SetView(false);
-        PlaceViewButton.OnPressed += _ => SetView(true);
+        StatusViewButton.Group = views;
+        FactionViewButton.Pressed = _view == GhostOrbitView.Faction;
+        PlaceViewButton.Pressed = _view == GhostOrbitView.Place;
+        StatusViewButton.Pressed = _view == GhostOrbitView.Status;
+        FactionViewButton.OnPressed += _ => SetView(GhostOrbitView.Faction);
+        PlaceViewButton.OnPressed += _ => SetView(GhostOrbitView.Place);
+        StatusViewButton.OnPressed += _ => SetView(GhostOrbitView.Status);
     }
 
     /// <summary>
@@ -127,12 +137,12 @@ public sealed partial class GhostOrbitWindow : FancyWindow
         Rebuild();
     }
 
-    private void SetView(bool byPlace)
+    private void SetView(GhostOrbitView view)
     {
-        if (_byPlace == byPlace)
+        if (_view == view)
             return;
 
-        _byPlace = byPlace;
+        _view = view;
         Rebuild();
     }
 
@@ -143,7 +153,13 @@ public sealed partial class GhostOrbitWindow : FancyWindow
 
         var skin = WolfgateSkins.Get(_cfg.GetCVar(WolfgateCVars.UiStyle));
         var sprite = _entMan.System<SpriteSystem>();
-        foreach (var plan in _byPlace ? PlaceView(skin) : FactionView(skin))
+        var plans = _view switch
+        {
+            GhostOrbitView.Place => PlaceView(skin),
+            GhostOrbitView.Status => StatusView(skin),
+            _ => FactionView(skin),
+        };
+        foreach (var plan in plans)
             AddSection(plan, skin, sprite);
 
         UpdateSummary();
@@ -178,6 +194,32 @@ public sealed partial class GhostOrbitWindow : FancyWindow
         if (xenos.Count > 0)
             yield return XenoSection(xenos, skin);
 
+        foreach (var plan in PlacesAndTrailing(skin))
+            yield return plan;
+    }
+
+    /// <summary>
+    /// Every player under their status: alive, critical, SSD, then dead. Xenonids and ships follow, then the rest as in
+    /// the faction view. Admins keep antagonists on top.
+    /// </summary>
+    private IEnumerable<SectionPlan> StatusView(WolfgateSkin skin)
+    {
+        foreach (var category in StatusOrder)
+        {
+            var targets = _targets.Where(t => t.Category == category).ToList();
+            if (targets.Count == 0)
+                continue;
+
+            yield return category == GhostOrbitCategory.Xenonid ? XenoSection(targets, skin) : Fixed(category, targets, skin);
+        }
+
+        foreach (var plan in PlacesAndTrailing(skin))
+            yield return plan;
+    }
+
+    /// <summary>Stations and sites in one section, then what every view ends with.</summary>
+    private IEnumerable<SectionPlan> PlacesAndTrailing(WolfgateSkin skin)
+    {
         var places = _targets.Where(t => t.Category is GhostOrbitCategory.Location or GhostOrbitCategory.PlanetPoi)
             .OrderBy(t => t.PlaceOrder)
             .ThenBy(t => t.Place, StringComparer.CurrentCultureIgnoreCase)
@@ -211,7 +253,7 @@ public sealed partial class GhostOrbitWindow : FancyWindow
             yield return plan;
     }
 
-    /// <summary>Live events, then NPCs and ghosts, which both views end with.</summary>
+    /// <summary>Live events, then NPCs and ghosts, which every view ends with.</summary>
     private IEnumerable<SectionPlan> Trailing(WolfgateSkin skin, bool events = true)
     {
         if (events)
@@ -403,6 +445,14 @@ public sealed partial class GhostOrbitWindow : FancyWindow
             GhostOrbitCategory.Npc => Color.FromHex("#C8B27A"),
             _ => skin.Text,
         };
+    }
+
+    /// <summary>How the menu groups what a ghost can orbit.</summary>
+    public enum GhostOrbitView : byte
+    {
+        Faction,
+        Place,
+        Status,
     }
 
     /// <summary>What one section shows: its key for folding, its title and colour, and its tiles in order.</summary>

@@ -33,6 +33,7 @@ public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponen
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private ZombieSystem _zombie = default!;
+    [Dependency] private Content.Server._WG.RoundEndNames.WGRoundEndNameSystem _wgRoundEndNames = default!; // WOLFGATE(RoundEndNames)
 
     public override void Initialize()
     {
@@ -81,7 +82,7 @@ public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponen
         {
             args.AddLine(Loc.GetString("zombie-round-end-user-was-initial",
                 ("name", entName),
-                ("username", data.UserName)));
+                ("username", _wgRoundEndNames.Shown(data.UserId, data.UserName)))); // WOLFGATE(RoundEndNames): was data.UserName
         }
 
         var healthy = GetHealthyHumans();
@@ -98,7 +99,7 @@ public sealed partial class ZombieRuleSystem : GameRuleSystem<ZombieRuleComponen
             if (_mindSystem.TryGetMind(survivor, out _, out var mind) &&
                 _player.TryGetSessionById(mind.UserId, out var session))
             {
-                username = session.Name;
+                username = _wgRoundEndNames.Shown(session.UserId, session.Name); // WOLFGATE(RoundEndNames): was session.Name
             }
 
             args.AddLine(Loc.GetString("zombie-round-end-user-was-survivor",

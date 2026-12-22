@@ -103,6 +103,7 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatStyleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatStyleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ChatFormatting/EmoteNameColorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/EmoteNameColorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/PaperStyleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/PaperStyleTest.cs)
 
 ### Unit tests
@@ -139,6 +140,7 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs)
   - a style tag at the start isn't OOC's prefix
   - the length is checked before the input is cleared, so a long message isn't lost
+  - emotes and subtles colour the name as speech does; the wrap tags only proper names
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - the colours of the character's speech, hex with commas between, empty for none.
   - staff stopped the player from styling their chat
@@ -193,6 +195,8 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
   - the first close that isn't escaped text from the message
   - was tagEnd \< 0
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): colours that can't be read become none
-- [`Resources/Locale/en-US/chat/managers/chat-manager.ftl`](../../../Resources/Locale/en-US/chat/managers/chat-manager.ftl): unescaped message for emphasis BBCode
+- [`Resources/Locale/en-US/chat/managers/chat-manager.ftl`](../../../Resources/Locale/en-US/chat/managers/chat-manager.ftl)
+  - unescaped message for emphasis BBCode
+  - bold name, in a Name tag when it is a proper name so the client colours it
 
 <!-- WOLFGATE-GENERATED END -->

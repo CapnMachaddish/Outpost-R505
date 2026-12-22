@@ -62,6 +62,7 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
             subs.Event<WGChassisRebootMessage>(OnRebootMessage);
             subs.Event<WGChassisOverclockMessage>(OnOverclockMessage);
             subs.Event<WGChassisMuteSoftwareMessage>(OnMuteSoftwareMessage);
+            subs.Event<WGChassisMuteBatteryMessage>(OnMuteBatteryMessage);
         });
     }
 

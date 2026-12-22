@@ -128,6 +128,10 @@ public sealed class WolfgateCVars
     public static readonly CVarDef<bool> ChatTabsAllOocRemoved =
         CVarDef.Create("wg.chat_tabs_all_ooc_removed", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>Whether saved chat tabs that show OOC have had the Discord OOC channel added, done once.</summary>
+    public static readonly CVarDef<bool> ChatTabsDiscordOocAdded =
+        CVarDef.Create("wg.chat_tabs_discord_ooc_added", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>
     /// Comma separated entity prototype ids starred in the spawn menu's Favourites folder.
     /// </summary>

@@ -9,11 +9,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Companies;
 
-/// <summary>Swaps the HUD job icon for the company rank icon of the ID a body carries.</summary>
+/// <summary>Draws the company rank icon of the ID a body carries beside its HUD job icon.</summary>
 public sealed partial class WGCompanyRankHudSystem : EntitySystem
 {
     [Dependency] private AccessReaderSystem _accessReader = default!;
     [Dependency] private WGCompanyClientSystem _companies = default!;
+
+    /// <summary>A job icon's width and a gap, in pixels: how far right of it the rank icon goes.</summary>
+    private const int BesideJob = 9;
 
     private readonly Dictionary<(ResPath, JobIconPrototype), StatusIconData> _icons = new();
 
@@ -31,16 +34,18 @@ public sealed partial class WGCompanyRankHudSystem : EntitySystem
         var job = (JobIconPrototype) args.StatusIcons[index];
         if (!_icons.TryGetValue((path, job), out var icon))
         {
-            // Same placement and layer as the job icon it replaces, only the picture changes.
+            // The same row as the job icon and shown when it is. On the Mod layer it takes no slot in the icon column.
             icon = new StatusIconData
             {
                 Icon = new SpriteSpecifier.Texture(path), Priority = job.Priority, VisibleToGhosts = job.VisibleToGhosts,
                 HideInContainer = job.HideInContainer, HideOnStealth = job.HideOnStealth, ShowTo = job.ShowTo,
-                LocationPreference = job.LocationPreference, Layer = job.Layer, Offset = job.Offset, IsShaded = job.IsShaded,
+                LocationPreference = job.LocationPreference, Layer = StatusIconLayer.Mod, Offset = job.Offset, IsShaded = job.IsShaded,
+                WgOffsetX = BesideJob,
             };
             _icons[(path, job)] = icon;
         }
-        args.StatusIcons[index] = icon;
+        // Right after the job icon with the same priority, so it is drawn while that row is the last one filled.
+        args.StatusIcons.Insert(index + 1, icon);
     }
 
     /// <summary>The rank of the company ID the body wears, directly or in a PDA.</summary>

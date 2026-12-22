@@ -11,6 +11,7 @@ using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Localization;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Emotes;
 
@@ -56,7 +57,7 @@ public sealed class TypedEmoteTest
             Assert.That(entMan.GetComponent<GrammarComponent>(ent).ProperNoun, Is.True);
             var wrapped = loc.GetString("chat-manager-entity-me-wrap-message",
                 ("entityName", "David"), ("entity", ent), ("message", "looks at you."));
-            Assert.That(wrapped, Does.StartWith("[italic]David looks"));
+            Assert.That(wrapped, Does.StartWith("[italic][bolditalic][Name]David[/Name][/bolditalic] looks"));
         });
 
         await pair.CleanReturnAsync();
@@ -101,7 +102,8 @@ public sealed class TypedEmoteTest
             chat.TrySendInGameICMessage(human, "salute", InGameICChatType.Emote, hideChat: false, player: session));
 
         bool Arrived() => history.History.Any(h =>
-            h.Msg.Channel == ChatChannel.Emotes && h.Msg.WrappedMessage.Contains($"David {salutes}"));
+            h.Msg.Channel == ChatChannel.Emotes
+            && FormattedMessage.RemoveMarkupPermissive(h.Msg.WrappedMessage).Contains($"David {salutes}"));
         for (var i = 0; i < 120 && !Arrived(); i++)
             await pair.RunTicksSync(1);
         Assert.That(Arrived(), Is.True, "The typed *salute did not arrive as the salute emote's message.");

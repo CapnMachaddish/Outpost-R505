@@ -121,13 +121,32 @@ public sealed partial class ChatTabsUIController : UIController
                 _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
         }
 
+        // Discord's OOC used to come in on the OOC channel, so a saved tab shows it where it shows OOC, once.
+        if (!_cfg.GetCVar(WolfgateCVars.ChatTabsDiscordOocAdded))
+        {
+            var changed = false;
+            foreach (var tab in _tabs)
+            {
+                var channels = (tab.Channels & ChatChannel.OOC) != 0
+                    ? tab.Channels | ChatChannel.DiscordOOC
+                    : tab.Channels & ~ChatChannel.DiscordOOC;
+                changed |= channels != tab.Channels;
+                tab.Channels = channels;
+            }
+
+            _cfg.SetCVar(WolfgateCVars.ChatTabsDiscordOocAdded, true);
+            if (changed)
+                _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
+        }
+
         if (_tabs.Count == 0)
         {
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.DefaultAllChannels));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-local"),
                 ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Emotes | ChatChannel.Subtle));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-radio"), ChatChannel.Radio));
-            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-ooc"), ChatChannel.OOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
+            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-ooc"), 
+                ChatChannel.OOC | ChatChannel.DiscordOOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
         }
 
         Selected = 0;

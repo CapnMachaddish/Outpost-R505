@@ -19,9 +19,9 @@ public sealed class ChatTab
     public const ChatChannel AllChannels = (ChatChannel) uint.MaxValue;
 
     /// <summary>
-    /// What the default All tab shows: every channel but OOC. Saved as <c>*,-OOC</c>.
+    /// What the default All tab shows: every channel but OOC. Saved as <c>*,-OOC,-DiscordOOC</c>.
     /// </summary>
-    public const ChatChannel DefaultAllChannels = AllChannels & ~ChatChannel.OOC;
+    public const ChatChannel DefaultAllChannels = AllChannels & ~(ChatChannel.OOC | ChatChannel.DiscordOOC);
 
     private const char TabSeparator = '|';
     private const char NameSeparator = '=';

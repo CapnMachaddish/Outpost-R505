@@ -124,6 +124,7 @@ public sealed partial class StatusIconOverlay : Overlay
                 else
                     handle.UseShader(_unshadedShader);
 
+                xOffset += (float) proto.WgOffsetX / EyeManager.PixelsPerMeter; // WOLFGATE(Companies): a company rank icon sits beside the job icon
                 var position = new Vector2(xOffset, yOffset);
                 handle.DrawTexture(texture, position);
             }

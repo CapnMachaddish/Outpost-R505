@@ -23,6 +23,12 @@ public sealed class WGShipShieldOverlay : Overlay
     private readonly List<EntityUid> _expired = new();
     private readonly ShaderInstance _shader;
 
+    /// <summary>The outline's opacity with the fill and pattern turned all the way down.</summary>
+    private const float OutlineAlpha = 0.35f;
+
+    /// <summary>How strongly the fill and pattern are drawn, from <see cref="WGShipShieldDisplayCVars.Brightness"/>.</summary>
+    public float Brightness = 1f;
+
     /// <summary>Draws unlit energy beneath ship sprites.</summary>
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
@@ -100,11 +106,13 @@ public sealed class WGShipShieldOverlay : Overlay
             // A hardened (fortress) field turns yellow.
             if (shield.Grid is { } hardenedGrid && _entities.HasComponent<WGShipShieldHardenedComponent>(hardenedGrid))
                 tint = Color.InterpolateBetween(tint, WGShipShieldHardenedComponent.FieldColor, WGShipShieldHardenedComponent.FieldTint);
-            mesh.UpdateColors(tint, shield.Health, impacts, _timing.CurTime, distant);
+            mesh.UpdateColors(tint, shield.Health, impacts, _timing.CurTime, distant, Brightness);
             handle.SetTransform(matrix);
             DrawBatches(handle, DrawPrimitiveTopology.TriangleList, mesh.Triangles);
             if (!distant && pixelsPerTile >= 12f)
                 DrawBatches(handle, DrawPrimitiveTopology.LineList, mesh.HexLines);
+            if (Brightness < 1f)
+                DrawBatches(handle, DrawPrimitiveTopology.LineList, mesh.Outline);
         }
         handle.SetTransform(Matrix3x2.Identity);
         handle.UseShader(null);
@@ -208,6 +216,9 @@ public sealed class WGShipShieldOverlay : Overlay
         private readonly Color[] _hexColors;
         public readonly DrawVertexUV2DColor[] Triangles;
         public readonly DrawVertexUV2DColor[] HexLines;
+        public readonly DrawVertexUV2DColor[] Outline;
+        private readonly Vector2[] _outline;
+        private float _lastBrightness = float.NaN;
         private Color? _lastTint;
         private float _lastIntegrity = float.NaN;
         private bool _hadImpacts;
@@ -220,10 +231,24 @@ public sealed class WGShipShieldOverlay : Overlay
             _hexColors = new Color[_mesh.Samples.Count];
             Triangles = new DrawVertexUV2DColor[_mesh.Triangles.Count];
             HexLines = new DrawVertexUV2DColor[_mesh.HexLines.Count];
+            _outline = WGShipShieldMesh.OutlineSegments(contours);
+            Outline = new DrawVertexUV2DColor[_outline.Length];
         }
 
-        public void UpdateColors(Color tint, float integrity, List<WGShipShieldOverlaySystem.Impact>? impacts, TimeSpan time, bool distant)
+        public void UpdateColors(Color tint, float integrity, List<WGShipShieldOverlaySystem.Impact>? impacts, TimeSpan time, bool distant,
+            float brightness)
         {
+            if (brightness != _lastBrightness || tint != _lastTint)
+            {
+                var edge = tint.WithAlpha(OutlineAlpha * (1f - brightness));
+                for (var i = 0; i < Outline.Length; i++)
+                    Outline[i] = new DrawVertexUV2DColor(_outline[i], _outline[i], edge);
+            }
+            if (brightness != _lastBrightness)
+            {
+                _lastBrightness = brightness;
+                _lastTint = null;
+            }
             var active = impacts is { Count: > 0 };
             if (!active && !_hadImpacts && _lastTint == tint && _lastIntegrity == integrity)
                 return;
@@ -255,8 +280,8 @@ public sealed class WGShipShieldOverlay : Overlay
                     }
                 }
                 var appearance = WGShipShieldEffects.Appearance(tint, heat, wave, flash, integrity, wake);
-                _colors[i] = appearance.SurfaceTint.WithAlpha(appearance.Surface);
-                _hexColors[i] = appearance.Tint.WithAlpha(appearance.Hexes);
+                _colors[i] = appearance.SurfaceTint.WithAlpha(appearance.Surface * brightness);
+                _hexColors[i] = appearance.Tint.WithAlpha(appearance.Hexes * brightness);
             }
             Fill(_mesh.Triangles, Triangles, _colors);
             Fill(_mesh.HexLines, HexLines, _hexColors);
