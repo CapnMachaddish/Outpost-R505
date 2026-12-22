@@ -54,6 +54,9 @@ public sealed partial class ShipAlarmPanel
             CodeContainer.AddChild(row);
         }
         WgCompactAlarmButton(GeneralQuartersButton);
+        WgCompactAlarmButton(HornButton);
+        HornButton.HorizontalExpand = false;
+        HornButton.SetWidth = 48;
         WgCompactAlarmButton(DistressButton);
         WgCompactAlarmButton(CollisionAlertButton);
         WgCompactAlarmButton(AnnounceButton);
@@ -76,8 +79,10 @@ public sealed partial class ShipAlarmPanel
         // SOS and the collision alert share a row so the overlay panel below still fits at the console's minimum size.
         var alerts = Row(DistressButton, CollisionAlertButton);
         alerts.SeparationOverride = 4;
+        var quarters = Row(GeneralQuartersButton, HornButton);
+        quarters.SeparationOverride = 4;
         WgRefitPlaylist();
-        var body = Column(readouts, CodeContainer, GeneralQuartersButton, alerts, announce, sound, PlaylistBox);
+        var body = Column(readouts, CodeContainer, quarters, alerts, announce, sound, PlaylistBox);
         body.SeparationOverride = 6;
         RemoveAllChildren();
         Margin = new Thickness(0);

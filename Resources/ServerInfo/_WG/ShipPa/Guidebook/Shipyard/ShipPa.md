@@ -31,6 +31,11 @@
   from the same panel. Alarms take priority over PA music; the music resumes at its current position
   when the alarm is secured. Walking between speakers does not restart the broadcast.
 
+  ## Horn
+
+  HORN on the same panel sounds the ship's horn. Everyone aboard hears it, and so does anyone within 200 metres of
+  the hull, with or without speakers. It needs 20 seconds between blasts.
+
   ## Internet Audio
 
   Paste an HTTPS audio or video link into the PA panel and press Play. The link, any redirects,

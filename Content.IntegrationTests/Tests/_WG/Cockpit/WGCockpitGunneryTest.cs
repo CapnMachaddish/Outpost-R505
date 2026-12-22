@@ -681,7 +681,7 @@ public sealed class WGCockpitGunneryTest
         foreach (var (type, count) in new[]
         {
             (typeof(FireControlConsoleBoundInterfaceState), 4), (typeof(FireControllableEntry), 6),
-            (typeof(WGCombatConsoleState), 9), (typeof(NavInterfaceState), 8), (typeof(DockingPortState), 12),
+            (typeof(WGCombatConsoleState), 10), (typeof(NavInterfaceState), 8), (typeof(DockingPortState), 12),
         })
         {
             Assert.That(type.GetFields(BindingFlags.Public | BindingFlags.Instance), Has.Length.EqualTo(count),
@@ -708,6 +708,7 @@ public sealed class WGCockpitGunneryTest
             state.Combat.Groups[0].Add(entity);
             state.Combat.WeaponTypes[entity] = ShipGunType.Ballistic;
             state.Combat.WeaponSupplies[entity] = new WGWeaponSupply(WGWeaponSupplyKind.Finite, 3, 5);
+            state.Combat.NextShots[entity] = TimeSpan.FromSeconds(30);
             state.Combat.FlareLaunchers.Add(entity);
             return state;
         }
@@ -751,6 +752,8 @@ public sealed class WGCockpitGunneryTest
             ("combat other group", state => state.Combat.Groups[1].Add(new NetEntity(5))),
             ("combat weapon type", state => state.Combat.WeaponTypes[new NetEntity(5)] = ShipGunType.Energy),
             ("combat weapon supply", state => state.Combat.WeaponSupplies[new NetEntity(5)] = new WGWeaponSupply(WGWeaponSupplyKind.Finite, 2, 5)),
+            ("combat next shot", state => state.Combat.NextShots[new NetEntity(5)] = TimeSpan.FromSeconds(31)),
+            ("combat weapon ready", state => state.Combat.NextShots.Clear()),
             ("combat flare launchers", state => state.Combat.FlareLaunchers.Clear()),
         };
 

@@ -13,6 +13,8 @@ public sealed class WGCombatConsoleState
     public Dictionary<NetEntity, ShipGunType> WeaponTypes = new();
     /// <summary>Supply types and capacities resolved outside client visibility.</summary>
     public Dictionary<NetEntity, WGWeaponSupply> WeaponSupplies = new();
+    /// <summary>When each weapon in a long wait can fire again, in server time. Quick weapons are never listed.</summary>
+    public Dictionary<NetEntity, TimeSpan> NextShots = new();
     /// <summary>Countermeasure launchers excluded from offensive weapon selections.</summary>
     public HashSet<NetEntity> FlareLaunchers = new();
     /// <summary>Whether missile-reactive countermeasures are armed.</summary>

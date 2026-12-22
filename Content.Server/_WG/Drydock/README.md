@@ -218,6 +218,9 @@ lists everything the parts silos hold and the chemicals in the chemical silos; n
 repair quote, the salvage preview and each refit's cost) list one row per material, red where the cranes hold too
 little.
 
+Bolting down a mobile crane or console links it to the only unlinked partner on the same ship
+(`WGDrydockAutoLinkSystem`). With no such partner, or more than one, it waits for a multitool, which always works.
+
 ### Hull breaking
 
 Over the salvage bill the console says whose ship it is (a player, a player company, a faction by name or nobody) and
@@ -318,6 +321,7 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Content.Server/_WG/Drydock/WGBluespaceEventGridComponent.cs`](WGBluespaceEventGridComponent.cs)
 - [`Content.Server/_WG/Drydock/WGBreakableEventGridsComponent.cs`](WGBreakableEventGridsComponent.cs)
 - [`Content.Server/_WG/Drydock/WGChopShareComponent.cs`](WGChopShareComponent.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockAutoLinkSystem.cs`](WGDrydockAutoLinkSystem.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBerth.cs`](WGDrydockBerth.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBookingComponent.cs`](WGDrydockBookingComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockChopShopComponent.cs`](WGDrydockChopShopComponent.cs)
@@ -403,6 +407,7 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockAutoLinkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockAutoLinkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBreakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBreakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockClientTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockClientTest.cs)

@@ -51,6 +51,14 @@ installed countermeasures use a compact supply/rearm readout with AUTO and DISPE
 Supply telemetry distinguishes finite rounds, unlimited feeds, recharging weapons and energy charge,
 so an unlimited magazine is never marked empty.
 
+A weapon with more than two seconds to wait before its next shot shows the seconds left in front of its supply, whether it
+is cycling or recharging its only round. The server sends the time of that shot, so a slow weapon changes the snapshot
+twice a shot and a quick one never does. The console's bottom row has the pilot's speed, turn and drift gauges
+(`WGMotionGauge`), to read only; they sample the ship's own grid on the client.
+
+A powered, mounted ship weapon the gunnery server has no processing power left for says so when examined, with what it
+needs and what is free (`WGGunLinkExamineSystem`).
+
 Entry points: `WGCombatConsoleSystem`, `FireControlWindow.CombatConsole`, the helm screen partials,
 and `WGInstrumentTheme`. Upstream XAML and control bindings are retained; small constructor hooks
 recompose their controls into module-owned layouts. Each hook re-homes a fixed list of named upstream controls
@@ -103,6 +111,7 @@ the Wolfgate maintainer. No specific video/channel URL or license text was suppl
 - [`Content.Server/_WG/CombatConsole/WGCombatConsoleSystem.cs`](WGCombatConsoleSystem.cs)
 - [`Content.Server/_WG/CombatConsole/WGCombatConsoleSystem.Flares.cs`](WGCombatConsoleSystem.Flares.cs)
 - [`Content.Server/_WG/CombatConsole/WGCombatSnapshotEquality.cs`](WGCombatSnapshotEquality.cs)
+- [`Content.Server/_WG/CombatConsole/WGGunLinkExamineSystem.cs`](WGGunLinkExamineSystem.cs)
 
 ### Shared
 
@@ -114,6 +123,7 @@ the Wolfgate maintainer. No specific video/channel URL or license text was suppl
 - [`Content.Client/_WG/CombatConsole/DockingScreen.CombatConsole.cs`](../../../Content.Client/_WG/CombatConsole/DockingScreen.CombatConsole.cs)
 - [`Content.Client/_WG/CombatConsole/FireControlWindow.Ammunition.cs`](../../../Content.Client/_WG/CombatConsole/FireControlWindow.Ammunition.cs)
 - [`Content.Client/_WG/CombatConsole/FireControlWindow.CombatConsole.cs`](../../../Content.Client/_WG/CombatConsole/FireControlWindow.CombatConsole.cs)
+- [`Content.Client/_WG/CombatConsole/FireControlWindow.Motion.cs`](../../../Content.Client/_WG/CombatConsole/FireControlWindow.Motion.cs)
 - [`Content.Client/_WG/CombatConsole/MapGridControl.CombatConsole.cs`](../../../Content.Client/_WG/CombatConsole/MapGridControl.CombatConsole.cs)
 - [`Content.Client/_WG/CombatConsole/MapScreen.CombatConsole.cs`](../../../Content.Client/_WG/CombatConsole/MapScreen.CombatConsole.cs)
 - [`Content.Client/_WG/CombatConsole/NavMapControl.CombatConsole.cs`](../../../Content.Client/_WG/CombatConsole/NavMapControl.CombatConsole.cs)
@@ -139,6 +149,7 @@ the Wolfgate maintainer. No specific video/channel URL or license text was suppl
 - [`Content.Client/_WG/CombatConsole/WGInstrumentGlass.cs`](../../../Content.Client/_WG/CombatConsole/WGInstrumentGlass.cs)
 - [`Content.Client/_WG/CombatConsole/WGInstrumentText.cs`](../../../Content.Client/_WG/CombatConsole/WGInstrumentText.cs)
 - [`Content.Client/_WG/CombatConsole/WGInstrumentTheme.cs`](../../../Content.Client/_WG/CombatConsole/WGInstrumentTheme.cs)
+- [`Content.Client/_WG/CombatConsole/WGMotionGauge.cs`](../../../Content.Client/_WG/CombatConsole/WGMotionGauge.cs)
 - [`Content.Client/_WG/CombatConsole/WGShipAccessLayout.cs`](../../../Content.Client/_WG/CombatConsole/WGShipAccessLayout.cs)
 - [`Content.Client/_WG/CombatConsole/WGWeaponBank.cs`](../../../Content.Client/_WG/CombatConsole/WGWeaponBank.cs)
 - [`Content.Client/_WG/CombatConsole/WGWeaponGrid.cs`](../../../Content.Client/_WG/CombatConsole/WGWeaponGrid.cs)
@@ -148,7 +159,9 @@ the Wolfgate maintainer. No specific video/channel URL or license text was suppl
 
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGButtonTestInput.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGButtonTestInput.cs)
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGCombatConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGCombatConsoleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunLinkExamineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunLinkExamineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunnerySupplyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunnerySupplyTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunneryWaitAndMotionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGGunneryWaitAndMotionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGMapViewportTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGMapViewportTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGRadarOverlayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGRadarOverlayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CombatConsole/WGShipPageLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CombatConsole/WGShipPageLayoutTest.cs)
@@ -165,6 +178,7 @@ the Wolfgate maintainer. No specific video/channel URL or license text was suppl
 
 - [`Resources/Locale/en-US/_WG/CombatConsole/access-layout.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/access-layout.ftl)
 - [`Resources/Locale/en-US/_WG/CombatConsole/console.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/console.ftl)
+- [`Resources/Locale/en-US/_WG/CombatConsole/gun-link.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/gun-link.ftl)
 - [`Resources/Locale/en-US/_WG/CombatConsole/gunnery-layout.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/gunnery-layout.ftl)
 - [`Resources/Locale/en-US/_WG/CombatConsole/ship-layout.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/ship-layout.ftl)
 - [`Resources/Locale/en-US/_WG/CombatConsole/weapon-battery.ftl`](../../../Resources/Locale/en-US/_WG/CombatConsole/weapon-battery.ftl)

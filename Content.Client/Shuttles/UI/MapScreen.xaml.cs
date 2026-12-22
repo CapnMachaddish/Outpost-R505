@@ -505,6 +505,8 @@ public sealed partial class MapScreen : BoxContainer
 
     private void OnMapObjectPress(IMapObject mapObject)
     {
+        MapRadar.WgPickMapObject(mapObject); // WOLFGATE(PlanetScan): picking a world opens its scan, with the ship's lift there
+
         if (IsFTLBlocked())
             return;
 

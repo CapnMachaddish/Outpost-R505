@@ -33,7 +33,8 @@ internal static class WGCombatSnapshotEquality
             first.UnlimitedSupply != second.UnlimitedSupply || first.Threats != second.Threats ||
             first.Cooldown != second.Cooldown || first.Groups.Length != second.Groups.Length ||
             !first.FlareLaunchers.SetEquals(second.FlareLaunchers) ||
-            !Same(first.WeaponTypes, second.WeaponTypes) || !Same(first.WeaponSupplies, second.WeaponSupplies))
+            !Same(first.WeaponTypes, second.WeaponTypes) || !Same(first.WeaponSupplies, second.WeaponSupplies) ||
+            !Same(first.NextShots, second.NextShots))
             return false;
         for (var i = 0; i < first.Groups.Length; i++)
         {

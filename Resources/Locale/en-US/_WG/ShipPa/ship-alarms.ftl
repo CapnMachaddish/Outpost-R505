@@ -29,6 +29,9 @@ shuttle-console-ship-playlist-remove-tooltip = Take this out of the queue.
 shuttle-console-ship-collision-alert-on = Collision: on
 shuttle-console-ship-collision-alert-off = Collision: OFF
 
+shuttle-console-ship-horn = HORN
+shuttle-console-ship-horn-tooltip = Sound the ship's horn. Everyone aboard hears it, and so does anyone within 200 metres of the hull.
+
 shuttle-console-ship-distress-send = SEND SOS
 shuttle-console-ship-distress-cancel = CANCEL SOS
 shuttle-console-ship-distress-tooltip = Call for help on the common radio and mark this ship on every radar and the sector map.

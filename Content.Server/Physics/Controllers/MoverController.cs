@@ -859,6 +859,7 @@ public sealed partial class MoverController : SharedMoverController
                 // edge onto the cap over and over.
                 var torqueMul = body.InvI * frameTime;
 
+                torque = WgLimitTurn(uid, shuttle, body, torque, torqueMul); // WOLFGATE(Shuttles): the helm's turn rate limit holds for every pilot and the autopilot
                 torque = Math.Clamp(torque,
                     (-ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul,
                     (ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul);

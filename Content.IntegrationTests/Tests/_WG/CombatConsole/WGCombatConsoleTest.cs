@@ -242,7 +242,7 @@ public sealed class WGCombatConsoleTest
                         Assert.That(gauge.Width, Is.GreaterThanOrEqualTo(85), "Hull gauges must retain a readable scale.");
                         Assert.That(gauge.Height, Is.GreaterThanOrEqualTo(100));
                     }
-                    foreach (var name in new[] { "GeneralQuartersButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
+                    foreach (var name in new[] { "GeneralQuartersButton", "HornButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
                         AssertWithin(alarmPanel.FindControl<Button>(name), announcements);
                     foreach (var button in Descendants(alarmPanel.FindControl<BoxContainer>("CodeContainer")).OfType<Button>())
                         AssertWithin(button, announcements);

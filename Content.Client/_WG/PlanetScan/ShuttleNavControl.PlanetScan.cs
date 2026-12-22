@@ -19,7 +19,7 @@ public partial class ShuttleNavControl
     {
         var scanner = new WGPlanetScanner(this,
             () => WgCockpitTryGetWorldToView(out var worldToView, out var map) ? (worldToView, map) : null,
-            WgScopeMinRadius)
+            WgScopeMinRadius, () => _consoleEntity)
         {
             Name = "PlanetScan",
         };

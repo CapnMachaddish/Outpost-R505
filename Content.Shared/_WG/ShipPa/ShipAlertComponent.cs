@@ -61,6 +61,19 @@ public sealed partial class ShipAlertComponent : Component
     /// <summary>Server only. When this ship may next queue an internet sound from its console.</summary>
     [ViewVariables] public TimeSpan NextInternetSound;
 
+    /// <summary>The ship's horn: an air horn, pitched down to suit a hull.</summary>
+    [DataField] public SoundSpecifier HornSound =
+        new SoundPathSpecifier("/Audio/Items/airhorn.ogg", AudioParams.Default.WithPitchScale(0.7f).WithVolume(2f));
+
+    /// <summary>How far past its own hull a ship's horn carries, in tiles.</summary>
+    [DataField] public float HornRange = 200f;
+
+    /// <summary>Shortest time between two blasts of the horn.</summary>
+    [DataField] public TimeSpan HornCooldown = TimeSpan.FromSeconds(20);
+
+    /// <summary>Server only. When this ship may next sound its horn.</summary>
+    [ViewVariables] public TimeSpan NextHorn;
+
     /// <summary>True while the ship's distress call stands: it is marked on every radar and the sector map.</summary>
     [DataField, AutoNetworkedField] public bool Distress;
 

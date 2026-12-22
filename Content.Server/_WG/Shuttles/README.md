@@ -52,6 +52,15 @@ in the client cvars `wg.radar_show_iff`, `wg.radar_show_iff_detailed` and `wg.ra
 `ShuttleNavControl.Settings.cs`. Docks always show on player radars. The
 rotation and anchor modes still start from each console's own defaults.
 
+Docks at loading bays show in amber on radars and docking screens instead of the usual purple. `WGCargoDockSystem` marks an
+airlock dock when a conveyor belt lies on any of the eight tiles around it, on map load or when either is built, so a bay
+needs no mapping work. A dock whose map sets its own `radarColor` keeps it.
+
+The helm takes a turn rate limit beside its speed limit, in degrees a second. It sits on the grid
+(`WGTurnLimitComponent`), so every helm aboard shows it, and `MoverController.TurnLimit.cs` cuts the turning torque of any
+input to it: a pilot, several pilots, the facing key or the autopilot. A ship knocked past the limit slows to it with its own
+thrust when it next turns. The limit is not saved with the ship.
+
 Autopilot arrival, cancellation and manual takeover use the supplied disengagement cue credited to gandalf.
 The mono import supports positional audio and plays at -7 dB; other console and navigation cues retain their sounds.
 
@@ -113,6 +122,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/_WG/Shuttles/DockedHostIffFlagsComponent.cs`](DockedHostIffFlagsComponent.cs)
 - [`Content.Server/_WG/Shuttles/FTLAntiCollisionSystem.DockedGroup.cs`](FTLAntiCollisionSystem.DockedGroup.cs)
 - [`Content.Server/_WG/Shuttles/MoverController.HeldInput.cs`](MoverController.HeldInput.cs)
+- [`Content.Server/_WG/Shuttles/MoverController.TurnLimit.cs`](MoverController.TurnLimit.cs)
 - [`Content.Server/_WG/Shuttles/NavMapSystem.Wolfgate.cs`](NavMapSystem.Wolfgate.cs)
 - [`Content.Server/_WG/Shuttles/RadioSystem.ShipName.cs`](RadioSystem.ShipName.cs)
 - [`Content.Server/_WG/Shuttles/ShipSteeringSystem.NoPath.cs`](ShipSteeringSystem.NoPath.cs)
@@ -126,7 +136,9 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/_WG/Shuttles/Systems/ShipStatusSystem.Hull.cs`](Systems/ShipStatusSystem.Hull.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShuttleCameraSystem.cs`](Systems/ShuttleCameraSystem.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShuttleNavMapSystem.cs`](Systems/ShuttleNavMapSystem.cs)
+- [`Content.Server/_WG/Shuttles/Systems/WGCargoDockSystem.cs`](Systems/WGCargoDockSystem.cs)
 - [`Content.Server/_WG/Shuttles/Systems/WGHeldInputReleaseSystem.cs`](Systems/WGHeldInputReleaseSystem.cs)
+- [`Content.Server/_WG/Shuttles/Systems/WGTurnLimitSystem.cs`](Systems/WGTurnLimitSystem.cs)
 
 ### Shared
 
@@ -141,6 +153,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Shared/_WG/Shuttles/WGFtlDriveStatus.cs`](../../../Content.Shared/_WG/Shuttles/WGFtlDriveStatus.cs)
 - [`Content.Shared/_WG/Shuttles/WGHullDeconstructedEvent.cs`](../../../Content.Shared/_WG/Shuttles/WGHullDeconstructedEvent.cs)
 - [`Content.Shared/_WG/Shuttles/WGHullTileDeconstructedEvent.cs`](../../../Content.Shared/_WG/Shuttles/WGHullTileDeconstructedEvent.cs)
+- [`Content.Shared/_WG/Shuttles/WGTurnLimitComponent.cs`](../../../Content.Shared/_WG/Shuttles/WGTurnLimitComponent.cs)
 
 ### Client
 
@@ -155,6 +168,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Client/_WG/Shuttles/UI/CollisionWarningBanner.xaml.cs`](../../../Content.Client/_WG/Shuttles/UI/CollisionWarningBanner.xaml.cs)
 - [`Content.Client/_WG/Shuttles/UI/MapScreen.DestinationSearch.cs`](../../../Content.Client/_WG/Shuttles/UI/MapScreen.DestinationSearch.cs)
 - [`Content.Client/_WG/Shuttles/UI/MapScreen.FtlDrive.cs`](../../../Content.Client/_WG/Shuttles/UI/MapScreen.FtlDrive.cs)
+- [`Content.Client/_WG/Shuttles/UI/NavScreen.TurnLimit.cs`](../../../Content.Client/_WG/Shuttles/UI/NavScreen.TurnLimit.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShipScreen.xaml`](../../../Content.Client/_WG/Shuttles/UI/ShipScreen.xaml)
 - [`Content.Client/_WG/Shuttles/UI/ShipScreen.xaml.cs`](../../../Content.Client/_WG/Shuttles/UI/ShipScreen.xaml.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShipViewControl.cs`](../../../Content.Client/_WG/Shuttles/UI/ShipViewControl.cs)
@@ -169,12 +183,14 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Client/_WG/Shuttles/UI/ShuttleNavControl.ZoomToMouse.cs`](../../../Content.Client/_WG/Shuttles/UI/ShuttleNavControl.ZoomToMouse.cs)
 - [`Content.Client/_WG/Shuttles/UI/ShuttlePoiPointerOverlay.cs`](../../../Content.Client/_WG/Shuttles/UI/ShuttlePoiPointerOverlay.cs)
 - [`Content.Client/_WG/Shuttles/UI/WGFtlDriveNotice.cs`](../../../Content.Client/_WG/Shuttles/UI/WGFtlDriveNotice.cs)
+- [`Content.Client/_WG/Shuttles/UI/WGTurnLimitBox.cs`](../../../Content.Client/_WG/Shuttles/UI/WGTurnLimitBox.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
@@ -190,6 +206,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleExternalCameraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleExternalCameraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleNavMapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleNavMapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleSoundPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleSoundPlacementTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs)
@@ -212,6 +229,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Resources/Locale/en-US/_WG/Shuttles/radio-ship-name.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/radio-ship-name.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl)
+- [`Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl)
 
 ### Audio
 
@@ -265,6 +283,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
   - keep off the hull aimed at
   - a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
   - a helm's autopilot doesn't dodge what is docked to its own ship
+- [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): the helm's turn rate limit holds for every pilot and the autopilot
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): shortband calls from a player ship carry its name
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)

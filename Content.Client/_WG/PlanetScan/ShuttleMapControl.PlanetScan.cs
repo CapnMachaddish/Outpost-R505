@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Client._WG.PlanetScan;
 using Content.Shared._FarHorizons.StarSystem.Helpers;
+using Content.Shared._WG.Planets;
+using Content.Shared.Shuttles.UI.MapObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Map;
@@ -14,18 +16,27 @@ public sealed partial class ShuttleMapControl
     private const float WgScopeMinRadius = 10f;
 
     private WGPlanetScopeSprites? _wgScopeSprites;
+    private WGPlanetScanner _wgPlanetScanner = default!;
 
     /// <summary>Lays the planet scan over the shuttle map.</summary>
     private void WgAddPlanetScanner()
     {
-        var scanner = new WGPlanetScanner(this,
+        _wgPlanetScanner = new WGPlanetScanner(this,
             () => ViewingMap == MapId.Nullspace || InFtl ? null : (WgWorldToView(), ViewingMap),
-            WgScopeMinRadius)
+            WgScopeMinRadius, () => _console)
         {
             Name = "PlanetScan",
         };
-        AddChild(scanner);
-        LayoutContainer.SetAnchorPreset(scanner, LayoutContainer.LayoutPreset.Wide);
+        AddChild(_wgPlanetScanner);
+        LayoutContainer.SetAnchorPreset(_wgPlanetScanner, LayoutContainer.LayoutPreset.Wide);
+    }
+
+    /// <summary>Opens a world's scan when it is picked from the destination list, and closes it when something else is.</summary>
+    public void WgPickMapObject(IMapObject mapObject)
+    {
+        var body = mapObject is ShuttleBeaconObject beacon && EntManager.TryGetEntity(beacon.Entity, out var uid) &&
+            EntManager.HasComponent<WGSectorPlanetComponent>(uid) ? uid : null;
+        _wgPlanetScanner.Pick(body);
     }
 
     /// <summary>World to this control's pixels, as <see cref="ScalePosition"/> places things.</summary>

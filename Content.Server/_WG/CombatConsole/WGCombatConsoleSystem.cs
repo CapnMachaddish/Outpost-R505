@@ -144,6 +144,8 @@ public sealed partial class WGCombatConsoleSystem : EntitySystem
                         (float) Math.Max(0, (NextBurst(weapon, flare) - _timing.CurTime).TotalSeconds));
                 continue;
             }
+            if (NextLongShot(settings, weapon, state.WeaponSupplies[net]) is { } nextShot)
+                state.NextShots[net] = nextShot;
             for (var i = 0; i < WGWeaponGroups.Count; i++)
             {
                 if (settings.Groups.TryGetValue(i, out var group) && group.Contains(weapon))

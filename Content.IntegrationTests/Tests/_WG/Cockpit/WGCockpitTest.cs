@@ -416,6 +416,10 @@ public sealed class WGCockpitTest : InteractionTest
                 Assert.That(tcas.VisibleInTree, Is.True, "Collision warning lamps must stay available while operating guns.");
                 Assert.That(Bottom(guns), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(Bottom(tcas), Is.LessThanOrEqualTo(size.Y - 8));
+                var drive = Named<Control>(hud, "DampenerModeButtons");
+                Assert.That(drive.VisibleInTree, Is.True, "Cruise, Drive and Park stay in reach while operating guns.");
+                Assert.That(drive.GlobalPosition.Y, Is.GreaterThanOrEqualTo(Bottom(guns)));
+                Assert.That(Bottom(drive), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(guns.Width, Is.GreaterThanOrEqualTo(320));
                 Assert.That(guns.GlobalPosition.X + guns.Width, Is.LessThan(viewport.GlobalPosition.X));
                 Assert.That(Named<Control>(hud, "CockpitFlight").Visible, Is.False);
@@ -451,6 +455,8 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }));
             var sessionsOnGuns = gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count();
             hud.SelectGunnery(false);
+            Assert.That(Ancestors(Named<Control>(hud, "DampenerModeButtons"), hud), Does.Contain(Named<Control>(hud, "CockpitFlight")),
+                "The drive row goes back to the flight panel.");
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }),
                 "Returning to FLIGHT must retain the selection for the next GUNS session.");
             Assert.That(gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count(), Is.EqualTo(sessionsOnGuns),
@@ -2195,7 +2201,7 @@ public sealed class WGCockpitTest : InteractionTest
     private static readonly string[] PanelNames =
     {
         "CockpitBrand", "CockpitInstruments", "CockpitTcas", "CockpitCamera", "CockpitFlight", "CockpitGunneryModes",
-        "CockpitGunnery", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
+        "CockpitGunnery", "CockpitGunneryDrive", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
     };
 
     /// <summary>Presses the panel buttons to reach an arrangement; Swap Panel is off while maximised, so that is undone first.</summary>

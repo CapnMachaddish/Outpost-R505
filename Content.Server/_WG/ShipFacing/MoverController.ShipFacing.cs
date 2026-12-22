@@ -27,7 +27,7 @@ public sealed partial class MoverController
 
         var center = Vector2.Transform(body.LocalCenter, _transform.GetWorldMatrix(xform));
         var rotation = WGShipFacingSteering.TurnInput(_transform.GetWorldRotation(xform), body.AngularVelocity, center,
-            target.Position, GetAngularAcceleration(shuttleComp, body), ShuttleComponent.MaxAngularVelocity, frameTime);
+            target.Position, GetAngularAcceleration(shuttleComp, body), WgMaxTurnRate(shuttle), frameTime);
 
         input = input with { Rotation = rotation };
     }
