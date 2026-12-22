@@ -266,8 +266,8 @@ What each Ability and Tuning trait adds:
 - **XenoPlay** - `MobPlayerActions`: uses its caste's own player actions in a fight (leap, lunge, spit, fortify and
   others), each with a range and a gap. On WildXenonids.
 - **XenoHiveWork** - `MobHiveWork`: while calm it repairs hive structures, plants weeds within `weedRange` (12) of
-  home, keeps up to `wallCap` (10) resin walls `wallMin` to `wallMax` (4 to 6) tiles out, rests on weeds when hurt
-  and gives plasma. On WildXenonids.
+  home while `wg.xeno_wild_node_limit` (0, no limit) allows, keeps up to `wallCap` (10) resin walls `wallMin` to
+  `wallMax` (4 to 6) tiles out, rests on weeds when hurt and gives plasma. On WildXenonids.
 - **ReadsWeapons** - `readsWeapons` on `MobSenses`. The mob tells an empty hand, a melee weapon and a gun apart and
   fights each differently. Humanoid and Hive include it. Without it every hostile counts as armed.
 - **Lurks** - `MobLurk`. **HuntsInPack** - `MobPack` and `MobHerd`.

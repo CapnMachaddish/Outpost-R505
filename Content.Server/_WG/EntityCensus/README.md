@@ -17,6 +17,10 @@ how many of each prototype spawned and were deleted since the one before.
 `WGAudioCensusSystem` splits the sound entities (`Audio`, the prototype spawned most) by sound file over the same
 interval: the gauge `wg_audio_spawned_per_minute{file}` and one log line, the top 20 of each.
 
+`WGSolutionCensusSystem` splits the solution entities, which the census files under one name, by the solution's name
+(`puddle`, `bloodstream`, `drink`) over the same interval: the gauge `wg_solution_entities{solution}` and one log line,
+the top 20 of each.
+
 Other systems read `WGEntityCensusSystem.Last`. One that shows it to someone calls `Watch()`, which has the count run
 every `wg.census.watch_interval` seconds (30) for the next half minute, without the log lines.
 
@@ -71,6 +75,7 @@ pause: a powered player ship, for one, might have to stay awake.
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusCommand.cs`](WGPhysicsCensusCommand.cs)
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusSystem.cs`](WGPhysicsCensusSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGPrototypeFlow.cs`](WGPrototypeFlow.cs)
+- [`Content.Server/_WG/EntityCensus/WGSolutionCensusSystem.cs`](WGSolutionCensusSystem.cs)
 
 ### Integration tests
 
@@ -78,6 +83,7 @@ pause: a powered player ship, for one, might have to stay awake.
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EntityCensus/SolutionCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/SolutionCensusTest.cs)
 
 ### Localization
 

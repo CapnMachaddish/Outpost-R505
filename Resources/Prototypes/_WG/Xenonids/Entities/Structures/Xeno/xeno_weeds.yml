@@ -150,6 +150,7 @@
   name: weed node
   description: A weird, pulsating node
   components:
+  - type: WGXenoWeedNode
   - type: Sprite
     sprite: _WG/Xenonids/Structures/Xenos/xeno_weeds.rsi
     drawdepth: FloorTiles

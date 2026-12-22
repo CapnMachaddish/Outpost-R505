@@ -159,6 +159,27 @@ kept on the grid). Dissecting removes the butchering, and butchering leaves
 no body. Cargo values xenonid chitin at 6,000 per chunk, jelly at 13,500 per jar and sealed eggs at 22,500.
 Intact hearts can instead be sold for 13,500, 27,000, 45,000 or 108,000 by tier.
 
+### Weeds nobody is near
+
+A node covers at most 9 by 9 tiles and each tile spreads once, so a node stops growing within half a minute. Nodes last
+until something destroys them, and wild drones plant more round every place they are let out.
+
+On a planet's own ground, a node with no viewer within 96 m for 2 minutes has its weeds put away: they are deleted, and
+`WGXenoWeedNodeComponent` keeps the node's tile list. They are laid again once a viewer is within 64 m, nearest nodes
+first, for at most 1 ms a tick (`XenoWeedsSystem.PutAway.cs`). Viewers are players' bodies, ghosts and cameras
+(`WGDormancySystem.Viewers`) and queens' eyes. Weeds stay if they are burning, damaged or still spreading, if a mob is
+on them, or if anything else is anchored on their tile.
+
+- `wg.xeno_weeds_put_away` (on): nodes no hive owns.
+- `wg.xeno_weeds_put_away_hives` (off): nodes a hive owns. A node destroyed while its weeds are away leaves none for
+  overlapping nodes to take over.
+- `wg.xeno_weeds_put_away_seconds` (120): how long a node must be left alone.
+- `wg.xeno_wild_node_limit` (0, no limit): a wild drone plants no more once this many nodes are within 12 tiles of its
+  home. Players can see this one.
+
+The gauges `wg_xeno_weeds{owner, state}` and `wg_xeno_weed_nodes{owner}` split weeds and nodes between wild and hive.
+`XenoWeedsPutAwayTest` covers this.
+
 ### Hive encounters
 
 Admins can spawn RMCXenoQueenBlood for a player-controlled boss encounter. She can brace,
@@ -299,7 +320,9 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/_WG/Xenonids/Watch/WGXenoWatchCommand.cs`](Watch/WGXenoWatchCommand.cs)
 - [`Content.Server/_WG/Xenonids/Watch/XenoWatchSystem.cs`](Watch/XenoWatchSystem.cs)
 - [`Content.Server/_WG/Xenonids/Weeds/RemoveInvalidWeedsCommand.cs`](Weeds/RemoveInvalidWeedsCommand.cs)
+- [`Content.Server/_WG/Xenonids/Weeds/WGXenoWeedNodeComponent.cs`](Weeds/WGXenoWeedNodeComponent.cs)
 - [`Content.Server/_WG/Xenonids/Weeds/XenoWeedsSystem.cs`](Weeds/XenoWeedsSystem.cs)
+- [`Content.Server/_WG/Xenonids/Weeds/XenoWeedsSystem.PutAway.cs`](Weeds/XenoWeedsSystem.PutAway.cs)
 - [`Content.Server/_WG/Xenonids/WGXenoGooRewardSystem.cs`](WGXenoGooRewardSystem.cs)
 - [`Content.Server/_WG/Xenonids/Wild/NPCSteeringComponent.Smash.cs`](Wild/NPCSteeringComponent.Smash.cs)
 - [`Content.Server/_WG/Xenonids/Wild/NPCSteeringSystem.Smash.cs`](Wild/NPCSteeringSystem.Smash.cs)
@@ -1302,6 +1325,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoSensorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoSensorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoSpriteHideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoSpriteHideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoTunnelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoTunnelTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsPutAwayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsPutAwayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeightlessThrowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeightlessThrowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWolfmedDownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWolfmedDownTest.cs)
