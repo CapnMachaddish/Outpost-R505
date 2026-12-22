@@ -13914,3 +13914,12 @@ Entries:
   id: 100847
   time: '2026-12-22T22:13:43.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1278
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        When you hear a song from the internet, chat shows its name, with a link
+        you can open if it comes from a well-known music site.
+  id: 100848
+  time: '2026-12-22T22:16:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1063
