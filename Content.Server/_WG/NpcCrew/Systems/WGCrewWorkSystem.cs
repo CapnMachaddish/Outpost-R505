@@ -334,14 +334,10 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
         return Srd(mob) != null;
     }
 
-    /// <summary>Whether a free crewman of this ship could be handed a standing repair job now.</summary>
-    public bool MayRepair(EntityUid mob, EntityUid grid)
+    /// <summary>Whether a crewman who <see cref="CouldRepair"/> is free to be handed a standing repair job now.</summary>
+    public bool FreeToRepair(EntityUid mob)
     {
-        return TryComp<WGCrewComponent>(mob, out var crew) && !_jobs.ContainsKey(mob)
-               && (_capabilities.Has(mob, WorkSkill) || _capabilities.Has(mob, RepairSkill))
-               && crew.Duty is not (WGCrewDuties.Pilot or WGCrewDuties.Gunnery) && Transform(mob).GridUid == grid
-               && (crew.Post?.EntityId ?? grid) == grid && !Engaging(mob) && !_mobJobs.Unsettled(mob)
-               && HasSrd(mob, grid);
+        return !_jobs.ContainsKey(mob) && !Engaging(mob) && !_mobJobs.Unsettled(mob);
     }
 
     /// <summary>Workers collecting cargo remain listed with their ship while visiting the supply grid.</summary>

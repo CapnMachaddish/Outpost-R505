@@ -31,15 +31,21 @@ public sealed partial class PathfindingSystem
     private readonly HashSet<Vector2i> _wgPicked = new();
 
     /// <summary>
-    /// The dirty chunks of a grid to build this update: all of them, except on or over a planet layer, where only those
-    /// near someone go, at most <see cref="PlanetCVars.PathfindingChunkBudget"/> of them.
+    /// The dirty chunks of a grid to build this update. On or over a planet layer only those near someone go, at most
+    /// <see cref="PlanetCVars.PathfindingChunkBudget"/> of them; elsewhere see <see cref="WgSliceGrid"/>.
     /// </summary>
     private List<Vector2i> WgChunksToBuild(EntityUid grid, GridPathfindingComponent comp)
     {
         _wgBuild.Clear();
         WgBindCVars();
 
-        if (!WgOnPlanet(grid) || !_wgLazy)
+        if (!WgOnPlanet(grid))
+        {
+            WgSliceGrid(grid, comp);
+            return _wgBuild;
+        }
+
+        if (!_wgLazy)
         {
             _wgBuild.AddRange(comp.DirtyChunks);
             return _wgBuild;
@@ -166,8 +172,11 @@ public sealed partial class PathfindingSystem
             || TryComp(grid, out TransformComponent? xform) && HasComp<WGPlanetLayerComponent>(xform.MapUid);
     }
 
-    /// <summary>Where on a grid's map players and awake NPCs stand, in the grid's own frame.</summary>
-    private void WgInterest(EntityUid grid)
+    /// <summary>
+    /// Where on a grid's map players and awake NPCs stand, in the grid's own frame. With <paramref name="aboard"/>, only
+    /// those on the grid itself.
+    /// </summary>
+    private void WgInterest(EntityUid grid, bool aboard = false)
     {
         _wgInterest.Clear();
         if (!TryComp(grid, out TransformComponent? gridXform) || gridXform.MapUid is not { } map)
@@ -178,14 +187,15 @@ public sealed partial class PathfindingSystem
         {
             if (session.AttachedEntity is { } body
                 && TryComp(body, out TransformComponent? xform)
-                && xform.MapUid == map)
+                && xform.MapUid == map
+                && (!aboard || xform.GridUid == grid))
                 _wgInterest.Add(Vector2.Transform(_transform.GetWorldPosition(xform), invMatrix));
         }
 
         var npcs = EntityQueryEnumerator<ActiveNPCComponent, TransformComponent>();
         while (npcs.MoveNext(out _, out _, out var xform))
         {
-            if (xform.MapUid == map)
+            if (xform.MapUid == map && (!aboard || xform.GridUid == grid))
                 _wgInterest.Add(Vector2.Transform(_transform.GetWorldPosition(xform), invMatrix));
         }
     }

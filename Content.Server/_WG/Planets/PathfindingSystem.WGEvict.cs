@@ -42,7 +42,7 @@ public sealed partial class PathfindingSystem
     {
         WgBindCVars();
         var idle = _wgCfg.GetCVar(WGPathfindingEvictCVars.IdleSeconds);
-        // Only lazily built ground rebuilds a freed chunk on demand; elsewhere a dirty chunk is rebuilt at once.
+        // Only lazily built ground rebuilds a freed chunk on demand; elsewhere every dirty chunk is rebuilt.
         if (idle <= 0f || !_wgLazy)
             return;
 

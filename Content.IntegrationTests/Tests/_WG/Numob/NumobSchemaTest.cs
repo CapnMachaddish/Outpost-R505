@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Content.Server._WG.Numob;
 using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
@@ -111,6 +112,7 @@ public sealed class NumobSchemaTest
             }
         }
 
+        var tests = TestCompounds();
         var schema = new JsonObject
         {
             ["generatedBy"] = $"{nameof(NumobSchemaTest)}; set {WriteVariable}=write and run it to regenerate",
@@ -119,12 +121,24 @@ public sealed class NumobSchemaTest
             ["compoundTask"] = Fields(typeof(HTNCompoundTask), new HTNCompoundTask(), "task"),
             ["knownKeys"] = new JsonArray(known.Select(k => (JsonNode) JsonValue.Create(k)!).ToArray()),
             ["compounds"] = new JsonArray(prototypes.EnumeratePrototypes<HTNCompoundPrototype>().Select(p => p.ID)
-                .Order(StringComparer.Ordinal).Select(id => (JsonNode) JsonValue.Create(id)!).ToArray()),
+                .Where(id => !tests.Contains(id)).Order(StringComparer.Ordinal).Select(id => (JsonNode) JsonValue.Create(id)!).ToArray()),
             ["nodes"] = nodes,
         };
 
         var options = new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" };
         return schema.ToJsonString(options) + "\n";
+    }
+
+    /// <summary>The compounds that only a test defines: every test server loads them, but the game has none of them.</summary>
+    private static HashSet<string> TestCompounds()
+    {
+        const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        return typeof(NumobSchemaTest).Assembly.GetTypes()
+            .SelectMany(type => type.GetFields(flags))
+            .Where(field => field.GetCustomAttribute<TestPrototypesAttribute>() != null)
+            .SelectMany(field => Regex.Matches((string) field.GetValue(null)!, @"- type: htnCompound\s+id: (\S+)"))
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet();
     }
 
     private static JsonObject Node(Type type, IComponentFactory factory, SortedSet<string> known)

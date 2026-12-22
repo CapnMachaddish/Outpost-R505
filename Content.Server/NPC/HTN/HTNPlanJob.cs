@@ -22,6 +22,8 @@ public sealed class HTNPlanJob : Job<HTNPlan>
     internal Content.Server._WG.Numob.MobCommandFailure? WgCommandFailure;
     // WOLFGATE END
 
+    internal bool WgCut; // WOLFGATE(Performance): planning stopped as no plan left to find could replace the running one
+
     private IPrototypeManager _protoManager;
 
     /// <summary>
@@ -109,8 +111,12 @@ public sealed class HTNPlanJob : Job<HTNPlan>
                         // WOLFGATE(Numob) START: opt-in, stop planning once the plan is the running one again
                         if (_branchTraversal != null
                             && _blackboard.ContainsKey(Content.Server._WG.Numob.NumobSystem.PlanEarlyExitKey)
-                            && WgSameBranch(decompHistory, _branchTraversal))
+                            && (WgSameBranch(decompHistory, _branchTraversal)
+                                || WgRanksBelow(decompHistory, _branchTraversal))) // WOLFGATE(Performance): every plan still to be found ranks lower too
+                        {
+                            WgCut = true; // WOLFGATE(Performance)
                             return null;
+                        }
                         // WOLFGATE END
 
                         primitiveCount = 0;
@@ -276,6 +282,23 @@ public sealed class HTNPlanJob : Job<HTNPlan>
         }
 
         return true;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Performance) START: whether the branches taken so far rank below the running plan's
+    // Backing out of a branch only ever moves on to a later one, so once this is true it stays true.
+    private static bool WgRanksBelow(Stack<DecompositionState> history, List<int> running)
+    {
+        // The stack hands out the newest decomposition first, so the last difference met is the one that decides.
+        var index = history.Count;
+        var below = false;
+        foreach (var state in history)
+        {
+            if (--index < running.Count && state.BranchTraversal != running[index])
+                below = state.BranchTraversal > running[index];
+        }
+
+        return below;
     }
     // WOLFGATE END
 

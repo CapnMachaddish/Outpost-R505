@@ -403,6 +403,11 @@ the navmesh 12 to 16, and fire up to 15 late in round 467.
   item in its view to find the few mobs. Faction members are now filed by grid and 16 m square, again at most every
   `wg.npc.faction_index_seconds` (0.25; 0 turns it off) when someone searches. Each one found is checked where it stands
   now, so a stale filing can only make a hostile noticed late. A member with no hostile factions searches for nothing.
+  A filing reads where every member stands. Its body and factions are read when its factions change and at every eighth
+  filing.
+- Planning (`HTNPlanJob`). A numob's planner stops at the running plan's branch, or at the first branch below it, as
+  nothing found from there on can replace the running plan (`wg.npc.numob_plan_early_exit`). If the running plan has
+  ended by then, the mob plans again at once.
 - Empty searches (`NPCUtilitySystem.WGEmptySearch`). An NPC that looks for food, puddles or the like and finds nothing it
   wants doesn't look again for `wg.npc.empty_search_seconds` (0.9; 0 turns it off), which skips about every second plan's
   search. Searches for hostiles are never put off.
@@ -414,6 +419,11 @@ the navmesh 12 to 16, and fire up to 15 late in round 467.
   unchanged tiles and links only the changed ones again. A single chunk is built without the thread pool.
   `wg_pathfinding_chunks_built_total` counts rebuilds. A blocking body that leaves its grid or is deleted now
   rebuilds the chunk it left, which upstream only did by accident when debris fell there.
+- Large navmeshes (`PathfindingSystem.WGSlice`). Grids off planets share `wg.pathfinding.grid_chunk_budget` chunks a tick
+  (48; 0 builds everything at once), those nearest the players and awake NPCs aboard first. Paths asked for on a grid
+  still being built wait for it, up to 5 s, as do paths between two docked grids while one docked to them is being built. When
+  more paths are asked for than a tick takes, the waiting ones go behind the rest. Up to 16 changed chunks on a built
+  grid are always rebuilt at once.
 - [Fire](../Fire/README.md) tracks burning, wet and resisting entities to avoid walking every flammable entity.
   The `wg_flammable_active` gauge reports the size of that list.
 
@@ -543,6 +553,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/_WG/Performance/NPCRetaliationSystem.WGLapse.cs`](NPCRetaliationSystem.WGLapse.cs)
 - [`Content.Server/_WG/Performance/NPCUtilitySystem.WGEmptySearch.cs`](NPCUtilitySystem.WGEmptySearch.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGBuild.cs`](PathfindingSystem.WGBuild.cs)
+- [`Content.Server/_WG/Performance/PathfindingSystem.WGSlice.cs`](PathfindingSystem.WGSlice.cs)
 - [`Content.Server/_WG/Performance/PowerMonitoringConsoleSystem.WGSplit.cs`](PowerMonitoringConsoleSystem.WGSplit.cs)
 - [`Content.Server/_WG/Performance/RadarBlipSystem.WGBolted.cs`](RadarBlipSystem.WGBolted.cs)
 - [`Content.Server/_WG/Performance/RadarBlipSystem.WGCache.cs`](RadarBlipSystem.WGCache.cs)
@@ -590,6 +601,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs)
 - [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs)
 - [`Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs`](../../../Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs)
+- [`Content.Shared/_WG/Performance/NpcFactionMemberComponent.WGIndex.cs`](../../../Content.Shared/_WG/Performance/NpcFactionMemberComponent.WGIndex.cs)
 - [`Content.Shared/_WG/Performance/NpcFactionSystem.WGIndex.cs`](../../../Content.Shared/_WG/Performance/NpcFactionSystem.WGIndex.cs)
 - [`Content.Shared/_WG/Performance/RoofComponent.WGDelta.cs`](../../../Content.Shared/_WG/Performance/RoofComponent.WGDelta.cs)
 - [`Content.Shared/_WG/Performance/SharedGravitySystem.WGRefresh.cs`](../../../Content.Shared/_WG/Performance/SharedGravitySystem.WGRefresh.cs)
@@ -661,6 +673,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNetDispatchWatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNetDispatchWatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNpcSearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNpcSearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGObstacleBoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGObstacleBoundsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGPlanCutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPlanCutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPlayerRestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPlayerRestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGPreferencesRefreshTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGPreferencesRefreshTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGRadarBoltedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGRadarBoltedTest.cs)
@@ -964,6 +977,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/Maps/MapMigrationSystem.cs`](../../Maps/MapMigrationSystem.cs)
   - a prototype reload reads the files again
   - the files are parsed once instead of on every grid load
+- [`Content.Server/Mech/Systems/MechSystem.cs`](../../Mech/Systems/MechSystem.cs): searches go by the pilot's factions at once
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): the report goes to whoever has the window open, so it isn't made for nobody
 - [`Content.Server/Medical/SuitSensors/SuitSensorSystem.cs`](../../Medical/SuitSensors/SuitSensorSystem.cs)
   - every sensor is looked over twice a second, and those due are spread over the ticks between
@@ -978,9 +992,19 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - walk only the entities that hold positions instead of every lag-compensated mob
   - now holds a position to cull
 - [`Content.Server/Movement/Systems/MobCollisionSystem.cs`](../../Movement/Systems/MobCollisionSystem.cs): a sleeping body is not moving or being moved, so it has nothing to push
-- [`Content.Server/NPC/HTN/HTNSystem.cs`](../../NPC/HTN/HTNSystem.cs): was 0.02; keeps one planning slice under the 0.004 queue budget
+- [`Content.Server/NPC/HTN/HTNPlanJob.cs`](../../NPC/HTN/HTNPlanJob.cs)
+  - planning stopped as no plan left to find could replace the running one
+  - every plan still to be found ranks lower too
+  - whether the branches taken so far rank below the running plan's
+- [`Content.Server/NPC/HTN/HTNSystem.cs`](../../NPC/HTN/HTNSystem.cs)
+  - the plan this job stopped short for has ended since, so plan again at once
+  - was 0.02; keeps one planning slice under the 0.004 queue budget
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/MoveToOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/MoveToOperator.cs): a replan toward the coordinates steering already walks to keeps that path instead of running A* again
 - [`Content.Server/NPC/Pathfinding/GridPathfindingChunk.cs`](../../NPC/Pathfinding/GridPathfindingChunk.cs): a bit for each tile whose polygons the rebuild under way replaced
+- [`Content.Server/NPC/Pathfinding/PathfindingSystem.cs`](../../NPC/Pathfinding/PathfindingSystem.cs)
+  - how many chunks this tick may build
+  - requests waiting for a grid leave the tick's places to the others
+  - requests on a grid still being built wait for it
 - [`Content.Server/NPC/Pathfinding/PathfindingSystem.Grid.cs`](../../NPC/Pathfinding/PathfindingSystem.Grid.cs)
   - aggregate pre-reject in OnMoveEvent
   - how chunks are dirtied and built
@@ -1253,6 +1277,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Shared/Movement/Systems/SharedMoverController.Input.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.Input.cs): Equals(object) boxed the nullable every call
 - [`Content.Shared/NPC/Systems/NpcFactionSystem.cs`](../../../Content.Shared/NPC/Systems/NpcFactionSystem.cs)
   - searches see a new or changed member before everyone is filed again
+  - searches keep what they read of a member's factions
   - allocation-free hostile search for the NPC utility query
   - from the filed members, and no search when no faction could match
 - [`Content.Shared/Nutrition/EntitySystems/HungerSystem.cs`](../../../Content.Shared/Nutrition/EntitySystems/HungerSystem.cs)

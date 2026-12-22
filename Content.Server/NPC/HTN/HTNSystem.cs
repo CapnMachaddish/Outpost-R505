@@ -264,6 +264,13 @@ public sealed partial class HTNSystem : EntitySystem
                     newPlanBetter = EntityManager.System<Content.Server._WG.Numob.MobJobSystem>().Outranks(uid, comp.Plan, proposed);
                 // WOLFGATE END
 
+                // WOLFGATE(Performance) START: the plan this job stopped short for has ended since, so plan again at once
+                if (comp.Plan == null && comp.PlanningJob.WgCut)
+                {
+                    comp.PlanAccumulator = 0f;
+                }
+                else
+                // WOLFGATE END
                 if (comp.Plan == null || newPlanBetter)
                 {
                     comp.CheckServices = false;

@@ -57,7 +57,7 @@ public sealed class NumobCVars
         CVarDef.Create("wg.npc.numob_difficulty", 1f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Whether a mob's planner stops as soon as it lands on the branch of the plan the mob is running.
+    /// Whether a mob's planner stops as soon as it lands on the branch of the plan the mob is running, or on one below it.
     /// </summary>
     public static readonly CVarDef<bool> NumobPlanEarlyExit =
         CVarDef.Create("wg.npc.numob_plan_early_exit", true, CVar.SERVERONLY);

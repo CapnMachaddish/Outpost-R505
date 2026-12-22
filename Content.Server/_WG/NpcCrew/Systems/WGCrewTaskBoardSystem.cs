@@ -18,11 +18,11 @@ public enum WGCrewTask : byte
 }
 
 /// <summary>
-/// Shares a ship's urgent work among its crew, once a second. Mending and fire fighting come before moving the
-/// fallen: a crewman able to take a breach or a fire that still wants hands leaves bodies alone, and one walking to a
-/// body drops it for that work. A kind of work nobody is on gets one free crewman kept for it, the one able to do the
-/// fewest kinds, so the other kind doesn't take every hand first. The work systems still pick their own targets and
-/// only ask here whether the crewman may take that kind.
+/// Shares a ship's urgent work among its crew, once a second, the ships taking turns over a few ticks. Mending and fire
+/// fighting come before moving the fallen: a crewman able to take a breach or a fire that still wants hands leaves
+/// bodies alone, and one walking to a body drops it for that work. A kind of work nobody is on gets one free crewman
+/// kept for it, the one able to do the fewest kinds, so the other kind doesn't take every hand first. The work systems
+/// still pick their own targets and only ask here whether the crewman may take that kind.
 /// </summary>
 public sealed partial class WGCrewTaskBoardSystem : EntitySystem
 {
@@ -36,6 +36,9 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
 
     private const string TraceKind = "board";
 
+    /// <summary>Ticks the ships of one pass are spread over. A ship keeps its tick, so its passes stay a second apart.</summary>
+    private const int Slots = 8;
+
     /// <summary>The kinds in the order they get a kept hand.</summary>
     private static readonly WGCrewTask[] Order = [WGCrewTask.Repair, WGCrewTask.Fire];
 
@@ -43,6 +46,9 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
     private readonly Dictionary<EntityUid, List<EntityUid>> _ships = new();
     private readonly List<EntityUid> _stale = new();
     private float _timer;
+
+    /// <summary>The tick of the spread that is next; <see cref="Slots"/> when the pass is over.</summary>
+    private int _slot = Slots;
 
     /// <summary>
     /// Whether the crewman may take this kind of work: it is up, kept for no other, and not already mending when the
@@ -83,10 +89,51 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
     {
         base.Update(frameTime);
         _timer += frameTime;
-        if (_timer < 1f)
-            return;
+        if (_timer >= 1f)
+        {
+            // Below 8 ticks a second a pass isn't over by now, so the ships left get their turn first.
+            while (_slot < Slots)
+            {
+                ShareSlot();
+            }
 
-        _timer = 0f;
+            _timer = 0f;
+            _slot = 0;
+            Muster();
+        }
+
+        if (_slot < Slots)
+            ShareSlot();
+    }
+
+    /// <summary>Shares out the work on the ships whose turn it is.</summary>
+    private void ShareSlot()
+    {
+        var now = _timing.CurTime;
+        foreach (var (grid, crew) in _ships)
+        {
+            if ((uint) grid.Id % Slots != _slot)
+                continue;
+
+            // Some may have died or left since the muster.
+            for (var i = crew.Count - 1; i >= 0; i--)
+            {
+                var mob = crew[i];
+                if (!TryComp<WGCrewComponent>(mob, out var comp) || !TryComp(mob, out TransformComponent? xform)
+                    || !Musters(mob, comp, xform, out var at) || at != grid)
+                    crew.RemoveAt(i);
+            }
+
+            if (crew.Count > 0)
+                Share(grid, crew, now);
+        }
+
+        _slot++;
+    }
+
+    /// <summary>Lists the crew who are up under the ship they stand on, and forgets the dead and the empty ships.</summary>
+    private void Muster()
+    {
         foreach (var list in _ships.Values)
         {
             list.Clear();
@@ -95,21 +142,12 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
         var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
-            // Only crew who are up: one down but alive (unconscious) can take no work.
-            if (xform.GridUid is not { } grid || (crew.Post?.EntityId ?? grid) != grid || !_senses.IsFighting(uid, false)
-                || HasComp<ActorComponent>(uid))
+            if (!Musters(uid, crew, xform, out var grid))
                 continue;
 
             if (!_ships.TryGetValue(grid, out var list))
                 _ships[grid] = list = new List<EntityUid>();
             list.Add(uid);
-        }
-
-        var now = _timing.CurTime;
-        foreach (var (grid, crew) in _ships)
-        {
-            if (crew.Count > 0)
-                Share(grid, crew, now);
         }
 
         _stale.Clear();
@@ -137,6 +175,14 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
         }
     }
 
+    /// <summary>Whether the crewman is up and on its own ship: one down but alive (unconscious) can take no work.</summary>
+    private bool Musters(EntityUid mob, WGCrewComponent crew, TransformComponent xform, out EntityUid grid)
+    {
+        grid = xform.GridUid ?? EntityUid.Invalid;
+        return grid.IsValid() && (crew.Post?.EntityId ?? grid) == grid && _senses.IsFighting(mob, false)
+               && !HasComp<ActorComponent>(mob);
+    }
+
     /// <summary>Works out who on this ship may take what until the next pass.</summary>
     private void Share(EntityUid grid, List<EntityUid> crew, TimeSpan now)
     {
@@ -147,12 +193,12 @@ public sealed partial class WGCrewTaskBoardSystem : EntitySystem
             var entry = GetEntry(mob);
             var comp = Comp<WGCrewComponent>(mob);
             Lapse(mob, entry, comp, repair, fire, now);
-            entry.CanRepair = repair && now >= entry.RepairSkippedUntil && _work.MayRepair(mob, grid);
             entry.CanFire = fire && now >= entry.FireSkippedUntil && _fire.MayFight(mob, grid);
 
             // Held back from bodies by work it could do at all, not only work it is free for this second: a fire
             // fighter between two sprays, or one a shot distracted, goes back to the fire, not to a body.
             var wantsRepair = repair && now >= entry.RepairSkippedUntil && _work.CouldRepair(mob, grid);
+            entry.CanRepair = wantsRepair && _work.FreeToRepair(mob);
             var wantsFire = fire && now >= entry.FireSkippedUntil && _fire.CouldFight(mob, grid);
             var wanted = wantsRepair || wantsFire || entry.Kept != WGCrewTask.None;
             // Work reaching it keeps it held: the release below is for work that never does.

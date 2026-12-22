@@ -121,6 +121,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -143,6 +145,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -164,6 +168,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -178,6 +184,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)

@@ -42,6 +42,7 @@ public sealed partial class PathfindingSystem
     {
         Subs.CVar(_wgCfg, WGPathfindingBuildCVars.SkipLoose, value => _wgSkipLoose = value, true);
         Subs.CVar(_wgCfg, WGPathfindingBuildCVars.ChunkLookup, value => _wgChunkLookup = value, true);
+        Subs.CVar(_wgCfg, WGPathfindingSliceCVars.GridChunkBudget, value => _wgGridBudget = value, true);
         SubscribeLocalEvent<GridPathfindingComponent, MapInitEvent>(WgOnGridMapInit);
     }
 
