@@ -43,6 +43,9 @@ Keeps upstream content building on a newer RobustToolbox (v297) than upstream Mo
   from its prototype once the client no longer has it, the way space-wizards fixed it (space-station-14#45689 by
   xsainteer, MIT). `WGChameleonDisguiseSpriteTest` disguises a player as two items and a crate.
 
+- `WGSerializerEntryPoint`: the server reads a NaN from a client as 0 (`SerializerFloatFlags.RemoveReadNan`). Lupine
+  extends that to vectors, replicated settings and input coordinates. Client code that means "not a number" in a
+  message sends infinity instead.
 - `PrototypeIdSerializers.cs`: engine v289 removed the `PrototypeId*Serializer` validators; these copies keep
   upstream `string` prototype ID fields and their YAML linter validation. Upstream files only swap their `using`
   line to `Content.Shared._WG.EngineCompat`.
@@ -75,6 +78,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_WG/EngineCompat/WGGridSplitOriginComponent.cs`](WGGridSplitOriginComponent.cs)
 - [`Content.Server/_WG/EngineCompat/WGGridSplitOriginSystem.cs`](WGGridSplitOriginSystem.cs)
 - [`Content.Server/_WG/EngineCompat/WGReanchorSystem.cs`](WGReanchorSystem.cs)
+- [`Content.Server/_WG/EngineCompat/WGSerializerEntryPoint.cs`](WGSerializerEntryPoint.cs)
 
 ### Shared
 

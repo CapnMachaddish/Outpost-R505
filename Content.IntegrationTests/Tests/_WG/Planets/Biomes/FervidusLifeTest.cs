@@ -225,8 +225,10 @@ public sealed class FervidusLifeTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(Damage(pair, near, "Heat"), Is.GreaterThan(Damage(pair, far, "Heat")), "Standing in it should burn.");
-            Assert.That(Damage(pair, native, "Heat"), Is.EqualTo(Damage(pair, far, "Heat")), "The planet's natives are spared.");
+            // The hot air hurts each body a little on its own second, so two of them can be one such tick apart.
+            var burn = Damage(pair, near, "Heat");
+            Assert.That(burn, Is.GreaterThan(Damage(pair, far, "Heat") * 2), "Standing in it should burn.");
+            Assert.That(Damage(pair, native, "Heat") * 2, Is.LessThan(burn), "The planet's natives are spared.");
         });
         await pair.CleanReturnAsync();
     }

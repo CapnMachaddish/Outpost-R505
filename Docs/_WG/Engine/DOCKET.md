@@ -43,6 +43,22 @@ reaches players at the next engine bump.
 - **Evidence:** every restore warns NU1903 for GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89. Both are fixed in 10.0.16.
 - **Wanted:** pin 10.0.16 on Lupine's stack. Players run the stock engine, so their client waits for upstream's bump.
 
+## Server and client: upstream v299.2.2, with a longer sent history and per-client deletions
+
+- **Where:** `Robust.Server/GameStates` (PVS), and the input path in `Robust.Client/GameStates` and
+  `ServerEntityManager`.
+- **Evidence:** the server remembers what it sent a client for 20 ticks, so a client further behind than that
+  can be sent entities it already has. Live sent 78,878 entity deletions a second to 164 players on 2026-12-22.
+- **Wanted:** merge v299.2.2 into `wolfgate/v299` with upstream's #7341 (a history of 60 ticks) and #7342 (a client is
+  told only about deleted entities it was sent), which is Lupine#26. Lupine adds two fixes: acked and already held
+  entities don't count against upstream's new cap on unacked entering entities, and evictions are added to the
+  per-client deletion list. Inputs go unreliably and repeat until acked, so the client changes too. The server reports
+  299.2.2, a stock release.
+- **Landed:** with Lupine#30 on 2026-12-22, without a test hour. It changes the code behind the 5 tps run of 2026-12-17,
+  so watch the tick rate and the resend and ack age metrics on the first evening. `net.pvs_reliable_size` stays at 488.
+- **In content:** `InternetSoundSandboxTest` passes the sandbox checker one argument fewer, as for v299.0.2, whose
+  security fixes this includes.
+
 ## Client: the tile atlas is close to 2048 pixels tall
 
 - **Where:** `Robust.Client/Map/ClydeTileDefinitionManager.cs`, which packs every tile into one texture.

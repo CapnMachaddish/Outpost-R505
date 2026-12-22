@@ -1254,8 +1254,8 @@ public sealed class VehicleWeaponsTest : InteractionTest
     }
 
     /// <summary>
-    /// A client does not trust the aim point it is sent: one that names no entity, one that is not a number and one on another
-    /// map are dropped without a log line or a turn, and a good one still turns the turret.
+    /// The server does not trust the aim point it is sent: one that names no entity, one that is not finite and one on another
+    /// map are dropped without a log line or a turn, and a good one still turns the turret. The engine reads NaN as 0.
     /// </summary>
     [Test]
     public async Task ABadAimPointNeitherLogsNorTurnsTheTurret()
@@ -1294,7 +1294,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
         });
 
         await Aim(new NetCoordinates(NetEntity.Invalid, new Vector2(3f, 3f)));
-        await Aim(new NetCoordinates(SEntMan.GetNetEntity(MapData.Grid.Owner), new Vector2(float.NaN, float.NaN)));
+        await Aim(new NetCoordinates(SEntMan.GetNetEntity(MapData.Grid.Owner), new Vector2(float.NegativeInfinity, float.NaN)));
         await Aim(new NetCoordinates(SEntMan.GetNetEntity(MapData.Grid.Owner), new Vector2(float.PositiveInfinity, 2f)));
         await Aim(new NetCoordinates(interiorGrid, new Vector2(2.5f, 2.5f)));
 
