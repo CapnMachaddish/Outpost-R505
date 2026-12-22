@@ -287,6 +287,9 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
         if (carry.Count > 0)
             Log.Info($"Copying {ToPrettyString(shuttle)} for resale with {carry.Count} crew or machines aboard.");
 
+        // Before the hull is parked: undocking rebuilds the pipe networks at its docks.
+        _reinit.StorePipeGas(shuttle);
+
         // A docked hull's joints and docks point at the station; the copy cannot carry them and a
         // dangling reference makes the whole load fail. Retiring undocks it first.
         var writing = _retire.RetireWithCopy(shuttle, carry);

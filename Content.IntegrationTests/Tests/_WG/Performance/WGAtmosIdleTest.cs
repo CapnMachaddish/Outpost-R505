@@ -190,7 +190,7 @@ public sealed class WGAtmosIdleTest
     }
 
     /// <summary>A sealed 5 by 5 room at one atmosphere, with a powered device in the middle.</summary>
-    private static async Task<(EntityUid Grid, EntityUid Device)> BuildRoom(TestPair pair, string? device)
+    internal static async Task<(EntityUid Grid, EntityUid Device)> BuildRoom(TestPair pair, string? device)
     {
         var server = pair.Server;
         var entMan = server.EntMan;

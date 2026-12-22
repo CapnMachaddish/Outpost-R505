@@ -101,6 +101,10 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
         if (TryComp<GunComponent>(uid, out var gun))
             _gun.RefreshModifiers((uid, gun));
 
+        // Its pipe network forms on a later tick and takes the gas then.
+        if (TryComp<WGSavedPipeGasComponent>(uid, out var pipeGas))
+            pipeGas.Loaded = true;
+
         ResetUpgradeBaselines(uid);
         EnsureCashSlot(uid);
     }

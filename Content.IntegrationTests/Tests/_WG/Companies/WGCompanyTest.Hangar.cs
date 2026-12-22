@@ -249,6 +249,19 @@ public sealed partial class WGCompanyTest
                 Assert.That(ship.Comp.CompanyName, Is.EqualTo("Hangar Works"));
                 Assert.That(ship.Comp.CompanyKeys, Is.Not.Empty, "The owner's issued ID is a company key.");
             });
+
+            // The ship stays the company's after everyone leaves its crew.
+            await server.WaitPost(() => onRequest.Invoke(roundSetup, new object[]
+                { new WGRoundSetupRequest(WGRoundSetupAction.Leave) { LobbyId = crew.Id }, new EntitySessionEventArgs(hands[0]) }));
+            crewState = await Crew(new(WGRoundSetupAction.Leave) { LobbyId = crew.Id });
+            Assert.That(crewState.Lobbies.Any(lobby => lobby.Id == crew.Id), Is.False);
+            await pair.RunTicksSync(pair.SecondsToTicks(2.5f));
+            await server.WaitAssertion(() =>
+            {
+                var grid = em.GetComponent<TransformComponent>(owner.AttachedEntity!.Value).GridUid!.Value;
+                Assert.That(em.TryGetComponent(grid, out WGCompanyShipComponent flown), Is.True, "Disbanding the crew took the company's tag off its ship.");
+                Assert.That(flown!.Tag, Is.EqualTo("HNGR"));
+            });
         }
         finally
         {

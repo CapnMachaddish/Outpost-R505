@@ -3,6 +3,7 @@ using Content.Server._WG.ShipShields;
 using Content.Server._WG.Weapons.Projectiles;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
+using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.SpaceArtillery;
 using Content.Shared.Projectiles;
 using Robust.Shared;
@@ -49,6 +50,8 @@ public sealed partial class ProjectileSystem
 
     private List<Entity<MapGridComponent>> _wgSweepGrids = new();
     private readonly HashSet<EntityUid> _wgMovingGrids = new();
+    /// <summary>This tick's shielded grids with their shields' bounds, which reach well past the hull.</summary>
+    private readonly List<(Entity<MapGridComponent> Grid, MapId Map, Box2 Bounds)> _wgSweepShields = new();
     private readonly List<WgSweepHit> _wgSweepHits = new();
     private readonly List<(EntityUid, ProjectileComponent, PhysicsComponent)> _wgRounds = new();
 
@@ -120,12 +123,33 @@ public sealed partial class ProjectileSystem
             _wgRounds.Add((uid, projectile, body));
         }
 
+        if (_wgRounds.Count > 0)
+            WgCollectShields();
+
         foreach (var (uid, projectile, body) in _wgRounds)
         {
             WgSweepRound(uid, projectile, body, frameTime);
         }
 
         _wgRounds.Clear();
+    }
+
+    /// <summary>Notes where every raised shield is, once a tick.</summary>
+    private void WgCollectShields()
+    {
+        _wgSweepShields.Clear();
+        var query = EntityQueryEnumerator<ShipShieldComponent, PhysicsComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var shield, out var body, out var xform))
+        {
+            if (body.CanCollide && TryComp<MapGridComponent>(shield.Shielded, out var grid))
+                _wgSweepShields.Add((new Entity<MapGridComponent>(shield.Shielded, grid), xform.MapID, _physics.GetWorldAABB(uid, body: body, xform: xform)));
+        }
+    }
+
+    /// <summary>The grid a hit moves with. A shield sits on the map but follows its ship.</summary>
+    private EntityUid? WgSweptGrid(EntityUid hit)
+    {
+        return TryComp<ShipShieldComponent>(hit, out var shield) ? shield.Shielded : Transform(hit).GridUid;
     }
 
     private void WgSweepRound(EntityUid uid, ProjectileComponent projectile, PhysicsComponent body, float frameTime)
@@ -256,7 +280,7 @@ public sealed partial class ProjectileSystem
     /// <summary>
     /// Casts one tick of travel, with a ray of its own for each grid that moves in this frame, at the round's velocity
     /// relative to that grid. A single ray in the parent's frame misses a hull that closes the gap by more than its
-    /// own thickness in a tick.
+    /// own thickness in a tick. A shield counts as part of its ship's grid.
     /// </summary>
     private List<WgSweepHit> WgSweep(EntityUid uid, MapCoordinates from, Vector2 velocity, Vector2 frameVelocity,
         float frameTime, int mask)
@@ -270,6 +294,13 @@ public sealed partial class ProjectileSystem
         var bounds = Box2.FromTwoPoints(from.Position, from.Position + world * frameTime)
             .Enlarged(_wgMaxLinVelocity * frameTime);
         _wgMap.FindGridsIntersecting(from.MapId, bounds, ref _wgSweepGrids);
+
+        // A shield stands off its hull, so a round can reach the shield before the hull is in range.
+        foreach (var (grid, map, shieldBounds) in _wgSweepShields)
+        {
+            if (map == from.MapId && shieldBounds.Intersects(bounds) && !_wgSweepGrids.Contains(grid))
+                _wgSweepGrids.Add(grid);
+        }
 
         foreach (var grid in _wgSweepGrids)
         {
@@ -304,7 +335,7 @@ public sealed partial class ProjectileSystem
         var ray = new CollisionRay(from.Position, direction, mask);
         foreach (var hit in _physics.IntersectRay(from.MapId, ray, speed * frameTime, uid, false))
         {
-            var hitGrid = Transform(hit.HitEntity).GridUid;
+            var hitGrid = WgSweptGrid(hit.HitEntity);
             if (grid != null ? hitGrid != grid : hitGrid is { } moving && _wgMovingGrids.Contains(moving))
                 continue;
 

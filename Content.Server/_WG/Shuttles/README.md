@@ -61,6 +61,8 @@ coming 5 m closer while it spent at least 5 s of them dodging, as with a station
 backing off one thing is always safe, so the first never happens there and it used to go back and forth for good. A slow
 ship with a clear way, or one working its way round, flies on. Ships docked to the helm's own are not dodged. NPC pilots
 steer as before, and "Dock at" is left out: it has its own tries and messages. `AutopilotNoPathTest` covers it.
+The hull a destination is on is never dodged, so a helm sent to a point on another ship or a station stops 20 to 40 m
+short of that hull instead (`ShipSteeringSystem.Standoff.cs`, `AutopilotStandoffTest`).
 
 Entry points: the server `ShipStatusSystem`, `CollisionWarningSystem`, `ShuttleCameraSystem` and
 `ShuttleNavMapSystem`; the client `ShipScreen`, `ShipViewControl`, `CollisionWarningBanner` and `ShuttleCameraBar`,
@@ -114,6 +116,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/_WG/Shuttles/NavMapSystem.Wolfgate.cs`](NavMapSystem.Wolfgate.cs)
 - [`Content.Server/_WG/Shuttles/RadioSystem.ShipName.cs`](RadioSystem.ShipName.cs)
 - [`Content.Server/_WG/Shuttles/ShipSteeringSystem.NoPath.cs`](ShipSteeringSystem.NoPath.cs)
+- [`Content.Server/_WG/Shuttles/ShipSteeringSystem.Standoff.cs`](ShipSteeringSystem.Standoff.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleAutopilotSystem.NoPath.cs`](ShuttleConsoleAutopilotSystem.NoPath.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlDrive.cs`](ShuttleConsoleSystem.FtlDrive.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleSystem.FtlMass.cs`](ShuttleSystem.FtlMass.cs)
@@ -171,6 +174,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotStandoffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
@@ -257,6 +261,8 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
   - the done flag is per ship, not on the shared operator
   - every ship shares this operator, so its flag let one ship's stop silence another's arrival
 - [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../_Mono/NPC/HTN/ShipSteeringSystem.cs)
+  - a helm sent to a point on another ship stops beside it instead of ramming it
+  - keep off the hull aimed at
   - a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
   - a helm's autopilot doesn't dodge what is docked to its own ship
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): shortband calls from a player ship carry its name

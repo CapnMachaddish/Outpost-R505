@@ -13,6 +13,7 @@ using Robust.Shared.Console;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 
@@ -140,6 +141,62 @@ public sealed class WGShipShieldMovingProjectileTest
             Assert.That(emitter.Damage, Is.EqualTo(expectedDamage).Within(0.01f));
         });
         await pair.RunTicksSync(1);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Reports 2503 and 2579: a shield flying at a round used to step over it between two sweeps, because the round was
+    /// swept as if the shield stood still.
+    /// </summary>
+    [Test]
+    public async Task FlyingShieldStopsEveryRoundAhead()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var transform = entities.System<SharedTransformSystem>();
+        var physics = entities.System<SharedPhysicsSystem>();
+        var hull = map.Grid.Owner;
+        var edge = 0f;
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(Robust.Shared.CVars.NetTickrate, 30);
+            server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {hull}");
+            var shield = entities.GetComponent<ShipShieldedComponent>(hull).Shield;
+            var emitter = entities.SpawnAttachedTo(null, map.GridCoords);
+            entities.EnsureComponent<ShipShieldEmitterComponent>(emitter);
+            entities.GetComponent<ShipShieldComponent>(shield).Source = emitter;
+            var body = entities.GetComponent<PhysicsComponent>(hull);
+            physics.SetBodyType(hull, BodyType.Dynamic, body: body);
+            physics.SetLinearDamping(hull, body, 0f);
+            physics.SetSleepingAllowed(hull, body, false);
+            edge = entities.GetComponent<WGShipShieldVisualsComponent>(shield).Contours.SelectMany(c => c).Max(p => p.X);
+        });
+
+        // The ranges span more than the gap closed in one tick, so some rounds end a tick right in front of the shield.
+        for (var shot = 0; shot < 40; shot++)
+        {
+            var range = 12f + shot * 0.25f;
+            ProjectileComponent projectile = null!;
+            await server.WaitPost(() =>
+            {
+                transform.SetWorldPosition(hull, Vector2.Zero);
+                var start = transform.ToMapCoordinates(new EntityCoordinates(hull, edge + range, 0.5f));
+                var round = entities.Spawn("20mmBullet", start);
+                projectile = entities.GetComponent<ProjectileComponent>(round);
+                physics.SetLinearVelocity(round, new Vector2(-192f, 0f));
+                physics.WakeBody(round);
+                physics.SetLinearVelocity(hull, new Vector2(90f, 0f));
+            });
+            await pair.RunTicksSync(8);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(transform.GetWorldPosition(hull).X, Is.GreaterThan(5f), "The hull isn't flying.");
+                Assert.That(projectile.ProjectileSpent, Is.True, $"The round fired from {range} m ahead of the shield flew through it.");
+            });
+        }
+
         await pair.CleanReturnAsync();
     }
 

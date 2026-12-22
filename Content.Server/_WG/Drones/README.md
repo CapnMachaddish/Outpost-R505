@@ -3,7 +3,8 @@
 Wolfgate changes to the Crescent drone control (`_Crescent/DroneControl`): drones linked to a drone control
 console, such as the Fujian's, that fly and fight on its Move and Target orders.
 
-Wild Monolith drones skip player vessels after 30 seconds without crew, active control or outgoing ship fire.
+Wild Monolith drones skip player vessels, and the wrecks contracts send crews to, after 30 seconds without crew, active
+control or outgoing ship fire.
 WGDroneTargetSystem uses the NPC crew survey (including docked crews) and checks both target selection and
 ongoing flight and gunnery orders. EVA targets and NPC encounters retain their usual rules.
 

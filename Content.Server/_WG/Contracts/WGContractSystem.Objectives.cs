@@ -567,6 +567,7 @@ public sealed partial class WGContractSystem
         _meta.SetEntityName(grid.Value.Owner, Loc.GetString("wg-contract-wreck-name", ("id", contract.Id)));
         // Grid cleanup would take an unlit wreck nobody is near while the crew is still on the way.
         EnsureComp<CleanupImmuneComponent>(grid.Value.Owner);
+        EnsureComp<WGContractWreckComponent>(grid.Value.Owner);
         return grid.Value;
     }
 

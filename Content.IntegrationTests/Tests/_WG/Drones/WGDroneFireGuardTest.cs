@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Numerics;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.Drones;
 using Content.Server._Mono.Drone.Components;
 using Content.Server.Physics.Controllers;
@@ -51,6 +52,29 @@ public sealed class WGDroneFireGuardTest
             Assert.That(targets.Ignore(attacker, ship), Is.True);
             em.EnsureComponent<PilotedShuttleComponent>(ship).ActiveSources = 1;
             Assert.That(targets.Ignore(attacker, ship), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2596: drones shot up a contract's wreck before the crew sent to it arrived.</summary>
+    [Test]
+    public async Task WildDroneSparesAnEmptyContractWreck()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var targets = em.System<WGDroneTargetSystem>();
+        var wreck = map.Grid.Owner;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var drone = em.SpawnAttachedTo(null, map.GridCoords);
+            em.EnsureComponent<HostileDroneGridComponent>(drone);
+            Assert.That(targets.Ignore(drone, wreck), Is.False, "A wreck of no one's is fair game.");
+            em.EnsureComponent<WGContractWreckComponent>(wreck);
+            Assert.That(targets.Ignore(drone, wreck), Is.True);
+            targets.ObserveCrew(new() { wreck });
+            Assert.That(targets.Ignore(drone, wreck), Is.False, "The crew it was laid out for is aboard.");
+            em.DeleteEntity(drone);
         });
         await pair.CleanReturnAsync();
     }

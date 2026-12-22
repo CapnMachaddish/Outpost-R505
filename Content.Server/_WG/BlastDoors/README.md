@@ -37,6 +37,8 @@ linked to one button end up in step.
   - a door still trying to close stays open
   - a blast door that is blocked keeps trying, or it falls out of step with the rest
   - one still trying to close counts as shut, as the doors linked with it are
-- [`Resources/Prototypes/Entities/Structures/Doors/Shutter/blast_door.yml`](../../../Resources/Prototypes/Entities/Structures/Doors/Shutter/blast_door.yml): closes on people, and tries again until it is shut
+- [`Resources/Prototypes/Entities/Structures/Doors/Shutter/blast_door.yml`](../../../Resources/Prototypes/Entities/Structures/Doors/Shutter/blast_door.yml)
+  - closes on people, and tries again until it is shut
+  - the frame faces the way the door was planned, and can be turned
 
 <!-- WOLFGATE-GENERATED END -->

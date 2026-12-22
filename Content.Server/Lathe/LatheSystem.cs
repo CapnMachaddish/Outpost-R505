@@ -187,6 +187,7 @@ namespace Content.Server.Lathe
                 {
                     _atmosphere.AddHeat(env, heatPerTile);
                 }
+                WgWakeAir((uid, xform), position); // WOLFGATE(Lathe): the heated tiles pass their heat on to the room
             }
         }
 

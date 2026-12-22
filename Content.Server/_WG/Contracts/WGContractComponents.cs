@@ -13,6 +13,10 @@ public sealed partial class WGContractBoardComponent : Component
 [RegisterComponent]
 public sealed partial class WGContractDropComponent : Component;
 
+/// <summary>A derelict loaded for a contract. Wild drones leave it alone until someone is aboard.</summary>
+[RegisterComponent]
+public sealed partial class WGContractWreckComponent : Component;
+
 /// <summary>A package, crate or recovered item that belongs to a live contract.</summary>
 [RegisterComponent]
 public sealed partial class WGContractItemComponent : Component

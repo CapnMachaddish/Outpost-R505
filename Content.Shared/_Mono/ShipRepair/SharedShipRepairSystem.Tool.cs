@@ -276,6 +276,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
 
             var spawned = Spawn(protoId, coords);
             _transform.SetLocalRotation(spawned, spec.Rotation);
+            WgRestorePipeLayer(spawned, spec); // WOLFGATE(ShipRepair)
             // WOLFGATE(ShipRepair): the snapshot only holds anchored entities, but some prototypes spawn loose.
             if (!Transform(spawned).Anchored)
                 _transform.AnchorEntity(spawned);

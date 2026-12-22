@@ -3,7 +3,8 @@
 Additions to the Frontier shipyard. Ships sold at a station with a `UsedShipMarketComponent` are copied before they
 are scrapped and relisted a few minutes later as used ships, dents included (damage is saved with the grid). A resold
 ship is loaded from YAML and never map-initialised, so `UsedShipReinitSystem` redoes the setup it missed: device
-network addresses, wires, nav map data, charged machines such as gravity generators, and each gun's hardpoint link,
+network addresses, wires, nav map data, charged machines such as gravity generators, the gas in its pipes (noted on the
+hull by `StorePipeGas` when it is sold, as a pipe network isn't saved), and each gun's hardpoint link,
 after which the ship's gunnery relinks as Shipmaster's fix does (`WGShipAdminSystem.QueueGunneryRelink`). The `ShipyardSystem` partials
 let an NPC trader stand in for a console and register a spawned ship to an owner with a deed. Also holds the medical
 responder ship voucher, the MMC Dredger (`WGDredger`), a salvage ship sold at the MMC shipyard, and the Carabela
@@ -47,7 +48,9 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Content.Server/_WG/Shipyard/UsedShipMarketComponent.cs`](UsedShipMarketComponent.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipMarketSystem.cs`](UsedShipMarketSystem.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.cs`](UsedShipReinitSystem.cs)
+- [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.PipeGas.cs`](UsedShipReinitSystem.PipeGas.cs)
 - [`Content.Server/_WG/Shipyard/WGHullRetireSystem.cs`](WGHullRetireSystem.cs)
+- [`Content.Server/_WG/Shipyard/WGSavedPipeGasComponent.cs`](WGSavedPipeGasComponent.cs)
 - [`Content.Server/_WG/Shipyard/WiresSystem.Wolfgate.cs`](WiresSystem.Wolfgate.cs)
 
 ### Integration tests

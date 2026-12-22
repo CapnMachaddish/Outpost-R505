@@ -230,7 +230,9 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
             var mob = HasComp<MobStateComponent>(target);
             if (grid == ship && !mob)
                 return true;
-            var hostile = _objectives.IsAttackTarget(ship, crew.Group, grid)
+            // A seized hull is no shelter, so its walls stop the rounds that hit those aboard.
+            var hostile = HasComp<WGCrewSeizedHullComponent>(grid)
+                || _objectives.IsAttackTarget(ship, crew.Group, grid)
                 || _alerts.IsHostileShip(ship, crew.Group, grid)
                 || _security.IsHostileDockingTarget(ship, crew.Group, grid);
             // Own and formation ships shelter their hulls and everyone aboard who hasn't attacked this crew.

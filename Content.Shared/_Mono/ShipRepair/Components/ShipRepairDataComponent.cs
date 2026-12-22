@@ -1,3 +1,4 @@
+using Content.Shared.Atmos.Components; // WOLFGATE(ShipRepair)
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -75,5 +76,11 @@ public sealed partial class ShipRepairEntitySpecifier
     /// </summary>
     [DataField]
     public bool WgOnce;
+
+    /// <summary>
+    /// The pipe layer the part was on, for parts that have one.
+    /// </summary>
+    [DataField]
+    public AtmosPipeLayer? WgPipeLayer;
     // WOLFGATE END
 }

@@ -524,6 +524,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
 
         var entity = SpawnAttachedTo(data.EntityPalette[spec.ProtoIndex].Id, new EntityCoordinates(ship, spec.LocalPosition));
         _transform.SetLocalRotation(entity, spec.Rotation);
+        _shipRepair.WgRestorePipeLayer(entity, spec);
         // The snapshot only holds anchored entities, but some prototypes, such as the mobile drydock crane, spawn loose.
         if (!Transform(entity).Anchored)
             _transform.AnchorEntity(entity);

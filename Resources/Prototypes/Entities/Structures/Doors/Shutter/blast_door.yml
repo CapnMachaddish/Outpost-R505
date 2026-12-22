@@ -116,8 +116,7 @@
         - HighImpassable
         layer:
         - HighImpassable
-  - type: Transform
-    noRot: true
+  - type: Rotatable # WOLFGATE(BlastDoors): the frame faces the way the door was planned, and can be turned
   - type: Construction
     graph: BlastDoor
     node: frame1
@@ -201,8 +200,7 @@
         - HighImpassable
         layer:
         - HighImpassable
-  - type: Transform
-    noRot: true
+  - type: Rotatable # WOLFGATE(BlastDoors): the frame faces the way the door was planned, and can be turned
   - type: Construction
     graph: BlastDoor
     node: frame1

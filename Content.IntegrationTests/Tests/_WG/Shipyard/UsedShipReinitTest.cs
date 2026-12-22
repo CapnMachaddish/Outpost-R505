@@ -3,8 +3,11 @@ using Content.IntegrationTests.Tests._WG.Drydock;
 using Content.Server._Mono.FireControl;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.Shipyard;
+using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.NodeContainer.Nodes;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Economy.Components;
+using Content.Shared.Atmos;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
@@ -44,6 +47,63 @@ public sealed class UsedShipReinitTest
 
             Assert.That(itemSlots.TryGetSlot(vendor, slotName, out _), Is.True,
                 "A resold ship's vending machine came back without its cash slot.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2583: a resold ship's pipes came back empty, so its reactor could not start.</summary>
+    [Test]
+    public async Task PipesKeepTheirGas()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var nodes = entMan.System<NodeContainerSystem>();
+        EntityUid grid = default, pipe = default;
+        EntityUid? loaded = null;
+
+        await server.WaitPost(() =>
+        {
+            grid = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId).Owner;
+            DrydockTest.SetFloor(pair, grid, 3);
+            pipe = DrydockTest.SpawnAnchored(pair, grid, "GasPipeStraight", new Vector2i(1, 0));
+            DrydockTest.SpawnAnchored(pair, grid, "GasPipeStraight", new Vector2i(1, 1));
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(nodes.TryGetNode(pipe, "pipe", out PipeNode? node), Is.True);
+            node!.Air.AdjustMoles(Gas.Nitrogen, 500f);
+            node.Air.Temperature = 400f;
+
+            entMan.System<UsedShipReinitSystem>().StorePipeGas(grid);
+            var shipyard = entMan.System<ShipyardSystem>();
+            Assert.That(shipyard.TrySaveShip(grid, out var data), Is.True, "The ship should copy.");
+            entMan.DeleteEntity(grid);
+            Assert.That(shipyard.TryAddSavedShip(data!, out loaded), Is.True, "The copy should load.");
+            entMan.System<UsedShipReinitSystem>().ReinitLoadedShip(loaded!.Value);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var pipes = 0;
+            var aboard = entMan.GetComponent<TransformComponent>(loaded!.Value).ChildEnumerator;
+            while (aboard.MoveNext(out var child))
+            {
+                if (!nodes.TryGetNode(child, "pipe", out PipeNode? node))
+                    continue;
+
+                pipes++;
+                Assert.That(node!.Air.GetMoles(Gas.Nitrogen), Is.EqualTo(500f).Within(1f), "The pipes should hold what they were sold with.");
+                Assert.That(node.Air.Temperature, Is.EqualTo(400f).Within(1f));
+            }
+
+            Assert.That(pipes, Is.EqualTo(2), "Precondition: both pipes came with the copy.");
+            entMan.DeleteEntity(loaded.Value);
         });
 
         await pair.CleanReturnAsync();

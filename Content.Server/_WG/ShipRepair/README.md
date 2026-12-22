@@ -50,6 +50,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 ### Shared
 
 - [`Content.Shared/_WG/ShipRepair/SharedShipRepairSystem.WGOnce.cs`](../../../Content.Shared/_WG/ShipRepair/SharedShipRepairSystem.WGOnce.cs)
+- [`Content.Shared/_WG/ShipRepair/SharedShipRepairSystem.WGPipeLayer.cs`](../../../Content.Shared/_WG/ShipRepair/SharedShipRepairSystem.WGPipeLayer.cs)
 - [`Content.Shared/_WG/ShipRepair/WGHullSectionComponent.cs`](../../../Content.Shared/_WG/ShipRepair/WGHullSectionComponent.cs)
 - [`Content.Shared/_WG/ShipRepair/WGHullSectionEvents.cs`](../../../Content.Shared/_WG/ShipRepair/WGHullSectionEvents.cs)
 - [`Content.Shared/_WG/ShipRepair/WGHullSectionSystem.cs`](../../../Content.Shared/_WG/ShipRepair/WGHullSectionSystem.cs)
@@ -82,8 +83,10 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
   - the rest follow on later ticks
   - also gives cables and pipes under the floor time to arrive, so they get no ghost
 - [`Content.Client/Gameplay/GameplayStateBase.cs`](../../../Content.Client/Gameplay/GameplayStateBase.cs): a repair click into a hole moves with the ship
+- [`Content.Server/_Mono/ShipRepair/ShipRepairSystem.Commands.cs`](../../_Mono/ShipRepair/ShipRepairSystem.Commands.cs)
 - [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Processing.cs): a trimmed tile must not stay linked to its neighbours
 - [`Content.Shared/_Mono/ShipRepair/Components/ShipRepairDataComponent.cs`](../../../Content.Shared/_Mono/ShipRepair/Components/ShipRepairDataComponent.cs): a part its owner paid to record leaves the snapshot once it is rebuilt
+- [`Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.cs`](../../../Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.cs): a vent's layer is set on the entity, not its prototype
 - [`Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.Tool.cs`](../../../Content.Shared/_Mono/ShipRepair/SharedShipRepairSystem.Tool.cs)
   - sections, rebuild guard, target pick.
   - target the hull or section under the click, not planet ground; a section is reattached.

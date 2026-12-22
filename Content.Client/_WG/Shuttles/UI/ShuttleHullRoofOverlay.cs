@@ -360,8 +360,10 @@ public sealed partial class ShuttleHullRoofOverlay : Overlay
             if (!sprite.Visible || xform.GridUid is not { } gridUid || !_drawn.Contains(gridUid))
                 continue;
 
+            // Plungers, arrows and the like are only shots once fired; lying about, they are cargo.
             if (sprite.DrawDepth != (int) Content.Shared.DrawDepth.DrawDepth.Effects &&
-                !_entManager.HasComponent<ProjectileComponent>(uid))
+                (!_entManager.TryGetComponent<ProjectileComponent>(uid, out var projectile) ||
+                 projectile is { Weapon: null, OnlyCollideWhenShot: true }))
             {
                 continue;
             }

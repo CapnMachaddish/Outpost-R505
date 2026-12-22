@@ -29909,7 +29909,7 @@ entities:
   - uid: 4898
     components:
     - type: Transform
-      pos: 9.5,12.5
+      pos: 8.5,12.5
       parent: 1
 - proto: VoreCasinoTableCraps
   entities:

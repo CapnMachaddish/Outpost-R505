@@ -118,6 +118,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             targetVel = targetBody.LinearVelocity;
         var relVel = linVel - targetVel;
 
+        // WOLFGATE(Shuttles): a helm sent to a point on another ship stops beside it instead of ramming it
+        ent.Comp.WGStandoff = WgStandoff(ent, (shipUid.Value, shipGrid), mapTarget, distance);
+
         // get the actual destination we will move to
         var (destMapPos, inRange) = ResolveDestination(ent.Comp, mapTarget, shipPos, shipNorthAngle, toTargetVec, distance, relVel, angVel);
 
@@ -197,9 +200,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         var maxArrivedAngVel = comp.MaxRotateRate ?? float.PositiveInfinity;
         var targetAngleOffset = Angle.FromDegrees(comp.TargetRotation);
 
-        var highRange = comp.Range + (comp.RangeTolerance ?? 0f);
+        var highRange = comp.Range + (comp.RangeTolerance ?? 0f) + comp.WGStandoff; // WOLFGATE(Shuttles): keep off the hull aimed at
         var lowRange = (comp.Range - comp.RangeTolerance) ?? 0f;
-        var midRange = (highRange + lowRange) / 2f;
+        var midRange = (highRange + lowRange + comp.WGStandoff) / 2f; // WOLFGATE(Shuttles): keep off the hull aimed at
 
         switch (comp.Mode)
         {

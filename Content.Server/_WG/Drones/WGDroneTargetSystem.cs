@@ -1,4 +1,5 @@
 using Content.Server._Mono.Drone.Components;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.Encounters.Components;
 using Content.Server.Physics.Controllers;
 using Content.Shared._Mono.Ships.Components;
@@ -8,7 +9,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Drones;
 
-/// <summary>Wild drones ignore idle player hulls. Recent operation keeps a ship exposed during boarding.</summary>
+/// <summary>Wild drones ignore idle player hulls and contracts' wrecks. Recent operation keeps a ship exposed during boarding.</summary>
 public sealed partial class WGDroneTargetSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
@@ -30,7 +31,7 @@ public sealed partial class WGDroneTargetSystem : EntitySystem
     }
 
     private bool PlayerHull(EntityUid grid) =>
-        (HasComp<ShipOwnershipComponent>(grid) || HasComp<VesselComponent>(grid))
+        (HasComp<ShipOwnershipComponent>(grid) || HasComp<VesselComponent>(grid) || HasComp<WGContractWreckComponent>(grid))
         && !HasComp<WGEncounterGridComponent>(grid) && !HasComp<HostileDroneGridComponent>(grid);
 
     /// <summary>Recheck saved HTN targets as well as new candidates. EVA targets and other controllers are unaffected.</summary>
