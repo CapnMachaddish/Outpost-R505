@@ -1,4 +1,5 @@
 using Content.Shared._WG.GroundCover;
+using Content.Shared._WG.Performance;
 using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Map.Components;
@@ -25,6 +26,11 @@ public sealed partial class WGGroundCoverSystem
     private List<Entity<MapGridComponent>> _grids = new();
     private TimeSpan _nextSend;
     private TimeSpan _nextPrune;
+
+    /// <summary>Ticks a send's players are shared out over.</summary>
+    private const int SendTicks = 6;
+    private readonly WGPassShare<ICommonSession> _sending = new();
+    private bool _pruning;
 
     private void InitializeNetwork()
     {
@@ -77,16 +83,18 @@ public sealed partial class WGGroundCoverSystem
 
     private void UpdateNetwork(TimeSpan now)
     {
-        if (now < _nextSend)
-            return;
+        if (now >= _nextSend)
+        {
+            _nextSend = now + SendInterval;
+            Publish();
+            _pruning = now >= _nextPrune;
+            if (_pruning)
+                _nextPrune = now + PruneInterval;
 
-        _nextSend = now + SendInterval;
-        Publish();
-        var prune = now >= _nextPrune;
-        if (prune)
-            _nextPrune = now + PruneInterval;
+            _sending.Start(_player.Sessions, SendTicks);
+        }
 
-        foreach (var session in _player.Sessions)
+        foreach (var session in _sending.Take())
         {
             if (session.Status != SessionStatus.InGame)
                 continue;
@@ -97,7 +105,7 @@ public sealed partial class WGGroundCoverSystem
                 _sent[session] = sent;
             }
 
-            if (prune)
+            if (_pruning)
                 Prune(sent);
 
             _view.Clear();

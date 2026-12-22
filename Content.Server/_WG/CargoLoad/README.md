@@ -20,7 +20,8 @@ amber or red by the thrust cut, with the cut, spool and stored materials in its 
 the networked `WGCargoReadoutComponent` on the ship's grid only past that threshold, dirtied only when a shown figure
 changes. Frontier's cargo-console trading crates are Heavy (normal) and Bulk (express).
 
-The sweep indexes every docked port once and walks the cargo sets and the gauge's spool sets from that index, so its
+The sweep runs in five parts on successive ticks: loose cargo, material storage, the docked sets, readouts, helms. It
+indexes every docked port once and walks the cargo sets and the gauge's spool sets from that index, so its
 cost doesn't grow with docks times loaded grids. The jump itself still asks `GetAllDockedShuttles`.
 
 Entry points: `WGCargoLoadSystem` (`GetLoad`, `GetSetLoad`, `GetSetStored`, `GetSpaceFactor`, `GetCargoSet`, `IsAnchor`,

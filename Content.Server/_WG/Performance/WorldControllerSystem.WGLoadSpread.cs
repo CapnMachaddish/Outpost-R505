@@ -37,6 +37,10 @@ public sealed partial class WorldControllerSystem
         {
             if (!_wgLoaderChunks.TryGetValue(loader, out var at))
             {
+                // It may have been deleted since the sweep found it.
+                if (TerminatingOrDeleted(loader))
+                    continue;
+
                 at = WorldGen.WorldToChunkCoords(_xformSys.GetWorldPosition(loader));
                 _wgLoaderChunks[loader] = at;
             }

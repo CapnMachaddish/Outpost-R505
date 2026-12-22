@@ -26,16 +26,18 @@ public sealed partial class TemperatureSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
 
-    /// <summary>
-    ///     All the components that will have their damage updated at the end of the tick.
-    ///     This is done because both AtmosExposed and Flammable call ChangeHeat in the same tick, meaning
-    ///     that we need some mechanism to ensure it doesn't double dip on damage for both calls.
-    /// </summary>
-    public HashSet<Entity<TemperatureComponent>> ShouldUpdateDamage = new();
+    // WOLFGATE(Performance) START: kept as one set for each tick of the interval, in TemperatureSystem.WGDamageSpread
+    // /// <summary>
+    // ///     All the components that will have their damage updated at the end of the tick.
+    // ///     This is done because both AtmosExposed and Flammable call ChangeHeat in the same tick, meaning
+    // ///     that we need some mechanism to ensure it doesn't double dip on damage for both calls.
+    // /// </summary>
+    // public HashSet<Entity<TemperatureComponent>> ShouldUpdateDamage = new();
 
     public float UpdateInterval = 1.0f;
 
-    private float _accumulatedFrametime;
+    // private float _accumulatedFrametime;
+    // WOLFGATE END
 
     public static readonly ProtoId<AlertCategoryPrototype> TemperatureAlertCategory = "Temperature";
 
@@ -92,16 +94,19 @@ public sealed partial class TemperatureSystem : EntitySystem
 
     private void UpdateDamage(float frameTime)
     {
-        _accumulatedFrametime += frameTime;
-
-        if (_accumulatedFrametime < UpdateInterval)
-            return;
-        _accumulatedFrametime -= UpdateInterval;
-
-        if (!ShouldUpdateDamage.Any())
-            return;
-
-        foreach (var comp in ShouldUpdateDamage)
+        // WOLFGATE(Performance) START: each entity takes its interval's damage on its own tick
+        // _accumulatedFrametime += frameTime;
+        //
+        // if (_accumulatedFrametime < UpdateInterval)
+        //     return;
+        // _accumulatedFrametime -= UpdateInterval;
+        //
+        // if (!ShouldUpdateDamage.Any())
+        //     return;
+        //
+        // foreach (var comp in ShouldUpdateDamage)
+        foreach (var comp in WGTakeDamageDue())
+        // WOLFGATE END
         {
             MetaDataComponent? metaData = null;
 
@@ -112,7 +117,7 @@ public sealed partial class TemperatureSystem : EntitySystem
             ChangeDamage(uid, comp);
         }
 
-        ShouldUpdateDamage.Clear();
+        // ShouldUpdateDamage.Clear(); // WOLFGATE(Performance): WGTakeDamageDue clears the ones it hands out
     }
 
     public void ForceChangeTemperature(EntityUid uid, float temp, TemperatureComponent? temperature = null)
@@ -257,7 +262,7 @@ public sealed partial class TemperatureSystem : EntitySystem
 
     private void EnqueueDamage(Entity<TemperatureComponent> temperature, ref OnTemperatureChangeEvent args)
     {
-        ShouldUpdateDamage.Add(temperature);
+        WGEnqueueDamage(temperature); // WOLFGATE(Performance): was ShouldUpdateDamage.Add(temperature)
     }
 
     private void ChangeDamage(EntityUid uid, TemperatureComponent temperature)

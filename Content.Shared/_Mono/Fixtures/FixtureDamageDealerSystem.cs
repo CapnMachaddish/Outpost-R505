@@ -36,14 +36,20 @@ public sealed partial class FixtureDamageDealerSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        if (_updateTimer <= _updateCooldown)
+        // WOLFGATE(Performance) START: a pass's dealers are shared out over half a second instead of one tick
+        // if (_updateTimer <= _updateCooldown)
+        // {
+        //     _updateTimer += frameTime;
+        //     return;
+        // }
+        //
+        // foreach (var ent in _entities)
+        foreach (var ent in WGDealersDue(frameTime))
         {
-            _updateTimer += frameTime;
-            return;
-        }
+            if (TerminatingOrDeleted(ent))
+                continue;
+            // WOLFGATE END
 
-        foreach (var ent in _entities)
-        {
             var bodyEnt = ent.Owner;
 
             if (TryComp<ShipShieldEmitterComponent>(ent, out var shield) && shield.Shield != null)
@@ -64,7 +70,7 @@ public sealed partial class FixtureDamageDealerSystem : EntitySystem
             }
         }
 
-        _updateTimer -= _updateCooldown;
+        // _updateTimer -= _updateCooldown; // WOLFGATE(Performance): done by WGDealersDue
     }
 
 }

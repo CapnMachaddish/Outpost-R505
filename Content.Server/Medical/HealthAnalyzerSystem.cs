@@ -41,6 +41,11 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
     [Dependency] private TransformSystem _transformSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
 
+    // WOLFGATE(Performance) START: analyzers scanning somebody, found again by a walk every few ticks
+    private const uint WGScanWalkTicks = 10;
+    private readonly List<EntityUid> _wgScanning = new();
+    // WOLFGATE END
+
     public override void Initialize()
     {
         SubscribeLocalEvent<HealthAnalyzerComponent, AfterInteractEvent>(OnAfterInteract);
@@ -58,9 +63,28 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent, TransformComponent>();
-        while (analyzerQuery.MoveNext(out var uid, out var component, out var transform))
+        // WOLFGATE(Performance) START: starting a scan sends its first report itself, so a new one can wait for the walk
+        // var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent, TransformComponent>();
+        // while (analyzerQuery.MoveNext(out var uid, out var component, out var transform))
+        if (_timing.CurTick.Value % WGScanWalkTicks == 0)
         {
+            _wgScanning.Clear();
+            var analyzerQuery = EntityQueryEnumerator<HealthAnalyzerComponent>();
+            while (analyzerQuery.MoveNext(out var analyzer, out var found))
+            {
+                if (found.ScannedEntity != null)
+                    _wgScanning.Add(analyzer);
+            }
+        }
+
+        foreach (var uid in _wgScanning)
+        {
+            if (TerminatingOrDeleted(uid) || Paused(uid) || !TryComp(uid, out HealthAnalyzerComponent? component))
+                continue;
+
+            var transform = Transform(uid);
+            // WOLFGATE END
+
             //Update rate limited to 1 second
             if (component.NextUpdate > _timing.CurTime)
                 continue;

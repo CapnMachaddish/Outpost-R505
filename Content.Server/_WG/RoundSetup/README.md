@@ -44,7 +44,7 @@ Hosts turn on Looking for crew in Who can join. A crew shows as recruiting only 
 
 Entry points: `WGRoundSetupSystem`, `GameTicker.RoundSetup`, `WGCrashScenarioSystem`, `WGDoomedScenarioSystem`, `WGShipScenarioSystem`, and the client Crew Setup window.
 
-A broadcast queues every viewer's snapshot and sends at most 12 a tick (`WGRoundSetupSystem.SendQueuedStates`), since each snapshot walks every lobby, its jobs and its members for that viewer. A viewer still queued from the last broadcast isn't queued twice; its snapshot is built when it is sent.
+A broadcast queues every viewer's snapshot and sends at most 12 a tick, or as many as fit in 2 ms (`WGRoundSetupSystem.SendQueuedStates`), since each snapshot walks every lobby, its jobs and its members for that viewer. A viewer still queued from the last broadcast isn't queued twice; its snapshot is built when it is sent.
 
 When a Ship crew's leader picks a vessel, its hull file starts parsing off the main thread (`WGShipScenarioSystem.PrepareHull`), and the launch loads the parsed data, so it pays only for the entities. A launch before the parse is done loads the file as before; each parse is used once.
 

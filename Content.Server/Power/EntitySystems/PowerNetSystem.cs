@@ -38,7 +38,7 @@ namespace Content.Server.Power.EntitySystems
 
         // Mono
         private TimeSpan _updateInterval = TimeSpan.FromSeconds(0.5);
-        private TimeSpan _updateAccumulator = TimeSpan.FromSeconds(0);
+        private TimeSpan _updateAccumulator = TimeSpan.FromSeconds(0.23); // WOLFGATE(Performance): off the tick other one-second systems start on; the solver needs every net at once
 
         public override void Initialize()
         {

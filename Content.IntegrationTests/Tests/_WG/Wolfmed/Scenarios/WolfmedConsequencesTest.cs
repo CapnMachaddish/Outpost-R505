@@ -668,7 +668,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
                 // four on the pool's own seed. The count does not grow with more ticks (the harm is capped).
                 Server.ResolveDependency<IRobustRandom>().SetSeed(20260927);
                 for (var tick = 0; tick < 100; tick++)
-                    barotrauma.Update(1f);
+                    barotrauma.WGUpdateBody(body);
 
                 var total = hits.Values.Sum();
                 var leftArm = hits.GetValueOrDefault(s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Left));

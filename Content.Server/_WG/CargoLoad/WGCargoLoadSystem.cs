@@ -36,6 +36,10 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
 
     /// <summary>Starts part way through the second, off the tick other one-second systems run on.</summary>
     private TimeSpan _nextSweep = TimeSpan.FromSeconds(0.1);
+
+    /// <summary>The part of the sweep the next tick runs; 0 waits for the next sweep.</summary>
+    private int _sweepPart;
+    private const int SweepParts = 5;
     private readonly Dictionary<EntityUid, float> _loads = new();
     private readonly Dictionary<EntityUid, float> _stored = new();
     private readonly HashSet<EntityUid> _touched = new();
@@ -347,23 +351,48 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        if (_timing.CurTime < _nextSweep)
-            return;
+        if (_sweepPart == 0)
+        {
+            if (_timing.CurTime < _nextSweep)
+                return;
 
-        _nextSweep = _timing.CurTime + SweepInterval;
-        BuildDockLinks();
-        _sweeping = true;
-        try
-        {
-            Sweep();
+            _nextSweep = _timing.CurTime + SweepInterval;
         }
-        finally
+
+        var part = _sweepPart;
+        _sweepPart = (part + 1) % SweepParts;
+        switch (part)
         {
-            _sweeping = false;
+            case 0:
+                WeighCargo();
+                break;
+            case 1:
+                WeighStorage();
+                break;
+            case 2:
+                BuildDockLinks();
+                _sweeping = true;
+                try
+                {
+                    WeighSets(Profile);
+                }
+                finally
+                {
+                    _sweeping = false;
+                }
+
+                break;
+            case 3:
+                UpdateReadouts(Profile);
+                break;
+            case 4:
+                UpdateHelms(Profile);
+                break;
         }
     }
 
-    private void Sweep()
+    /// <summary>Sums the loose cargo aboard each grid.</summary>
+    private void WeighCargo()
     {
         _loads.Clear();
         var cargo = EntityQueryEnumerator<WGCargoMassComponent, TransformComponent>();
@@ -374,8 +403,11 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
 
             _loads[grid] = _loads.GetValueOrDefault(grid) + Weight(uid, mass);
         }
+    }
 
-        // Sheets and ore put into storage become numbers, so storage weighs its contents itself.
+    /// <summary>Adds what each grid's material storages hold: sheets and ore put into one become numbers.</summary>
+    private void WeighStorage()
+    {
         _stored.Clear();
         var storages = EntityQueryEnumerator<MaterialStorageComponent, TransformComponent>();
         while (storages.MoveNext(out var storage, out var xform))
@@ -390,14 +422,18 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
             _stored[grid] = _stored.GetValueOrDefault(grid) + weight;
             _loads[grid] = _loads.GetValueOrDefault(grid) + weight;
         }
+    }
 
+    /// <summary>Gives every loaded grid its docked set's figures, and clears grids that hold nothing any more.</summary>
+    private void WeighSets(WGCargoLoadPrototype profile)
+    {
         _touched.Clear();
-        var profile = Profile;
         _grids.Clear();
         _grids.AddRange(_loads.Keys);
         foreach (var grid in _grids)
         {
-            if (_touched.Contains(grid))
+            // The grid may have gone since its cargo was weighed.
+            if (_touched.Contains(grid) || TerminatingOrDeleted(grid))
                 continue;
 
             // One walk and one sum per set; every member then takes the same figures.
@@ -440,9 +476,6 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
         {
             RemComp<WGCargoLoadComponent>(uid);
         }
-
-        UpdateReadouts(profile);
-        UpdateHelms(profile);
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using Content.Server._WG.Planets;
 using Content.Server.Atmos.Components;
 using Content.Shared._WG.GroundCover;
+using Content.Shared._WG.Performance;
 using Content.Shared.Atmos;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Components;
@@ -10,6 +11,8 @@ using Content.Shared.StepTrigger.Components;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Enums;
+using Robust.Shared.Player;
 
 namespace Content.Server._WG.GroundCover;
 
@@ -61,7 +64,10 @@ public sealed partial class WGGroundCoverSystem
     private readonly HashSet<(EntityUid Grid, Vector2i Chunk)> _iceQueued = new();
     private readonly HashSet<EntityUid> _contacts = new();
     private readonly Queue<int> _shoreQueue = new();
-    private TimeSpan _nextIceScan;
+
+    /// <summary>Starts once the snow scan has gone round the players.</summary>
+    private TimeSpan _nextIceScan = TimeSpan.FromSeconds(0.4);
+    private readonly WGPassShare<ICommonSession> _iceScan = new();
 
     private void InitializeIce()
     {
@@ -92,13 +98,18 @@ public sealed partial class WGGroundCoverSystem
         if (now >= _nextIceScan)
         {
             _nextIceScan = now + ScanInterval;
-            foreach (var session in _player.Sessions)
-            {
-                _view.Clear();
-                CollectViewCached(session, _view, ice: true);
-                foreach (var key in _view)
-                    QueueIce(key);
-            }
+            _iceScan.Start(_player.Sessions, ScanTicks);
+        }
+
+        foreach (var session in _iceScan.Take())
+        {
+            if (session.Status != SessionStatus.InGame)
+                continue;
+
+            _view.Clear();
+            CollectViewCached(session, _view, ice: true);
+            foreach (var key in _view)
+                QueueIce(key);
         }
 
         for (var i = 0; i < IceChunksPerTick && _iceQueue.TryDequeue(out var key); i++)

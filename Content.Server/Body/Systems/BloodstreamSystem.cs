@@ -72,11 +72,13 @@ public sealed partial class BloodstreamSystem : EntitySystem
     private void OnMapInit(Entity<BloodstreamComponent> ent, ref MapInitEvent args)
     {
         ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnUnpaused(Entity<BloodstreamComponent> ent, ref EntityUnpausedEvent args)
     {
         ent.Comp.NextUpdate += args.PausedTime;
+        _wgQueue.Enqueue(ent); // WOLFGATE(Performance): updates come off a queue
     }
 
     private void OnReactionAttempt(Entity<BloodstreamComponent> entity, ref ReactionAttemptEvent args)
@@ -128,13 +130,19 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<BloodstreamComponent>();
-        while (query.MoveNext(out var uid, out var bloodstream))
+        // WOLFGATE(Performance) START: only the due ones are visited, their next update already moved on
+        // var query = EntityQueryEnumerator<BloodstreamComponent>();
+        // while (query.MoveNext(out var uid, out var bloodstream))
+        foreach (var (uid, bloodstream) in _wgQueue.TakeDue(_gameTiming.CurTime, EntityManager))
         {
-            if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            // if (_gameTiming.CurTime < bloodstream.NextUpdate)
+            //     continue;
+            //
+            // bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            if (bloodstream.LifeStage > ComponentLifeStage.Running)
                 continue;
 
-            bloodstream.NextUpdate += bloodstream.UpdateInterval;
+            // WOLFGATE END
             if (_wgDormancy.BodySleeps(uid)) continue; // WOLFGATE(Dormancy): an NPC body no player is near on a planet skips its upkeep
 
             if (!_solutionContainerSystem.ResolveSolution(uid, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var bloodSolution))
@@ -214,6 +222,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
     private void OnComponentInit(Entity<BloodstreamComponent> entity, ref ComponentInit args)
     {
+        _wgQueue.Enqueue(entity); // WOLFGATE(Performance): entities loaded already map-initialised get no MapInitEvent
         if (!_solutionContainerSystem.EnsureSolution(entity.Owner,
                 entity.Comp.ChemicalSolutionName,
                 out var chemicalSolution) ||

@@ -87,6 +87,10 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     /// <summary>One input per cause, rebuilt on every evaluation.</summary>
     private readonly Dictionary<WolfmedCause, (float Down, float Out)> _inputs = new();
 
+    /// <summary>Bodies whose <see cref="WolfmedConsciousnessComponent.Watching"/> was set; Update drops the ones done with.</summary>
+    private readonly HashSet<EntityUid> _watching = new();
+    private readonly List<EntityUid> _polled = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -173,10 +177,17 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         // Only bodies with something still moving are polled; a healthy crew costs nothing.
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        _polled.Clear();
+        _polled.AddRange(_watching);
+        foreach (var uid in _polled)
         {
-            if (!comp.Watching || now < comp.NextEvaluation)
+            if (!TryComp(uid, out WolfmedConsciousnessComponent? comp) || !comp.Watching)
+            {
+                _watching.Remove(uid);
+                continue;
+            }
+
+            if (now < comp.NextEvaluation || Paused(uid))
                 continue;
 
             comp.NextEvaluation = now + (comp.State == WolfmedConsciousness.Up ? UpPollInterval : PollInterval);
@@ -429,6 +440,8 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         var oldBlockers = body.Comp.Blockers;
         body.Comp.WasUp |= state == WolfmedConsciousness.Up;
         body.Comp.Watching = watching;
+        if (watching)
+            _watching.Add(body);
 
         var changed = was != state || oldCause != cause || oldBlockers != blockers;
         // A reserve-only update still respects the dying view's depth tolerance.
@@ -838,6 +851,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         _conditionAlerts.Refresh(uid);
         comp.Watching = true;
+        _watching.Add(uid);
         comp.NextEvaluation = TimeSpan.Zero;
     }
 

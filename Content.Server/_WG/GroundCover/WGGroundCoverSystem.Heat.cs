@@ -16,7 +16,8 @@ public sealed partial class WGGroundCoverSystem
     /// <summary>Snow levels a minute melted beside a heat source, falling off to nothing at its warmth radius.</summary>
     private const float HeatMeltLevelsPerMinute = 6f;
 
-    private TimeSpan _nextHeat;
+    // The heat, fire and puddle passes start apart, so they don't share a tick.
+    private TimeSpan _nextHeat = TimeSpan.FromSeconds(0.8);
 
     /// <summary>Melts the snow within reach of every lit fire and running heater standing on a snowy grid.</summary>
     private void UpdateHeat(TimeSpan now)

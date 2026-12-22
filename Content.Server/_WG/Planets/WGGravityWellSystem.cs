@@ -5,6 +5,7 @@ using Content.Server._WG.ShipPa;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Planets;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Configuration;
@@ -44,19 +45,23 @@ public sealed partial class WGGravityWellSystem : EntitySystem
     public static readonly TimeSpan PullDelay = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan CaptureDelay = TimeSpan.FromSeconds(30);
 
-    private static readonly TimeSpan SweepInterval = TimeSpan.FromSeconds(1);
+    /// <summary>Seconds between two looks at the same hull; each hull has its own tick of them.</summary>
+    private const float SweepSeconds = 1f;
 
-    private TimeSpan _nextSweep;
+    /// <summary>A planet's well on its sector map.</summary>
+    private readonly record struct Well(EntityUid Body, EntityUid Orbit, EntityUid Map, Vector2 Position, float Range);
+
+    private readonly WGTickBuckets _due = new();
+    private readonly List<Well> _wells = new();
 
     private readonly Dictionary<EntityUid, (EntityUid Body, EntityUid Orbit, float Range)> _pulled = new();
 
     private readonly Dictionary<EntityUid, TimeSpan> _adriftSince = new();
 
-    private readonly HashSet<EntityUid> _adrift = new();
-
     // So the PA warns once per fall.
     private readonly HashSet<EntityUid> _warned = new();
 
+    private readonly HashSet<EntityUid> _seen = new();
     private readonly List<EntityUid> _scratch = new();
 
     /// <inheritdoc/>
@@ -64,10 +69,15 @@ public sealed partial class WGGravityWellSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (_timing.CurTime >= _nextSweep)
+        if (_cfg.GetCVar(PlanetCVars.PlanetNetworks))
         {
-            _nextSweep = _timing.CurTime + SweepInterval;
             Sweep();
+        }
+        else
+        {
+            _pulled.Clear();
+            _warned.Clear();
+            _adriftSince.Clear();
         }
 
         foreach (var (grid, well) in _pulled)
@@ -76,19 +86,52 @@ public sealed partial class WGGravityWellSystem : EntitySystem
         }
     }
 
-    /// <summary>Rebuilds the set of adrift hulls in wells and captures those deep enough.</summary>
+    /// <summary>Judges this tick's share of the hulls against every planet's well.</summary>
     private void Sweep()
     {
-        _pulled.Clear();
-        _adrift.Clear();
+        if (_due.Begin(_timing.CurTick, WGTickSpread.Period(_timing, SweepSeconds)))
+            FillDue();
 
-        if (!_cfg.GetCVar(PlanetCVars.PlanetNetworks))
-        {
-            _warned.Clear();
-            _adriftSince.Clear();
+        if (_due.Due.Count == 0)
             return;
+
+        CollectWells();
+
+        foreach (var grid in _due.Due)
+        {
+            Judge(grid);
+        }
+    }
+
+    /// <summary>Files every hull under its tick, and forgets the ones that are gone or asleep.</summary>
+    private void FillDue()
+    {
+        _seen.Clear();
+        var grids = EntityQueryEnumerator<ShuttleComponent, MapGridComponent>();
+
+        while (grids.MoveNext(out var grid, out _, out _))
+        {
+            _due.Add(grid);
+            _seen.Add(grid);
         }
 
+        _scratch.Clear();
+
+        foreach (var grid in _adriftSince.Keys)
+        {
+            if (!_seen.Contains(grid))
+                _scratch.Add(grid);
+        }
+
+        foreach (var grid in _scratch)
+        {
+            Forget(grid);
+        }
+    }
+
+    private void CollectWells()
+    {
+        _wells.Clear();
         var bodies = EntityQueryEnumerator<WGSectorPlanetComponent, TransformComponent>();
 
         while (bodies.MoveNext(out var body, out var sector, out var bodyXform))
@@ -101,80 +144,92 @@ public sealed partial class WGGravityWellSystem : EntitySystem
                 continue;
             }
 
-            var bodyPos = _transform.GetWorldPosition(bodyXform);
-            var grids = EntityQueryEnumerator<ShuttleComponent, MapGridComponent, PhysicsComponent, TransformComponent>();
-
-            while (grids.MoveNext(out var grid, out _, out _, out var physics, out var xform))
-            {
-                if (xform.MapUid != sectorMap
-                    || physics.BodyType == BodyType.Static
-                    || _hop.IsBusy(grid)
-                    || HasComp<ForceAnchorComponent>(grid)
-                    || _debris.IsDebris(grid))
-                {
-                    continue;
-                }
-
-                var distance = (bodyPos - _transform.GetWorldPosition(xform)).Length();
-
-                if (distance > orbit.Range || _decay.HasStationKeeping(grid))
-                    continue;
-
-                _adrift.Add(grid);
-                _adriftSince.TryAdd(grid, _timing.CurTime);
-
-                if (_timing.CurTime < _adriftSince[grid] + PullDelay)
-                    continue;
-
-                // Two wells overlapping: the nearer body wins.
-                if (_pulled.TryGetValue(grid, out var other)
-                    && (_transform.GetWorldPosition(other.Body) - _transform.GetWorldPosition(xform)).Length() <= distance)
-                {
-                    continue;
-                }
-
-                _pulled[grid] = (body, orbitUid.Value, orbit.Range);
-            }
+            _wells.Add(new Well(body, orbitUid.Value, sectorMap, _transform.GetWorldPosition(bodyXform), orbit.Range));
         }
+    }
 
-        _scratch.Clear();
-
-        foreach (var (grid, well) in _pulled)
+    /// <summary>Pulls a hull that has been adrift in a well for long enough, and captures it once it is deep enough.</summary>
+    private void Judge(EntityUid grid)
+    {
+        if (!TryFindWell(grid, out var well, out var distance))
         {
-            if (_warned.Add(grid))
-            {
-                _pa.Announce(grid, Loc.GetString("wg-gravity-well-warning",
-                    ("ship", _pa.GetShipName(grid)),
-                    ("planet", Name(well.Body))));
-            }
-
-            var distance = (_transform.GetWorldPosition(well.Body) - _transform.GetWorldPosition(grid)).Length();
-
-            if (distance <= well.Range * CaptureFraction
-                && _timing.CurTime >= _adriftSince[grid] + CaptureDelay
-                && TryCapture(grid, well.Body, well.Orbit))
-                _scratch.Add(grid);
+            Forget(grid);
+            return;
         }
 
-        foreach (var grid in _scratch)
+        var now = _timing.CurTime;
+
+        if (!_adriftSince.TryGetValue(grid, out var since))
+            _adriftSince[grid] = since = now;
+
+        if (now < since + PullDelay)
+            return;
+
+        _pulled[grid] = (well.Body, well.Orbit, well.Range);
+
+        if (_warned.Add(grid))
+        {
+            _pa.Announce(grid, Loc.GetString("wg-gravity-well-warning",
+                ("ship", _pa.GetShipName(grid)),
+                ("planet", Name(well.Body))));
+        }
+
+        if (distance <= well.Range * CaptureFraction
+            && now >= since + CaptureDelay
+            && TryCapture(grid, well.Body, well.Orbit))
         {
             _pulled.Remove(grid);
+            _warned.Remove(grid);
         }
+    }
 
-        _warned.RemoveWhere(grid => !_pulled.ContainsKey(grid));
+    /// <summary>The nearest well an adrift hull is in range of; false for a hull that can hold itself or doesn't move.</summary>
+    private bool TryFindWell(EntityUid grid, out Well well, out float distance)
+    {
+        well = default;
+        distance = float.MaxValue;
 
-        _scratch.Clear();
-
-        foreach (var grid in _adriftSince.Keys)
+        if (TerminatingOrDeleted(grid)
+            || Paused(grid)
+            || !HasComp<ShuttleComponent>(grid)
+            || !TryComp<PhysicsComponent>(grid, out var physics)
+            || physics.BodyType == BodyType.Static
+            || !TryComp(grid, out TransformComponent? xform))
         {
-            if (!_adrift.Contains(grid))
-                _scratch.Add(grid);
+            return false;
         }
 
-        foreach (var grid in _scratch)
+        var found = false;
+        var position = _transform.GetWorldPosition(xform);
+
+        foreach (var candidate in _wells)
         {
-            _adriftSince.Remove(grid);
+            if (candidate.Map != xform.MapUid)
+                continue;
+
+            // Two wells overlapping: the nearer body wins.
+            var away = (candidate.Position - position).Length();
+
+            if (away > candidate.Range || away >= distance)
+                continue;
+
+            found = true;
+            well = candidate;
+            distance = away;
         }
+
+        return found
+               && !_hop.IsBusy(grid)
+               && !HasComp<ForceAnchorComponent>(grid)
+               && !_debris.IsDebris(grid)
+               && !_decay.HasStationKeeping(grid);
+    }
+
+    private void Forget(EntityUid grid)
+    {
+        _pulled.Remove(grid);
+        _adriftSince.Remove(grid);
+        _warned.Remove(grid);
     }
 
     /// <summary>Moves a hull onto the orbit layer, inside the world's circle, via the console's hop.</summary>

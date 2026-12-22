@@ -7,6 +7,7 @@ using Content.Server.Body.Systems;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Hud;
@@ -65,20 +66,24 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
     [Dependency] private Content.Server._HL.Silicons.Synths.Battery.SynthBatterySystem _synthBattery = default!; // M4
     [Dependency] private Content.Server._WG.Synthetics.WGRadCollectorSystem _radCollector = default!; // Synthetics
 
-    private TimeSpan _next;
+    private readonly WGTickBuckets _due = new();
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        if (_timing.CurTime < _next)
-            return;
-
-        _next = _timing.CurTime + Interval;
-
-        var query = EntityQueryEnumerator<WoundHostComponent, BodyComponent>();
-        while (query.MoveNext(out var body, out _, out _))
+        if (_due.Begin(_timing.CurTick, WGTickSpread.Period(_timing, (float) Interval.TotalSeconds)))
         {
-            if (TerminatingOrDeleted(body) || _dormancy.BodySleeps(body))
+            var query = EntityQueryEnumerator<WoundHostComponent>();
+            while (query.MoveNext(out var host, out _))
+            {
+                _due.Add(host);
+            }
+        }
+
+        foreach (var body in _due.Due)
+        {
+            if (TerminatingOrDeleted(body) || Paused(body) || !HasComp<BodyComponent>(body) || !HasComp<WoundHostComponent>(body)
+                || _dormancy.BodySleeps(body))
                 continue;
 
             if (!IsMechanicalBody(body))

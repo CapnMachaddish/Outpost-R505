@@ -8,7 +8,9 @@ using Content.Shared.Database;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Robust.Shared.Containers;
+using Robust.Shared.Timing; // WOLFGATE(Performance)
 
 namespace Content.Server.Atmos.EntitySystems
 {
@@ -21,8 +23,11 @@ namespace Content.Server.Atmos.EntitySystems
         [Dependency] private InventorySystem _inventorySystem = default!;
         [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
+        [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE(Performance)
+
         private const float UpdateTimer = 1f;
-        private float _timer;
+        // private float _timer;
+        private readonly WGTickBuckets _wgDue = new(); // WOLFGATE(Performance): each body is checked on its own tick of the second
 
         public override void Initialize()
         {
@@ -226,15 +231,39 @@ namespace Content.Server.Atmos.EntitySystems
 
         public override void Update(float frameTime)
         {
-            _timer += frameTime;
+            // WOLFGATE(Performance) START: bodies are spread over the ticks of the second instead of all falling on one
+            // _timer += frameTime;
+            //
+            // if (_timer < UpdateTimer)
+            //     return;
+            //
+            // _timer -= UpdateTimer;
+            //
+            // var enumerator = EntityQueryEnumerator<BarotraumaComponent, DamageableComponent>();
+            // while (enumerator.MoveNext(out var uid, out var barotrauma, out var damageable))
+            if (_wgDue.Begin(_wgTiming.CurTick, WGTickSpread.Period(_wgTiming, UpdateTimer)))
+            {
+                var enumerator = EntityQueryEnumerator<BarotraumaComponent>();
+                while (enumerator.MoveNext(out var filed, out _))
+                {
+                    _wgDue.Add(filed);
+                }
+            }
 
-            if (_timer < UpdateTimer)
+            foreach (var uid in _wgDue.Due)
+            {
+                if (!TerminatingOrDeleted(uid) && !Paused(uid))
+                    WGUpdateBody(uid);
+            }
+        }
+
+        /// <summary>One second of pressure on one body.</summary>
+        public void WGUpdateBody(EntityUid uid)
+        {
+            if (!TryComp(uid, out BarotraumaComponent? barotrauma) || !TryComp(uid, out DamageableComponent? damageable))
                 return;
 
-            _timer -= UpdateTimer;
-
-            var enumerator = EntityQueryEnumerator<BarotraumaComponent, DamageableComponent>();
-            while (enumerator.MoveNext(out var uid, out var barotrauma, out var damageable))
+            // WOLFGATE END
             {
                 var totalDamage = FixedPoint2.Zero;
                 foreach (var (barotraumaDamageType, _) in barotrauma.Damage.DamageDict)
@@ -244,7 +273,7 @@ namespace Content.Server.Atmos.EntitySystems
                     totalDamage += damage;
                 }
                 if (totalDamage >= barotrauma.MaxDamage)
-                    continue;
+                    return; // WOLFGATE(Performance): was continue
 
                 // WOLFGATE(Wolfmed): M3: P23, a wound host takes pressure damage with no origin, so it lands on a part by
                 // weight and under the ambient per-part ceiling like any environmental harm, not on its own doll's pick.

@@ -32,12 +32,26 @@ public sealed partial class PassiveDamageSystem : EntitySystem
         var curTime = _timing.CurTime;
 
         // Go through every entity with the component
-        var query = EntityQueryEnumerator<PassiveDamageComponent, DamageableComponent, MobStateComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var damage, out var mobState))
+        // WOLFGATE(Performance) START: the other components are looked up only once a second's turn comes
+        // var query = EntityQueryEnumerator<PassiveDamageComponent, DamageableComponent, MobStateComponent>();
+        // while (query.MoveNext(out var uid, out var comp, out var damage, out var mobState))
+        var query = EntityQueryEnumerator<PassiveDamageComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        // WOLFGATE END
         {
             // Make sure they're up for a damage tick
             if (comp.NextDamage > curTime)
                 continue;
+
+            // WOLFGATE(Performance) START: most bodies' passive damage is emptied by Wolfmed and does nothing
+            if (comp.Damage.Empty
+                || !TryComp(uid, out DamageableComponent? damage)
+                || !TryComp(uid, out MobStateComponent? mobState))
+            {
+                comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);
+                continue;
+            }
+            // WOLFGATE END
 
             if (comp.DamageCap != 0 && damage.TotalDamage >= comp.DamageCap)
                 continue;
