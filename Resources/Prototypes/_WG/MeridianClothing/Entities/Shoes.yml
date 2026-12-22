@@ -650,7 +650,7 @@
     sprite: _WG/MeridianClothing/Shoes/jackboots_timbs.rsi
 
 - type: entity
-  parent: ClothingShoesBase
+  parent: ClothingShoesMilitaryBase
   id: WGMeridianClothingShoesJackbootsToeless
   components:
   - type: Sprite

@@ -4,6 +4,8 @@
   name: cigarette
   description: A roll of tobacco and nicotine.
   components:
+  - type: Smokable
+    inhaleAmount: 0.02 # WOLFGATE(Feedback): burns for about 7 and a half minutes, was 3
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigarettes/cigarette.rsi
     state: unlit-icon
@@ -87,6 +89,8 @@
   parent: Cigarette
   name: cigarette
   components:
+  - type: Smokable
+    inhaleAmount: 0.05 # WOLFGATE(Feedback): its 40 units already last 12 minutes, and slower would heal less
   - type: SolutionContainerManager
     solutions:
       smokable:

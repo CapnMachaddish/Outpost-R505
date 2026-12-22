@@ -445,6 +445,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGSeabedViewSystem.cs`](WGSeabedViewSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeaSpillSystem.cs`](WGSeaSpillSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.cs`](WGSplashSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSplashSystem.Walls.cs`](WGSplashSystem.Walls.cs)
 
 ### Shared
 

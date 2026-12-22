@@ -730,6 +730,9 @@
   id: CapacitorEconomy2
 
 - type: Tag
+  id: CapacitorEconomy3 # WOLFGATE(Feedback): the RPED leaves it out by name
+
+- type: Tag
   id: MatterBinEconomy1
 
 - type: Tag

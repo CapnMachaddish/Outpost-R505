@@ -9,7 +9,7 @@
     sprite: _WG/MeridianClothing/Neck/anti_sec_pin.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandCargo
   components:
   - type: Sprite
@@ -19,7 +19,7 @@
     sprite: _WG/MeridianClothing/Neck/armband_cargo.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandEngine
   components:
   - type: Sprite
@@ -29,7 +29,7 @@
     sprite: _WG/MeridianClothing/Neck/armband_engine.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandHydro
   components:
   - type: Sprite
@@ -39,7 +39,7 @@
     sprite: _WG/MeridianClothing/Neck/armband_hydro.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandMed
   components:
   - type: Sprite
@@ -49,7 +49,7 @@
     sprite: _WG/MeridianClothing/Neck/armband_med.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandMedblue
   components:
   - type: Sprite
@@ -59,7 +59,7 @@
     sprite: _WG/MeridianClothing/Neck/armband_medblue.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGMeridianClothingAccessoryArmbandScience
   components:
   - type: Sprite

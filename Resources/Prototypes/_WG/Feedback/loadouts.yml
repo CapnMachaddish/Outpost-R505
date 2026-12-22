@@ -1,0 +1,11 @@
+# Prescription HUD glasses for the factions that only had the plain ones.
+
+- type: loadout
+  id: WGLoadoutGlassesSecurityPrescription
+  equipment:
+    eyes: ClothingEyesGlassesSecurityPrescription
+
+- type: loadout
+  id: WGLoadoutGlassesMedicalPrescription
+  equipment:
+    eyes: ClothingEyesGlassesMedicalPrescription

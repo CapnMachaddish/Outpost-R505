@@ -11,7 +11,7 @@ It also covers player AI cores; see **Station AI** below.
   cyborg's cell (`chargePerUnit`, 20 J a sheet and 40 J a medical pack). It never spends the last quarter of the
   cell, so restocking can't run the cyborg flat. Plasteel and reinforced glass are issued once.
 - **Gripper hands**: the tool module, which every cyborg type starts with, has two droppable gripper hands. One takes power
-  cells, gas tanks, jerry cans, AME jars, flatpacks, ship vouchers and drydock repair vouchers; the other takes any stack, so a cyborg can fuel a generator
+  cells, gas tanks, jerry cans, AME jars, flatpacks, ship vouchers, drydock repair vouchers, vehicle keys and heavy vehicle licences; the other takes any stack, so a cyborg can fuel a generator
   or build with materials its modules don't issue.
 - **Scanners**: the RCD module also carries a gas analyzer, geiger counter and t-ray scanner.
 - **Headlight**: back as a toggle action, lighting the chassis sprite where it has a light layer. A marked edit on
@@ -248,7 +248,7 @@ borg-bound AI, the overwatch view and the chassis company.
   - Harpy noise emotes for syndicate, faction, and xenoborgs
 - [`Resources/Prototypes/Entities/Mobs/Player/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/silicon.yml): was PowerCellMedium, half an hour of work per charge
 - [`Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml)
-  - gripper hands for cells, tanks, fuel, flatpacks and materials, and one holding an ID card
+  - gripper hands for cells, tanks, fuel, flatpacks, vehicle keys and materials, and one holding an ID card
   - stocked stacks that refill from the cell, plus reinforced glass
   - the scanners a ship job needs, without a printed advanced tool module
   - stacks that refill from the cell, and the defibrillator without a module of its own

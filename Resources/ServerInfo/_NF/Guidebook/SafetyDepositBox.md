@@ -92,7 +92,7 @@ A box takes ordinary items that fit its grid and its size limit: Small boxes hol
 [color=#44cc00]It still takes these, though some fall under the list above:[/color]
   <SafetyDepositRefusedEmbed List="Allowed"/>
 
-Whatever is inside a stored item, such as a bag's contents or a gun's magazine, is held to the same rules. Anything the box refuses is handed back when you deposit it; the rest stays where it was.
+Whatever is inside a stored item, such as a bag's contents or a gun's magazine, is held to the same rules. Anything the box refuses is handed back when you deposit it; the rest stays where it was. The hidden pocket in a plushie or a cake has to be empty, so whatever is in one is handed back too.
 
 Anything holding reagents may carry food, drink and welding fuel freely, and medicine beyond what it came with up to a limit across the whole box, but any other reagent only as much as it came with. A beaker holding any other lab-mixed chemical is refused; a refuelled welder or a pack of cigarettes is not.
   - **Monolithic Crystals**

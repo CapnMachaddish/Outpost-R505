@@ -35,7 +35,7 @@
 
   - **Standard core**: takes a power cell and holds 1 MJ at full charge.
   - **Microreactor core**: sealed, holds 1.08 MJ and slowly recharges itself.
-  - **Plasma core**: holds 720 kJ and is refuelled by feeding it plasma sheets.
+  - **Plasma core**: holds 720 kJ and is refuelled by feeding it plasma sheets or fuel-grade plasma.
 
   ## Modules
 

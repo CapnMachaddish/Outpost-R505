@@ -1,0 +1,13 @@
+# Armbands and shoulder patches: neck items that also go in either armband slot, with the same worn picture.
+- type: entity
+  abstract: true
+  parent: ClothingNeckBase
+  id: WGRMCNeckArmbandBase
+  components:
+  - type: Clothing
+    slots: [ NECK, ARMBANDLEFT, ARMBANDRIGHT ]
+    clothingVisuals:
+      leftarmband:
+      - state: equipped-NECK
+      rightarmband:
+      - state: equipped-NECK

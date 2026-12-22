@@ -310,6 +310,7 @@
     - type: Tag
       tags:
         - EconomyGood
+        - CapacitorEconomy3 # WOLFGATE(Feedback): the RPED leaves it out by name
     - type: Sprite
       sprite: _Mono/Objects/Materials/bayponents.rsi
       state: "capacitor3"

@@ -356,6 +356,7 @@
   hidden: false # WOLFGATE(RMCClothing): ported RMC-14 clothing gives this slot a choice
   loadouts:
   - TsfmcHud
+  - WGLoadoutGlassesSecurityPrescription # WOLFGATE(Feedback): for marines who need glasses
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
   - WGRMCLoadoutGogglesBallisticGoggles
   - WGRMCLoadoutGogglesM1A1BallisticGoggles
@@ -664,10 +665,11 @@
 - type: loadoutGroup
   id: TsfmcBrigmedicGlasses
   name: loadout-group-contractor-glasses
-  hidden: true # No point in showing this, it gets auto-selected.
+  hidden: false # WOLFGATE(Feedback): there is a choice now
   minLimit: 1
   loadouts:
   - TsfmcMedSec
+  - WGLoadoutGlassesMedicalPrescription # WOLFGATE(Feedback): for corpsmen who need glasses
   fallbacks:
   - TsfmcMedSec
 

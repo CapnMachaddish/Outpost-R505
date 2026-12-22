@@ -2,6 +2,8 @@
 using System.Linq;
 using Content.Server._WG.Cleaning;
 using Content.Server.Decals;
+using Content.Server.Fluids.Components;
+using Content.Server.Fluids.EntitySystems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
@@ -140,6 +142,35 @@ public sealed class DecalCleaningTest
             Assert.That(left, Is.LessThan(FixedPoint2.New(20)), "The wash used no water.");
             MopWall();
             Assert.That(solution.Volume, Is.EqualTo(left), "Mopping a clean wall used water.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A spray bottle of space cleaner takes the blood off the wall, window or door it is sprayed at.</summary>
+    [TestCase("WallSolid", "WGWolfmedBloodSplatWall")]
+    [TestCase("WallSolid", "RMCWallPropBloodWall")]
+    [TestCase("Window", "WGWolfmedBloodSplatWall")]
+    [TestCase("AirlockGlass", "WGWolfmedBloodSplatWall")]
+    public async Task SprayedCleanerTakesBloodOffWalls(string target, string blood)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            LayFloor(entMan, map);
+            var wall = new EntityCoordinates(map.Grid, 2.5f, 0.5f);
+            entMan.SpawnAttachedTo(target, wall);
+            var splat = entMan.SpawnAttachedTo(blood, wall);
+            var user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var bottle = entMan.SpawnAttachedTo("SprayBottleSpaceCleaner", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+
+            entMan.System<SpraySystem>().Spray((bottle, entMan.GetComponent<SprayComponent>(bottle)), user,
+                entMan.System<SharedTransformSystem>().ToMapCoordinates(wall));
+            Assert.That(entMan.Deleted(splat) || entMan.IsQueuedForDeletion(splat), Is.True, $"The spray left {blood} on the {target}.");
         });
 
         await pair.CleanReturnAsync();

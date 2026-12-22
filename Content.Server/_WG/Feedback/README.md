@@ -193,9 +193,15 @@ refresh of everyone.
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGHungerStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGHungerStateTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs)
 
+### Prototypes
+
+- [`Resources/Prototypes/_WG/Feedback/lathe_recipes.yml`](../../../Resources/Prototypes/_WG/Feedback/lathe_recipes.yml)
+- [`Resources/Prototypes/_WG/Feedback/loadouts.yml`](../../../Resources/Prototypes/_WG/Feedback/loadouts.yml)
+
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Feedback/feedback.ftl`](../../../Resources/Locale/en-US/_WG/Feedback/feedback.ftl)
+- [`Resources/Locale/en-US/_WG/Feedback/lathe-recipes.ftl`](../../../Resources/Locale/en-US/_WG/Feedback/lathe-recipes.ftl)
 
 ### Textures
 
@@ -223,7 +229,28 @@ refresh of everyone.
 - [`Content.Shared/Access/Systems/AccessReaderSystem.cs`](../../../Content.Shared/Access/Systems/AccessReaderSystem.cs): a vehicle opens doors for its rider, so the rider is the one logged
 - [`Content.Shared/NightVision/SharedNightVisionSystem.cs`](../../../Content.Shared/NightVision/SharedNightVisionSystem.cs): clear the wearer's overlay, not the clothing's
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): cryoxadone drains from a Synth like it does from a human
+- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml): heating for ships with cold-blooded crew
+- [`Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml): the RPED leaves it out by name
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - for marines who need glasses
+  - there is a choice now
+  - for corpsmen who need glasses
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml): empty cases to keep weapons and ammunition in
+- [`Resources/Prototypes/_Mono/tags.yml`](../../../Resources/Prototypes/_Mono/tags.yml): the RPED leaves it out by name
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml): heating for ships with cold-blooded crew
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsddrobe.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsddrobe.yml): the TSF utility cap was only in the hat loadout
+- [`Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml)
+  - also carries the trade goods machines are built with; its part swap skips them
+  - industrial motors and basic components
+- [`Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml): litter with no materials to give back
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml): fans were only sold, at a steep price
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/service_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/service_techfab.yml): clown basics
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml): unlimited, as the other vendors are; each was 10
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/theater.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/theater.yml): horns came only in clown bags, crates and loot
+- [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml)
+  - burns for about 7 and a half minutes, was 3
+  - its 40 units already last 12 minutes, and slower would heal less
+- [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigars/cigar.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigars/cigar.yml): burns for as long as a cigarette
 - [`Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml`](../../../Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml): atmos techs can use air alarms
 - [`Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md`](../../../Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md): bold was never closed and the colour closed twice, which broke the page
 

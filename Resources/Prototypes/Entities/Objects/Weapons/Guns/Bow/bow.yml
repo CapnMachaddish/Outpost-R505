@@ -57,6 +57,11 @@
   id: BowImprovised
   parent: BaseBow
   components:
+  # WOLFGATE(Weapons) START: sold on Central; sells for less than its wood and cloth cost
+  - type: StaticPrice
+    price: 50
+    vendPrice: 1500
+  # WOLFGATE END
   - type: Sprite
     layers:
     - state: unwielded

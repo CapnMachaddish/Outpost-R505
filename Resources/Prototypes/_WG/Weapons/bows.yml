@@ -1,0 +1,13 @@
+# A quiver to sell with the bow: the empty one is only crafted.
+- type: entity
+  parent: ClothingBeltQuiver
+  id: WGClothingBeltQuiverFilled
+  suffix: Filled, Arrows
+  components:
+  - type: StorageFill
+    contents:
+    - id: ArrowRegular
+      amount: 15
+  - type: StaticPrice
+    price: 20
+    vendPrice: 500

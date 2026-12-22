@@ -25,5 +25,6 @@
           - Item
         tags:
           - Structure
+    - type: WGSavedLabels # WOLFGATE(SavedLabels): keeps up to ten labels
     - type: StaticPrice
       price: 10

@@ -14,6 +14,7 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mind;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -63,6 +64,7 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("ClothingBackpackDuffel", true, TestName = "ADuffelBagGoesIn")]
     [TestCase("PillDexalin", true, TestName = "APillGoesIn")]
     [TestCase("ClothingHeadsetGrey", true, TestName = "AHeadsetGoesIn")]
+    [TestCase("PlushieLizard", true, TestName = "APlushieGoesIn")]
     [TestCase("CapacitorStockPart", true, TestName = "ATier1StockPartGoesIn")]
     [TestCase("AdvancedCapacitorStockPart", true, TestName = "ATier2StockPartGoesIn")]
     [TestCase("ClothingOuterHardsuitM86", false, TestName = "ATier3FactionSuitStaysOut")]
@@ -149,6 +151,35 @@ public sealed class SafetyDepositAllowListTest
                 $"{BoxProto} {(takes ? "refused" : "took")} a beaker of {reagent ?? "nothing"} ({reason}).");
 
             entMan.DeleteEntity(beaker);
+            entMan.DeleteEntity(box);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>What is hidden in a stored plushie is handed back, however harmless, and the plushie stays.</summary>
+    [Test]
+    public async Task APlushiesPocketIsEmptied()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var plushie = entMan.SpawnAttachedTo("PlushieLizard", map.GridCoords);
+            var hidden = entMan.SpawnAttachedTo(KeptProto, map.GridCoords);
+            Assert.That(entMan.System<SharedContainerSystem>().Insert(hidden, entMan.GetComponent<SecretStashComponent>(plushie).ItemContainer));
+            Assert.That(entMan.System<SharedStorageSystem>().Insert(box, plushie, out _, playSound: false), "The box didn't take the plushie.");
+
+            var refused = new List<EntityUid>();
+            entMan.System<SafetyDepositAllowListSystem>().FindRefused(
+                (box, entMan.GetComponent<StorageComponent>(box), entMan.GetComponent<SafetyDepositAllowListComponent>(box)),
+                refused, new Dictionary<EntityUid, int>());
+            Assert.That(refused, Is.EqualTo(new[] { hidden }));
+
             entMan.DeleteEntity(box);
         });
 

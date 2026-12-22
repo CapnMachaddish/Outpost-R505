@@ -276,7 +276,7 @@ namespace Content.Server.Kitchen.EntitySystems
                             {
                                 continue;
                             }
-                            itemID = metaData.EntityPrototype.ID;
+                            itemID = WgIngredient(item, metaData.EntityPrototype.ID); // WOLFGATE(Cooking): a fish fillet counts as carp
                         }
 
                         if (itemID != recipeSolid.Key)
@@ -479,6 +479,7 @@ namespace Content.Server.Kitchen.EntitySystems
         private void OnAnchorChanged(EntityUid uid, MicrowaveComponent component, ref AnchorStateChangedEvent args)
         {
             if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
+            if (TerminatingOrDeleted(uid)) return; // WOLFGATE(Cooking): the contents of a deleted machine are deleted with it
             if (!args.Anchored)
                 _container.EmptyContainer(component.Storage);
         }
@@ -628,7 +629,7 @@ namespace Content.Server.Kitchen.EntitySystems
                 {
                     var metaData = MetaData(item); //this simply begs for cooking refactor
                     if (metaData.EntityPrototype is not null)
-                        solidID = metaData.EntityPrototype.ID;
+                        solidID = WgIngredient(item, metaData.EntityPrototype.ID); // WOLFGATE(Cooking): a fish fillet counts as carp
                 }
 
                 if (solidID is null)

@@ -1,0 +1,15 @@
+# The MOD magnetic harness's gun catch for anyone with a suit storage slot, without a suit or its power.
+- type: entity
+  parent: ClothingNeckBase
+  id: WGClothingNeckMagneticHarness
+  components:
+  - type: Sprite
+    sprite: _WG/MeridianClothing/Neck/webbing.rsi
+  - type: Clothing
+    sprite: _WG/MeridianClothing/Neck/webbing.rsi
+  - type: ClothingGrantComponent
+    component:
+    - type: ModMagneticHarness
+  - type: StaticPrice
+    price: 100
+    vendPrice: 5000

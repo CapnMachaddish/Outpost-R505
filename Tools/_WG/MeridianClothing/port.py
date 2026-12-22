@@ -144,7 +144,12 @@ FUNCTION = [
 ]
 # Parents that only keep warm: their items are distributed like clothing.
 MILD = {"ClothingOuterWinterCoat"}
-WARM = [("/obj/item/clothing/suit/hooded/wintercoat", "ClothingOuterWinterCoat")]
+# These parents only keep warm, hold a knife or add the armband slots, so their items are distributed like clothing too.
+WARM = [
+    ("/obj/item/clothing/suit/hooded/wintercoat", "ClothingOuterWinterCoat"),
+    ("/obj/item/clothing/shoes/jackboots/toeless", "ClothingShoesMilitaryBase"),
+    ("/obj/item/clothing/accessory/armband", "WGRMCNeckArmbandBase"),
+]
 
 # Typepath words that leave a type out wherever it sits.
 LEFT_OUT = re.compile(r"/chameleon|/mod\b|/debug|/shielded|/space_ninja|/abductor|/changeling|/infiltrator")

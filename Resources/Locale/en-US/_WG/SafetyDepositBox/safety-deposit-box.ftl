@@ -80,7 +80,6 @@ safety-deposit-refused-component-subdermalimplant = Implants
 safety-deposit-refused-component-implanter = Implanters
 safety-deposit-refused-component-safetydepositbox = Safety deposit boxes
 safety-deposit-refused-component-shipyardvoucher = Shipyard vouchers
-safety-deposit-refused-component-secretstash = Secret stashes (plushies and the like)
 safety-deposit-refused-component-overwatchconsole = Overwatch consoles
 safety-deposit-refused-component-ghostrolemobspawner = Ghostrole spawners (such as reinforcement radios)
 safety-deposit-refused-component-doorremote = Door remotes

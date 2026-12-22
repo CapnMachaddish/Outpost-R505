@@ -17,6 +17,7 @@
     ClothingShoesBootsCombat: 30
     ClothingHeadHelmetMercenaryBlack: 20
     ClothingHeadHatBeretCommander: 10
+    ClothingHeadHatUtilityTsfmc: 10 # WOLFGATE(Feedback): the TSF utility cap was only in the hat loadout
 #    ClothingOuterArmorBasicSlim: 15 #Mono - Exact same texture as the BPlight so it looks like a duplicate, also just a reskinned basic armor anyways
     ClothingOuterArmorBasic: 15
     ClothingOuterArmorBPVestLight: 15 #Mono - Add BP vests and winter coat, TSF spawns with these vests so they should be obtainable in their drobe

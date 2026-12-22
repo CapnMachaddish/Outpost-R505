@@ -48,7 +48,8 @@ public sealed partial class WGSecondhandSmokeSystem : EntitySystem
     /// <summary>Seconds for a reservoir to lose half of what it holds.</summary>
     public const float HalfLife = 90f;
 
-    private const float Interval = 2f;
+    /// <summary>Seconds between updates. The share of the slowest burn, a cigarette's 0.02 a second, must come to at least 0.01.</summary>
+    private const float Interval = 4f;
 
     private readonly Dictionary<EntityUid, Emission> _emissions = new();
     private readonly HashSet<Entity<RespiratorComponent>> _breathers = new();

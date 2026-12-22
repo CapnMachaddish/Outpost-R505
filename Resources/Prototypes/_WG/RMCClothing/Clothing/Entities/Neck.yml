@@ -387,7 +387,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/tie/red.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandRedArmband
   components:
   - type: Sprite
@@ -397,7 +397,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/red_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandAlphaArmband
   components:
   - type: Sprite
@@ -407,7 +407,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/alpha_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandBravoArmband
   components:
   - type: Sprite
@@ -417,7 +417,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/bravo_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandCharlieArmband
   components:
   - type: Sprite
@@ -427,7 +427,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/charlie_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandDeltaArmband
   components:
   - type: Sprite
@@ -437,7 +437,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/delta_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandEchoArmband
   components:
   - type: Sprite
@@ -447,7 +447,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/echo_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandFoxtrotArmband
   components:
   - type: Sprite
@@ -457,7 +457,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/foxtrot_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandSquadArmband
   components:
   - type: Sprite
@@ -467,7 +467,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/squad_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandMedArmband
   components:
   - type: Sprite
@@ -477,7 +477,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/med_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandMedGreenArmband
   components:
   - type: Sprite
@@ -487,7 +487,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/med_green_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandEngiArmband
   components:
   - type: Sprite
@@ -497,7 +497,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armband/engi_armband.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCArmbandMpArmband
   components:
   - type: Sprite
@@ -829,7 +829,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/armor_paint/neutral.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMC
   components:
   - type: Sprite
@@ -839,7 +839,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmc.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMCRecon
   components:
   - type: Sprite
@@ -849,7 +849,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmcrecon.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchPDV
   components:
   - type: Sprite
@@ -859,7 +859,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_pdv.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchPDVAlt
   components:
   - type: Sprite
@@ -869,7 +869,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_pdvalt.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFFlag
   components:
   - type: Sprite
@@ -879,7 +879,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfflag.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFFlagSquare
   components:
   - type: Sprite
@@ -889,7 +889,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfflag_square.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMCSenior
   components:
   - type: Sprite
@@ -899,7 +899,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmcsenior.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMCDevils
   components:
   - type: Sprite
@@ -909,7 +909,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmcdevils.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMCFalcons
   components:
   - type: Sprite
@@ -919,7 +919,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmcfalcons.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchTSFMCFalconsLarge
   components:
   - type: Sprite
@@ -929,7 +929,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_tsfmcfalcons_large.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchPDVMedical
   components:
   - type: Sprite
@@ -939,7 +939,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_pdvmedical.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchMerc
   components:
   - type: Sprite
@@ -949,7 +949,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_merc.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchMercAlt
   components:
   - type: Sprite
@@ -959,7 +959,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_merc_alt.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchMedic
   components:
   - type: Sprite
@@ -969,7 +969,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_medic.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchOlive
   components:
   - type: Sprite
@@ -979,7 +979,7 @@
     sprite: _WG/RMCClothing/Clothing/Neck/patch_olive.rsi
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: WGRMCNeckArmbandBase
   id: WGRMCPatchPeace
   components:
   - type: Sprite

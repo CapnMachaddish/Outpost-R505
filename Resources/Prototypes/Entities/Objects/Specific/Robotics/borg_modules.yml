@@ -203,7 +203,7 @@
     - WelderIndustrial # Frontier
     - MaintenanceJack # Frontier
     - NaniteApplicator # Monolith
-  # WOLFGATE(Cyborgs) START: gripper hands for cells, tanks, fuel, flatpacks and materials, and one holding an ID card
+  # WOLFGATE(Cyborgs) START: gripper hands for cells, tanks, fuel, flatpacks, vehicle keys and materials, and one holding an ID card
   - type: DroppableBorgModule
     moduleId: Tools
     items:
@@ -216,8 +216,11 @@
         - Flatpack
         - ReagentTank # jerry cans
         - NFShipyardVoucher # ship vouchers, for a shipyard console
+        - VehicleKey # keys from the vehicle shops; the janicart's and other older ones only have the tag
+        - WGHeavyVehicleLicence
         tags:
         - WGDrydockRepairVoucher
+        - VehicleKey
     - id: SheetSteel1
       whitelist:
         components:

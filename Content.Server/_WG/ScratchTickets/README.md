@@ -57,6 +57,7 @@ wins than the tier below and a bigger top prize.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/ScratchTickets/ReclaimLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ScratchTickets/ReclaimLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ScratchTickets/WGScratchTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ScratchTickets/WGScratchTicketTest.cs)
 
 ### Unit tests

@@ -8,6 +8,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Item;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -300,8 +301,16 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         if (!TryComp<ContainerManagerComponent>(parent, out var manager))
             return;
 
+        TryComp<SecretStashComponent>(parent, out var stash);
         foreach (var container in _container.GetAllContainers(parent, manager))
         {
+            // A plushie's or cake's hidden pocket must be empty: nothing shows that something is in it.
+            if (container == stash?.ItemContainer)
+            {
+                refused?.AddRange(container.ContainedEntities);
+                continue;
+            }
+
             foreach (var nested in container.ContainedEntities)
             {
                 // A hardsuit's helmet belongs to the suit and stays, even where the helmet alone would be refused.

@@ -14,6 +14,10 @@ using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Climbing.Events;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Power.EntitySystems;
@@ -125,6 +129,49 @@ public sealed class XenobiologyTest
                 Assert.That(containers.IsEntityInContainer(slime), "The slime isn't in the tank.");
                 Assert.That(latch.CanLatch(ent, victim), Is.False, "A slime in a tank can still latch.");
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The xenovac clears up a dead monkey or kobold and refuses a living one.</summary>
+    [TestCase("MobMonkey")]
+    [TestCase("MobKobold")]
+    public async Task XenovacTakesOnlyDeadMonkeys(string mob)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        EntityUid user = default, target = default, nozzle = default, tank = default;
+
+        void Suck()
+        {
+            entities.EventBus.RaiseLocalEvent(nozzle, new AfterInteractEvent(user, nozzle, target, map.GridCoords, true));
+        }
+
+        bool Stored() => entities.GetComponent<XenoVacuumTankComponent>(tank).StorageTank.Contains(target);
+
+        await server.WaitAssertion(() =>
+        {
+            var hands = entities.System<SharedHandsSystem>();
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            target = entities.SpawnAttachedTo(mob, map.GridCoords);
+            nozzle = entities.SpawnAttachedTo("WeaponXenoVacNozzle", map.GridCoords);
+            tank = entities.SpawnAttachedTo("ClothingBackpackXenoBioTank", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, nozzle) && hands.TryPickupAnyHand(user, tank), Is.True);
+
+            Suck();
+            Assert.That(Stored(), Is.False, "It took a living one.");
+            entities.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
+        });
+
+        await pair.RunSeconds(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Suck();
+            Assert.That(Stored(), Is.True, "It refused a dead one.");
         });
 
         await pair.CleanReturnAsync();

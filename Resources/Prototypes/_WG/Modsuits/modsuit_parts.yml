@@ -513,7 +513,7 @@
   parent: PartModsuit
   id: ModsuitCorePlasma
   name: MOD plasma core
-  description: Nanotrasen's attempt at capitalizing on their plasma research. These plasma cores are refueled by feeding plasma sheets straight into the suit, though they hold less charge than a standard core.
+  description: Nanotrasen's attempt at capitalizing on their plasma research. These plasma cores are refueled by feeding plasma sheets or fuel-grade plasma straight into the suit, though they hold less charge than a standard core.
   components:
   - type: Sprite
     state: mod-core-standard
@@ -534,6 +534,8 @@
     - SheetPlasma
     - SheetPlasma1
     - SheetPlasma10
+    - FuelPlasma
+    - FuelPlasma1
     chargePerFuel: 11250
   - type: PhysicalComposition
     materialComposition:

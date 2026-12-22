@@ -1,0 +1,71 @@
+# Printer recipes players asked for. Each costs more in materials than the item sells for, on a fully upgraded printer too.
+
+# Clown basics, for the service techfab
+
+- type: latheRecipe
+  id: WGRecipeBikeHorn
+  result: BikeHorn
+  completetime: 3
+  materials:
+    Steel: 200
+    Plastic: 200
+
+- type: latheRecipe
+  id: WGRecipeClothingMaskClown
+  result: ClothingMaskClown
+  categories:
+  - ClothesNF
+  completetime: 3
+  materials:
+    Steel: 200
+    Plastic: 400
+    Cloth: 200
+
+- type: latheRecipe
+  id: WGRecipeClothingShoesClown
+  result: ClothingShoesClown
+  categories:
+  - ClothesNF
+  completetime: 3
+  materials:
+    Plastic: 100
+    Cloth: 200
+
+# For the engineering techfab
+
+- type: latheRecipe
+  id: WGRecipeFanDirectionalFlatpack
+  result: AtmosDeviceFanDirectionalFlatpack
+  completetime: 10
+  materials:
+    Steel: 3000
+    Plasteel: 2500
+
+# Empty cases, for every printer that makes ammunition. Both weapon cases are called "weapon case", so these say which.
+
+- type: latheRecipe
+  abstract: true
+  id: WGBaseWeaponCaseRecipe
+  categories:
+  - StorageNF
+  completetime: 4
+  materials:
+    Steel: 300
+    Plastic: 100
+
+- type: latheRecipe
+  parent: WGBaseWeaponCaseRecipe
+  id: WGRecipeWeaponCaseShort
+  name: wg-recipe-weapon-case-short
+  result: WeaponCaseShort
+
+- type: latheRecipe
+  parent: WGBaseWeaponCaseRecipe
+  id: WGRecipeWeaponCaseLong
+  name: wg-recipe-weapon-case-long
+  result: WeaponCaseLong
+
+- type: latheRecipe
+  parent: WGBaseWeaponCaseRecipe
+  id: WGRecipeWeaponCaseShortAmmo
+  result: WeaponCaseShortAmmo

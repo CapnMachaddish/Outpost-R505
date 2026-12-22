@@ -21,7 +21,6 @@
       - SubdermalImplant # Prevent recursion
       - SafetyDepositBox # Prevent recursion
       - ShipyardVoucher # Mfw 6 T4 vouchers in one box
-      - SecretStash # WL bypass
       - Implanter # WL bypass
       - OverwatchConsole # Requested by staff
       - GhostRoleMobSpawner # Reinforcement radios
