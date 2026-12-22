@@ -13899,3 +13899,18 @@ Entries:
   id: 100846
   time: '2026-12-22T21:30:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1309
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Movement and other key presses hold up better on connections that lose
+        packets.
+    - type: Fix
+      message: Players on slow connections are sent the same things again less often.
+    - type: Fix
+      message: >-
+        A ship that flies over the centre of a planet or star no longer carries
+        it along.
+  id: 100847
+  time: '2026-12-22T22:13:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1278
