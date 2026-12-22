@@ -33,6 +33,10 @@ that would come back stocked don't. Sinks are anchored, built from 4 steel and w
 A click with the SRD into a hole in the deck hits only the map, which a moving ship has left by the time the server
 handles it. `WGRepairClickSystem` sends such a click as a spot on the ship the player stands on.
 
+On a station that can't be damaged (`GridGodMode` and `GridRaider`, as at Caelestinus), a part rebuilt from
+the station's snapshot is protected like the original (`WGRebuildProtectionSystem`), whether an SRD, a drydock or an admin
+rebuilds it. Anything else built there is not.
+
 Entry points: `WGHullSectionSystem` (target pick, rebuild guard, reattach checks), `WGHullSectionServerSystem` (split
 links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`.
 
@@ -46,6 +50,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 - [`Content.Server/_WG/ShipRepair/AtmosphereSystem.WGReattach.cs`](AtmosphereSystem.WGReattach.cs)
 - [`Content.Server/_WG/ShipRepair/ShipRepairSystem.WGRebase.cs`](ShipRepairSystem.WGRebase.cs)
 - [`Content.Server/_WG/ShipRepair/WGHullSectionServerSystem.cs`](WGHullSectionServerSystem.cs)
+- [`Content.Server/_WG/ShipRepair/WGRebuildProtectionSystem.cs`](WGRebuildProtectionSystem.cs)
 
 ### Shared
 
@@ -64,6 +69,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/CrashReattachTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/CrashReattachTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipRepair/RebuildProtectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/RebuildProtectionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs)
 
 ### Prototypes
