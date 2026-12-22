@@ -50,9 +50,6 @@ public sealed class WGBenchOrdinance
 /// <summary>What the Bench tracks about one offender's bank while they owe it.</summary>
 public sealed class WGBenchDebtor
 {
-    /// <summary>Their balance as last seen, to tell a gain from a spend.</summary>
-    public int? LastBalance;
-
     /// <summary>Gains not yet garnished.</summary>
     public int Pending;
 

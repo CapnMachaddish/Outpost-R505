@@ -261,7 +261,8 @@ public sealed partial class BankSystem : SharedBankSystem
         WgLedger(session.UserId.UserId, index, -leftoverAmount, balance); // WOLFGATE(BankLedger): the bank share of a withdrawal
         newBalance = balance;
         // Update any active admin UI with new balance
-        RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
+        if (index == prefs.SelectedCharacterIndex) // WOLFGATE(InRoundCreator): listeners take it for the selected character's balance
+            RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
         return true;
     }
 
@@ -301,7 +302,9 @@ public sealed partial class BankSystem : SharedBankSystem
         WgLedger(session.UserId.UserId, index, amount, newBalance.Value); // WOLFGATE(BankLedger)
         _prefsManager.ResendPreferences(session.UserId); // WOLFGATE(Feedback): the in-round creator shows the deposit; withdrawals are too frequent to push
         // Update any active admin UI with new balance
-        RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
+        if (index == prefs.SelectedCharacterIndex) // WOLFGATE(InRoundCreator): listeners take it for the selected character's balance
+            RaiseLocalEvent(new BalanceChangedEvent(session, newBalance.Value));
+        RaiseLocalEvent(new Content.Server._WG.Bench.WGBankGainEvent(session, amount)); // WOLFGATE(Bench): a debtor's gains count on every character
         return true;
     }
 

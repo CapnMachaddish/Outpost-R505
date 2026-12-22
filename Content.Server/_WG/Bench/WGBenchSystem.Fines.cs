@@ -4,7 +4,6 @@ using Content.Server.Stack;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
-using Content.Shared._NF.Bank.Events;
 using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
@@ -50,12 +49,8 @@ public sealed partial class WGBenchSystem
         }
 
         ticket.Owed = ticket.Total - ticket.Paid;
-        if (ticket.Owed <= 0)
-            return;
-
-        var debtor = Debtor(session.UserId);
-        _bank.TryGetBalance(session, out var after);
-        debtor.LastBalance = after;
+        if (ticket.Owed > 0)
+            Debtor(session.UserId);
     }
 
     private WGBenchDebtor Debtor(NetUserId user)
@@ -65,15 +60,14 @@ public sealed partial class WGBenchSystem
         return debtor;
     }
 
-    /// <summary>Notes each gain to a debtor's bank; the garnish is taken on the next update, outside the bank's call.</summary>
-    private void OnBalanceChanged(BalanceChangedEvent ev)
+    /// <summary>
+    /// Notes each gain of a debtor, on any of their characters; the garnish is taken on the next update, outside the
+    /// bank's call, from the character they have selected.
+    /// </summary>
+    private void OnBankGain(WGBankGainEvent ev)
     {
-        if (!_debtors.TryGetValue(ev.Session.UserId, out var debtor))
-            return;
-
-        if (debtor.LastBalance is { } last && ev.Amount > last)
-            debtor.Pending += ev.Amount - last;
-        debtor.LastBalance = ev.Amount;
+        if (_debtors.TryGetValue(ev.Session.UserId, out var debtor))
+            debtor.Pending = (int) Math.Min((long) debtor.Pending + ev.Amount, int.MaxValue);
     }
 
     public override void Update(float frameTime)

@@ -20,7 +20,8 @@ number is replicated. Eligible officers keep the last rounded Blackwire signal w
 
 **Fines.** `WGBenchSystem.Issue` takes what the offender's bank holds into the NFSD sector account, hands the judge a
 stamped `WGBenchTicket` paper and writes a line to their sector criminal record. The rest is Bench debt for the round:
-`WGBenchSystem.Fines.cs` watches `BalanceChangedEvent` and takes `wg.bench.garnish` (half) of each later gain. Debt
+`WGBenchSystem.Fines.cs` watches `WGBankGainEvent` and takes `wg.bench.garnish` (half) of each later gain on any of the
+player's characters. The cut comes from the character they have selected; if that account can't cover it, nothing is taken. Debt
 past `wg.bench.deadline_minutes` (30) or over `wg.bench.debt_cap` (50,000) sets the record Wanted until it is paid.
 `WGBenchTerminal` stands outside Central's security office; anyone who owes gets a Pay fines button there
 (`WGBenchSystem.PayDebt`), which takes from their bank, then from the thalers in their hands.
@@ -45,6 +46,7 @@ stop ships that won't heave to.
 
 ### Server
 
+- [`Content.Server/_WG/Bench/WGBankGainEvent.cs`](WGBankGainEvent.cs)
 - [`Content.Server/_WG/Bench/WGBenchComponents.cs`](WGBenchComponents.cs)
 - [`Content.Server/_WG/Bench/WGBenchHarpoonSystem.cs`](WGBenchHarpoonSystem.cs)
 - [`Content.Server/_WG/Bench/WGBenchSystem.cs`](WGBenchSystem.cs)
@@ -95,6 +97,7 @@ stop ships that won't heave to.
 
 ## Non-modular edits
 
+- [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs): a debtor's gains count on every character
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): A Bench terminal in the hall outside the security office, where fines can be paid.
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml)
   - the Common Writ

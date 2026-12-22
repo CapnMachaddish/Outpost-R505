@@ -353,13 +353,7 @@ public sealed partial class WGAugmentSystem
                 _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name), ("augments", names)));
                 Log.Info($"{profile.Name} of user {victim.User} lost augments ({message}): {string.Join(", ", picks)}.");
 
-                var selected = cached.SelectedCharacterIndex;
                 await _preferences.SetProfile(victim.User, victim.Slot, left);
-
-                // An authoritative save selects its slot, and the bank writes to the selected one.
-                if (selected != victim.Slot
-                    && _preferences.GetPreferencesOrNull(victim.User)?.Characters.GetValueOrDefault(selected) is { } current)
-                    await _preferences.SetProfile(victim.User, selected, current);
                 _preferences.ResendPreferences(victim.User);
                 return;
             }

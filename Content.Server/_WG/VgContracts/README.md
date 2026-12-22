@@ -121,6 +121,7 @@ PDA state is empty because a normal screen update can be visible to nearby playe
   - reject overflowing credits and concurrent balance changes
 - [`Content.Server/Preferences/Managers/IServerPreferencesManager.cs`](../../Preferences/Managers/IServerPreferencesManager.cs): declare payment methods in the contract module
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
+  - a new character's save waits for the payment, so picking it does too
   - serialize character edits with a pending contract payment
   - a live contract stays with its original profile slot
   - load a returning crew member after their payment
