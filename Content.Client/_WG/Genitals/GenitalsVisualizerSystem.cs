@@ -125,6 +125,9 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
     /// <summary>The local entity and its adult gate at the last frame; a change redraws every body (CanViewerSee).</summary>
     private (EntityUid? Entity, bool Adult) _viewer = (null, true);
 
+    /// <summary>How many pictures are being taken now that others will see. Until it is 0 again no anatomy is drawn.</summary>
+    private int _plainHolds;
+
     /// <summary>Fired after any visual refresh of an entity; the Anatomy panel listens for the local entity.</summary>
     public event Action<EntityUid>? AnatomyChanged;
 
@@ -217,6 +220,45 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
     }
 
     /// <summary>
+    /// Draws every body as a viewer with Adult content off sees it, until <see cref="ReleasePlainView"/>. For a picture that
+    /// goes to other players, who have settings of their own.
+    /// </summary>
+    public void HoldPlainView()
+    {
+        if (_plainHolds++ == 0)
+            RedrawSeen();
+    }
+
+    /// <summary>Draws the anatomy again at once, after the last <see cref="HoldPlainView"/> is released.</summary>
+    public void ReleasePlainView()
+    {
+        if (_plainHolds > 0 && --_plainHolds == 0)
+            RedrawSeen();
+    }
+
+    /// <summary>Redraws the bodies whose anatomy the viewer may see. It can run while a frame is drawn, so no window is told.</summary>
+    private void RedrawSeen()
+    {
+        var query = AllEntityQuery<GenitalsComponent, SpriteComponent>();
+        while (query.MoveNext(out var uid, out var genitals, out var sprite))
+        {
+            if (!_consent.CanViewerSee(uid))
+                continue;
+
+            Draw(uid, genitals, sprite);
+            // A custom body put on anew has lost the glow of its organs' front layers (UpdateUndergarments).
+            if (_bodyRig.IsWorn(uid))
+                Draw(uid, genitals, sprite);
+        }
+    }
+
+    /// <summary>Whether this body's anatomy is drawn now: the viewer may see it, and no picture for others is being taken.</summary>
+    private bool Shows(EntityUid uid)
+    {
+        return _plainHolds == 0 && _consent.CanViewerSee(uid);
+    }
+
+    /// <summary>
     /// Whether an undergarment marking is drawn as removed for the local viewer: its removal flag is set, or the entity
     /// is a creator doll in Nude mode, and the viewer passes the anatomy gate. Used by the humanoid marking hook.
     /// </summary>
@@ -227,7 +269,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
             || genitals.LifeStage > ComponentLifeStage.Running)
             return false;
 
-        return (GetHiddenUndergarments(genitals) & UndergarmentSlots.RemovedFlag(slot)) != 0 && _consent.CanViewerSee(uid);
+        return (GetHiddenUndergarments(genitals) & UndergarmentSlots.RemovedFlag(slot)) != 0 && Shows(uid);
     }
 
     private void UpdateVisuals(EntityUid uid, GenitalsComponent genitals, SpriteComponent? sprite)
@@ -235,17 +277,22 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         if (!Resolve(uid, ref sprite, false))
             return;
 
+        Draw(uid, genitals, sprite);
+        AnatomyChanged?.Invoke(uid);
+    }
+
+    private void Draw(EntityUid uid, GenitalsComponent genitals, SpriteComponent sprite)
+    {
         EnsureLayers(uid, sprite);
 
         // Kill switch and the viewer's consent, then the target's consent and presence.
-        var gate = genitals.LifeStage <= ComponentLifeStage.Running && _consent.CanViewerSee(uid);
+        var gate = genitals.LifeStage <= ComponentLifeStage.Running && Shows(uid);
         if (gate)
             DrawOrgans(uid, genitals, sprite);
         else
             HideAll(uid, sprite);
 
         UpdateUndergarments(uid, genitals, gate ? GetHiddenUndergarments(genitals) : UndergarmentFlags.None);
-        AnatomyChanged?.Invoke(uid);
     }
 
     private void DrawOrgans(EntityUid uid, GenitalsComponent genitals, SpriteComponent sprite)
@@ -758,7 +805,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         if (_refreshing)
             return;
 
-        ent.Comp.LastHiddenUndergarments = ent.Comp.LifeStage <= ComponentLifeStage.Running && _consent.CanViewerSee(ent.Owner)
+        ent.Comp.LastHiddenUndergarments = ent.Comp.LifeStage <= ComponentLifeStage.Running && Shows(ent.Owner)
             ? GetHiddenUndergarments(ent.Comp)
             : UndergarmentFlags.None;
         QueueVisuals(ent.Owner);

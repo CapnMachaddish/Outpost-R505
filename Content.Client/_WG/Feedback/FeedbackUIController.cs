@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Client._WG.Genitals;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Feedback;
 using Content.Shared.CCVar;
@@ -11,6 +12,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.State;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -34,7 +36,7 @@ namespace Content.Client._WG.Feedback;
 [UsedImplicitly]
 public sealed partial class FeedbackUIController : UIController, IOnSystemChanged<FeedbackSystem>
 {
-    /// <summary>Frames between the menu button and the window, so the screenshot is taken without either.</summary>
+    /// <summary>Drawn frames between the menu button and the window, so the screenshot is taken without either.</summary>
     private const int OpenDelayFrames = 2;
 
     /// <summary>How long the survey chip stays up when nobody answers it.</summary>
@@ -51,6 +53,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private ILogManager _logManager = default!;
+
+    [UISystemDependency] private readonly GenitalsVisualizerSystem? _genitals = default;
 
     private readonly FeedbackClientLog _log = new();
     private FeedbackSystem? _feedback;
@@ -71,6 +75,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     private byte[]? _screenshot;
     // Counts captures, so a screenshot that finishes encoding after a newer one was asked for is dropped.
     private int _capture;
+    // The world is drawn as a player with Adult content off sees it, for the frame the screenshot is taken in.
+    private bool _plainView;
     // What the client looked like when the player asked for the window, before the window itself was in the way.
     private Dictionary<string, string> _info = new();
 
@@ -103,6 +109,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         _survey?.Close();
         // Closed first: closing the notice tells the server it was seen, and there is no server to tell.
         _feedback = null;
+        // What holds the view goes with the systems.
+        _plainView = false;
         _window?.Close();
         _notice?.Close();
     }
@@ -124,6 +132,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         _capture++;
         if (_cfg.GetCVar(FeedbackCVars.Screenshots))
         {
+            HoldPlainView();
             var capture = _capture;
             _clyde.Screenshot(ScreenshotType.Final, image => OnScreenshot(image, capture));
         }
@@ -134,12 +143,23 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     public override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_openIn > 0 && --_openIn == 0)
+        if (_openIn > 0 && WillDraw() && --_openIn == 0)
+        {
+            ReleasePlainView();
             OpenWindow();
+        }
 
         // Only a chip offered on the way into cryo times out; one put up on leaving waits for an answer.
         if (_chip != null && _leave == null && _timing.RealTime > _chipUntil)
             RemoveChip();
+    }
+
+    /// <summary>
+    /// Whether this frame is drawn. Clyde draws nothing while minimized, and a screenshot asked for waits until it does.
+    /// </summary>
+    private bool WillDraw()
+    {
+        return _clyde.ScreenSize is { X: > 0, Y: > 0 } && _clyde.AllWindows.Any(window => !window.IsMinimized);
     }
 
     /// <summary>Whether the end of shift survey would be offered now.</summary>
@@ -247,6 +267,25 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         var leave = _leave;
         _leave = null;
         leave?.Invoke();
+    }
+
+    /// <summary>Staff who read the report have settings of their own, so the screenshot shows no anatomy.</summary>
+    private void HoldPlainView()
+    {
+        if (_plainView)
+            return;
+
+        _plainView = true;
+        _genitals?.HoldPlainView();
+    }
+
+    private void ReleasePlainView()
+    {
+        if (!_plainView)
+            return;
+
+        _plainView = false;
+        _genitals?.ReleasePlainView();
     }
 
     private void OpenWindow()
