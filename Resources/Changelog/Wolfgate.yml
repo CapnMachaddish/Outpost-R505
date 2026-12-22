@@ -13858,3 +13858,23 @@ Entries:
   id: 100844
   time: '2026-12-22T19:17:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1313
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Conflict Rule 7 covers xenonids. They attack on sight at the nest, warn
+        their prey elsewhere, and nobody outside the hive can side with them.
+        Safe zones don't protect them.
+    - type: Add
+      message: Judges have a Bench Procedure page in the lore book.
+    - type: Tweak
+      message: >-
+        Stealing a PDA needs a roleplay reason, and safe zones protect PDAs like
+        IDs.
+    - type: Tweak
+      message: >-
+        Conflict Rule 1 and the Monolith fragment announcements say there is no
+        truce between TSF and PDV at a fragment.
+  id: 100845
+  time: '2026-12-22T19:27:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1303
