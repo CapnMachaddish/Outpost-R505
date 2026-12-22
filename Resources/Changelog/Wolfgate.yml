@@ -13785,3 +13785,16 @@ Entries:
   id: 100839
   time: '2026-12-22T13:36:40.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1306
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can give your loadout items their own name and description in the
+        loadout window.
+    - type: Add
+      message: Examining a person lists the custom items they wear or hold in view.
+    - type: Add
+      message: Custom item names are logged at spawn, and an Admin verb clears them.
+  id: 100840
+  time: '2026-12-22T13:50:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1300
