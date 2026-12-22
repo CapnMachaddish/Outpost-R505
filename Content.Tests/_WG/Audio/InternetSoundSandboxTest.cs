@@ -22,7 +22,7 @@ public sealed class InternetSoundSandboxTest
         var assembly = client ? typeof(InternetSoundSystem).Assembly : typeof(InternetSoundResources).Assembly;
         var checkerType = typeof(IResourceManager).Assembly.GetType("Robust.Shared.ContentPack.AssemblyTypeChecker", true)!;
         var log = new Mock<ISawmill>();
-        var checker = Activator.CreateInstance(checkerType, new Mock<IResourceManager>().Object, log.Object)!;
+        var checker = Activator.CreateInstance(checkerType, log.Object)!;
         checkerType.GetField("EngineModuleDirectories")!.SetValue(checker, new[] { Path.GetDirectoryName(assembly.Location) });
         using var stream = File.OpenRead(assembly.Location);
         var passed = (bool) checkerType.GetMethod("CheckAssembly", new[] { typeof(Stream) })!.Invoke(checker, new object[] { stream })!;
