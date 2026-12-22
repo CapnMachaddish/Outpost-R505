@@ -7,11 +7,13 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server.KillTracking;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Encounters;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -172,6 +174,68 @@ public sealed partial class WGEncounterTest
         return;
 
         bool Gone(EntityUid ship) => !SEntMan.EntityExists(ship) || SEntMan.IsQueuedForDeletion(ship);
+    }
+
+    /// <summary>
+    /// A beaten ship due to jump out waits while a player's ship is close to it, until that ship leaves or the linger
+    /// runs out. A ship that can still fly doesn't wait (feedback 2479).
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task WreckWaitsForAPlayerShipNearby(bool leaves)
+    {
+        EntityUid encounter = default, wreck = default, visitor = default;
+        WGEncounterShipState lead = default!, escort = default!;
+        var timing = Server.ResolveDependency<IGameTiming>();
+        var linger = TimeSpan.FromSeconds(Server.ResolveDependency<IConfigurationManager>().GetCVar(EncountersCVars.CleanupLinger));
+        await Server.WaitAssertion(() =>
+        {
+            var system = Server.System<WGEncounterSystem>();
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index<WGEncounterPrototype>(Convoy);
+            Assert.That(system.TrySpawn(prototype, new MapCoordinates(new Vector2(-41000, 41000), MapData.MapId), out encounter), Is.True);
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            lead = comp.Ships["lead"];
+            escort = comp.Ships["escort"];
+            wreck = lead.Grid;
+            lead.Surrendered = true;
+            Assert.That(system.InFight(lead), Is.False);
+            Assert.That(system.InFight(escort), Is.True);
+
+            var grid = Server.System<SharedMapSystem>().CreateGridEntity(MapData.MapId);
+            Server.System<SharedMapSystem>().SetTile(grid, Vector2i.Zero, new Tile(1));
+            visitor = grid.Owner;
+            SEntMan.EnsureComponent<ShuttleDeedComponent>(visitor);
+            Move(-300f);
+
+            system.Resolve(encounter, WGEncounterResolution.Completed);
+            comp.JumpAt = timing.CurTime;
+        });
+        await RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(lead.Removed, Is.False, "The wreck was removed beside a player's ship.");
+            Assert.That(escort.Removed, Is.True, "A ship that can still fly was held back.");
+            if (leaves)
+                Move(-3000f);
+            else
+                SEntMan.GetComponent<WGEncounterComponent>(encounter).ResolvedAt = timing.CurTime - linger * 2;
+        });
+        await RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(lead.Removed, Is.True, leaves ? "The wreck stayed with nobody near it." : "The wreck outstayed the linger.");
+            if (SEntMan.EntityExists(encounter))
+                Server.System<WGEncounterSystem>().End(encounter);
+            SEntMan.DeleteEntity(visitor);
+        });
+        await RunTicks(10);
+        return;
+
+        void Move(float offset)
+        {
+            var transform = Server.System<SharedTransformSystem>();
+            transform.SetWorldPosition(visitor, transform.GetWorldPosition(wreck) + new Vector2(offset, 0f));
+        }
     }
 
     /// <summary>A player who downs a side's crewman in person shares that side's defeat like one whose ship hit it.</summary>

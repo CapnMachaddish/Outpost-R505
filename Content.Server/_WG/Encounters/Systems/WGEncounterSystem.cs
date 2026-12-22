@@ -109,6 +109,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         Subs.CVar(_config, EncountersCVars.CleanupLinger, value => _cleanupLinger = TimeSpan.FromSeconds(value), true);
         Subs.CVar(_config, EncountersCVars.CleanupGrace, value => _cleanupGrace = TimeSpan.FromSeconds(value), true);
         Subs.CVar(_config, EncountersCVars.CombatGrace, value => _combatGrace = TimeSpan.FromSeconds(value), true);
+        Subs.CVar(_config, EncountersCVars.WreckRange, value => _wreckRange = value, true);
         SubscribeLocalEvent<WGCrewAlertEvent>(OnCrewAlert);
         // Before the damage lands: Wolfmed routes a body's damage through its parts, and the body's own
         // DamageChangedEvent then has no origin.
@@ -1586,8 +1587,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
             if (encounter.JumpAt is { } jump)
             {
                 // A ship jumps out only once nobody is aboard or docked with it: a trader waits for its customers, and
-                // no hull vanishes from under a player who is working on it.
-                if (now >= jump && !visited)
+                // no hull vanishes from under a player who is working on it, or as he pulls up to a wreck.
+                if (now >= jump && !visited && (overdue || !AwaitsSalvage(ship)))
                     RemoveShip(ship);
                 else
                     remaining = true;
@@ -1618,7 +1619,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
                 }
             }
 
-            if (near)
+            if (near || AwaitsSalvage(ship))
                 ship.Quiet = null;
             else
                 ship.Quiet ??= _timing.CurTime;

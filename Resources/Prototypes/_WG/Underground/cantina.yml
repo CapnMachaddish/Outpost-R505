@@ -20,6 +20,16 @@
     balance:
       Telecrystal: 0
 
+# Sells what every public order console does. Its cut goes where the Grail's shipyard sends one, not to Central or the TSF.
+- type: entity
+  id: WGComputerCargoOrdersHollow
+  parent: ComputerCargoOrders
+  suffix: Grail
+  components:
+  - type: CargoOrderConsole
+    taxAccounts:
+      BlackMarket: 0.1
+
 - type: entity
   id: WGHollowCase
   parent: BriefcaseBrown

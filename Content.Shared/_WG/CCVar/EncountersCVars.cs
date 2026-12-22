@@ -73,6 +73,13 @@ public sealed class EncountersCVars
         CVarDef.Create("wg.encounters.combat_grace", 600f, CVar.SERVERONLY);
 
     /// <summary>
+    /// How near, in metres between their bounding boxes, a player-owned ship keeps a wreck from being removed, until
+    /// <see cref="CleanupLinger"/> runs out; 0 never does.
+    /// </summary>
+    public static readonly CVarDef<float> WreckRange =
+        CVarDef.Create("wg.encounters.wreck_range", 500f, CVar.SERVERONLY);
+
+    /// <summary>
     /// Stations no encounter is placed at or routed to, and that open-space encounters keep clear of: a comma-separated
     /// list of name fragments, matched against the grid, station and station id names. For places meant to stay secret.
     /// A grid whose IFF hides it or its label counts as hidden too.

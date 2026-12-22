@@ -119,6 +119,32 @@ public sealed class UnstuckWayOutTest
         await Finish(pair, mob);
     }
 
+    /// <summary>A player a moving hull catches again soon after they were freed doesn't wait long to be freed again (feedback 2507).</summary>
+    [Test]
+    public async Task FreedAgainSoonAfter()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = await BuildHull(pair);
+        var mob = await SpawnPlayer(pair, grid, Space + 1.5f);
+        server.CfgMan.SetCVar(WGUnstuckCVars.AutoSeconds, WGUnstuckCVars.AutoSeconds.DefaultValue);
+
+        await server.WaitPost(() => Place(pair, grid, mob, OuterRow + 0.04f));
+        await pair.RunSeconds(7);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Local(pair, grid, mob).Y, Is.GreaterThan(Space), "The player was never freed.");
+            Place(pair, grid, mob, OuterRow + 0.04f);
+        });
+
+        // Ten seconds after the first time, well short of thirty.
+        await pair.RunSeconds(12);
+        await server.WaitAssertion(() => Assert.That(Local(pair, grid, mob).Y, Is.GreaterThan(Space), "The player wasn't freed a second time."));
+
+        server.CfgMan.SetCVar(WGUnstuckCVars.AutoSeconds, 0f);
+        await Finish(pair, mob);
+    }
+
     /// <summary>Someone the server looks at after they end up in a wall, and before physics notices, comes out the same way.</summary>
     [TestCase(Space + 1.5f, OuterRow + 0.04f, true)]
     [TestCase(1.5f, OuterRow + 0.04f, false)]

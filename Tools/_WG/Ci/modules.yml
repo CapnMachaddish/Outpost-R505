@@ -525,7 +525,7 @@ unmarked:
     reason: The MMC operations board and its pickup pad at the central junction, in place of a drinks and a snacks machine, and a second pad by the east lounge's machines for errands.
   - path: Resources/Maps/_Mono/POI/underground.yml
     module: Underground
-    reason: Refit the southern cantina, private ledger and meeting rooms and remove faction spawns and locks.
+    reason: Refit the southern cantina, private ledger and meeting rooms, remove faction spawns and locks, and link a cargo order console to the telepad.
   - path: Resources/Maps/_Mono/POI/underground.yml
     module: TradeGoods
     reason: The fence chute and the smuggling-crate vendor in the cargo bay, beside the sell pallets.

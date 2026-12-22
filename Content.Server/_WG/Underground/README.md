@@ -10,6 +10,8 @@ The active contract on the PDA shows the parcel's location while it is at the pi
 
 The shipyard requires Rook standing for the Excelsior (250), Bluefin (750), Mudskipper (1750) and Lurker (3500). The shipyard shows each viewer their own standing and the required rank. Locked ships can still be previewed. Contractor hull rules apply before payment, including used hulls with a known design and Grail voucher redemptions. Those hulls stay on the Syndicate shipyard list and have no faction access requirement. Their airlocks use ordinary ship access, including after repairs. Buying one grants no Underground ID access or Godfather privileges. The Grail has no faction requisitions or command console. The standard Codespeak translator listing costs 10 TC and is open to all buyers.
 
+The cargo bay's order console (`WGComputerCargoOrdersHollow`) is linked to the telepad. Anyone can order from the public `market` list with their own money. Ten percent of the price goes to the black market account, as at the Grail's shipyard. Upstream's `ComputerCargoOrdersUnderground` isn't used: it needs Underground ID access, which no player role has, and sells supply crates for an UndergroundVend the Grail no longer has.
+
 ## Blackwire
 
 Rook sells a skimmer for 5 TC at Trusted standing. A Vagrant activates it with another crew's issued PDA in the other hand. That read takes 30 seconds. Alternatively, using the skimmer on a fully cuffed player warns them immediately. A successful 10-second scan alerts on-duty Judges and the Overseer to the approximate location. The reader can move during the next 30 seconds of processing but must keep the skimmer in the active hand.
@@ -61,6 +63,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Underground/BlackwireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/BlackwireTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Underground/GrailCargoOrdersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailCargoOrdersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailShipAccessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/HollowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/HollowTest.cs)
@@ -90,7 +93,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
   - order savings adjustments with Blackwire transfers
 - [`Resources/Locale/en-US/_Mono/job/department.ftl`](../../../Resources/Locale/en-US/_Mono/job/department.ftl): retire the Underground department description
 - [`Resources/Locale/en-US/_Mono/poi/stations.ftl`](../../../Resources/Locale/en-US/_Mono/poi/stations.ftl): replace the wanted-role notice with the cantina listing
-- [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Refit the southern cantina, private ledger and meeting rooms and remove faction spawns and locks.
+- [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Refit the southern cantina, private ledger and meeting rooms, remove faction spawns and locks, and link a cargo order console to the telepad.
 - [`Resources/Prototypes/_Mono/Catalogs/uplink_catalog.yml`](../../../Resources/Prototypes/_Mono/Catalogs/uplink_catalog.yml): sell the Codespeak translator without the retired Godfather job
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml): point the existing guide ID to the cantina
 - [`Resources/Prototypes/_Mono/PointsOfInterest/underground.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/underground.yml)
