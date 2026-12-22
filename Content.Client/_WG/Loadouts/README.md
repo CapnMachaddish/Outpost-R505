@@ -23,6 +23,9 @@ multi-pick group refuses another pick instead of silently dropping its oldest.
 Items that share a name within a group (every headset is "headset") get the part of their entity id the others lack
 put in front of the name. That is a stopgap; the real fix is distinct entity names in Fluent.
 
+A group that borrows another role's list can offer one item under two loadout ids; the second is left out unless it is
+picked or a fallback.
+
 The window's style rules are in `Content.Client/_WG/Stylesheets/StyleWolfgate.Loadouts.cs`. The stock window under
 `Content.Client/Lobby/UI/Loadouts` is left in place and unused, so an upstream change to how it lists or validates
 loadouts has to be carried over to `LoadoutCatalog` by hand.

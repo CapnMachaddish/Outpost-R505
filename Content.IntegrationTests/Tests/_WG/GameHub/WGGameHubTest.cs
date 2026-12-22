@@ -245,6 +245,19 @@ public sealed class WGGameHubTest
     }
 
     [Test]
+    public async Task ThePlayersVolumeSettingReachesBystanders()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(ClientHub.BystanderGain(0), Is.Zero, "A muted game is still heard.");
+            Assert.That(ClientHub.BystanderGain(4), Is.EqualTo(0.5f), "Turning the game down did not turn it down for others.");
+            Assert.That(ClientHub.BystanderGain(15), Is.EqualTo(ClientHub.BystanderGain(8)), "Turning it up made it louder for others.");
+        });
+
+        await Task.CompletedTask;
+    }
+
+    [Test]
     public async Task ARowOfCabinetsStaysWithinTheLimits()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });

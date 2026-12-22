@@ -13,6 +13,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Speech.Components;
 using Content.Shared._Mono.Detection;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.ShipPa;
@@ -146,7 +147,11 @@ public sealed partial class HailingTest : InteractionTest
             Assert.That(own.State, Is.EqualTo(HailState.Connected), "Only the person on the call may close it.");
 
             Raise(_console, new HailSayMessage("  Heave to and\nprepare to be boarded.  "), SPlayer);
+
+            // A line goes out under the voice heard, which a voice mask changes the same way.
+            SEntMan.EnsureComponent<VoiceOverrideComponent>(_otherPilot).NameOverride = "Somebody Else";
             Assert.That(hailing.Say(_otherConsole, _otherPilot, "No."), Is.True);
+            Assert.That(own.Log[^1].Sender, Is.EqualTo("Somebody Else"), "A hail gave away the name behind a changed voice.");
             Assert.That(hailing.Say(_otherConsole, SPlayer, "Someone else's console."), Is.False,
                 "Only the person on the call can transmit from a console.");
 

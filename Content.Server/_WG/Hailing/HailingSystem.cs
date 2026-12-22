@@ -687,7 +687,7 @@ public sealed partial class HailingSystem : EntitySystem
         if (text.Length == 0)
             return false;
 
-        var name = from.Comp.Remote ? Loc.GetString("hail-god-name") : Identity.Name(user, EntityManager);
+        var name = from.Comp.Remote ? Loc.GetString("hail-god-name") : SpokenName(user);
         AddLine(from, name, text, true);
         AddLine(to, name, text, false);
         _audio.PlayPvs(MessageSound, to);
@@ -696,6 +696,16 @@ public sealed partial class HailingSystem : EntitySystem
             $"Hail from {ToPrettyString(user):player} on {ToPrettyString(to.Comp.PeerGrid):grid} to {ToPrettyString(from.Comp.PeerGrid):grid}: {text}");
 
         return true;
+    }
+
+    /// <summary>
+    /// The name a line goes out under: the voice a mask gives the speaker, or who they look to be.
+    /// </summary>
+    private string SpokenName(EntityUid user)
+    {
+        var ev = new TransformSpeakerNameEvent(user, Identity.Name(user, EntityManager));
+        RaiseLocalEvent(user, ev);
+        return ev.VoiceName;
     }
 
     /// <summary>

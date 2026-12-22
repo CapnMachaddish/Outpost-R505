@@ -84,8 +84,10 @@ public sealed partial class DoomArcadeScreen : Control
             if (_source is { } heardAt)
             {
                 var hub = _systems.GetEntitySystem<WGGameHubSystem>();
-                _session.Sound!.NoiseMade += (sound, volume) => hub.SendNoise(heardAt, _game, sound, volume);
-                _session.Music!.TrackChanged += (track, loop) => hub.SendMusic(heardAt, _game, track, loop);
+                var sounds = _session.Sound!;
+                var music = _session.Music!;
+                sounds.NoiseMade += (sound, volume) => hub.SendNoise(heardAt, _game, sound, volume * WGGameHubSystem.BystanderGain(sounds.Volume));
+                music.TrackChanged += (track, loop) => hub.SendMusic(heardAt, _game, track, loop, WGGameHubSystem.BystanderGain(music.Volume));
                 _session.LevelCompleted += result => hub.SendLevelComplete(heardAt, _game, result);
             }
 

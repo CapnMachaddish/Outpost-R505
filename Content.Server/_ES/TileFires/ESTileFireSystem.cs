@@ -1,4 +1,5 @@
 using Content.Server._WG.Fire; // WOLFGATE(Fire)
+using Content.Server._WG.Liquids; // WOLFGATE(Liquids)
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Spreader;
@@ -28,6 +29,7 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private WGGroundFireSystem _wgGroundFire = default!; // WOLFGATE(Fire)
+    [Dependency] private WGLiquidContactSystem _wgLiquids = default!; // WOLFGATE(Liquids)
 
     private static EntProtoId _stage1Fire = "ESTileFire";
 
@@ -83,6 +85,10 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
 
         ent.Comp.SmolderTime = _timing.CurTime + _random.Next(ent.Comp.MinSmolderTime, ent.Comp.MaxSmolderTime);
         _wgGroundFire.OnIgnition(ent, grid); // WOLFGATE(Fire): cap the lifetime before the first spread attempt
+        // WOLFGATE(Liquids) START: a fire lit in standing water goes straight out
+        if (TryComp<FlammableComponent>(ent, out var flammable))
+            _wgLiquids.Douse((ent, flammable));
+        // WOLFGATE END
     }
 
     private void OnSpreadNeighbors(Entity<ESTileFireComponent> ent, ref SpreadNeighborsEvent args)
@@ -121,6 +127,9 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
             // not updating the spreader api to get rid of this .owner sorry too many breakchanges for me
             var grid = neighbor.Grid.Owner;
             if (!TryComp<GridAtmosphereComponent>(grid, out var gridComp))
+                continue;
+
+            if (_wgLiquids.Flooded((grid, neighbor.Grid), neighbor.Tile.GridIndices)) // WOLFGATE(Liquids): fire doesn't spread over floodwater
                 continue;
 
             var tileDef = _turf.GetContentTileDefinition(neighbor.Tile);

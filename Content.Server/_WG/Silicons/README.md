@@ -3,7 +3,8 @@
 Lets synths and IPCs recharge by draining a power cell or a wall APC. A synth's cell sits in an organ slot, which the
 stock battery drinker can't find, so `SynthBatteryDrinkerSystem` answers `GetDrinkerBatteryEvent` with it. The event
 is raised by a marked edit in the Einstein Engines `BatteryDrinkerSystem`, which falls back to the stock lookup when
-nothing answers. `SynthRechargeTest` covers both sources.
+nothing answers. `SynthRechargeTest` covers both sources. A cyborg recharger fills a synth's cell and the MODsuit it
+wears at the same time.
 
 Synths also turn metabolised Nutriment into charge: a marked edit in `MetabolizerSystem` raises
 `RailroadingReagentMetabolizedEvent`, which the HardLight `SynthBatteryMetabolismSystem` answers. Rejuvenating a synth
@@ -52,7 +53,9 @@ refills the cell in its battery organ slot (`SynthBatteryPowerSystem`, `Rejuvena
   - rejuvenating also fills the cell in the synth's battery organ slot
 - [`Content.Server/_HL/Silicons/Synths/Battery/SynthBatterySystem.cs`](../../_HL/Silicons/Synths/Battery/SynthBatterySystem.cs): battery moved to shared here
 - [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs): ported from HardLight, Synths turn metabolised Nutriment into charge
-- [`Content.Server/Power/EntitySystems/ChargerSystem.cs`](../../Power/EntitySystems/ChargerSystem.cs): a synth's own cell, in its battery organ slot, before a worn suit's
+- [`Content.Server/Power/EntitySystems/ChargerSystem.cs`](../../Power/EntitySystems/ChargerSystem.cs)
+  - a worn suit charges alongside the wearer's own cell
+  - a synth's own cell, in its battery organ slot, before a worn suit's
 - [`Content.Shared/_HL/Railroading/Events/RailroadingReagentMetabolizedEvent.cs`](../../../Content.Shared/_HL/Railroading/Events/RailroadingReagentMetabolizedEvent.cs): synth nutriment-to-charge event, ported from HardLight
 - [`Content.Shared/_HL/Silicons/Synths/Battery/SharedSynthBatteryAlertSystem.cs`](../../../Content.Shared/_HL/Silicons/Synths/Battery/SharedSynthBatteryAlertSystem.cs): synth battery, ported from HardLight
 - [`Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs`](../../../Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs): synth battery, ported from HardLight

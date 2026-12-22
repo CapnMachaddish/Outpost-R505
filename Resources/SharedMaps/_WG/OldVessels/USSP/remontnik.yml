@@ -343,7 +343,6 @@ entities:
           decals:
             13: -2,13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerNW
           decals:
@@ -402,7 +401,6 @@ entities:
             158: 1,16
             159: 2,16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnLineW
           decals:

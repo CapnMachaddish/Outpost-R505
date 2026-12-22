@@ -16,6 +16,10 @@ public sealed partial class WGGameBroadcastComponent : Component
     [DataField, AutoNetworkedField]
     public bool Loop;
 
+    /// <summary>How loud the player lets it be for others, 255 at the game's default setting or over.</summary>
+    [DataField, AutoNetworkedField]
+    public byte Volume = byte.MaxValue;
+
     /// <summary>The player, whose own client already plays the music. Null if nobody is playing it.</summary>
     [DataField, AutoNetworkedField]
     public NetUserId? Player;

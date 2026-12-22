@@ -55,6 +55,12 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/hokkaido.yml
     module: null
     reason: Loose cable coils are ordinary ones; the cyborg coils mapped there stay in the hand at zero.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml
+    module: null
+    reason: A painted floor marking no longer washes off with a mop.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml
+    module: null
+    reason: Painted floor markings no longer wash off with a mop.
   - path: Resources/Maps/_Mono/POI/sevastopol.yml
     module: PoiArrivals
     reason: The vault's 30-minute timed seal is removed, as the station now arrives mid-shift.
@@ -2565,7 +2571,7 @@ unmarked:
     reason: VG shipyard shuttle map with restored job-specific crew spawns.
   - path: Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml
     module: Shipyard
-    reason: VG shipyard shuttle map for its shipyard listing.
+    reason: VG shipyard shuttle map for its shipyard listing; a painted marking no longer washes off.
   - path: Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml
     module: Shipyard
     reason: VG shipyard shuttle map with restored job-specific crew spawns.

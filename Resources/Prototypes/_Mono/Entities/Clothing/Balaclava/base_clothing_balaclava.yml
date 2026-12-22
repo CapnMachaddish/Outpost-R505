@@ -34,6 +34,10 @@
     - Snout
     - HeadTop
     - HeadSide
+  # WOLFGATE(Clothing) START: hides a face together with eyewear, as neck gaiters and bandanas do
+  - type: IdentityBlocker
+    coverage: MOUTH
+  # WOLFGATE END
   - type: StaticPrice
     price: 400
     vendPrice: 650

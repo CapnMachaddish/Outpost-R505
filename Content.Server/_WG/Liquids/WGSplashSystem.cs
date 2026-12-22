@@ -5,7 +5,6 @@ using Content.Server.Fluids.EntitySystems;
 using Content.Server.Nutrition.EntitySystems;
 using Content.Server._WG.Wolfmed.Medical;
 using Content.Shared.Interaction.Events;
-using Content.Shared._ES.TileFires;
 using Content.Shared.Nutrition.Components;
 using Content.Shared._WG.Liquids;
 using Content.Shared.Atmos;
@@ -379,12 +378,15 @@ public sealed partial class WGSplashSystem : EntitySystem
         return null;
     }
 
-    /// <summary>Tile fires have only a sensor fixture. Keep unrelated triggers out of the dose split.</summary>
+    /// <summary>
+    /// Tile fires have only a sensor fixture. Keep unrelated triggers out of the dose split. Embers have lost their
+    /// tile fire component but still burn.
+    /// </summary>
     private void FindTileFires(Entity<MapGridComponent> grid, Burst burst, Vector2i cell)
     {
         foreach (var anchored in _map.GetAnchoredEntities(grid.Owner, grid.Comp, cell))
         {
-            if (HasComp<ESTileFireComponent>(anchored))
+            if (TryComp<FlammableComponent>(anchored, out var fire) && fire.OnFire)
                 burst.Nearby.Add(anchored);
         }
     }

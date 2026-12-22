@@ -14,6 +14,7 @@ public sealed partial class WGLiquidContactSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<FlammableComponent, WGLiquidContactEvent>(OnContact);
+        InitializeFires();
     }
 
     private void OnContact(Entity<FlammableComponent> ent, ref WGLiquidContactEvent args)

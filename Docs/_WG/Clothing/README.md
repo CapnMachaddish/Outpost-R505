@@ -15,6 +15,7 @@ medical officer's hardsuit's.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
 
 ### Localization
@@ -39,6 +40,8 @@ medical officer's hardsuit's.
 
 ## Non-modular edits
 
+- [`Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs`](../../../Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs): balaclavas have their own slot
+- [`Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml): hides a face together with eyewear, as neck gaiters and bandanas do
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the maid hardsuit beside the spatio
   - Infinite, the maid hardsuit beside the spatio

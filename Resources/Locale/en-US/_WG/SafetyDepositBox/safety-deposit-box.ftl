@@ -61,6 +61,10 @@ safety-deposit-console-withdraw-refused = Safety deposit box retrieved. {$count 
     [one] One item can no longer be stored in it and was left at your feet.
    *[other] {$count} items can no longer be stored in it and were left at your feet.
 }
+safety-deposit-console-withdraw-failed = {$count ->
+    [one] One item couldn't be taken out and is still stored. Please tell staff.
+   *[other] {$count} items couldn't be taken out and are still stored. Please tell staff.
+}
 
 # Examine text
 safety-deposit-stored-examine = [color=gray]This item has a signature on it that indicates that it was at one point stowed in a deposit box.[/color]

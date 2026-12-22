@@ -406,6 +406,10 @@ namespace Content.Server.Database
         Task DepositSafetyDepositBoxItems(Guid boxId, List<string> entityDataList, CancellationToken cancel = default);
         Task UpdateSafetyDepositBoxNickname(Guid boxId, string? nickname, CancellationToken cancel = default);
         Task ClearSafetyDepositBoxItems(Guid boxId, int roundId, CancellationToken cancel = default);
+        // WOLFGATE(SafetyDepositBox) START: a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+        Task<bool> WithdrawSafetyDepositBoxItems(Guid boxId, List<int> itemIds, int roundId, CancellationToken cancel = default);
+        Task<WayfarerSafetyDepositBox?> ReissueSafetyDepositBox(Guid boxId, string ownerName, int roundId, CancellationToken cancel = default);
+        // WOLFGATE END
         Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default);
         Task DeleteSafetyDepositBox(Guid boxId, CancellationToken cancel = default);
 
@@ -1240,6 +1244,20 @@ namespace Content.Server.Database
             DbWriteOpsMetric.Inc();
             return RunDbCommand(() => _db.ClearSafetyDepositBoxItems(boxId, roundId, cancel));
         }
+
+        // WOLFGATE(SafetyDepositBox) START: a withdrawal takes only the rows that loaded, and a reclaim keeps the rest
+        public Task<bool> WithdrawSafetyDepositBoxItems(Guid boxId, List<int> itemIds, int roundId, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.WithdrawSafetyDepositBoxItems(boxId, itemIds, roundId, cancel));
+        }
+
+        public Task<WayfarerSafetyDepositBox?> ReissueSafetyDepositBox(Guid boxId, string ownerName, int roundId, CancellationToken cancel = default)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.ReissueSafetyDepositBox(boxId, ownerName, roundId, cancel));
+        }
+        // WOLFGATE END
 
         public Task<int> DeleteStaleSafetyDepositBoxes(int daysStale, CancellationToken cancel = default)
         {

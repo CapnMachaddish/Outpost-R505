@@ -24,6 +24,9 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
 
     private Color ghostColor = new Color(255, 128, 0, 128);
 
+    // WOLFGATE(ShipRepair): picking up a repair tool spawned every ghost in range in one tick and froze the game
+    private const int WGGhostsPerTick = 8;
+
     private EntProtoId RepairGhostId = "RepairGhost";
 
     private ITileDefinition? PlatingDef = default!;
@@ -158,10 +161,16 @@ public sealed partial class ShipRepairSystem : SharedShipRepairSystem
             _activeGhosts.Remove(key);
         }
 
+        var wgSpawned = 0; // WOLFGATE(ShipRepair): the rest follow on later ticks
         foreach (var key in _visibleGhosts)
         {
             if (_activeGhosts.ContainsKey(key))
                 continue;
+
+            // WOLFGATE(ShipRepair) START: also gives cables and pipes under the floor time to arrive, so they get no ghost
+            if (++wgSpawned > WGGhostsPerTick)
+                break;
+            // WOLFGATE END
 
             var (grid, chunkIdx, id, isTile) = key;
 

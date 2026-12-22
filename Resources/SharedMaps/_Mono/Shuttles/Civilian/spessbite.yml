@@ -87,7 +87,6 @@ entities:
         version: 2
         nodes:
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: Bot
           decals:
@@ -110,7 +109,6 @@ entities:
             77: 1,-6
             78: 2,-6
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: Box
           decals:
@@ -198,7 +196,6 @@ entities:
           decals:
             118: -1,4
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineEast
           decals:
@@ -206,40 +203,34 @@ entities:
             105: -5,-4
             114: -1,-5
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineEastEnd
           decals:
             102: -3,-2
             103: -3,-4
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineNorth
           decals:
             112: -2,-9
             116: 1,-4
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineNorthEnd
           decals:
             111: -2,-7
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineSouth
           decals:
             113: -2,-7
             115: 1,-4
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineSouthEnd
           decals:
             110: -2,-9
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineWest
           decals:
@@ -247,7 +238,6 @@ entities:
             107: -3,-4
             117: -1,-5
         - node:
-            cleanable: True
             color: '#D4D4D47F'
             id: ShiptestSplineWestEnd
           decals:
@@ -311,7 +301,6 @@ entities:
           decals:
             73: -2,6
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WarnCornerNE
           decals:

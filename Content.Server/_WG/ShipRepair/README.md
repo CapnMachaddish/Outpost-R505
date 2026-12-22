@@ -77,7 +77,10 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 
 - [`Content.Client/_Mono/ShipRepair/ShipRepairSystem.Ghosts.cs`](../../../Content.Client/_Mono/ShipRepair/ShipRepairSystem.Ghosts.cs)
   - tells a gun lying loose aboard from one in place
+  - picking up a repair tool spawned every ghost in range in one tick and froze the game
   - a gun lying loose aboard can be rebuilt, so it gets a ghost
+  - the rest follow on later ticks
+  - also gives cables and pipes under the floor time to arrive, so they get no ghost
 - [`Content.Client/Gameplay/GameplayStateBase.cs`](../../../Content.Client/Gameplay/GameplayStateBase.cs): a repair click into a hole moves with the ship
 - [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Processing.cs): a trimmed tile must not stay linked to its neighbours
 - [`Content.Shared/_Mono/ShipRepair/Components/ShipRepairDataComponent.cs`](../../../Content.Shared/_Mono/ShipRepair/Components/ShipRepairDataComponent.cs): a part its owner paid to record leaves the snapshot once it is rebuilt

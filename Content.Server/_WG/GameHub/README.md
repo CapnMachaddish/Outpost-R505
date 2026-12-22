@@ -14,7 +14,8 @@ not entity events, so a player waiting in the join queue, who gets no game state
 PVS, capped by `wg.gamehub.max_noise_per_second`, and puts the track on `WGGameBroadcastComponent`. Bystanders haven't
 downloaded the game, so every client ships a small noise pack of its sound and music lumps, and renders the music itself.
 A row of cabinets stays bearable: each client plays only the nearest game's music and at most
-`WGGameHubSystem.MaxNearbyNoises` sounds at once, and active games share the volume.
+`WGGameHubSystem.MaxNearbyNoises` sounds at once, and active games share the volume. The player's own sound and music
+sliders turn both down for bystanders too (`WGGameHubSystem.BystanderGain`), never up past the default setting.
 
 **Scores and prizes.** The game runs on the client, so a modified client can lie. A finished level is checked for a real
 level number, a plausible time (`wg.gamehub.min_level_seconds`) and a player within reach of the cabinet or PDA. A

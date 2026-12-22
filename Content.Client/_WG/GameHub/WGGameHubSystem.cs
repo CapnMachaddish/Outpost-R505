@@ -25,6 +25,9 @@ public sealed partial class WGGameHubSystem : EntitySystem
     private const float NoiseVolume = -4f;
     private const float MusicVolume = -13.75f;
 
+    /// <summary>The game's own volume setting, out of 15, that a new player starts with.</summary>
+    private const float DefaultGameVolume = 8f;
+
     /// <summary>Other players' sounds playing at once, leaving the audio pool room for the rest of the game.</summary>
     public const int MaxNearbyNoises = 12;
 
@@ -128,15 +131,23 @@ public sealed partial class WGGameHubSystem : EntitySystem
         _pdaWindow.Begin(source, game);
     }
 
+    /// <summary>
+    /// How loud people nearby hear a game at its player's own volume setting: turning it down turns it down for them,
+    /// turning it up past the default doesn't make it louder.
+    /// </summary>
+    public static float BystanderGain(int setting) => Math.Clamp(setting / DefaultGameVolume, 0f, 1f);
+
     public void SendNoise(EntityUid source, string game, string sound, float volume)
     {
         var scaled = (byte) Math.Clamp(volume * 255f, 0f, 255f);
-        RaiseNetworkEvent(new WGGameNoiseEvent(GetNetEntity(source), game, sound, scaled));
+        if (scaled > 0)
+            RaiseNetworkEvent(new WGGameNoiseEvent(GetNetEntity(source), game, sound, scaled));
     }
 
-    public void SendMusic(EntityUid source, string game, string? track, bool loop)
+    public void SendMusic(EntityUid source, string game, string? track, bool loop, float volume)
     {
-        RaiseNetworkEvent(new WGGameBroadcastEvent(GetNetEntity(source), game, track, loop, false));
+        var scaled = (byte) Math.Clamp(volume * 255f, 0f, 255f);
+        RaiseNetworkEvent(new WGGameBroadcastEvent(GetNetEntity(source), game, track, loop, false, scaled));
     }
 
     public void SendStopped(EntityUid source, string game)
@@ -259,12 +270,21 @@ public sealed partial class WGGameHubSystem : EntitySystem
         }
 
         if (currentDistance is { } current && nearestDistance > current - TrackSwitchMargin)
+        {
+            _audioSystem.SetVolume(_nearby!.Playing, GetMusicVolume(_nearby.Source));
             return;
+        }
 
         StopNearbyTrack();
 
         if (nearest != null)
             StartTrack(nearest.Value, nearestBroadcast!);
+    }
+
+    private float GetMusicVolume(EntityUid source)
+    {
+        var volume = TryComp<WGGameBroadcastComponent>(source, out var broadcast) ? broadcast.Volume : byte.MaxValue;
+        return MusicVolume + SharedAudioSystem.GainToVolume(MathF.Max(volume / 255f, 0.01f));
     }
 
     private void StopNearbyTrack()
@@ -333,7 +353,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
 
         track.Clip = _audioManager.LoadAudioRaw(mono, 1, DoomArcadeMusic.SampleRate);
         var parameters = AudioParams.Default
-            .WithVolume(MusicVolume)
+            .WithVolume(GetMusicVolume(track.Source))
             .WithMaxDistance(WGGameHubProtocol.HearRange)
             .WithLoop(track.Loop);
         track.Playing = _audioSystem.PlayEntity(track.Clip, track.Source, null, parameters)?.Entity;

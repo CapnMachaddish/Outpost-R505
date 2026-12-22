@@ -1,10 +1,13 @@
 using System.Numerics;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.SuitTank;
+using Content.Shared.Actions;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -80,6 +83,49 @@ public sealed class WGSuitTankTest
             Assert.That(entities.GetComponent<InternalsComponent>(mob).GasTankEntity, Is.Null,
                 "Taking the suit off disconnects its tank.");
             Assert.That(internals.FindBestGasTank(mob), Is.Null);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// On magboots that hold gas, the magnet action leaves the air alone and the air action leaves the magnets alone.
+    /// </summary>
+    [Test]
+    public async Task GasMagbootActionsStaySeparate()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var actions = entities.System<SharedActionsSystem>();
+        var inventory = entities.System<InventorySystem>();
+        var toggle = entities.System<ItemToggleSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
+            var mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var boots = entities.SpawnAttachedTo("ClothingShoesBootsMagSyndie", coords);
+            Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
+            Assert.That(inventory.TryEquip(mob, boots, "shoes", silent: true, force: true));
+
+            var breather = entities.GetComponent<InternalsComponent>(mob);
+
+            Perform(entities.GetComponent<ToggleClothingComponent>(boots).ActionEntity);
+            Assert.That(toggle.IsActivated(boots), Is.True, "The magnets stayed off.");
+            Assert.That(breather.GasTankEntity, Is.Null, "The magnet action opened the air.");
+
+            Perform(entities.GetComponent<GasTankComponent>(boots).ToggleActionEntity);
+            Assert.That(breather.GasTankEntity, Is.EqualTo(boots), "The air stayed off.");
+            Assert.That(toggle.IsActivated(boots), Is.True, "The air action switched the magnets.");
+
+            void Perform(EntityUid? uid)
+            {
+                Assert.That(actions.TryGetActionData(uid, out var action));
+                actions.PerformAction(mob, null, uid!.Value, action!, action!.BaseEvent, TimeSpan.Zero, false);
+            }
         });
 
         await pair.CleanReturnAsync();

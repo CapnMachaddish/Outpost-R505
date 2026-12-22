@@ -307,7 +307,6 @@ entities:
         - node:
             id: TechS
             color: '#FFFFFFFF'
-            cleanable: True
           decals:
             392: 10,5
         - node:
@@ -509,7 +508,6 @@ entities:
         - node:
             id: WarnFull
             color: '#EFB34196'
-            cleanable: True
           decals:
             386: 12,5
             387: 12,6

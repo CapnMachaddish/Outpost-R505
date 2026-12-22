@@ -122,6 +122,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - random container fills count at their expected value, not this load's roll
   - drop the scratch map and unseed the pooled server
   - appraisal that counts random container fills at their expected value
+- [`Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs`](../../Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs)
+  - moon boots test
+  - moon boots change the cached weightlessness as they are toggled and taken off
 - [`Content.IntegrationTests/Tests/Hands/HandTests.cs`](../../Content.IntegrationTests/Tests/Hands/HandTests.cs)
   - unused, the actor is spawned instead of read from the session
   - spawn the actor instead of using the session's entity
@@ -397,6 +400,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Shared/_Mono/Traits/Physical/TenacityComponent.cs`](../../Content.Shared/_Mono/Traits/Physical/TenacityComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs`](../../Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_NF/CCVar/NFCCVars.cs`](../../Content.Shared/_NF/CCVar/NFCCVars.cs): the URL is a secret, so the panel and cvar listings hide it
+- [`Content.Shared/_NF/Clothing/EntitySystems/NFMoonBootsSystem.cs`](../../Content.Shared/_NF/Clothing/EntitySystems/NFMoonBootsSystem.cs)
+  - weightlessness is cached and only changes when refreshed
+  - the boots only took effect once something else refreshed it, such as changing grids
 - [`Content.Shared/_NF/Medical/SharedMedicalGuideDataSystem.cs`](../../Content.Shared/_NF/Medical/SharedMedicalGuideDataSystem.cs)
   - the assembler's recipes
   - the medical assembler is a lathe now, so a source can be a lathe recipe
@@ -409,6 +415,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileHitEvent.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileHitEvent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileServerComponent.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileServerComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/SharedGunPredictionSystem.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/SharedGunPredictionSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs`](../../Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs): magboots that hold gas raise this event for their magnets too
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../Content.Shared/Blocking/BlockingSystem.User.cs)
   - throttles the shield refusal popup
   - only a gun the user carries is refused, not an innate ability or a mounted weapon
@@ -424,6 +431,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - restore displaced clothing only while the wearer and item are live
   - only return a clothing piece to its suit while both are live
   - another suit's piece goes back to its suit, and what it covered is kept under this one
+- [`Content.Shared/Clothing/EntitySystems/ToggleClothingSystem.cs`](../../Content.Shared/Clothing/EntitySystems/ToggleClothingSystem.cs): an item that also holds gas or a light raises this event for those actions too
 - [`Content.Shared/Clothing/MagbootsSystem.cs`](../../Content.Shared/Clothing/MagbootsSystem.cs)
   - worn check for magboots
   - only worn magboots apply, so boots toggled in hand leave no alert behind
@@ -842,6 +850,8 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml`](../../Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml)
   - PDV pack, top-left thruster was mapped disabled.
   - Its air mixer ran at the 50/50 default; set to 21% oxygen, 79% nitrogen.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMed/medicus.yml): A painted floor marking no longer washes off with a mop.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml`](../../Resources/SharedMaps/_Mono/Shuttles/CivilianMil/femur.yml): Painted floor markings no longer wash off with a mop.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml`](../../Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml): fixing the shield, shuffling some machines around and adding fire extinguishers and a defib
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/bazalt.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/bazalt.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.
 - [`Resources/SharedMaps/_Mono/Shuttles/PDV/europa.yml`](../../Resources/SharedMaps/_Mono/Shuttles/PDV/europa.yml): PDV pack hull, back to Monolith's plastitanium walls after the adamantite refit was reverted.

@@ -4,12 +4,14 @@ using System.Numerics;
 using Content.Client._WG.Modsuits;
 using Content.Client.Overlays;
 using Content.IntegrationTests.Tests._WG.EngineCompat;
+using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server.Cargo.Systems;
 using Content.Server.Damage.Systems;
 using Content.Server.Medical.Components;
 using Content.Server.Weapons.Melee;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._WG.ArmorSpecialization;
 using Content.Shared._WG.Modsuits;
 using Content.Shared._WG.Modsuits.Components;
@@ -620,6 +622,69 @@ public sealed class ModsuitModuleTest
             Assert.That(battery!.Value.Comp.CurrentCharge, Is.GreaterThan(1500f),
                 "the suit core charged far too slowly in the cyborg recharger");
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A synth with a full cell of its own still gets its worn suit charged, and only while inside.</summary>
+    [Test]
+    public async Task SynthSuitChargesInsideBorgCharger()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var batteries = entMan.System<BatterySystem>();
+        var containers = entMan.System<SharedContainerSystem>();
+        var inventory = entMan.System<InventorySystem>();
+        var modSuit = entMan.System<ModSuitSystem>();
+        var synthBattery = entMan.System<SynthBatterySystem>();
+
+        EntityUid synth = default, cell = default;
+        BaseContainer storage = null;
+        await server.WaitPost(() => synth = entMan.SpawnAttachedTo("MobSynth", map.GridCoords));
+
+        // SynthBatteryPowerSystem seats the starting cell on its once-a-second update.
+        await server.WaitRunTicks(90);
+
+        await server.WaitPost(() =>
+        {
+            entMan.GetComponent<SynthBatteryComponent>(synth).DrawRate = 0f;
+            Assert.That(synthBattery.TryGetBattery(synth, out var own), Is.True, "the synth has no cell");
+            batteries.SetCharge(own!.Value.Owner, own.Value.Comp.MaxCharge, own.Value.Comp);
+
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            Assert.That(inventory.TryEquip(synth, suit, "back", force: true), Is.True);
+            var battery = modSuit.GetBattery((suit, entMan.GetComponent<ModSuitComponent>(suit)));
+            Assert.That(battery, Is.Not.Null);
+            cell = battery!.Value.Owner;
+            batteries.SetCharge(cell, 0f, battery.Value.Comp);
+
+            var charger = entMan.SpawnAttachedTo("BorgCharger", map.GridCoords);
+            var receiver = entMan.EnsureComponent<ApcPowerReceiverComponent>(charger);
+            receiver.NeedsPower = false;
+            receiver.Powered = true;
+
+            Assert.That(containers.TryGetContainer(charger, "entity_storage", out var found), Is.True);
+            storage = found;
+            Assert.That(containers.Insert(synth, storage!), Is.True);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(2f));
+
+        var charged = 0f;
+        await server.WaitAssertion(() =>
+        {
+            charged = entMan.GetComponent<BatteryComponent>(cell).CurrentCharge;
+            Assert.That(charged, Is.GreaterThan(1500f), "a full synth's suit did not charge in the cyborg recharger");
+            Assert.That(containers.Remove(synth, storage!), Is.True);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1f));
+
+        await server.WaitAssertion(() =>
+            Assert.That(entMan.GetComponent<BatteryComponent>(cell).CurrentCharge, Is.LessThanOrEqualTo(charged),
+                "the suit went on charging outside the cyborg recharger"));
 
         await pair.CleanReturnAsync();
     }

@@ -9,6 +9,7 @@ using Content.Shared.IgnitionSource;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Server._WG.Bonfires; // WOLFGATE(Bonfires)
 using Content.Server.Atmos.Portable; // WOLFGATE(Warmth)
+using Content.Server.Body.Components; // WOLFGATE(Warmth)
 using Content.Shared.Atmos.Components; // WOLFGATE(Warmth)
 using Content.Shared.Atmos.Piping.Portable.Components; // WOLFGATE(Warmth)
 
@@ -68,6 +69,9 @@ public sealed partial class EntityRadiusHeaterSystem : EntitySystem
     /// <summary>The widest radius any heater prototype uses, for lookups that look for heaters near a point.</summary>
     public const float MaxRadius = 5f;
 
+    /// <summary>The limit of heaters meant to warm a body to its own temperature: fires, braziers and space heaters.</summary>
+    public const float BodyHeatLimit = 311f;
+
     /// <summary>Whether a heater gives off heat now: lit, switched on, powered and not set to cool.</summary>
     public bool IsActive(EntityUid uid, EntityRadiusHeaterComponent comp)
     {
@@ -106,7 +110,13 @@ public sealed partial class EntityRadiusHeaterSystem : EntitySystem
             return 0;
 
         var oT = _temp.GetHeatCapacity(ent) * ent.Comp.CurrentTemperature;
-        var nT = Math.Clamp(c * comp.ThermalEnergy + oT, 0, _temp.GetHeatCapacity(ent) * comp.Limit);
+        // WOLFGATE(Warmth) START: body heat is a human's 311 K; a cold-blooded species stops at its own, or the fire cooks it
+        // var nT = Math.Clamp(c * comp.ThermalEnergy + oT, 0, _temp.GetHeatCapacity(ent) * comp.Limit);
+        var limit = comp.Limit;
+        if (limit <= BodyHeatLimit && TryComp<ThermalRegulatorComponent>(ent, out var regulator) && regulator.NormalBodyTemperature > 0)
+            limit = MathF.Min(limit, regulator.NormalBodyTemperature + 1f);
+        var nT = Math.Clamp(c * comp.ThermalEnergy + oT, 0, _temp.GetHeatCapacity(ent) * limit);
+        // WOLFGATE END
 
         var d = nT - oT;
 

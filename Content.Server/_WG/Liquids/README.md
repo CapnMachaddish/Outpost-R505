@@ -95,6 +95,7 @@ grid, the first solid face stops each ray and catches a quarter of its remaining
 Closed airlocks, including glass ones, stop sprays. Opening the door lets a spray through.
 Water from an extinguisher cools each fire it reaches, even on a cluttered floor. The
 deposited liquid still splits between targets. Large fires may need a second pass.
+Clean water rising over a deck puts out the tile fires on it, and no fire spreads to or lights on a flooded tile.
 A tile needs at least 5 units of fluorosulfuric acid or chlorine trifluoride in one
 dose to strip the floor. Smaller splashes can still injure a bystander.
 Liquid left after contact can clean tiles, enter a pool, mix
@@ -429,6 +430,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGFloodSystem.Hulls.cs`](WGFloodSystem.Hulls.cs)
 - [`Content.Server/_WG/Liquids/WGLiquidCommand.cs`](WGLiquidCommand.cs)
 - [`Content.Server/_WG/Liquids/WGLiquidContactSystem.cs`](WGLiquidContactSystem.cs)
+- [`Content.Server/_WG/Liquids/WGLiquidContactSystem.Fires.cs`](WGLiquidContactSystem.Fires.cs)
 - [`Content.Server/_WG/Liquids/WGLiquidNetworkSystem.cs`](WGLiquidNetworkSystem.cs)
 - [`Content.Server/_WG/Liquids/WGOceanSystem.Actions.cs`](WGOceanSystem.Actions.cs)
 - [`Content.Server/_WG/Liquids/WGOceanSystem.cs`](WGOceanSystem.cs)
@@ -575,6 +577,9 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
   - coat the stored icon directly
   - coat only this item during its draw
   - use the normal sprite draw without a pooled post-shader target
+- [`Content.Server/_ES/TileFires/ESTileFireSystem.cs`](../../_ES/TileFires/ESTileFireSystem.cs)
+  - a fire lit in standing water goes straight out
+  - fire doesn't spread over floodwater
 - [`Content.Server/Body/Systems/RespiratorSystem.cs`](../../Body/Systems/RespiratorSystem.cs): submerged swimmers can spend stamina to hold their current breath
 - [`Content.Server/Chemistry/TileReactions/PryTileReaction.cs`](../../Chemistry/TileReactions/PryTileReaction.cs): require a full dose on this tile before dismantling it
 - [`Content.Server/Fluids/EntitySystems/DrainSystem.cs`](../../Fluids/EntitySystems/DrainSystem.cs): a floor drain fitted in a basin draws from its shared volume first

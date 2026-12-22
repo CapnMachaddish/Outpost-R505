@@ -88,6 +88,10 @@ public abstract partial class SharedGasTankSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // WOLFGATE: magboots that hold gas raise this event for their magnets too
+        if (args.Action.Owner != gasTank.Comp.ToggleActionEntity)
+            return;
+
         ToggleInternals(gasTank, user: args.Performer);
         args.Handled = true;
     }

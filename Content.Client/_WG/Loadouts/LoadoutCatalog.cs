@@ -157,6 +157,8 @@ public sealed class LoadoutCatalog
     {
         var categoryLabel = Loc.GetString(LoadoutCategorizer.NameKey(group.Category));
         var locked = new List<LoadoutEntry>();
+        var picked = loadout.SelectedLoadouts.GetValueOrDefault(group.Id);
+        var offers = new HashSet<(EntProtoId, string, bool, int, string, string)>();
 
         foreach (var id in LoadoutCategorizer.Items(group.Proto, _protoManager))
         {
@@ -184,9 +186,14 @@ public sealed class LoadoutCatalog
                 continue;
             }
 
+            // A borrowed subgroup can offer the same item under another id. Picks and fallbacks stay listed.
+            if (Offer(proto) is { } offer && !offers.Add(offer) && !Kept(id))
+                continue;
+
             group.Entries.Add(entry);
         }
 
+        locked.RemoveAll(e => Offer(e.Proto) is { } offer && offers.Contains(offer) && !Kept(e.Id));
         group.Entries.AddRange(locked);
         NameVariants(group.Entries);
 
@@ -195,6 +202,34 @@ public sealed class LoadoutCatalog
             entry.NameText = $"{entry.Name} {group.Label} {categoryLabel}".ToLowerInvariant();
             entry.SearchText = $"{entry.NameText} {entry.Description.ToLowerInvariant()}";
         }
+
+        bool Kept(ProtoId<LoadoutPrototype> id)
+        {
+            return group.Proto.Fallbacks.Contains(id) || picked?.Any(p => p.Prototype == id) == true;
+        }
+    }
+
+    /// <summary>
+    /// What a loadout that hands out one plain item looks like to the player: item, where it goes, price and any
+    /// text of its own. Null for anything else, which is never taken for a repeat.
+    /// </summary>
+    public static (EntProtoId Item, string Slot, bool Stored, int Price, string Name, string Description)? Offer(LoadoutPrototype proto)
+    {
+        if (proto.StartingGear != null || proto.DummyEntity != null || proto.PreviewEntity != null ||
+            proto.Components.Count > 0 || proto.Inhand.Count > 0 ||
+            proto.Equipment.Count + proto.Storage.Values.Sum(s => s.Count) != 1)
+        {
+            return null;
+        }
+
+        if (proto.Equipment.Count == 1)
+        {
+            var (slot, item) = proto.Equipment.First();
+            return (item, slot, false, proto.Price, proto.Name, proto.Description);
+        }
+
+        var (bag, items) = proto.Storage.First(s => s.Value.Count == 1);
+        return (items[0], bag, true, proto.Price, proto.Name, proto.Description);
     }
 
     /// <summary>A lock reason can come back empty or as a bare locale key; neither tells the player anything.</summary>

@@ -7,6 +7,7 @@ using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory.VirtualItem;
@@ -107,7 +108,7 @@ public sealed partial class WGItemOfferSystem : EntitySystem
         Dirty(user, offer);
 
         _popup.PopupPredicted(Loc.GetString("wg-item-offer-start-self", ("item", item)),
-            Loc.GetString("wg-item-offer-start-others", ("user", user), ("item", item)),
+            Loc.GetString("wg-item-offer-start-others", ("user", Identity.Entity(user, EntityManager)), ("item", item)),
             user,
             user);
         return true;
@@ -149,8 +150,9 @@ public sealed partial class WGItemOfferSystem : EntitySystem
         _hands.TryDrop(ent, item, checkActionBlocker: false, doDropInteraction: false);
         _hands.PickupOrDrop(taker, item, checkActionBlocker: false);
 
-        _popup.PopupPredicted(Loc.GetString("wg-item-offer-take-self", ("item", item), ("offerer", ent.Owner)),
-            Loc.GetString("wg-item-offer-take-others", ("taker", taker), ("item", item), ("offerer", ent.Owner)),
+        var offerer = Identity.Entity(ent, EntityManager);
+        _popup.PopupPredicted(Loc.GetString("wg-item-offer-take-self", ("item", item), ("offerer", offerer)),
+            Loc.GetString("wg-item-offer-take-others", ("taker", Identity.Entity(taker, EntityManager)), ("item", item), ("offerer", offerer)),
             taker,
             taker);
         _adminLog.Add(LogType.Action, LogImpact.Low,
@@ -233,6 +235,6 @@ public sealed partial class WGItemOfferSystem : EntitySystem
     private void OnExamined(Entity<WGItemOfferComponent> ent, ref ExaminedEvent args)
     {
         if (ent.Comp.Item is { } item)
-            args.PushMarkup(Loc.GetString("wg-item-offer-examine", ("user", ent.Owner), ("item", item)));
+            args.PushMarkup(Loc.GetString("wg-item-offer-examine", ("user", Identity.Entity(ent, EntityManager)), ("item", item)));
     }
 }

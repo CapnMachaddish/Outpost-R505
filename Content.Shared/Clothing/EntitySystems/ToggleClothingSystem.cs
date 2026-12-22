@@ -51,6 +51,10 @@ public sealed partial class ToggleClothingSystem : EntitySystem
 
     private void OnToggleAction(Entity<ToggleClothingComponent> ent, ref ToggleActionEvent args)
     {
+        // WOLFGATE: an item that also holds gas or a light raises this event for those actions too
+        if (args.Action.Owner != ent.Comp.ActionEntity)
+            return;
+
         args.Handled = _toggle.Toggle(ent.Owner, args.Performer);
     }
 

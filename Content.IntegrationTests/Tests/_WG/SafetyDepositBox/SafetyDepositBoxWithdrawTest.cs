@@ -7,12 +7,15 @@ using Content.Server._WG.SafetyDepositBox;
 using Content.Server.Database;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Liquids;
 using Content.Shared._WG.SafetyDepositBox.Components;
 using Content.Shared._WG.SafetyDepositBox.Events;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mind;
+using Content.Shared.Power.Components;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
@@ -27,8 +30,8 @@ using Robust.Shared.Timing;
 namespace Content.IntegrationTests.Tests._WG.SafetyDepositBox;
 
 /// <summary>
-/// A withdrawal hands back all it can and always clears the record: an item the box no longer takes is put down at
-/// the box, an item that won't load is skipped, and neither lets the box be withdrawn a second time.
+/// A withdrawal hands back all it can: an item the box no longer takes is put down at the box, an item that won't load
+/// stays stored, and neither lets the box or anything in it come out a second time.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(SafetyDepositBoxSystem))]
@@ -47,6 +50,7 @@ public sealed class SafetyDepositBoxWithdrawTest
     private const string DelayedChildProto = "WGSafetyDepositWithdrawTestDelayedChild";
     private const string PebbleProto = "WGSafetyDepositWithdrawTestPebble";
     private const string SquareProto = "WGSafetyDepositWithdrawTestSquare";
+    private const string RechargerProto = "WGSafetyDepositWithdrawTestRecharger";
 
     private static readonly string[] ItemProtos = { ChangedProto, KeptProto };
 
@@ -122,6 +126,21 @@ public sealed class SafetyDepositBoxWithdrawTest
     size: Normal
     shape:
     - 0,0,2,2
+
+- type: entity
+  id: WGSafetyDepositWithdrawTestRecharger
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Tiny
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 0
+  - type: BatterySelfRecharger
+    autoRecharge: true
+    autoRechargeRate: 10
+    autoRechargePause: true
+    autoRechargePauseTime: 1
 ";
 
     [Test]
@@ -262,6 +281,48 @@ public sealed class SafetyDepositBoxWithdrawTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A self-charging gun fired late in one round charges in the next, though its pause was saved on the old round's
+    /// clock, and firing it there pauses it as usual.
+    /// </summary>
+    [Test]
+    public async Task WithdrawnGunsChargeThemselvesAgain()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+        var entMan = bench.EntMan;
+        var timing = pair.Server.ResolveDependency<IGameTiming>();
+
+        var boxId = await bench.DepositBox(new[] { RechargerProto }, item =>
+            entMan.GetComponent<BatterySelfRechargerComponent>(item).NextAutoRecharge = timing.CurTime + TimeSpan.FromHours(3));
+
+        await bench.Send(new SafetyDepositWithdrawMessage(boxId));
+        var guns = await bench.StoredItems(RechargerProto);
+        Assert.That(guns, Has.Count.EqualTo(1), "The self-charging item didn't come out.");
+
+        // Batteries update once a second.
+        await pair.RunTicksSync(pair.SecondsToTicks(3));
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(entMan.GetComponent<BatteryComponent>(guns[0]).CurrentCharge, Is.GreaterThan(0f),
+                "The withdrawn item is still waiting on the old round's clock."));
+
+        // Firing it starts its own pause, made long enough here to outlast a few battery updates.
+        var charge = 0f;
+        await pair.Server.WaitPost(() =>
+        {
+            entMan.GetComponent<BatterySelfRechargerComponent>(guns[0]).AutoRechargePauseTime = 30f;
+            entMan.System<BatterySystem>().UseCharge(guns[0], 5f);
+            charge = entMan.GetComponent<BatteryComponent>(guns[0]).CurrentCharge;
+        });
+        await pair.RunTicksSync(pair.SecondsToTicks(3));
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(entMan.GetComponent<BatteryComponent>(guns[0]).CurrentCharge, Is.EqualTo(charge),
+                "The withdrawn item charged during the pause after firing."));
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A stored device joins its network again, which map init does only once in an item's life.</summary>
     [Test]
     public async Task WithdrawnDevicesRejoinTheirNetwork()
@@ -385,8 +446,9 @@ public sealed class SafetyDepositBoxWithdrawTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>An item that won't load keeps its row as it was, and the rest of the box still comes out once.</summary>
     [Test]
-    public async Task UnloadableItemAllowsNoSecondWithdrawal()
+    public async Task UnloadableItemStaysStored()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var bench = await Bench.Create(pair);
@@ -394,30 +456,145 @@ public sealed class SafetyDepositBoxWithdrawTest
         // The stored crowbar's prototype no longer exists, and it is saved ahead of an item that still loads.
         var boxId = await bench.DepositBox();
         await bench.ChangeSavedProto(boxId, MissingProto);
+        var broken = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Single(item => item.EntityData.Contains(MissingProto));
 
-        // The loader and the system both log the item that can't load as an error, which would fail the test.
-        var failureLevel = pair.ServerLogHandler.FailureLevel;
-        pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-        try
-        {
-            await bench.Send(new SafetyDepositWithdrawMessage(boxId));
-        }
-        finally
-        {
-            pair.ServerLogHandler.FailureLevel = failureLevel;
-        }
+        await bench.SendWithErrors(new SafetyDepositWithdrawMessage(boxId));
 
         var boxes = await bench.BoxesInWorld(boxId);
         Assert.That(boxes, Has.Count.EqualTo(1), "The withdrawal didn't hand out exactly one box.");
         Assert.That(await bench.ItemCount(boxes[0]), Is.EqualTo(ItemProtos.Length - 1),
             "The item after the broken one didn't come out.");
 
-        var after = await bench.Db.GetSafetyDepositBox(boxId);
-        Assert.That(after!.Items, Is.Empty, "The database still holds the items of a box that is in the world.");
-        Assert.That(after.LastWithdrawn, Is.Not.Null, "The box isn't marked as withdrawn.");
+        await bench.AssertOnlyRow(boxId, broken);
+        Assert.That((await bench.Db.GetSafetyDepositBox(boxId))!.LastWithdrawn, Is.Not.Null, "The box isn't marked as withdrawn.");
 
         await bench.Send(new SafetyDepositWithdrawMessage(boxId));
         Assert.That(await bench.BoxesInWorld(boxId), Has.Count.EqualTo(1), "The box came out a second time.");
+        Assert.That(await bench.StoredItems(KeptProto), Has.Count.EqualTo(1), "The item that loads came out a second time.");
+        await bench.AssertOnlyRow(boxId, broken);
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Storing the box again leaves the row that didn't load alone, and once its item loads again it comes out with the
+    /// rest, one of each.
+    /// </summary>
+    [Test]
+    public async Task UnloadableItemSurvivesAnotherDeposit()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+
+        var boxId = await bench.DepositBox();
+        await bench.ChangeSavedProto(boxId, MissingProto);
+        var broken = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Single(item => item.EntityData.Contains(MissingProto));
+        await bench.SendWithErrors(new SafetyDepositWithdrawMessage(boxId));
+
+        var box = (await bench.BoxesInWorld(boxId)).Single();
+        await bench.PutInConsole(box);
+        await bench.Send(new SafetyDepositDepositMessage());
+
+        Assert.That(await bench.BoxesInWorld(boxId), Is.Empty, "The box wasn't stored again.");
+        var stored = await bench.Db.GetSafetyDepositBox(boxId);
+        Assert.That(stored!.LastWithdrawn, Is.Null, "The box isn't marked as stored.");
+        Assert.That(stored.Items, Has.Count.EqualTo(2), "The deposit didn't leave the kept row and add one for the wrench.");
+        Assert.That(stored.Items.Single(item => item.Id == broken.Id).EntityData, Is.EqualTo(broken.EntityData),
+            "The deposit changed the kept row.");
+
+        // The prototype is back, as after a fix.
+        await bench.ChangeSavedProto(boxId, ChangedProto, MissingProto);
+        await bench.Send(new SafetyDepositWithdrawMessage(boxId));
+
+        Assert.That(await bench.BoxesInWorld(boxId), Has.Count.EqualTo(1), "The withdrawal didn't hand out exactly one box.");
+        foreach (var proto in ItemProtos)
+            Assert.That(await bench.StoredItems(proto), Has.Count.EqualTo(1), $"{proto} didn't come out exactly once.");
+        Assert.That((await bench.Db.GetSafetyDepositBox(boxId))!.Items, Is.Empty, "A row was left behind for an item that came out.");
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A blank row, which nothing can come out of, stays stored too and doesn't hold up the rest.</summary>
+    [Test]
+    public async Task BlankRowStaysStored()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+
+        var boxId = await bench.DepositBox(new[] { KeptProto });
+        var data = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Select(item => item.EntityData).ToList();
+        data.Insert(0, string.Empty);
+        await bench.RewriteItems(boxId, data);
+        var blank = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Single(item => item.EntityData.Length == 0);
+
+        await bench.SendWithErrors(new SafetyDepositWithdrawMessage(boxId));
+
+        Assert.That(await bench.StoredItems(KeptProto), Has.Count.EqualTo(1), "The item after the blank row didn't come out.");
+        await bench.AssertOnlyRow(boxId, blank);
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Reclaiming a lost box hands out one new box, and rows that didn't load move to it.</summary>
+    [Test]
+    public async Task ReclaimKeepsUnloadedRows()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+
+        // Taken out in another round without any of its rows, as if none had loaded.
+        var boxId = await bench.DepositBox(new[] { KeptProto });
+        var kept = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Single();
+        Assert.That(await bench.Db.WithdrawSafetyDepositBoxItems(boxId, new List<int>(), bench.Round + 1), Is.True);
+
+        await bench.Send(new SafetyDepositReclaimMessage(boxId));
+        await bench.Send(new SafetyDepositReclaimMessage(boxId));
+
+        Assert.That(await bench.Db.GetSafetyDepositBox(boxId), Is.Null, "The lost box's ID still works.");
+        var record = (await bench.Db.GetPlayerSafetyDepositBoxes(bench.UserId, bench.Character))
+            .Single(box => box.Items.Any(item => item.Id == kept.Id));
+        Assert.That(record.LastWithdrawnRoundId, Is.EqualTo(bench.Round), "The new box isn't marked as out in this round.");
+        await bench.AssertOnlyRow(record.BoxId, kept);
+        Assert.That(await bench.BoxesInWorld(record.BoxId), Has.Count.EqualTo(1), "The reclaim didn't hand out exactly one box.");
+        Assert.That(await bench.StoredItems(KeptProto), Is.Empty, "The kept row's item came out with the reclaimed box.");
+
+        await bench.Db.DeleteSafetyDepositBox(record.BoxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The database gives a box's rows up once, and takes no deposit for a box it already has.</summary>
+    [Test]
+    public async Task DatabaseRefusesSecondWithdrawalAndSecondDeposit()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+
+        var boxId = await bench.DepositBox(new[] { KeptProto });
+        var row = (await bench.Db.GetSafetyDepositBox(boxId))!.Items.Single();
+
+        var refused = false;
+        try
+        {
+            await bench.Db.DepositSafetyDepositBoxItems(boxId, new List<string> { row.EntityData });
+        }
+        catch (InvalidOperationException)
+        {
+            refused = true;
+        }
+
+        Assert.That(refused, Is.True, "A stored box took a second deposit.");
+        await bench.AssertOnlyRow(boxId, row);
+
+        // A row that is already gone means someone else took it, so nothing may change.
+        Assert.That(await bench.Db.WithdrawSafetyDepositBoxItems(boxId, new List<int> { row.Id, -1 }, bench.Round), Is.False);
+        await bench.AssertOnlyRow(boxId, row);
+
+        Assert.That(await bench.Db.WithdrawSafetyDepositBoxItems(boxId, new List<int> { row.Id }, bench.Round), Is.True);
+        Assert.That(await bench.Db.WithdrawSafetyDepositBoxItems(boxId, new List<int>(), bench.Round), Is.False,
+            "A box that is out was withdrawn again.");
 
         await bench.Db.DeleteSafetyDepositBox(boxId);
         await pair.CleanReturnAsync();
@@ -489,6 +666,23 @@ public sealed class SafetyDepositBoxWithdrawTest
         }
 
         /// <summary>
+        /// Sends a message that makes the loader or the system log warnings or errors, which would otherwise fail the test.
+        /// </summary>
+        public async Task SendWithErrors<T>(T message) where T : BoundUserInterfaceMessage
+        {
+            var failureLevel = Pair.ServerLogHandler.FailureLevel;
+            Pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
+            try
+            {
+                await Send(message);
+            }
+            finally
+            {
+                Pair.ServerLogHandler.FailureLevel = failureLevel;
+            }
+        }
+
+        /// <summary>
         /// Buys a box, fills it and deposits it through the console, so the saved data is what the game writes.
         /// </summary>
         /// <param name="fill">Fills the box in place of inserting <paramref name="protos"/>, which then only counts them.</param>
@@ -533,29 +727,60 @@ public sealed class SafetyDepositBoxWithdrawTest
                         $"{proto} doesn't go in {BoxProto}; pick an item that does.");
                 }
 
-                var console = EntMan.GetComponent<SafetyDepositConsoleComponent>(Console);
-                Assert.That(EntMan.System<ItemSlotsSystem>().TryInsert(Console, console.BoxSlot, box, null), Is.True,
-                    "The console didn't take the box.");
+                InsertInConsole(box);
             });
 
             return boxId;
         }
 
+        /// <summary>Takes a withdrawn box out of the player's hands and puts it in the console.</summary>
+        public Task PutInConsole(EntityUid box)
+        {
+            return Pair.Server.WaitAssertion(() =>
+            {
+                EntMan.System<SharedContainerSystem>().TryRemoveFromContainer(box, force: true);
+                InsertInConsole(box);
+            });
+        }
+
+        private void InsertInConsole(EntityUid box)
+        {
+            var console = EntMan.GetComponent<SafetyDepositConsoleComponent>(Console);
+            Assert.That(EntMan.System<ItemSlotsSystem>().TryInsert(Console, console.BoxSlot, box, null), Is.True,
+                "The console didn't take the box.");
+        }
+
         /// <summary>
-        /// Rewrites the saved crowbar to another prototype and moves it ahead of the other items.
+        /// Rewrites a saved item, the crowbar by default, to another prototype and moves it ahead of the other items.
         /// </summary>
-        public async Task ChangeSavedProto(Guid boxId, string proto)
+        public async Task ChangeSavedProto(Guid boxId, string proto, string from = ChangedProto)
         {
             var saved = await Db.GetSafetyDepositBox(boxId);
             var data = saved!.Items.Select(item => item.EntityData).ToList();
 
-            var index = data.FindIndex(entry => entry.Contains($"proto: {ChangedProto}"));
+            var index = data.FindIndex(entry => entry.Contains($"proto: {from}"));
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "The saved item data no longer names its prototype as 'proto: X'.");
 
-            var changed = data[index].Replace($"proto: {ChangedProto}", $"proto: {proto}");
+            var changed = data[index].Replace($"proto: {from}", $"proto: {proto}");
             data.RemoveAt(index);
             data.Insert(0, changed);
+            await RewriteItems(boxId, data);
+        }
+
+        /// <summary>Replaces everything a stored box holds in the database.</summary>
+        public async Task RewriteItems(Guid boxId, List<string> data)
+        {
+            await Db.ClearSafetyDepositBoxItems(boxId, Round);
             await Db.DepositSafetyDepositBoxItems(boxId, data);
+        }
+
+        /// <summary>Checks that a box has one item row left in the database, and that it is this one, unchanged.</summary>
+        public async Task AssertOnlyRow(Guid boxId, WayfarerSafetyDepositBoxItem row)
+        {
+            var saved = await Db.GetSafetyDepositBox(boxId);
+            Assert.That(saved, Is.Not.Null);
+            Assert.That(saved!.Items.Select(item => (item.Id, item.EntityData)), Is.EqualTo(new[] { (row.Id, row.EntityData) }),
+                "The box doesn't have just the row that should be left, as it was.");
         }
 
         public async Task<List<EntityUid>> BoxesInWorld(Guid boxId)

@@ -153,6 +153,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
         broadcast.Game = ev.Game;
         broadcast.Track = ev.Track;
         broadcast.Loop = ev.Loop;
+        broadcast.Volume = ev.Volume;
         broadcast.Player = session.UserId;
         Dirty(source.Value, broadcast);
     }

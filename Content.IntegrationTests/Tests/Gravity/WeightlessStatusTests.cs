@@ -1,6 +1,8 @@
 using Content.Server.Gravity;
 using Content.Shared.Alert;
 using Content.Shared.Gravity;
+using Content.Shared.Inventory; // WOLFGATE: moon boots test
+using Content.Shared.Item.ItemToggle; // WOLFGATE: moon boots test
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests.Gravity
@@ -89,5 +91,49 @@ namespace Content.IntegrationTests.Tests.Gravity
 
             await pair.CleanReturnAsync();
         }
+
+        // WOLFGATE START: moon boots change the cached weightlessness as they are toggled and taken off
+        /// <summary>Moon boots make their wearer float on a grid with gravity, only while they are on.</summary>
+        [Test]
+        public async Task MoonBootsToggleWeightlessness()
+        {
+            await using var pair = await PoolManager.GetServerClient();
+            var server = pair.Server;
+            var entMan = server.EntMan;
+            var gravity = server.System<GravitySystem>();
+            var inventory = server.System<InventorySystem>();
+            var toggle = server.System<ItemToggleSystem>();
+            var testMap = await pair.CreateTestMap();
+            EntityUid human = default;
+
+            await server.WaitPost(() =>
+            {
+                gravity.EnableGravity(testMap.Grid);
+                human = entMan.SpawnAttachedTo("MobHuman", testMap.GridCoords);
+            });
+            await pair.RunTicksSync(60);
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(gravity.IsWeightless(human), Is.False, "The grid has no gravity to cancel.");
+
+                var boots = entMan.SpawnAttachedTo("NFClothingShoesBootsMoon", testMap.GridCoords);
+                Assert.That(inventory.TryEquip(human, boots, "shoes", silent: true, force: true));
+                Assert.That(gravity.IsWeightless(human), Is.False, "Boots that are off lifted their wearer.");
+
+                Assert.That(toggle.TryActivate(boots, human));
+                Assert.That(gravity.IsWeightless(human), Is.True, "Boots that are on do nothing.");
+
+                Assert.That(toggle.TryDeactivate(boots, human));
+                Assert.That(gravity.IsWeightless(human), Is.False, "Their wearer still floats once they are off.");
+
+                Assert.That(toggle.TryActivate(boots, human));
+                Assert.That(inventory.TryUnequip(human, "shoes", silent: true, force: true));
+                Assert.That(gravity.IsWeightless(human), Is.False, "Their wearer still floats without them.");
+            });
+
+            await pair.CleanReturnAsync();
+        }
+        // WOLFGATE END
     }
 }

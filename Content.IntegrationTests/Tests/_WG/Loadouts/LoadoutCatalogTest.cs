@@ -90,7 +90,8 @@ public sealed class LoadoutCatalogTest
 
     /// <summary>
     /// The catalog lists what the stock window listed: every loadout of a group and of its subgroups, one level
-    /// deep, that isn't hidden from the character. A group is listed exactly when that leaves something.
+    /// deep, that isn't hidden from the character. The one thing left out is an item the group lists already under
+    /// another loadout id. A group is listed exactly when that leaves something.
     /// </summary>
     [Test]
     public async Task CatalogListsWhatTheGroupsOffer()
@@ -136,7 +137,17 @@ public sealed class LoadoutCatalogTest
                         if (!listed.TryGetValue(groupId.Id, out var group))
                             continue;
 
-                        Assert.That(group.Entries.Select(e => e.Id.Id), Is.EquivalentTo(expected), $"{role.ID}: {groupId}");
+                        var entries = group.Entries.Select(e => e.Id.Id).ToHashSet();
+                        Assert.That(group.Entries, Has.Count.EqualTo(entries.Count), $"{role.ID}: {groupId} lists a loadout twice");
+                        Assert.That(entries, Is.SubsetOf(expected), $"{role.ID}: {groupId}");
+
+                        var offers = group.Entries.Select(e => LoadoutCatalog.Offer(e.Proto)).ToHashSet();
+                        foreach (var id in expected.Where(id => !entries.Contains(id)))
+                        {
+                            var offer = LoadoutCatalog.Offer(proto.Index<LoadoutPrototype>(id));
+                            Assert.That(offer != null && offers.Contains(offer), Is.True, $"{role.ID}: {groupId} leaves out {id}");
+                        }
+
                         Assert.That(group.Entries.Select(e => e.Name), Has.None.Empty, $"{role.ID}: {groupId} has a nameless entry");
                         Assert.That(group.Label, Is.Not.Empty.And.Not.StartWith("loadout-group"), $"{role.ID}: {groupId}");
 
@@ -145,6 +156,32 @@ public sealed class LoadoutCatalogTest
                     }
                 }
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The mercenary's masks borrow the contractor's, and both offer the security gas mask.</summary>
+    [Test]
+    public async Task ABorrowedItemIsListedOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var proto = client.ResolveDependency<IPrototypeManager>();
+        var collection = client.ResolveDependency<IDependencyCollection>();
+        var session = client.ResolveDependency<IPlayerManager>().LocalSession!;
+
+        await client.WaitAssertion(() =>
+        {
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            var role = proto.Index<RoleLoadoutPrototype>("JobMercenary");
+            var loadout = new RoleLoadout(role.ID);
+            loadout.SetDefault(profile, session, proto);
+
+            var catalog = new LoadoutCatalog(profile, loadout, role, session, collection);
+            var masks = catalog.Groups.Single(g => g.Id == "MercenaryFace").Entries
+                .Count(e => LoadoutCatalog.Offer(e.Proto)?.Item == "ClothingMaskGasSecurity");
+            Assert.That(masks, Is.EqualTo(1), "The security gas mask is listed more than once.");
         });
 
         await pair.CleanReturnAsync();

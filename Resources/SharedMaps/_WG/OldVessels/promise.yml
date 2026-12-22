@@ -106,7 +106,6 @@ entities:
         version: 2
         nodes:
         - node:
-            cleanable: True
             angle: -1.5707963267948966 rad
             color: '#FFFFFFFF'
             id: AirShiptestMarking
@@ -131,7 +130,6 @@ entities:
           decals:
             179: 0,-2
         - node:
-            cleanable: True
             color: '#169C9CFF'
             id: BoxGreyscale
           decals:
@@ -180,7 +178,6 @@ entities:
             70: 0,-4
             71: 1,-4
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickLineOverlayN
           decals:
@@ -199,105 +196,88 @@ entities:
             73: -1,-5
             74: 1,-5
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkCornerNe
           decals:
             221: 7,-14
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkCornerNw
           decals:
             220: 5,-14
             226: 4,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkCornerSe
           decals:
             224: 7,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkCornerSw
           decals:
             225: 4,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkInnerNw
           decals:
             229: 5,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkLineE
           decals:
             223: 7,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkLineN
           decals:
             222: 6,-14
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileDarkLineS
           decals:
             227: 5,-16
             228: 6,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteCornerNe
           decals:
             202: 6,-11
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteCornerNw
           decals:
             201: 4,-11
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteCornerSe
           decals:
             203: 6,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteCornerSw
           decals:
             200: 4,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteInnerNe
           decals:
             212: 4,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteInnerNw
           decals:
             213: 6,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteInnerSe
           decals:
             214: 4,-11
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteInnerSw
           decals:
             215: 6,-11
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteLineE
           decals:
@@ -320,7 +300,6 @@ entities:
             447: 2,-8
             448: 2,-7
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteLineN
           decals:
@@ -344,7 +323,6 @@ entities:
             430: 5,-25
             432: 4,-25
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteLineS
           decals:
@@ -368,7 +346,6 @@ entities:
             424: 8,-26
             425: 9,-26
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: BrickTileWhiteLineW
           decals:
@@ -401,13 +378,11 @@ entities:
             31: -7,-14
             32: -7,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: Delivery
           decals:
             189: 4,-23
         - node:
-            cleanable: True
             color: '#3AB3DAFF'
             id: DeliveryGreyscale
           decals:
@@ -423,49 +398,41 @@ entities:
           decals:
             181: -5,-7
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: DeliveryGreyscale
           decals:
             190: 6,-19
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkEndE
           decals:
             240: 6,-5
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkEndN
           decals:
             244: 7,-6
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkEndS
           decals:
             245: 7,-7
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkEndW
           decals:
             241: 4,-5
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkLineN
           decals:
             242: 5,-5
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: MiniTileDarkLineS
           decals:
             243: 5,-5
         - node:
-            cleanable: True
             color: '#3AB3DAFF'
             id: ShiptestAltHalfTileOverlayGreyscale
           decals:
@@ -487,7 +454,6 @@ entities:
             365: -3,-25
             366: -4,-25
         - node:
-            cleanable: True
             color: '#3AB3DAFF'
             id: ShiptestAltHalfTileOverlayGreyscale180
           decals:
@@ -509,7 +475,6 @@ entities:
             352: 8,-26
             353: 9,-26
         - node:
-            cleanable: True
             color: '#3AB3DAFF'
             id: ShiptestAltHalfTileOverlayGreyscale270
           decals:
@@ -530,7 +495,6 @@ entities:
             397: 1,-22
             398: 1,-23
         - node:
-            cleanable: True
             color: '#3AB3DAFF'
             id: ShiptestAltHalfTileOverlayGreyscale90
           decals:
@@ -551,7 +515,6 @@ entities:
             381: 2,-8
             382: 2,-7
         - node:
-            cleanable: True
             color: '#52B4E996'
             id: ShiptestCheckerNWSE
           decals:
@@ -570,7 +533,6 @@ entities:
             273: -2,-22
             274: -1,-22
         - node:
-            cleanable: True
             color: '#FA750096'
             id: ShiptestCheckerNWSE
           decals:
@@ -580,7 +542,6 @@ entities:
             279: -6,-14
             280: -6,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestCheckerNWSE
           decals:
@@ -593,7 +554,6 @@ entities:
             197: 4,-13
             198: 5,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineEast
           decals:
@@ -607,7 +567,6 @@ entities:
           decals:
             52: 2,-29
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineEastEnd
           decals:
@@ -621,27 +580,23 @@ entities:
             57: 1,-29
             58: -1,-29
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineNorth
           decals:
             284: -2,-12
             304: -3,-20
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineNorthEast
           decals:
             282: -1,-12
             302: -2,-20
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineNorthEastCorner
           decals:
             307: -2,-22
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineNorthWest
           decals:
@@ -655,19 +610,16 @@ entities:
             54: 0,-29
             55: -1,-29
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouth
           decals:
             308: -3,-20
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouthEast
           decals:
             285: -1,-13
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouthEastCorner
           decals:
@@ -675,7 +627,6 @@ entities:
             296: -6,-12
             310: -4,-20
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouthEnd
           decals:
@@ -683,20 +634,17 @@ entities:
             291: -6,-15
             299: -4,-21
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouthWest
           decals:
             301: -2,-22
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineSouthWestCorner
           decals:
             290: -2,-12
             309: -2,-20
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineWest
           decals:
@@ -711,7 +659,6 @@ entities:
           decals:
             51: -2,-29
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: ShiptestOverlayTrimlineWestEnd
           decals:
@@ -831,7 +778,6 @@ entities:
           decals:
             4: -7,-22
         - node:
-            cleanable: True
             color: '#FED83DFF'
             id: WarnFullGreyscale
           decals:
@@ -871,7 +817,6 @@ entities:
           decals:
             5: 7,-14
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinCornerNe
           decals:
@@ -883,7 +828,6 @@ entities:
             6: 5,-14
             9: 4,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinCornerNw
           decals:
@@ -895,7 +839,6 @@ entities:
           decals:
             7: 7,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinCornerSe
           decals:
@@ -906,7 +849,6 @@ entities:
           decals:
             8: 4,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinCornerSw
           decals:
@@ -917,7 +859,6 @@ entities:
           decals:
             14: 5,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinInnerNw
           decals:
@@ -928,7 +869,6 @@ entities:
           decals:
             12: 7,-15
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinLineE
           decals:
@@ -939,7 +879,6 @@ entities:
           decals:
             13: 6,-14
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinLineN
           decals:
@@ -951,7 +890,6 @@ entities:
             10: 5,-16
             11: 6,-16
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: WoodTrimThinLineS
           decals:

@@ -142,7 +142,6 @@ entities:
           decals:
             74: 1,11
         - node:
-            cleanable: True
             color: '#F9FFFEFF'
             id: DeliveryGreyscale
           decals:

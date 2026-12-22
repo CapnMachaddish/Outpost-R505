@@ -5,6 +5,8 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
+using Content.Server._Mono.Temperature.Components;
+using Content.Server._Mono.Temperature.Systems;
 using Content.Server._WG.Warmth;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Atmos.EntitySystems;
@@ -322,6 +324,30 @@ public sealed class WarmthTest : WolfmedGameTest
             ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(-100f);
             SEntMan.EventBus.RaiseLocalEvent(open, ev);
             Assert.That(wetLoss, Is.GreaterThan(-ev.TemperatureDelta * 1.3f), "Wet clothes insulated as well as dry ones.");
+        });
+    }
+
+    /// <summary>A fireplace warms a chilled Avali but stops at an Avali's own temperature, well below a human's.</summary>
+    [Test]
+    public async Task FireplaceNeverCooksAnAvali()
+    {
+        var map = await Outdoors(293.15f, null);
+        await Server.WaitAssertion(() =>
+        {
+            var heaters = SEntMan.System<EntityRadiusHeaterSystem>();
+            var fire = SEntMan.SpawnAttachedTo("Fireplace", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var avali = SEntMan.SpawnAttachedTo("MobAvali", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            var temperature = SEntMan.GetComponent<TemperatureComponent>(avali);
+
+            float Heat(float at)
+            {
+                temperature.CurrentTemperature = at;
+                return heaters.CalculateThermalEnergy((avali, temperature), SEntMan.GetComponent<TransformComponent>(fire),
+                    SEntMan.GetComponent<EntityRadiusHeaterComponent>(fire));
+            }
+
+            Assert.That(Heat(240f), Is.GreaterThan(0f), "The fire did not warm a chilled Avali.");
+            Assert.That(Heat(263f), Is.Zero, "The fire kept heating an Avali past its own temperature.");
         });
     }
 

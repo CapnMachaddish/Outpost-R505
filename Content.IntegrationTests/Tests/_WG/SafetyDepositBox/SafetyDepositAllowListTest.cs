@@ -68,6 +68,7 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("ClothingOuterHardsuitM86", false, TestName = "ATier3FactionSuitStaysOut")]
     [TestCase("WeaponPulseRifle", true, TestName = "ATier3FactionGunGoesIn")]
     [TestCase("WeaponEnergyShotgunDignity", false, TestName = "ATaggedGunStaysOut")]
+    [TestCase("WeaponEnergyGunLawbringer", false, TestName = "TheLawbringerStaysOut")]
     [TestCase("WeaponRifleXlr556", true, TestName = "AResearchGunGoesIn")]
     [TestCase("WeaponDEWSmilodon", true, TestName = "TheSmilodonGoesIn")]
     [TestCase("UllmanWeaponPulseRifle", true, TestName = "AnUllmanPulseRifleGoesIn")]

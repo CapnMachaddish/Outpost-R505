@@ -125,7 +125,6 @@ entities:
             525: 3,-25
             529: 10,-8
         - node:
-            cleanable: True
             color: '#FFFFFFFF'
             id: Bot
           decals:

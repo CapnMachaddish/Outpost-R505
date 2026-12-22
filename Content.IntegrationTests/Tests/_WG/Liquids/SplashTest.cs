@@ -470,6 +470,43 @@ public sealed class SplashTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Rising water puts out a tile fire, and none can be lit in it, with or without a catwalk.</summary>
+    [Test]
+    public async Task FloodwaterPutsOutTileFires()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var scene = await pair.CreateTestMap(true, "FloorSteel");
+        var grid = scene.Grid;
+        var maps = server.System<SharedMapSystem>();
+        var liquids = server.System<WGLiquidSystem>();
+        var flood = new WGLiquidColumn(0.5f, 0.5f, Color.Blue, false);
+
+        await server.WaitAssertion(() =>
+        {
+            em.EnsureComponent<WGFloodComponent>(grid);
+            for (var x = 0; x <= 1; x++)
+            {
+                var cell = new Vector2i(x, 0);
+                maps.SetTile(grid, cell, scene.Tile.Tile);
+                var at = maps.GridTileToLocal(grid, grid.Comp, cell);
+                if (x == 1)
+                    em.SpawnAttachedTo("Catwalk", at);
+
+                var fire = em.GetComponent<FlammableComponent>(em.SpawnAttachedTo("ESTileFire", at));
+                Assert.That(fire.OnFire, Is.True, "The fire didn't start on a dry deck.");
+
+                liquids.SetColumn(grid, cell, flood);
+                Assert.That(fire.OnFire, Is.False, "The fire burns on under the water.");
+
+                var second = em.GetComponent<FlammableComponent>(em.SpawnAttachedTo("ESTileFire", at));
+                Assert.That(second.OnFire, Is.False, "A fire was lit in standing water.");
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task SprayAndImpact()
     {
