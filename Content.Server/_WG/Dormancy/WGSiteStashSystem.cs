@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Content.Server.Atmos.Components;
 using Content.Server.Explosion.Components;
 using Content.Server.Power.Components;
@@ -44,6 +45,17 @@ public sealed partial class WGSiteStashSystem : EntitySystem
 
     private readonly List<WGStashRegion> _regions = new();
     private readonly List<WGStashRegion> _work = new();
+
+    /// <summary>Everyone on the planet whose regions are being looked at.</summary>
+    private readonly List<Vector2> _viewers = new();
+
+    /// <summary>Whether a region is waking or being paused, and whether the paused ones are still to be swept since the last look.</summary>
+    private bool _working;
+    private bool _sweeping;
+
+    /// <summary>The awake loose mobs in the world this tick, by what they stand on.</summary>
+    private readonly Dictionary<EntityUid, List<(EntityUid Uid, Vector2 At)>> _roaming = new();
+    private GameTick _roamingTick;
     private readonly HashSet<EntityUid> _found = new();
     private readonly List<EntityUid> _tree = new();
     private readonly System.Diagnostics.Stopwatch _watch = new();
@@ -153,16 +165,36 @@ public sealed partial class WGSiteStashSystem : EntitySystem
     private void Evaluate()
     {
         var now = _timing.CurTime;
+        _sweeping = true;
+
+        // A planet's regions sit together, so its ground and viewers are looked up once.
+        var ground = EntityUid.Invalid;
+        var network = EntityUid.Invalid;
+        var gone = false;
+        _viewers.Clear();
         for (var i = _regions.Count - 1; i >= 0; i--)
         {
             var region = _regions[i];
-            if (TerminatingOrDeleted(region.Ground))
+            if (region.Ground != ground)
+            {
+                ground = region.Ground;
+                gone = TerminatingOrDeleted(ground);
+            }
+
+            if (gone)
             {
                 _regions.RemoveAt(i);
                 continue;
             }
 
-            region.Distance = Nearest(region);
+            if (region.Network != network)
+            {
+                network = region.Network;
+                _viewers.Clear();
+                _viewers.AddRange(_dormancy.Viewers(network));
+            }
+
+            region.Distance = Nearest(region.Box, _viewers);
             switch (region.State)
             {
                 case WGStashState.Awake:
@@ -194,11 +226,27 @@ public sealed partial class WGSiteStashSystem : EntitySystem
                     }
                     break;
             }
+
+            _working |= region.State is WGStashState.Stashing or WGStashState.Waking;
         }
     }
 
     /// <summary>Wakes regions nearest first, then pauses and sweeps, within the tick's budget.</summary>
     private void DoWork()
+    {
+        if (_working)
+        {
+            WakeAndPause();
+            if (_working)
+                return;
+        }
+
+        if (_sweeping)
+            SweepPaused();
+    }
+
+    /// <summary>Wakes and pauses what the last look decided to; <see cref="_working"/> stays on if the budget ran out first.</summary>
+    private void WakeAndPause()
     {
         _work.Clear();
         foreach (var region in _regions)
@@ -267,7 +315,15 @@ public sealed partial class WGSiteStashSystem : EntitySystem
             region.NextSweep = _timing.CurTime + SweepEvery;
         }
 
-        // Whatever has turned up in a paused region since, such as an event's spawn, is paused with it.
+        _working = false;
+    }
+
+    /// <summary>
+    /// Whatever has turned up in a paused region since, such as an event's spawn, is paused with it.
+    /// <see cref="_sweeping"/> stays on if the budget ran out first.
+    /// </summary>
+    private void SweepPaused()
+    {
         foreach (var region in _regions)
         {
             if (region.State != WGStashState.Stashed || _timing.CurTime < region.NextSweep)
@@ -286,6 +342,8 @@ public sealed partial class WGSiteStashSystem : EntitySystem
 
             region.Pending.Clear();
         }
+
+        _sweeping = false;
     }
 
     private bool OverBudget()
@@ -367,14 +425,17 @@ public sealed partial class WGSiteStashSystem : EntitySystem
 
         if (region.MobsOnly)
         {
-            var query = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out _, out var xform))
+            ListRoaming();
+            foreach (var parent in region.Parents)
             {
-                if (!xform.Anchored
-                    && region.Parents.Contains(xform.ParentUid)
-                    && region.Box.Contains(xform.LocalPosition)
-                    && !region.Claimed.Any(box => box.Contains(xform.LocalPosition)))
-                    mobs.Add(uid);
+                if (!_roaming.TryGetValue(parent, out var roaming))
+                    continue;
+
+                foreach (var (uid, at) in roaming)
+                {
+                    if (region.Box.Contains(at) && !region.Claimed.Any(box => box.Contains(at)))
+                        mobs.Add(uid);
+                }
             }
 
             foreach (var mob in mobs)
@@ -422,6 +483,29 @@ public sealed partial class WGSiteStashSystem : EntitySystem
         foreach (var mob in mobs)
         {
             AddTree(region, mob);
+        }
+    }
+
+    /// <summary>
+    /// Lists the loose mobs once a tick, as many squares of open world come up for pausing or sweeping together. One
+    /// paused since is passed over when it comes to be paused again.
+    /// </summary>
+    private void ListRoaming()
+    {
+        if (_roamingTick == _timing.CurTick)
+            return;
+
+        _roamingTick = _timing.CurTick;
+        _roaming.Clear();
+        var query = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.Anchored)
+                continue;
+
+            if (!_roaming.TryGetValue(xform.ParentUid, out var list))
+                _roaming[xform.ParentUid] = list = new List<(EntityUid, Vector2)>();
+            list.Add((uid, xform.LocalPosition));
         }
     }
 
@@ -479,18 +563,21 @@ public sealed partial class WGSiteStashSystem : EntitySystem
         return all.TryGetValue(chunk, out var loaded) && loaded.ContainsKey(uid);
     }
 
-    /// <summary>Metres from a region's box to the nearest viewer on its planet.</summary>
-    private float Nearest(WGStashRegion region)
+    /// <summary>Metres from a region's box to the nearest viewer.</summary>
+    private static float Nearest(Box2 box, List<Vector2> viewers)
     {
-        var nearest = float.MaxValue;
-        foreach (var viewer in _dormancy.Viewers(region.Network))
+        if (viewers.Count == 0)
+            return float.MaxValue;
+
+        var nearest = float.PositiveInfinity;
+        foreach (var viewer in CollectionsMarshal.AsSpan(viewers))
         {
-            var dx = MathF.Max(0f, MathF.Max(region.Box.Left - viewer.X, viewer.X - region.Box.Right));
-            var dy = MathF.Max(0f, MathF.Max(region.Box.Bottom - viewer.Y, viewer.Y - region.Box.Top));
-            nearest = MathF.Min(nearest, MathF.Sqrt(dx * dx + dy * dy));
+            var dx = MathF.Max(0f, MathF.Max(box.Left - viewer.X, viewer.X - box.Right));
+            var dy = MathF.Max(0f, MathF.Max(box.Bottom - viewer.Y, viewer.Y - box.Top));
+            nearest = MathF.Min(nearest, dx * dx + dy * dy);
         }
 
-        return nearest;
+        return MathF.Sqrt(nearest);
     }
 }
 

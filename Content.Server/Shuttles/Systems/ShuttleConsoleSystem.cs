@@ -458,6 +458,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         }
     }
 
+    private float _wgPilotCheck; // WOLFGATE(Performance): seconds since the pilots were last checked
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -465,6 +467,14 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         UpdateWolfgateShieldHelms(frameTime); // WOLFGATE(ShipShields): refresh open helm shield status on visible changes
         UpdateWgCockpitStatuses(frameTime); // WOLFGATE(Cockpit): keep autopilot lamps current while any helm page is open.
         UpdateWgFtlDrive(frameTime); // WOLFGATE(Shuttles): keep the FTL page current when a drive is built, removed or loses power
+
+        // WOLFGATE(Performance) START: asking whether every pilot can still act, ten times a second is as good as every tick
+        _wgPilotCheck += frameTime;
+        if (_wgPilotCheck < 0.1f)
+            return;
+
+        _wgPilotCheck = 0f;
+        // WOLFGATE END
 
         var toRemove = new ValueList<(EntityUid, PilotComponent)>();
         var query = EntityQueryEnumerator<PilotComponent>();

@@ -235,6 +235,10 @@ public sealed partial class ShipShieldsSystem
                 return;
             hull = AddComp<WGShipHeatComponent>(grid);
         }
+        // Cold on both sides, as nearly every parked ship is: nothing to carry either way.
+        if (emitter.Damage == 0f && hull.Heat == 0f && hull.Hard == 0f &&
+            _wgHeatSinks.TryGetValue(uid, out var cold) && cold.Grid == grid && cold.Damage == 0f)
+            return;
         var damage = float.IsFinite(emitter.Damage) ? MathF.Max(0f, emitter.Damage) : 0f;
         var ship = HasComp<WGShipShieldCostComponent>(uid);
         var share = WolfgateGeneratorShare(uid, emitter);

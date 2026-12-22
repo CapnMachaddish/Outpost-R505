@@ -33,7 +33,8 @@ is no longer sent; the client engine stays stock.
   window is open; each already set one as it opens.
 - **Per-tick resends**: a solid-fuel generator only touches its fuel storage when a whole unit burns; solution heaters
   heat in half-second steps (`SolutionHeaterSystem.NetTraffic`); decal chunk updates gather for 3 ticks before going
-  out (`DecalSystem.NetTraffic`).
+  out, and a player's chunks are worked out on those ticks or as they change map, body or camera
+  (`DecalSystem.NetTraffic`).
 - **Broadcasts**: encounter markers, world-forming progress and faction counts go out on change, with the current
   state for players who join later; instrument notes and beam visuals only go to players near enough to have the
   entity.
@@ -102,7 +103,11 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
   - same nearby players as the first segment
 - [`Content.Server/Chemistry/EntitySystems/ChemMasterSystem.cs`](../../Chemistry/EntitySystems/ChemMasterSystem.cs): closed windows get no state; the BoundUIOpenedEvent subscription sets it on opening
 - [`Content.Server/Chemistry/EntitySystems/SolutionHeaterSystem.cs`](../../Chemistry/EntitySystems/SolutionHeaterSystem.cs): heat in steps, as each one re-sends every heated solution to everyone in view
-- [`Content.Server/Decals/DecalSystem.cs`](../../Decals/DecalSystem.cs): with PVS, dirty chunks gather over a few ticks so a chunk changed every tick goes once per flush
+- [`Content.Server/Decals/DecalSystem.cs`](../../Decals/DecalSystem.cs)
+  - update them at the next tick
+  - with PVS, dirty chunks gather over a few ticks so a chunk changed every tick goes once per flush
+  - between flushes only a player whose view moved to other entities or maps is updated
+  - nor for one that left every map the player looks at, which the client may have dropped by now
 - [`Content.Server/DeviceLinking/Systems/SignalTimerSystem.cs`](../../DeviceLinking/Systems/SignalTimerSystem.cs): closed windows get no state; AfterActivatableUIOpenEvent sets it on opening
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs`](../../Explosion/EntitySystems/ExplosionSystem.cs)
   - the sounds go out in the explosion's message instead of as audio entities.

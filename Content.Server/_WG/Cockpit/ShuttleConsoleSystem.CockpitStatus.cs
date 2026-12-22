@@ -59,8 +59,8 @@ public sealed partial class ShuttleConsoleSystem
         _wgCockpitStatusAccumulator = 0;
         var tick = _wgCockpitTiming.CurTick;
         var open = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<ShuttleConsoleComponent>();
-        while (query.MoveNext(out var uid, out _))
+        var query = EntityQueryEnumerator<ActiveUserInterfaceComponent, ShuttleConsoleComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
         {
             if (!_ui.IsUiOpen(uid, ShuttleConsoleUiKey.Key))
                 continue;

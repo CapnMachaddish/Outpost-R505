@@ -179,20 +179,26 @@ public sealed class EntityCensusTest
             entMan.AddComponent<MindComponent>(mind);
             entMan.DeleteEntity(kept[0]);
             entMan.DeleteEntity(entMan.Spawn(null, MapCoordinates.Nullspace));
-            AssertMatches(census);
+            AssertMatches(entMan, census);
 
             entMan.DeleteEntity(grid.Owner);
             entMan.DeleteEntity(mind);
-            AssertMatches(census);
+            AssertMatches(entMan, census);
         });
 
         await pair.CleanReturnAsync();
     }
 
-    private static void AssertMatches(WGEntityCensusSystem census)
+    // Those made without a prototype are named by what they have, so here they are only added up.
+    private static void AssertMatches(IEntityManager entMan, WGEntityCensusSystem census)
     {
-        var walked = census.TakeNow().Prototypes;
-        var counts = census.Flow.Counts;
+        const string unnamed = "(none";
+        var walked = entMan.GetEntities()
+            .GroupBy(uid => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID ?? unnamed)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var counts = census.TakeNow().Prototypes
+            .GroupBy(pair => pair.Key.StartsWith(unnamed) ? unnamed : pair.Key)
+            .ToDictionary(group => group.Key, group => group.Sum(pair => pair.Value));
         var wrong = walked.Keys.Union(counts.Keys)
             .Where(id => walked.GetValueOrDefault(id) != counts.GetValueOrDefault(id))
             .Select(id => $"{id}: walked {walked.GetValueOrDefault(id)}, kept {counts.GetValueOrDefault(id)}");

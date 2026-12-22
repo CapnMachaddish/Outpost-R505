@@ -51,7 +51,7 @@ public sealed class WGGhostOrbitCVars
     /// Each build walks every mob in the world, and every open menu asks every 5 s.
     /// </summary>
     public static readonly CVarDef<float> ShareSeconds =
-        CVarDef.Create("wg.ghost.orbit_share_seconds", 2f, CVar.SERVERONLY);
+        CVarDef.Create("wg.ghost.orbit_share_seconds", 4f, CVar.SERVERONLY);
 }
 
 /// <summary>

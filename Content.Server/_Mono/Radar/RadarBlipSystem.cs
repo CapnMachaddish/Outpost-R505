@@ -59,6 +59,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
 
         // Combine the blips and hitscan lines
         var giveEv = new GiveBlipsEvent(_tempPaletteCache, _tempBlipsCache, _tempMissileCache, _tempHitscansCache);
+        WGAddBolted(giveEv, args.SenderSession, ev.WGFresh); // WOLFGATE(Performance): only the bolted blips this player doesn't hold yet
         RaiseNetworkEvent(giveEv, args.SenderSession);
 
         _tempBlipsCache.Clear();

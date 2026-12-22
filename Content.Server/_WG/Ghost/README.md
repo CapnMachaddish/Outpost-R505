@@ -24,7 +24,7 @@ offered, answered or turning someone Remade, a corpse offered at a Scion's Tap, 
 launched at an anchor, a drop beacon planted, a warhead armed or counting down, and a primary anchor falling. The same
 notice about the same source is held back for 20 s. Other systems call `GhostNoticeSystem.Notify`.
 
-The server builds the target list once per `wg.ghost.orbit_share_seconds` (2) for ordinary ghosts and once for admins,
+The server builds the target list once per `wg.ghost.orbit_share_seconds` (4) for ordinary ghosts and once for admins,
 and gives each ghost that list without themselves, since a build walks every mob in the world.
 
 Entry points: `GhostOrbitWindow` and the client `GhostOrbitSystem` (the menu and the chat links), the server

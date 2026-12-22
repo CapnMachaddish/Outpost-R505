@@ -33,6 +33,25 @@ public sealed partial class WGViewPointSystem : EntitySystem
         }
     }
 
+    /// <summary>Fills <paramref name="maps"/> with the map each of every player's view points is on, invalid for none.</summary>
+    public void CollectMaps(List<(ICommonSession Session, EntityUid Map)> maps)
+    {
+        maps.Clear();
+        foreach (var session in _players.Sessions)
+        {
+            if (session.Status != SessionStatus.InGame || session.AttachedEntity is not { } attached)
+                continue;
+
+            AddMap(session, attached, maps);
+            if (TryComp<EyeComponent>(attached, out var eye) && eye.Target is { } target && target != attached)
+                AddMap(session, target, maps);
+            foreach (var view in session.ViewSubscriptions)
+            {
+                AddMap(session, view, maps);
+            }
+        }
+    }
+
     /// <summary>The players with a view point within <paramref name="range"/> of a spot.</summary>
     public void InRange(List<(ICommonSession Session, MapCoordinates At)> points, MapCoordinates spot, float range,
         HashSet<ICommonSession> found)
@@ -67,5 +86,11 @@ public sealed partial class WGViewPointSystem : EntitySystem
     {
         if (!TerminatingOrDeleted(uid))
             points.Add((session, _transform.GetMapCoordinates(uid)));
+    }
+
+    private void AddMap(ICommonSession session, EntityUid uid, List<(ICommonSession, EntityUid)> maps)
+    {
+        if (!TerminatingOrDeleted(uid))
+            maps.Add((session, Transform(uid).MapUid ?? EntityUid.Invalid));
     }
 }
