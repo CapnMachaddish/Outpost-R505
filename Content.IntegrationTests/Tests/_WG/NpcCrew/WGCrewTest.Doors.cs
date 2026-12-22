@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Numerics;
 using System.Linq;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ using Content.Server._WG.ShipAccess;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Components;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.ShipPa;
@@ -16,11 +18,13 @@ using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Prying.Components;
 using Content.Shared.StationRecords;
 using Robust.Shared.Configuration;
@@ -106,6 +110,141 @@ public sealed partial class WGCrewTest
         {
             await Client.WaitPost(() => config.SetCVar(MonoCVars.AreaEchoEnabled, echo));
         }
+    }
+
+    /// <summary>
+    /// A door sent back while it moves ends as solid as it looks: a crewman leaning on a port that shuts opens it again,
+    /// and a ship that docked then had an open port nobody could walk through.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DoorSentBackMidwayIsAsSolidAsItLooks(bool reopened)
+    {
+        var deck = await CreateDeck(new Vector2(6f, 0f), 5, gravity: true);
+        var doors = Server.System<SharedDoorSystem>();
+        EntityUid uid = default;
+        DoorComponent door = default!;
+        await Server.WaitPost(() =>
+        {
+            uid = SEntMan.SpawnAtPosition(TestDock, new EntityCoordinates(deck, new Vector2(2.5f, 2.5f)));
+            door = SEntMan.GetComponent<DoorComponent>(uid);
+            doors.StartOpening(uid, door);
+        });
+        if (reopened)
+        {
+            await StepUntil(() => door.State == DoorState.Open);
+            await Server.WaitPost(() => doors.StartClosing(uid, door));
+        }
+
+        // Past the point where it turns solid, or stops being so, and not yet done.
+        await StepUntil(() => door.Partial);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(door.State, Is.EqualTo(reopened ? DoorState.Closing : DoorState.Opening));
+            Assert.That(SEntMan.GetComponent<PhysicsComponent>(uid).CanCollide, Is.EqualTo(reopened));
+            if (reopened)
+                doors.StartOpening(uid, door);
+            else
+                doors.StartClosing(uid, door);
+        });
+
+        var end = reopened ? DoorState.Open : DoorState.Closed;
+        await StepUntil(() => door.State == end);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<PhysicsComponent>(uid).CanCollide, Is.EqualTo(!reopened), $"The door is {end}."));
+
+        async Task StepUntil(Func<bool> reached)
+        {
+            for (var i = 0; i < Ticks(3) && !reached(); i++)
+                await RunTicks(1);
+            Assert.That(reached(), Is.True, $"The door is {door.State}, partial {door.Partial}.");
+        }
+    }
+
+    /// <summary>
+    /// A door sent back shut before it had opened, and bolted before it is shut, ends open. It can be walked through
+    /// then, though it was solid all along.
+    /// </summary>
+    [Test]
+    public async Task DoorBoltedWhileSentBackIsNotSolid()
+    {
+        var deck = await CreateDeck(new Vector2(6f, 0f), 5, gravity: true);
+        var doors = Server.System<SharedDoorSystem>();
+        EntityUid uid = default;
+        DoorComponent door = default!;
+        await Server.WaitPost(() =>
+        {
+            uid = SEntMan.SpawnAtPosition(TestDock, new EntityCoordinates(deck, new Vector2(2.5f, 2.5f)));
+            door = SEntMan.GetComponent<DoorComponent>(uid);
+        });
+        // Bolts drop only with power, and a new door has none until the power system's next pass.
+        await WaitUntil(() => Server.System<SharedPowerReceiverSystem>().IsPowered(uid), Ticks(3), () => "The door never got power.");
+        await Server.WaitAssertion(() =>
+        {
+            doors.StartOpening(uid, door);
+            doors.StartClosing(uid, door);
+            var bolts = SEntMan.GetComponent<DoorBoltComponent>(uid);
+            doors.SetBoltsDown((uid, bolts), true);
+            Assert.That(bolts.BoltsDown, Is.True, "The door has power to drop its bolts.");
+            Assert.That(door.State, Is.EqualTo(DoorState.Closing));
+            Assert.That(SEntMan.GetComponent<PhysicsComponent>(uid).CanCollide, Is.True, "It never opened, so it is solid.");
+        });
+
+        for (var i = 0; i < Ticks(3) && door.State == DoorState.Closing; i++)
+            await RunTicks(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(door.State, Is.EqualTo(DoorState.Open), "The bolts keep it from shutting.");
+            Assert.That(SEntMan.GetComponent<PhysicsComponent>(uid).CanCollide, Is.False, "The open door is solid.");
+        });
+    }
+
+    /// <summary>
+    /// A crewman flying his jetpack over a deck with no gravity is stopped by a table as a walking one is. In the air he
+    /// would pass over it, and over machines and railings, and stop where no path leads out.
+    /// </summary>
+    [Test]
+    public async Task FlyingCrewAreStoppedByWhatTheyWouldClimb()
+    {
+        await AddAtmosphere();
+        var deck = await CreateDeck(new Vector2(6f, 0f), 11, gravity: false);
+        await RunTicks(30);
+        var physics = Server.System<SharedPhysicsSystem>();
+        EntityUid crew = default;
+        await Server.WaitAssertion(() =>
+        {
+            FillCrewTestAir(deck);
+            for (var y = 0; y < 11; y++)
+                SEntMan.SpawnAtPosition("Table", new EntityCoordinates(deck, new Vector2(7.5f, y + 0.5f)));
+            crew = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Deckhand,
+                new EntityCoordinates(deck, new Vector2(2.5f, 5.5f)), "flight")!.Value;
+            SEntMan.GetComponent<HTNComponent>(crew).Enabled = false;
+            Assert.That(Server.System<InventorySystem>().TryGetSlotEntity(crew, "suitstorage", out var pack)
+                && SEntMan.HasComponent<JetpackComponent>(pack.Value), Is.True, "He wears a jetpack.");
+        });
+
+        // Rocked to and fro he is adrift, so he lights the pack.
+        var lit = false;
+        for (var i = 0; i < Ticks(10) && !lit; i++)
+        {
+            var push = new Vector2(0f, i % 2 == 0 ? 2f : -2f);
+            await Server.WaitPost(() => physics.SetLinearVelocity(crew, push));
+            await RunTicks(1);
+            await Server.WaitPost(() => lit = SEntMan.HasComponent<JetpackUserComponent>(crew));
+        }
+
+        Assert.That(lit, Is.True, "Adrift on a deck with no gravity he flies.");
+        var furthest = 0f;
+        for (var i = 0; i < Ticks(4); i++)
+        {
+            await Server.WaitPost(() => physics.SetLinearVelocity(crew, new Vector2(3f, 0f)));
+            await RunTicks(1);
+            await Server.WaitPost(() => furthest = MathF.Max(furthest, SEntMan.GetComponent<TransformComponent>(crew).LocalPosition.X));
+        }
+
+        Assert.That(furthest, Is.GreaterThan(6f), "He reached the tables.");
+        Assert.That(furthest, Is.LessThan(7.2f), "The tables stopped him.");
     }
 
     /// <summary>Keep the wall from being bypassed by flying around the edge of the deck.</summary>

@@ -102,6 +102,20 @@ internal static class NumobTestKit
         return mob;
     }
 
+    /// <summary>
+    /// Has the mob notice any hostile in its sight range at its first look, for a test of what it does then. One that
+    /// idles turns and strolls at random, and can walk out of range before it has noticed anybody.
+    /// </summary>
+    public static void SpotAtOnce(IEntityManager entMan, EntityUid mob)
+    {
+        if (!entMan.TryGetComponent<MobSensesComponent>(mob, out var senses))
+            return;
+
+        senses.VisionAngle = 360f;
+        senses.NoticeNear = 0f;
+        senses.NoticeFar = 0f;
+    }
+
     /// <summary>Gives the mob a hostile it is in contact with and stops its own sense passes and replans.</summary>
     public static void Freeze(IEntityManager entMan, IGameTiming timing, EntityUid mob, EntityUid hostile, int guns = 0)
     {

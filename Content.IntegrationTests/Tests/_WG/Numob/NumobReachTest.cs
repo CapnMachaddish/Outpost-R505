@@ -120,6 +120,11 @@ public sealed class NumobReachTest
             Assert.That(hop, Is.EqualTo(station));
             Assert.That(nav.TryNextGrid(ship, loose, out _), Is.False);
             Assert.That(ai.CanMoveInSpace(mob), Is.False, "Precondition: a cow can't cross space.");
+            // One who thinks he can strolls off an open deck and drifts away for good.
+            var human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(1.5f, 0.5f)));
+            Assert.That(ai.CanMoveInSpace(human), Is.False, "A human with no jetpack can't cross space.");
+            var carp = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(ship, new Vector2(2.5f, 0.5f)));
+            Assert.That(ai.CanMoveInSpace(carp), Is.True, "A carp swims through space.");
             Assert.Multiple(() =>
             {
                 Assert.That(ai.CanReach(mob, On(station)), Is.True, "the docked station is out of reach");

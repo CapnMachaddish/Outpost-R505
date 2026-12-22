@@ -955,6 +955,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Resources/Locale/en-US/_Mono/guidebook/planets.ftl`](../../../Resources/Locale/en-US/_Mono/guidebook/planets.ftl): Asclepiu is called Verda
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): A weather forecast computer beside the station radar console.
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml): z-level flight is back on, which Monolith#4812 turned off
+- [`Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml): a hull that passes over it would carry it along
 - [`Resources/Prototypes/_FarHorizons/Space/planets.yml`](../../../Resources/Prototypes/_FarHorizons/Space/planets.yml): Asclepiu is called Verda
 - [`Resources/Prototypes/_FarHorizons/Space/systems.yml`](../../../Resources/Prototypes/_FarHorizons/Space/systems.yml)
   - orbit well kept out of lock-on range of Monolith's drone belt.

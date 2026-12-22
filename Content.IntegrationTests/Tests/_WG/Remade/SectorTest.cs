@@ -481,6 +481,7 @@ public sealed class SectorTest
         var shuttles = entMan.System<ShuttleSystem>();
         var timing = server.ResolveDependency<IGameTiming>();
         var growths = entMan.System<WGGrowthSystem>();
+        var directors = entMan.System<WGRemadeDirectorSystem>();
         var shuttle = source.Grid.Owner;
         EntityUid scion = default, node = default;
         var before = 0;
@@ -539,15 +540,18 @@ public sealed class SectorTest
             Assert.That(nodeComp.Tiles.Count, Is.GreaterThanOrEqualTo(fed), "the node's tiles were lost in the jump.");
             Assert.That(entMan.GetComponent<WGGrowthComponent>(node).Active, Is.True, "the node went dormant after the jump.");
             entMan.SpawnAttachedTo("GasVentPump", WGRemadeDirectorTest.At(source, 20, 0));
+            // The Director may have looked for vents a moment ago, for a wave of its own, and found none.
+            directors.ForgetVents();
             director.Phase = WGRemadeDirectorPhase.Stalk;
             director.PhaseEnd = timing.CurTime;
+            director.NoWaySince = null;
         });
 
         // And the Director still plays: it sends a wave in out of sight.
         await WGRemadeDirectorTest.RunUntil(pair, () => director.Horde.Count > 0, 30);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, "the Director sent nothing after the jump.");
+            Assert.That(director.Horde, Is.Not.Empty, $"the Director sent nothing after the jump: {directors.DescribeWave(scion)}.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
         await pair.CleanReturnAsync();

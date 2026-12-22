@@ -1493,8 +1493,9 @@ What to look for, and where:
   - The jetpack goes on in open space while a move is in progress or the mob drifts faster than `jetDriftSpeed`
     (0.5). It then brakes down to `jetStopSpeed` (0.1) or until a push has turned the drift round. A flight has
     arrived once the mob is in range and slower than `arriveSpeed` (1), so a mob that comes in fast brakes and turns
-    back. On a deck the jetpack stays off. A downed or dead mob's jetpack is switched off. A surrendered mob in open
-    space flies back to its home grid.
+    back. On a deck with gravity or with magboots on the jetpack stays off. On a deck without either the mob flies,
+    and tables, railings and machines stop it as they stop a walking mob. A downed or dead mob's jetpack is switched
+    off. A surrendered mob in open space flies back to its home grid.
   - `fliesStraight` (true) - off any grid the mob's moves go straight at their target (`MobSpaceMoveSystem`). With
     a jetpack it flies, fights and uses what it carries in open space, and brakes when recoil pushes it.
 - A crewman who turns zombie stops being crew. `WGCrewSystem` removes every NpcCrew component before numob picks

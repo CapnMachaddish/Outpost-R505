@@ -2,7 +2,9 @@ using System.Linq;
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
 using Content.Server.NPC.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Content.Server.Storage.EntitySystems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -53,6 +55,7 @@ public sealed partial class MobEvaGearSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedJetpackSystem _jetpack = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGCrewEvaSystem _crewEva = default!;
     [Dependency] private WGCrewSystem _crew = default!;
@@ -952,6 +955,11 @@ public sealed partial class MobEvaGearSystem : EntitySystem
                     || TryComp<PhysicsComponent>(uid, out var body)
                     && body.LinearVelocity.LengthSquared() > comp.JetDriftSpeed * comp.JetDriftSpeed);
             _jetpack.SetEnabled(pack, jetpack, flying, uid);
+
+            // A body in the air passes over all that can be climbed, machines and railings too. Over a deck the mob
+            // is kept to the ways round them its paths take, or it stops inside a machine that no path leads out of.
+            if (flying && HasComp<JetpackUserComponent>(uid) && TryComp<PhysicsComponent>(uid, out var flier))
+                _physics.SetBodyStatus(uid, flier, xform.GridUid == null ? BodyStatus.InAir : BodyStatus.OnGround);
         }
     }
 

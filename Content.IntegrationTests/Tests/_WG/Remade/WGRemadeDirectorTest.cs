@@ -226,6 +226,56 @@ public sealed class WGRemadeDirectorTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// With no way in out of the crew's sight the Director looks again and sends its wave once there is one. The try
+    /// used to count as a finished wave, and the crewman was left alone for minutes after it.
+    /// </summary>
+    [Test]
+    public async Task AWaveWaitsForAWayIn()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var directors = entMan.System<WGRemadeDirectorSystem>();
+        EntityUid scion = default;
+
+        await server.WaitPost(() =>
+        {
+            LayDeck(pair, map);
+            SpawnCrewman(pair, At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
+            entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
+            entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
+        });
+        await pair.RunSeconds(2f);
+
+        var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
+        await server.WaitPost(() =>
+        {
+            director.Phase = WGRemadeDirectorPhase.Stalk;
+            director.PhaseEnd = server.ResolveDependency<IGameTiming>().CurTime;
+        });
+        await pair.RunSeconds(3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(director.NoWaySince, Is.Not.Null, $"it didn't try for a wave: {directors.DescribeWave(scion)}.");
+            Assert.That(director.Phase, Is.EqualTo(WGRemadeDirectorPhase.Stalk), $"it gave the wave up: {directors.DescribeWave(scion)}.");
+            Assert.That(director.Horde, Is.Empty, "a Remade came in where the crewman could see it.");
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
+            directors.ForgetVents();
+        });
+
+        await RunUntil(pair, () => director.Horde.Count > 0, 10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(director.Horde, Is.Not.Empty, $"no wave came once there was a way in: {directors.DescribeWave(scion)}.");
+            Assert.That(director.NoWaySince, Is.Null);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task TheDirectorSleepsWithNoCrewNear()
     {

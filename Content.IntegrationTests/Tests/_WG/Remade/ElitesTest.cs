@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Reflection;
 using Content.Client.DamageState;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Numob;
 using Content.Server._WG.Remade.Abilities;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Director;
@@ -195,6 +196,8 @@ public sealed class ElitesTest
                 crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
                 mob = entMan.SpawnAttachedTo(id, WGRemadeDirectorTest.At(map, 9, 0));
                 entMan.System<SharedTransformSystem>().SetLocalRotation(mob, (-Vector2.UnitX).ToWorldAngle());
+                // Nine tiles is near the edge of its sight, and a stroll the other way takes it out of range.
+                NumobTestKit.SpotAtOnce(entMan, mob);
             });
 
             await WGRemadeDirectorTest.RunUntil(pair, () => LimbsTest.Total(pair, crewman) > 0f || entMan.Deleted(crewman), 60);

@@ -1287,8 +1287,8 @@ public sealed partial class NumobSystem : EntitySystem
     /// <summary>Whether the mob can fly, swims through space or uses a jetpack.</summary>
     public bool CanMoveInSpace(EntityUid uid)
     {
-        return HasComp<CanMoveInAirComponent>(uid)
-            || HasComp<MovementAlwaysTouchingComponent>(uid)
+        // CanMoveInAir doesn't count: every species has it for z-levels, and it gives no hold on anything in open space.
+        return HasComp<MovementAlwaysTouchingComponent>(uid)
             || HasComp<JetpackUserComponent>(uid)
             // The pack is off while the mob stands still, and goes on once it moves off a grid.
             || _gear.HasJetpack(uid);

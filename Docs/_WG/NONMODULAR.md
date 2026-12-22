@@ -451,7 +451,10 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Shared/Doors/Systems/SharedDoorSystem.cs`](../../Content.Shared/Doors/Systems/SharedDoorSystem.cs)
   - wait for the emag to finish, or the door opens and bolts after it was demagged
   - a door already shut or welded stays as it is
+  - a door sent back open while it shut kept the flag and stayed solid once open
+  - a door sent back shut while it opened kept the flag and could be walked through once shut
   - a door closed again is no longer broken open, so a later demag leaves its bolts alone
+  - one sent back shut before it had opened is still solid here
 - [`Content.Shared/Emag/Systems/EmagSystem.cs`](../../Content.Shared/Emag/Systems/EmagSystem.cs)
   - for DoorComponent below
   - a door can be emagged again, but the demag needs the mark to undo it

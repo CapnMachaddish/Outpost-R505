@@ -111,7 +111,7 @@ public static class PlanetFixture
         return layers;
     }
 
-    /// <summary>Builds an Asclepiu stack owned by a sector body on its own map.</summary>
+    /// <summary>Builds an Asclepiu stack owned by a sector body on its own map, with no grid on that map.</summary>
     public static async Task<(List<EntityUid> Layers, EntityUid Body, EntityUid BodyMap)> BuildOwnedStack(TestPair pair)
     {
         var server = pair.Server;
@@ -123,6 +123,9 @@ public static class PlanetFixture
 
         await server.WaitPost(() =>
         {
+            // The map's own grid would drift in the planet's well. After 30 s it is captured, and if the test ends while
+            // it is on the way, its hop has neither map left to land on.
+            entMan.DeleteEntity(map.Grid.Owner);
             body = entMan.Spawn(PlanetBodyProto, new MapCoordinates(Vector2.Zero, map.MapId));
 
             // The production writer, so Sanctioned mirrors the surface prototype.

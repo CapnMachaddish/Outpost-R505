@@ -496,6 +496,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (steering.Pathfind || targetDistance < steering.RepathRange)
             return;
 
+        // WOLFGATE(NpcNav) START: a path that ends on the tile it starts on was asked for again every tick, and the NPC never moved
+        if (WgPathEndsHere(uid, steering, xform))
+            return;
+        // WOLFGATE END
+
         // Short-circuit with no path.
         var targetPoly = _pathfindingSystem.GetPoly(steering.Coordinates);
 

@@ -83,6 +83,40 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() => Assert.That(jobs.Avoids(worker, wall), Is.False));
     }
 
+    /// <summary>
+    /// An engineer just out of reach of a wall, on a tile whose middle is in reach of it, takes the last step. The path
+    /// there is the tile he stands on, and he waited on it instead of walking.
+    /// </summary>
+    [Test]
+    public async Task EngineerTakesTheLastStepToAWall()
+    {
+        await AddAtmosphere();
+        var deck = await CreateDeck(new Vector2(6, 0), 11, gravity: true);
+        EntityUid wall = default, engineer = default;
+        await Server.WaitPost(() =>
+        {
+            wall = SEntMan.SpawnAtPosition("WallSolid", new EntityCoordinates(deck, new Vector2(9.5f, 5.5f)));
+            SEntMan.EnsureComponent<RepairableComponent>(wall);
+        });
+        // The wall goes into the navmesh before he looks for a way to it.
+        await RunTicks(Ticks(2));
+        var work = Server.System<WGCrewWorkSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            FillCrewTestAir(deck);
+            engineer = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Engineer,
+                new EntityCoordinates(deck, new Vector2(8.3f, 4.38f)), "last-step")!.Value;
+            var damage = new DamageSpecifier();
+            damage.DamageDict.Add("Blunt", 5);
+            Server.System<DamageableSystem>().TryChangeDamage(wall, damage, ignoreResistances: true);
+            Assert.That(work.Advance(deck, "last-step", WGCrewObjectiveKind.Repair, default), Is.EqualTo("working"));
+            Assert.That(work.HasJob(engineer), Is.True);
+        });
+
+        // A worker who gets no nearer for 10 s gives the wall up, and nobody sends him again here.
+        await WaitUntil(() => SEntMan.GetComponent<DamageableComponent>(wall).TotalDamage == 0, 900, () => Describe(engineer));
+    }
+
     /// <summary>A hold longer than the stall window pauses a repair without giving up on the wall.</summary>
     [Test]
     public async Task HeldDeckhandResumesRepair()
