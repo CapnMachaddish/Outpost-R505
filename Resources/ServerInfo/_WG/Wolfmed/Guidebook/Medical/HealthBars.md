@@ -36,6 +36,8 @@ The monitor uses the same symbols without the pulse. Hover over the condition fo
 
 **↑** Improving     **→** No change or first reading     **↓** Worsening
 
+Sort the list by department, by distance or with the worst off at the top. The distance is from the monitor, to anyone sending coordinates in the same sector. The **WPT** button marks a patient's position on every radar aboard your ship, where it stays if their signal is lost.
+
 A steady arrow beside **Incapacitated** can still mean the patient is bleeding. Use a health analyzer to see what needs attention.
 
 See [Wounds](WGWounds) for what happens when you go down and [Wound Treatment](WGWoundTreatment) for care.

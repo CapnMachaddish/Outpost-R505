@@ -482,6 +482,9 @@ unmarked:
     module: Species
     reason: Starlight species sprites, ported in #14 (Customisation Update).
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: MedicalPods
+    reason: The landing pad for recalled medical pods, between the medbay's body retrieval units.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
     module: Traders
     reason: NPC traders, ATMs, deposit consoles and vents placed on the Central Command map.
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml

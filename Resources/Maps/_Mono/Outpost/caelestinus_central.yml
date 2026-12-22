@@ -78648,6 +78648,17 @@ entities:
     missingComponents:
     - InteractionPopup
     - MobCollision
+- proto: WGMedicalPodPad
+  entities:
+  - uid: 11400
+    components:
+    - type: Transform
+      parent: 1
+      pos: -25.5,35.5
+    - type: WGPodRecallPad
+      slots:
+      - 0,0
+      - -1,0
 - proto: WGVendingMachineLuvvits
   entities:
   - uid: 10892

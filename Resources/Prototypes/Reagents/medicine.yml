@@ -240,6 +240,11 @@
           conditions:
           - !type:Temperature
             max: 213.0
+        # WOLFGATE(Wolfmed): cryogenics slowly closes bleeds, a cut artery too
+        - !type:WolfmedSealBleeds
+          conditions:
+          - !type:Temperature
+            max: 213.0
 
 - type: reagent
   id: Doxarubixadone

@@ -13,6 +13,10 @@ public sealed partial class CrewMonitoringWindow
     /// <summary>Compare only consecutive vitals transmissions from the same wearer.</summary>
     private void UpdateWolfmedTrends(List<SuitSensorStatus> sensors)
     {
+        // The same list again in another order is no new sample.
+        if (ReferenceEquals(_shown?.Sensors, sensors))
+            return;
+
         var previous = _samples;
         _samples = new(sensors.Count);
         foreach (var sensor in sensors)

@@ -121,7 +121,9 @@ blank gives the copy one load at 85% of the source's integrity and costs the sou
 integrity, so a stick yields at most as many sticks as it has loads; the missing
 share makes a running program glitch (stun, a forced beep, scrambled speech, a false HUD fault). A blank used on
 anything that holds a drug with a twin (3 s) reads it in and uses it up: the stick's integrity is the drug's grade,
-and it takes up to three loads, none larger than a full one. Blanks print at the autolathe. A written stick is a
+and it takes up to three loads, none larger than a full one. An organic body with the Neural Jack trait
+(`WGNeurowarePort`) loads sticks too. It isn't a host: chemical doses still work on it, and a fast program costs it heart
+health through the drug profile rather than charge and heat. Blanks print at the autolathe. A written stick is a
 narcotic at the market unless its profile is `legal`, as cannabis, nicotine and alcohol are. The Wolfmed synthetic HUD lists what is running as fault lines and its shader is driven by the tier,
 Redline's speed costs charge and heat, and a chassis panel reboot stops every program, clears the levels and sobers the body up.
 
@@ -180,6 +182,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Content.Server/_WG/WolfChem/Narcotics/WGPilotImpairmentComponent.cs`](Narcotics/WGPilotImpairmentComponent.cs)
 - [`Content.Server/_WG/WolfChem/Narcotics/WGRefusesNarcoticsComponent.cs`](Narcotics/WGRefusesNarcoticsComponent.cs)
 - [`Content.Server/_WG/WolfChem/Narcotics/WGSecondhandSmokeSystem.cs`](Narcotics/WGSecondhandSmokeSystem.cs)
+- [`Content.Server/_WG/WolfChem/Neuroware/WGNeurowarePortComponent.cs`](Neuroware/WGNeurowarePortComponent.cs)
 - [`Content.Server/_WG/WolfChem/Neuroware/WGNeurowareSystem.cs`](Neuroware/WGNeurowareSystem.cs)
 - [`Content.Server/_WG/WolfChem/Neuroware/WGNeurowareSystem.Dose.cs`](Neuroware/WGNeurowareSystem.Dose.cs)
 - [`Content.Server/_WG/WolfChem/Neuroware/WGNeurowareSystem.Encode.cs`](Neuroware/WGNeurowareSystem.Encode.cs)
@@ -294,6 +297,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Resources/Prototypes/_WG/WolfChem/Neuroware/loot.yml`](../../../Resources/Prototypes/_WG/WolfChem/Neuroware/loot.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Neuroware/shaders.yml`](../../../Resources/Prototypes/_WG/WolfChem/Neuroware/shaders.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Neuroware/sticks.yml`](../../../Resources/Prototypes/_WG/WolfChem/Neuroware/sticks.yml)
+- [`Resources/Prototypes/_WG/WolfChem/Neuroware/traits.yml`](../../../Resources/Prototypes/_WG/WolfChem/Neuroware/traits.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Purity/Entities/Objects/purity_tester.yml`](../../../Resources/Prototypes/_WG/WolfChem/Purity/Entities/Objects/purity_tester.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Purity/Recipes/lathe.yml`](../../../Resources/Prototypes/_WG/WolfChem/Purity/Recipes/lathe.yml)
 

@@ -1,0 +1,12 @@
+# Where recalled emergency medical pods land (WGPodRecallSystem). One stands in the medbay on Caelestinus Central.
+- type: entity
+  id: WGMedicalPodPad
+  parent: [ BaseStructureDisableToolUse, BaseStructureIndestructible, BaseStructure ]
+  components:
+  - type: Sprite
+    drawdepth: FloorTiles
+    sprite: Structures/cargo_pallets.rsi
+    state: cargo_pallet_buy
+  - type: Physics
+    canCollide: false
+  - type: WGPodRecallPad

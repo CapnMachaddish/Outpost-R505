@@ -98,6 +98,7 @@
   - type: RequireProjectileTarget
   - type: AntiRottingContainer
   - type: WolfmedBleedHoldContainer # WOLFGATE(Wolfmed): the patient inside doesn't bleed
+  - type: WGPodRecall # WOLFGATE(MedicalPods): a finder can send it to a medbay for a fee
   - type: Construction
     graph: MedicalPod
     node: medicalpod

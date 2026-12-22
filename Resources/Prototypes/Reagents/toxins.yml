@@ -454,6 +454,8 @@
       effects:
       - !type:HealthChange
         conditions:
+        - !type:WGNotTolerated # WOLFGATE(Allergies): the Theobromine Tolerance trait
+          reagent: Theobromine
         - !type:OrganType
           type: Animal # Applying damage to the mobs with lower metabolism capabilities
         # WOLFGATE(Species) START: a goblin eats any scrap
@@ -467,6 +469,8 @@
       - !type:ChemVomit
         probability: 0.04 #Scaled for time, not metabolismrate.
         conditions:
+          - !type:WGNotTolerated # WOLFGATE(Allergies): the Theobromine Tolerance trait
+            reagent: Theobromine
           - !type:OrganType
             type: Animal
           # WOLFGATE(Species) START: a goblin eats any scrap

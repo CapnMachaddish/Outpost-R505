@@ -38,6 +38,8 @@ An important thing to note, winter clothing (and hardsuits) will make cryogenic 
 ## Using the Pod
 Once things have been set up, you're going to require a specific medication, Cryoxadone. Cryoxadone heals all damage types when a patient is chilled, and can either be pre-administered (with a pill), or loaded into the cell directly with a beaker. Do note, patients won't begin to heal until they've chilled to the appropriate temperature, it may be worthwhile to wait a bit before placing a beaker inside.
 
+<!-- WOLFGATE(Wolfmed): cryoxadone closes bleeds -->In a chilled patient, Cryoxadone also closes bleeding wounds, a cut artery included, and mends damaged organs that still work. It is slow: a cut artery takes about a minute, and the patient keeps bleeding until then. Put a tourniquet on a badly bleeding limb first. It doesn't stop internal bleeding, replace lost blood, set bones or bring back a limb.
+
 ## Additional Information:
 
 The standard pressure for a gas pump is 100.325 kpa. Cryoxadone works at under 170K, but it is standard practice to set the freezer to 100K for faster freezing.

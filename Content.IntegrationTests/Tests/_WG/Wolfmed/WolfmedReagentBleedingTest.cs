@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Server._WG.Wolfmed.EntityEffects;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.EntityEffects.Effects;
@@ -108,6 +109,55 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
                 Assert.That(bleed.CurrentRate, Is.EqualTo(dressed).Within(0.001f));
                 Assert.That(dressed, Is.EqualTo(open * 0.5f * 0.6f).Within(0.02f));
             });
+        });
+    }
+
+    /// <summary>
+    /// Cryoxadone closes what a coagulant can't, a cut artery, over many ticks. An opened abdomen only slows, as under any
+    /// drug, and an internal bleed is left as it was.
+    /// </summary>
+    [Test]
+    public async Task CryoxadoneClosesArteriesTest()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var wounds = SEntMan.System<WoundSystem>();
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
+            var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
+            var seal = SProtoMan.Index<ReagentPrototype>("Cryoxadone").Metabolisms!["Cryogenic"].Effects
+                .OfType<WolfmedSealBleeds>().Single();
+            Assert.That(seal.Conditions, Is.Not.Empty, "it must only work in the cold.");
+
+            var artery = wounds.CreateOrMergeWound(arm, "WGWolfmedArterialBleedWound", 30)!.Value;
+            var inside = wounds.CreateOrMergeWound(torso, "InternalBleedingWound", 10)!.Value;
+            var open = SEntMan.GetComponent<WoundBleedingComponent>(artery).CurrentRate;
+
+            for (var tick = 0; tick < 10; tick++)
+                seal.Effect(Args(body));
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.GetComponent<WoundBleedingComponent>(artery).CurrentRate, Is.InRange(0.1f, open - 0.5f),
+                    "ten seconds slow an artery and don't stop it.");
+                Assert.That(SEntMan.GetComponent<WoundComponent>(inside).Severity, Is.EqualTo(FixedPoint2.New(10)));
+            });
+
+            for (var tick = 0; tick < 200; tick++)
+                seal.Effect(Args(body));
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<WoundBleedingComponent>(artery), Is.False, "the artery never closed.");
+                Assert.That(SEntMan.GetComponent<WoundComponent>(inside).Severity, Is.EqualTo(FixedPoint2.New(10)),
+                    "an internal bleed is surgery's to close.");
+            });
+
+            var abdomen = wounds.CreateOrMergeWound(torso, "WGWolfmedEviscerationWound", 40)!.Value;
+            for (var tick = 0; tick < 400; tick++)
+                seal.Effect(Args(body));
+            Assert.That(SEntMan.GetComponent<WoundBleedingComponent>(abdomen).CurrentRate, Is.GreaterThan(0f),
+                "an opened abdomen is the table's to close.");
         });
     }
 

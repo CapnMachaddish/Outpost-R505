@@ -1,3 +1,4 @@
+using Content.Shared._WG.Allergies;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Serialization;
 
@@ -14,6 +15,9 @@ public sealed class WGAnalyzerConditions
     public List<WGAnalyzerHeld> Held = new();
     public List<WGAnalyzerCrash> Crashes = new();
     public List<WGAnalyzerHabit> Habits = new();
+
+    /// <summary>How far an allergic reaction has got.</summary>
+    public WGAllergyStage Allergy;
 }
 
 /// <summary>

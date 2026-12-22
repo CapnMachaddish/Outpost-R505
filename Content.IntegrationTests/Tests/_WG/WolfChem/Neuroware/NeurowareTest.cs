@@ -6,8 +6,10 @@ using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.WolfChem.Neuroware;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Drunk;
 using Content.Shared.FixedPoint;
 using Content.Shared.Tag;
+using Content.Shared.Traits;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.WolfChem.Neuroware;
@@ -86,6 +88,40 @@ public sealed class NeurowareTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.HasComponent<WGNeurowareComponent>(host), Is.False, "A reboot stops running programs.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An organic body with a jack runs a stick, gets drunk on a bar program and stays open to chemical doses.</summary>
+    [Test]
+    public async Task NeuralJackTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var neuro = server.System<WGNeurowareSystem>();
+            var intox = server.System<WGIntoxicationSystem>();
+            var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponents(organic, server.ProtoMan.Index<TraitPrototype>("WGNeuralJack").Components, false);
+
+            foreach (var proto in new[] { "WGNeurowareStickWhiteline", "WGNeurowareStickBooze" })
+            {
+                var stick = entMan.SpawnAttachedTo(proto, map.GridCoords);
+                Assert.That(neuro.Load((stick, entMan.GetComponent<WGNeurowareStickComponent>(stick)), organic, organic), Is.True);
+            }
+
+            neuro.Tick(5f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(intox.GetLevel(organic, Profile), Is.GreaterThan(0f), "the program gave no level.");
+                Assert.That(entMan.HasComponent<DrunkComponent>(organic), Is.True, "a bar program left the body sober.");
+                Assert.That(intox.IsNeurowareHost(organic), Is.False, "a jack must not turn chemical doses off.");
+            });
         });
 
         await pair.CleanReturnAsync();

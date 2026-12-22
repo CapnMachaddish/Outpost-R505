@@ -207,7 +207,7 @@ public sealed partial class WGNeurowareSystem : EntitySystem
             return false;
         }
 
-        if (!_intox.IsNeurowareHost(target))
+        if (!RunsPrograms(target))
         {
             _popup.PopupEntity(Loc.GetString("wg-neuroware-no-port", ("target", Identity.Entity(target, EntityManager))),
                 target, user);
@@ -216,6 +216,9 @@ public sealed partial class WGNeurowareSystem : EntitySystem
 
         return true;
     }
+
+    /// <summary>Whether a body can load a stick: a synthetic brain, or an organic one with a jack.</summary>
+    public bool RunsPrograms(EntityUid body) => HasComp<WGNeurowarePortComponent>(body) || _intox.IsNeurowareHost(body);
 
     private void OnLoadDoAfter(Entity<WGNeurowareStickComponent> ent, ref WGNeurowareLoadDoAfterEvent args)
     {
@@ -493,10 +496,11 @@ public sealed partial class WGNeurowareSystem : EntitySystem
         {
             var overdriving = Overdriving(intox);
             var drunk = DrunkSeconds(intox);
-            if (!overdriving && drunk <= 0f || !_intox.IsNeurowareHost(uid))
+            if (!overdriving && drunk <= 0f || !RunsPrograms(uid))
                 continue;
 
-            if (overdriving)
+            // An organic body pays for the speed with its heart, through the drug's own effects.
+            if (overdriving && _intox.IsNeurowareHost(uid))
                 Overdrive(uid, seconds);
             _alcohol.HoldDrunkenness(uid, drunk, true);
         }

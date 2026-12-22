@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.Allergies;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.MedicalScanner;
@@ -24,10 +25,18 @@ public sealed partial class WolfmedDiagnosticPanel
         }
 
         if (conditions.Drugs.Count == 0 && conditions.Held.Count == 0 && conditions.Crashes.Count == 0
-            && conditions.Habits.Count == 0)
+            && conditions.Habits.Count == 0 && conditions.Allergy == WGAllergyStage.None)
         {
             ConditionLine(Loc.GetString("wg-analyzer-conditions-none"));
             return;
+        }
+
+        if (conditions.Allergy != WGAllergyStage.None)
+        {
+            ConditionHeading("wg-analyzer-allergy-title");
+            ConditionLine(Loc.GetString($"wg-analyzer-allergy-{conditions.Allergy.ToString().ToLowerInvariant()}"),
+                conditions.Allergy == WGAllergyStage.Airway ? ConditionDanger : ConditionWarning);
+            ConditionLine(Loc.GetString("wg-analyzer-allergy-hint"), ConditionHint, 1);
         }
 
         if (conditions.Drugs.Count > 0)

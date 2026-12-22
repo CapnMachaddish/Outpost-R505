@@ -15,6 +15,7 @@ public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
 {
     [Dependency] private PowerCellSystem _cell = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private Content.Server._WG.Wolfmed.Medical.WolfmedCrewTrackingSystem _wgTracking = default!; // WOLFGATE(Wolfmed): distances for sorting
 
     public override void Initialize()
     {
@@ -71,6 +72,6 @@ public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
 
         // Update all sensors info
         var allSensors = component.ConnectedSensors.Values.ToList();
-        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors));
+        _uiSystem.SetUiState(uid, CrewMonitoringUIKey.Key, new CrewMonitoringState(allSensors) { Distances = _wgTracking.GetDistances(uid, allSensors) }); // WOLFGATE(Wolfmed): distances for sorting
     }
 }

@@ -159,6 +159,12 @@ reagent-effect-guidebook-mend-organs =
        *[other] chance to restore
     } { $amount } health to each damaged flesh organ that still works, except the brain
 
+reagent-effect-guidebook-seal-bleeds =
+    { $chance ->
+        [1] Slowly closes
+       *[other] chance to close
+    } bleeding wounds and cut arteries
+
 # Splinting a fracture (V5).
 
 wolfmed-splint-start = { CAPITALIZE(THE($user)) } straps a splint around { THE($target) }'s limb.

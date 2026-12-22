@@ -94,6 +94,9 @@ wg-neuroware-legal-only = This stick only takes legal programs.
 wg-neuroware-encode-done = The stick reads { THE($source) } in and writes it down as { $program }.
 wg-neuroware-encode-short = There is too little in { THE($source) } for the stick to read.
 
+trait-wg-neural-jack-name = Neural Jack
+trait-wg-neural-jack-desc = Somebody wired a synthetic's maintenance jack into your skull. You can run the data sticks synthetics use for drugs, drinks and smokes, with the same highs, crashes, habits and overdoses, and a damaged stick glitches you as it would them. Ordinary drugs still work on you too, so the two add up.
+
 ## Synthetic HUD lines
 
 wg-neuroware-advice = A panel reboot clears running software.

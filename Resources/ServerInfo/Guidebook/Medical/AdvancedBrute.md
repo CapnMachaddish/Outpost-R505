@@ -3,6 +3,8 @@
 
   Nanotrasen's greatest scientists have synthesized three more specific brute chemicals! Each one heals a specific damage subtype.
 
+  <!-- WOLFGATE(Wolfmed): the wounds each one closes -->They close wounds too: Bruizine works on contusions, crush injuries and bruised organs, Puncturase on punctures and Lacerinol on cuts. The worst wound closes first. None of them stops a cut artery or internal bleeding.
+
   <GuideReagentEmbed Reagent="Bruizine"/>
   <GuideReagentEmbed Reagent="Puncturase"/>
   <GuideReagentEmbed Reagent="Lacerinol"/>
