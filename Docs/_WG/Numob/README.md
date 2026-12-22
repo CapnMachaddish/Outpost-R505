@@ -298,6 +298,7 @@ What each Ability and Tuning trait adds:
 
 Notes on single families:
 
+- **Silicons** - see in the dark (`SeesInDark`), so an unlit wreck doesn't hide anyone from them.
 - **Zombies, Risen, Silicons, Constructs** - dormant through their body. Six zombies attack at once. Silicons and
   Constructs never pass their leash.
 - **Livestock** - matched by prototype (cow, goat, pig, chicken, duck, goose), not faction. Pets fall to Companions,

@@ -744,8 +744,11 @@ public sealed partial class WGEncounterSchedulerSystem : EntitySystem
             && !NearHiddenStation(point, map);
     }
 
-    /// <summary>A point in clear space at the prototype's distance from a random living player.</summary>
-    private bool TryPlaceInOpenSpace(WGEncounterPrototype prototype, out MapCoordinates origin)
+    /// <summary>
+    /// A point in clear space at the prototype's distance from a random living player, outside the bands that take no
+    /// ordinary encounters. A band-bound prototype is placed in its band, from the Lattice's centre.
+    /// </summary>
+    internal bool TryPlaceInOpenSpace(WGEncounterPrototype prototype, out MapCoordinates origin)
     {
         origin = MapCoordinates.Nullspace;
         var anchors = new List<MapCoordinates>();
@@ -787,7 +790,8 @@ public sealed partial class WGEncounterSchedulerSystem : EntitySystem
             _maps.FindGridsIntersecting(anchor.MapId, Box2.CenteredAround(point, new Vector2(Clearance * 2f)), ref _nearby, approx: true, includeMap: false);
             if (_nearby.Count > 0 || NearStation(prototype.StationClearance, point, anchor.MapId) || InGravityWell(point, anchor.MapId)
                 || NearHiddenStation(point, anchor.MapId)
-                || fromCentre && _lattice.Locate(_maps.GetMapOrInvalid(anchor.MapId), point).Band < prototype.LatticeBand)
+                || fromCentre && _lattice.Locate(_maps.GetMapOrInvalid(anchor.MapId), point).Band < prototype.LatticeBand
+                || !fromCentre && _lattice.BandOf(new MapCoordinates(point, anchor.MapId), out _) is { Encounters: false })
                 continue;
 
             origin = new MapCoordinates(point, anchor.MapId);

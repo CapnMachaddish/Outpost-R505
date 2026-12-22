@@ -55,7 +55,7 @@ public sealed partial class WGContractSystem
         DropOpen(drop) && Transform(item).GridUid == drop.Grid
         && Near(item, _transform.GetMapCoordinates(drop.Chute), 2.5f);
 
-    /// <summary>Unlisted freight is accepted only from a signer with the correct seal and drop.</summary>
+    /// <summary>Unlisted freight is accepted only from someone on the job, with the correct seal and drop.</summary>
     internal bool TakesDropFreight(EntityUid chute, EntityUid crate, EntityUid seller) =>
         TryComp<WGTradeOriginComponent>(crate, out var origin) && origin.Run != null
         && HolderOf(seller) is { } who && FreightJob(who, crate)?.DeadDrop is { } drop

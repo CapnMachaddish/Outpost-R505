@@ -2,7 +2,7 @@ wg-trade-chute-local-goods = This chute only takes goods shipped in from elsewhe
 wg-trade-chute-not-bought = This chute doesn't buy that. Its manifest lists what it takes.
 wg-trade-refuse-shunned = The merchant won't buy from someone who hurt them.
 wg-trade-refuse-unsealed = The fence only takes sealed freight off the haulers.
-wg-trade-refuse-drop = This chute won't take that crate. Vagrants can ask Mara at the Filthy Grail where the drop is.
+wg-trade-refuse-drop = This chute won't take that crate. Vagrants and Mercenaries can ask Mara at the Filthy Grail where the drop is.
 
 wg-encounter-name-merchant = Merchant {$designation}
 wg-encounter-announce-merchant = {$name} is in the sector buying luxury goods, medicine, reactor fuel, weapon parts and fabric at a premium. Bring cargo alongside before it moves on.
@@ -168,7 +168,7 @@ wg-market-no-stations = No stations are buying right now.
 wg-market-no-match = No market buys that.
 wg-market-best-sale = Best price for {$item}: {$station}, {$amount}.
 wg-market-best-sale-none = No market would buy {$item} from you right now.
-wg-market-best-sale-drop = Only the current drop buys {$item}. Vagrants can ask Mara at the Filthy Grail for directions.
+wg-market-best-sale-drop = Only the current drop buys {$item}. Vagrants and Mercenaries can ask Mara at the Filthy Grail for directions.
 wg-market-tab-underground = Underground
 wg-market-underground-title = UNDERGROUND UPLINK
 wg-market-underground-subtitle = Unlisted buyers, cash only.

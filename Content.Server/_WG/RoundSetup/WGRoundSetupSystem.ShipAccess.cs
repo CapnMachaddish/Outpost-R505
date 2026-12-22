@@ -32,6 +32,7 @@ public sealed partial class WGRoundSetupSystem
     private void CaptureCrewCard(Member member, ICommonSession session)
     {
         member.Body = session.AttachedEntity;
+        member.Mind = member.Body is { } joined ? _liveMinds.GetMind(joined) : null;
         if (session.AttachedEntity is { } body && _shipCredentials.TryGetWornCard(body, out var card) &&
             _shipCredentials.TryGetKey(card, out var key))
             member.AccessKey = key;

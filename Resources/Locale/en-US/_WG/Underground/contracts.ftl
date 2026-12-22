@@ -8,14 +8,19 @@ wg-hollow-last-order-desc = Mara runs the bar at the Filthy Grail in the Outer C
 wg-hollow-bar = the Filthy Grail
 wg-hollow-intro = Last Orders
 wg-hollow-intro-brief = Could you bring my menus over to the Filthy Grail? I paid the printer at Central a week ago. Once you leave with the parcel, check your PDA for coordinates.
-wg-hollow-vagrants = Only Vagrants can take this work.
+wg-hollow-vagrants = Only Vagrants and Mercenaries can take this work.
 wg-hollow-in-person = Sign in person at Rook's ledger in the Filthy Grail.
 wg-hollow-busy = You already have a job with Rook.
-wg-hollow-sign = Join #{ $id } - { $title } (split pay, gain heat)
-wg-hollow-signed = You've signed on for "{ $title }". You'll get a share of the pay and take heat when the job is done.
-wg-hollow-risk-low = Low heat for each signer.
-wg-hollow-risk = Moderate heat for each signer.
-wg-hollow-risk-high = High heat. Recent work may put you over the warrant threshold.
+wg-hollow-crew-terms = { $count ->
+    [1] You'd be on this job alone.
+   *[other] Signing puts your whole crew on this job: { $names }. Everyone gets a share of the pay, the standing and the heat.
+} Anyone who joins the crew later isn't part of it.
+wg-hollow-crew-left-out = Not included: { $names }. Rook only takes Vagrants and Mercenaries who are connected, have no other job with him and haven't done this one in the last 20 minutes.
+wg-hollow-crew-signed = { $lead } signed "{ $title }" with Rook for the whole crew. When it's done you get a share of the pay, standing with Rook and about { $heat } heat. If you want no part of it, leave the crew before you help with the job.
+wg-hollow-crew-dropped = You left the crew, so you're off "{ $title }". You get no pay, standing or heat from it.
+wg-hollow-risk-low = Low heat for everyone in your crew.
+wg-hollow-risk = Moderate heat for everyone in your crew.
+wg-hollow-risk-high = High heat for everyone in your crew. Recent work may put any of you over the warrant threshold.
 wg-hollow-prize = { $amount } TC + { $item } (lead only)
 wg-hollow-credits = { $amount } TC (lead only)
 wg-hollow-fence = Sell sealed crates from NPC haulers to the fence at the Filthy Grail ({ $done }/{ $count })
@@ -27,7 +32,7 @@ wg-hollow-fenced = { $wanted ->
    *[false] Selling stolen freight raised your heat.
 }
 wg-hollow-fence-warrant = Fenced stolen freight at { $place }.
-wg-hollow-wanted-rate = Sign while your heat is high and you have a Customs warrant to earn an extra 10% on your share of the final payment and { $tc } TC.
+wg-hollow-wanted-rate = Anyone in the crew whose heat is high and who has a Customs warrant when you sign earns an extra 10% on their share of the final payment and { $tc } TC.
 wg-hollow-wanted-signed = Rook marked you down for an extra 10% on your share and { $tc } TC when the job pays out.
 wg-hollow-heat = { $wanted ->
     [true] Customs has a warrant out for you.
@@ -79,7 +84,7 @@ wg-hollow-repeat = You can sign for this job again in { $minutes } min.
 wg-hollow-opportunity-gone = The job is no longer available.
 wg-hollow-unstaffed = nobody is left at the port to take delivery
 wg-hollow-shipment-gone = the last crate from that shipment is gone
-wg-hollow-handoff = Hand the parcel to a player at { $destination } who hasn't signed for the job.
+wg-hollow-handoff = Hand the parcel to a player at { $destination } who isn't on the job.
 wg-hollow-divert = Sell one sealed crate from { $ship } bound for { $port } at the Grail's fence.
 wg-hollow-job-counter = Under the counter
 wg-hollow-job-counter-brief = A clinic wants { $goods } off the books. Try the medics at Central and bring the order back in the manifest parcel.
@@ -95,33 +100,22 @@ wg-hollow-trusted = Trusted
 wg-hollow-operator = Operator
 wg-hollow-inner = Inner Circle
 wg-hollow-hull = { $ship } ? { $rank } ({ $points } standing)
-wg-hollow-lead = Sign as lead
-wg-hollow-lead-pay = Pay before others join
-wg-hollow-lead-help = Sign first, then have each eligible crewmate open this ledger and review your invitation. Sign-ups close after three minutes, when you leave the Grail or when work starts.
-wg-hollow-join = Join contract ({ $time })
-wg-hollow-review = Review
-wg-hollow-invite = Crew invite from { $lead } - { $title }
-wg-hollow-join-rank = You need { $points } standing with Rook. You have { $current }.
-wg-hollow-join-blocked = Cannot join { $lead }. { $reason }
-wg-hollow-join-closed = This job is no longer open to you.
-wg-hollow-estimate = Estimated share before fees and extras is { $share } thalers. Rook standing +{ $points }. Base heat { $heat } per signer.
-wg-hollow-roster = Signed by { $names }. { $open ->
-    [true] Recruitment closes on departure, first progress or after three minutes.
-   *[false] Recruitment closed.
-    }
-wg-hollow-response-guard = Protect the convoy
-wg-hollow-response-guard-brief = Stay within 450 metres of the convoy for three minutes. Keep your distance from its guns.
+wg-hollow-lead = Sign for the crew
+wg-hollow-lead-help = Your signature covers your whole crew. All of you share the pay and the standing, and all of you take the heat.
+wg-hollow-estimate = Estimated share before fees and extras is { $share } thalers. Rook standing +{ $points }. Base heat { $heat } each.
+wg-hollow-roster = On this job: { $names }.
 wg-hollow-response-protect = Keep the target alive
-wg-hollow-response-protect-brief = An NPC captain has a price on their head. Shadow the ship within 450 metres for three minutes. Its guns may still fire on you.
+wg-hollow-response-protect-brief = An NPC captain has a price on their head. Shadow the ship within 450 metres for three minutes. The captain knows you're coming and won't fire on you or run from you. If your crew fires on the ship, you lose the contract.
 wg-hollow-response-intercept = Recover the evidence
-wg-hollow-response-intercept-brief = Bring one marked MMC key, flight recorder or data case to Central in hand before the thieves finish the handoff.
+wg-hollow-response-intercept-brief = Bring one marked MMC key, flight recorder or data case to Central in hand before the thieves finish the handoff. If they quit or run out of time while you have one on you, you're paid in full.
 wg-hollow-response-freight = Secure the shipment
-wg-hollow-response-freight-brief = Guard the original freighter within 450 metres for three minutes or return one of its marked crates to Central.
+wg-hollow-response-freight-brief = Guard the original freighter within 450 metres for three minutes or return one of its marked crates to Central. If the thieves quit or run out of time while you hold or pull a crate that's off the freighter, you're paid in full.
 wg-hollow-response-progress = Guard duty { $seconds }/180 s where applicable. Return recovered cargo to { $home }.
 wg-hollow-jurisdiction = This assignment grants no police powers. Judges handle arrests and fines.
 wg-hollow-conflict = Your crew cannot work both sides of this job.
 wg-hollow-lost = The opposing crew finished first.
 wg-hollow-cancel = The opposing job ended. The assignment has been withdrawn.
+wg-hollow-conceded = The opposing crew is out of the job, and you already have the evidence. The Bench takes it off you and pays in full.
 wg-hollow-disputed = Other players can take a Bench assignment against you. The first side to finish wins. Normal escalation rules apply.
 wg-hollow-return = Return marked evidence in hand to { $home }.
 wg-hollow-identified = If identified, you lose { $points } standing with { $client }.

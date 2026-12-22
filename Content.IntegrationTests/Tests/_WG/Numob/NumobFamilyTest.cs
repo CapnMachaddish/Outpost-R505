@@ -115,6 +115,30 @@ public sealed class NumobFamilyTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Report 2483: darkness doesn't hide anyone from a rogue silicon.</summary>
+    [Test]
+    public async Task RogueSiliconsSeeInTheDarkTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid silicon = default;
+
+        await server.WaitPost(() => silicon = entMan.SpawnAttachedTo("MobRogueSiliconScrapFlayer", map.GridCoords));
+        await server.WaitRunTicks(1);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<NumobComponent>(silicon).ActiveFamily?.Id, Is.EqualTo("Silicons"));
+            var senses = entMan.GetComponent<MobSensesComponent>(silicon);
+            Assert.That(senses.DarkSightRange, Is.EqualTo(100f));
+            Assert.That(senses.DarkFactor, Is.EqualTo(1f));
+            entMan.DeleteEntity(silicon);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>An allied family is ignored and spared one is ignored until it hurts the mob, both against factions, and hostileTo adds hostiles.</summary>
     [Test]
     public async Task FamilyRelationsDecideHostilesTest()

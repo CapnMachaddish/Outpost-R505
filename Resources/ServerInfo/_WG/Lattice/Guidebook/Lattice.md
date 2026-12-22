@@ -10,7 +10,7 @@
   - **Detune**, 20 to 34 km: Drift builds slowly. Fewer rocks, but ore yields a little more.
   - **Dissonance**, 34 to 50 km: Drift builds faster. Rocks are sparser and richer.
   - **Feedback**, 50 to 66 km: Drift builds fast. FTL drives stop working. Few rocks, but rich ones.
-  - **the Coda**, past 66 km: Drift climbs fastest of all, up to its cap. No FTL. Names and coordinates garble. Stay a while and Remade hunters come aboard; the hull rots and Remade flesh takes root unless a stabiliser runs; power, doors and engines fail now and then; the radar goes blind in patches; and something vast lives out there. The richest rocks, the only exotic matter, and Monolith hulks.
+  - **the Coda**, past 66 km: Drift climbs fastest of all, up to its cap. No FTL. Names and coordinates garble. Stay a while and Remade hunters come aboard; the hull rots and Remade flesh takes root unless a stabiliser runs; power, doors and engines fail now and then; the radar goes blind in patches; and something vast lives out there. The richest rocks, the only exotic matter, and Monolith hulks. Ordinary battles and distress calls don't turn up here.
 
   If an anchor is destroyed, the bands move inward on its side.
 

@@ -137,6 +137,9 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>Crewmen of each side each player downed in person, kills and assists.</summary>
     public Dictionary<Robust.Shared.Network.NetUserId, Dictionary<string, int>> Kills = new();
 
+    /// <summary>Players hired to guard its ships, which don't run from a ship with one of them aboard.</summary>
+    public HashSet<Robust.Shared.Network.NetUserId> Guards = new();
+
     /// <summary>Player ships a side has taken as allies for the encounter.</summary>
     public List<(EntityUid Ship, EntityUid Ally)> Allies = new();
 

@@ -243,6 +243,12 @@ public sealed partial class WGContractSystem
             ObserveCrime(contract);
             if (!contract.FreighterDestroyed)
                 ChargeUnfinished(contract);
+            // Calling it off is quitting too, so responders who already have the evidence are paid.
+            if (Opponent(contract) is { } response && HeldEvidence(contract, response) is { } evidence)
+            {
+                contract.Opponent = response.Opponent = null;
+                AwardContest(response, evidence);
+            }
         }
         Void(contract, "wg-contract-reason-let-off");
         return null;

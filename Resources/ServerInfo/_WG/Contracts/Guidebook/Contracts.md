@@ -26,7 +26,7 @@
 
   When a public contract is done, the reward is split evenly between everyone in the crew who is playing this shift. A member's company takes its cut of their share, and the deposit goes back to whoever signed. Crewmates see each other's contracts in the Signed tab and in the Contracts app. Only the crewmate who signed a contract can abandon it.
 
-  At the Filthy Grail only the people who sign the ledger share a private job. It uses a separate slot. The Bench sometimes posts a competing assignment. Judges and the Overseer have 60 seconds to claim it in Dispatch. It opens to civilian crews immediately if no officer can take it. A response contract grants no police powers. Both jobs involve the same target, and only the first side to finish gets paid.
+  At the Filthy Grail one signature takes a private job for the whole crew: everyone on it shares the pay, the standing and the heat. It uses a separate slot. The Bench sometimes posts a competing assignment. Judges and the Overseer have 60 seconds to claim it in Dispatch. It opens to civilian crews immediately if no officer can take it. A response contract grants no police powers. Both jobs involve the same target, and only the first side to finish gets paid.
 
   Work a crew does together pays more as the crew grows. Mining contracts add up to 50% of their pay for each crewmate after the first. Bounties, salvage, escorts and surveys add 25% or more. The bonus counts up to four extra crewmates. Before you sign, the board shows what your crew would be paid in all and each member's share.
 

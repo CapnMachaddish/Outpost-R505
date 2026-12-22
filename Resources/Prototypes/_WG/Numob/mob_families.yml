@@ -445,7 +445,7 @@
 
 - type: mobFamily
   id: Silicons
-  desc: Machines that advance and never retreat.
+  desc: Machines that advance, never retreat and see in the dark.
   priority: 50
   factions:
   - SiliconsExpeditionNF
@@ -454,6 +454,7 @@
   - Construct
   - Suicidal
   - Hivemind
+  - SeesInDark
 
 - type: mobFamily
   id: Zombies

@@ -373,12 +373,14 @@ public sealed partial class WGContractSystem : EntitySystem
         // A start that rolls another world must not leave the offer pointing there when it fails.
         var offerGround = contract.PlanetGround;
         var offerWorld = contract.PlanetWorld;
+        // Read before it is live, when it would count as a job each crewmate already has.
+        var privateCrew = PrivateJob(contract) ? PrivateCrew(holder, PaidCrew(holder), _proto.Index(contract.Prototype)) : null;
         contract.Status = WGContractStatus.Active;
         contract.User = holder.User;
         contract.Character = holder.Character;
         contract.Company = CompOrNull<CompanyComponent>(mob)?.CompanyName.Id;
-        if (PrivateJob(contract))
-            contract.Signatures = new HashSet<WGContractHolder> { holder };
+        contract.Signatures = privateCrew?.ToHashSet();
+        contract.SignedCrew = privateCrew == null ? null : _crews.CrewIdOf(holder.User);
         contract.Accepted = now;
         contract.StartBoard = board;
         contract.Deadline = now + contract.Duration;
@@ -406,6 +408,7 @@ public sealed partial class WGContractSystem : EntitySystem
             Cleanup(contract);
             contract.Status = WGContractStatus.Offered;
             contract.Signatures = null;
+            contract.SignedCrew = null;
             contract.User = null;
             contract.Character = string.Empty;
             contract.Company = null;
@@ -428,11 +431,15 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-error-start");
         }
 
-        if (contract.Signatures != null)
-            RecordWantedSigner(contract, holder, mob);
         StartDepth(contract);
         if (contract.Signatures != null)
         {
+            TellPrivateCrew(contract, holder);
+            foreach (var member in contract.Signatures)
+            {
+                if (MobOf(member) is { } body)
+                    RecordWantedSigner(contract, member, body);
+            }
             if (Objective(contract) is WGContractRecovery or WGContractFence or WGContractSupply)
                 contract.DeadDrop = PickDeadDrop();
             PostResponse(contract);
@@ -710,12 +717,6 @@ public sealed partial class WGContractSystem : EntitySystem
             if (contract.Status != WGContractStatus.Active)
                 continue;
 
-            if (contract.Signatures != null && !contract.RecruitmentClosed && !RecruitmentOpen(contract))
-            {
-                contract.RecruitmentClosed = true;
-                _dirty = true;
-            }
-
             if (contract.Signatures != null)
                 ObserveCrime(contract);
             CheckDepth(contract);
@@ -729,8 +730,13 @@ public sealed partial class WGContractSystem : EntitySystem
             if (contract.StageDone)
                 NextStage(contract);
 
-            if (contract.Status == WGContractStatus.Active && now >= contract.Deadline)
-                Fail(contract, "wg-contract-reason-expired");
+            if (contract.Status != WGContractStatus.Active || now < contract.Deadline)
+                continue;
+
+            // A response runs out with the job it answers. That job fails first, which settles the response.
+            if (Objective(contract) is WGContractResponse && Opponent(contract) is { } source && now >= source.Deadline)
+                Fail(source, "wg-contract-reason-expired");
+            Fail(contract, "wg-contract-reason-expired");
         }
 
         UpdateDepartures(now);

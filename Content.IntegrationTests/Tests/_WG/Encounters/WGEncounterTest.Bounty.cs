@@ -497,6 +497,32 @@ public sealed partial class WGEncounterTest
         await RunTicks(10);
     }
 
+    /// <summary>A ship that flees stays with the players hired to guard it (reports 2587 and 2595).</summary>
+    [Test]
+    public async Task FleeingShipStaysWithItsGuards()
+    {
+        EntityUid? board = null, grid = null;
+        EntityUid encounter = default;
+        await Server.WaitAssertion(() =>
+        {
+            board = EnsureBoard();
+            encounter = SpawnBountyEncounter("WGTestBountyCaptain", new Vector2(-36000, 72000));
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            comp.Guards.Add(ServerSession.UserId);
+            grid = PutPlayerOnGrid(SEntMan.GetComponent<TransformComponent>(comp.Ships["runner"].Grid).LocalPosition + new Vector2(800f, 0f));
+        });
+        await RunTicks(200);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["runner"].Fleeing, Is.False);
+            SendPlayerHome(grid);
+            Server.System<WGEncounterSystem>().End(encounter);
+            if (board is { } host)
+                SEntMan.DeleteEntity(host);
+        });
+        await RunTicks(10);
+    }
+
     /// <summary>Every tier posts a warrant for a named captain, climbing in prize, crew and skill.</summary>
     [Test]
     public async Task EveryFugitiveTierPostsAWarrantAndClimbs()

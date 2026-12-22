@@ -11,7 +11,7 @@ namespace Content.Server._WG.Contracts;
 /// <summary>Offers tied to a staffed port or an actual freight shipment.</summary>
 public sealed partial class WGContractSystem
 {
-    /// <summary>A recipient is a live player at the port who has not signed for the job.</summary>
+    /// <summary>A recipient is a live player at the port who isn't on the job.</summary>
     private bool RecipientAt(WGContract contract, EntityUid station, EntityUid? parcel = null)
     {
         var actors = EntityQueryEnumerator<ActorComponent>();

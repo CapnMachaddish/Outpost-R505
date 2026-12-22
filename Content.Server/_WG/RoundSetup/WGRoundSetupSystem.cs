@@ -52,6 +52,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         public bool Ready;
         public bool Spawned;
         public EntityUid? Body;
+        /// <summary>The mind of the character they joined with, which moves to a new body with them.</summary>
+        public EntityUid? Mind;
         public WGShipAccessKey? AccessKey;
         /// <summary>Joined with a character already in the round instead of spawning through the crew.</summary>
         public bool Live;
@@ -333,6 +335,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 break;
             case WGRoundSetupAction.Leave when own != null && msg.LobbyId == own.Id:
                 RemoveMember(own, user);
+                var left = new WGCrewLeftEvent(user, own.Id);
+                RaiseLocalEvent(ref left);
                 success = true;
                 break;
             case WGRoundSetupAction.AssignShip when own != null && msg.LobbyId == own.Id:

@@ -366,4 +366,8 @@ public sealed partial class WGLatticeBand
     /// <summary>Whether FTL drives work here, both to jump out and as a jump's destination.</summary>
     [DataField]
     public bool Ftl = true;
+
+    /// <summary>Whether ordinary encounters may be placed here. One written for a band (its <c>latticeBand</c>) ignores this.</summary>
+    [DataField]
+    public bool Encounters = true;
 }

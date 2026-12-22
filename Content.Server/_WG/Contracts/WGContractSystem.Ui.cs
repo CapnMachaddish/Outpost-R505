@@ -76,12 +76,7 @@ public sealed partial class WGContractSystem
 
     private void OnAccept(Entity<WGContractBoardComponent> ent, ref WGContractAcceptMessage args)
     {
-        if (args.JoinCrew)
-        {
-            if (Get(args.Id) is not { } job || !Sign(args.Actor, ent, job))
-                _popup.PopupEntity(Loc.GetString("wg-hollow-join-closed"), ent, args.Actor);
-        }
-        else if (TryAccept(args.Actor, args.Id, ent) is { } error)
+        if (TryAccept(args.Actor, args.Id, ent) is { } error)
             _popup.PopupEntity(error, ent, args.Actor);
 
         SendBoard(ent, args.Actor);
@@ -274,6 +269,7 @@ public sealed partial class WGContractSystem
         if (at is { } read && _station.GetOwningStation(read) is { } stationOf)
             state.Location = StationName(stationOf);
         var crew = holder is { } h ? CrewSlots(h.User) : ((int, int, int)?) null;
+        List<WGContractHolder>? wholeCrew = null;
 
         foreach (var contract in _contracts.Values.Where(c => c.Status == WGContractStatus.Offered).OrderBy(c => c.Id))
         {
@@ -308,7 +304,12 @@ public sealed partial class WGContractSystem
                     view.HeldUntil = contract.HeldUntil;
             }
             if (holder is { } applicant && contractor.ID == Fixer)
-                LedgerTerms(view, contract, applicant, viewer);
+            {
+                wholeCrew ??= PaidCrew(applicant);
+                var privateCrew = PrivateCrew(applicant, wholeCrew, _proto.Index(contract.Prototype));
+                SetPay(view, contract, privateCrew.Count);
+                LedgerTerms(view, contract, applicant, viewer, privateCrew, wholeCrew);
+            }
             state.Offers.Add(view);
         }
 
@@ -317,33 +318,6 @@ public sealed partial class WGContractSystem
             state.MaxActive = SlotsFor(1);
             state.NextSlotAt = NextSlotAt(1);
             return state;
-        }
-
-        if (!pda && board == HollowBoard && at is { } ledger)
-        {
-            foreach (var job in _contracts.Values.Where(j => j.Signatures != null && CanInvite(viewer, who, j)
-                         && AtLedger(viewer, ledger, j.Home)))
-            {
-                if (SignRestriction(who, job) is { } reason)
-                {
-                    state.CrewNotices.Add(Loc.GetString("wg-hollow-join-blocked",
-                        ("lead", ShownName(job.Character)), ("reason", reason)));
-                    continue;
-                }
-
-                // Use offer mode without disclosing a live target to a prospective signer.
-                var invite = View(job);
-                invite.Status = WGContractStatus.Offered;
-                invite.JoinCrew = true;
-                invite.Coordinates = null;
-                invite.Map = null;
-                invite.Deposit = 0;
-                invite.Title = Loc.GetString("wg-hollow-invite", ("lead", ShownName(job.Character)), ("title", invite.Title));
-                invite.Deadline = job.Accepted + TimeSpan.FromMinutes(3);
-                SetPay(invite, job, 1);
-                LedgerTerms(invite, job, who, viewer);
-                state.Invitations.Add(invite);
-            }
         }
 
         if (pda || board == HollowBoard)
@@ -453,7 +427,7 @@ public sealed partial class WGContractSystem
             });
             if (proto.Objective is WGContractBounty && proto.Tier == 5)
                 view.Briefing += " " + Loc.GetString("wg-hollow-loud");
-            if (proto.Response != null && (contract.Status == WGContractStatus.Offered || Opponent(contract) != null))
+            if (contract.Status == WGContractStatus.Offered ? ResponseTo(contract) != null : Opponent(contract) != null)
             {
                 var risk = Opponent(contract)?.Status switch
                 {
@@ -644,8 +618,8 @@ public sealed partial class WGContractSystem
     private void SetPay(WGContractView view, WGContract contract, int crewSize)
     {
         var proto = _proto.Index(contract.Prototype);
-        if (PrivateJob(contract))
-            crewSize = (contract.Signatures?.Count ?? 1) + (view.JoinCrew ? 1 : 0);
+        if (contract.Signatures is { } signed)
+            crewSize = signed.Count;
         var size = Shares(proto, crewSize);
         view.PayCrew = size;
         // With any raise called in, or what an extraction leaves of it.

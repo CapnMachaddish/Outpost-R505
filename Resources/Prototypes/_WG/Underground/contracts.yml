@@ -170,6 +170,9 @@
 
 - type: wgContract
   id: WGContractHollowBadDebt
+  # Most Bench protection work comes from this one: its smuggler runs and never fires first.
+  response: WGContractGrailProtect
+  weight: 2
   contractor: WGContractorHollow
   category: Bounty
   tier: 2
@@ -289,7 +292,6 @@
 - type: wgContract
   id: WGContractHollowLooseEnds
   victim: WGContractorCaelPort
-  response: WGContractGrailGuard
   contractor: WGContractorHollow
   category: Bounty
   tier: 4
@@ -377,7 +379,6 @@
 - type: wgContract
   id: WGContractHollowKingpin
   victim: WGContractorCaelMarshals
-  response: WGContractGrailProtect
   contractor: WGContractorHollow
   category: Bounty
   tier: 5
@@ -494,18 +495,7 @@
     to: Other
     destinations: [ WGContractorCaelPort, WGContractorMMC, WGContractorSevastopol, WGContractorStellarBlessing ]
 
-- type: wgContract
-  id: WGContractGrailGuard
-  contractor: WGContractorCaelMarshals
-  weight: 0
-  category: Escort
-  tier: 2
-  title: wg-hollow-response-guard
-  briefing: wg-hollow-response-guard-brief
-  reward: 48000, 59000
-  minutes: 60
-  objective: !type:WGContractResponse
-
+# Posted only against a job whose target doesn't fire on Judges (WGContractSystem.ResponseTo).
 - type: wgContract
   id: WGContractGrailProtect
   contractor: WGContractorCaelMarshals

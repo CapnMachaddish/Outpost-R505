@@ -165,7 +165,7 @@ public sealed partial class WGContractPrototype : IPrototype
     [DataField]
     public int Credits;
 
-    /// <summary>Heat per signer on a completed illicit job, in street value.</summary>
+    /// <summary>Heat for each crew member on a completed illicit job, in street value.</summary>
     [DataField]
     public int Heat;
 

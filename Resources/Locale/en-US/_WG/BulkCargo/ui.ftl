@@ -9,6 +9,7 @@ wg-bulk-tab-delivery = DELIVERY
 
 wg-bulk-search = Search products
 wg-bulk-product-stock = { $count } in stock
+wg-bulk-product-limit = up to { $count } per order
 wg-bulk-product-supply = supply, vends one at a time
 wg-bulk-buy = BUY
 wg-bulk-add-max = MAX
@@ -58,7 +59,7 @@ wg-bulk-preview-none = —
 wg-bulk-preview-no-zone = No delivery zones yet. Take a zone projector from the vendor and place two markers on the station or a docked ship.
 wg-bulk-preview-help = Place two markers with a zone projector to open a delivery area. Each tile takes one crate.
 
-wg-bulk-error-cart = The shelf can't fill that cart.
+wg-bulk-error-cart = The vendor can't fill that cart.
 wg-bulk-error-zone = That delivery zone can't take the cart. Free a tile or pick another bay.
 wg-bulk-error-order = The order couldn't be placed.
 wg-bulk-error-cancel = That order couldn't be cancelled.

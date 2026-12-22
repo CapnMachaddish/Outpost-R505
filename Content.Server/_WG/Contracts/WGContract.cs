@@ -52,11 +52,14 @@ public sealed class WGContract
     /// <summary>Where a bounty or recovery target is placed; fixed at accepting.</summary>
     public MapCoordinates? Site;
 
-    /// <summary>Only these characters share private work. Null keeps the ordinary crew rules.</summary>
+    /// <summary>The crew a private job was signed for. Only they share it. Null keeps the ordinary crew rules.</summary>
     public HashSet<WGContractHolder>? Signatures;
 
-    /// <summary>Once the lead leaves the Grail, returning cannot reopen recruitment.</summary>
-    public bool RecruitmentClosed;
+    /// <summary>The Crew Setup crew a private job was signed in; null if the lead had none.</summary>
+    public int? SignedCrew;
+
+    /// <summary>Those of <see cref="Signatures"/> seen doing a private job's work. They stay on it if they leave the crew.</summary>
+    public readonly HashSet<WGContractHolder> Involved = new();
 
     /// <summary>Other side of a live operation. Cleared before either side settles.</summary>
     public int? Opponent;
@@ -78,7 +81,7 @@ public sealed class WGContract
     /// <summary>Freight already credited against the contract.</summary>
     public readonly Dictionary<EntityUid, WGContractHolder> Fenced = new();
 
-    /// <summary>Signers who took this job while hot and wanted by Customs.</summary>
+    /// <summary>Those on this job who were hot and wanted by Customs when it was signed.</summary>
     public HashSet<WGContractHolder>? WantedSigners;
 
     /// <summary>The original freight crates eligible for a diversion, never owned by the contract.</summary>

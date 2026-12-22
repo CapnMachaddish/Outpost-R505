@@ -4,7 +4,6 @@
   components:
   - type: WGContractBoard
     board: Hollow
-  - type: WGHollowLedger
   - type: PointLight
     color: "#e28456"
 

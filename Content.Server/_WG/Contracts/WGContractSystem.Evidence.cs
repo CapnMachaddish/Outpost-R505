@@ -6,15 +6,16 @@ using Robust.Shared.Player;
 
 namespace Content.Server._WG.Contracts;
 
-/// <summary>Evidence follows the act. A legal visit and unsigned passengers never count.</summary>
+/// <summary>Evidence follows the act. A legal visit and passengers who aren't on the job never count.</summary>
 public sealed partial class WGContractSystem
 {
-    /// <summary>Look for live witnesses at the theft or terminal, away from the safe house.</summary>
+    /// <summary>
+    /// Notes who does the work of a private job and, on one with a victim, looks for live witnesses at the theft or terminal,
+    /// away from the safe house. The lead's own crew never counts as a witness, whether they are on the job or not.
+    /// </summary>
     private void ObserveCrime(WGContract job)
     {
-        if (job.Witnessed || _proto.Index(job.Prototype).Victim == null)
-            return;
-
+        var victim = _proto.Index(job.Prototype).Victim != null;
         foreach (var body in CrewBodies(job))
         {
             if (OnStation(body, job.Home))
@@ -34,11 +35,20 @@ public sealed partial class WGContractSystem
             if (!acting)
                 continue;
 
+            if (HolderOf(body) is { } worker)
+                job.Involved.Add(worker);
+            if (!victim)
+                continue;
+
             job.CrimeStarted = true;
+            if (job.Witnessed)
+                continue;
+
+            var crew = _crews.CrewMembers(job.User!.Value);
             var actors = EntityQueryEnumerator<ActorComponent>();
             while (actors.MoveNext(out var witness, out var actor))
             {
-                if (job.Signatures!.Any(h => h.User == actor.PlayerSession.UserId)
+                if (job.Signatures!.Any(h => h.User == actor.PlayerSession.UserId) || crew.Contains(actor.PlayerSession.UserId)
                     || !_mobState.IsAlive(witness) || HolderOf(witness) == null
                     || !_interaction.InRangeUnobstructed(witness, body, 6f, popup: false))
                     continue;
@@ -47,7 +57,7 @@ public sealed partial class WGContractSystem
                 foreach (var signer in job.Signatures!)
                     Tell(signer, Loc.GetString("wg-hollow-witness"));
                 _dirty = true;
-                return;
+                break;
             }
         }
     }
@@ -60,10 +70,14 @@ public sealed partial class WGContractSystem
 
         foreach (var job in _contracts.Values)
         {
-            if (job.Signatures == null || job.FreightEncounter != encounter
-                || !job.Signatures.Any(h => AttackedTarget(operation, h.User)))
+            if (job.Signatures == null || job.FreightEncounter != encounter)
                 continue;
 
+            var attackers = job.Signatures.Where(h => AttackedTarget(operation, h.User)).ToList();
+            if (attackers.Count == 0)
+                continue;
+
+            job.Involved.UnionWith(attackers);
             job.FreighterDestroyed = true;
             job.CrimeStarted = true;
         }
@@ -88,13 +102,19 @@ public sealed partial class WGContractSystem
         return heat;
     }
 
-    /// <summary>Quitting after a theft preserves its consequences without paying a reward.</summary>
+    /// <summary>
+    /// Quitting after a theft preserves its consequences without paying a reward. With no pay to share, the heat is the
+    /// lead's and that of those who did the work, so a crewmate who took no part can't be left with it.
+    /// </summary>
     private void ChargeUnfinished(WGContract job)
     {
         if (!job.CrimeStarted && job.Fenced.Count == 0 && !job.Started && job.Delivered == 0)
             return;
 
         foreach (var member in job.Signatures!)
-            SettleUnderground(job, member, 0);
+        {
+            if (member.User == job.User || job.Involved.Contains(member))
+                SettleUnderground(job, member, 0);
+        }
     }
 }

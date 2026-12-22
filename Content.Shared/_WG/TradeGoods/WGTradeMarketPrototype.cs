@@ -232,6 +232,10 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public List<EntProtoId> ContrabandGoods = new();
 
+    /// <summary>Most contraband crates one bulk order takes; 0 sells them one at a time only.</summary>
+    [DataField]
+    public int ContrabandOrderLimit = 5;
+
     /// <summary>Telecrystals a contraband sale at an open chute pays beside the cash; 0 pays none.</summary>
     [DataField]
     public int ContrabandTelecrystals = 3;

@@ -134,13 +134,15 @@ public sealed partial class WGCargoBulkOrderSystem
             if (entry.Amount == 0)
                 continue;
 
-            if (stocked.Contains(id) && _market.BuyQuote(vendor, id) is { } quote)
+            var limit = _market.OrderLimit(grid, id);
+            if ((limit > 0 || stocked.Contains(id)) && _market.BuyQuote(vendor, id) is { } quote)
             {
                 state.Products.Add(new WGCargoBulkProduct
                 {
                     Id = id,
                     UnitPrice = quote.Amount,
-                    Stock = _market.AvailableStock(grid, id),
+                    Stock = limit > 0 ? limit : _market.AvailableStock(grid, id),
+                    OrderLimit = limit,
                     Crate = true,
                     Type = entry.Type,
                 });

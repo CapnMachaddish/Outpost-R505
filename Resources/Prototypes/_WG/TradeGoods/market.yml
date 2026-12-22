@@ -131,6 +131,8 @@
   # Smuggling crates from the Underground: open chutes pay a fixed price that sales never glut, plus telecrystals, but
   # each sale heats its seller as narcotics do (wg.narcotics.* cvars).
   contrabandGoods: [ WGTradeGoodContraband ]
+  # Most crates in one bulk order from the fence vendor.
+  contrabandOrderLimit: 5
   contrabandTelecrystals: 3
   contrabandAlertChannel: Nfsd
   # Only one open station buys it at a time. The Underground hears where at once, security five minutes later.

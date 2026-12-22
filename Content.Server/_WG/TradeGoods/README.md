@@ -14,9 +14,9 @@ for the holder alone: traders who won't deal with them and what the war pays the
 helm's business (CargoLoad). Every PDA gets the app: `WGMarketCartridgeSystem` appends it to each PDA's preinstalled
 programs at startup, since most PDA prototypes replace the base list. Only open copies refresh, every 5 s. Hitting a
 trade crate with the app open names the station paying most for that crate now (`BestSale`), skipping chutes that
-would refuse it; hidden markets are named only to underground companies and Vagrants with a contact. Its Prices
+would refuse it; hidden markets are named only to underground companies and to Vagrants and Mercenaries with a contact. Its Prices
 tab groups stations by faction (`marketFactions`, matched by chute). Hidden markets (`hiddenChutes`: PDV Helios and the
-Underground fence) go to a separate Underground tab, and members of `undergroundCompanies` and Vagrants introduced at the Filthy Grail
+Underground fence) go to a separate Underground tab, and members of `undergroundCompanies` and Vagrants and Mercenaries introduced at the Filthy Grail
 are sent them, along with alerts naming them, as is anyone holding a
 `WGUndergroundLookComponent` that hasn't run out (a contractor's favour grants one through `GrantUndergroundLook`). UI state reaches every client near a PDA, so for those holders the networked state is a public stand-in and the
 full state goes to the viewers alone (`WGMarketPrivateStateEvent`, kept by the client `WGMarketSystem`). The Sector Exchange speaks on the cargo channel (`Supply`), heard on a headset with the cargo key; lines
@@ -118,7 +118,8 @@ or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 Contraband (`WGTradeContrabandSystem`, `contrabandGoods`): the smuggling crate is sold by the Underground's fence vendor
 (`WGVendingMachineFence`) and bought well by every open chute, after the usual
 haul, at a fixed street price: sales never glut it, no event raises what chutes pay for it and buying it never makes
-the vendor dearer. A crate costs 25,000 and sells for 55,000 before heat. The heat penalty bottoms out at 38,500.
+the vendor dearer. The vendor's bulk screen takes up to `contrabandOrderLimit` (5) crates an order at that price and delivers
+them like any other cart. A crate costs 25,000 and sells for 55,000 before heat. The heat penalty bottoms out at 38,500.
 Each sale adds 250,000 heat to the seller. Customs can report the recorded carrier's class from the first crate.
 Three quick sales put a fresh seller at 750,000 heat, above the default 650,000 warrant threshold.
 The chute pays `contrabandTelecrystals` (3 TC) plus two if the seller was already hot with

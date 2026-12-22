@@ -66,11 +66,8 @@ public sealed class WGContractView
     /// <summary>Whether the viewer holds it and so may abandon it.</summary>
     public bool Mine;
 
-    /// <summary>Rook's offers start with one signer and split pay as others join.</summary>
+    /// <summary>One of Rook's jobs, which one signature takes for the whole crew, heat included.</summary>
     public bool Ledger;
-
-    /// <summary>In-person invitation to co-sign an active ledger job.</summary>
-    public bool JoinCrew;
 
     /// <summary>Standing it costs with other contractors, in words.</summary>
     public List<string> Harms = new();
@@ -301,12 +298,6 @@ public sealed class WGContractBoardState
     /// <summary>Private Customs report for the current reader.</summary>
     public string? Customs;
 
-    /// <summary>Unmapped crew invitations, separate from the filtered offers.</summary>
-    public List<WGContractView> Invitations = new();
-
-    /// <summary>Reasons the viewer cannot join their crew, without disclosing the job.</summary>
-    public List<string> CrewNotices = new();
-
     public List<WGContractView> Offers = new();
     public List<WGContractView> Active = new();
     public List<WGContractView> History = new();
@@ -374,12 +365,9 @@ public sealed class WGRookHullState : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
-public sealed class WGContractAcceptMessage(int id, bool joinCrew = false) : BoundUserInterfaceMessage
+public sealed class WGContractAcceptMessage(int id) : BoundUserInterfaceMessage
 {
     public readonly int Id = id;
-
-    /// <summary>A stale offer cannot be silently converted into a co-signature.</summary>
-    public readonly bool JoinCrew = joinCrew;
 }
 
 [Serializable, NetSerializable]
