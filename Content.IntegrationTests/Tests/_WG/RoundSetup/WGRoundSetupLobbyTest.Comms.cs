@@ -23,6 +23,10 @@ using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Localization;
 
+using Content.Server.Medical.SuitSensors;
+using Content.Shared.Inventory;
+using Content.Shared.Medical.SuitSensor;
+
 namespace Content.IntegrationTests.Tests._WG.RoundSetup;
 
 public sealed partial class WGRoundSetupLobbyTest
@@ -41,6 +45,7 @@ public sealed partial class WGRoundSetupLobbyTest
         var setup = server.System<WGRoundSetupSystem>();
         var spy = server.System<WGCrewRadioTestSystem>();
         var onRequest = typeof(WGRoundSetupSystem).GetMethod("OnRequest", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var onSelect = typeof(WGRoundSetupSystem).GetMethod("OnTrackSelect", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var timers = server.CfgMan.GetCVar(CCVars.GameRoleTimers);
         var voting = server.CfgMan.GetCVar(CCVars.AutoVoteEnabled);
         await server.WaitPost(() =>
@@ -138,6 +143,7 @@ public sealed partial class WGRoundSetupLobbyTest
             {
                 var xform = server.EntMan.GetComponent<TransformComponent>(hostBody);
                 server.System<SharedTransformSystem>().SetCoordinates(crewBody, xform.Coordinates.Offset(new Vector2(2000, 0)));
+                SetSensors(crewBody, SuitSensorMode.SensorOff);
             });
             await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
             await pair.Client.WaitAssertion(() =>
@@ -146,7 +152,31 @@ public sealed partial class WGRoundSetupLobbyTest
                 Assert.That(hud.Signal!.Leader, Is.EqualTo("Crew Scout"));
                 Assert.That(hud.Signal.Status, Is.EqualTo(WGCrewLeaderStatus.Tracking));
                 Assert.That(hud.Signal.Offset!.Value.Length(), Is.GreaterThan(1990), "Leader tracking must work beyond the client's PVS.");
+                Assert.That(hud.Signal.AtLeader, Is.True);
             });
+            // #1302: a crewmate who doesn't lead is tracked only while their suit sensors give coordinates.
+            await AsGuest(crew, new(WGRoundSetupAction.TransferHost) { LobbyId = id, Target = host.UserId });
+            await server.WaitPost(() =>
+            {
+                SetSensors(crewBody, SuitSensorMode.SensorVitals);
+                onSelect.Invoke(setup, new object[] { new WGCrewTrackSelectEvent(server.EntMan.GetNetEntity(crewBody)), new EntitySessionEventArgs(host) });
+            });
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            await pair.Client.WaitAssertion(() =>
+            {
+                var hud = pair.Client.System<WGCrewHudSystem>();
+                Assert.That(hud.Signal!.Leader, Is.EqualTo("Crew Scout"));
+                Assert.That(hud.Signal.AtLeader, Is.False);
+                Assert.That(hud.Signal.Status, Is.EqualTo(WGCrewLeaderStatus.Unavailable), "Vitals-only sensors must not be tracked.");
+                Assert.That(hud.Signal.Offset, Is.Null);
+            });
+            await server.WaitPost(() => SetSensors(crewBody, SuitSensorMode.SensorCords));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            await pair.Client.WaitAssertion(() =>
+                Assert.That(pair.Client.System<WGCrewHudSystem>().Signal!.Status, Is.EqualTo(WGCrewLeaderStatus.Tracking)));
+            await server.WaitPost(() =>
+                onSelect.Invoke(setup, new object[] { new WGCrewTrackSelectEvent(null), new EntitySessionEventArgs(host) }));
+            await Request(pair, new(WGRoundSetupAction.TransferHost) { LobbyId = id, Target = crew.UserId });
             await server.WaitPost(() =>
             {
                 server.EntMan.GetComponent<IntrinsicRadioTransmitterComponent>(hostBody).Channels.Add("Common");
@@ -187,6 +217,13 @@ public sealed partial class WGRoundSetupLobbyTest
             foreach (var child in root.Children)
             foreach (var descendant in CrewControls(child))
                 yield return descendant;
+        }
+
+        void SetSensors(EntityUid body, SuitSensorMode mode)
+        {
+            Assert.That(server.System<InventorySystem>().TryGetSlotEntity(body, "jumpsuit", out var suit), "The crew member wears no jumpsuit.");
+            var sensor = server.EntMan.GetComponent<SuitSensorComponent>(suit!.Value);
+            server.System<SuitSensorSystem>().SetSensor((suit.Value, sensor), mode, body);
         }
 
         async Task AsGuest(ICommonSession guest, WGRoundSetupRequest request)

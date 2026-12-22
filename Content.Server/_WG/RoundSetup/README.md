@@ -30,7 +30,7 @@ Faction Crew starts support the regular TSF and PDV command ladders and speciali
 
 Hosts can set a ship name on Your ship before launch; Next or Enter saves it. Purchase applies it to the hull, deed and shuttle records. Saved scenarios retain the name and faction. Accepted joins send every connected crew member a direct character-name notification; launched ships also announce the arrival over functioning PA speakers. Failed requests and reconnects do not announce a new membership.
 
-Spawned crew members receive a private radio channel (`:k`) named after their crew, using the existing radio speech, languages and jamming pipeline. Membership is checked on every transmission and delivery; other crews and all-channel listeners cannot hear it. Leaving or respawning removes it without changing existing job radio channels. An SL arrow at the bottom of the status alerts points to the current leader beyond view range, follows leadership changes, turns red when the leader is down, and its tooltip names the leader, any downed, missing or off-map state, and the crew radio key. It clears on respawn and disconnect. Captains receive a non-modal bottom-right join-request card with Accept, Deny and Later; Later keeps the request in Who can join. Cards never take keyboard focus and stale role approvals are rejected. Crew purchases also initialize the normal shipyard sale service, so their owner can sell at a compatible dock without first buying another ship; occupancy and docking checks still apply.
+Spawned crew members receive a private radio channel (`:k`) named after their crew, using the existing radio speech, languages and jamming pipeline. Membership is checked on every transmission and delivery; other crews and all-channel listeners cannot hear it. Leaving or respawning removes it without changing existing job radio channels. An SL arrow at the bottom of the status alerts points to the current leader beyond view range, follows leadership changes, turns red when the leader is down, and its tooltip names the leader, any downed, missing or off-map state, and the crew radio key. It clears on respawn and disconnect. Clicking it opens a picker of whom to track instead (#1302): any crewmate, or a member of the player's own faction, but not faction-wide for Vagrants, TSF contractors, PDV freemen and the Underground. A faction member with no crew opens it with the "Track a faction member" verb on their own body. The leader is always tracked; anyone else only while their suit sensors are set to coordinates, and as "?" otherwise. The server side is `WGRoundSetupSystem.Tracking`. Captains receive a non-modal bottom-right join-request card with Accept, Deny and Later; Later keeps the request in Who can join. Cards never take keyboard focus and stale role approvals are rejected. Crew purchases also initialize the normal shipyard sale service, so their owner can sell at a compatible dock without first buying another ship; occupancy and docking checks still apply.
 
 Down With Ye' Ship! starts the crew aboard the SY Reach, free and with no deed, on clear space between drone zones 1 and 2 (the first two `WGDroneRingsComponent` radii, else 4-8 km out). The first arrival springs `WGDoomedReaverAmbush`: three Reaver gunships at tier 4 or 5, 800 m out on three sides, that attack the Reach and fight until nobody aboard is left (`disengage: Destroy`). Their crews fire on sight, and the Reach's FTL is jammed until the encounter resolves. The Reach uses crew access, so the crew opens its doors without owning it. Ship crew jobs apply.
 
@@ -88,6 +88,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Spawning.cs`](WGRoundSetupSystem.Spawning.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Status.cs`](WGRoundSetupSystem.Status.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Titles.cs`](WGRoundSetupSystem.Titles.cs)
+- [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Tracking.cs`](WGRoundSetupSystem.Tracking.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Xenos.cs`](WGRoundSetupSystem.Xenos.cs)
 - [`Content.Server/_WG/RoundSetup/WGSafeSpawnSystem.cs`](WGSafeSpawnSystem.cs)
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioComponent.cs`](WGShipScenarioComponent.cs)
@@ -107,6 +108,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Shared/_WG/RoundSetup/WGCrewPostingEvent.cs`](../../../Content.Shared/_WG/RoundSetup/WGCrewPostingEvent.cs)
 - [`Content.Shared/_WG/RoundSetup/WGCrewSignalEvent.cs`](../../../Content.Shared/_WG/RoundSetup/WGCrewSignalEvent.cs)
 - [`Content.Shared/_WG/RoundSetup/WGCrewStatus.cs`](../../../Content.Shared/_WG/RoundSetup/WGCrewStatus.cs)
+- [`Content.Shared/_WG/RoundSetup/WGCrewTrackEvents.cs`](../../../Content.Shared/_WG/RoundSetup/WGCrewTrackEvents.cs)
 - [`Content.Shared/_WG/RoundSetup/WGFactionCrewPolicy.cs`](../../../Content.Shared/_WG/RoundSetup/WGFactionCrewPolicy.cs)
 - [`Content.Shared/_WG/RoundSetup/WGRoundSetupCVars.cs`](../../../Content.Shared/_WG/RoundSetup/WGRoundSetupCVars.cs)
 - [`Content.Shared/_WG/RoundSetup/WGRoundSetupMessages.cs`](../../../Content.Shared/_WG/RoundSetup/WGRoundSetupMessages.cs)
@@ -125,6 +127,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Client/_WG/RoundSetup/WGCrewHudSystem.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewHudSystem.cs)
 - [`Content.Client/_WG/RoundSetup/WGCrewLocatorHud.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewLocatorHud.cs)
 - [`Content.Client/_WG/RoundSetup/WGCrewPostingCardSystem.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewPostingCardSystem.cs)
+- [`Content.Client/_WG/RoundSetup/WGCrewTrackPicker.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewTrackPicker.cs)
 - [`Content.Client/_WG/RoundSetup/WGFadingScrollContainer.cs`](../../../Content.Client/_WG/RoundSetup/WGFadingScrollContainer.cs)
 - [`Content.Client/_WG/RoundSetup/WGLobbyLayout.cs`](../../../Content.Client/_WG/RoundSetup/WGLobbyLayout.cs)
 - [`Content.Client/_WG/RoundSetup/WGRecruitingGlow.cs`](../../../Content.Client/_WG/RoundSetup/WGRecruitingGlow.cs)
@@ -170,6 +173,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Payments.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Sales.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Sales.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGCrewRadioTestSystem.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGCrewRadioTestSystem.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGCrewTrackFactionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGCrewTrackFactionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupEligibilityTestSystem.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupEligibilityTestSystem.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Broadcast.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Broadcast.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Burst.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Burst.cs)
