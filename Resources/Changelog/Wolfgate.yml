@@ -13650,3 +13650,32 @@ Entries:
   id: 100834
   time: '2026-12-22T09:06:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1298
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: The Character Studio can move the mirror line and merge layers.
+    - type: Add
+      message: Arrows step through your applied markings.
+    - type: Add
+      message: The contract board and app have a search box.
+    - type: Add
+      message: A company rank permission lets members buy hangar ships.
+    - type: Add
+      message: The ship breaking panel shows the owner and last visit.
+    - type: Add
+      message: The billiards wheel can set the shot power.
+    - type: Add
+      message: Fishing rods can be worn on your back.
+    - type: Tweak
+      message: Crafting favorites are saved between sessions.
+    - type: Tweak
+      message: Contracts say where their cargo is waiting.
+    - type: Tweak
+      message: The prep board window says how to use it.
+    - type: Fix
+      message: Navigation distances and bearings are measured from your ship.
+    - type: Fix
+      message: Judges can use Central's criminal records consoles.
+  id: 100835
+  time: '2026-12-22T09:22:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1287
