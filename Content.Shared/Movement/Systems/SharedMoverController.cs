@@ -591,6 +591,10 @@ public abstract partial class SharedMoverController : VirtualController
             return sound != null;
         }
 
+        // WOLFGATE(Humanoid): a tail that stands in for the legs makes its own sound, shoes or not
+        if (_wgHumanoids.TryGetMarkingFootsteps(uid, out sound))
+            return true;
+
         if (_inventory.TryGetSlotEntity(uid, "shoes", out var shoes) &&
             FootstepModifierQuery.TryComp(shoes, out var modifier))
         {

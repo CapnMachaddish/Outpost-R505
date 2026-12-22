@@ -873,7 +873,7 @@ public static partial class StudioBody
     public static void SetMount(BodyRigData body, int index, string type)
     {
         body.Parts[index].Mount = type;
-        if (type.Length > 0 && body.GetAnchor(BodyRigAnchorSlot.Mount, index) == null)
+        if (BodyRigRules.TakesAnchor(body.Parts[index], BodyRigAnchorSlot.Mount) && body.GetAnchor(BodyRigAnchorSlot.Mount, index) == null)
             CentreMount(body, index);
 
         DropStrayAnchors(body);

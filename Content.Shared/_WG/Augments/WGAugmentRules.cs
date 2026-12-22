@@ -214,6 +214,28 @@ public static class WGAugmentRules
         return Sprite(style, layer, digitigrade);
     }
 
+    /// <summary>
+    /// What a style draws on a layer of a body: the sprite fitted to its limb there, or for a natural style that limb
+    /// itself, in the skin colour where it takes one. Null for a layer it leaves alone.
+    /// </summary>
+    public static CustomBaseLayerInfo? Look(WGAugmentStylePrototype style,
+        HumanoidVisualLayers layer,
+        bool digitigrade,
+        HumanoidAppearanceComponent? humanoid,
+        IPrototypeManager proto)
+    {
+        var under = humanoid == null ? null : Underlying(humanoid, layer, proto);
+        if (!style.Natural)
+            return Sprite(style, layer, digitigrade, under, proto) is { } sprite ? new CustomBaseLayerInfo(sprite) : null;
+
+        if (humanoid == null
+            || under == null
+            || !proto.TryIndex<HumanoidSpeciesSpriteLayer>(HumanoidVisualLayersExtension.GetSexMorph(layer, humanoid.Sex, under), out var own))
+            return null;
+
+        return new CustomBaseLayerInfo(own.ID, own.MatchSkin ? humanoid.SkinColor.WithAlpha(own.LayerAlpha) : Color.White);
+    }
+
     /// <summary>The base sprite a body draws on a layer without augments: its leg style's, else its species'.</summary>
     public static string? Underlying(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer, IPrototypeManager proto)
     {
@@ -230,9 +252,12 @@ public static class WGAugmentRules
         return null;
     }
 
-    /// <summary>Whether a style draws every layer of a slot.</summary>
+    /// <summary>Whether a style draws every layer of a slot. A natural one is for limbs and the chest: a head shell would show nothing.</summary>
     public static bool StyleFits(WGAugmentStylePrototype style, WGAugmentSlot slot)
     {
+        if (style.Natural)
+            return slot != WGAugmentSlot.Head;
+
         return Layers(slot).All(style.Sprites.ContainsKey);
     }
 
@@ -258,6 +283,7 @@ public static class WGAugmentRules
 
         return proto.EnumeratePrototypes<WGAugmentPrototype>()
             .Where(a => a.Slot == slot && a.Kind != WGAugmentKind.Upgrade && !a.SpeciesBlacklist.Contains(species))
+            .Where(a => !customBody || a.Kind != WGAugmentKind.Shell)
             .OrderBy(a => a.Order)
             .ThenBy(a => a.ID)
             .ToList();
@@ -506,6 +532,7 @@ public static class WGAugmentRules
                 || !proto.TryIndex(choice.Augment, out var augment)
                 || augment.Slot != slot
                 || augment.Kind == WGAugmentKind.Upgrade
+                || customBody && augment.Kind == WGAugmentKind.Shell
                 || augment.SpeciesBlacklist.Contains(species)
                 || !PlaceAvailable(species, place, proto, factory, biotype, customBody))
                 continue;

@@ -153,6 +153,9 @@ wg-custom-marking-facing-north = Back
 wg-custom-marking-facing-east = Facing right
 wg-custom-marking-facing-west = Facing left
 
+wg-custom-marking-editor-sides = Set each view
+wg-custom-marking-editor-sides-tooltip = Give the front, back, right and left views different placements. Ears can be below the hair from the front and above it from the sides, for example.
+wg-custom-marking-editor-sides-short = Different in some views
 wg-custom-marking-placement-behind = Behind the body
 wg-custom-marking-placement-behind-hint = The drawing is behind the body, and in front of a tail or wings that are there. If clothing hides a tail, it also hides the drawing on the tail.
 wg-custom-marking-placement-behind-short = Behind the body

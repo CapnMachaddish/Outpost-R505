@@ -149,11 +149,23 @@ public sealed class AugmentRulesTest
             Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.LeftHand, armless, unclaimed, proto, true), Is.EqualTo(1));
             Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.LeftHand, armless, unclaimed, proto, true, WGAugmentSlot.LeftArm), Is.Zero);
 
+            // A shell is a look: the head is as organic as it was, and a species whose head it doesn't fit can't take it.
+            var shell = new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Head] = new("WGAugmentHeadShell", "WGAugmentStyleNatural") };
+            var worn = WGAugmentRules.Validate("Human", shell, none, proto, factory);
+            Assert.That(worn[WGAugmentSlot.Head].Style?.Id, Is.Not.EqualTo("WGAugmentStyleNatural"), "A natural shell would show nothing.");
+            Assert.That(WGAugmentRules.Synthetic("Human", WGAugmentSlot.Head, worn, unclaimed, proto, factory), Is.False);
+            Assert.That(WGAugmentRules.Validate("Vox", shell, none, proto, factory), Is.Empty);
+            Assert.That(WGAugmentRules.Validate("Human", shell, none, proto, factory, customBody: true), Is.Empty);
+
             foreach (var claim in proto.EnumeratePrototypes<WGAugmentTraitSlotsPrototype>())
                 Assert.That(proto.HasIndex<TraitPrototype>(claim.ID), $"{claim.ID} claims slots for a trait that doesn't exist.");
 
             foreach (var style in proto.EnumeratePrototypes<WGAugmentStylePrototype>())
             {
+                // It has no sprites: it draws the body's own.
+                if (style.Natural)
+                    continue;
+
                 foreach (var layer in new[] { HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RLeg, HumanoidVisualLayers.LFoot, HumanoidVisualLayers.RFoot })
                 {
                     Assert.That(style.Sprites.ContainsKey(layer), $"{style.ID} has no {layer}.");

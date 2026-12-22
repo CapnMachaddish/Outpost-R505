@@ -251,6 +251,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
                 Worn = worn,
                 Hash = worn.Hash,
                 Placement = worn.Placement,
+                Sides = worn.Sides,
                 Art = ReadArt(worn.Hash),
                 Slot = _slot,
             }, false);
@@ -276,7 +277,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <param name="step">Whether it can be undone, as what is added here can; what the studio was opened on can't.</param>
     public void OpenMarking(CustomMarkingEntry? entry, CustomMarkingArt art, string name, CustomMarking? replacing = null, bool step = false)
     {
-        var worn = replacing ?? (entry is { } known ? new CustomMarking(known.Hash, known.Placement) : null);
+        var worn = replacing ?? entry?.ToWorn();
         foreach (var marking in _doc.Markings)
         {
             var open = entry is { } one && marking.Entry is { } other && one.Id == other.Id;
@@ -295,6 +296,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             Entry = entry,
             Name = name,
             Placement = worn?.Placement ?? CustomMarkingPlacement.Skin,
+            Sides = worn?.Sides ?? 0,
             Art = art.Clone(),
             Hash = entry?.Hash,
             Slot = _slot,

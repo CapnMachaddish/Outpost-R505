@@ -41,6 +41,9 @@ wg-body-rig-stat-locker = Standard lockers
 wg-body-rig-stat-locker-value = Too small
 wg-body-rig-stat-locker-tooltip = Use an oversized locker for this build.
 
+wg-size-density-label = Density:
+wg-size-density-tooltip = How heavy your body is for its size. A dense body weighs more, eats and drinks more, steps louder, climbs slower and falls harder. A light body is the opposite. It does not change your target size, stamina, toughness, reach or speed.
+
 wg-size-examine = Build — { $build }
 wg-size-mass-only = { $mass } kg
 wg-size-measured = { $height } cm, { $mass } kg

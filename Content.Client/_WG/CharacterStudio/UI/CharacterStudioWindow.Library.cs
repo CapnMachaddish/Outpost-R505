@@ -200,7 +200,7 @@ public sealed partial class CharacterStudioWindow
 
                 foreach (var entry in markings)
                 {
-                    if (entry.Hash != marking.Hash || entry.Placement != marking.Placement || !entry.OfferedTo(_slot))
+                    if (entry.Hash != marking.Hash || entry.Placement != marking.Placement || entry.Sides != marking.Sides || !entry.OfferedTo(_slot))
                         continue;
 
                     // One that was named here keeps that name.
@@ -573,7 +573,7 @@ public sealed partial class CharacterStudioWindow
             name = Loc.GetString("wg-character-studio-part-copied", ("name", MarkingName(marking)));
 
         _markingRequest = _markings.Save(fresh ? 0 : marking.Entry?.Id ?? 0, CustomMarkingRules.CleanName(name), marking.Placement,
-            fresh || SendsArt(marking) ? marking.Art : null, _released ? null : marking.Slot);
+            fresh || SendsArt(marking) ? marking.Art : null, _released ? null : marking.Slot, marking.Sides);
         _nextMarkingSave = _timing.RealTime + MarkingPause;
     }
 
@@ -616,10 +616,10 @@ public sealed partial class CharacterStudioWindow
             _markings.Remember(saved.Hash, sent.Art);
 
         // The character may wear the entry's own art, put on in the creator since it was opened here.
-        var worn = new CustomMarking(saved.Hash, saved.Placement);
+        var worn = saved.ToWorn();
         CustomMarking? before = sent.Worn;
         if (before == null && _freshMarking != sent.Key && sent.Entry is { } entry)
-            before = new CustomMarking(entry.Hash, entry.Placement);
+            before = entry.ToWorn();
 
         if (before is { } old && old != worn)
             _swapped[old] = worn;
@@ -706,7 +706,7 @@ public sealed partial class CharacterStudioWindow
                 if (IsEmpty(marking) || (marking.Hash ?? marking.Entry?.Hash ?? marking.Worn?.Hash) is not { } hash)
                     continue;
 
-                var put = new CustomMarking(hash, marking.Placement);
+                var put = new CustomMarking(hash, marking.Placement, marking.Sides);
                 if (!worn.Contains(put))
                     worn.Add(put);
 

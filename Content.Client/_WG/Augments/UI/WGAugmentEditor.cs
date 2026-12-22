@@ -680,7 +680,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         var entries = new List<(IReadOnlyList<WGAugmentIconLayer> Icon, string Name)>();
         foreach (var style in styles)
         {
-            entries.Add((_icons.Of(style, slot), Loc.GetString(style.Name)));
+            var icon = style.Natural && _profile != null ? _icons.Natural(_profile, slot) : _icons.Of(style, slot);
+            entries.Add((icon, Loc.GetString(style.Name)));
         }
 
         var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 8, Margin = new Thickness(0, 2, 0, 0) };

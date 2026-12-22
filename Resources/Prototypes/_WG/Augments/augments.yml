@@ -80,6 +80,18 @@
   implantSlots: 3
   price: 400000
 
+# A look for an organic head: free, and nothing in the head changes. The head art is human-shaped, so species whose head has
+# another outline are left out until there is art for them, and so are those that are machines already.
+- type: wgAugment
+  id: WGAugmentHeadShell
+  name: wg-augment-head-shell
+  description: wg-augment-head-shell-desc
+  icon: { sprite: Objects/Specific/Robotics/cyborg_parts.rsi, state: borg_head }
+  slot: Head
+  kind: Shell
+  styled: true
+  speciesBlacklist: [IPC, Synth, Diona, Vox, Chitinid, Thaven, Resomi, Felionoid]
+
 # The cyberware found, bought and installed in rounds. Each is bought once in the creator or kept from a round
 # it was installed in; scavengers find the part, organ or autosurgeon, rarer the dearer it is. Better limbs hold more
 # implants (implantSlots); an implant's slot is the part it goes in, and host says whether that part must be synthetic.

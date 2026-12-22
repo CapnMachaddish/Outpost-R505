@@ -315,7 +315,8 @@ public sealed partial class CustomMarkingSystem
     /// for art that can't be read.
     /// </summary>
     /// <param name="depth">The layer index the marking will be added at.</param>
-    private Shown? ArtFor(Entity<SpriteComponent?> sprite, CustomMarking marking, RSI whole, int? depth)
+    /// <param name="facings">The facings drawn, a bit each; the others are left blank.</param>
+    private Shown? ArtFor(Entity<SpriteComponent?> sprite, CustomMarking marking, RSI whole, int? depth, int facings)
     {
         var limbs = FindLimbs(sprite);
         if (limbs.Count == 0)
@@ -332,6 +333,9 @@ public sealed partial class CustomMarkingSystem
             key.Append(part.Hidden ? '-' : '+');
         }
 
+        if (facings != CustomMarkingSides.All)
+            key.Append("|facings").Append(facings);
+
         var cutKey = key.ToString();
         if (_cut.TryGetValue(cutKey, out var known))
             return known;
@@ -341,6 +345,9 @@ public sealed partial class CustomMarkingSystem
 
         return _cut[cutKey] = CutBy(marking.Hash, whole, (facing, x, y) =>
         {
+            if ((facings & 1 << facing) == 0)
+                return true;
+
             var owner = sections[CustomMarkingSections.Index(facing, x, y)];
             if (owner == CustomMarkingSections.None)
                 return reach;

@@ -2,6 +2,7 @@ wg-augments-tab = Augments
 wg-augments-intro = Choose either cyberware or bioaugments. Select a body part for cyberware or open Bioaugments for whole-body mutations. Bought pieces stay with your character as long as you go into cryo or end the round alive in your own body. Die, get cloned or respawn, and they're gone. Selling cyberware here returns {$percent}% of its price. Removing bioaugments gives no refund. Anything fitted during a round only lasts that round. Bought cyberware is worth a lot to the wrong people: cut out of you, it sells like any other loot, and it's no longer yours.
 wg-augments-none = Natural
 wg-augments-style = Style
+wg-augment-style-natural = Natural
 wg-augments-free = Free
 wg-augments-owned = Owned
 wg-augments-claimed = Set by the {$trait} trait
@@ -126,6 +127,8 @@ wg-augment-reflex-booster = PD-VI NR-8 "Strizh" reflex booster
 wg-augment-reflex-booster-desc = Vanguard pilots swear by it. Ships you fly accelerate and turn 15% better, and about one bullet in twenty that should have hit you misses. Your nerves run hot, so wounds hurt a little more. Does nothing against lasers.
 wg-reflex-booster-dodge = { CAPITALIZE(THE($target)) } twists out of the way!
 
+wg-augment-head-shell = robotic head shell
+wg-augment-head-shell-desc = A robotic casing over your head, in a style of your choice. Only your looks change: your brain, eyes and implants stay as they are.
 wg-augment-cyber-chest = PD-VI KS-2 "Kiras" chest chassis
 wg-augment-cyber-chest-desc = Your chest rebuilt around a Vanguard combat frame, in a style of your choice. Room for three implants instead of two, but implants that need living tissue won't fit.
 

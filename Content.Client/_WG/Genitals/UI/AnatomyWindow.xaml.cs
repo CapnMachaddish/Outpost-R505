@@ -301,6 +301,8 @@ public sealed partial class AnatomyWindow : FancyWindow
             status = Loc.GetString("wg-anatomy-status-hidden");
         else if (exposure.Exposed)
             status = Loc.GetString(exposure.Layer == GenitalLayerSet.Over ? "wg-anatomy-status-through" : "wg-anatomy-status-exposed");
+        else if (exposure.Layer == GenitalLayerSet.BelowClothing)
+            status = Loc.GetString("wg-anatomy-status-under");
         else if (exposure.CoveredBy is { } item && _entMan.TryGetComponent<MetaDataComponent>(item, out var meta))
             status = Loc.GetString("wg-anatomy-status-covered", ("item", meta.EntityName));
         else if (exposure.CoveredByUndergarment)

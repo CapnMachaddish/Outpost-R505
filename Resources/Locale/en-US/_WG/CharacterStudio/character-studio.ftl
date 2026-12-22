@@ -271,13 +271,13 @@ wg-character-studio-tint-custom = Custom color
 wg-character-studio-tint-colour = Custom color
 wg-character-studio-mount = Gear mount
 wg-character-studio-mount-none = None
-wg-character-studio-mount-tooltip = Add a slot for special gear. Losing this part drops the gear.
+wg-character-studio-mount-tooltip = Add a slot for special gear, or a pocket. Losing this part drops what it holds.
 wg-character-studio-mount-place = Position...
 wg-character-studio-mount-place-tooltip = Set the position of the gear in Anchors mode.
 wg-character-studio-reason-always-holds = A hand always holds items.
 wg-character-studio-reason-always-moves = A leg always supports the body.
 wg-character-studio-reason-kind = Not available for a decoration, the torso or the head.
-wg-character-studio-reason-max-holds = A maximum of { $max } parts can hold items.
+wg-character-studio-reason-max-holds = A maximum of { $max } parts can hold items. Pockets count too.
 wg-character-studio-reason-max-mounts = { $max ->
     [0] Gear mounts are off on this server.
     [one] Only 1 part can have a gear mount.
@@ -477,7 +477,7 @@ wg-character-studio-task-torso-none = Set one part as the torso
 wg-character-studio-task-torsos = { $part }: only one part can be the torso
 wg-character-studio-task-heads = { $part }: only one part can be the head
 wg-character-studio-task-segments = { $part }: a maximum of { $number } parts can be body segments
-wg-character-studio-task-holders = { $part }: a maximum of { $number } parts can hold items
+wg-character-studio-task-holders = { $part }: a maximum of { $number } parts can hold items, pockets included
 wg-character-studio-task-movers = { $part }: a maximum of { $number } parts can support the body
 wg-character-studio-task-mounts = { $part }: a maximum of { $number } parts can have a gear mount
 wg-character-studio-task-core = { $part }: attach the torso and the head only to each other, to a decoration, or to a body segment without abilities

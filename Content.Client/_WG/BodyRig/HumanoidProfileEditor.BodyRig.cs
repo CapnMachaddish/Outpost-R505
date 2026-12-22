@@ -108,7 +108,7 @@ public sealed partial class HumanoidProfileEditor
         if (hash != null && rig == null)
             _bodyRigStats.ShowPending(bodies.IsMissing(hash));
         else
-            _bodyRigStats.Show(rig, BodyRigSize.Preview(rig, scale), Profile.Species.Id);
+            _bodyRigStats.Show(rig, BodyRigSize.Preview(rig, scale, Profile.Density), Profile.Species.Id);
     }
 
     private void OpenBodyRig()

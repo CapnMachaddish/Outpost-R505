@@ -21,6 +21,12 @@ public sealed record StudioMarking
 
     public CustomMarkingPlacement Placement { get; init; }
 
+    /// <summary>The facings placed elsewhere, as <see cref="CustomMarkingSides"/> has them.</summary>
+    public int Sides { get; init; }
+
+    /// <summary>Where it is drawn in a facing.</summary>
+    public CustomMarkingPlacement PlacementAt(int facing) => CustomMarkingSides.At(Placement, Sides, facing);
+
     /// <summary>The drawing, or null while it isn't here yet. Shared between states, so never drawn on.</summary>
     public CustomMarkingArt? Art { get; init; }
 
@@ -33,8 +39,8 @@ public sealed record StudioMarking
     /// <summary>Whether neither the library nor the character has it as it is here.</summary>
     public bool Unsaved => Hash == null
                            || (Entry is { } entry
-                               ? entry.Name != Name || entry.Placement != Placement || entry.Hash != Hash
-                               : Worn is not { } worn || worn.Placement != Placement);
+                               ? entry.Name != Name || entry.Placement != Placement || entry.Sides != Sides || entry.Hash != Hash
+                               : Worn is not { } worn || worn.Placement != Placement || worn.Sides != Sides);
 }
 
 /// <summary>

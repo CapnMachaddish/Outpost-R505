@@ -6,6 +6,10 @@ Only gear made for the mount goes in it, it is drawn at the part in every facing
 from) drops it and takes the slot until the part is back. A body has at most `wg.body_rig.max_mounts` of them (2, never
 more than 4; 0 turns them off in new bodies). The gear is sold in the ClothesMate.
 
+One mount, `WGGearMountPocket`, is a plain pocket: it takes one small item, a search shows it as a pocket with
+something in it, and nothing is drawn. It needs no clothes. A pocket also counts as a part that holds items, against
+`wg.body_rig.max_holders` and the body's points (`BodyRigRules.CountHolders`), so a body gives up a spare hand for it.
+
 Adding content takes no code:
 
 - A mount is a `wgGearMount` prototype: its name and description, the picture of the empty slot, and the sample gear

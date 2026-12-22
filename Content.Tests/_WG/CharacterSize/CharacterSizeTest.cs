@@ -1,6 +1,8 @@
 #nullable enable
+using System;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared.Humanoid.Markings;
 using NUnit.Framework;
 
 namespace Content.Tests._WG.CharacterSize;
@@ -217,6 +219,40 @@ public sealed class CharacterSizeTest
             Assert.That(burden - last, Is.InRange(0f, 0.02f), $"Gear slowdown jumps at {size:P0}.");
             last = burden;
         }
+    }
+
+    /// <summary>Density changes weight and upkeep, and nothing that decides a fight.</summary>
+    [TestCase(0.8f)]
+    [TestCase(1.2f)]
+    public void DensityDecidesNoFight(float density)
+    {
+        foreach (var scale in new[] { 0.8f, 1f, 1.4f, 2f })
+        {
+            var size = BodyMeasurements.Standard.Scale(scale, scale);
+            var dense = size with { Density = density };
+            Assert.That(dense.Mass, Is.EqualTo(Math.Min(3f, size.Mass * density)).Within(0.0001f));
+            Assert.That(dense.Appetite / size.Appetite, Is.EqualTo(1f + (density - 1f) * 0.5f).Within(0.0001f));
+            Assert.That(dense.FallImpact - size.FallImpact, Is.EqualTo((density - 1f) * 0.2f).Within(0.0001f));
+            Assert.That((dense.Stamina, dense.Reach, dense.Resistance, dense.Bodyweight, dense.Burden, dense.Bleeding, dense.Agility),
+                Is.EqualTo((size.Stamina, size.Reach, size.Resistance, size.Bodyweight, size.Burden, size.Bleeding, size.Agility)));
+            Assert.That(dense.Radius(0.35f), Is.EqualTo(size.Radius(0.35f)));
+            Assert.That((dense.Needs, dense.Haul, dense.HungerSpeed(true)), Is.EqualTo((size.Needs, size.Haul, size.HungerSpeed(true))));
+        }
+    }
+
+    [Test]
+    public void DensityIsLimitedAndStored()
+    {
+        Assert.That(WGBodyDensity.Validate(50f), Is.EqualTo(WGBodyDensity.Maximum));
+        Assert.That(WGBodyDensity.Validate(-1f), Is.EqualTo(WGBodyDensity.Minimum));
+        Assert.That(WGBodyDensity.Validate(float.NaN), Is.EqualTo(1f));
+        Assert.That(WGBodyDensity.ToStored(1f), Is.Null, "An ordinary character is stored as before.");
+        var stored = WGBodyDensity.ToStored(1.1f);
+        Assert.That(stored, Is.Not.Null);
+        Assert.That(WGBodyDensity.FromStored(new[] { "TattooA@#FFFFFFFF", stored! }), Is.EqualTo(1.1f).Within(0.0001f));
+        Assert.That(WGBodyDensity.FromStored(new[] { "wg-density:900" }), Is.EqualTo(WGBodyDensity.Maximum));
+        Assert.That(WGBodyDensity.FromStored(new[] { "TattooA@#FFFFFFFF", "wg-density:x" }), Is.EqualTo(1f));
+        Assert.That(Marking.ParseFromDbString(stored!), Is.Null, "A build without density skips the entry.");
     }
 
     [Test]

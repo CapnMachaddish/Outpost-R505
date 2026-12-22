@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
+using Content.Shared._WG.MarkingGlow;
 using Content.Shared._WG.Species;
 using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
@@ -44,6 +45,12 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
 
     /// <summary>Raised with a marking's ID when its glow switch is flipped.</summary>
     public Action<string, bool>? OnGlowChanged;
+
+    /// <summary>Whether one colour of a marking glows. Only asked while <see cref="IsGlowing"/> is set.</summary>
+    public Func<MarkingPrototype, int, bool>? IsColorGlowing;
+
+    /// <summary>Raised with a marking and a colour's index when that colour's glow switch is flipped.</summary>
+    public Action<MarkingPrototype, int, bool>? OnColorGlowChanged;
 
     /// <summary>Raised when the player has their underwear shown on their custom body or not.</summary>
     public Action<bool>? OnBodyUnderwearChanged;
@@ -868,17 +875,12 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         };
 
         // A marking with a shader of its own already draws the way it was made to.
-        if (IsGlowing != null && proto.Shader == null)
+        var glows = IsGlowing != null && proto.Shader == null;
+        // One with several colours has a switch beside each instead.
+        var glowsByColour = glows && !proto.ForcedColoring && MarkingGlowRules.OwnColors(proto).Count > 1;
+        if (glows && !glowsByColour)
         {
-            var glow = new Button
-            {
-                Text = Loc.GetString("wg-marking-glow-toggle"),
-                ToolTip = Loc.GetString("wg-marking-glow-tooltip"),
-                ToggleMode = true,
-                Pressed = IsGlowing(proto.ID),
-                VerticalAlignment = VAlignment.Center,
-                StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
-            };
+            var glow = GlowSwitch("wg-marking-glow-tooltip", IsGlowing!(proto.ID));
             glow.OnToggled += args => OnGlowChanged?.Invoke(proto.ID, args.Pressed);
             row.AddChild(glow);
         }
@@ -914,7 +916,16 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
                 var caption = ownColours == 1
                     ? Loc.GetString("wg-marking-colour")
                     : Loc.GetString("wg-marking-layer-colour", ("layer", layers[i]));
-                card.AddChild(new Label { Text = caption, StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel } });
+                var heading = new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 8 };
+                heading.AddChild(new Label { Text = caption, StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel }, HorizontalExpand = true });
+                if (glowsByColour)
+                {
+                    var glow = GlowSwitch("wg-marking-glow-color-tooltip", IsColorGlowing?.Invoke(proto, layer) == true);
+                    glow.OnToggled += args => OnColorGlowChanged?.Invoke(proto, layer, args.Pressed);
+                    heading.AddChild(glow);
+                }
+
+                card.AddChild(heading);
                 card.AddChild(picker);
             }
         }
@@ -922,6 +933,19 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         var panel = new PanelContainer { StyleClasses = { StyleWolfgate.StyleClassCreatorCard }, HorizontalExpand = true };
         panel.AddChild(card);
         return panel;
+    }
+
+    private static Button GlowSwitch(string tooltip, bool on)
+    {
+        return new Button
+        {
+            Text = Loc.GetString("wg-marking-glow-toggle"),
+            ToolTip = Loc.GetString(tooltip),
+            ToggleMode = true,
+            Pressed = on,
+            VerticalAlignment = VAlignment.Center,
+            StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
+        };
     }
 
     /// <summary>

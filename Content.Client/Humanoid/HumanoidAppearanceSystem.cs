@@ -59,8 +59,9 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
     }
     // WOLFGATE END
 
-    private static bool IsHidden(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer)
-        => humanoid.HiddenLayers.ContainsKey(layer) || humanoid.PermanentlyHidden.Contains(layer);
+    // WOLFGATE(Humanoid): a marking such as a naga's tail stands in for the legs
+    private bool IsHidden(HumanoidAppearanceComponent humanoid, HumanoidVisualLayers layer)
+        => humanoid.HiddenLayers.ContainsKey(layer) || humanoid.PermanentlyHidden.Contains(layer) || MarkingReplaces(humanoid, layer);
 
     private void UpdateLayers(HumanoidAppearanceComponent component, SpriteComponent sprite)
     {
@@ -429,8 +430,8 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
                     sprite.LayerSetShader(layerId, layerShader);
             }
             // WOLFGATE END
-            // WOLFGATE(MarkingGlow): a marking the player made glow
-            if (MarkingGlows(humanoid, markingPrototype))
+            // WOLFGATE(MarkingGlow): a marking, or a colour of it, the player made glow
+            if (MarkingGlows(humanoid, markingPrototype, j))
                 ApplyMarkingGlow(sprite, layerId);
             sprite.LayerSetVisible(layerId, visible);
 
@@ -501,6 +502,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
         ref bool dirty)
     {
         base.SetLayerVisibility(ent, layer, visible, slot, ref dirty);
+        visible &= !MarkingReplaces(ent.Comp, layer); // WOLFGATE(Humanoid): legs under a naga's tail stay hidden
 
         var sprite = Comp<SpriteComponent>(ent);
         if (!sprite.LayerMapTryGet(layer, out var index))
@@ -515,6 +517,14 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
             return;
 
         spriteLayer.Visible = visible;
+
+        // WOLFGATE(Humanoid) START: a tail that comes off or back changes the layers it stands in for
+        if (layer == HumanoidVisualLayers.Tail && WearsReplacingTail(ent.Comp))
+        {
+            RefreshMarkings(ent.Owner);
+            return;
+        }
+        // WOLFGATE END
 
         // I fucking hate this. I'll get around to refactoring sprite layers eventually I swear
         // Just a week away...

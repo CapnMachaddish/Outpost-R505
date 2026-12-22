@@ -366,6 +366,7 @@ namespace Content.Server.Database
                 MarkingGlow = MarkingGlowRules.FromStored(profile.MarkingGlow), // WOLFGATE(MarkingGlow)
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
+                Density = Content.Shared._WG.CharacterSize.WGBodyDensity.FromStored(markingsRaw), // WOLFGATE(CharacterSize)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
                 // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
                 BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
@@ -399,6 +400,10 @@ namespace Content.Server.Database
             {
                 markingStrings.Add(marking.ToString());
             }
+            // WOLFGATE(CharacterSize) START: the density goes with the markings, as an entry other builds skip
+            if (Content.Shared._WG.CharacterSize.WGBodyDensity.ToStored(humanoid.Density) is { } density)
+                markingStrings.Add(density);
+            // WOLFGATE END
             var markings = JsonSerializer.SerializeToDocument(markingStrings);
 
             profile.CharacterName = humanoid.Name;

@@ -12,7 +12,9 @@ A character gets an augment three ways:
   and clicking it lists that part's limb, organs and implants as cards (`WGAugmentCard`), each with its icon, what it
   does and its price, greyed out where it can't go. An icon (`WGAugmentIcons`) is the augment's `icon`, else the sprite
   of the entity it installs; implants name one because autosurgeons all look alike. A styled limb's style is picked
-  from a dropdown that draws the limb in each (`WGAugmentStylePicker`). The loadout beside it totals what confirming
+  from a dropdown that draws the limb in each (`WGAugmentStylePicker`). The Natural style (`natural_style.yml`) draws the
+  character's own limb, markings included. The head shell (kind `Shell`) is a free look for an organic head: the brain,
+  organs and implants stay as they are. Its art is human-shaped, so species with another head outline can't take it. The loadout beside it totals what confirming
   buys and pays back. The tab takes its colors and fonts from the player's Wolfgate skin (`WGAugmentTheme`) and
   folds from three columns to two where it is narrow. A `price` is taken once from the character's bank
   when it is saved with the augment (`ServerPreferencesManager.SettleAugments`), and the character owns it
@@ -410,6 +412,7 @@ scratch, so an unpicked augment comes off it.
 - [`Resources/Prototypes/_WG/Augments/base_sprites.yml`](../../../Resources/Prototypes/_WG/Augments/base_sprites.yml)
 - [`Resources/Prototypes/_WG/Augments/implants.yml`](../../../Resources/Prototypes/_WG/Augments/implants.yml)
 - [`Resources/Prototypes/_WG/Augments/loot.yml`](../../../Resources/Prototypes/_WG/Augments/loot.yml)
+- [`Resources/Prototypes/_WG/Augments/natural_style.yml`](../../../Resources/Prototypes/_WG/Augments/natural_style.yml)
 - [`Resources/Prototypes/_WG/Augments/parts.yml`](../../../Resources/Prototypes/_WG/Augments/parts.yml)
 - [`Resources/Prototypes/_WG/Augments/shapes.yml`](../../../Resources/Prototypes/_WG/Augments/shapes.yml)
 - [`Resources/Prototypes/_WG/Augments/styles.yml`](../../../Resources/Prototypes/_WG/Augments/styles.yml)

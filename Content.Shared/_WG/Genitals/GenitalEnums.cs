@@ -61,6 +61,9 @@ public enum GenitalVisibility : byte
     Normal,
     AlwaysHidden,
     ShowThroughClothing,
+
+    /// <summary>Drawn on the body whatever is worn over it, so only what a garment's sprite leaves open shows.</summary>
+    ShowUnderClothing,
 }
 
 /// <summary>Whether removing the undergarment or only the clothing exposes anatomy.</summary>
@@ -147,8 +150,15 @@ public static class UndergarmentSlots
 public enum GenitalLayerSet : byte
 {
     Hidden,
+
+    /// <summary>Uncovered anatomy: over the hands, underwear and uniform, under shoes and outer clothing.</summary>
     Under,
+
+    /// <summary>Over outer clothing.</summary>
     Over,
+
+    /// <summary>On the body itself, under every garment.</summary>
+    BelowClothing,
 }
 
 /// <summary>Creator preview override. Client-only.</summary>

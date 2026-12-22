@@ -22,8 +22,8 @@ public static class BodyRigSize
     public static BodyMeasurements Snapshot(BodyRigData rig) => rig.Measurements ??= Dimensions(rig);
 
     /// <summary>Apply the same validated sliders to stock and custom previews.</summary>
-    public static CharacterSizeMetrics Preview(BodyRigData? rig, (float Width, float Height) scale)
-        => (rig == null ? BodyMeasurements.Standard : Snapshot(rig)).Scale(scale);
+    public static CharacterSizeMetrics Preview(BodyRigData? rig, (float Width, float Height) scale, float density = 1f)
+        => (rig == null ? BodyMeasurements.Standard : Snapshot(rig)).Scale(scale) with { Density = WGBodyDensity.Validate(density) };
 
     /// <summary>All frames limit rendering. Temporary poses do not affect gameplay measurements.</summary>
     public static BodyMeasurements Dimensions(BodyRigData rig)

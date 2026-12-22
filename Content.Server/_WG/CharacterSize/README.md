@@ -64,6 +64,13 @@ hauler's size, while dragging a person, the stamina cost of carrying one and the
 again for its species weight. The real-weight version stays commented out there for a later species balance pass;
 upstream's carry weight limit and the one-handed carry still go by real weight. Powered suits help with heavy loads.
 
+The density setting (`WGBodyDensity`, 80% to 120%) multiplies physical mass and nudges appetite, slips, falls,
+climbing, footsteps and how hard the body is to drag. Stamina, reach, shoves, grabs, toughness, bleeding, gear slowdown
+and the hit circle go by size alone, so density decides no fight. The range stays within the quarter step of mass that the
+sliders already give in the same hit circle. It is saved as an entry among the profile's markings (`wg-density:110`),
+which needs no column and which a build without it skips; the profile's `EnsureValid` clamps it on the server, and
+`CharacterSizeSystem.Fit` clamps it again.
+
 Object positioning, slip speed and personal fall damage use the capped mass difference and stop at twice
 normal mass; below normal they follow Shrink. Equipment still uses its existing speed penalties. Heat capacity follows the mass already used by TemperatureSystem. The movement setting gates
 slip and fall effects, and handling gates positioning of pulled objects.
@@ -97,12 +104,15 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Shared/_WG/CharacterSize/CharacterScale.cs`](../../../Content.Shared/_WG/CharacterSize/CharacterScale.cs)
 - [`Content.Shared/_WG/CharacterSize/CharacterSizeCVars.cs`](../../../Content.Shared/_WG/CharacterSize/CharacterSizeCVars.cs)
 - [`Content.Shared/_WG/CharacterSize/CharacterSizeMetrics.cs`](../../../Content.Shared/_WG/CharacterSize/CharacterSizeMetrics.cs)
+- [`Content.Shared/_WG/CharacterSize/HumanoidAppearanceComponent.Density.cs`](../../../Content.Shared/_WG/CharacterSize/HumanoidAppearanceComponent.Density.cs)
+- [`Content.Shared/_WG/CharacterSize/HumanoidCharacterProfile.Density.cs`](../../../Content.Shared/_WG/CharacterSize/HumanoidCharacterProfile.Density.cs)
 - [`Content.Shared/_WG/CharacterSize/MarkingArt.cs`](../../../Content.Shared/_WG/CharacterSize/MarkingArt.cs)
 - [`Content.Shared/_WG/CharacterSize/ModSuitSystem.Size.cs`](../../../Content.Shared/_WG/CharacterSize/ModSuitSystem.Size.cs)
 - [`Content.Shared/_WG/CharacterSize/PullingSystem.Size.cs`](../../../Content.Shared/_WG/CharacterSize/PullingSystem.Size.cs)
 - [`Content.Shared/_WG/CharacterSize/SharedBuckleSystem.Size.cs`](../../../Content.Shared/_WG/CharacterSize/SharedBuckleSystem.Size.cs)
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Clearance.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Clearance.cs)
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs)
+- [`Content.Shared/_WG/CharacterSize/WGBodyDensity.cs`](../../../Content.Shared/_WG/CharacterSize/WGBodyDensity.cs)
 - [`Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs`](../../../Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs)
 
 ### Client
@@ -111,6 +121,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs)
@@ -141,7 +152,9 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): show stature and measured mass
 - [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs): fit native wing sheets wider than the largest character frame
-- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): the body canvas and height determine the slider range
+- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml)
+  - the body canvas and height determine the slider range
+  - how heavy the body is for its size (HumanoidProfileEditor.SizePercent.cs)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
   - apply the current layer bounds before rebuilding the preview
   - a marking can change the frame even without a preview rebuild
@@ -164,6 +177,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - set the patient down when a helper steps away
 - [`Content.Server/_Onyx/Wounds/WoundBleedingSystem.cs`](../../_Onyx/Wounds/WoundBleedingSystem.cs): a large body bleeds faster from each wound
 - [`Content.Server/Bed/BedSystem.cs`](../../Bed/BedSystem.cs): cramped indoor beds give tall occupants less rest
+- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs): the density goes with the markings, as an entry other builds skip
 - [`Content.Server/Movement/Systems/PullController.cs`](../../Movement/Systems/PullController.cs): scale object positioning within the controller's existing acceleration limits
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.Impact.cs`](../../Shuttles/Systems/ShuttleSystem.Impact.cs)
   - scale the jolt for each unrestrained passenger
@@ -180,12 +194,16 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - use the validated marking list and slider pair
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs)
   - compare the two standing heights
+  - copies weigh the same
   - back at 100%, drop stale scaling so the species' own sprite scale returns
   - copy the fitted measurements alongside the appearance
+  - fitted with the size
 - [`Content.Shared/Movement/Pulling/Systems/PullingSystem.cs`](../../../Content.Shared/Movement/Pulling/Systems/PullingSystem.cs): share drag modifiers with haul frames
 - [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs): scale the resolved step
 - [`Content.Shared/Movement/Systems/SpeedModifierContactsSystem.cs`](../../../Content.Shared/Movement/Systems/SpeedModifierContactsSystem.cs): CE ladders use speed contacts for traversal
-- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): custom rigs use their own frame
+- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
+  - custom rigs use their own frame
+  - keep the density within its limits
 - [`Content.Shared/Slippery/SlipperySystem.cs`](../../../Content.Shared/Slippery/SlipperySystem.cs): adjust the launch without changing the surface or knockdown duration
 - [`Content.Shared/Standing/StandingStateSystem.cs`](../../../Content.Shared/Standing/StandingStateSystem.cs): use the same size response for footsteps and body falls
 - [`Resources/Prototypes/Entities/Structures/Furniture/chairs.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/chairs.yml): limit the load on wooden chairs

@@ -168,7 +168,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>The marking a marking is drawn right over: the last one before it in the list that goes in the same place.</summary>
     private StudioMarking? MarkingUnder(StudioMarking marking)
     {
-        return _doc.Markings.TakeWhile(other => other.Key != marking.Key).LastOrDefault(other => other.Placement == marking.Placement);
+        return _doc.Markings.TakeWhile(other => other.Key != marking.Key).LastOrDefault(other => other.Placement == marking.Placement && other.Sides == marking.Sides);
     }
 
     /// <summary>Draws the picked layer into the one under it and takes it away: a marking into the one before it, a part into the one it is attached to.</summary>

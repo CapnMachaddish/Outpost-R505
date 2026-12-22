@@ -550,6 +550,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
             Loc.GetString("wg-genitals-visibility-normal-tooltip"));
         segmented.Add(GenitalVisibility.AlwaysHidden, Loc.GetString("wg-genitals-visibility-hidden"),
             Loc.GetString("wg-genitals-visibility-hidden-tooltip"));
+        segmented.Add(GenitalVisibility.ShowUnderClothing, Loc.GetString("wg-genitals-visibility-under"),
+            Loc.GetString("wg-genitals-visibility-under-tooltip"));
         segmented.Add(GenitalVisibility.ShowThroughClothing, Loc.GetString("wg-genitals-visibility-through"),
             Loc.GetString("wg-genitals-visibility-through-tooltip"));
         row.AddChild(segmented);

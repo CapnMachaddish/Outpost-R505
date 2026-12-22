@@ -150,6 +150,39 @@ public sealed class AugmentBodyTest : InteractionTest
         });
     }
 
+    /// <summary>A natural arm is cybernetic and drawn as the body's own; a head shell changes the head's looks and nothing in it.</summary>
+    [Test]
+    public async Task LooksOnlyTest()
+    {
+        var humanoids = SEntMan.System<SharedHumanoidAppearanceSystem>();
+        var bodies = SEntMan.System<SharedBodySystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var human = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithSex(Sex.Female);
+            humanoids.LoadProfile(SPlayer, human);
+            var organs = bodies.GetBodyOrgans(SPlayer).Select(o => o.Id).ToHashSet();
+
+            humanoids.LoadProfile(SPlayer, human.WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
+            {
+                [WGAugmentSlot.Head] = new("WGAugmentHeadShell", "WGAugmentStyleBishop"),
+                [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleNatural"),
+                [WGAugmentSlot.Chest] = new("WGAugmentCyberChest", "WGAugmentStyleNatural"),
+            }));
+
+            var humanoid = SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer);
+            var arm = bodies.GetBodyChildrenOfType(SPlayer, BodyPartType.Arm, symmetry: BodyPartSymmetry.Right).Single().Id;
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(arm).EntityPrototype?.ID, Is.EqualTo("WGAugmentRightArm"));
+                Assert.That(humanoid.CustomBaseLayers[HumanoidVisualLayers.RArm], Is.EqualTo(new CustomBaseLayerInfo("MobHumanRArm", humanoid.SkinColor)));
+                Assert.That(humanoid.CustomBaseLayers[HumanoidVisualLayers.Chest].Id?.Id, Is.EqualTo("MobHumanTorsoFemale"));
+                Assert.That(SEntMan.GetComponent<BodyPartAppearanceComponent>(arm).ID?.Id, Is.EqualTo("MobHumanRArm"));
+                Assert.That(humanoid.CustomBaseLayers[HumanoidVisualLayers.Head].Id?.Id, Is.EqualTo("WGMobAugmentBishopHead"));
+                Assert.That(bodies.GetBodyOrgans(SPlayer).Select(o => o.Id), Is.EquivalentTo(organs), "A shell leaves the organs alone.");
+            });
+        });
+    }
+
     [Test]
     public async Task DigitigradeLegTest()
     {

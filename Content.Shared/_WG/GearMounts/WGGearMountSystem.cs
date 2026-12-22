@@ -85,9 +85,11 @@ public sealed partial class WGGearMountSystem : EntitySystem
         SetSlots(uid, comp.Mounts);
     }
 
+    /// <summary>Whether an item goes on a mount. A pocket leaves that to the inventory, as every pocket slot does.</summary>
     private bool Fits(EntityUid item, string type)
     {
-        return TryComp<WGMountGearComponent>(item, out var gear) && gear.Fits.Contains(type);
+        return type == BodyRigRules.PocketMount
+               || TryComp<WGMountGearComponent>(item, out var gear) && gear.Fits.Contains(type);
     }
 
     private void SetSlots(EntityUid uid, List<WGGearMount> mounts)

@@ -1,11 +1,12 @@
 using System.Linq;
 using Content.Shared._WG.MarkingGlow;
+using Content.Shared.Humanoid.Markings;
 
 namespace Content.Shared.Preferences;
 
 public sealed partial class HumanoidCharacterProfile
 {
-    /// <summary>What of this character glows: marking IDs and the eye and hair keys of <see cref="MarkingGlowRules"/>.</summary>
+    /// <summary>What of this character glows: marking IDs, single colours and the keys of <see cref="MarkingGlowRules"/>.</summary>
     [DataField]
     public List<string> MarkingGlow { get; set; } = new();
 
@@ -13,6 +14,12 @@ public sealed partial class HumanoidCharacterProfile
     public HumanoidCharacterProfile WithMarkingGlow(string entry, bool on)
     {
         return new(this) { MarkingGlow = MarkingGlowRules.Set(MarkingGlow, entry, on) };
+    }
+
+    /// <summary>The profile with one colour of a marking made to glow or not.</summary>
+    public HumanoidCharacterProfile WithMarkingColorGlow(MarkingPrototype marking, int color, bool on)
+    {
+        return new(this) { MarkingGlow = MarkingGlowRules.SetColor(MarkingGlow, marking, color, on) };
     }
 
     /// <summary>Whether a marking ID or key glows.</summary>

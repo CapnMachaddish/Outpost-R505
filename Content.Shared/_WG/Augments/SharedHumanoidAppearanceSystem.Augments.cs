@@ -77,11 +77,9 @@ public abstract partial class SharedHumanoidAppearanceSystem
 
             foreach (var layer in WGAugmentRules.Layers(slot))
             {
-                var under = WGAugmentRules.Underlying(humanoid, layer, _proto);
-                if (WGAugmentRules.Sprite(style, layer, digitigrade, under, _proto) is not { } sprite)
+                if (WGAugmentRules.Look(style, layer, digitigrade, humanoid, _proto) is not { } info)
                     continue;
 
-                var info = new CustomBaseLayerInfo(sprite);
                 humanoid.CustomBaseLayers[layer] = info;
                 humanoid.AugmentLayers[layer] = info;
             }

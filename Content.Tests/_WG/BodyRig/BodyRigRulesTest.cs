@@ -227,6 +227,23 @@ public sealed class BodyRigRulesTest
         rig.Parts.Add(arm);
         Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-movers"));
 
+        // A pocket takes the place of a part that holds items, and nothing in it is placed.
+        rig = Simple();
+        for (var i = 0; i < 3; i++)
+        {
+            rig.Parts.Add(Block($"hand {i}", BodyRigKind.Hand, 0, rig.Canvas, 0, 0, 1, 1));
+        }
+
+        rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 0, 0, 1, 1));
+        rig.Parts[^1].Mount = BodyRigRules.PocketMount;
+        Assert.That(Check(rig), Is.Null);
+        Assert.That(BodyRigRules.Cost(rig, new BodyRigCosts(5, 0, 0, 0, 0)), Is.EqualTo(10));
+        rig.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Mount, Part = rig.Parts.Count - 1 });
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+        rig.Anchors.Clear();
+        rig.Parts.Add(Block("hand", BodyRigKind.Hand, 0, rig.Canvas, 0, 0, 1, 1));
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-holders"));
+
         // A segment may be given abilities as limbs are, and there are only so many.
         rig = Simple();
         for (var i = 0; i < BodyRigRules.MaxSegments; i++)

@@ -118,11 +118,13 @@ public static class CustomMarkingRules
 
         max = Math.Min(max, MaxWornCap);
 
-        foreach (var marking in worn)
+        foreach (var crafted in worn)
         {
             if (clean.Count >= max)
                 break;
 
+            var marking = crafted;
+            marking.Sides = CustomMarkingSides.Clean(marking.Placement, marking.Sides);
             if (IsValidHash(marking.Hash) && Enum.IsDefined(marking.Placement) && !clean.Contains(marking))
                 clean.Add(marking);
         }
@@ -153,7 +155,7 @@ public static class CustomMarkingRules
     /// <param name="before">The entry as it was, or null when it is new.</param>
     public static bool ApplySaved(List<CustomMarking> worn, CustomMarkingEntry? before, CustomMarkingEntry saved, int max)
     {
-        var marking = new CustomMarking(saved.Hash, saved.Placement);
+        var marking = saved.ToWorn();
         if (before is not { } old)
         {
             if (worn.Count >= max || worn.Contains(marking))
@@ -163,7 +165,7 @@ public static class CustomMarkingRules
             return true;
         }
 
-        var at = worn.IndexOf(new CustomMarking(old.Hash, old.Placement));
+        var at = worn.IndexOf(old.ToWorn());
         if (at < 0 || worn[at] == marking)
             return false;
 
@@ -230,7 +232,7 @@ public static class CustomMarkingRules
             if (builder.Length > 0)
                 builder.Append(WornSeparator);
 
-            builder.Append(marking.Hash).Append(PlacementSeparator).Append((int) marking.Placement);
+            builder.Append(marking.Hash).Append(PlacementSeparator).Append(CustomMarkingSides.Pack(marking.Placement, marking.Sides));
         }
 
         return builder.ToString();
@@ -246,10 +248,11 @@ public static class CustomMarkingRules
         foreach (var pair in stored.Split(WornSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var split = pair.IndexOf(PlacementSeparator);
-            if (split < 0 || !int.TryParse(pair.AsSpan(split + 1), out var placement))
+            if (split < 0 || !int.TryParse(pair.AsSpan(split + 1), out var packed))
                 continue;
 
-            worn.Add(new CustomMarking(pair[..split], (CustomMarkingPlacement) placement));
+            var (placement, sides) = CustomMarkingSides.Unpack(packed);
+            worn.Add(new CustomMarking(pair[..split], placement, sides));
         }
 
         return Clean(worn, int.MaxValue);

@@ -282,6 +282,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         targetHumanoid.CustomMarkings = new(source.CustomMarkings);
         targetHumanoid.LegStyle = source.LegStyle;
         targetHumanoid.CustomSpeciesName = source.CustomSpeciesName;
+        targetHumanoid.Density = source.Density;
         targetHumanoid.MarkingGlow = new(source.MarkingGlow);
         targetHumanoid.BodyRig = source.BodyRig;
         targetHumanoid.BodyRigUnderwear = source.BodyRigUnderwear;

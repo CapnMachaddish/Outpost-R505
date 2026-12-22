@@ -593,7 +593,7 @@ public sealed partial class CharacterStudioWindow
         for (var i = _doc.Markings.Count - 1; i >= 0; i--)
         {
             var marking = _doc.Markings[i];
-            if (marking.Art is not { } art || behind != (marking.Placement == CustomMarkingPlacement.Behind) || _hiddenMarkings.Contains(marking.Key))
+            if (marking.Art is not { } art || behind != (marking.PlacementAt(Facing) == CustomMarkingPlacement.Behind) || _hiddenMarkings.Contains(marking.Key))
                 continue;
 
             var at = pixel;

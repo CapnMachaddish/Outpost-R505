@@ -5,7 +5,7 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Lobby.UI;
 
-/// <summary>A typed percentage beside the height and width sliders, kept in step with them both ways.</summary>
+/// <summary>A typed percentage beside the height, width and density sliders, kept in step with them both ways.</summary>
 public sealed partial class HumanoidProfileEditor
 {
     private void InitializeSizePercent()
@@ -13,6 +13,20 @@ public sealed partial class HumanoidProfileEditor
         UpdateSizeControls(null);
         BindPercent(HeightSlider, HeightPercent);
         BindPercent(WidthSlider, WidthPercent);
+        BindPercent(DensitySlider, DensityPercent);
+        DensitySlider.OnValueChanged += args => SetDensity(args.Value);
+        DensityResetButton.OnPressed += _ => SetDensity(1f);
+    }
+
+    private void SetDensity(float density)
+    {
+        density = WGBodyDensity.Validate(density);
+        if (Profile == null || Profile.Density == density)
+            return;
+
+        Profile = Profile.WithDensity(density);
+        SetDirty();
+        UpdateBodyRigStats();
     }
 
     /// <summary>Set both controls together so a range change cannot overwrite a newly loaded profile.</summary>
@@ -24,6 +38,7 @@ public sealed partial class HumanoidProfileEditor
         var range = CharacterScale.WidthRange(scale.Height, frame.Width);
         SetRange(HeightSlider, HeightPercent, CharacterScale.Minimum, CharacterScale.MaxHeight(frame), scale.Height);
         SetRange(WidthSlider, WidthPercent, range.Min, range.Max, scale.Width);
+        SetRange(DensitySlider, DensityPercent, WGBodyDensity.Minimum, WGBodyDensity.Maximum, WGBodyDensity.Validate(Profile?.Density ?? 1f));
 
         if (Profile != null && appearance != null && (appearance.Width, appearance.Height) != scale)
             Profile = Profile.WithCharacterAppearance(appearance.WithHeight(scale.Height).WithWidth(scale.Width));

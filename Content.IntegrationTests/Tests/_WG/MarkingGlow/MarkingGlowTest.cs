@@ -101,6 +101,62 @@ public sealed class MarkingGlowTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>One colour of a marking can glow alone, and a list from before that had one switch still lights it all.</summary>
+    [Test]
+    public async Task SingleColorGlowsTest()
+    {
+        const string tail = "ReptilianTailNaga";
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var collection = server.ResolveDependency<IDependencyCollection>();
+        var human = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+        var plain = human.WithCharacterAppearance(human.Appearance
+            .WithMarkings(new List<Marking> { new(tail, new List<Color> { Color.Red, Color.Blue }) }));
+
+        await server.WaitAssertion(() =>
+        {
+            var marking = server.ProtoMan.Index<MarkingPrototype>(tail);
+            var second = plain.WithMarkingColorGlow(marking, 1, true);
+            var entry = MarkingGlowRules.ColorEntry(tail, 1);
+            var valid = second.WithMarkingGlow(MarkingGlowRules.ColorEntry(tail, 7), true)
+                .WithMarkingGlow(MarkingGlowRules.ColorEntry("SomeoneElsesMarking", 0), true);
+            valid.EnsureValid(server.PlayerMan.Sessions.First(), collection);
+            var both = second.WithMarkingColorGlow(marking, 0, true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(second.MarkingGlow, Is.EqualTo(new[] { entry }));
+                Assert.That(valid.MarkingGlow, Is.EqualTo(new[] { entry }), "Colours the marking lacks are dropped.");
+                Assert.That(MarkingGlowRules.FromStored(MarkingGlowRules.ToStored(valid.MarkingGlow)), Is.EqualTo(valid.MarkingGlow));
+                Assert.That(both.MarkingGlow, Is.EqualTo(new[] { tail }), "With every colour on it is the whole marking.");
+                Assert.That(both.WithMarkingColorGlow(marking, 1, false).MarkingGlow, Is.EqualTo(new[] { MarkingGlowRules.ColorEntry(tail, 0) }));
+            });
+        });
+
+        await client.WaitAssertion(() =>
+        {
+            var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>("Human");
+            var doll = client.EntMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
+            var humanoids = client.EntMan.System<HumanoidAppearanceSystem>();
+            var sprites = client.EntMan.System<SpriteSystem>();
+            Entity<SpriteComponent> sprite = (doll, client.EntMan.GetComponent<SpriteComponent>(doll));
+
+            humanoids.LoadProfile(doll, plain.WithMarkingGlow(tail, true));
+            Assert.That((Shader("naga_primary"), Shader("naga_secondary")), Is.EqualTo(("unshaded", "unshaded")));
+            humanoids.LoadProfile(doll, plain.WithMarkingGlow(MarkingGlowRules.ColorEntry(tail, 1), true));
+            Assert.That((Shader("naga_primary"), Shader("naga_secondary")), Is.EqualTo(((string) null, "unshaded")));
+            client.EntMan.DeleteEntity(doll);
+
+            string Shader(string state)
+            {
+                Assert.That(sprites.LayerMapTryGet(sprite.AsNullable(), $"{tail}-{state}", out var index, false), Is.True, state);
+                return ((SpriteComponent.Layer) sprite.Comp[index]).ShaderPrototype?.Id;
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task GlowDrawsUnshadedTest()
     {

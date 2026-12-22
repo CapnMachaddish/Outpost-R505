@@ -409,6 +409,15 @@ public sealed class GenitalCoverageTest
             }
         }
 
+        // ShowUnderClothing: always drawn below every garment, exposed only when Normal would be. GenitalAnchorLayerTest checks where that is.
+        foreach (var under in bools)
+        {
+            yield return new Row(GenitalVisibility.ShowUnderClothing, undergarmentRemoval, false, under, !under, GenitalLayerSet.BelowClothing);
+            yield return new Row(GenitalVisibility.ShowUnderClothing, undergarmentRemoval, true, under, false, GenitalLayerSet.BelowClothing);
+            yield return new Row(GenitalVisibility.ShowUnderClothing, clothingRemoval, false, under, true, GenitalLayerSet.BelowClothing);
+            yield return new Row(GenitalVisibility.ShowUnderClothing, clothingRemoval, true, under, false, GenitalLayerSet.BelowClothing);
+        }
+
         // ShowThroughClothing: always exposed, drawn Over while clothing covers the region.
         foreach (var mode in modes)
         {

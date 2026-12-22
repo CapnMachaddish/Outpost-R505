@@ -168,6 +168,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.Age = sourceHumanoid.Age;
         targetHumanoid.Height = sourceHumanoid.Height;
         targetHumanoid.Width = sourceHumanoid.Width;
+        targetHumanoid.Density = sourceHumanoid.Density; // WOLFGATE(CharacterSize): copies weigh the same
         SetSex(target, sourceHumanoid.Sex, false, targetHumanoid);
         targetHumanoid.CustomBaseLayers = new(sourceHumanoid.CustomBaseLayers);
         targetHumanoid.MarkingSet = new(sourceHumanoid.MarkingSet);
@@ -503,6 +504,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.Age = profile.Age;
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
+        humanoid.Density = profile.Density; // WOLFGATE(CharacterSize): fitted with the size
 
         // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
         if (profile.Appearance.Height == 1.0f && profile.Appearance.Width == 1.0f)

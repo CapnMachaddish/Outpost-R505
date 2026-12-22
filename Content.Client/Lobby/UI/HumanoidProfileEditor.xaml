@@ -298,6 +298,14 @@
                                         <Label Text="%" VAlign="Center" />
                                         <Button Name="WidthResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
                                     </BoxContainer>
+                                    <!-- WOLFGATE(CharacterSize): how heavy the body is for its size (HumanoidProfileEditor.SizePercent.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-size-density-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
+                                        <Slider Name="DensitySlider" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" ToolTip="{Loc 'wg-size-density-tooltip'}" />
+                                        <LineEdit Name="DensityPercent" MinWidth="44" VerticalAlignment="Center" />
+                                        <Label Text="%" VAlign="Center" />
+                                        <Button Name="DensityResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
+                                    </BoxContainer>
                                     <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" StyleClasses="CreatorFieldLabel" Margin="0 6 0 0" />
                                     <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
                                     <BoxContainer Name="RgbSkinColorContainer" Visible="False" Orientation="Vertical" HorizontalExpand="True" />

@@ -190,9 +190,10 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
             || !HasComp<BodyRigShapeComponent>(carrier) && !HasComp<BodyRigShapeComponent>(load))
             return (walk, sprint);
 
-        // Patients compare by size. Cargo already encodes its burden in the held speed modifier.
+        // Patients compare by size, and a dense one is harder to drag. Cargo already encodes its burden in the held
+        // speed modifier.
         var ratio = HasComp<HumanoidAppearanceComponent>(load)
-            ? LoadRatio(carrier, load)
+            ? LoadRatio(carrier, load) * _shape.Metrics(load).Density
             : _shape.Metrics(carrier).Haul;
         return (Adjusted(walk), Adjusted(sprint));
 

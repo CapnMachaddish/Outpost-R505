@@ -111,6 +111,40 @@ public sealed class CustomMarkingRulesTest
         });
     }
 
+    /// <summary>A facing can be placed apart. What is stored stays readable to a build that only reads the placement's byte.</summary>
+    [Test]
+    public void SidesTest()
+    {
+        var (placement, sides) = CustomMarkingSides.Set(CustomMarkingPlacement.Skin, 0, CustomMarkingArt.East, CustomMarkingPlacement.Hair);
+        (placement, sides) = CustomMarkingSides.Set(placement, sides, CustomMarkingArt.West, CustomMarkingPlacement.Hair);
+        var ears = new CustomMarking(HashA, placement, sides);
+        var packed = CustomMarkingSides.Pack(placement, sides);
+        var (turned, turnedSides) = CustomMarkingSides.Set(placement, sides, CustomMarkingArt.South, CustomMarkingPlacement.Hair);
+        Assert.Multiple(() =>
+        {
+            Assert.That(ears.PlacementAt(CustomMarkingArt.South), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.North), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.East), Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(ears.PlacementAt(CustomMarkingArt.West), Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(CustomMarkingSides.Groups(ears), Is.EqualTo(new[] { (CustomMarkingPlacement.Skin, 3), (CustomMarkingPlacement.Hair, 12) }));
+            Assert.That(CustomMarkingRules.FromStored(CustomMarkingRules.ToStored(new[] { ears })), Is.EqualTo(new[] { ears }));
+            Assert.That((CustomMarkingPlacement) (byte) packed, Is.EqualTo(CustomMarkingPlacement.Skin), "an older build reads the front");
+            Assert.That(CustomMarkingSides.Pack(CustomMarkingPlacement.Hair, 0), Is.EqualTo((int) CustomMarkingPlacement.Hair), "stored as before without sides");
+
+            // The front moves alone; the back keeps its own place.
+            Assert.That(turned, Is.EqualTo(CustomMarkingPlacement.Hair));
+            Assert.That(CustomMarkingSides.At(turned, turnedSides, CustomMarkingArt.North), Is.EqualTo(CustomMarkingPlacement.Skin));
+            Assert.That(CustomMarkingSides.At(turned, turnedSides, CustomMarkingArt.East), Is.EqualTo(CustomMarkingPlacement.Hair));
+
+            // Crafted values: underwear on one side, a placement that doesn't exist, and bits past the last facing.
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.UndergarmentTop, sides), Is.Zero);
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.Skin, (int) CustomMarkingPlacement.UndergarmentTop + 1), Is.Zero);
+            Assert.That(CustomMarkingSides.Clean(CustomMarkingPlacement.Skin, 0xF | 1 << 12), Is.Zero);
+            Assert.That(CustomMarkingRules.Clean(new[] { new CustomMarking(HashA, CustomMarkingPlacement.Skin, 0xF), new CustomMarking(HashA, CustomMarkingPlacement.Skin) }, 8),
+                Has.Count.EqualTo(1), "what comes to the same is worn once");
+        });
+    }
+
     [Test]
     public void ToggleTest()
     {

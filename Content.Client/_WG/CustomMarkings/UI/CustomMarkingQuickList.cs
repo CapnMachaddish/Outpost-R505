@@ -137,14 +137,14 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
             foreach (var entry in library)
             {
                 if (entry.OfferedTo(slot))
-                    AddTile(new CustomMarking(entry.Hash, entry.Placement), entry.Name, entry);
+                    AddTile(entry.ToWorn(), entry.Name, entry);
             }
         }
 
         // Worn markings with no library entry offered here still get a tile, so they can come off.
         foreach (var marking in _worn)
         {
-            if (library == null || !library.Any(entry => entry.OfferedTo(slot) && entry.Hash == marking.Hash && entry.Placement == marking.Placement))
+            if (library == null || !library.Any(entry => entry.OfferedTo(slot) && entry.ToWorn() == marking))
                 AddTile(marking, Loc.GetString("wg-custom-marking-default-name"), null);
         }
     }

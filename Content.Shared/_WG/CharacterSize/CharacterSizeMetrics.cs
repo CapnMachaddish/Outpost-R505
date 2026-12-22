@@ -40,8 +40,12 @@ public readonly record struct BodyMeasurements(int Pixels, int Solid, int Width,
 }
 
 /// <summary>Dimensions relative to baseline. The server and editor use the same modifiers.</summary>
+/// <param name="Density">
+/// The creator's density. Weight, hunger, slips, falls, climbing, footsteps and being dragged follow it. What decides a
+/// fight (stamina, reach, shoves, grabs, toughness, bleeding, speed and gear slowdown) goes by size alone.
+/// </param>
 [Serializable, NetSerializable]
-public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float Width, float Height)
+public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float Width, float Height, float Density = 1f)
 {
     /// <summary>Unmodified species baseline.</summary>
     public static readonly CharacterSizeMetrics Standard = new(1, 1, 1, 1);
@@ -57,8 +61,14 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
         _ => SizeCategory.Massive,
     };
 
+    /// <summary>Physical mass: what the size comes to, times the density.</summary>
+    public float Mass => Math.Min(3f, SizeMass * Density);
+
+    /// <summary>What the density adds to or takes from an ordinary body.</summary>
+    private float Heavy => Density - 1f;
+
     /// <summary>Quarter steps through twice normal mass, then a soft cap at three times normal.</summary>
-    public float Mass => Bulk > 2f
+    private float SizeMass => Bulk > 2f
         ? 3f - 1f / (Bulk - 1f)
         : Math.Max(0.5f, MathF.Round(Bulk * 4f) / 4f);
 
@@ -75,12 +85,12 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
     /// <summary>Tank air and propellant usage. A large body uses at most a fifth more.</summary>
     public float Needs => MassDelta < 0f ? 1f + MassDelta * 0.5f : 1f + Growth * 0.2f;
 
-    /// <summary>Food and water usage. A large body uses at most half as much again.</summary>
-    public float Appetite => MassDelta < 0f ? 1f + MassDelta * 0.5f : 1f + Growth * 0.5f;
+    /// <summary>Food and water usage. A large body uses at most half as much again, and a dense one a tenth on top.</summary>
+    public float Appetite => (MassDelta < 0f ? 1f + MassDelta * 0.5f : 1f + Growth * 0.5f) * (1f + Heavy * 0.5f);
 
     // Mass change for the trade-offs: stepped above the species, capped at double mass even for the largest custom
     // bodies, and a smooth curve below it that reaches a quarter less at the smallest slider size.
-    private float MassDelta => Shrink > 0f ? -0.25f * Shrink : Math.Max(0f, Math.Min(Mass, 2f) - 1f);
+    private float MassDelta => Shrink > 0f ? -0.25f * Shrink : Math.Max(0f, Math.Min(SizeMass, 2f) - 1f);
 
     /// <summary>Bulk below which a body counts as small. A slightly slim body is ordinary.</summary>
     private const float SmallBulk = 0.85f;
@@ -95,7 +105,7 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
     private const float LargestMass = 8f / 3f;
 
     /// <summary>Progress from the species baseline to the largest stock frame, from 0 to 1.</summary>
-    public float Growth => Math.Clamp((Mass - 1f) / (LargestMass - 1f), 0f, 1f);
+    public float Growth => Math.Clamp((SizeMass - 1f) / (LargestMass - 1f), 0f, 1f);
 
     /// <summary>Stamina capacity relative to the species and its other modifiers.</summary>
     public float Stamina => 1f + Growth * 0.2f;
@@ -107,10 +117,10 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
     /// Weight when handling another body or being handled, relative to the species: the stepped mass above it and the
     /// smooth curve below it, down to half at the smallest drawn bodies.
     /// </summary>
-    public float Bodyweight => MassDelta < 0f ? 1f + MassDelta : Math.Max(1f, Mass);
+    public float Bodyweight => MassDelta < 0f ? 1f + MassDelta : Math.Max(1f, SizeMass);
 
     /// <summary>Fraction of a dragged object's slowdown: a tenth more at the smallest slider size, less for a larger body.</summary>
-    public float Haul => MassDelta < 0f ? 1f - MassDelta * 0.4f : 1f / Math.Max(1f, Mass);
+    public float Haul => MassDelta < 0f ? 1f - MassDelta * 0.4f : 1f / Math.Max(1f, SizeMass);
 
     /// <summary>Melee reach. A large body reaches up to a fifth further.</summary>
     public float Reach => 1f + Growth * 0.2f;
@@ -168,13 +178,13 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
     public float ObjectPush => 1f + Math.Max(0f, MassDelta) * 0.2f;
 
     /// <summary>Initial speed after losing footing.</summary>
-    public float SlipMomentum => 1f + MassDelta * 0.1f;
+    public float SlipMomentum => 1f + (MassDelta + Heavy) * 0.1f;
 
     /// <summary>Damage to the falling character on a hard landing.</summary>
-    public float FallImpact => 1f + MassDelta * 0.2f;
+    public float FallImpact => 1f + (MassDelta + Heavy) * 0.2f;
 
     /// <summary>Contribution to a shove contest against a baseline opponent.</summary>
-    public float Resistance => (MassDelta > 0f ? Mass - 1f : MassDelta) * 0.15f;
+    public float Resistance => (MassDelta > 0f ? SizeMass - 1f : MassDelta) * 0.15f;
 
     // Leave ordinary variation alone, then interpolate continuously to the extremes.
     private float Load => Math.Clamp(Bulk - Math.Clamp(Bulk, 0.85f, 1.2f), -0.5f, 1.8f);
@@ -183,10 +193,10 @@ public readonly record struct CharacterSizeMetrics(float Area, float Bulk, float
     public float Agility => 1f - Load * (Load < 0 ? 0.3f : 0.055f);
 
     /// <summary>Time spent climbing and entering vents.</summary>
-    public float Effort => 1f + Load * (Load < 0 ? 0.4f : 0.3f);
+    public float Effort => 1f + Load * (Load < 0 ? 0.4f : 0.3f) + Heavy * 0.3f;
 
     /// <summary>Relative footstep amplitude before footwear and terrain.</summary>
-    public float Footfall => 1f + Load * (Load < 0 ? 0.7f : 0.33f);
+    public float Footfall => 1f + Load * (Load < 0 ? 0.7f : 0.33f) + Heavy * 0.33f;
 
     /// <summary>Whether the body can enter a vent it already has access to.</summary>
     public bool FitsVent => Width < 1.4f;
