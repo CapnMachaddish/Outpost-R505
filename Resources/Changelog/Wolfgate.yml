@@ -13815,3 +13815,20 @@ Entries:
   id: 100841
   time: '2026-12-22T14:49:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1290
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Shuttle consoles have an Engines page that shows every engine and
+        switches them one at a time, by group or all at once.
+    - type: Tweak
+      message: >-
+        Thrusters and gyroscopes can no longer be switched by hand or by linked
+        buttons and switches, only from the Engines page of a shuttle console.
+    - type: Fix
+      message: >-
+        An engine without power no longer stops a ship with enough lift from
+        taking off or entering the atmosphere.
+  id: 100842
+  time: '2026-12-22T15:14:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1277
