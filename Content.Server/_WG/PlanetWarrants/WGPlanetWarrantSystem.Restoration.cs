@@ -114,7 +114,7 @@ public sealed partial class WGPlanetWarrantSystem
             if (amount <= 0)
                 continue;
 
-            if (!_bounties.Deposit(session, amount))
+            if (!_bounties.Deposit(session, amount, world))
             {
                 carry = amount;
                 continue;

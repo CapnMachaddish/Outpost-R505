@@ -7,8 +7,10 @@ using Content.Server.Hands.Systems;
 using Content.Server.Popups;
 using Content.Server.Preferences.Managers;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.SafetyDepositBox.BUI;
 using Content.Shared._WG.SafetyDepositBox.Components;
@@ -254,7 +256,14 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         }
 
         // Withdraw from bank
-        if (cost > 0 && !_bankSystem.TryBankWithdraw(session!, prefs!, profile, (int)(initialBankBalance - bankBalance), out _, true))
+        var paid = cost <= 0;
+        if (!paid)
+        {
+            using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-deposit-box")))
+                paid = _bankSystem.TryBankWithdraw(session!, prefs!, profile, (int)(initialBankBalance - bankBalance), out _, true);
+        }
+
+        if (!paid)
         {
             ConsolePopup(player, Loc.GetString("safety-deposit-console-error-transaction-failed"));
             PlayDenySound(console);

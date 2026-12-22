@@ -169,10 +169,11 @@ namespace Content.Server.Preferences.Managers
 
             // WOLFGATE(Augments) START: a client save can't unlock augments; new priced ones are bought from the bank here
             var wgAugmentsSettled = false;
+            var wgCharges = new List<WgAugmentCharge>(); // WOLFGATE(BankLedger): what was bought and sold back, for the ledger once it is saved
             if (!authoritative && profile is HumanoidCharacterProfile wgAugmented)
             {
                 wgAugmentsSettled = SettleAugments(userId, slot, ref wgAugmented,
-                    curPrefs.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile, wgSentBalance);
+                    curPrefs.Characters.GetValueOrDefault(slot) as HumanoidCharacterProfile, wgSentBalance, wgCharges);
                 profile = wgAugmented;
             }
             // WOLFGATE END
@@ -189,6 +190,7 @@ namespace Content.Server.Preferences.Managers
             var selected = !authoritative && SelectionLocked(userId) ? curPrefs.SelectedCharacterIndex : slot;
             prefsData.Prefs = new PlayerPreferences(profiles, selected, curPrefs.AdminOOCColor);
             // WOLFGATE END
+            var wgUnrecorded = WgHoldCharges(userId, slot, wgCharges); // WOLFGATE(BankLedger): the cached profile carries these, and those of a save that failed
 
             // WOLFGATE(BodyRig) START: its custom body is at hand when it spawns
             if (profile is HumanoidCharacterProfile wgBodied)
@@ -235,12 +237,14 @@ namespace Content.Server.Preferences.Managers
                         var wgSlots = new Dictionary<int, ICharacterProfile>(wgPrefs.Characters) { [slot] = previous };
                         prefsData.Prefs = new PlayerPreferences(wgSlots, wgPrefs.SelectedCharacterIndex, wgPrefs.AdminOOCColor);
                         wgUndoRename();
+                        WgDropCharges(userId, slot, wgCharges); // WOLFGATE(BankLedger): undone with the rest of the edit
                     }
                     throw;
                 }
                 // WOLFGATE END
             }
 
+            WgRecordCharges(userId, slot, wgUnrecorded); // WOLFGATE(BankLedger): the balance they led to is saved now
             // WOLFGATE(Augments): the creator shows the balance, unlocks and dropped augments the save left
             if (wgAugmentsSettled)
                 ResendPreferences(userId, prefsData.Prefs);
@@ -293,6 +297,7 @@ namespace Content.Server.Preferences.Managers
             arr.Remove(slot);
 
             prefsData.Prefs = new PlayerPreferences(arr, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor);
+            var wgUndoForget = _entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Forget(userId.UserId, slot); // WOLFGATE(BankLedger): a new character in the slot starts with an empty ledger
             _entityManager.System<WGFactionLockSystem>().ForgetSlot(userId, slot); // WOLFGATE(FactionLock): the deleted character's lock goes with it
             var wgUndoDelete = _entityManager.System<Content.Server._WG.Contracts.WGContractSystem>().CharacterDeleted(userId, slot, curPrefs.Characters); // WOLFGATE(Contracts): a deleted character's record is set aside, not inherited by a namesake
 
@@ -320,6 +325,7 @@ namespace Content.Server.Preferences.Managers
                     {
                         var wgSlots = new Dictionary<int, ICharacterProfile>(wgPrefs.Characters) { [slot] = curPrefs.Characters[slot] };
                         prefsData.Prefs = new PlayerPreferences(wgSlots, curPrefs.SelectedCharacterIndex, wgPrefs.AdminOOCColor);
+                        wgUndoForget(); // WOLFGATE(BankLedger): the character that stays keeps its waiting rows
                     }
 
                     wgUndoDelete?.Invoke();
@@ -390,6 +396,7 @@ namespace Content.Server.Preferences.Managers
         public void OnClientDisconnected(ICommonSession session)
         {
             _cachedPlayerPrefs.Remove(session.UserId);
+            WgDropCharges(session.UserId); // WOLFGATE(BankLedger): what was never saved is gone with the cached profile
         }
 
         public bool HavePreferencesLoaded(ICommonSession session)

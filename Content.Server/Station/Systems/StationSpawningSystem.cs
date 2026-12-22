@@ -311,6 +311,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (hasBalance)
             {
                 // also spend long-term currency on this
+                using (_wgLedger.Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Loadout)) // WOLFGATE(BankLedger): one ledger row for the loadout's charge
                 _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
             }
             /// End Frontier: overwriting EquipRoleLoadout

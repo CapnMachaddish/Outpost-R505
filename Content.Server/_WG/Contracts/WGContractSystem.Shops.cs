@@ -110,7 +110,7 @@ public sealed partial class WGContractSystem
         if (premium <= 0)
             return;
 
-        Pay(holder, premium);
+        Pay(holder, premium, Loc.GetString(by.Name));
         Tell(holder, Loc.GetString("wg-contract-buy-back", ("contractor", Loc.GetString(by.Name)), ("pay", premium), ("percent", Percent(share))));
     }
 

@@ -73,6 +73,7 @@ namespace Content.Server.Database
         // WOLFGATE END
 
         public DbSet<WolfgateGameScore> WolfgateGameScore { get; set; } = null!; // WOLFGATE(GameHub): best level scores
+        public DbSet<WolfgateBankLedger> WolfgateBankLedger { get; set; } = null!; // WOLFGATE(BankLedger): each character's bank history
         public DbSet<WolfgateContractStanding> WolfgateContractStanding { get; set; } = null!; // WOLFGATE(Contracts): standing with contractors
         public DbSet<WolfgateContractStory> WolfgateContractStory { get; set; } = null!; // WOLFGATE(Contracts): how far each character is through each story
         public DbSet<WolfgatePhoto> WolfgatePhoto { get; set; } = null!; // WOLFGATE(Photography): photo images by hash
@@ -641,6 +642,17 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateCompanyApplication>()
                 .HasIndex(a => new { a.CompanyId, a.ProfileId })
                 .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(BankLedger) START: a character's bank history goes with the character, newest first
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasOne(l => l.Profile)
+                .WithMany()
+                .HasForeignKey(l => l.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasIndex(l => new { l.ProfileId, l.Time });
             // WOLFGATE END
 
             // WOLFGATE(FactionLock) START: a character's faction lock goes with the character
@@ -2450,6 +2462,31 @@ namespace Content.Server.Database
         public string Note { get; set; } = "";
     }
 
+    // WOLFGATE END
+
+    // WOLFGATE(BankLedger) START: one movement of credits in or out of a character's bank account
+    public class WolfgateBankLedger
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public DateTime Time { get; set; }
+
+        /// <summary>WGBankLedgerKind.</summary>
+        public int Kind { get; set; }
+
+        /// <summary>Credits in (positive) or out (negative).</summary>
+        public long Amount { get; set; }
+
+        public long BalanceAfter { get; set; }
+
+        /// <summary>What it was for, such as a ship's or a part's name.</summary>
+        [Required, MaxLength(128)]
+        public string Note { get; set; } = "";
+    }
     // WOLFGATE END
 
     // WOLFGATE(Contracts) START: a character's standing with one contractor of the contract board

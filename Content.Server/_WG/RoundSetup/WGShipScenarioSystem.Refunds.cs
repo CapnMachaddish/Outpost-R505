@@ -15,7 +15,7 @@ public sealed partial class WGShipScenarioSystem
     private readonly List<PendingRefund> _pendingRefunds = new();
     private float _refundRetry;
 
-    private sealed record PendingRefund(NetUserId User, int Slot, int Amount);
+    private sealed record PendingRefund(NetUserId User, int Slot, int Amount, string Vessel);
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -40,6 +40,6 @@ public sealed partial class WGShipScenarioSystem
         var preferences = _preferences.GetPreferencesOrNull(refund.User);
         return preferences != null && preferences.Characters.TryGetValue(refund.Slot, out var current) &&
                current is HumanoidCharacterProfile profile && profile.BankBalance <= int.MaxValue - refund.Amount &&
-               _bank.TryBankDeposit(session, preferences, profile, refund.Amount, out _);
+               RefundDeposit(session, preferences, profile, refund);
     }
 }

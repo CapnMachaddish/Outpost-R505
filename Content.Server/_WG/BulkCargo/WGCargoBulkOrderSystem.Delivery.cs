@@ -291,7 +291,10 @@ public sealed partial class WGCargoBulkOrderSystem
         var refund = order.Refund;
         var paid = refund <= 0 || refundPaid;
         if (!paid && !TerminatingOrDeleted(order.Buyer))
-            paid = _bank.TryBankDeposit(order.Buyer, refund, tax: false);
+        {
+            using (RefundReason())
+                paid = _bank.TryBankDeposit(order.Buyer, refund, tax: false);
+        }
 
         if (!paid && refund > 0)
         {
@@ -324,6 +327,7 @@ public sealed partial class WGCargoBulkOrderSystem
                 || TerminatingOrDeleted(body))
                 continue;
 
+            using var ledgerReason = RefundReason();
             if (_bank.TryBankDeposit(body, _unpaidRefunds[user], tax: false))
                 _unpaidRefunds.Remove(user);
         }

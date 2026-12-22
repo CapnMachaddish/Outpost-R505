@@ -2,8 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Audio;
+using Content.Server._WG.BankLedger;
 using Content.Server.Power.Components;
 using Content.Server.Radio.EntitySystems;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Drydock;
 using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
@@ -788,8 +790,11 @@ public sealed partial class WGDrydockSystem
     /// <summary>Banks a refund to the job's payer, if the payer still exists.</summary>
     private void Refund(WGDrydockJobComponent job, int amount)
     {
-        if (amount > 0 && job.Payer is { } payer && !TerminatingOrDeleted(payer))
-            _bank.TryBankDeposit(payer, amount, false);
+        if (amount <= 0 || job.Payer is not { } payer || TerminatingOrDeleted(payer))
+            return;
+
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-drydock"));
+        _bank.TryBankDeposit(payer, amount, false);
     }
 
     /// <summary>

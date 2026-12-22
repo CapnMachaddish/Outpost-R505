@@ -125,6 +125,7 @@ public sealed partial class BankCommand : IConsoleCommand
             return;
         }
 
+        using var ledgerReason = _entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Admin); // WOLFGATE(BankLedger): the ledger says an admin made this change
         bool success;
         int? newBalance = null;
 
@@ -221,13 +222,25 @@ public sealed partial class BankCommand : IConsoleCommand
         // Use the new offline bank methods
         if (amount > 0)
         {
-            success = await bankSystem.TryBankDepositOffline(userId, prefs, profile, amount);
+            // WOLFGATE(BankLedger) START: the ledger says an admin made this change; the call keeps the label across its save
+            Task<bool> wgDeposit;
+            using (_entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Admin))
+                wgDeposit = bankSystem.TryBankDepositOffline(userId, prefs, profile, amount);
+            success = await wgDeposit;
+            // success = await bankSystem.TryBankDepositOffline(userId, prefs, profile, amount);
+            // WOLFGATE END
             if (success)
                 newBalance = currentBalance + amount;
         }
         else
         {
-            success = await bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount));
+            // WOLFGATE(BankLedger) START: the ledger says an admin made this change; the call keeps the label across its save
+            Task<bool> wgWithdraw;
+            using (_entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Admin))
+                wgWithdraw = bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount));
+            success = await wgWithdraw;
+            // success = await bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount));
+            // WOLFGATE END
             if (success)
                 newBalance = currentBalance - Math.Abs(amount);
         }

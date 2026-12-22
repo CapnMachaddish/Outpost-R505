@@ -480,6 +480,7 @@ public sealed partial class WGCompanySystem : EntitySystem
             Note = note.Length > 128 ? note[..128] : note,
         };
         company.Ledger.Insert(0, entry);
+        _economyDump.Company(company.Id, company.Name, entry);
         if (company.Ledger.Count > WGStoredCompany.LedgerCache)
             company.Ledger.RemoveAt(company.Ledger.Count - 1);
         Track(_db.RecordCompanyTransactionAsync(entry));

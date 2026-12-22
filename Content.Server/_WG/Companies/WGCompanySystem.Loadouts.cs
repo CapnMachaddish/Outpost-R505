@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared.Clothing;
 using Content.Shared.Hands.EntitySystems;
@@ -70,7 +71,7 @@ public sealed partial class WGCompanySystem
             var price = Math.Max(0, loadout.Price);
             if (price <= budget - companyPaid)
                 companyPaid += price;
-            else if (WithdrawFromMember(session, body, member, price))
+            else if (WithdrawFromMember(session, body, company, member, price))
                 memberPaid += price;
             else
             {
@@ -105,10 +106,11 @@ public sealed partial class WGCompanySystem
             _chat.DispatchServerMessage(session, Loc.GetString("wg-company-loadout-missed", ("items", string.Join(", ", missed))));
     }
 
-    private bool WithdrawFromMember(ICommonSession session, EntityUid body, Member member, int amount)
+    private bool WithdrawFromMember(ICommonSession session, EntityUid body, Company company, Member member, int amount)
     {
         if (amount <= 0)
             return true;
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Loadout, company.Name);
         if (HasComp<BankAccountComponent>(body))
             return _bank.TryBankWithdraw(body, amount);
         return _preferences.GetPreferencesOrNull(session.UserId) is { } prefs &&

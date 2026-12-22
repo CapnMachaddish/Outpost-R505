@@ -5,6 +5,7 @@ using Content.Server._WG.ShipCommand;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Contracts;
 using Content.Shared._WG.Drydock;
 using Content.Shared.Database;
@@ -165,6 +166,7 @@ public sealed partial class WGContractSystem
 
         var contractor = callIn.Contractor.Id;
         var price = CallInPrice(holder, callIn);
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Contract, Loc.GetString(callIn.Name));
         if (price > 0 && !_bank.TryBankWithdraw(mob, price))
             return Loc.GetString("wg-contract-callin-locked-thalers", ("pay", price));
 

@@ -7,8 +7,11 @@ using Content.Client._WG.Augments.UI;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.Server._WG.Augments;
+using Content.Server._WG.BankLedger;
+using Content.Server.Database;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Biotype;
 using Content.Shared.Preferences;
 using Robust.Client.State;
@@ -133,6 +136,15 @@ public sealed class AugmentKeepOwnedTest
             Assert.That(Stored().BankBalance, Is.EqualTo(Balance + WGAugmentRules.Refund(server.ProtoMan.Index(Blade))));
             Assert.That(Stored().AugmentSales, Is.Empty, "The sale stayed on the profile.");
         });
+
+        // The bank ledger has the sale, once it is saved.
+        Task flush = default!;
+        await server.WaitPost(() => flush = server.System<WGBankLedgerSystem>().FlushAsync());
+        await PoolManager.WaitUntil(server, () => flush.IsCompleted, 300);
+        var ledger = await server.ResolveDependency<IServerDbManager>().GetBankLedgerAsync(user.UserId, slot, 1);
+        Assert.That(ledger, Has.Count.EqualTo(1));
+        Assert.That((WGBankLedgerKind) ledger[0].Kind, Is.EqualTo(WGBankLedgerKind.Cyberware));
+        Assert.That(ledger[0].Amount, Is.EqualTo(WGAugmentRules.Refund(server.ProtoMan.Index(Blade))));
 
         await pair.CleanReturnAsync();
     }

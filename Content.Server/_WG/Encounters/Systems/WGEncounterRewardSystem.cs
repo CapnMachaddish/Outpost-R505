@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
@@ -10,6 +11,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.KillTracking;
 using Content.Server.Stack;
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Encounters;
 using Content.Shared.Database;
@@ -47,6 +49,7 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
     [Dependency] private WGCrewShipStatusSystem _status = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private Content.Server._WG.Companies.WGCompanySystem _companies = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -182,10 +185,13 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
 
         // A deposit that fails, with no bank account or deposits off, pays nothing and keeps the allowance.
         var cut = _companies.CutFor(session, paid);
-        if (!_bank.TryBankDeposit(mob, paid - cut, false))
+        using (_ledger.Reason(WGBankLedgerKind.Reward, company))
         {
-            Refund(session.UserId, paid);
-            return;
+            if (!_bank.TryBankDeposit(mob, paid - cut, false))
+            {
+                Refund(session.UserId, paid);
+                return;
+            }
         }
         _companies.PayCut(session, cut, "bounty");
 
@@ -681,7 +687,10 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
 
             // A deposit that fails, with no bank account or deposits off, pays nothing and keeps the allowance.
             var cut = _companies.CutFor(session, paid);
-            if (paid > 0 && !_bank.TryBankDeposit(mob, paid - cut, false))
+            bool deposited;
+            using (_ledger.Reason(WGBankLedgerKind.Reward, name))
+                deposited = paid <= 0 || _bank.TryBankDeposit(mob, paid - cut, false);
+            if (!deposited)
             {
                 if (!uncapped)
                     Refund(session.UserId, paid);

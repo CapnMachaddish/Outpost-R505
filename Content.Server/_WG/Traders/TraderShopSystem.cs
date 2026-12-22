@@ -1,4 +1,6 @@
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using System.Linq;
 using System.Text;
@@ -188,6 +190,7 @@ public sealed partial class TraderShopSystem : EntitySystem
 
         var total = whole;
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Name(trader));
         if (!_trader.TryTakePayment(trader, customer, total, out var tendered, out var change))
             return false;
 

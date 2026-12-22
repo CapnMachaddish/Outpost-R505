@@ -1,6 +1,7 @@
 using System.Text;
 using System.Linq;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._Mono.Shipyard;
 using Content.Server._WG.Shipyard;
@@ -13,6 +14,7 @@ using Content.Shared.Access.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Traders;
 using System.Threading.Tasks;
 using Robust.Server.GameObjects;
@@ -335,7 +337,11 @@ public sealed partial class TraderUsedShipsSystem : EntitySystem
         }
 
         // Counter cash first, the bank for the rest; an Ironman's frozen account refuses and the cash stays put.
-        if (!_trader.TryTakePayment(traderEnt, args.Actor, listing.Price))
+        bool paid;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, listing.ShipName))
+            paid = _trader.TryTakePayment(traderEnt, args.Actor, listing.Price);
+
+        if (!paid)
         {
             QueueDel(shuttle.Value);
             return;
@@ -353,7 +359,8 @@ public sealed partial class TraderUsedShipsSystem : EntitySystem
             }
             else
             {
-                _bank.TryBankDeposit(args.Actor, listing.Price, tax: false);
+                using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-used-ship")))
+                    _bank.TryBankDeposit(args.Actor, listing.Price, tax: false);
                 _trader.SayAndShow(traderEnt, Loc.GetString("trader-used-deed-failed"));
             }
 

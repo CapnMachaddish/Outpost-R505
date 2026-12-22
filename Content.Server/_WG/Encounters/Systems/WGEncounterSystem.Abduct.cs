@@ -1,10 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Hailing;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.Numob;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.NpcCrew;
@@ -818,8 +820,14 @@ public sealed partial class WGEncounterSystem
         bool handover = false)
     {
         var ransom = abduct.Config.Ransom;
-        if (abduct.Prisoner == null || !_bank.TryBankWithdraw(payer, ransom))
+        if (abduct.Prisoner == null)
             return false;
+
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-ransom")))
+        {
+            if (!_bank.TryBankWithdraw(payer, ransom))
+                return false;
+        }
 
         abduct.Ransoms++;
         abduct.Collected += ransom;

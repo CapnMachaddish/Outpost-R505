@@ -4,9 +4,11 @@ using Content.Server._DV.Mail.EntitySystems;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Mail.Components;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Server.Administration.Logs;
 using Content.Server.CartridgeLoader;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Paintings;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Database;
@@ -233,6 +235,7 @@ public sealed partial class WGArtAppSystem : EntitySystem
         }
 
         var price = _cfg.GetCVar(WGPaintingCVars.OrderPrice);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-painting"));
         if (price > 0 && !_bank.TryBankWithdraw(user, price))
         {
             _popup.PopupEntity(Loc.GetString("wg-art-app-order-funds", ("price", price)), user, user,

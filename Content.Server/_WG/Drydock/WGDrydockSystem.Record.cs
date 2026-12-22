@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.ShipRepair;
+using Content.Server._WG.BankLedger;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Drydock;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Cargo.Components;
@@ -146,6 +148,7 @@ public sealed partial class WGDrydockSystem
             return false;
         }
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-drydock"));
         if (!TryCharge(console, comp, actor, price))
             return false;
 

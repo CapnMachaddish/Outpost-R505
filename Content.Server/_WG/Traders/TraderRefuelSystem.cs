@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Content.Server._WG.BankLedger;
 using Content.Server.GameTicking;
 using Content.Server.Ame.Components;
 using Content.Server.Ame.EntitySystems;
@@ -10,6 +11,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Traders;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -140,6 +142,7 @@ public sealed partial class TraderRefuelSystem : EntitySystem
         // Priced for the customer like any counter: a rank's rate, or a credit note in hand.
         var listTotal = total;
         total = _shipServices.Quote(ent.Owner, customer, Content.Shared._WG.ShipCommand.WGShipServiceKind.Counter, total, out var rule);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-refuel"));
         if (!_trader.TryTakePayment(traderEnt, customer, total, out var tendered, out var change))
             return;
 

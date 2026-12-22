@@ -501,6 +501,7 @@ namespace Content.Server.VendingMachines
                     // WOLFGATE: a free vend skips the cash payment, which logs a zero amount as invalid
                     paidFully = totalPrice > 0 && _cash.TryCashPayment(uid, totalPrice, out var _, true); // Mono - Attempt to pay with cash before credit
 
+                    using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Purchase, Name(uid)); // WOLFGATE(BankLedger): the ledger names the vending machine
                     if (totalPrice > cashSlotBalance && !HasComp<IronmanComponent>(sender))
                         paidFully = _bankSystem.TryBankWithdraw(sender, totalPrice - cashSlotBalance); // Mono - if cash was not enough, pay the difference with credit
 

@@ -17,6 +17,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Content.Shared._WG.BankLedger;
 
 namespace Content.Server._WG.StationRoles;
 
@@ -25,6 +26,7 @@ public sealed partial class WGStationSalarySystem : EntitySystem
 {
     [Dependency] private IAfkManager _afk = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private Content.Server._WG.BankLedger.WGBankLedgerSystem _bankLedger = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private WGRoundSetupSystem _crews = default!;
     [Dependency] private IServerPreferencesManager _preferences = default!;
@@ -156,6 +158,7 @@ public sealed partial class WGStationSalarySystem : EntitySystem
     /// <summary>Deposits into the spawned character's bank, keeping the body's balance in step when it is the selected one.</summary>
     private bool Deposit(EntityUid body, WGStationRoleComponent role, ICommonSession session, int amount)
     {
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Salary);
         if (_preferences.GetPreferencesOrNull(session.UserId) is not { } prefs)
             return false;
         if (prefs.SelectedCharacterIndex == role.Slot && HasComp<BankAccountComponent>(body))

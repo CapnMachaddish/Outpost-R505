@@ -141,7 +141,7 @@ public sealed partial class WGShipbreakerWarrantSystem : EntitySystem
         foreach (var session in hunters)
         {
             var amount = share + carry;
-            if (amount <= 0 || !_bounties.Deposit(session, amount))
+            if (amount <= 0 || !_bounties.Deposit(session, amount, name))
             {
                 carry = amount;
                 continue;

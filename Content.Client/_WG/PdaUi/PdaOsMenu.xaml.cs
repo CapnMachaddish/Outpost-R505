@@ -113,7 +113,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         WireInfoRow(WarLevelLabel, () => _warLevel);
         WireInfoRow(StationTimeLabel, () => _shiftTime);
         WireInfoRow(CurrentDateLabel, () => _currentDate);
-        WireInfoRow(BalanceLabel, () => _balance);
+        // The balance opens the bank ledger rather than copying itself (#1347).
+        BalanceLabel.OnPressed += _ => IoCManager.Resolve<IEntityManager>().System<Content.Client._WG.BankLedger.WGBankLedgerSystem>().Open();
         WireInfoRow(ShuttleDeedLabel, () => _shuttleDeed);
     }
 

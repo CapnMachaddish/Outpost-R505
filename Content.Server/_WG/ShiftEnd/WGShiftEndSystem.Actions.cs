@@ -1,8 +1,10 @@
 using Content.Server._NF.CryoSleep;
+using Content.Server._WG.BankLedger;
 using Content.Server.Station.Components;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.SafetyDepositBox.Components;
 using Content.Shared._WG.ScratchTickets;
 using Content.Shared.Database;
@@ -51,6 +53,7 @@ public sealed partial class WGShiftEndSystem
         if (Actor(session) is not { } body || amount <= 0)
             return;
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-shift-end"));
         if (!_bank.TryBankWithdraw(body, amount))
         {
             Tell(body, Loc.GetString("bank-atm-menu-transaction-denied"));
@@ -102,7 +105,11 @@ public sealed partial class WGShiftEndSystem
             }
         }
 
-        if (!_bank.TryBankDeposit(body, Math.Max(0, deposit)))
+        bool deposited;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-shift-end")))
+            deposited = _bank.TryBankDeposit(body, Math.Max(0, deposit));
+
+        if (!deposited)
         {
             Tell(body, Loc.GetString("bank-atm-menu-transaction-denied"));
             return;

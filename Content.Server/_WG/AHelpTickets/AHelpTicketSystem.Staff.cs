@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text.RegularExpressions;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.IdReissue;
 using Content.Server._WG.ShipAdmin;
 using Content.Server._WG.Unstuck;
@@ -8,6 +9,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Preferences.Managers;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.AHelpTickets;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Chat;
@@ -358,10 +360,14 @@ public sealed partial class AHelpTicketSystem
             return;
         }
 
-        if (msg.Charge && price > 0 && !_bank.TryBankWithdraw(body, price))
+        if (msg.Charge && price > 0)
         {
-            _bwoink.WGStaffLine(msg.Player, Loc.GetString("wg-ahelp-loadout-broke", ("price", price)), playSound: false);
-            return;
+            using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Loadout, Loc.GetString("wg-bank-ledger-note-staff-reissue"));
+            if (!_bank.TryBankWithdraw(body, price))
+            {
+                _bwoink.WGStaffLine(msg.Player, Loc.GetString("wg-ahelp-loadout-broke", ("price", price)), playSound: false);
+                return;
+            }
         }
 
         var coordinates = Transform(body).Coordinates;

@@ -74,6 +74,7 @@ public sealed partial class MarketSystem
 
         // Withdraw spesos from player
         var spawnCost = int.Abs(MarketDataExtensions.GetMarketValue(consoleComponent.CartDataList, marketMod));
+        using var ledgerReason = EntityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-market-crate")); // WOLFGATE(BankLedger): the ledger says this was a market crate
         if (!_bankSystem.TryBankWithdraw(player, spawnCost))
         {
             _popup.PopupEntity(Loc.GetString("market-insufficient-funds"), consoleUid, player);

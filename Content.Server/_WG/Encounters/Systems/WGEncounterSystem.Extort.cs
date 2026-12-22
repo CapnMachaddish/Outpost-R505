@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Hailing;
 using Content.Server._WG.NpcCrew.Components;
@@ -9,6 +10,7 @@ using Content.Server._WG.NpcDialogue;
 using Content.Server.Administration.Logs;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.NpcCrew;
@@ -351,7 +353,10 @@ public sealed partial class WGEncounterSystem
         }
 
         // The whole toll or none of it: a ship that cannot cover it has refused.
-        if (!_bank.TryBankWithdraw(args.ChooserEntity, toll))
+        bool tollPaid;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-pirate-toll")))
+            tollPaid = _bank.TryBankWithdraw(args.ChooserEntity, toll);
+        if (!tollPaid)
         {
             ExtortSay(extort, "short", ("toll", toll));
             Board(encounter, key, ship, extort);

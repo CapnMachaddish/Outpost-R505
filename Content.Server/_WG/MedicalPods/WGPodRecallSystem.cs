@@ -1,11 +1,13 @@
 using Content.Server._NF.Bank;
 using Content.Server._NF.Medical.Components;
+using Content.Server._WG.BankLedger;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Server.Storage.Components;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._Shitmed.Medical.Surgery;
+using Content.Shared._WG.BankLedger;
 using Content.Shared.Popups;
 using Content.Shared.Salvage.Fulton;
 using Content.Shared.Storage.Components;
@@ -232,6 +234,7 @@ public sealed partial class WGPodRecallSystem : EntitySystem
         RemCompDeferred<WGRecalledPodComponent>(ent);
 
         // A medic who opens a pod they sent in themselves has the bounty.
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Reward, Loc.GetString("wg-bank-ledger-note-pod-recall"));
         if (fee <= 0 || finder == medic || TerminatingOrDeleted(finder) || !_bank.TryBankDeposit(finder, fee))
             return;
 

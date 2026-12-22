@@ -145,7 +145,7 @@ public sealed partial class WGPlanetWarrantSystem
             if (amount <= 0)
                 continue;
 
-            if (!_bounties.Deposit(session, amount))
+            if (!_bounties.Deposit(session, amount, warrant.Name))
             {
                 carry = amount;
                 continue;

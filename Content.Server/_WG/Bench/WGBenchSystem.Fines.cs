@@ -1,9 +1,11 @@
 using System.Linq;
+using Content.Server._WG.BankLedger;
 using Content.Server.Stack;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Bank.Events;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
 using Content.Shared.Preferences;
@@ -21,6 +23,7 @@ namespace Content.Server._WG.Bench;
 public sealed partial class WGBenchSystem
 {
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private StackSystem _stacks = default!;
 
     private static readonly ProtoId<StackPrototype> CashStack = "Credit";
@@ -40,7 +43,7 @@ public sealed partial class WGBenchSystem
     {
         _bank.TryGetBalance(session, out var balance);
         var take = WGBenchMath.Collect(balance, ticket.Total);
-        if (take > 0 && Take(session, take))
+        if (take > 0 && Take(session, take, "wg-bank-ledger-note-bench-fine"))
         {
             ticket.Paid = take;
             _bank.TrySectorDeposit(_nfsd, take, LedgerEntryType.StationDepositFines);
@@ -101,7 +104,7 @@ public sealed partial class WGBenchSystem
             var gained = debtor.Pending;
             debtor.Pending = 0;
             var cut = WGBenchMath.Garnish(gained, share, Owed(user));
-            if (cut <= 0 || SessionOf(user) is not { } session || !Take(session, cut))
+            if (cut <= 0 || SessionOf(user) is not { } session || !Take(session, cut, "wg-bank-ledger-note-wage-garnish"))
                 continue;
 
             _bank.TrySectorDeposit(_nfsd, cut, LedgerEntryType.StationDepositFines);
@@ -131,7 +134,7 @@ public sealed partial class WGBenchSystem
         if (!HasComp<IronmanComponent>(debtor) && _bank.TryGetBalance(session, out var balance))
         {
             var take = WGBenchMath.Collect(balance, owed);
-            if (take > 0 && Take(session, take))
+            if (take > 0 && Take(session, take, "wg-bank-ledger-note-bench-fine"))
                 paid = take;
         }
 
@@ -227,9 +230,10 @@ public sealed partial class WGBenchSystem
         return _players.TryGetSessionById(user, out var session) ? session : null;
     }
 
-    /// <summary>Withdraws from a player's bank, through their body if it carries the account so it shows at once.</summary>
-    private bool Take(ICommonSession session, int amount)
+    /// <summary>Withdraws from a player's bank, through their body if it carries the account so it shows at once; the bank ledger notes it as a fine.</summary>
+    private bool Take(ICommonSession session, int amount, LocId note)
     {
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Fine, Loc.GetString(note));
         if (session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))
             return _bank.TryBankWithdraw(body, amount);
 
@@ -246,6 +250,7 @@ public sealed partial class WGBenchSystem
             return true;
         }
 
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-bench-fine"));
         if (session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))
             return _bank.TryBankDeposit(body, amount, tax: false);
 

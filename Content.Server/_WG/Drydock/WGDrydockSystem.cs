@@ -4,6 +4,7 @@ using Content.Shared._WG.ShipCommand;
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Planets.Flight;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Server.Cargo.Systems;
@@ -17,6 +18,7 @@ using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Drydock;
 using Content.Shared._WG.ShipRepair;
 using Content.Shared.Damage;
@@ -934,6 +936,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
 
         var basePrice = price;
         price = _shipServices.Quote(uid, args.Actor, WGShipServiceKind.Drydock, basePrice, out var rule);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-drift-cleaning"));
         if (price > 0 && !TryCharge(uid, comp, args.Actor, price))
             return;
 
@@ -991,7 +994,11 @@ public sealed partial class WGDrydockSystem : EntitySystem
         // A commanded ship's price rules set what this customer pays; a free job charges nothing.
         var basePrice = WorkPrice(console, ship, comp, upgrade, items);
         var price = _shipServices.Quote(console, actor, WGShipServiceKind.Drydock, basePrice, out var rule);
-        if (price > 0 && !TryCharge(console, comp, actor, price))
+        bool charged;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-drydock")))
+            charged = price <= 0 || TryCharge(console, comp, actor, price);
+
+        if (!charged)
             return false;
 
         StartJob(console, comp, ship, actor, items, price, refundScale: basePrice > 0 ? price / (float) basePrice : 1f);

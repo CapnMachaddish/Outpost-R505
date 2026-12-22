@@ -1,4 +1,5 @@
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server.Administration.Logs;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -6,6 +7,7 @@ using Content.Server.Stack;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ScratchTickets;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Database;
@@ -32,6 +34,7 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -198,7 +201,9 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
         bool hand = false)
     {
         // An Ironman's account is frozen: the money comes out as cash.
-        var banked = !HasComp<IronmanComponent>(user) && _bank.TryBankDeposit(user, ticket.Comp.Prize, false);
+        bool banked;
+        using (_ledger.Reason(WGBankLedgerKind.Reward, Loc.GetString("wg-bank-ledger-note-scratch-ticket")))
+            banked = !HasComp<IronmanComponent>(user) && _bank.TryBankDeposit(user, ticket.Comp.Prize, false);
         if (!banked)
         {
             var cash = _stack.Spawn(ticket.Comp.Prize, CashStack, cashAt);

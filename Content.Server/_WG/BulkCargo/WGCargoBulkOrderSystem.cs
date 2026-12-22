@@ -1,9 +1,11 @@
 using System.Numerics;
 using Content.Shared.GameTicking;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server.Shuttles.Components;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Shared._Mono.Traits.Physical;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.BulkCargo;
 using Content.Shared._WG.TradeGoods;
 using Robust.Shared.Map;
@@ -24,6 +26,7 @@ public sealed partial class WGCargoBulkOrderSystem : EntitySystem
     [Dependency] private WGTradeMarketSystem _market = default!;
     [Dependency] private WGCargoDeliveryZoneSystem _zones = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -146,8 +149,15 @@ public sealed partial class WGCargoBulkOrderSystem : EntitySystem
         if (!_unpaidRefunds.TryGetValue(args.Player.UserId, out var amount))
             return;
 
+        using var ledgerReason = RefundReason();
         if (_bank.TryBankDeposit(args.Mob, amount, tax: false))
             _unpaidRefunds.Remove(args.Player.UserId);
+    }
+
+    /// <summary>Labels the bank deposit it is open around as a bulk order refund.</summary>
+    private WGBankLedgerSystem.ReasonScope RefundReason()
+    {
+        return _ledger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-bulk-order"));
     }
 
     public override void Update(float frameTime)

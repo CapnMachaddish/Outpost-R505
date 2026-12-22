@@ -19,6 +19,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Content.Shared._WG.BankLedger;
 
 namespace Content.Server._WG.Savings;
 
@@ -28,6 +29,7 @@ namespace Content.Server._WG.Savings;
 public sealed partial class WGSavingsSystem : EntitySystem
 {
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private Content.Server._WG.BankLedger.WGBankLedgerSystem _bankLedger = default!;
     [Dependency] private MonoCoinsManager _coins = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -144,7 +146,11 @@ public sealed partial class WGSavingsSystem : EntitySystem
             var before = bank.Balance;
             if (toSavings)
             {
-                if (!_bank.TryBankWithdraw(player, amount))
+                bool moved;
+                using (_bankLedger.Reason(WGBankLedgerKind.Savings))
+                    moved = _bank.TryBankWithdraw(player, amount);
+
+                if (!moved)
                 {
                     Deny(atm, player, "bank-atm-menu-transaction-denied");
                     return;
@@ -157,7 +163,11 @@ public sealed partial class WGSavingsSystem : EntitySystem
                 saved = _coins.AddMonoCoinsAsync(user, -amount);
 
                 // Taxed like any deposit: what the tax takes goes straight back to savings.
-                if (!_bank.TryBankDeposit(player, amount))
+                bool moved;
+                using (_bankLedger.Reason(WGBankLedgerKind.Savings))
+                    moved = _bank.TryBankDeposit(player, amount);
+
+                if (!moved)
                 {
                     await saved;
                     await _coins.AddMonoCoinsAsync(user, amount);

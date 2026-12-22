@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server._NF.BountyContracts;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -11,6 +12,7 @@ using Content.Server.Preferences.Managers;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.BountyContracts;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Damage;
@@ -47,6 +49,7 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private BountyContractSystem _board = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private Content.Server._WG.Companies.WGCompanySystem _companies = default!;
     [Dependency] private Content.Server._WG.Contracts.WGContractSystem _contracts = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
@@ -378,23 +381,25 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
         return _prefs.TryGetCachedPreferences(session.UserId, out var prefs) && prefs.SelectedCharacter is HumanoidCharacterProfile;
     }
 
-    /// <summary>Pays into a helper's account: their body's, or as a ghost their character's.</summary>
-    public bool Deposit(ICommonSession session, int amount)
+    /// <summary>Pays into a helper's account: their body's, or as a ghost their character's. The note names what it paid for in the bank ledger.</summary>
+    public bool Deposit(ICommonSession session, int amount, string? note = null)
     {
+        note ??= Loc.GetString("wg-bank-ledger-note-bounty");
         // A member's company takes its cut of the bounty once the rest is paid.
         var cut = _companies.CutFor(session, amount);
-        if (!DepositAll(session, amount - cut))
+        if (!DepositAll(session, amount - cut, note))
             return false;
         _companies.PayCut(session, cut, "bounty");
         return true;
     }
 
-    private bool DepositAll(ICommonSession session, int amount)
+    private bool DepositAll(ICommonSession session, int amount, string note)
     {
         // An Ironman's account is frozen: their share waits in cash at a contracts board.
         if (_contracts.TryHoldCash(session, amount))
             return true;
 
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Reward, note);
         if (session.AttachedEntity is { } mob && HasComp<BankAccountComponent>(mob))
             return _bank.TryBankDeposit(mob, amount, false);
 
@@ -429,7 +434,7 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
             if (amount <= 0)
                 continue;
 
-            if (!Deposit(session, amount))
+            if (!Deposit(session, amount, bounty.Name))
             {
                 carry = amount;
                 continue;

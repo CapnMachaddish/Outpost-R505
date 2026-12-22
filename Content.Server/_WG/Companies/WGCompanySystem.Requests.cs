@@ -4,6 +4,7 @@ using Content.Server._NF.Bank;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Database;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.RoundSetup;
 using Robust.Shared.Enums;
@@ -352,13 +353,20 @@ public sealed partial class WGCompanySystem
             return ("wg-company-error-hours", null);
         // The fee is taken first and refunded if the company can't be made.
         var fee = Math.Max(0, _config.GetCVar(WGCompanyCVars.CreateFee));
-        if (fee > 0 && (_preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-                        !_bank.TryBankWithdraw(session, prefs, character.Profile, fee, out _)))
-            return ("wg-company-error-create-fee", null);
+        if (fee > 0)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-company-registration"));
+            if (_preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
+                !_bank.TryBankWithdraw(session, prefs, character.Profile, fee, out _))
+                return ("wg-company-error-create-fee", null);
+        }
         var (error, made) = await CreateRow(character, name, tag, description, msg);
         if (error != null && fee > 0 && _preferences.GetPreferencesOrNull(character.User) is { } refund &&
             refund.Characters.GetValueOrDefault(character.Slot) is Content.Shared.Preferences.HumanoidCharacterProfile current)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-company-registration"));
             _bank.TryBankDeposit(session, refund, current, fee, out _);
+        }
         return (error, made);
     }
 
@@ -593,9 +601,13 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-frozen";
         if (IsFactionProfile(character.ProfileId))
             return "wg-company-error-faction";
-        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-            !_bank.TryBankWithdraw(session, prefs, character.Profile, amount, out _))
+        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs)
             return "wg-company-error-funds";
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            if (!_bank.TryBankWithdraw(session, prefs, character.Profile, amount, out _))
+                return "wg-company-error-funds";
+        }
         Transact(company, WGCompanyLedgerKind.Deposit, amount, you.Profile, you.Name);
         success = "wg-company-deposited";
         return null;
@@ -631,9 +643,13 @@ public sealed partial class WGCompanySystem
         var owner = you.Profile == company.Owner;
         if (!WGCompanyPolicy.WithinWithdrawCap(owner, RankOf(company, you)?.WithdrawCap ?? 0, WithdrawnToday(company, you.User), amount))
             return "wg-company-error-cap";
-        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs ||
-            !_bank.TryBankDeposit(session, prefs, character.Profile, amount, out _))
+        if (!_players.TryGetSessionById(character.User, out var session) || _preferences.GetPreferencesOrNull(character.User) is not { } prefs)
             return "wg-company-error-failed";
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            if (!_bank.TryBankDeposit(session, prefs, character.Profile, amount, out _))
+                return "wg-company-error-failed";
+        }
         Transact(company, WGCompanyLedgerKind.Withdraw, -amount, you.Profile, you.Name);
         if (!owner)
         {
@@ -662,10 +678,14 @@ public sealed partial class WGCompanySystem
         if (!_players.TryGetSessionById(member.User, out var session) || _preferences.GetPreferencesOrNull(member.User) is not { } prefs ||
             prefs.Characters.GetValueOrDefault(member.Slot) is not Content.Shared.Preferences.HumanoidCharacterProfile profile)
             return "wg-company-error-offline";
-        var paid = prefs.SelectedCharacterIndex == member.Slot && session.AttachedEntity is { } body &&
+        bool paid;
+        using (_bankLedger.Reason(WGBankLedgerKind.Company, company.Name))
+        {
+            paid = prefs.SelectedCharacterIndex == member.Slot && session.AttachedEntity is { } body &&
                    HasComp<Content.Shared._NF.Bank.Components.BankAccountComponent>(body)
-            ? _bank.TryBankDeposit(body, amount, false)
-            : _bank.TryBankDeposit(session, prefs, profile, amount, out _);
+                ? _bank.TryBankDeposit(body, amount, false)
+                : _bank.TryBankDeposit(session, prefs, profile, amount, out _);
+        }
         if (!paid)
             return "wg-company-error-failed";
         Transact(company, WGCompanyLedgerKind.Payment, -amount, owner.Profile, owner.Name, text.Length > 0 ? $"{member.Name}: {text}" : member.Name);
