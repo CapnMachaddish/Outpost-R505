@@ -1870,6 +1870,15 @@ namespace Content.Client.Lobby.UI
             };
             // WOLFGATE END
 
+            // WOLFGATE(CustomItems) START: name and description written for a loadout item
+            _loadoutWindow.OnLoadoutTextChanged += (loadoutGroup, loadoutProto, name, description) =>
+            {
+                roleLoadout.SetWGCustomText(loadoutGroup, loadoutProto, name, description);
+                Profile = Profile?.WithLoadout(roleLoadout);
+                SetDirty();
+            };
+            // WOLFGATE END
+
             JobOverride = jobProto;
             ReloadPreview();
 

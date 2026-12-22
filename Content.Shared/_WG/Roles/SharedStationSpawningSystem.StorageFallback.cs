@@ -14,7 +14,9 @@ public abstract partial class SharedStationSpawningSystem
     {
         foreach (var entProto in entProtos)
         {
-            WgStoreElsewhere(entity, Spawn(entProto, coords));
+            var item = Spawn(entProto, coords);
+            WgSpawned.Add(item);
+            WgStoreElsewhere(entity, item);
         }
     }
 

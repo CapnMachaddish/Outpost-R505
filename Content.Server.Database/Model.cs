@@ -1155,6 +1155,7 @@ namespace Content.Server.Database
         public string LoadoutName { get; set; } = string.Empty;
 
         // WOLFGATE(Gags): colours picked for the loadout's recolourable item, comma-separated hex; empty for its own.
+        // WOLFGATE(CustomItems): also holds the item's custom name and description, as entries a colour reader skips.
         public string GagsColors { get; set; } = string.Empty;
 
         /*

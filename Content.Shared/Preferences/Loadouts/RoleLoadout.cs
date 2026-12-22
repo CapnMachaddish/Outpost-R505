@@ -253,6 +253,8 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         {
             SelectedLoadouts.Remove(value);
         }
+
+        SanitizeWGCustomText(protoManager, collection); // WOLFGATE(CustomItems): names and descriptions sent by a client are cleaned
     }
 
     private void Apply(LoadoutPrototype loadoutProto)
@@ -502,7 +504,8 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         {
             if (!other.SelectedLoadouts.TryGetValue(key, out var otherValue) ||
                 !otherValue.SequenceEqual(value) ||
-                !WGGagsColorsEqual(otherValue, value)) // WOLFGATE(Gags): a colour change is a change to save
+                !WGGagsColorsEqual(otherValue, value) || // WOLFGATE(Gags): a colour change is a change to save
+                !WGCustomTextEqual(otherValue, value)) // WOLFGATE(CustomItems): so is a new name or description
             {
                 return false;
             }

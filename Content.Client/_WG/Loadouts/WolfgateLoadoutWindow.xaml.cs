@@ -5,6 +5,7 @@ using Content.Client._Mono.MonoCoins;
 using Content.Client._WG.Gags;
 using Content.Client._WG.Stylesheets;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._WG.CustomItems;
 using Content.Shared._NF.Bank;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -38,6 +39,8 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
     /// <summary>Group last open for each role, so reopening the window lands where the player left it.</summary>
     private static readonly ConcurrentDictionary<string, string> LastGroup = new();
 
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MonoCoinsManager _coins = default!;
 
     public event Action<string>? OnNameChanged;
@@ -46,6 +49,9 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
 
     /// <summary>Raised when the colours of a recolourable pick change; null resets them to the item's own.</summary>
     public event Action<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutPrototype>, List<Color>?>? OnLoadoutColorsChanged;
+
+    /// <summary>Raised when the name or description of a pick's item changes; null for one left empty.</summary>
+    public event Action<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutPrototype>, string?, string?>? OnLoadoutTextChanged;
 
     public HumanoidCharacterProfile Profile;
 
@@ -106,6 +112,9 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
         _gags = collection.Resolve<IEntityManager>().System<WGGagsSystem>();
         _detail.ColorsOf = ColorsOf;
         _detail.OnColorsChanged += (entry, colors) => OnLoadoutColorsChanged?.Invoke(entry.Group.Id, entry.Id, colors);
+        _detail.TextOf = TextOf;
+        _detail.OnTextChanged += (entry, name, description) =>
+            OnLoadoutTextChanged?.Invoke(entry.Group.Id, entry.Id, name, description);
         Body.AddChild(_detail);
 
         SetupName(loadout, proto);
@@ -300,6 +309,19 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
         }
 
         return (current, defaults);
+    }
+
+    /// <summary>What a pick's item is and what the player wrote on it, or null when it gives no item that takes text.</summary>
+    private (string Item, string? Name, string? Description)? TextOf(LoadoutEntry entry)
+    {
+        if (WGCustomItemRules.ItemOf(entry.Proto, _prototypes, _factory) is not { } item)
+            return null;
+
+        var pick = _loadout.SelectedLoadouts.TryGetValue(entry.Group.Id, out var held)
+            ? held.FirstOrDefault(l => l.Prototype == entry.Id)
+            : null;
+
+        return (_prototypes.Index(item).Name, pick?.WGCustomName, pick?.WGCustomDescription);
     }
 
     private bool CanRemove(LoadoutEntry entry)

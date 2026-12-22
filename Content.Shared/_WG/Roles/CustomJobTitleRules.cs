@@ -103,6 +103,13 @@ public static class CustomJobTitleRules
         return false;
     }
 
+    /// <summary>Whether any of the phrases appears in the text as whole words, matched like a role's blocked words.</summary>
+    public static bool ContainsAny(string text, IEnumerable<string> phrases)
+    {
+        var words = Words(text);
+        return phrases.Any(phrase => ContainsPhrase(words, Words(phrase)));
+    }
+
     /// <summary>Checks a cleaned title against the role's rules. Empty is valid and means the job's own name.</summary>
     public static bool IsValid(string title, CustomJobTitlePrototype rules, IPrototypeManager protoManager, [NotNullWhen(false)] out string? reason)
     {

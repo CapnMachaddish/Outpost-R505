@@ -1,3 +1,4 @@
+using Content.Server._WG.CustomItems;
 using Content.Server._WG.Genitals;
 using Content.Server._WG.Headshot;
 using Content.Server.Chat.Managers;
@@ -16,6 +17,7 @@ namespace Content.Server._WG.ExamineCard;
 /// <summary>Sends a character's examine card to whoever examined them, and tells the character they were looked at.</summary>
 public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 {
+    [Dependency] private WGCustomItemSystem _customItems = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -45,6 +47,7 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
             }
 
             _companies.FillExamineCard(target, card);
+            card.CustomItems = _customItems.InView(target);
         }
 
         RaiseNetworkEvent(card, session);

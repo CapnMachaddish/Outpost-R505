@@ -1,3 +1,4 @@
+using Content.Shared._WG.CustomItems;
 using Content.Shared.Mobs;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;
@@ -125,6 +126,9 @@ public sealed class ExamineCardEvent : EntityEventArgs
 
     /// <summary>Worn items, then held items under <c>hand-left</c>, <c>hand-right</c> or <c>hand-middle</c>.</summary>
     public List<ExamineCardSlot> Worn = new();
+
+    /// <summary>The items in view that their owner named or described; only the server fills it.</summary>
+    public List<WGCustomItemLine> CustomItems = new();
 
     /// <summary>The health look belongs on this card, even before a predicted card has it.</summary>
     public bool HasHealth;

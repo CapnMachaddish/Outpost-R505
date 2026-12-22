@@ -56,6 +56,8 @@ public sealed partial class RoleLoadout
         {
             Prototype = loadouts[index].Prototype,
             WGGagsColors = GagsColors.Sanitize(colors),
+            WGCustomName = loadouts[index].WGCustomName,
+            WGCustomDescription = loadouts[index].WGCustomDescription,
         };
     }
 }

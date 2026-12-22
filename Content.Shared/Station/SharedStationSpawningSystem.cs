@@ -62,6 +62,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
 
                 EquipStartingGear(entity, loadoutProto, raiseEvent: false);
                 ApplyWGGagsColors(entity, loadoutProto, items); // WOLFGATE(Gags): the colours picked in the loadout window
+                ApplyWGCustomText(entity, loadoutProto, items); // WOLFGATE(CustomItems): the name and description written there
                 equippedItems.Add(loadoutProto.ID); // Frontier
             }
 
@@ -161,6 +162,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
     /// <param name="raiseEvent">Should we raise the event for equipped. Set to false if you will call this manually</param>
     public void EquipStartingGear(EntityUid entity, IEquipmentLoadout? startingGear, bool raiseEvent = true)
     {
+        WgSpawned.Clear(); // WOLFGATE(CustomItems): a loadout's custom text goes on what this call spawns
         if (startingGear == null)
             return;
 
@@ -178,6 +180,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
                 if (!string.IsNullOrEmpty(equipmentStr))
                 {
                     var equipmentEntity = EntityManager.SpawnEntity(equipmentStr, xform.Coordinates);
+                    WgSpawned.Add(equipmentEntity); // WOLFGATE(CustomItems)
                     InventorySystem.TryEquip(entity, equipmentEntity, slot.Name, silent: true, force: true);
                 }
             }
@@ -190,6 +193,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
             foreach (var prototype in inhand)
             {
                 var inhandEntity = EntityManager.SpawnEntity(prototype, coords);
+                WgSpawned.Add(inhandEntity); // WOLFGATE(CustomItems)
 
                 if (_handsSystem.TryGetEmptyHand(entity, out var emptyHand, handsComponent))
                 {
@@ -216,6 +220,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
                     foreach (var entProto in entProtos)
                     {
                         var spawnedEntity = Spawn(entProto, coords);
+                        WgSpawned.Add(spawnedEntity); // WOLFGATE(CustomItems)
 
                         // WOLFGATE(Roles): an item the bag won't take (too large, or it is full) isn't left on the floor
                         if (!_storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false))

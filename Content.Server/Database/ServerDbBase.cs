@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Content.Server._Mono.Company;
 using Content.Server._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Server._WG.Prototypes; // WOLFGATE(Prototypes)
+using Content.Server._WG.CustomItems; // WOLFGATE(CustomItems)
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Shared._Common.Consent; // WOLFGATE(Genitals)
@@ -291,6 +292,8 @@ namespace Content.Server.Database
                             // WOLFGATE(Prototypes): rows saved before a loadout rename load under its current id.
                             Prototype = WGLegacyPrototypeIds.Resolve(WGLegacyPrototypeIds.Loadouts, profLoadout.LoadoutName),
                             WGGagsColors = WGGagsColors.Parse(profLoadout.GagsColors), // WOLFGATE(Gags)
+                            WGCustomName = WGCustomItemStorage.Name(profLoadout.GagsColors), // WOLFGATE(CustomItems): kept beside the colours
+                            WGCustomDescription = WGCustomItemStorage.Description(profLoadout.GagsColors), // WOLFGATE(CustomItems)
                         });
                     }
                 }
@@ -517,7 +520,7 @@ namespace Content.Server.Database
                         profileGroup.Loadouts.Add(new ProfileLoadout()
                         {
                             LoadoutName = loadout.Prototype,
-                            GagsColors = WGGagsColors.Format(loadout.WGGagsColors), // WOLFGATE(Gags)
+                            GagsColors = WGCustomItemStorage.Add(WGGagsColors.Format(loadout.WGGagsColors), loadout), // WOLFGATE(Gags)
                         });
                     }
 
