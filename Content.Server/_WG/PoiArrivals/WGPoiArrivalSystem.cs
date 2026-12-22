@@ -52,6 +52,7 @@ public sealed partial class WGPoiArrivalSystem : EntitySystem
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
+        _staged = null;
         _pending.Clear();
     }
 
@@ -90,6 +91,12 @@ public sealed partial class WGPoiArrivalSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        if (_staged is { } staged)
+        {
+            StepArrival(staged);
+            return;
+        }
+
         // Nothing arrives once the shift is over; restart cleanup drops what is left.
         if (_pending.Count == 0 || _ticker.RunLevel != GameRunLevel.InRound)
             return;
@@ -99,13 +106,16 @@ public sealed partial class WGPoiArrivalSystem : EntitySystem
         {
             if (now >= entry.Due)
             {
-                WarpIn(id);
+                BeginArrival(id);
                 return;
             }
         }
     }
 
-    /// <summary>Jumps a held-back point of interest into the sector now; false if none is pending or it failed to load.</summary>
+    /// <summary>
+    /// Jumps a held-back point of interest into the sector now, all on this tick; false if none is pending or it failed
+    /// to load. One that comes when it is due goes through <see cref="BeginArrival"/> instead.
+    /// </summary>
     public bool WarpIn(string id)
     {
         if (!_pending.Remove(id, out var entry))
@@ -125,28 +135,38 @@ public sealed partial class WGPoiArrivalSystem : EntitySystem
             return false;
         }
 
+        MarkArriving(grid, holding, entry);
+        Jump(id, grid, new EntityCoordinates(sector.Value, destination));
+        return true;
+    }
+
+    /// <summary>Marks a grid just set up as on its way.</summary>
+    private void MarkArriving(EntityUid grid, EntityUid holding, Pending entry)
+    {
         // Setting up the station listed the holding map as an FTL destination; no one else may jump there.
         RemComp<FTLDestinationComponent>(holding);
 
         var arrival = EnsureComp<WGPoiArrivalComponent>(grid);
         arrival.Arrival = entry.Arrival.ID;
         arrival.Holding = holding;
+    }
 
-        var target = new EntityCoordinates(sector.Value, destination);
+    /// <summary>Starts the jump of a grid that is set up, or places it if it can't jump.</summary>
+    private void Jump(string id, EntityUid grid, EntityCoordinates target)
+    {
         if (TryComp<ShuttleComponent>(grid, out var shuttle)
             && _shuttle.WgTryGetFTLProximity(grid, target, out var coordinates, out var angle))
         {
             _shuttle.FTLToCoordinates(grid, shuttle, coordinates, angle, startupTime: StartupTime);
             if (HasComp<FTLComponent>(grid))
-                return true;
+                return;
         }
 
         // A grid that can't jump is set down in place.
         Log.Warning($"{id} could not jump in and was placed directly.");
         if (!_shuttle.TryFTLProximity(grid, target))
             _transform.SetCoordinates(grid, target);
-        Arrive((grid, arrival));
-        return true;
+        Arrive((grid, Comp<WGPoiArrivalComponent>(grid)));
     }
 
     private void OnFtlCompleted(Entity<WGPoiArrivalComponent> ent, ref FTLCompletedEvent args)

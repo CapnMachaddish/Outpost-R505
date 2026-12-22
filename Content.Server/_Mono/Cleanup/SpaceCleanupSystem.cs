@@ -81,6 +81,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
                 _testOverlapArgs = Array.ConvertAll(_testOverlap.GetParameters(), p => p.HasDefaultValue ? p.DefaultValue : null);
             // WOLFGATE END
         }
+        Subs.CVar(_cfg, WGCleanupCVars.SpaceLog, val => _wgLogEach = val, true); // WOLFGATE(Cleanup)
         WGCompileTestOverlap(); // WOLFGATE(Cleanup): typed delegate for the per-contact wall-stuck overlap test
     }
 

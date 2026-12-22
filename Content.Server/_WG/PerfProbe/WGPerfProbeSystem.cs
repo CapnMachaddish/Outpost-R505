@@ -304,7 +304,7 @@ public sealed partial class WGPerfProbeSystem : EntitySystem
             RoundId = _ticker.RoundId,
             RunLevel = (int) _ticker.RunLevel,
             WorkingSet = Environment.WorkingSet,
-            Heap = GC.GetTotalMemory(false),
+            Heap = LiveHeap(),
             Threads = ThreadPool.ThreadCount,
             Queue = ThreadPool.PendingWorkItemCount,
             AwakeBodies = _physics.AwakeBodies.Count,
@@ -332,6 +332,16 @@ public sealed partial class WGPerfProbeSystem : EntitySystem
         _ticks = 0;
         _slow.Clear();
         Volatile.Write(ref _fast, new WGPerfFast(_ring.ToArray(), _timing.TickRate, Round(budgetMs), _systems.MetricsEnabled));
+    }
+
+    /// <summary>
+    /// Managed memory in use as of the last collection. <c>GC.GetTotalMemory</c> counts it afresh and held a live tick
+    /// up for 173 ms; this only reads what the collector noted.
+    /// </summary>
+    private static long LiveHeap()
+    {
+        var info = GC.GetGCMemoryInfo(GCKind.Any);
+        return info.HeapSizeBytes - info.FragmentedBytes;
     }
 
     private Counters ReadCounters()

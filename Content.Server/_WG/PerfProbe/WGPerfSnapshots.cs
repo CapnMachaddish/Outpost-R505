@@ -60,6 +60,8 @@ public sealed class WGPerfSecond
     [JsonPropertyName("round_id")] public int RoundId { get; init; }
     [JsonPropertyName("run_level")] public int RunLevel { get; init; }
     [JsonPropertyName("ws_bytes")] public long WorkingSet { get; init; }
+
+    /// <summary>Managed memory in use as of the last garbage collection, so it holds still between them.</summary>
     [JsonPropertyName("heap_bytes")] public long Heap { get; init; }
     [JsonPropertyName("threads")] public int Threads { get; init; }
     [JsonPropertyName("queue")] public long Queue { get; init; }

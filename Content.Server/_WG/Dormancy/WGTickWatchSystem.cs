@@ -3,6 +3,8 @@ using System.Linq;
 using System.Reflection;
 using Content.Server._WG.Performance;
 using Content.Server.GameTicking;
+using Content.Shared._WG.Performance;
+using Content.Shared.Storage.EntitySystems;
 using Prometheus;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -32,6 +34,7 @@ public sealed partial class WGTickWatchSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private WGNetDispatchWatchSystem _net = default!;
+    [Dependency] private MagnetPickupSystem _magnets = default!;
 
     private const string SystemsStage = "EntitySystems";
 
@@ -55,6 +58,9 @@ public sealed partial class WGTickWatchSystem : EntitySystem
 
     /// <summary>Ticks between looks for timers that have appeared since; a system is first timed when it first runs.</summary>
     private const int FindEvery = 30;
+
+    /// <summary>Pickup magnets that took at least this many milliseconds of a slow tick are explained in its line.</summary>
+    private const double MagnetsWorthNaming = 10;
 
     /// <summary>At most one slow tick a second is written out, so a server that is always behind doesn't fill its log.</summary>
     private static readonly TimeSpan LogEvery = TimeSpan.FromSeconds(1);
@@ -93,6 +99,7 @@ public sealed partial class WGTickWatchSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesAfter.Add(typeof(MagnetPickupSystem)); // so a scan is always in the tick it is measured with
         Subs.CVar(_cfg, WGTickWatchCVars.SlowTickMs, value => _threshold = value, true);
         _gcPause = GC.GetTotalPauseDuration();
     }
@@ -146,8 +153,25 @@ public sealed partial class WGTickWatchSystem : EntitySystem
             : ((string, double)?) null;
         Log.Warning(Report(_timing.CurTick.Value, DateTime.UtcNow, $"round {_ticker.RoundId} {_ticker.RunLevel}", total * 1000,
             _parts.Where(p => p.Counts || !_systems.MetricsEnabled).Select(p => (p.Name, p.Seconds * 1000)), slowest,
-            paused.TotalMilliseconds, _players.PlayerCount, EntityManager.EntityCount, _unwritten));
+            paused.TotalMilliseconds, _players.PlayerCount, EntityManager.EntityCount, _unwritten, Magnets()));
         _unwritten = 0;
+    }
+
+    /// <summary>What the pickup magnets did in the tick just measured, or null if they weren't a part of it worth naming.</summary>
+    private string? Magnets()
+    {
+        var cost = _magnets.WGLastCost;
+        if (cost.Ms < MagnetsWorthNaming || cost.Tick != _timing.CurTick)
+            return null;
+
+        return MagnetReport(cost, $"{ToPrettyString(cost.Slowest)}");
+    }
+
+    /// <summary>The part of a slow tick's line that says what its pickup magnets did.</summary>
+    public static string MagnetReport(WGMagnetCost cost, string slowest)
+    {
+        return $"magnets {cost.Ms:F0}: {cost.Magnets} looked, found {cost.Found} in {cost.LookupMs:F0}, took {cost.Taken} in {cost.InsertMs:F0}, " +
+               $"slowest {cost.SlowestMs:F0} over {cost.SlowestFound} things at {slowest}";
     }
 
     /// <summary>Takes up timers that weren't there before, from what they say now, so nothing older is charged.</summary>
@@ -177,7 +201,8 @@ public sealed partial class WGTickWatchSystem : EntitySystem
         double gcPausedMs,
         int players,
         int entities,
-        int unwritten)
+        int unwritten,
+        string? note = null)
     {
         var top = string.Join(", ", parts
             .Where(p => p.Ms >= 1)
@@ -189,6 +214,8 @@ public sealed partial class WGTickWatchSystem : EntitySystem
             line += $"; slowest client message {message.Label} {message.Ms:F0}";
         if (gcPausedMs >= 1)
             line += $"; GC paused {gcPausedMs:F0}";
+        if (note != null)
+            line += $"; {note}";
         line += $"; {players} players, {entities} entities";
         if (unwritten > 0)
             line += $"; {unwritten} more since the last one written";

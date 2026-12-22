@@ -25,6 +25,7 @@ using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
 using Newtonsoft.Json;
 using Content.Server._WG.Drydock; // WOLFGATE(Drydock)
+using Content.Server._WG.Performance; // WOLFGATE(Performance)
 
 namespace Content.Server._NF.StationEvents.Events;
 
@@ -52,6 +53,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WGBluespaceGridLoadComponent, ComponentShutdown>(WGOnLoadShutdown); // WOLFGATE(Performance)
     }
 
     protected override void Started(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -62,9 +64,6 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
             return;
 
         var spawnCoords = new EntityCoordinates(mapUid.Value, Vector2.Zero);
-
-        // Spawn on a dummy map and try to FTL if possible, otherwise dump it.
-        _map.CreateMap(out var mapId);
 
         foreach (var group in component.Groups.Values)
         {
@@ -87,65 +86,68 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
 
                         break;
                     case BluespaceGridSpawnGroup grid:
-                        if (!TryGridSpawn(spawnCoords, uid, mapId, ref grid, i, out spawned))
-                            continue;
-
-                        break;
+                        // WOLFGATE(Performance): loading and moving every grid here stalled the tick; WGLoadGrids does one step a tick
+                        WGPlanGrid(uid, spawnCoords, grid, i);
+                        continue;
                     default:
                         throw new NotImplementedException();
                 }
 
-                if (group.NameLoc != null && group.NameLoc.Count > 0)
-                {
-                    _metadata.SetEntityName(spawned, Loc.GetString(_random.Pick(group.NameLoc)));
-
-                }
-                else if (_protoManager.TryIndex(group.NameDataset, out var dataset))
-                {
-                    string gridName;
-                    switch (group.NameDatasetType)
-                    {
-                        case BluespaceDatasetNameType.FTL:
-                            gridName = _salvage.GetFTLName(dataset, _random.Next());
-                            break;
-                        case BluespaceDatasetNameType.Nanotrasen:
-                            gridName = _nameGenerator.FormatName(Loc.GetString(_random.Pick(dataset.Values)) + " {1}"); // We need the prefix.
-                            break;
-                        case BluespaceDatasetNameType.Verbatim:
-                        default:
-                            gridName = Loc.GetString(_random.Pick(dataset.Values));
-                            break;
-                    }
-
-                    _metadata.SetEntityName(spawned, gridName);
-                }
-
-                if (group.NameWarp)
-                {
-                    bool? adminOnly = group.HideWarp ? true : null;
-                    _renameWarps.SyncWarpPointsToGrid(spawned, forceAdminOnly: adminOnly);
-                }
-
-                EntityManager.AddComponents(spawned, group.AddComponents);
-                if (!HasComp<WGBreakableEventGridsComponent>(uid)) // WOLFGATE(Drydock): scrap derelict events stay breakable
-                    EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
-
-                component.GridsUid.Add(spawned);
-                // WOLFGATE(Performance) START: frontier#4800 extended, appraise at spawn only for the currency injection
-                // component.StartingValue += _pricing.AppraiseGrid(spawned);
-                if (HasComp<CurrencyInjectionOnBluespaceErrorComponent>(uid))
-                    component.StartingValue += _pricing.AppraiseGrid(spawned);
-                // WOLFGATE END
-
-                if (component.ExtendIfPopulated)
-                    _autoExtend.AutoExtend(uid, spawned);
-
-                if (component.ExtendIfPopulated && component.WgMaxExtensions is { } cap && TryComp<AutoExtendRuleComponent>(uid, out var extend)) // WOLFGATE(LiveFixes): capped events
-                    extend.MaxExtensions = cap;
+                WGSetUpGrid(uid, component, group, spawned);
             }
         }
+    }
 
-        _map.DeleteMap(mapId);
+    // WOLFGATE(Performance): the rest of the loop above as its own method, since a loaded grid gets here ticks later
+    private void WGSetUpGrid(EntityUid uid, BluespaceErrorRuleComponent component, IBluespaceSpawnGroup group, EntityUid spawned)
+    {
+        if (group.NameLoc != null && group.NameLoc.Count > 0)
+        {
+            _metadata.SetEntityName(spawned, Loc.GetString(_random.Pick(group.NameLoc)));
+
+        }
+        else if (_protoManager.TryIndex(group.NameDataset, out var dataset))
+        {
+            string gridName;
+            switch (group.NameDatasetType)
+            {
+                case BluespaceDatasetNameType.FTL:
+                    gridName = _salvage.GetFTLName(dataset, _random.Next());
+                    break;
+                case BluespaceDatasetNameType.Nanotrasen:
+                    gridName = _nameGenerator.FormatName(Loc.GetString(_random.Pick(dataset.Values)) + " {1}"); // We need the prefix.
+                    break;
+                case BluespaceDatasetNameType.Verbatim:
+                default:
+                    gridName = Loc.GetString(_random.Pick(dataset.Values));
+                    break;
+            }
+
+            _metadata.SetEntityName(spawned, gridName);
+        }
+
+        if (group.NameWarp)
+        {
+            bool? adminOnly = group.HideWarp ? true : null;
+            _renameWarps.SyncWarpPointsToGrid(spawned, forceAdminOnly: adminOnly);
+        }
+
+        EntityManager.AddComponents(spawned, group.AddComponents);
+        if (!HasComp<WGBreakableEventGridsComponent>(uid)) // WOLFGATE(Drydock): scrap derelict events stay breakable
+            EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
+
+        component.GridsUid.Add(spawned);
+        // WOLFGATE(Performance) START: frontier#4800 extended, appraise at spawn only for the currency injection
+        // component.StartingValue += _pricing.AppraiseGrid(spawned);
+        if (HasComp<CurrencyInjectionOnBluespaceErrorComponent>(uid))
+            component.StartingValue += _pricing.AppraiseGrid(spawned);
+        // WOLFGATE END
+
+        if (component.ExtendIfPopulated)
+            _autoExtend.AutoExtend(uid, spawned);
+
+        if (component.ExtendIfPopulated && component.WgMaxExtensions is { } cap && TryComp<AutoExtendRuleComponent>(uid, out var extend)) // WOLFGATE(LiveFixes): capped events
+            extend.MaxExtensions = cap;
     }
 
     private bool TryDungeonSpawn(EntityCoordinates spawnCoords, BluespaceErrorRuleComponent component, ref BluespaceDungeonSpawnGroup group, int i, out EntityUid spawned)
@@ -181,49 +183,10 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
         return true;
     }
 
-    private bool TryGridSpawn(EntityCoordinates spawnCoords, EntityUid stationUid, MapId mapId, ref BluespaceGridSpawnGroup group, int i, out EntityUid spawned)
-    {
-        spawned = EntityUid.Invalid;
-
-        if (group.Paths.Count == 0)
-        {
-            Log.Error($"Found no paths for GridSpawn");
-            return false;
-        }
-
-        // Enforce randomness with some round-robin-ish behaviour
-        int maxIndex = group.Paths.Count - (i % group.Paths.Count);
-        int index = _random.Next(maxIndex);
-        var path = group.Paths[index];
-        // Move selected item to the end of the list
-        group.Paths.RemoveAt(index);
-        group.Paths.Add(path);
-
-        // Do we support maps with multiple grids?
-        if (_loader.TryLoadGrid(mapId, path, out var ent))
-        {
-            if (HasComp<ShuttleComponent>(ent.Value))
-            {
-                _shuttle.TryFTLProximity(ent.Value.Owner, spawnCoords);
-            }
-
-            if (group.NameGrid)
-            {
-                var name = path.FilenameWithoutExtension;
-                _metadata.SetEntityName(ent.Value, name);
-            }
-
-            spawned = ent.Value;
-            return true;
-        }
-
-        Log.Error($"Error loading gridspawn for {ToPrettyString(stationUid)} / {path}");
-        return false;
-    }
-
     protected override void Ended(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, GameRuleEndedEvent args)
     {
         base.Ended(uid, component, gameRule, args);
+        RemComp<WGBluespaceGridLoadComponent>(uid); // WOLFGATE(Performance): drops the grids still to come, and the hull waiting to move
 
         if (component.GridsUid == null)
             return;

@@ -32,6 +32,10 @@ public sealed partial class SpaceCleanupSystem
     /// <summary>The full cleanup decision at an aggression, for tests.</summary>
     internal bool WGShouldEntityCleanup(EntityUid uid, float aggression) => ShouldEntityCleanup(uid, aggression);
 
+    private bool _wgLogEach;
+
+    protected override bool WGLogsEach => _wgLogEach;
+
     /// <summary>Impact sweeps waiting for their time, for tests.</summary>
     internal int WGPendingSweeps => _sweepQueue.Count;
 

@@ -60,6 +60,12 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         public double DeleteMs;
         public int DeleteTicks;
         public double WorstMs;
+
+        // The steps that can't be cut short, so the log can say which one a long tick was.
+        public double BeginMs;
+        public double FinishMs;
+        public double WorstEntityMs;
+        public string WorstEntity = string.Empty;
     }
 
     private sealed class HullCopy
@@ -207,7 +213,7 @@ public sealed partial class WGHullRetireSystem : EntitySystem
             _hulls.Dequeue();
             Last = (hull.Name, hull.CopyMs, hull.CopyTicks, hull.DeleteMs, hull.DeleteTicks, hull.WorstMs,
                 hull.Copy?.Restarts ?? 0, hull.Copy?.Retried ?? false);
-            Log.Info($"Retired {hull.Name}: copy {hull.CopyMs:0} ms over {hull.CopyTicks} ticks, delete {hull.DeleteMs:0} ms over {hull.DeleteTicks} ticks, longest {hull.WorstMs:0} ms.");
+            Log.Info($"Retired {hull.Name}: copy {hull.CopyMs:0} ms over {hull.CopyTicks} ticks, delete {hull.DeleteMs:0} ms over {hull.DeleteTicks} ticks, longest {hull.WorstMs:0} ms (copy start {hull.BeginMs:0}, copy end {hull.FinishMs:0}, slowest entity {hull.WorstEntityMs:0} {hull.WorstEntity}).");
         }
     }
 
@@ -217,7 +223,12 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         var lifted = LiftCarried(copy);
         try
         {
-            copy.Serializer ??= BeginCopy(hull, copy);
+            if (copy.Serializer == null)
+            {
+                var begin = _timer.Elapsed.TotalMilliseconds;
+                copy.Serializer = BeginCopy(hull, copy);
+                hull.BeginMs = Math.Max(hull.BeginMs, _timer.Elapsed.TotalMilliseconds - begin);
+            }
 
             while (copy.Next < copy.Entities.Count)
             {
@@ -243,11 +254,21 @@ public sealed partial class WGHullRetireSystem : EntitySystem
                     return;
                 }
 
+                var start = _timer.Elapsed.TotalMilliseconds;
                 copy.Serializer.SerializeEntity(copy.Entities[copy.Next]);
+                var spent = _timer.Elapsed.TotalMilliseconds - start;
+                if (spent > hull.WorstEntityMs)
+                {
+                    hull.WorstEntityMs = spent;
+                    hull.WorstEntity = Prototype(copy.Entities[copy.Next])?.ID ?? "grid";
+                }
+
                 copy.Next++;
             }
 
+            var finish = _timer.Elapsed.TotalMilliseconds;
             FinishCopy(hull, copy);
+            hull.FinishMs = _timer.Elapsed.TotalMilliseconds - finish;
         }
         catch (Exception e)
         {

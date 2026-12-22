@@ -32,6 +32,35 @@ public sealed class CodaSitesTest
     private static readonly string[] Sites =
         { "lighthouse", "last_anchor", "hospice", "orchard", "graveyard", "waiting_room", "broadcast_tower" };
 
+    /// <summary>Sites place themselves one a tick, not all at once.</summary>
+    [Test]
+    public async Task SitesPlaceThemselvesOneATick()
+    {
+        const int enough = 3;
+        // Dirty: the sites left unplaced would otherwise come in during the next test.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitPost(() => entMan.System<Content.Server._WG.Lattice.WGLatticeSystem>().Setup(map.MapUid));
+
+        // The first look comes within ten seconds.
+        var before = 0;
+        for (var tick = 0; tick < 900 && before < enough; tick++)
+        {
+            await server.WaitRunTicks(1);
+            await server.WaitAssertion(() =>
+            {
+                var placed = entMan.EntityQuery<WGCodaSiteGridComponent, TransformComponent>().Count(e => e.Item2.MapUid == map.MapUid);
+                Assert.That(placed, Is.InRange(before, before + 1), "More than one site was placed on one tick.");
+                before = placed;
+            });
+        }
+
+        Assert.That(before, Is.EqualTo(enough), "The sites didn't follow one another.");
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A placed site, a single grid or a whole map of them, is never taken by grid cleanup while nobody is near.</summary>
     [Test]
     public async Task PlacedSitesAreSpared()

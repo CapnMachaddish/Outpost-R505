@@ -149,6 +149,86 @@ public sealed class PoiArrivalTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>An arrival that is due loads, becomes a station and jumps on ticks of its own, out of reach until it jumps.</summary>
+    [Test]
+    public async Task DueArrivalIsSpreadOverTicks()
+    {
+        // Dirty: the test adds a station the next test should not inherit.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var arrivals = entMan.System<WGPoiArrivalSystem>();
+        var stations = entMan.System<StationSystem>();
+        var sector = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(arrivals.Defer(server.ProtoMan.Index<PointOfInterestPrototype>(Poi), sector.MapId));
+            arrivals.BeginArrival(Poi);
+            Assert.That(arrivals.Due(Poi), Is.Not.Null, "It should stay pending until its grid loads.");
+        });
+
+        EntityUid grid = default;
+        var loadedOnly = 0;
+        var setUp = 0;
+        var jumping = false;
+        for (var tick = 0; tick < 3000 && !jumping; tick++)
+        {
+            // The file is parsed on the thread pool, in real time, so the ticks can't run ahead of it.
+            await Task.Delay(1);
+            await pair.RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                if (arrivals.StagedGrid is not { } staged)
+                {
+                    jumping = grid != default;
+                    return;
+                }
+
+                grid = staged;
+                var map = entMan.GetComponent<TransformComponent>(grid).MapUid;
+                Assert.That(map, Is.Not.EqualTo(sector.MapUid), "It was in the sector before its jump.");
+                Assert.That(entMan.HasComponent<FTLDestinationComponent>(map!.Value), Is.False, "Pilots can jump to the holding map.");
+                Assert.That(entMan.HasComponent<FTLComponent>(grid), Is.False);
+                Assert.That(arrivals.Due(Poi), Is.Null, "It is still pending with its grid loaded.");
+                Assert.That(arrivals.WarpIn(Poi), Is.False, "It came in twice.");
+
+                if (stations.GetOwningStation(grid) == null)
+                {
+                    loadedOnly++;
+                }
+                else
+                {
+                    setUp++;
+                    Assert.That(entMan.HasComponent<WGPoiArrivalComponent>(grid), "A station that isn't there yet isn't marked as on its way.");
+                }
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(jumping, "It never jumped.");
+            Assert.That(loadedOnly, Is.EqualTo(1), "It loaded and was set up on the same tick.");
+            Assert.That(setUp, Is.EqualTo(1), "It was set up and jumped on the same tick.");
+            Assert.That(entMan.HasComponent<FTLComponent>(grid), "It did not jump in.");
+        });
+
+        var arrived = false;
+        for (var second = 0; second < MaxSeconds && !arrived; second++)
+        {
+            await pair.RunTicksSync(60);
+            await server.WaitPost(() => arrived = !entMan.HasComponent<WGPoiArrivalComponent>(grid));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(arrived, "It never arrived.");
+            Assert.That(entMan.GetComponent<TransformComponent>(grid).MapID, Is.EqualTo(sector.MapId));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A station with the public contract board on it, near the sector core.</summary>
     private static void BoardStation(RobustIntegrationTest.ServerIntegrationInstance server, MapId map)
     {

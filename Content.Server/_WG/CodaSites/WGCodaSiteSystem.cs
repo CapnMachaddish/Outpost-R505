@@ -110,9 +110,10 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         UpdateSongs(now);
         if (now >= _nextPlacement)
         {
-            _nextPlacement = now + TimeSpan.FromSeconds(10);
-            if (_config.GetCVar(WGCodaSiteCVars.AutoPlace))
-                PlaceWhereMissing();
+            _nextPlacement = now + PlaceEvery;
+            // One a tick, since all of them at once stalled the server for over a second; the next goes on the next tick.
+            if (_config.GetCVar(WGCodaSiteCVars.AutoPlace) && PlaceOneMissing(now))
+                _nextPlacement = now;
         }
 
         if (now < _nextTick)
@@ -133,9 +134,13 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
     /// <summary>How many times a site is tried before it is given up on for the round.</summary>
     private const int MaxPlaceTries = 3;
 
-    private readonly Dictionary<(EntityUid Map, string Site), int> _placeTries = new();
+    /// <summary>Time between looks for sites to place, and before a site that found nowhere to go is tried again.</summary>
+    private static readonly TimeSpan PlaceEvery = TimeSpan.FromSeconds(10);
 
-    private void PlaceWhereMissing()
+    private readonly Dictionary<(EntityUid Map, string Site), (int Tries, TimeSpan Next)> _placeTries = new();
+
+    /// <summary>Places the first site a map is missing. True if it did, so there may be more to place.</summary>
+    private bool PlaceOneMissing(TimeSpan now)
     {
         var fields = EntityQueryEnumerator<WGLatticeFieldComponent>();
         while (fields.MoveNext(out var map, out var field))
@@ -145,18 +150,25 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
 
             foreach (var site in _proto.EnumeratePrototypes<WGCodaSitePrototype>())
             {
-                if (_placed.Contains((map, site.ID)))
+                var (tries, next) = _placeTries.GetValueOrDefault((map, site.ID));
+                if (_placed.Contains((map, site.ID)) || now < next)
                     continue;
 
-                if (SiteOn(map, site.ID) != null || TryPlace(map, site, out _))
+                if (SiteOn(map, site.ID) != null)
                 {
                     _placed.Add((map, site.ID));
                     continue;
                 }
 
+                if (TryPlace(map, site, out _))
+                {
+                    _placed.Add((map, site.ID));
+                    return true;
+                }
+
                 // A site with nowhere to go is tried a few times, then left for the round.
-                var tries = _placeTries.GetValueOrDefault((map, site.ID)) + 1;
-                _placeTries[(map, site.ID)] = tries;
+                tries++;
+                _placeTries[(map, site.ID)] = (tries, now + PlaceEvery);
                 if (tries >= MaxPlaceTries)
                 {
                     _placed.Add((map, site.ID));
@@ -164,6 +176,8 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                 }
             }
         }
+
+        return false;
     }
 
     /// <summary>A site's grid on a map, if it has been placed.</summary>

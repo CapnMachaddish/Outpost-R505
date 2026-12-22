@@ -42,7 +42,8 @@ started with.
 | `wg.cleanup.space_interval` | 600 | Time between space passes, each of which walks every entity with physics. Zero or less turns them off; impact sweeps stay. |
 | `wg.cleanup.keep_field_debris` | true | Grid cleanup leaves the asteroids and wrecks a world chunk owns to the chunk, which deletes them when it unloads. |
 | `mono.cleanup.debug` | false | Every system starts a pass each 15 s, and a grid pass still counts as a whole `grid_interval`, so grid timers run 20 times fast at the defaults. For testing; on a live server set the intervals instead. |
-| `mono.cleanup.log` | true | An info line per deleted entity. |
+| `mono.cleanup.log` | true | An info line per deleted entity; for space junk, only with `wg.cleanup.space_log` on too. The count at the end of a pass is always logged. |
+| `wg.cleanup.space_log` | false | A line per piece of space junk deleted. A pass deletes hundreds, and each line can make the game wait for the console. |
 | `mono.grid_cleanup_duration` | 1800 | How long a grid must be free of players, power, a shown IFF label and value before it goes. It goes on the first pass after the timer is full, one interval later. Not a number: never. |
 | `wg.cleanup.owned_ship_duration` | 1800 | A deeded ship's wait in place of `grid_cleanup_duration`, from when its last owner left the round. It goes by the clock: `mono.cleanup.debug` and the ship's size don't shorten it. Zero or less: the same wait as any grid. Not a number: never. |
 | `mono.grid_cleanup_aggressive_tiles` | 10 | A grid with fewer tiles (mass, so dense rock counts for more) has its timer sped up by `tiles / this` and its player distance cut by the square of that. Zero switches the scaling off; negative keeps every grid. |
@@ -92,6 +93,9 @@ the ramming was, wherever the ship is by then.
 - [`Content.Server/_Mono/Cleanup/BaseCleanupSystem.cs`](../../_Mono/Cleanup/BaseCleanupSystem.cs)
   - an interval cvar of zero or less turns this system's passes off
   - the time this pass stands for, whatever the cvar does meanwhile
+  - see the log line below
+  - at info and with the time, since this walk is the one part of a pass that takes a single tick
+  - space cleanup deletes hundreds a pass, so it logs only their count
   - grid cleanup deletes a hull over several ticks; was QueueDel(uid)
 - [`Content.Server/_Mono/Cleanup/CleanupHelperSystem.cs`](../../_Mono/Cleanup/CleanupHelperSystem.cs)
   - queries for the player snapshot

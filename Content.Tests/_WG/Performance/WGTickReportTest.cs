@@ -1,6 +1,7 @@
 using System;
 using Content.Server._WG.Dormancy;
 using Content.Server._WG.Performance;
+using Content.Shared._WG.Performance;
 using NUnit.Framework;
 
 namespace Content.Tests._WG.Performance;
@@ -29,6 +30,20 @@ public sealed class WGTickReportTest
         var line = WGTickWatchSystem.Report(1, When, "round 1 PreRoundLobby", 120, [("engine Inputs", 120)], null, 0, 0, 10, 0);
 
         Assert.That(line, Does.EndWith("120 ms (engine Inputs 120); 0 players, 10 entities."));
+    }
+
+    [Test]
+    public void SaysWhatTheMagnetsDid()
+    {
+        var cost = new WGMagnetCost
+        {
+            Ms = 135, Magnets = 4, Found = 900, Taken = 15, LookupMs = 5, InsertMs = 120, SlowestMs = 128, SlowestFound = 800,
+        };
+        var line = WGTickWatchSystem.Report(1, When, "round 531 InRound", 170, [("MagnetPickupSystem", 135)], null, 0, 90, 10, 0,
+            WGTickWatchSystem.MagnetReport(cost, "an ore bag"));
+
+        Assert.That(line, Does.EndWith("(MagnetPickupSystem 135); magnets 135: 4 looked, found 900 in 5, took 15 in 120, " +
+                                       "slowest 128 over 800 things at an ore bag; 90 players, 10 entities."));
     }
 
     [TestCase("1.0.0+4fd2c1a", "4fd2c1a")]

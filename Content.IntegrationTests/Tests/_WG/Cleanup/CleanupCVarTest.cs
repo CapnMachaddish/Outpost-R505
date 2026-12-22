@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Content.Server._Mono.Cleanup;
 using Content.Server.Shuttles.Systems;
@@ -8,9 +9,11 @@ using Content.Shared._WG.Cleanup;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Log;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.UnitTesting.Pool;
+using Serilog.Events;
 
 namespace Content.IntegrationTests.Tests._WG.Cleanup;
 
@@ -85,6 +88,71 @@ public sealed class CleanupCVarTest
 
         await server.WaitPost(() => cfg.SetCVar(WGCleanupCVars.SpaceInterval, WGCleanupCVars.SpaceInterval.DefaultValue));
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Space junk is logged as one count, not a line each, unless wg.cleanup.space_log asks for the lines.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SpaceJunkIsLoggedAsACount(bool each)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var cfg = server.CfgMan;
+        var map = await pair.CreateTestMap();
+        var log = new CleanupLines();
+        var junk = new List<EntityUid>();
+        var root = server.ResolveDependency<ILogManager>().RootSawmill;
+
+        await server.WaitPost(() =>
+        {
+            root.AddHandler(log);
+            // no full pass may take the junk first
+            cfg.SetCVar(WGCleanupCVars.SpaceInterval, 0f);
+            cfg.SetCVar(WGCleanupCVars.SpaceLog, each);
+            for (var i = 0; i < 3; i++)
+            {
+                junk.Add(entMan.Spawn(Junk, new MapCoordinates(Lonely + new Vector2(i, 0f), map.MapId)));
+            }
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitPost(() => entMan.System<SpaceCleanupSystem>()
+            .QueueSweep(new EntityCoordinates(map.MapUid, Lonely), TimeSpan.Zero, 10f, 1f));
+        await pair.RunTicksSync(3);
+
+        // the count is written between passes, so not while they are off
+        await server.WaitPost(() => cfg.SetCVar(WGCleanupCVars.SpaceInterval, WGCleanupCVars.SpaceInterval.DefaultValue));
+        await pair.RunTicksSync(3);
+
+        await server.WaitPost(() =>
+        {
+            root.RemoveHandler(log);
+            cfg.SetCVar(WGCleanupCVars.SpaceLog, WGCleanupCVars.SpaceLog.DefaultValue);
+        });
+
+        Assert.That(junk.TrueForAll(uid => !entMan.EntityExists(uid)), "The sweep left the junk.");
+        Assert.That(log.Entities, Is.EqualTo(each ? junk.Count : 0), "Lines written for single entities.");
+        Assert.That(log.Counts, Is.Not.Empty, "The count was never written.");
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Counts space cleanup's log lines.</summary>
+    private sealed class CleanupLines : ILogHandler
+    {
+        public readonly List<string> Counts = new();
+        public int Entities;
+
+        public void Log(string sawmillName, LogEvent message)
+        {
+            if (sawmillName != "system.space_cleanup")
+                return;
+
+            var line = message.RenderMessage();
+            if (line.StartsWith("Cleanup deleting entity"))
+                Entities++;
+            else if (line.StartsWith("Deleted "))
+                Counts.Add(line);
+        }
     }
 
     /// <summary>The sweep after a ramming is where the ramming was, not wherever the ship is by then.</summary>

@@ -68,11 +68,12 @@ public static class WGGridFileReader
 
     /// <summary>Loads parsed single-grid data onto a map and says how many entities it made.</summary>
     public static bool TryLoad(MapLoaderSystem loader, MappingDataNode data, string source, MapId map,
-        [NotNullWhen(true)] out Entity<MapGridComponent>? grid, out int entities, System.Numerics.Vector2 offset = default)
+        [NotNullWhen(true)] out Entity<MapGridComponent>? grid, out int entities, System.Numerics.Vector2 offset = default,
+        Angle rotation = default)
     {
         grid = null;
         entities = 0;
-        var options = new MapLoadOptions { MergeMap = map, Offset = offset, ExpectedCategory = FileCategory.Grid };
+        var options = new MapLoadOptions { MergeMap = map, Offset = offset, Rotation = rotation, ExpectedCategory = FileCategory.Grid };
         if (!loader.TryLoadGeneric(data, source, out var result, options))
             return false;
 
