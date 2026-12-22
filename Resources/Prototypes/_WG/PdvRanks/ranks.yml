@@ -1,6 +1,6 @@
 # PDV chat ranks after the Ottoman army, gated by playtime on the job like the TSF ladder.
 
-# Enlisted (Rakhshan)
+# Enlisted (Rakhshan and Artificer, whose hours count together)
 - type: loadout
   id: WGPdvRankNefer
   name: wg-pdv-rank-name-nefer
@@ -174,8 +174,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobPirate
+      !type:WGCombinedRoleTimeRequirement
+      roles: [ JobPirate, JobWGPdvArtificer ]
       time: 36000 # 10hr
 
 - type: loadoutEffectGroup
@@ -183,8 +183,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobPirate
+      !type:WGCombinedRoleTimeRequirement
+      roles: [ JobPirate, JobWGPdvArtificer ]
       time: 108000 # 30hr
 
 - type: loadoutEffectGroup
@@ -192,8 +192,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobPirate
+      !type:WGCombinedRoleTimeRequirement
+      roles: [ JobPirate, JobWGPdvArtificer ]
       time: 270000 # 75hr
 
 - type: loadoutEffectGroup

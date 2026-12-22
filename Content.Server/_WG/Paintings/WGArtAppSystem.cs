@@ -15,6 +15,7 @@ using Content.Shared.Database;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -247,10 +248,7 @@ public sealed partial class WGArtAppSystem : EntitySystem
         if (_canvas.SpawnPrint(entry, pixels, coordinates) is not { } print)
             return;
 
-        var parcel = SpawnAttachedTo(Parcel, coordinates);
-        var contents = _container.EnsureContainer<Container>(parcel, "contents");
-        _container.Insert(print, contents);
-        _mail.SetupMail(parcel, sectorMail!, recipient!.Value);
+        var parcel = PackPrint(print, sectorMail!, recipient!.Value, coordinates);
         var queue = _container.EnsureContainer<Container>(teleporter.Value, "queued");
         _container.Insert(parcel, queue);
 
@@ -258,5 +256,19 @@ public sealed partial class WGArtAppSystem : EntitySystem
             PopupType.Medium);
         _adminLog.Add(LogType.WGPainting, LogImpact.Low,
             $"{ToPrettyString(user):player} ordered a print of \"{entry.Title}\" ({hash}) for {price}");
+    }
+
+    /// <summary>
+    /// Puts a print in a parcel for its buyer. The delivery reward is for mail the sector sends; paid on an order, it
+    /// would be 30 times the print's price.
+    /// </summary>
+    public EntityUid PackPrint(EntityUid print, SectorMailComponent sectorMail, MailRecipient recipient,
+        EntityCoordinates coordinates)
+    {
+        var parcel = SpawnAttachedTo(Parcel, coordinates);
+        EnsureComp<MailComponent>(parcel).IsProfitable = false;
+        _container.Insert(print, _container.EnsureContainer<Container>(parcel, "contents"));
+        _mail.SetupMail(parcel, sectorMail, recipient);
+        return parcel;
     }
 }

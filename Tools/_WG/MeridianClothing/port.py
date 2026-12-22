@@ -539,6 +539,9 @@ class Port:
         parent = PARENTS[slot]
         if slot == "outerClothing" and POCKETED.search(t):
             parent = "ClothingOuterStorageBase"
+        # Webbing and drop pouches hold things, as the RMC neck pouches do.
+        if t.startswith("/obj/item/clothing/accessory/webbing"):
+            parent = "WGRMCNeckPouchBase"
         return parent, False
 
     @staticmethod

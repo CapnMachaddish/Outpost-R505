@@ -300,6 +300,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.FTL.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.FTL.cs)
   - the no-drive refusal goes only to the sender
   - a jump needs a powered drive; this is the test the helm's FTL page reports
+  - from the jumping ship; it was from the other ship to its own helm, so small ships blocked at full range
   - docked grids that jump along count toward the mass
   - takes the jumping group's mass
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)

@@ -29,6 +29,9 @@ public sealed partial class WolfmedReagentDamageSystem : EntitySystem
     /// <summary>Systemic types that are bookkeeping on a wound host (capped at wolfmed.airloss_cap, read by no route).</summary>
     private static readonly HashSet<string> Bookkeeping = new() { "Asphyxiation", "Bloodloss" };
 
+    /// <summary>A stock wound host, whose damage types the guidebook goes by.</summary>
+    private static readonly WoundHostComponent GuidebookBody = new();
+
     /// <summary>The change a metabolising reagent's effect applies to a wound host: the change itself when nothing converts.</summary>
     public DamageSpecifier ForWoundHost(EntityUid body, DamageSpecifier change)
     {
@@ -36,6 +39,17 @@ public sealed partial class WolfmedReagentDamageSystem : EntitySystem
         if (!TryComp(body, out WoundHostComponent? host) || _shutdown.IsMechanical(body))
             return change;
 
+        return ToToxin(change, host);
+    }
+
+    /// <summary>What the guidebook says a digested reagent does: its change to an ordinary living body.</summary>
+    public DamageSpecifier ForGuidebook(DamageSpecifier change)
+    {
+        return ToToxin(change, GuidebookBody);
+    }
+
+    private DamageSpecifier ToToxin(DamageSpecifier change, WoundHostComponent host)
+    {
         DamageSpecifier? converted = null;
         var toxin = FixedPoint2.Zero;
         var factor = _cfg.GetCVar(WolfmedCVars.ReagentToxinFactor);

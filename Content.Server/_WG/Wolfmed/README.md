@@ -1399,6 +1399,7 @@ Skipped ("dirty-disposed").
   - HOOK 9 - treatment-capability scope
   - a metabolising reagent's damage is toxin load on a wound host
   - HOOK 9 - which body-part materials this healing can treat on a wound host.
+  - the guidebook lists digested reagents only, whose damage reaches a body as toxin
   - HOOK 9, the call becomes a delegate so healing can run inside a treatment-capability scope.
   - playtest 5, what a metabolising reagent deals to a wound host is toxin load, not wounds.
   - HOOK 9 - scope only the healing case on a wound host; everything else is unchanged (D2).

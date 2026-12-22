@@ -1,5 +1,6 @@
 #nullable enable annotations
 
+using System.Collections.Generic;
 using System.Numerics;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
@@ -165,6 +166,70 @@ public sealed class WGFtlDriveTest
             RequestJump();
             Assert.That(entities.HasComponent<FTLComponent>(grid), Is.True,
                 "The same request must start a jump once the drive works, or the refusals above prove nothing.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A ship under the mass threshold stops a jump only from close by, however near its own helm is to it.</summary>
+    [Test]
+    public async Task SmallShipsBlockAJumpOnlyFromCloseBy()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var entities = pair.Server.EntMan;
+        var xform = entities.System<SharedTransformSystem>();
+        EntityUid console = default, actor = default, other = default;
+
+        EntityUid SpawnPowered(string id, EntityCoordinates coords)
+        {
+            var uid = entities.SpawnAttachedTo(id, coords);
+            var power = entities.GetComponent<ApcPowerReceiverComponent>(uid);
+            power.NeedsPower = false;
+            power.Powered = true;
+            return uid;
+        }
+
+        void RequestJump() => entities.System<SharedUserInterfaceSystem>().RaiseUiMessage(console, ShuttleConsoleUiKey.Key,
+            new ShuttleConsoleFTLPositionMessage
+            {
+                Coordinates = new MapCoordinates(new Vector2(200, 0), map.MapId),
+                Angle = Angle.Zero,
+                Actor = actor,
+            });
+
+        await pair.Server.WaitPost(() =>
+        {
+            console = SpawnPowered("ComputerShuttle", map.GridCoords);
+            SpawnPowered(Drive, map.GridCoords);
+            actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+
+            // Four tiles, about 2 mass: it blocks within some 30 m of the 1536 m a big ship does.
+            var maps = entities.System<SharedMapSystem>();
+            var grid = maps.CreateGridEntity(map.MapId);
+            other = grid.Owner;
+            maps.SetTiles(grid.Owner, grid.Comp, new List<(Vector2i, Tile)>
+            {
+                (new Vector2i(0, 0), new Tile(1)), (new Vector2i(1, 0), new Tile(1)),
+                (new Vector2i(0, 1), new Tile(1)), (new Vector2i(1, 1), new Tile(1)),
+            });
+            SpawnPowered("ComputerShuttle", new EntityCoordinates(other, new Vector2(0.5f, 0.5f)));
+            xform.SetWorldPosition(other, new Vector2(-15, 0));
+        });
+        await pair.RunTicksSync(5);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            entities.System<SharedUserInterfaceSystem>().OpenUi(console, ShuttleConsoleUiKey.Key, actor);
+            RequestJump();
+            Assert.That(entities.HasComponent<FTLComponent>(map.Grid.Owner), Is.False, "A small ship close by must stop the jump.");
+            xform.SetWorldPosition(other, new Vector2(-500, 0));
+        });
+        await pair.RunTicksSync(5);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            RequestJump();
+            Assert.That(entities.HasComponent<FTLComponent>(map.Grid.Owner), Is.True, "A small ship far off must not stop the jump.");
         });
         await pair.CleanReturnAsync();
     }

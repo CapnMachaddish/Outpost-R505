@@ -14,7 +14,8 @@ and sprites follow tgstation's art, via Meridian Rift.
 
 The Art Catalogue PDA app, installed on every PDA, keeps paintings across rounds. Using a PDA on a finished canvas,
 with the app open, scans it into the catalogue. Anyone can browse the catalogue and order a print, which is charged
-to their bank account and comes with the next mail delivery; the price leaves the economy. Painters can take their own
+to their bank account and comes with the next mail delivery; the price leaves the economy, and unlocking the parcel pays
+no delivery reward. Painters can take their own
 paintings back out. Gallery frames (`WGPaintingFrameGallery`, `WGPaintingFrameGalleryLarge`) hang a print of a random
 catalogue painting at round start.
 

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/20/2026 11:38:10
-  entityCount: 4101
+  entityCount: 4102
 maps: []
 grids:
 - 1
@@ -17922,6 +17922,13 @@ entities:
       - 15
     - type: AtmosPipeColor
       color: '#FF0040FF'
+- proto: GravityGeneratorMini
+  entities:
+  - uid: 4102
+    components:
+    - type: Transform
+      pos: 8.5,1.5
+      parent: 1
 - proto: Grille
   entities:
   - uid: 2711

@@ -8,8 +8,8 @@
   - Most, albeit not all, missile weapons use physical ammunition and must be loaded by hand or autoloader system. They do not have an infinite fallback.
   - Most, albeit not all, missile weapons have a homing system, tracking to a grid's piloting console or drone core. The level of tracking depends on the warhead. You can't lock on, so mind your friends!
 
-  ## Specifications (as of 24-Oct-2026)
-  <Table Columns="7">
+  ## Specifications (as of 22-Dec-2026)
+  <Table Columns="6">
     <ColorBox>
       <Box>
         Name
@@ -43,12 +43,12 @@
     <!--Vanyk-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        ASM-302
+        ASM-150 "Vanyk"
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        36 (CART.)
+        30 (CART.)
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -74,12 +74,12 @@
     <!--Vespera-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        ADMP-27 VESPERA
+        ADMP-50 VESPERA
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        84 (CART.)
+        78 (CART.)
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -110,7 +110,7 @@
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        6 (CART.)
+        2 (CART.)
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -161,7 +161,7 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        Medium
+        Heavy
       </Box>
     </ColorBox>
     <!--New stuff-->

@@ -566,6 +566,8 @@ public sealed partial class WGDrydockSystem
             AddTileYield(ship, grid, tile.Value.GridIndices, pay, total);
         }
 
+        AddLooseWallMountYield(ship, grid, pay, total);
+
         return total;
     }
 
@@ -645,7 +647,7 @@ public sealed partial class WGDrydockSystem
     }
 
     /// <summary>
-    /// Breaks one tile: packs its hardware for the crane, strips everything else anchored on it, credits the yield to
+    /// Breaks one tile: packs its hardware for the crane, strips everything else anchored or hung on it, credits the yield to
     /// the crane, reports the attack, then lifts the tile. Everyone and everything still aboard is set adrift before the
     /// last tile goes, so nothing is deleted with the hull.
     /// </summary>
@@ -668,11 +670,16 @@ public sealed partial class WGDrydockSystem
         var yield = new Dictionary<string, int>();
         var anchored = new List<EntityUid>();
         _map.GetAnchoredEntities((ship, grid), item.TileIndex, anchored);
-        foreach (var uid in anchored)
+        var firstLoose = anchored.Count;
+        AddLooseWallMounts(ship, grid, item.TileIndex, anchored);
+        for (var i = 0; i < anchored.Count; i++)
         {
+            var uid = anchored[i];
             if (TerminatingOrDeleted(uid))
                 continue;
 
+            if (i >= firstLoose)
+                SpillStorage(uid);
             ReleaseMobs(uid);
             if (!chop && IsSalvagedWhole(uid))
             {

@@ -5,6 +5,9 @@ using Content.Server._Mono.NPC.HTN;
 using Content.Server._WG.RadarMenu;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Shared._NF.Shuttles.Events;
+using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -212,6 +215,47 @@ public sealed class WGAutoDockTest
             request.PhaseStart = server.Timing.CurTime - TimeSpan.FromSeconds(request.ApproachBudget - 1f);
             Assert.That(autoDock.Advance(console, request), Is.Null, "Within its budget it flies on.");
             Assert.That(request.Phase, Is.EqualTo(WGAutoDockPhase.Approach));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A flight mode set at the helm switches a flying autopilot off, or it would set its own mode again.</summary>
+    [Test]
+    public async Task PickingAFlightModeSwitchesTheAutopilotOff()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            entities.DeleteEntity(map.Grid);
+            var (ship, _, console, _, _) = Build(entities, map.MapId);
+            var helm = entities.GetComponent<ShuttleConsoleComponent>(console);
+            var htn = entities.GetComponent<HTNComponent>(console);
+            var pilot = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 1.5f)));
+            var elsewhere = new EntityCoordinates(map.MapUid, new Vector2(-200f, 0f));
+            htn.Blackboard.SetValue(helm.AutopilotTargetKey, elsewhere);
+            entities.System<ShipSteeringSystem>().Steer(console, elsewhere);
+
+            void Send(InertiaDampeningMode mode) => entities.EventBus.RaiseLocalEvent(console,
+                new SetInertiaDampeningRequest { Mode = mode, Actor = pilot, UiKey = ShuttleConsoleUiKey.Key });
+
+            // The helm asks for the current mode as it opens.
+            Send(InertiaDampeningMode.Query);
+            Assert.That(entities.HasComponent<ShipSteererComponent>(console), Is.True, "Opening the helm must not stop the autopilot.");
+
+            Send(InertiaDampeningMode.Anchor);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.HasComponent<ShipSteererComponent>(console), Is.False, "Park must stop the autopilot's steering.");
+                Assert.That(htn.Blackboard.TryGetValue<EntityCoordinates>(helm.AutopilotTargetKey, out _, entities), Is.False,
+                    "The autopilot must not set off again.");
+                Assert.That(entities.System<ShuttleSystem>().NfGetInertiaDampeningMode(console), Is.EqualTo(InertiaDampeningMode.Anchor),
+                    "The ship must stay parked.");
+            });
         });
 
         await pair.CleanReturnAsync();

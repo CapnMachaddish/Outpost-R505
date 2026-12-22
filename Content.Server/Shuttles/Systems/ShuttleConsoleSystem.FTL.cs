@@ -211,7 +211,8 @@ public sealed partial class ShuttleConsoleSystem
                 dockedGrids.Contains(consGrid.Value) || // Skip grids that are docked to us or to the same parent grid
                 !bodyQuery.TryGetComponent(consGrid, out var body) ||
                 body.Mass < ShuttleFTLMassThreshold
-                    && (_transform.GetWorldPosition(consGrid.Value) - _transform.GetWorldPosition(consoleXform)).Length() > ShuttleFTLRange * body.Mass / ShuttleFTLMassThreshold ||
+                    && (_transform.GetWorldPosition(xform) - _transform.GetWorldPosition(consoleXform)).Length() > // WOLFGATE(Shuttles): from the jumping ship; it was from the other ship to its own helm, so small ships blocked at full range
+                        ShuttleFTLRange * body.Mass / ShuttleFTLMassThreshold ||
                 !this.IsPowered(console, EntityManager))
             {
                 continue;

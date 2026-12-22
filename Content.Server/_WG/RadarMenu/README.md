@@ -15,6 +15,9 @@ scanner and handheld scanners don't.
   world asks first. Radars without the menu still list a clicked world's signals at once.
 - **Always:** copy coordinates, recentre a panned radar, and at a helm, cancel the autopilot.
 
+Setting a flight mode by hand at the helm (Cruise, Drive or Park) also switches off whatever autopilot is flying the
+ship, and the mode the pilot picked stays (WGAutoDockSystem.YieldToPilot).
+
 Flying, docking, hailing and cancelling need a helm; waypoints need a helm or mass scanner on a grid. Keys a radar can't
 use are greyed out.
 
@@ -40,6 +43,7 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 - [`Content.Server/_WG/RadarMenu/WGAutoDockComponent.cs`](WGAutoDockComponent.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.cs`](WGAutoDockSystem.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.Orbit.cs`](WGAutoDockSystem.Orbit.cs)
+- [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.Yield.cs`](WGAutoDockSystem.Yield.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoOrbitComponent.cs`](WGAutoOrbitComponent.cs)
 
 ### Shared
@@ -62,6 +66,7 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 
 ## Non-modular edits
 
+- [`Content.Server/_NF/Shuttles/Systems/ShuttleSystem.cs`](../../_NF/Shuttles/Systems/ShuttleSystem.cs): autopilot sets the mode each update, so a mode picked by hand switches it off
 - [`Content.Server/Shuttles/Systems/DockingSystem.Shuttle.cs`](../../Shuttles/Systems/DockingSystem.Shuttle.cs): the docking ship itself is no obstacle, so one that flew up to a dock can take it
 
 <!-- WOLFGATE-GENERATED END -->

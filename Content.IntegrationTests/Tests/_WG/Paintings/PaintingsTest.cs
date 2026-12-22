@@ -1,6 +1,11 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
+using Content.Server._DV.Mail.Components;
+using Content.Server._DV.Mail.EntitySystems;
+using Content.Server._NF.Mail.Components;
 using Content.Server._WG.Paintings;
+using Content.Shared.Access;
 using Content.Shared._WG.Paintings;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.VendingMachines;
@@ -408,6 +413,34 @@ public sealed class PaintingsTest
             var recipes = protoMan.EnumeratePrototypes<ConstructionPrototype>().Select(r => r.Graph).ToHashSet();
             Assert.That(recipes, Does.Not.Contain("WGEaselGraph"), "The easel comes as a flatpack, not from planks.");
             Assert.That(recipes, Does.Contain("WGPaintingFrameGraph"));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A print is bought by its recipient, so its parcel must not earn the reward for delivering mail.</summary>
+    [Test]
+    public async Task OrderedPrintsPayNoDeliveryReward()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var print = entMan.SpawnAttachedTo(Canvas, map.GridCoords);
+            var recipient = new MailRecipient("Buyer", "Passenger", "JobIconPassenger", new HashSet<ProtoId<AccessLevelPrototype>>(), true, "Ship");
+            var parcel = entMan.System<WGArtAppSystem>().PackPrint(print, new SectorMailComponent(), recipient, map.GridCoords);
+
+            var mail = entMan.GetComponent<MailComponent>(parcel);
+            Assert.Multiple(() =>
+            {
+                Assert.That(mail.IsProfitable, Is.False, "Unlocking an ordered print must not pay the sector.");
+                Assert.That(mail.Recipient, Is.EqualTo("Buyer"));
+                Assert.That(entMan.System<SharedContainerSystem>().GetContainer(parcel, "contents").ContainedEntities,
+                    Is.EqualTo(new[] { print }), "The print must be in the parcel.");
+            });
         });
 
         await pair.CleanReturnAsync();

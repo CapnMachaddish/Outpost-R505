@@ -16,6 +16,7 @@ using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 
@@ -104,6 +105,25 @@ public sealed class WolfmedReagentDamageTest : WolfmedGameTest
             for (var tick = 0; tick < 5; tick++)
                 heal.Effect(Args(body, method: null));
             Assert.That(damage.GetValueOrDefault("Asphyxiation").Float(), Is.EqualTo(15f).Within(0.01f));
+        });
+    }
+
+    /// <summary>The guidebook prints what a digested drug does to a body, so arithrazine reads as poison, not brute.</summary>
+    [Test]
+    public async Task GuidebookPrintsToxinTest()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var loc = Server.ResolveDependency<ILocalizationManager>();
+            var effect = HealthChanges("Arithrazine").Single(change => Deals(change, "Blunt"));
+            var text = effect.GuidebookEffectDescription(SProtoMan, SEntMan.EntitySysManager);
+            Assert.Multiple(() =>
+            {
+                Assert.That(text, Does.Contain(loc.GetString("damage-type-poison")));
+                Assert.That(text, Does.Contain(loc.GetString("damage-type-radiation")), "What it heals stays as it was.");
+                Assert.That(text, Does.Not.Contain(loc.GetString("damage-group-brute")));
+                Assert.That(text, Does.Not.Contain(loc.GetString("damage-type-blunt")));
+            });
         });
     }
 

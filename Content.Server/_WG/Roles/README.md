@@ -14,6 +14,9 @@ job's `AddComponentSpecial`, has `WGRadioOnJoinSystem` report the arrival on a r
 Starting gear. A job with no role loadout, such as the Lupercal's posts, the ERT and the Death Squad, gets its starting
 gear at spawn. Frontier's loadout code only gave it to jobs that have a loadout.
 
+Shared playtime. `WGCombinedRoleTimeRequirement` adds up the hours on several roles, for jobs that share one ladder of
+unlocks. The PDV's enlisted ranks use it (`PdvRanks`).
+
 Job slots. A body put into cryosleep after its player ghosted or respawned out of it reopens its job, as a played body
 does. The job has to be on an anchored station.
 
@@ -36,6 +39,7 @@ does. The job has to be on an anchored station.
 - [`Content.Shared/_WG/Roles/CustomJobTitleRules.cs`](../../../Content.Shared/_WG/Roles/CustomJobTitleRules.cs)
 - [`Content.Shared/_WG/Roles/SharedJobSystem.CustomJobTitle.cs`](../../../Content.Shared/_WG/Roles/SharedJobSystem.CustomJobTitle.cs)
 - [`Content.Shared/_WG/Roles/SharedStationSpawningSystem.StorageFallback.cs`](../../../Content.Shared/_WG/Roles/SharedStationSpawningSystem.StorageFallback.cs)
+- [`Content.Shared/_WG/Roles/WGCombinedRoleTimeRequirement.cs`](../../../Content.Shared/_WG/Roles/WGCombinedRoleTimeRequirement.cs)
 
 ### Client
 
