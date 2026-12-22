@@ -477,8 +477,8 @@ public sealed partial class WGContractSystem : EntitySystem
         Tell(holder, Loc.GetString("wg-contract-accepted", ("title", Title(contract)), ("deadline", (int) contract.Duration.TotalMinutes)));
         if (ErrandStarted(contract) is { } errand)
             Tell(holder, errand);
-        else if (contract.Pickup is { } cargo && contract.Items.Any(item => !HasComp<WGContractParcelComponent>(item)))
-            Tell(holder, Loc.GetString("wg-contract-accepted-cargo", ("station", StationName(cargo))));
+        else if (CargoSpot(contract, mob) is { } spot)
+            Tell(holder, spot);
         _dirty = true;
         return null;
     }

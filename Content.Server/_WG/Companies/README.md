@@ -75,7 +75,7 @@ hangar ships ready to launch, and joining as their rank. It shows on the lobby m
 window and the Companies tab. A player whose selected character isn't in a company but who has one that is gets a button
 to switch to it.
 
-**Hangar.** The owner buys fleet licences (up to 3) for civilian designs any character may fly, or for the company-only
+**Hangar.** The owner, or a rank with Manage hangar (off by default), buys fleet licences (up to 3) for civilian designs any character may fly, or for the company-only
 Mercenary and Mieyo designs, at 35x the shipyard
 price and at least 2,000,000, from the account; selling one refunds nothing. A member with Launch presses Launch on the
 Hangar tab: that creates a Crew Setup ship crew for the design, flying under the company, with the design fixed and no

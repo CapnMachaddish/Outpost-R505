@@ -40,6 +40,7 @@ public sealed partial class WGCompanyWindow
         if (own.Licences.Length == 0)
             fleet.AddChild(Paragraph(Text("hangar-empty")));
         var canLaunch = Has(own, WGCompanyPermissions.Launch);
+        var manages = Has(own, WGCompanyPermissions.ManageHangar);
         foreach (var licence in own.Licences)
         {
             var registry = WGCompanyPolicy.RegistryFee(licence.ShipyardPrice, own.LaunchedThisRound);
@@ -65,7 +66,7 @@ public sealed partial class WGCompanyWindow
                 row.AddChild(Confirm("hangar-sell", () => Send(new WGCompanyRequest(WGCompanyAction.SellLicence) { CompanyId = own.Id, LicenceId = licence.Id })));
             var entry = Column(6);
             entry.AddChild(row);
-            if (canLaunch)
+            if (canLaunch || manages)
             {
                 var name = new LineEdit { Text = licence.ShipName, PlaceHolder = Text("hangar-ship-name"), HorizontalExpand = true,
                     ToolTip = Text("hangar-ship-name-help"), IsValid = value => WGRoundSetupPolicy.TryNormalizeTitle(value, out _) };
@@ -76,15 +77,19 @@ public sealed partial class WGCompanyWindow
             fleet.AddChild(Card(entry));
         }
         page.AddChild(Card(fleet));
-        if (!IsOwner(own))
+        if (!manages)
             return page;
 
+        // The owner has every permission; a rank that manages the hangar buys ships but doesn't set the fee.
         var owner = Column(6);
-        owner.AddChild(Heading("hangar-owner"));
-        var fee = Number(Text("hangar-launch-fee"), own.LaunchFee);
-        owner.AddChild(Row(new Label { Text = Text("hangar-launch-fee") }, fee, Button("save", () =>
-            Send(new WGCompanyRequest(WGCompanyAction.SetLaunchFee) { CompanyId = own.Id, Amount = ParseNumber(fee) }))));
-        owner.AddChild(Paragraph(Text("hangar-launch-fee-help")));
+        owner.AddChild(Heading(IsOwner(own) ? "hangar-owner" : "hangar-manage"));
+        if (IsOwner(own))
+        {
+            var fee = Number(Text("hangar-launch-fee"), own.LaunchFee);
+            owner.AddChild(Row(new Label { Text = Text("hangar-launch-fee") }, fee, Button("save", () =>
+                Send(new WGCompanyRequest(WGCompanyAction.SetLaunchFee) { CompanyId = own.Id, Amount = ParseNumber(fee) }))));
+            owner.AddChild(Paragraph(Text("hangar-launch-fee-help")));
+        }
         if (own.Licences.Length < WGCompanyPolicy.MaximumLicences && own.LicenceOffers.Length > 0)
         {
             var picker = new OptionButton { HorizontalExpand = true };

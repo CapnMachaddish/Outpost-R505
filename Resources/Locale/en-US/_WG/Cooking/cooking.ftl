@@ -65,6 +65,7 @@ wg-prep-ui-title = Prep board
 wg-prep-ui-on-board = On the board
 wg-prep-ui-recipes = Dishes
 wg-prep-ui-empty = Nothing on the board. Use ingredients on it to lay them out.
+wg-prep-ui-help = To chop, hold a knife and press Chop beside an ingredient. To put a dish together, alt-click the board.
 wg-prep-ui-no-recipes = Nothing here leads to a dish yet.
 wg-prep-ui-assemble = Put together
 wg-prep-ui-chop = Chop

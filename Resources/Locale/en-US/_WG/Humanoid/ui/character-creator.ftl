@@ -10,6 +10,8 @@ wg-marking-none = None
 wg-marking-up = Up
 wg-marking-down = Down
 wg-marking-remove = Remove
+wg-marking-previous = Swap for the previous marking in the grid
+wg-marking-next = Swap for the next marking in the grid
 wg-marking-layer-colour = { $layer } Colour
 # Used instead when a marking has a single layer, so it does not read "Foo colour".
 wg-marking-colour = Colour

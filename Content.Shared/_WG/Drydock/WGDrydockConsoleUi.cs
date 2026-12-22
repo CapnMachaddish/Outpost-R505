@@ -115,6 +115,12 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
     /// <summary>Localized reason the ship in the berth can't be broken, or null.</summary>
     public string? BreakRefusal;
 
+    /// <summary>Whose the ship in the berth is, localized, on a console that breaks hulls; null for no ship.</summary>
+    public string? ShipOwner;
+
+    /// <summary>Whole minutes since a player was last aboard the ship, or null when none was seen aboard.</summary>
+    public int? MinutesEmpty;
+
     /// <summary>Whether the running job breaks the ship.</summary>
     public bool Breaking;
 

@@ -143,7 +143,7 @@ public sealed partial class WGCompanySystem
             .Select(vessel => new WGCompanyLicenceOffer(vessel.Item1, vessel.Name, WGCompanyPolicy.LicencePrice(vessel.Price))).ToArray();
     }
 
-    private string? BuyLicence(Company company, Member owner, string? vessel, out string? success)
+    private string? BuyLicence(Company company, Member buyer, string? vessel, out string? success)
     {
         success = null;
         if (company.Licences.Count >= WGCompanyPolicy.MaximumLicences)
@@ -154,7 +154,7 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-licence";
         if (company.Frozen)
             return "wg-company-error-frozen";
-        if (!Transact(company, WGCompanyLedgerKind.LicenceBuy, -offer.Price, owner.Profile, owner.Name, offer.Name))
+        if (!Transact(company, WGCompanyLedgerKind.LicenceBuy, -offer.Price, buyer.Profile, buyer.Name, offer.Name))
             return "wg-company-error-balance";
         var licence = new Licence { Vessel = vessel };
         company.Licences.Add(licence);

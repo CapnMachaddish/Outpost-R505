@@ -201,7 +201,8 @@ public sealed class AdminRadarControl : ShuttleNavControl
     /// </summary>
     private void DrawFarCircles(DrawingHandleScreen handle)
     {
-        var cornerDistance = MathF.Sqrt(2f) * WorldRange;
+        var cornerDistance = MathF.Sqrt(2f) * WorldRange + WgInstrumentShiftMetres;
+        var origin = WgInstrumentCentre;
         var color = Color.ToSrgb(Color.LightGray).WithAlpha(0.05f);
 
         for (var radius = LastNavRing * 2f; radius <= cornerDistance; radius *= 2f)
@@ -210,8 +211,8 @@ public sealed class AdminRadarControl : ShuttleNavControl
             var text = Loc.GetString("wg-admin-radar-ring", ("metres", $"{radius:0}"));
             var textDimensions = handle.GetDimensions(Font, text, UIScale);
 
-            handle.DrawCircle(MidPointVector, MinimapScale * radius, color, false);
-            handle.DrawString(Font, ScalePosition(new Vector2(0f, -radius)) - new Vector2(0f, textDimensions.Y), text, UIScale, color);
+            handle.DrawCircle(origin, MinimapScale * radius, color, false);
+            handle.DrawString(Font, origin - new Vector2(0f, MinimapScale * radius + textDimensions.Y), text, UIScale, color);
         }
     }
 }

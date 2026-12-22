@@ -653,6 +653,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
             $"{s.Working}/{s.PowerRatio}/{s.CraneCount}/{s.BlockedCranes}/{s.Deploying}/{s.Progress}/{s.RemainingSeconds}",
             $"{s.Booking}/{s.BookedBerth}/{s.BookingSeconds}/{s.Notice}/{s.PaysWithMaterials}/{s.BerthLightsOn}",
             $"{s.CanBreak}/{s.Breakable}/{s.Breaking}/{s.BreakOnly}/{s.BreakCash}/{s.BreakWarrant}/{s.BreakRefusal}/{s.CleanDriftPrice}/{s.CanRecord}",
+            $"{s.ShipOwner}/{s.MinutesEmpty}",
             DictKey(s.BreakYield),
             $"{s.Station}/{s.BerthConsole}/{s.BerthLabel}/{s.BerthArea}/{s.Approach}/{s.Ship}/{s.Marks.Count}",
             DictKey(s.RepairMaterials),
@@ -753,6 +754,9 @@ public sealed partial class WGDrydockSystem : EntitySystem
         if (CanBreak(console, out var breaker))
         {
             state.CanBreak = true;
+            if (ship is { } owned)
+                AddOwnerState(state, owned);
+
             var refusal = job == null && ship is { } inBerth ? BreakRefusal(console, comp, inBerth) : null;
             state.BreakRefusal = refusal;
             if (job == null && ship is { } target && refusal == null)

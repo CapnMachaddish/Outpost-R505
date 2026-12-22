@@ -80,7 +80,7 @@ public partial class ShuttleNavControl
                 var side = new Vector2(-direction.Y, direction.X) * size;
                 handle.DrawLine(tip, tip - direction * size * 2f + side, mineColor);
                 handle.DrawLine(tip, tip - direction * size * 2f - side, mineColor);
-                var distance = offset.Length() / MathF.Max(_wgViewScale, 0.0001f);
+                var distance = Vector2.Distance(new Vector2(signal.Position.X + 0.5f, signal.Position.Y + 0.5f), WgOwnPosition);
                 var arrowLabel = Loc.GetString(contract ? "wg-planet-signals-marker-contract-distance" : "wg-planet-signals-marker-distance",
                     ("distance", distance.ToString("0")));
                 var arrowSize = handle.GetDimensions(Font, arrowLabel, UIScale * 0.8f);

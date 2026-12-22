@@ -55,6 +55,8 @@ wg-contract-board-owed = You are owed {$pay} {$pay ->
 
 wg-contract-empty-offers = Nothing on the board matches your filters. New work goes up every few minutes.
 wg-contract-empty-accepted = You have no contracts. Any contract board will have work.
+wg-contract-empty-search = No contract or contractor by that name here. Clear the search to see the rest.
+wg-contract-search = Search contracts
 wg-contract-empty-history = Nothing finished yet this shift.
 
 wg-contract-details-none = Pick a contract to read its terms.
@@ -204,7 +206,8 @@ wg-contract-error-no-site = Couldn't reserve a site. Your deposit has been refun
 
 wg-contract-message-wrap = [color=#9fd3e0][bold]Contracts:[/bold] {$message}[/color]
 wg-contract-accepted = You signed the contract "{$title}". You have {$deadline} minutes. Track it in the Contracts app on your PDA.
-wg-contract-accepted-cargo = The cargo is waiting for you at {$station}.
+wg-contract-cargo-spot = The cargo is waiting at {$station}. Its coordinates are {$x}, {$y}.
+wg-contract-cargo-spot-bearing = The cargo is waiting at {$station}, {$bearing}. Its coordinates are {$x}, {$y}.
 wg-contract-abandoned = You abandoned "{$title}". Any deposit is forfeit.
 wg-contract-completed = "{$title}" is done. {$pay} {$pay ->
         [one] thaler has

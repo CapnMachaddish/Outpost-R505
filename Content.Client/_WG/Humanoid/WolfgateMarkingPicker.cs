@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.Species;
@@ -549,13 +550,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         SetupPartButtons();
         _grid.RemoveAllChildren();
 
-        var sorted = PartMarkings(_part).Where(m =>
-                m.ID.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                LocName(m).Contains(filter, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(m => m.MarkingCategory != MarkingCategories.Chassis)
-            .ThenBy(LocName);
-
-        foreach (var proto in sorted)
+        foreach (var proto in GridMarkings(_part, filter))
         {
             var applied = _current.TryGetMarking(proto.MarkingCategory, proto.ID, out var marking);
             var tile = new WolfgateMarkingTile(proto.ID, LocName(proto), proto.Sprites, _direction)
@@ -570,6 +565,16 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         }
 
         UpdatePoints();
+    }
+
+    /// <summary>The markings of a body part that match the search, in the order the grid shows them.</summary>
+    private IEnumerable<MarkingPrototype> GridMarkings(HumanoidVisualLayers part, string filter)
+    {
+        return PartMarkings(part).Where(m =>
+                m.ID.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                LocName(m).Contains(filter, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(m => m.MarkingCategory != MarkingCategories.Chassis)
+            .ThenBy(LocName);
     }
 
     /// <summary>
@@ -624,6 +629,37 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             }
         }
 
+        Put(proto, replaceAt);
+    }
+
+    /// <summary>
+    /// Swaps a worn marking for the one before or after it in the grid, going round at the ends. Worn ones and those of
+    /// other categories are skipped, since a swap has to cost the same points.
+    /// </summary>
+    /// <param name="step">1 for the next one, -1 for the one before.</param>
+    public void Cycle(MarkingPrototype proto, int step)
+    {
+        var index = _current.FindIndexOf(proto.MarkingCategory, proto.ID);
+        if (index < 0 || _current.Markings[proto.MarkingCategory][index].Forced)
+            return;
+
+        var choices = GridMarkings(Tab(proto), _search.Text)
+            .Where(m => m.MarkingCategory == proto.MarkingCategory
+                        && (m.ID == proto.ID || !_current.TryGetMarking(m.MarkingCategory, m.ID, out _)))
+            .ToList();
+        var at = choices.FindIndex(m => m.ID == proto.ID);
+        // A marking the search leaves out goes to the first or the last of those it finds.
+        var next = at < 0 && step < 0 ? choices.Count - 1 : at + step;
+        if (choices.Count == 0 || choices.Count == 1 && at == 0)
+            return;
+
+        Put(choices[(next + choices.Count) % choices.Count], index);
+    }
+
+    /// <summary>Puts a marking on, in place of the one at an index of its category or, at -1, over the rest.</summary>
+    private void Put(MarkingPrototype proto, int replaceAt)
+    {
+        var category = proto.MarkingCategory;
         Marking? replaced = replaceAt >= 0 ? _current.Markings[category][replaceAt] : null;
         var marking = proto.AsMarking();
 
@@ -811,6 +847,12 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             HorizontalExpand = true,
             VerticalAlignment = VAlignment.Center,
         };
+        var previous = new Button { ToolTip = Loc.GetString("wg-marking-previous"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = marking.Forced };
+        var next = new Button { ToolTip = Loc.GetString("wg-marking-next"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = marking.Forced };
+        WGFontAwesome.SetIcon(previous.Label, "caret-left");
+        WGFontAwesome.SetIcon(next.Label, "caret-right");
+        previous.OnPressed += _ => Cycle(proto, -1);
+        next.OnPressed += _ => Cycle(proto, 1);
         var up = new Button { Text = Loc.GetString("wg-marking-up"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = topmost };
         var down = new Button { Text = Loc.GetString("wg-marking-down"), StyleClasses = { StyleWolfgate.StyleClassLinkButton }, Disabled = bottommost };
         var remove = new Button { Text = Loc.GetString("wg-marking-remove"), StyleClasses = { StyleWolfgate.StyleClassLinkButton } };
@@ -841,6 +883,8 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             row.AddChild(glow);
         }
 
+        row.AddChild(previous);
+        row.AddChild(next);
         row.AddChild(up);
         row.AddChild(down);
         row.AddChild(remove);

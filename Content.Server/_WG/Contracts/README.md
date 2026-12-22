@@ -19,8 +19,9 @@ in a pocket: every offer the viewer may take (faction boards only for members), 
 the clock, where to go and coordinates, history and standing, in two layers (a list page, then the picked contract's
 page with Accept or Abandon). An offer taken from the PDA hands its cargo out at a board that posts it: the nearest one
 on the station the taker stands on, else the one nearest the middle of its station (Central's plaza, not a dock arm).
-Accepting names the station the cargo was left at, and a courier's app page and waypoint point at it there. The
-board and app list planetside work under Planetary as well as its own category.
+Accepting names the station the cargo was left at, which way it lies and its coordinates; the app page and the waypoint
+point at it until it is picked up. The board and app list planetside work under Planetary as well as its own category. The search box finds
+contracts by title or contractor in both.
 
 Entry points: `WGContractSystem` (offers, accepting, payouts; partials for objectives, stations, crews, standing
 persistence, markers and UI), `WGContractPrototype`, `WGContractorPrototype` and `WGContractFactionPrototype`
@@ -537,6 +538,10 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Contracts/WGContractFiltersTest.cs`](../../../Content.Tests/_WG/Contracts/WGContractFiltersTest.cs)
 
 ### Prototypes
 

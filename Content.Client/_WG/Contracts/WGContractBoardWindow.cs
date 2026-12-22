@@ -58,6 +58,7 @@ public sealed partial class WGContractBoardWindow : FancyWindow
     private readonly WGContractStoryList _stories;
     private readonly ScrollContainer _favoursScroll;
     private readonly WGContractFavourList _favours;
+    private readonly LineEdit _search;
     private readonly List<WGContractTableRow> _rows = new();
     private readonly WGContractMapControl _map;
     private readonly WGContractBackdrop _backdrop = new();
@@ -134,6 +135,17 @@ public sealed partial class WGContractBoardWindow : FancyWindow
         };
         _view.Pick(_mapView ? 0 : 1);
         tabs.AddChild(_view);
+        _search = new LineEdit
+        {
+            PlaceHolder = Loc.GetString("wg-contract-search"), Text = WGContractFilters.Search, MinWidth = 180,
+            Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VAlignment.Center,
+        };
+        _search.OnTextChanged += args =>
+        {
+            WGContractFilters.Search = args.Text;
+            Rebuild();
+        };
+        tabs.AddChild(_search);
         // The name and chips drop out, name first, rather than widen the window.
         _character = WGContractTheme.Text(string.Empty, WGContractTheme.White, WGContractTheme.Sans(12, true));
         _character.VerticalAlignment = VAlignment.Center;
@@ -312,6 +324,7 @@ public sealed partial class WGContractBoardWindow : FancyWindow
         _map.Visible = mappable && _mapView;
         _watermark.Visible = !_map.Visible;
         _listColumn.Visible = _tab == Tab.History || mappable && !_mapView;
+        _search.Visible = _tab == Tab.History || mappable;
     }
 
     private static WGContractGroup GroupOf(WGContractView contract)
@@ -384,10 +397,14 @@ public sealed partial class WGContractBoardWindow : FancyWindow
         BuildRail();
         _list.RemoveAllChildren();
         _rows.Clear();
-        var shown = Shown();
+        // The filters may have been cleared, or the search changed in the PDA app, since the box was typed in.
+        if (_search.Text != WGContractFilters.Search)
+            _search.Text = WGContractFilters.Search;
+
+        var shown = Shown().Where(WGContractFilters.Found).ToList();
         if (shown.Count == 0)
         {
-            _list.AddChild(WGContractTheme.Wrapped(Loc.GetString(_tab switch
+            _list.AddChild(WGContractTheme.Wrapped(Loc.GetString(WGContractFilters.Search.Length > 0 ? "wg-contract-empty-search" : _tab switch
             {
                 Tab.Offers => "wg-contract-empty-offers",
                 Tab.Accepted => "wg-contract-empty-accepted",
@@ -665,7 +682,7 @@ public sealed partial class WGContractBoardWindow : FancyWindow
             return;
 
         SetTab(taken != null ? Tab.Accepted : Tab.Offers);
-        if (Shown().All(c => c.Id != contract.Id))
+        if (!Shown().Exists(c => c.Id == contract.Id && WGContractFilters.Found(c)))
         {
             WGContractFilters.ShowAll();
             Rebuild();

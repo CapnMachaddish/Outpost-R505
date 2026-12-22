@@ -64,6 +64,7 @@ public sealed partial class WGDrydockSystem
         UpdateBookings(curTime);
         UpdateBerthLights(curTime);
         UpdateBlockers(curTime);
+        UpdateVisits(curTime);
         RefreshOpenConsoles(curTime);
         RefreshOpenTerminals(curTime);
 

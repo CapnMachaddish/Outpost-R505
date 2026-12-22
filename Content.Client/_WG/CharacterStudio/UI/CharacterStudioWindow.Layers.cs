@@ -25,6 +25,7 @@ public sealed partial class CharacterStudioWindow
     private CustomMarkingIconButton _removePart = default!;
     private Button _addMarking = default!;
     private Button _removeMarking = default!;
+    private Button _merge = default!;
 
     /// <summary>Adds one of the character's species markings to a custom body, which shows none of them otherwise.</summary>
     private OptionButton _regular = default!;
@@ -61,6 +62,7 @@ public sealed partial class CharacterStudioWindow
         _addMarking.HorizontalExpand = true;
         _removeMarking = TextButton("wg-character-studio-marking-remove", RemoveMarking);
         _removeMarking.HorizontalExpand = true;
+        _merge = TextButton("wg-character-studio-merge", Merge);
 
         var column = Column(
             Heading("wg-character-studio-layers"),
@@ -68,7 +70,8 @@ public sealed partial class CharacterStudioWindow
             _customButton,
             _partButtons,
             _regular,
-            Row(_addMarking, _removeMarking));
+            Row(_addMarking, _removeMarking),
+            _merge);
         column.SetWidth = LeftWidth;
         return Card(column);
     }
@@ -116,10 +119,77 @@ public sealed partial class CharacterStudioWindow
             _doc.Markings.Count >= MaxWorn ? Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)) : null);
         Allow(_removeMarking, Loc.GetString("wg-character-studio-marking-remove-tooltip"),
             PickedMarking == null ? Loc.GetString("wg-character-studio-reason-pick-marking") : null);
+        FillMerge();
 
         string? NoRoom(int parts) => body?.Parts.Count + parts > MaxParts
             ? Loc.GetString("wg-character-studio-reason-parts", ("max", MaxParts))
             : null;
+    }
+
+    /// <summary>Says what the picked layer merges into and what comes of it, or why it can't.</summary>
+    private void FillMerge()
+    {
+        var tooltip = Loc.GetString("wg-character-studio-merge-tooltip");
+        string? reason = null;
+        if (PickedMarking is { } marking)
+        {
+            var onto = MarkingUnder(marking);
+            if (onto != null)
+                tooltip = Loc.GetString("wg-character-studio-merge-marking-tooltip", ("name", MarkingName(onto)));
+
+            reason = onto == null ? Loc.GetString("wg-character-studio-reason-merge-under")
+                : marking.Art == null || onto.Art == null ? Loc.GetString("wg-custom-marking-reason-loading")
+                : !onto.Art.CanMerge(marking.Art) ? Loc.GetString("wg-character-studio-reason-merge-frames")
+                : null;
+        }
+        else if (PickedPart is { } part && _doc.Body is { } body)
+        {
+            if (!StudioBody.CanMerge(body, _pick.Id))
+            {
+                reason = Loc.GetString("wg-character-studio-reason-merge-part");
+            }
+            else
+            {
+                tooltip = Loc.GetString("wg-character-studio-merge-part-tooltip", ("name", PartName(part.Parent)));
+                if (StudioBody.MergeFixesColours(body, _pick.Id))
+                    tooltip = $"{tooltip}\n{Loc.GetString("wg-character-studio-merge-colours", ("name", PartName(part.Parent)))}";
+                if (StudioBody.MergeMovesDepth(body, _pick.Id))
+                    tooltip = $"{tooltip}\n{Loc.GetString("wg-character-studio-merge-depth", ("name", PartName(part.Parent)))}";
+            }
+        }
+        else
+        {
+            reason = Loc.GetString("wg-character-studio-reason-pick");
+        }
+
+        Allow(_merge, tooltip, reason);
+    }
+
+    /// <summary>The marking a marking is drawn right over: the last one before it in the list that goes in the same place.</summary>
+    private StudioMarking? MarkingUnder(StudioMarking marking)
+    {
+        return _doc.Markings.TakeWhile(other => other.Key != marking.Key).LastOrDefault(other => other.Placement == marking.Placement);
+    }
+
+    /// <summary>Draws the picked layer into the one under it and takes it away: a marking into the one before it, a part into the one it is attached to.</summary>
+    private void Merge()
+    {
+        EndStroke();
+        if (PickedMarking is { } marking)
+        {
+            if (marking.Art == null || MarkingUnder(marking) is not { Art: { } under } onto || !under.CanMerge(marking.Art))
+                return;
+
+            _doc.MergeMarking(marking.Key, onto.Key, under.Under(marking.Art));
+            _pick = StudioPick.Marking(onto.Key);
+            AfterEdit();
+            DressBody();
+        }
+        else if (PickedPart != null && _doc.Body is { } body && StudioBody.CanMerge(body, _pick.Id))
+        {
+            _hidden.Clear();
+            EditBody(edited => _pick = StudioPick.Part(StudioBody.Merge(edited, _pick.Id, Skin, Eyes)));
+        }
     }
 
     /// <summary>Lists the markings the character has now. It can be given others while the studio is open.</summary>

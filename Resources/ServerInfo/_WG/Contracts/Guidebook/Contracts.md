@@ -9,12 +9,12 @@
     <GuideEntityEmbed Entity="WGContractFlightRecorder"/>
   </Box>
 
-  The board opens on a chart of the sector: Kyphrus, its worlds, the Lattice bands and the stations, with each offer drawn where its work lies. The rail beside the chart filters offers by the kind of work, career, band, tier and contractor.
+  The board opens on a chart of the sector: Kyphrus, its worlds, the Lattice bands and the stations, with each offer drawn where its work lies. The rail beside the chart filters offers by the kind of work, career, band, tier and contractor. The search box finds contracts by title or contractor, here and in the PDA app.
 
   ## Signing a Contract
 
   1. Open a board, or the [color=#5fc3e4]Contracts[/color] app on your PDA, and pick an offer. Each offer says who you are working for, and on behalf of which faction or company. It shows the reward, any deposit, the time allowed and exactly what is asked: the stations, the counts and the goods.
-  2. Sign it. Any deposit comes out of your bank, and it is paid back with the reward. A contract signed from the PDA hands out its cargo at the nearest board that posts it. The cargo is left on the [color=#5fc3e4]contract pad[/color], the blue marking beside the board, or at the station named as the pickup. With no pad nearby, it goes on the nearest clear floor in front of the board.
+  2. Sign it. Any deposit comes out of your bank, and it is paid back with the reward. A contract signed from the PDA hands out its cargo at the nearest board that posts it. The cargo is left on the [color=#5fc3e4]contract pad[/color], the blue marking beside the board, or at the station named as the pickup. With no pad nearby, it goes on the nearest clear floor in front of the board. You get a message saying where it is, and the contract in your PDA shows which way to walk until you pick it up.
   3. Track it in the Contracts app, which shows the objectives, the time left, where to go and coordinates for anything out in space. Type the coordinates into your helm's waypoint panel to fly there.
   4. Finish before the clock runs out. The reward and the deposit go straight to your bank.
 

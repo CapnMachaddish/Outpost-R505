@@ -316,7 +316,7 @@ public sealed partial class WGCompanySystem
                 return null;
             case WGCompanyAction.Pay when owner && member != null:
                 return Pay(company, you, member, msg.Amount, msg.Description, out success);
-            case WGCompanyAction.BuyLicence when owner:
+            case WGCompanyAction.BuyLicence when Has(company, you, WGCompanyPermissions.ManageHangar):
                 return BuyLicence(company, you, msg.Vessel, out success);
             case WGCompanyAction.SellLicence when owner:
                 return SellLicence(company, msg.LicenceId);
@@ -326,7 +326,7 @@ public sealed partial class WGCompanySystem
                 company.LaunchFee = msg.Amount;
                 Track(_db.SetCompanyLaunchFeeAsync(company.Id, company.LaunchFee));
                 return null;
-            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch):
+            case WGCompanyAction.SetLicenceName when Has(company, you, WGCompanyPermissions.Launch) || Has(company, you, WGCompanyPermissions.ManageHangar):
                 return SetLicenceName(company, msg.LicenceId, msg.Name);
             case WGCompanyAction.Launch when Has(company, you, WGCompanyPermissions.Launch) && _players.TryGetSessionById(character.User, out var launcher):
                 return LaunchLicence(company, launcher, msg.LicenceId, out success);

@@ -252,6 +252,14 @@ public sealed class StudioDocument
         _state = _state with { Markings = _state.Markings.Where(m => m.Key != key).ToList() };
     }
 
+    /// <summary>Takes a marking away and gives another the drawing of both, as one step.</summary>
+    public void MergeMarking(int key, int onto, CustomMarkingArt art)
+    {
+        Push();
+        var merged = Changed(_state.Markings, onto, marking => marking with { Art = art, Hash = null });
+        _state = _state with { Markings = merged.Where(marking => marking.Key != key).ToList() };
+    }
+
     /// <summary>Changes a marking, as a step of its own.</summary>
     /// <param name="run">As for <see cref="EditBody"/>.</param>
     public void EditMarking(int key, Func<StudioMarking, StudioMarking> edit, int? run = null)

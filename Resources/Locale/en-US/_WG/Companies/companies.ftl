@@ -50,6 +50,7 @@ wg-company-hangar-ship-name = Ship name
 wg-company-hangar-ship-name-help = This ship keeps its name between rounds.
 wg-company-error-ship-name = That ship name isn't valid.
 wg-company-hangar-owner = Owner
+wg-company-hangar-manage = New ships
 wg-company-hangar-launch-fee = Launch fee
 wg-company-hangar-launch-fee-help = Members pay this amount into the company account each time they launch. Set it to 0 for free launches.
 wg-company-hangar-offer = { $name }: { $price }
@@ -144,6 +145,8 @@ wg-company-permission-design = Design
 wg-company-permission-design-help = Edit the logo and rank icons.
 wg-company-permission-editdetails = Edit details
 wg-company-permission-editdetails-help = Edit the description, colour and recruiting.
+wg-company-permission-managehangar = Manage hangar
+wg-company-permission-managehangar-help = Buy licences with company money and name the ships. The ledger shows who bought what.
 
 wg-company-ledger-help = Every movement in or out of the account, newest first.
 wg-company-ledger-own-help = Your own deposits and withdrawals, newest first.

@@ -229,6 +229,29 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(canvas.PixelPosition.X, Is.EqualTo((host.PixelSize.X - whole) / 2).Within(1));
     }
 
+    /// <summary>The mirror line moves by half a pixel, in the facing shown only.</summary>
+    [Test]
+    public async Task MirrorLineMoves()
+    {
+        await Click("_customButton");
+        await Click("_symmetry");
+        var canvas = Control<CustomMarkingCanvas>("_canvas");
+        var middle = canvas.MirrorAxis;
+        Assert.That(middle, Is.Not.Null);
+
+        await Click("_lineRight");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle + 1));
+        await Click("_lineLeft");
+        await Click("_lineLeft");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle - 1));
+
+        // Off and on again, it stands where it was left.
+        await Click("_symmetry");
+        Assert.That(canvas.MirrorAxis, Is.Null);
+        await Click("_symmetry");
+        Assert.That(canvas.MirrorAxis, Is.EqualTo(middle - 1));
+    }
+
     [Test]
     public async Task BuildDrawSaveAndWear()
     {

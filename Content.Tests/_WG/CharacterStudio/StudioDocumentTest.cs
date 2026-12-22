@@ -1,6 +1,8 @@
 using Content.Client._WG.CharacterStudio;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CustomMarkings;
 using NUnit.Framework;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Tests._WG.CharacterStudio;
 
@@ -26,6 +28,42 @@ public sealed class StudioDocumentTest
         doc.Redo();
         doc.Redo();
         Assert.That(doc.BodyName, Is.EqualTo("Renamed"));
+    }
+
+    /// <summary>Merging two markings leaves one with both drawings, and one undo brings both back.</summary>
+    [Test]
+    public void MergingMarkingsIsOneStep()
+    {
+        var red = new Rgba32(255, 0, 0, 255);
+        var blue = new Rgba32(0, 0, 255, 255);
+        var (under, over) = (new CustomMarkingArt(), new CustomMarkingArt());
+        under.SetPixel(0, CustomMarkingArt.South, 1, 1, red);
+        under.SetPixel(0, CustomMarkingArt.South, 2, 1, red);
+        under.SetGlow(0, CustomMarkingArt.South, 1, 1, true);
+        under.SetGlow(0, CustomMarkingArt.South, 2, 1, true);
+        over.SetPixel(0, CustomMarkingArt.South, 2, 1, blue);
+        over.SetErased(CustomMarkingArt.South, 3, 1, true);
+        // A still drawing goes into every frame of an animated one.
+        over.AddFrame(0);
+
+        var doc = new StudioDocument();
+        var first = doc.AddMarking(new StudioMarking { Art = under });
+        var second = doc.AddMarking(new StudioMarking { Art = over });
+        Assert.That(under.CanMerge(over), Is.True);
+        doc.MergeMarking(second, first, under.Under(over));
+
+        Assert.That(doc.Markings, Has.Count.EqualTo(1));
+        var merged = doc.Marking(first)!.Art!;
+        Assert.That(merged.Frames, Is.EqualTo(2));
+        Assert.That(merged.GetPixel(1, CustomMarkingArt.South, 1, 1), Is.EqualTo(red));
+        Assert.That(merged.GetPixel(1, CustomMarkingArt.South, 2, 1), Is.EqualTo(blue));
+        Assert.That(merged.IsGlowing(1, CustomMarkingArt.South, 1, 1), Is.True);
+        Assert.That(merged.IsGlowing(1, CustomMarkingArt.South, 2, 1), Is.False);
+        Assert.That(merged.IsErased(CustomMarkingArt.South, 3, 1), Is.True);
+
+        doc.Undo();
+        Assert.That(doc.Markings, Has.Count.EqualTo(2));
+        Assert.That(doc.Marking(first)!.Art, Is.SameAs(under));
     }
 
     /// <summary>Parts hidden by index stay hidden through a step that redraws a part, but not through one that moves parts.</summary>

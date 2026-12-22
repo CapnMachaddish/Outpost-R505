@@ -16,7 +16,8 @@ public enum WGCompanyPermissions
     Launch = 1 << 6,
     Design = 1 << 7,
     EditDetails = 1 << 8,
-    All = Invite | Kick | SetRanks | EditRanks | Withdraw | FieldCrew | Launch | Design | EditDetails,
+    ManageHangar = 1 << 9,
+    All = Invite | Kick | SetRanks | EditRanks | Withdraw | FieldCrew | Launch | Design | EditDetails | ManageHangar,
 }
 
 /// <summary>Kinds of credit movement recorded in a company's ledger.</summary>

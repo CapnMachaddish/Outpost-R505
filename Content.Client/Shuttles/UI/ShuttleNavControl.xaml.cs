@@ -1004,7 +1004,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                     // Distant stations that are not player controlled ships
                     var isDistantPOI = iff != null || (iff == null || (iff.Flags & IFFFlags.IsPlayerShuttle) == 0x0);
 
-                    var distance = Vector2.Distance(gridMapPos, mapPos.Position);
+                    var distance = Vector2.Distance(gridMapPos, WgOwnPosition); // WOLFGATE(RadarLabels): from the ship, was the middle of the view
 
                     // WOLFGATE(RadarLabels) START: only contacts on the scope get a tag; one pinned to the rim keeps just its blip unless hovered
                     // if (!isOutsideRadarCircle || isDistantPOI || isMouseOver)

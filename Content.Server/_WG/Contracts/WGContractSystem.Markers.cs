@@ -77,6 +77,9 @@ public sealed partial class WGContractSystem
                 return contract.Items.FirstOrDefault(i => !TerminatingOrDeleted(i) && OnStation(i, pickup)) is { Valid: true } waiting
                     ? _transform.GetMapCoordinates(waiting)
                     : null;
+            case WGContractSupply:
+            case WGContractMailRun:
+                return WaitingCargo(contract) is { } left ? _transform.GetMapCoordinates(left) : null;
             case WGContractSweep:
             case WGContractDeploy:
                 return NextPoint(contract);
@@ -96,6 +99,36 @@ public sealed partial class WGContractSystem
         }
 
         return null;
+    }
+
+    /// <summary>A live contract's cargo that lies loose on the station it was left at; null once it is all picked up.</summary>
+    private EntityUid? WaitingCargo(WGContract contract)
+    {
+        if (contract.Status != WGContractStatus.Active || (contract.Origin ?? contract.Pickup) is not { } pickup)
+            return null;
+
+        foreach (var item in contract.Items)
+        {
+            if (!TerminatingOrDeleted(item) && OnStation(item, pickup) && Transform(item) is { GridUid: { } grid, ParentUid: var parent }
+                && parent == grid)
+                return item;
+        }
+
+        return null;
+    }
+
+    /// <summary>Where a contract's waiting cargo is: which way and how far from a viewer on the same map, and its coordinates.</summary>
+    private string? CargoSpot(WGContract contract, EntityUid? viewer)
+    {
+        if (WaitingCargo(contract) is not { } cargo || (contract.Origin ?? contract.Pickup) is not { } station)
+            return null;
+
+        var at = _transform.GetMapCoordinates(cargo);
+        // As text, so the coordinates read as the helm shows them.
+        var (x, y) = (at.X.ToString("0"), at.Y.ToString("0"));
+        return viewer is { } body && BearingFrom(body, at) is { } bearing
+            ? Loc.GetString("wg-contract-cargo-spot-bearing", ("station", StationName(station)), ("bearing", bearing), ("x", x), ("y", y))
+            : Loc.GetString("wg-contract-cargo-spot", ("station", StationName(station)), ("x", x), ("y", y));
     }
 
     /// <summary>A planetside repair, download or inspection's device while it exists.</summary>
@@ -123,7 +156,12 @@ public sealed partial class WGContractSystem
 
             Claim(contract);
             if (MarkerPosition(contract) is not { } at)
+            {
+                // Its cargo is under way, so nothing waits at the pickup any more.
+                if (Objective(contract) is WGContractCourier or WGContractSupply or WGContractMailRun)
+                    ClearMarkers(contract);
                 continue;
+            }
 
             var name = MarkerName(contract);
             var bodies = _crews.CrewInRound(user).Select(member => member.Body).ToList();

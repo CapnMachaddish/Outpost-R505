@@ -26604,7 +26604,7 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
-- proto: ComputerCriminalRecords
+- proto: WGComputerCriminalRecordsCentral
   entities:
   - uid: 2849
     components:

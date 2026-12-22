@@ -97,6 +97,8 @@ public sealed partial class WGContractSystem
         _dirty = true;
         Tell(holder, Loc.GetString("wg-contract-stage-next", ("title", Title(contract)), ("stage", contract.Stage + 1),
             ("count", stages.Stages.Count), ("name", Loc.GetString(stages.Stages[contract.Stage].Name))));
+        if (CargoSpot(contract, MobOf(holder)) is { } spot)
+            Tell(holder, spot);
     }
 
     /// <summary>The circle a stage was worked in: its posted area, else round its points or site; null for work with no place in space.</summary>

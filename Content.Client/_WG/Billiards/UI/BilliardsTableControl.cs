@@ -26,6 +26,9 @@ public sealed partial class BilliardsTableControl : Control
     private const float FallAcceleration = 5f;
     private const float FineAimDegrees = 0.5f;
 
+    /// <summary>How much one step of the wheel changes the power while the wheel sets it.</summary>
+    private const float WheelPowerStep = 0.05f;
+
     /// <summary>How far a draw must go before it sets the aim, so a press doesn't swing it.</summary>
     private const float MinPullLength = 0.02f;
 
@@ -54,6 +57,9 @@ public sealed partial class BilliardsTableControl : Control
     private Angle _fineAim;
     private float _power;
     private Vector2? _pullStart;
+
+    /// <summary>The power the wheel was last set to, kept from shot to shot.</summary>
+    private float _wheelPower = 0.5f;
 
     /// <summary>The current draw has gone far enough to set the aim.</summary>
     private bool _drawAimed;
@@ -84,6 +90,9 @@ public sealed partial class BilliardsTableControl : Control
     public event Action<Vector2>? OnPlace;
 
     public EntityUid? Table { get; set; }
+
+    /// <summary>The wheel sets the power and the draw only aims, instead of the draw doing both and the wheel aiming finely.</summary>
+    public bool WheelPower { get; set; }
 
     /// <summary>The local player is drawing a shot, whose power the window shows over the table's.</summary>
     public bool Drawing => _pullStart != null;
@@ -269,7 +278,9 @@ public sealed partial class BilliardsTableControl : Control
 
         var pull = mouse - start;
         var length = pull.Length();
-        _power = Math.Clamp(length / FullPull, 0f, 1f);
+        if (!WheelPower)
+            _power = Math.Clamp(length / FullPull, 0f, 1f);
+
         if (length >= MinPullLength)
         {
             _pointed = pull / length;
@@ -280,7 +291,7 @@ public sealed partial class BilliardsTableControl : Control
         OnAim?.Invoke(_direction, _power);
     }
 
-    /// <summary>While drawing, the wheel turns the aim a fraction of a degree at a time, for thin cuts.</summary>
+    /// <summary>While drawing, the wheel turns the aim a fraction of a degree at a time, for thin cuts, or sets the power.</summary>
     protected override void MouseWheel(GUIMouseWheelEventArgs args)
     {
         base.MouseWheel(args);
@@ -288,8 +299,17 @@ public sealed partial class BilliardsTableControl : Control
         if (!_canAim || _placing || _pullStart == null || args.Delta.Y == 0f)
             return;
 
-        _fineAim += Angle.FromDegrees(FineAimDegrees * MathF.Sign(args.Delta.Y));
-        _direction = _fineAim.RotateVec(_pointed);
+        if (WheelPower)
+        {
+            _wheelPower = Math.Clamp(_wheelPower + WheelPowerStep * MathF.Sign(args.Delta.Y), WheelPowerStep, 1f);
+            _power = _wheelPower;
+        }
+        else
+        {
+            _fineAim += Angle.FromDegrees(FineAimDegrees * MathF.Sign(args.Delta.Y));
+            _direction = _fineAim.RotateVec(_pointed);
+        }
+
         _aiming = true;
         OnAim?.Invoke(_direction, _power);
         args.Handle();
@@ -315,7 +335,7 @@ public sealed partial class BilliardsTableControl : Control
         {
             _pullStart = ToTable(args.RelativePixelPosition);
             _fineAim = Angle.Zero;
-            _power = 0f;
+            _power = WheelPower ? _wheelPower : 0f;
             _drawAimed = false;
             _aiming = true;
             OnAim?.Invoke(_direction, _power);

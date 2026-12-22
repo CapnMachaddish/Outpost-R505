@@ -5,7 +5,7 @@ and the full-size description editor. They replace the stock pickers inside the 
 same `HumanoidCharacterProfile`. Its marked edits also add custom species names and the prompt for unsaved changes.
 
 Entry points: `WolfgateSpeciesPicker` (species cards with previews and guidebook links), `WolfgateMarkingPicker`
-(markings grouped by body part, with rank and colour cards), `WolfgateSlotMarkingPicker`, `WolfgateSexSelector` and
+(markings grouped by body part, with rank and colour cards whose arrows step to the previous or next marking), `WolfgateSlotMarkingPicker`, `WolfgateSexSelector` and
 `WolfgateDescriptionWindow`. The Mismatched parts option and the eye marking category are in Species.
 
 Socks are an undergarment marking with their own category and layer (`UndergarmentSocks`), drawn over the feet

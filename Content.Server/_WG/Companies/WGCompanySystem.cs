@@ -592,7 +592,7 @@ public sealed partial class WGCompanySystem : EntitySystem
             Balance = company.Balance, Cut = company.Cut, Recruiting = company.Recruiting, Frozen = company.Frozen,
             ArtLocked = company.ArtLocked, LogoVersion = company.Logo == null ? 0 : company.LogoVersion,
             LaunchFee = company.LaunchFee, OpenRankId = OpenRankOf(company), Private = company.Private, LaunchedThisRound = LaunchedCount(company), Licences = SnapshotLicences(company),
-            LicenceOffers = you.Profile == company.Owner ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
+            LicenceOffers = (permissions & WGCompanyPermissions.ManageHangar) != 0 ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
             Ranks = company.Ranks.Select((rank, order) => new WGCompanyRank(rank.Id, order, rank.Title, rank.Permissions, rank.Wage,
                 rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray())).ToArray(),
             OwnerRank = new WGCompanyRank(company.OwnerRank.Id, -1, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,

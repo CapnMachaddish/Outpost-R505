@@ -130,10 +130,15 @@ public sealed class ContractFlowTest
             Assert.That(view.Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(central).EntityName),
                 "The app did not name the station the cargo waits at.");
             Assert.That(view.Coordinates, Is.Not.Null, "The app did not point at cargo waiting at the board.");
+            Assert.That(contracts.State(mob).Active.Single(c => c.Id == offer.Id).Bearing, Is.Not.Null,
+                "The app did not say which way the waiting cargo lies.");
             foreach (var parcel in offer.Items)
             {
                 xforms.SetCoordinates(parcel, new EntityCoordinates(Largest(server, sevastopol), 1.5f, 1.5f));
             }
+
+            Assert.That(contracts.State(mob).Active.Single(c => c.Id == offer.Id).Bearing, Is.Null,
+                "The app still sent the crew to where the cargo was.");
         });
         await pair.RunTicksSync(90);
         await server.WaitAssertion(() =>

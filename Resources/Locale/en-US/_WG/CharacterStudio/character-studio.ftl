@@ -93,6 +93,17 @@ wg-character-studio-brush-size = { $size } px
 wg-character-studio-brush-smaller = Smaller brush (-)
 wg-character-studio-brush-larger = Larger brush (=)
 wg-character-studio-brush-tooltip = Set the pencil, eraser and glow brush width in pixels with - and =. Fill is unaffected.
+wg-character-studio-merge = Merge down
+wg-character-studio-merge-tooltip = Draw the selected layer onto the one under it.
+wg-character-studio-merge-marking-tooltip = Draw this marking onto { $name } and take it off the list. Saved copies stay in your library.
+wg-character-studio-merge-part-tooltip = Draw this part onto { $name }, the part it's attached to. It then wears that part's clothing.
+wg-character-studio-merge-colours = The two get their color in different ways, so { $name } keeps the colors you see now and stops following your skin or eye color.
+wg-character-studio-merge-depth = This part is drawn at another depth than { $name }. It moves to that depth, so clothes or limbs may cover it or it may cover them.
+wg-character-studio-reason-merge-under = No earlier marking in the list has the same placement.
+wg-character-studio-reason-merge-frames = The two markings have different canvas sizes or animation frames.
+wg-character-studio-reason-merge-part = Only a decoration attached to another part can be merged. It can't be a limb, hold items or gear, or have its own loop.
+wg-character-studio-mirror-line-left = Move the mirror line half a pixel left in this view.
+wg-character-studio-mirror-line-right = Move the mirror line half a pixel right in this view.
 wg-character-studio-make-custom = Make custom body
 wg-character-studio-make-species = Use default species body
 wg-character-studio-parts = Part

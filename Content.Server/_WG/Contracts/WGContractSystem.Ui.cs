@@ -340,7 +340,7 @@ public sealed partial class WGContractSystem
             view.Perk = OfferPerk(who, contract);
             view.Mine = contract.User == who.User && contract.Character == who.Character;
             view.OnFoot = OnFoot(contract, viewer);
-            view.Bearing = FootBearing(contract, viewer);
+            view.Bearing = FootBearing(contract, viewer) ?? CargoSpot(contract, viewer);
             view.Extended = contract.Extended;
             if (view.Mine && Objective(contract) is not WGContractResponse)
                 view.Favours = Favours(who, _proto.Index(contract.Prototype).Contractor);
@@ -515,6 +515,8 @@ public sealed partial class WGContractSystem
                     && !TerminatingOrDeleted(world)
                     ? Loc.GetString("wg-contract-objective-crate-planet", ("world", Name(world)), ("destination", StationName(contract.Destination)))
                     : Loc.GetString("wg-contract-objective-crate", ("destination", StationName(contract.Destination))), false));
+                if (WaitingCargo(contract) is { } left)
+                    view.Coordinates = _transform.GetWorldPosition(left);
                 break;
             }
             case WGContractBounty:

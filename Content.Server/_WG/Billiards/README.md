@@ -52,6 +52,8 @@ Additions over the Omu original:
   progress unless they are the only one playing.
 - **Examining a table** shows the game, whose shot it is, and the scores.
 - **Fine aim.** While dragging, the mouse wheel turns the aim half a degree at a time.
+- **Wheel power.** With **Wheel** checked in the window (`wg.billiards.wheel_power`, off by default) the wheel sets the
+  power in steps of 5% instead, kept from shot to shot, and dragging only aims.
 - **Ship impacts.** An impact jolts every table on the grid. `ShuttleSystem.Impact.cs` raises `WGGridJoltEvent` with
   the velocity it throws loose items at, and the balls roll with it. An impact while a shot rolls lands on the balls where they are at that moment (each impact is kept in `Jolts` with its time, so a second one lands the same way; blows a moment apart land as one, and past sixteen the balls ride further impacts out rather than settle early), and spoils the shot: it settles as a jolt and its shooter goes again. A jolt is nobody's shot: no turn passes and
   nothing scores. Pocketed balls stay down, a pocketed cue ball comes back in hand, an early 8 is spotted, and a cleared
@@ -89,6 +91,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 - [`Content.Shared/_WG/Billiards/SharedBilliardsTableSystem.cs`](../../../Content.Shared/_WG/Billiards/SharedBilliardsTableSystem.cs)
 - [`Content.Shared/_WG/Billiards/TilesNotBlocked.cs`](../../../Content.Shared/_WG/Billiards/TilesNotBlocked.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsCueRackSystem.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsCueRackSystem.cs)
+- [`Content.Shared/_WG/Billiards/WGBilliardsCVars.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsCVars.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsKitComponent.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsKitComponent.cs)
 - [`Content.Shared/_WG/Billiards/WGBilliardsTableComponent.cs`](../../../Content.Shared/_WG/Billiards/WGBilliardsTableComponent.cs)
 - [`Content.Shared/_WG/Billiards/WGConstructionReachEvent.cs`](../../../Content.Shared/_WG/Billiards/WGConstructionReachEvent.cs)

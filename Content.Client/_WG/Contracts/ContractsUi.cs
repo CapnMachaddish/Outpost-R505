@@ -66,6 +66,7 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
     private readonly Label _customs;
     private readonly WGContractLetters _lattice;
     private readonly BoxContainer _careerBar;
+    private readonly LineEdit _search;
     private readonly Label _footer;
     private readonly BoxContainer _listPage;
     private readonly BoxContainer _list;
@@ -193,6 +194,16 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
 
         _careerBar = new BoxContainer { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
         _top.AddChild(_careerBar);
+        _search = new LineEdit
+        {
+            PlaceHolder = Loc.GetString("wg-contract-search"), Text = WGContractFilters.Search, Margin = new Thickness(10, 4, 10, 6),
+        };
+        _search.OnTextChanged += args =>
+        {
+            WGContractFilters.Search = args.Text;
+            Rebuild();
+        };
+        _top.AddChild(_search);
 
         _listScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
         _list = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
@@ -370,6 +381,7 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
         _listScroll.Visible = !standing && !stories && !favours && !(mappable && _mapView);
         _map.Visible = mappable && _mapView;
         _careerBar.Visible = _tab == WGContractBoardWindow.Tab.Offers;
+        _search.Visible = mappable || _tab == WGContractBoardWindow.Tab.History;
     }
 
     /// <summary>A chip for each career and one for work of none, lit while its work is shown; then the no-ship switch.</summary>
@@ -455,10 +467,14 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
         if (_state == null)
             return;
 
-        var shown = Shown();
+        // The filters may have been cleared, or the search changed on a board, since the box was typed in.
+        if (_search.Text != WGContractFilters.Search)
+            _search.Text = WGContractFilters.Search;
+
+        var shown = Shown().Where(WGContractFilters.Found).ToList();
         if (shown.Count == 0)
         {
-            _list.AddChild(WGContractTheme.Wrapped(Loc.GetString(_tab switch
+            _list.AddChild(WGContractTheme.Wrapped(Loc.GetString(WGContractFilters.Search.Length > 0 ? "wg-contract-empty-search" : _tab switch
             {
                 WGContractBoardWindow.Tab.Offers => "wg-contract-empty-offers",
                 WGContractBoardWindow.Tab.Accepted => "wg-contract-empty-accepted",
@@ -495,7 +511,7 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
             return;
 
         SetTab(taken != null ? WGContractBoardWindow.Tab.Accepted : WGContractBoardWindow.Tab.Offers);
-        if (Shown().All(c => c.Id != contract.Id))
+        if (!Shown().Exists(c => c.Id == contract.Id && WGContractFilters.Found(c)))
         {
             WGContractFilters.ShowAll();
             BuildCareers();

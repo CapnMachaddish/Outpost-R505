@@ -119,6 +119,7 @@ namespace Content.Client.Construction.UI
             _constructionView.RecipeFavorited += (_, _) => OnViewFavoriteRecipe();
             _constructionView.CraftRepeatPressed += (_, count) => OnCraftRepeat(count); // WOLFGATE(Construction)
 
+            WgLoadFavorites(); // WOLFGATE(Construction): favorites are kept between sessions
             PopulateCategories();
             OnViewPopulateRecipes(_constructionView, (string.Empty, string.Empty));
         }
@@ -477,6 +478,7 @@ namespace Content.Client.Construction.UI
             if (!_favoritedRecipes.Remove(_selected))
                 _favoritedRecipes.Add(_selected);
 
+            WgSaveFavorites(); // WOLFGATE(Construction): favorites are kept between sessions
             if (_selectedCategory == _favoriteCatName)
             {
                 if (_favoritedRecipes.Count > 0)

@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.CustomMarkings;
 using Content.Client._WG.CustomMarkings.UI;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.CustomMarkings;
@@ -85,6 +86,8 @@ public sealed partial class CharacterStudioWindow
     private CustomMarkingIconButton _flipButton = default!;
     private CustomMarkingIconButton _mirrorButton = default!;
     private CustomMarkingIconButton _clearButton = default!;
+    private ContainerButton _lineLeft = default!;
+    private ContainerButton _lineRight = default!;
     private CheckBox _showBody = default!;
     private CheckBox _showHair = default!;
     private CheckBox _dressed = default!;
@@ -105,6 +108,9 @@ public sealed partial class CharacterStudioWindow
 
     /// <summary>Whether the stroke being drawn only picks a colour or a layer.</summary>
     private bool _picking;
+
+    /// <summary>How far the mirror line was moved off the body's middle in each facing, in half pixels.</summary>
+    private readonly int[] _lineShift = new int[CustomMarkingRules.Facings];
 
     /// <summary>The frame shown and drawn on.</summary>
     private int _frame;
@@ -272,6 +278,10 @@ public sealed partial class CharacterStudioWindow
         facingTools.AddChild(_flipButton);
         facingTools.AddChild(_mirrorButton);
         facingTools.AddChild(_clearButton);
+        _lineLeft = LineButton("caret-left", "wg-character-studio-mirror-line-left", -1);
+        _lineRight = LineButton("caret-right", "wg-character-studio-mirror-line-right", 1);
+        facingTools.AddChild(_lineLeft);
+        facingTools.AddChild(_lineRight);
 
         _showBody = Check("wg-character-studio-view-body", "wg-character-studio-view-body-tooltip", true, _ => UpdateBody());
         _showHair = Check("wg-character-studio-view-hair", "wg-custom-marking-editor-show-hair-tooltip", true, _ => UpdateBody());
@@ -370,6 +380,22 @@ public sealed partial class CharacterStudioWindow
     {
         var button = new CustomMarkingIconButton(icon, Loc.GetString(loc), IconScale);
         button.OnPressed += _ => act();
+        return button;
+    }
+
+    /// <summary>A button that moves the mirror line, shown only while there is one.</summary>
+    private ContainerButton LineButton(string icon, string loc, int by)
+    {
+        var glyph = WGFontAwesome.Label(icon);
+        glyph.HorizontalAlignment = HAlignment.Center;
+        var button = new ContainerButton
+        {
+            StyleClasses = { ContainerButton.StyleClassButton, StyleWolfgate.StyleClassCreatorIconButton },
+            ToolTip = Loc.GetString(loc),
+            Visible = false,
+            Children = { glyph },
+        };
+        button.OnPressed += _ => ShiftMirror(by);
         return button;
     }
 
@@ -701,6 +727,15 @@ public sealed partial class CharacterStudioWindow
     {
         _sketch.Mirror = on;
         _symmetry.Pressed = on;
+        _lineLeft.Visible = on;
+        _lineRight.Visible = on;
+        UpdateMirror();
+    }
+
+    /// <summary>Moves the mirror line in the facing shown by so many half pixels.</summary>
+    private void ShiftMirror(int by)
+    {
+        _lineShift[Facing] += by;
         UpdateMirror();
     }
 
@@ -711,7 +746,7 @@ public sealed partial class CharacterStudioWindow
         _sideMirror.Pressed = on;
     }
 
-    /// <summary>Stands the mirror on the middle of the body in the facing shown, read off its torso.</summary>
+    /// <summary>Stands the mirror on the middle of the body in the facing shown, read off its torso, or as far beside it as it was moved.</summary>
     private void UpdateMirror()
     {
         var axis = CustomMarkingSketch.DefaultMirrorAxis + Art.Size - CustomMarkingRules.FrameSize;
@@ -719,6 +754,14 @@ public sealed partial class CharacterStudioWindow
             && _entMan.TryGetComponent(body, out SpriteComponent? sprite)
             && _markings.MirrorAxis((body, sprite), Facing, Art.Size) is { } middle)
             axis = middle;
+
+        // Without a line to see, the flip button turns the art about the body's middle.
+        if (_sketch.Mirror)
+        {
+            var moved = Math.Clamp(axis + _lineShift[Facing], 0, Art.Size * 2 - 2);
+            _lineShift[Facing] = moved - axis;
+            axis = moved;
+        }
 
         _sketch.MirrorAxis = axis;
         // The side views mirror each other about the middle of the human frame, wherever that is on the canvas.

@@ -72,6 +72,16 @@ public sealed class WolfgateMarkingPickerChassisTest
             picker.Toggle(otherHead);
             Assert.That(Chassis(), Is.EqualTo(whole), "Taking a chassis part off did not put the default back.");
 
+            // Stepping forward and back comes to the same part; the others stay.
+            picker.Cycle(head, 1);
+            var stepped = set.Markings[MarkingCategories.Chassis]
+                .Select(m => markings.Markings[m.MarkingId])
+                .Single(m => m.BodyPart == HumanoidVisualLayers.Head);
+            Assert.That(stepped.ID, Is.Not.EqualTo(head.ID), "The next part was not put on.");
+            Assert.That(Chassis(), Has.Count.EqualTo(whole.Count));
+            picker.Cycle(stepped, -1);
+            Assert.That(Chassis(), Is.EqualTo(whole), "Going back did not put the first part on again.");
+
             picker.Toggle(head);
             Assert.That(Chassis(), Is.EqualTo(whole), "The default chassis part came off.");
 

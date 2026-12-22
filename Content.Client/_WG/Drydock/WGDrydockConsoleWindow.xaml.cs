@@ -69,6 +69,10 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
 
     /// <summary>On a console that charges materials, the credit estimate for the same repair (#1291).</summary>
     private readonly WGDrydockReadout _anvilholdQuote = new("drydock-ui-repair-estimate");
+
+    /// <summary>Whose ship would be broken and when a player was last aboard, over the salvage readout.</summary>
+    private readonly WGDrydockReadout _owner = new("drydock-ui-owner");
+    private readonly WGDrydockReadout _lastAboard = new("drydock-ui-aboard");
     private readonly WGDrydockReadout _salvage = new("drydock-ui-salvage");
     private readonly WGDrydockReadout _cash = new("drydock-ui-chop-cash");
     private readonly WGDrydockReadout _warrant = new("drydock-ui-chop-warrant");
@@ -162,7 +166,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, RecordButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, RecordButton, _owner, _lastAboard, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -349,6 +353,16 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Visible = _warrantHint.Visible = state.BreakWarrant && !state.Working;
         if (_warrantHint.Visible)
             _warrantHint.SetMessage(Loc.GetString("drydock-ui-chop-warrant-hint"), Muted);
+
+        _owner.Visible = _lastAboard.Visible = state.ShipOwner != null && !state.Working;
+        _owner.Value = state.ShipOwner ?? string.Empty;
+        _lastAboard.Value = state.MinutesEmpty switch
+        {
+            null => Loc.GetString("drydock-ui-aboard-never"),
+            0 => Loc.GetString("drydock-ui-aboard-now"),
+            { } minutes and < 60 => Loc.GetString("drydock-ui-aboard-minutes", ("minutes", minutes)),
+            { } minutes => Loc.GetString("drydock-ui-aboard-hours", ("hours", minutes / 60), ("minutes", minutes % 60)),
+        };
 
         // A chop shop pays in thalers, so it shows its payout in place of the salvage bill unless it refuses the hull.
         _salvage.Visible = state.CanBreak && !state.Working && (!state.BreakOnly || state.BreakRefusal != null);

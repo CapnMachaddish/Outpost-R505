@@ -10,7 +10,7 @@ Cast a line from any lake or pond on a world with a fishing rod, and stay put wh
 </Box>
 
 ## Getting Started
-- You'll need a **fishing rod**. The Homestead Supply vendor sells them, and cargo sells a fishing crate with a couple of rods and some bait.
+- You'll need a **fishing rod**. The Homestead Supply vendor sells them, and cargo sells a fishing crate with a couple of rods and some bait. It fits on your back when you are not using it.
 - Any lake or pond out on a world will do. If there's no water near home, build a **fish pond** from the construction menu or buy one from the Homestead Supply. It comes stocked.
 
 ## Casting and Reeling In

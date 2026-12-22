@@ -473,6 +473,78 @@ public static partial class StudioBody
         }
     }
 
+    /// <summary>Whether a part is only a drawing on another, so that it can become part of that one's art.</summary>
+    public static bool CanMerge(BodyRigData body, int index)
+    {
+        return body.Parts[index] is { Kind: BodyRigKind.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Parent: >= 0 }
+               && !body.Animations.Exists(animation => animation.Part == index);
+    }
+
+    /// <summary>Whether merging a part gives the one it is attached to the colours of now, as they take theirs from different places.</summary>
+    public static bool MergeFixesColours(BodyRigData body, int index)
+    {
+        var part = body.Parts[index];
+        var onto = body.Parts[part.Parent];
+        return part.Tint != onto.Tint || part.Tint == BodyRigTint.Custom && part.Colour != onto.Colour;
+    }
+
+    /// <summary>Whether merging a part moves it behind or in front of the body or what is worn, as it takes the other's place there.</summary>
+    public static bool MergeMovesDepth(BodyRigData body, int index)
+    {
+        var part = body.Parts[index];
+        return !part.Depth.SequenceEqual(body.Parts[part.Parent].Depth);
+    }
+
+    /// <summary>
+    /// Draws a part into the art of the one it is attached to, standing and in every frame that changes either, and takes
+    /// it away. What hung from it hangs from that one. Returns that one's index.
+    /// </summary>
+    public static int Merge(BodyRigData body, int index, Color skin, Color eyes)
+    {
+        var parent = body.Parts[index].Parent;
+        var onto = body.Parts[parent];
+        var source = body;
+        if (MergeFixesColours(body, index))
+        {
+            source = BodyRigRules.Tint(body, skin, eyes);
+            onto.Tint = BodyRigTint.None;
+        }
+
+        for (var a = 0; a < body.Animations.Count; a++)
+        {
+            for (var f = 0; f < body.Animations[a].Frames.Count; f++)
+            {
+                var frame = body.Animations[a].Frames[f];
+                if (frame.Get(index) != null || frame.Get(parent)?.Pixels != null)
+                    frame.Ensure(parent).Pixels = Together(BodyRigPose.Apply(source, source.Animations[a].Frames[f]), index, parent);
+            }
+        }
+
+        onto.Pixels = Together(source, index, parent);
+        foreach (var anchor in body.Anchors.Concat(Frames(body).SelectMany(frame => frame.Anchors)))
+        {
+            if (anchor.Part == index)
+                anchor.Part = parent;
+        }
+
+        Remove(body, index);
+        return parent > index ? parent - 1 : parent;
+    }
+
+    /// <summary>The art of two parts as one sheet, the one that draws first in a facing under the other.</summary>
+    private static byte[] Together(BodyRigData body, int a, int b)
+    {
+        var sheet = new byte[BodyRigRules.SheetBytes(body.Canvas)];
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            var parts = new List<int> { a, b };
+            parts.Sort((x, y) => (body.Parts[x].Depth[f], body.Parts[x].Order[f], x).CompareTo((body.Parts[y].Depth[f], body.Parts[y].Order[f], y)));
+            BodyRigBaker.Composite(body, parts, f, sheet);
+        }
+
+        return sheet;
+    }
+
     /// <summary>Whether a part can be attached to another: not to itself or to what hangs from it.</summary>
     public static bool CanAttach(BodyRigData body, int index, int parent)
     {
