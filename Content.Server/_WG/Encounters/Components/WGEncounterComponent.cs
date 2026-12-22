@@ -289,6 +289,10 @@ public sealed partial class WGEncounterShipState
     [DataField]
     public bool KnownThreatsOnly;
 
+    /// <summary>Whether its zones only warn a ship lying still.</summary>
+    [DataField]
+    public bool SparesParked;
+
     /// <summary>Whether its zones take on only NPC ships, leaving every player ship alone until it fires.</summary>
     [DataField]
     public bool NpcTargetsOnly;

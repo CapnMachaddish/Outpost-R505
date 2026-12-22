@@ -163,7 +163,7 @@ public sealed partial class WGContractSystem
                 continue;
             }
 
-            var name = MarkerName(contract);
+            var name = MarkerName(contract.Id, Depth(contract));
             var bodies = _crews.CrewInRound(user).Select(member => member.Body).ToList();
             if (MobOf(new WGContractHolder(user, contract.Character)) is { } holder)
                 bodies.Add(holder);
@@ -227,7 +227,21 @@ public sealed partial class WGContractSystem
         return ships;
     }
 
-    private string MarkerName(WGContract contract) => Loc.GetString("wg-contract-marker-name", ("id", contract.Id));
+    private const string DepthSurface = "surface";
+    private const string DepthCavern = "cavern";
+
+    /// <summary>Whether a planetside contract's site is on the surface or in the cavern below it; null for work with no such site.</summary>
+    private string? Depth(WGContract contract)
+    {
+        var objective = Objective(contract);
+        // A supply has no site: its goods are gathered anywhere on the world.
+        if (objective is WGContractSupply || objective.Planet is not { } planet)
+            return null;
+
+        return planet.Cavern ? DepthCavern : DepthSurface;
+    }
+
+    private string MarkerName(int id, string? depth) => Loc.GetString("wg-contract-marker-name", ("id", id), ("depth", depth ?? "none"));
 
     /// <summary>A company's side: its contract faction, else itself; null for none.</summary>
     private string? SideOf(string? company)
@@ -250,11 +264,13 @@ public sealed partial class WGContractSystem
         if (contract.Markers.Count == 0)
             return;
 
-        var name = WGWaypointRules.CleanName(MarkerName(contract));
+        // Under any depth, as an earlier stage's waypoint may still carry its own.
+        var names = new[] { null, DepthSurface, DepthCavern }
+            .Select(depth => WGWaypointRules.CleanName(MarkerName(contract.Id, depth))).ToList();
         var query = EntityQueryEnumerator<WGWaypointsComponent>();
         while (query.MoveNext(out var grid, out var waypoints))
         {
-            foreach (var waypoint in waypoints.Waypoints.Where(w => w.Name == name).ToList())
+            foreach (var waypoint in waypoints.Waypoints.Where(w => names.Contains(w.Name)).ToList())
             {
                 _waypoints.Remove(grid, waypoint.Id);
             }

@@ -14,6 +14,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Gravity;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Inventory;
 using Content.Shared.MouseRotator;
 using Content.Shared.Movement.Components;
 using Content.Shared.Standing;
@@ -22,6 +23,7 @@ using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -229,7 +231,7 @@ public sealed class WGMeleeCombatTest
     }
 
     [Test]
-    public async Task OniHoldOutInsteadOfHittingHarder()
+    public async Task OniHoldOutAndHitATenthHarder()
     {
         await using var pair = await PoolManager.GetServerClient();
         var rig = await Setup(pair, defender: "MobOni");
@@ -244,7 +246,14 @@ public sealed class WGMeleeCombatTest
                 "Fighting unarmed doesn't apply the body's numbers twice.");
             Assert.That(rig.Entities.GetComponent<StaminaComponent>(rig.Defender).CritThreshold,
                 Is.GreaterThan(rig.Entities.GetComponent<StaminaComponent>(rig.Attacker).CritThreshold), "An oni has the deeper pool.");
-            Assert.That(rig.Entities.HasComponent<BonusMeleeDamageComponent>(rig.Defender), Is.False, "An oni hits no harder.");
+
+            var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+            float Damage(EntityUid weapon) => melee.GetDamage(weapon, rig.Defender).GetTotal().Float();
+            var armed = Damage(rig.AttackerKnife);
+            var unarmed = Damage(rig.Defender);
+            rig.Entities.RemoveComponent<BonusMeleeDamageComponent>(rig.Defender);
+            Assert.That(armed, Is.EqualTo(Damage(rig.AttackerKnife) * 1.1f).Within(0.05f), "An oni hits a tenth harder with a weapon.");
+            Assert.That(unarmed, Is.EqualTo(Damage(rig.Defender) * 1.1f).Within(0.05f), "An oni hits a tenth harder with its fists.");
         });
 
         await pair.CleanReturnAsync();
@@ -1435,10 +1444,19 @@ public sealed class WGMeleeCombatTest
             var hands = rig.Entities.System<SharedHandsSystem>();
             var damageable = rig.Entities.System<DamageableSystem>();
 
-            FixedPoint2 Soaked(string shieldId)
+            FixedPoint2 Soaked(string shieldId, bool worn = false, bool stowed = false)
             {
                 var shield = rig.Entities.Spawn(shieldId, rig.Coords);
                 Assert.That(hands.TryPickup(rig.Defender, shield, checkActionBlocker: false, animate: false));
+                if (stowed)
+                {
+                    var containers = rig.Entities.System<SharedContainerSystem>();
+                    var bag = rig.Entities.Spawn(null, rig.Coords);
+                    Assert.That(containers.Insert(shield, containers.EnsureContainer<Container>(bag, "test")));
+                }
+
+                if (worn)
+                    Assert.That(rig.Entities.System<InventorySystem>().TryEquip(rig.Defender, shield, "back", force: true), "A shield can be worn on the back.");
                 var damage = new DamageSpecifier();
                 damage.DamageDict["Blunt"] = FixedPoint2.New(10);
                 damageable.TryChangeDamage(rig.Defender, damage, origin: rig.Attacker);
@@ -1449,6 +1467,8 @@ public sealed class WGMeleeCombatTest
 
             Assert.That(Soaked("RiotShield"), Is.EqualTo(FixedPoint2.Zero), "A lowered riot shield takes no share of a blow.");
             Assert.That(Soaked("HeavyBallisticShield"), Is.GreaterThan(FixedPoint2.Zero), "The heavy ballistic shield still blocks lowered.");
+            Assert.That(Soaked("HeavyBallisticShield", worn: true), Is.EqualTo(FixedPoint2.Zero), "A shield worn on the back takes no share of a blow.");
+            Assert.That(Soaked("HeavyBallisticShield", stowed: true), Is.EqualTo(FixedPoint2.Zero), "A shield put away in a bag takes no share of a blow.");
         });
 
         await pair.CleanReturnAsync();

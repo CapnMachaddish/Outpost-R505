@@ -18,16 +18,17 @@
   - type: PlayerToolModifier
     pryTimeMultiplier: 0.6
   - type: PlayerAccuracyModifier
-    spreadMultiplier: 4 # WOLFGATE(MeleeCombat): was 15; oni no longer trade guns for a melee damage bonus
+    spreadMultiplier: 4 # WOLFGATE(MeleeCombat): was 15; oni have half the melee damage bonus they once traded guns for
     maxSpreadAngle: 180
-  # WOLFGATE(MeleeCombat) START: oni hold out longer in melee instead of hitting harder
-  # - type: BonusMeleeDamage
-  #   damageModifierSet:
-  #     coefficients:
-  #       Blunt: 1.2
-  #       Slash: 1.2
-  #       Piercing: 1.2
-  #       Asphyxiation: 1.2
+  # WOLFGATE(MeleeCombat) START: oni hit 10% harder in melee, down from 20%, and hold out longer
+  - type: BonusMeleeDamage
+    damageModifierSet:
+      coefficients:
+        Blunt: 1.1
+        Slash: 1.1
+        Piercing: 1.1
+        Asphyxiation: 1.1
+    applyIfUser: true # fists too
   - type: WGMeleeStatModifiers
     multiply:
       BreathRegen: 0.5

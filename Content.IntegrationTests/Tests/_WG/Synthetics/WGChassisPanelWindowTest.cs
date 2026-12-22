@@ -347,6 +347,7 @@ public sealed class WGChassisPanelWindowTest : GameTest
         var detaches = new List<NetEntity>();
         var disconnects = new List<NetEntity>();
         var bay = 0;
+        var games = 0;
         var reboots = 0;
         var overclocks = new List<bool>();
         var mutes = new List<bool>();
@@ -359,6 +360,7 @@ public sealed class WGChassisPanelWindowTest : GameTest
             window.OnDetach += detaches.Add;
             window.OnDisconnect += disconnects.Add;
             window.OnToggleBay += () => bay++;
+            window.OnPlayFreedoom += () => games++;
             window.OnReboot += () => reboots++;
             window.OnOverclock += overclocks.Add;
             window.OnMuteSoftware += mutes.Add;
@@ -418,6 +420,9 @@ public sealed class WGChassisPanelWindowTest : GameTest
 
             WGButtonTestInput.Click(panel.BayButton);
             Assert.That(bay, Is.EqualTo(1));
+
+            WGButtonTestInput.Click(panel.FreedoomControl);
+            Assert.That(games, Is.EqualTo(1));
 
             WGButtonTestInput.Click(panel.OverclockControl);
             Assert.That(overclocks, Is.EqualTo(new[] { true }));

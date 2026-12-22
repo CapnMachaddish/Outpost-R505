@@ -2,7 +2,7 @@
 # a ring on the pommel, a line up the blade by the guard). The glow is its own greyscale layer (every state has a
 # -glow-c1 partner), drawn unshaded and recoloured in the loadout (WGGags colour 1). Its melee marks take the glow
 # (WGMeleeTintFromGags) and a slash leaves a crescent echo in it (WGMeleeEcho). One- or two-handed; on the back or
-# in suit storage. Stats are the large-blade baseline the machete sets: it is a sidegrade, not an upgrade.
+# in suit storage. In one hand it has the machete's stats; held in both it cuts for 7 more.
 - type: entity
   parent: BaseSword
   id: WGMoyoLaminarBlade
@@ -18,6 +18,10 @@
     sprite: _WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi
     size: Large
   - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Slash: 7
   - type: MeleeWeapon
     wideAnimationRotation: -135
     damage:

@@ -605,6 +605,8 @@ public sealed partial class WGContractSystem
             view.Site = WGContractSite.Planet;
             view.Location = Loc.GetString("wg-contract-location-planet", ("site", site), ("world", world),
                 ("active", active && contract.PlanetSite != null));
+            if (Depth(contract) is { } depth)
+                view.Briefing += "\n" + Loc.GetString("wg-contract-briefing-depth", ("depth", depth));
         }
 
         if (Objective(contract) is WGContractSweep { Planet: not null })

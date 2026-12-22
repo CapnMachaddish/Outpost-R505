@@ -1,3 +1,4 @@
+using Content.Client._WG.Audio;
 using Content.Shared._WG.Performance;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -9,6 +10,7 @@ namespace Content.Client._WG.Performance;
 public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private WGGaspSoundSystem _gasps = default!;
 
     /// <summary>Reports the source when a sound from a server message plays.</summary>
     public event Action<NetEntity>? SoundPlayed;
@@ -25,7 +27,16 @@ public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
         if (!TryGetEntity(ev.Source, out var source) || TerminatingOrDeleted(source))
             return;
 
-        _audio.PlayEntity(ev.Sound, Filter.Local(), source.Value, false, ev.Params);
+        // A local stream loads its file as it is made, so the gasp option has to be applied first.
+        var sound = ev.Sound;
+        var path = _audio.GetAudioPath(sound);
+        if (_gasps.Choose(path) is not { } file)
+            return;
+
+        if (file != path)
+            sound = new ResolvedPathSpecifier(file);
+
+        _audio.PlayEntity(sound, Filter.Local(), source.Value, false, ev.Params);
         SoundPlayed?.Invoke(ev.Source);
     }
 

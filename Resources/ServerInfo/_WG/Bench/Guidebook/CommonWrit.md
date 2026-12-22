@@ -35,6 +35,8 @@
   - **Narcotics Possession** (Citation, 5,000; a judge may set 2,500 to 10,000): Holding a controlled narcotic or neuroware build for personal use.
   - **Narcotics Trafficking** (Impound, 50,000; a judge may set 30,000 to 90,000): Growing, cooking, selling or carrying in bulk any controlled narcotic or neuroware build.
   - **Unlawful Loading** (Citation, 20,000; a judge may set 10,000 to 40,000): Loading neuroware into a synthetic without its consent. Charged together with Assault where it harms them.
+  - **Theft** (Citation, 7,500; a judge may set 2,500 to 15,000): Taking a person's belongings, credits or cargo without their consent.
+  - **Threats** (Citation, 5,000; a judge may set 2,000 to 10,000): Threatening to kill or harm a person, or to wreck their vessel.
 
   ## Article III: Crimes Against the Bench
   - **Failing to Heave To** (Impound, 50,000; a judge may set 30,000 to 80,000): Ignoring or fleeing a judge's hail.
@@ -52,7 +54,7 @@
 
   ## General Clauses
   - **Drift is no defence.** A judge may weigh it in setting the penalty, never in deciding guilt.
-  - **Declared war.** While war is declared, Murder, Assault and Piracy do not apply between combatants of the warring factions. Never for neutrals or Vagrants, and never aboard Central.
+  - **Declared war.** While war is declared, Murder, Assault, Piracy, Theft and Threats do not apply between combatants of the warring factions. Never for neutrals or Vagrants, and never aboard Central.
   - **Salvage right.** A vessel is derelict only when no holder of its deed is aboard or nearby and it has gone unclaimed for twenty minutes.
   - **Custom charges.** The Bench may post ordinances for the round, or bring a charge not written here.
   - **Pardon.** Only the Bench may pardon a ticket. A pardon returns everything that was taken.

@@ -1,3 +1,4 @@
+using Content.Client._WG.GameHub;
 using Content.Shared._WG.Synthetics;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
@@ -19,6 +20,7 @@ public sealed class WGChassisPanelBoundUserInterface(EntityUid owner, Enum uiKey
         base.Open();
 
         _window = this.CreateWindow<WGChassisPanelWindow>();
+        _window.OnPlayFreedoom += () => EntMan.System<WGGameHubSystem>().Launch(WGGameHubSystem.DoomGame, Owner);
         _window.OnIsolate += (part, isolate) => SendMessage(new WGChassisIsolatePartMessage(part, isolate));
         _window.OnDetach += part => SendMessage(new WGChassisDetachPartMessage(part));
         _window.OnDisconnect += organ => SendMessage(new WGChassisDisconnectOrganMessage(organ));

@@ -83,6 +83,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     /// <summary>Raised with the part and whether to isolate (true) or restore it.</summary>
     public event Action<NetEntity, bool>? OnIsolate;
 
+    public event Action? OnPlayFreedoom;
     public event Action<NetEntity>? OnDetach;
     public event Action<NetEntity>? OnDisconnect;
     public event Action? OnToggleBay;
@@ -116,6 +117,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     /// <summary>The body doll beside the parts table; null where there are no entity systems to draw it (a disconnected client).</summary>
     public WolfmedBodyDoll? Doll => _doll;
 
+    public BaseButton FreedoomControl => FreedoomButton;
     public BaseButton BayButton => OpenBayButton;
     public BaseButton RebootControl => RebootButton;
     public BaseButton OverclockControl => OverclockButton;
@@ -136,6 +138,10 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
 
         Style(PanelTitle, 16, Amber, true);
         Style(StatusLabel, 11, Alert, true);
+        StyleButton(FreedoomButton);
+        FreedoomButton.Text = Loc.GetString("wg-chassis-ui-freedoom");
+        FreedoomButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-freedoom"));
+        FreedoomButton.OnPressed += _ => OnPlayFreedoom?.Invoke();
         foreach (var label in new[] { PowerLabel, FluidLabel, SensorLabel, CoreLabel, RadCollectorLabel, RadiationLabel })
             Style(label, 11, Amber);
         RadCollectorLabel.ToolTip = Loc.GetString("wg-chassis-ui-tip-rad-collector");

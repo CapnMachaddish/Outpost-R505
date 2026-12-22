@@ -130,7 +130,7 @@ Three additions of 2026-12-09:
   the helmet's shell follows the suit's trim and its lights the suit's lights once those are recoloured.
 - **The laminar cartel blade** (`Entities/Objects/Weapons/laminar_blade.yml`, `WGMoyoLaminarBlade`; the art project's
   sword handover of 2026-12-09, after Nemonian's `LMR_CBlade`). The machete's numbers (Slash 32, `DisarmMalus`, back or
-  suit storage), wieldable with no wield bonus, so it is a sidegrade. Its glow is a greyscale `-glow-c1` partner of
+  suit storage), and 7 more slash when held in two hands. Its glow is a greyscale `-glow-c1` partner of
   every state, drawn unshaded and recoloured as `WGGags` colour 1 (`#a855f7` by default); the Gags module's
   `WGGlowPartnerLayers` adds the partners in hand and on the back, and loadout colours now reach an item packed into
   storage. Its melee marks take the glow (`WGMeleeTintFromGags`) and a slash leaves a crescent echo

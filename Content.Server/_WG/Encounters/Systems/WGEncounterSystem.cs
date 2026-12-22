@@ -739,6 +739,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
             ZoneLines = ship.ZoneLines,
             ZoneTargets = ship.ZoneTargets,
             KnownThreatsOnly = ship.KnownThreatsOnly,
+            SparesParked = ship.SparesParked,
             NpcTargetsOnly = ship.NpcTargetsOnly,
             PlayerTargetsOnly = ship.PlayerTargetsOnly,
             Icon = ship.Icon,

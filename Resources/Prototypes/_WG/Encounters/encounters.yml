@@ -121,6 +121,7 @@
 - type: wgEncounter
   id: WGEncounterFreightSmall
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -157,6 +158,7 @@
 - type: wgEncounter
   id: WGEncounterFreightMedium
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -193,6 +195,7 @@
 - type: wgEncounter
   id: WGEncounterFreightLarge
   freight: true
+  avoidStations: [ Lantern ] # five docks, all needed by its own crew and visitors
   name: wg-encounter-name-freighter
   announcement: wg-encounter-announce-freight-run
   announceOnRadio: true
@@ -229,7 +232,7 @@
 # other companies off at a kilometre and fires on them inside four hundred metres.
 - type: wgEncounter
   id: WGEncounterTsfTransport
-  avoidStations: [ Helios, PDV ]
+  avoidStations: [ Helios, PDV, Caelestinus ]
   name: wg-encounter-name-tsf-transport
   announcement: wg-encounter-announce-tsf-transport
   announceOnRadio: true
@@ -285,7 +288,7 @@
 # happens, warns ships of the Dynasty's enemies off at a kilometre and fires on them inside four hundred metres.
 - type: wgEncounter
   id: WGEncounterPdvTransport
-  avoidStations: [ TSF ]
+  avoidStations: [ TSF, Caelestinus ]
   name: wg-encounter-name-pdv-transport
   announcement: wg-encounter-announce-pdv-transport
   announceOnRadio: true
@@ -2914,7 +2917,7 @@
 
 # A remnant of the Union's fleet, still flying the flag in open space: a gunboat and a fighter that patrol a patch of
 # nothing, leg by leg around where they were found, and warn everyone off it. They take no company's word for anything
-# and fire on whoever presses in.
+# and fire on whoever presses in. A ship lying still, such as a miner at its rock, is hailed and no more.
 - type: wgEncounter
   id: WGEncounterUsspRemnantPatrol
   name: wg-encounter-name-ussp-patrol
@@ -2948,6 +2951,7 @@
     attackRange: 550
     zoneLines: wg-encounter-ussp-zone
     zoneTargets: Everyone
+    sparesParked: true
     iffColor: "#d94c4c"
     wander: 12
     wanderRadius: 1500
@@ -2973,6 +2977,7 @@
     attackRange: 550
     zoneLines: wg-encounter-ussp-zone
     zoneTargets: Everyone
+    sparesParked: true
     objectives:
     - kind: Escort
       target: lead

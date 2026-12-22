@@ -439,7 +439,7 @@
       prototypes:
         - SyndicateNavalSaboteurGearA
     - type: RechargeBasicEntityAmmo
-      rechargeCooldown: 1
+      rechargeCooldown: 4 # WOLFGATE: was 1; one saboteur kept a whole squad under EMP
       rechargeSound:
         path: /Audio/_NF/Effects/silence.ogg
     - type: BasicEntityAmmoProvider
@@ -448,7 +448,7 @@
       count: 4
     - type: Gun
       showExamineText: false
-      fireRate: 6
+      fireRate: 2 # WOLFGATE: was 6; one saboteur kept a whole squad under EMP
       selectedMode: FullAuto
       availableModes:
       - FullAuto

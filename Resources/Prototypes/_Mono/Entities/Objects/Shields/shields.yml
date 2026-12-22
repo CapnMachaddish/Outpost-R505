@@ -95,7 +95,7 @@
       sprite: _Mono/Objects/Weapons/Melee/shields.rsi
       state: heavy-icon
     - type: Item
-      size: Ginormous
+      size: Huge # WOLFGATE(MeleeCombat): was Ginormous
       sprite: _Mono/Objects/Weapons/Melee/shields.rsi
       heldPrefix: heavy
     - type: Damageable

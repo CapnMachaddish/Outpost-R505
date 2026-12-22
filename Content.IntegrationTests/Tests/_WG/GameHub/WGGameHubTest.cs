@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using Content.Client._WG.GameHub;
 using Content.Server._WG.GameHub;
+using Content.Server._WG.Synthetics;
 using Content.Server.CartridgeLoader;
 using Content.Server.Database;
 using Content.Shared._WG.GameHub;
+using Content.Shared._WG.Synthetics;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Construction.Components;
 using Content.Shared.VendingMachines;
@@ -159,6 +161,18 @@ public sealed class WGGameHubTest
 
             server.EntMan.DeleteEntity(cabinet);
             Assert.That(hub.CompleteLevel(Report(14, 100), session), Is.False, "A report needs a real source");
+
+            var self = new WGGameLevelCompleteEvent(server.EntMan.GetNetEntity(player), ClientHub.Doom2Game, 11, 0, 0, 0, 100);
+            Assert.That(hub.CompleteLevel(self, session), Is.False, "Flesh runs no games");
+            server.EntMan.EnsureComponent<WGChassisComponent>(player);
+            Assert.That(hub.CompleteLevel(self, session), "A synthetic runs Freedoom on its own chassis");
+
+            var synthetic = server.EntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var linked = new WGGameLevelCompleteEvent(server.EntMan.GetNetEntity(synthetic), ClientHub.Doom2Game, 11, 0, 0, 0, 100);
+            Assert.That(hub.CompleteLevel(linked, session), Is.False, "Someone else's chassis needs its panel open");
+            server.System<WGChassisPanelSystem>().Link(synthetic, player);
+            Assert.That(hub.CompleteLevel(linked, session), "A linked mechanic plays on the chassis");
+            server.EntMan.DeleteEntity(synthetic);
         });
 
         await pair.RunTicksSync(5);

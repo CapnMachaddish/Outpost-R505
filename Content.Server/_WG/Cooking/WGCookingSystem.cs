@@ -1102,7 +1102,7 @@ public sealed partial class WGCookingSystem : EntitySystem
     }
 
     /// <summary>Gives an item a quality, if better than normal.</summary>
-    private void SetQuality(EntityUid item, WGCropQuality? quality)
+    public void SetQuality(EntityUid item, WGCropQuality? quality)
     {
         if (quality is { } q && q != WGCropQuality.Normal)
             EnsureComp<WGProduceQualityComponent>(item).Quality = q;

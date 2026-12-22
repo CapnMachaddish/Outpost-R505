@@ -10,8 +10,14 @@
       state: riot-icon
     - type: Item
       sprite: Objects/Weapons/Melee/shields.rsi
-      size: Ginormous
+      size: Huge # WOLFGATE(MeleeCombat): was Ginormous
       heldPrefix: riot
+    # WOLFGATE(MeleeCombat): a shield is worn where a rifle would be, and covers nothing there
+    - type: Clothing
+      quickEquip: false
+      slots:
+      - Back
+      - suitStorage
     - type: Blocking
       passiveBlockModifier:
         coefficients:

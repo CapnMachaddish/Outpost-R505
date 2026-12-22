@@ -199,6 +199,14 @@
     sprite: _WG/Blueshield/Clothing/Mask/bsoswat.rsi
   - type: Clothing
     sprite: _WG/Blueshield/Clothing/Mask/bsoswat.rsi
+  - type: Armor
+    coverage: [Head]
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
   - type: Tag
     tags:
     - WhitelistChameleon

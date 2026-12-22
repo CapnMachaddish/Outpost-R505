@@ -288,6 +288,10 @@ public sealed partial class WGEncounterShip
     [DataField]
     public bool KnownThreatsOnly;
 
+    /// <summary>Its zones only warn a ship lying still, and fire on it once it gets under way inside the attack range or fires first.</summary>
+    [DataField]
+    public bool SparesParked;
+
     /// <summary>
     /// Takes on only NPC ships: no player ship is warned or fired on by its zones, only answered once its fire runs
     /// past the crew's stray allowance.

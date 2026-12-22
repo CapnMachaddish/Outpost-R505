@@ -289,7 +289,7 @@
     factions:
     - Passive
   - type: Sprite
-    color: "#b8c4d8a0"
+    color: "#b8c4d8d9" # solid enough that the clothes cover the body under them
   - type: WGCodaRoutine
     lines: wg-codasite-echo-line
     nameLines: wg-codasite-echo-name

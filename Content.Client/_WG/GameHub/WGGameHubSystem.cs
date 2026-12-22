@@ -119,7 +119,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
 
     public void OpenLeaderboard(string game) => new WGGameLeaderboardWindow(game).OpenCentered();
 
-    /// <summary>Opens a game from a PDA. A game added to the hub needs its window opened here.</summary>
+    /// <summary>Opens a game from a PDA or a synthetic's chassis panel. A game added to the hub needs its window opened here.</summary>
     public void Launch(string game, EntityUid source)
     {
         if (game is not (DoomGame or Doom2Game))

@@ -55,6 +55,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
     private readonly Dictionary<EntityUid, TimeSpan> _lastChatter = new();
 
     private bool _enabled;
+    private bool _radioEnabled;
     private float _volume = 1f;
 
     /// <summary>The message sound last played in place of a voice.</summary>
@@ -72,6 +73,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
         SubscribeLocalEvent<SpeechVoiceComponent, ComponentShutdown>(OnComponentShutdown);
 
         Subs.CVar(_cfg, SpeechVoiceCVars.Enabled, value => _enabled = value, true);
+        Subs.CVar(_cfg, SpeechVoiceCVars.Radio, value => _radioEnabled = value, true);
         Subs.CVar(_cfg, SpeechVoiceCVars.Volume, value => _volume = Math.Clamp(value, 0f, SpeechVoiceCVars.MaxVolume), true);
     }
 
@@ -188,7 +190,7 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
 
     private void OnRadio(SpeechVoiceRadioEvent ev)
     {
-        if (!_enabled)
+        if (!_enabled || !_radioEnabled)
             return;
 
         EntityUid? speaker = null;

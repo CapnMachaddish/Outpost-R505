@@ -10,6 +10,8 @@
                 <ui:OptionSlider Name="InternetSoundVolumeSlider" Title="{Loc 'ui-options-wg-internet-sound-volume'}" />
                 <ui:OptionSlider Name="JukeboxVolumeSlider" Title="{Loc 'ui-options-wg-jukebox-volume'}" />
                 <CheckBox Name="SpeechVoicesCheckBox" Text="{Loc 'ui-options-speech-voices'}" />
+                <CheckBox Name="RadioVoicesCheckBox" Text="{Loc 'ui-options-speech-voices-radio'}" />
+                <ui:OptionDropDown Name="DropDownGasps" Title="{Loc 'ui-options-wg-gasps'}" />
                 <CheckBox Name="SoundtrackMuteCheckBox" Text="{Loc 'ui-options-wg-soundtrack-mute'}" />
                 <CheckBox Name="RadioNoiseCheckBox" Text="{Loc 'ui-options-radio-noise'}" />
                 <Label Text="{Loc 'ui-options-combat-music'}" StyleClasses="LabelKeyText"/>

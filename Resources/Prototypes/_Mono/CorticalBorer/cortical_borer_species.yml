@@ -15,7 +15,7 @@
     description: cortical-borer-ghostrole-desc
     rules: cortical-borer-ghostrole-rules
     mindRoles:
-    - MindRoleGhostRoleFreeAgent
+    - MindRoleGhostRoleTeamAntagonist # WOLFGATE(CorticalBorer): was FreeAgent; the role's rules make borers a team
   - type: GhostTakeoverAvailable
   - type: Sprite
     drawdepth: SmallMobs
@@ -121,7 +121,7 @@
     - !type:OverallPlaytimeRequirement
       time: 180000 # 50 hrs
     mindRoles:
-    - MindRoleGhostRoleFreeAgent
+    - MindRoleGhostRoleTeamAntagonist # WOLFGATE(CorticalBorer): was FreeAgent; the role's rules make borers a team
   - type: GhostRoleMobSpawner
     prototype: MobCorticalBorer
   - type: Damageable

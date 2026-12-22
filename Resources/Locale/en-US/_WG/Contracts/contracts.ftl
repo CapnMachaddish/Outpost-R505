@@ -333,7 +333,16 @@ wg-contract-location-escort = {$active ->
 }
 
 wg-contract-claimed-name = {$name} [claimed: {$claimant}]
-wg-contract-marker-name = Contract #{$id}
+# Waypoint names are cut at 24 characters.
+wg-contract-marker-name = Contract #{$id}{$depth ->
+        [surface] , surface
+        [cavern] , cavern
+       *[none] {""}
+    }
+wg-contract-briefing-depth = {$depth ->
+        [cavern] The site is underground. The way down is the cavern gate.
+       *[surface] The site is on the surface.
+    }
 wg-contract-row-holder = held by {$holder}
 wg-contract-harms = -{$points} with {$contractor}
 wg-contract-credits = {$amount} {$credit}

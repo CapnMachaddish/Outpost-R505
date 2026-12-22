@@ -16,6 +16,7 @@
         map: ["fire"]
   # WOLFGATE(Bonfires) START: a fire burns its fuel down, goes out, and is fed and lit again
   - type: WGBonfireFuel
+  - type: WGCampfireCooking
   - type: Appearance
   - type: GenericVisualizer
     visuals:

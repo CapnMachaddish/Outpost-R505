@@ -41,6 +41,9 @@ wg-chassis-ui-mute-software-on = MUTE SOFTWARE: ON
 wg-chassis-ui-mute-battery-off = MUTE BATTERY: OFF
 wg-chassis-ui-mute-battery-on = MUTE BATTERY: ON
 
+wg-chassis-ui-freedoom = PLAY FREEDOOM
+wg-chassis-ui-tip-freedoom = Runs Freedoom on this chassis's spare cycles. People nearby hear it.
+
 wg-chassis-ui-bay-banner = CHASSIS BAY OPEN - COMPONENTS EXPOSED
 wg-chassis-ui-overclock-tag = OVERCLOCK
 

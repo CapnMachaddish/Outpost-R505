@@ -718,11 +718,12 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             var challenged = masked && ship.ZoneTargets == WGEncounterZoneTargets.AtWar;
             var name = masked ? Loc.GetString("wg-encounter-zone-unknown") : Name(intruder);
             var distance = (there.Position - here.Position).Length();
-            // One lying still is hailed to show itself and no more, wherever the zone finds it. Under way, or once
-            // fired on, it is treated as any unknown.
-            var idle = masked && ship.ZoneTargets != WGEncounterZoneTargets.Interrogate && !ship.Engaged.Contains(intruder)
+            // One lying still is hailed to show itself and no more, wherever the zone finds it. Under way, once fired
+            // on, or once it has fired on the ship, it is treated as any unknown.
+            var idle = (masked || ship.SparesParked) && ship.ZoneTargets != WGEncounterZoneTargets.Interrogate && !ship.Engaged.Contains(intruder)
                        && (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(intruder, out var body)
-                           || body.LinearVelocity.LengthSquared() < IdleSpeed * IdleSpeed);
+                           || body.LinearVelocity.LengthSquared() < IdleSpeed * IdleSpeed)
+                       && !_alerts.IsAttacker(ship.Grid, intruder);
             if (idle)
                 _alerts.EndZoneWarning(ship.Grid, intruder);
 

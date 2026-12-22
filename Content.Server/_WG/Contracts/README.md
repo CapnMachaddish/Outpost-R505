@@ -220,7 +220,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - **Claims**: a bounty's ships and a salvage wreck carry `[claimed: crew or holder]` in their name on every radar. The
   holder's crew get a waypoint for the target (or cargo to collect) on any player ship they are aboard, moved as it
   moves; one they delete is not put back. On a planet, a repair, download or inspection's waypoint and app point at
-  its device, not the middle of the site. Each ship's waypoint is placed for the map that ship is on (`MarkerOnMap`):
+  its device, not the middle of the site, and the waypoint's name says surface or cavern. Each ship's waypoint is placed for the map that ship is on (`MarkerOnMap`):
   on any layer of the target's world at the target's position (layers share x and y), and out on the sector map at
   the world's sector body, so a crew in open space sees where its planetside work is. `SiteShips(ground, site)` gives
   the crew ships with a waypoint for the live contract holding a site; PlanetSignals marks the site for those ships
