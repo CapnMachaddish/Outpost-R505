@@ -1201,15 +1201,16 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             foreach (var nEnt in built)
             {
-                if (GetEntity(nEnt) is not { Valid: true } ||
-                    TerminatingOrDeleted(ent) ||
-                    !TryComp(ent, out XenoSecretionLimitedComponent? limited))
+                if (GetEntity(nEnt) is not { Valid: true } structure ||
+                    TerminatingOrDeleted(structure) ||
+                    !TryComp(structure, out XenoSecretionLimitedComponent? limited) ||
+                    limited.Xeno != ent.Owner)
                 {
                     continue;
                 }
 
                 limited.Xeno = null;
-                Dirty(ent, limited);
+                Dirty(structure, limited);
             }
         }
     }

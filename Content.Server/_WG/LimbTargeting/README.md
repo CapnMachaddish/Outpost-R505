@@ -77,7 +77,9 @@ choice), `WGLimbPlacesComponent` (the limbs a body was made with and their zones
 - [`Content.Server/_Shitmed/Medical/Surgery/SurgerySystem.cs`](../../_Shitmed/Medical/Surgery/SurgerySystem.cs)
   - names the limb operated on
   - the limb operated on, not another of its zone
-- [`Content.Server/_Shitmed/Targeting/TargetingSystem.cs`](../../_Shitmed/Targeting/TargetingSystem.cs): a zone picked anew is any of its limbs
+- [`Content.Server/_Shitmed/Targeting/TargetingSystem.cs`](../../_Shitmed/Targeting/TargetingSystem.cs)
+  - the message names the body, so any client could change where another player aims
+  - a zone picked anew is any of its limbs
 - [`Content.Server/Medical/HealingSystem.cs`](../../Medical/HealingSystem.cs): which of the zone's limbs
 - [`Content.Shared/_Onyx/Medical/HealthAnalyzerWoundDiagnostic.cs`](../../../Content.Shared/_Onyx/Medical/HealthAnalyzerWoundDiagnostic.cs): a custom body can have several limbs in one zone, and tails
 - [`Content.Shared/_Onyx/Targeting/TargetingSnapshotSystem.cs`](../../../Content.Shared/_Onyx/Targeting/TargetingSnapshotSystem.cs): which of the zone's limbs

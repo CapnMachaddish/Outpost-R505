@@ -1,6 +1,7 @@
 using Content.Shared.DeviceNetwork;
 using Content.Shared._WG.EngineCompat;
 using Robust.Shared.GameStates;
+using Robust.Shared.Player; // WOLFGATE(LiveFixes)
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.SurveillanceCamera.Components;
@@ -14,6 +15,11 @@ public sealed partial class SurveillanceCameraComponent : Component
     // will immediately have their subscription revoked.
     [ViewVariables]
     public HashSet<EntityUid> ActiveViewers { get; } = new();
+
+    // WOLFGATE(LiveFixes) START: the player each viewer was seen through, who may have left its body before the view ends
+    [ViewVariables]
+    public Dictionary<EntityUid, ICommonSession> WGViewerSessions { get; } = new();
+    // WOLFGATE END
 
     // Monitors != Viewers, as viewers are entities that are tied
     // to a player session that's viewing from this camera

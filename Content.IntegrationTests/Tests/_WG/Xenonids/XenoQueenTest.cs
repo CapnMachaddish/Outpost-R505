@@ -1,11 +1,14 @@
 #nullable enable
+using System.Linq;
 using System.Numerics;
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Eye;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Plasma;
+using Content.Shared._WG.Xenonids.Psychic;
 using Content.Shared._WG.Xenonids.Screech;
 using Content.Shared._WG.Xenonids.SpitToggle;
 using Robust.Shared.GameObjects;
@@ -144,6 +147,47 @@ public sealed class XenoQueenTest
             entities.EventBus.RaiseLocalEvent(queen, toggle);
             Assert.That(toggle.Handled, "Toggling the spit type should be handled.");
             Assert.That(entities.GetComponent<XenoToggleSpitComponent>(queen).UseAcid, Is.True);
+        });
+
+        await pair.RunTicksSync(5);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An order typed by the queen goes out and is paid for; finding its action used to throw.</summary>
+    [Test]
+    public async Task QueenGivesPsychicOrder()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var hives = entities.System<SharedXenoHiveSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid queen = default, drone = default;
+        await server.WaitPost(() =>
+        {
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            hives.SetHive(queen, hive);
+            hives.SetHive(drone, hive);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, queen);
+        });
+
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var plasma = entities.GetComponent<XenoPlasmaComponent>(queen);
+            entities.System<XenoPlasmaSystem>().SetPlasma((queen, plasma), plasma.MaxPlasma);
+            var before = plasma.Plasma;
+
+            var action = entities.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoPsychicActionEvent>(queen).First();
+            entities.EventBus.RaiseLocalEvent(queen,
+                new XenoGiveOrderInputEvent(entities.GetNetEntity(action.Owner), entities.GetNetEntity(drone), "Hold the hive"));
+            Assert.That(plasma.Plasma, Is.LessThan(before), "The order should go out and spend plasma.");
+
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
 
         await pair.RunTicksSync(5);

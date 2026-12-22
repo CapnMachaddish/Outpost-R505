@@ -235,6 +235,7 @@
 - type: reaction
   id: TableSaltBreakdown
   source: true
+  maxTemp: 369 # WOLFGATE(LiveFixes): from 370 K sodium and chlorine turn back into salt, so the two never stopped
   requiredMixerCategories:
   - Electrolysis
   reactants:

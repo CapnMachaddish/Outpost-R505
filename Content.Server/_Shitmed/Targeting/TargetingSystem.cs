@@ -18,12 +18,17 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
 
     private void OnTargetChange(TargetChangeEvent message, EntitySessionEventArgs args)
     {
-        if (!TryComp<TargetingComponent>(GetEntity(message.Uid), out var target))
+        // WOLFGATE(LimbTargeting) START: the message names the body, so any client could change where another player aims
+        // if (!TryComp<TargetingComponent>(GetEntity(message.Uid), out var target))
+        if (args.SenderSession.AttachedEntity is not { } user
+            || GetEntity(message.Uid) != user
+            || !TryComp<TargetingComponent>(user, out var target))
             return;
+        // WOLFGATE END
 
         target.Target = message.BodyPart;
         target.Limb = 0; // WOLFGATE(LimbTargeting): a zone picked anew is any of its limbs
-        Dirty(GetEntity(message.Uid), target);
+        Dirty(user, target);
     }
 
     private void OnMobStateChange(EntityUid uid, TargetingComponent component, MobStateChangedEvent args)

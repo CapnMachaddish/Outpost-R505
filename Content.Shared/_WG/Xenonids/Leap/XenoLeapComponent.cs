@@ -1,3 +1,4 @@
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -10,7 +11,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._WG.Xenonids.Leap;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(XenoLeapSystem), typeof(SharedXenoParasiteSystem))]
+[Access(typeof(XenoLeapSystem), typeof(SharedXenoParasiteSystem), typeof(WGStaleRefSweepSystem))]
 public sealed partial class XenoLeapComponent : Component
 {
     [DataField, AutoNetworkedField]

@@ -72,7 +72,7 @@
         Structural: 2500
         Blunt: 75
         Heat: 35
-        Pierce: 50
+        Piercing: 50 # WOLFGATE(LiveFixes): Pierce isn't a damage type, and examining the rocket threw on it
   - type: Sprite
     sprite: _Mono/Objects/SpaceArtillery/mini_rocket.rsi
     layers:

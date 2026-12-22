@@ -399,6 +399,18 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (toCoordinates == null)
             return;
 
+        // WOLFGATE(LiveFixes) START: what the gun was aimed at can be deleted mid-burst, which ends the burst
+        if (!toCoordinates.Value.IsValid(EntityManager))
+        {
+            gun.ShootCoordinates = null;
+            gun.Target = null;
+            gun.BurstActivated = false;
+            gun.BurstShotsCount = 0;
+            gun.ShotCounter = 0;
+            return;
+        }
+        // WOLFGATE END
+
         var curTime = Timing.CurTime;
 
         // check if anything wants to prevent shooting

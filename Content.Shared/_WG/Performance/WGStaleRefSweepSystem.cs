@@ -1,6 +1,9 @@
+using Content.Shared._NF.Interaction.Components;
 using Content.Shared._WG.EnergyShield;
 using Content.Shared._WG.Xenobiology.Components;
 using Content.Shared._WG.Xenobiology.Systems;
+using Content.Shared._WG.Xenonids.Leap;
+using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Actions;
 using Content.Shared.StepTrigger.Components;
 using Content.Shared.Teleportation.Components;
@@ -127,6 +130,37 @@ public sealed partial class WGStaleRefSweepSystem : EntitySystem
             // Unlatching also lets the slime move again.
             if (slime.LatchedTarget is { } target && Gone(target))
                 _slimeLatch.Unlatch((uid, slime));
+        }
+
+        var leaps = AllEntityQuery<XenoLeapComponent>();
+        while (leaps.MoveNext(out var uid, out var leap))
+        {
+            if (leap.LastHit is { } hit && Gone(hit))
+            {
+                leap.LastHit = null;
+                Dirty(uid, leap);
+            }
+        }
+
+        // A parasite whose host is gone before it fell off is free again, instead of attached to nothing and unhurtable.
+        var parasites = AllEntityQuery<XenoParasiteComponent>();
+        while (parasites.MoveNext(out var uid, out var parasite))
+        {
+            if (parasite.InfectedVictim is { } victim && Gone(victim))
+            {
+                parasite.InfectedVictim = null;
+                Dirty(uid, parasite);
+            }
+        }
+
+        var held = AllEntityQuery<HandPlaceholderRemoveableComponent>();
+        while (held.MoveNext(out var uid, out var removeable))
+        {
+            if (removeable.Placeholder.IsValid() && Gone(removeable.Placeholder))
+            {
+                removeable.Placeholder = EntityUid.Invalid;
+                Dirty(uid, removeable);
+            }
         }
 
         // A lockout is only read until it ends; a broken emitter that is gone still holds the others off until then.

@@ -222,6 +222,12 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.CurrentThirstThreshold = calculatedThirstThreshold;
             UpdateEffects(uid, thirst);
+            // WOLFGATE(LiveFixes) START: only the thirst itself was marked changed, so the client never got the threshold
+            DirtyFields(uid, thirst, null,
+                nameof(ThirstComponent.CurrentThirstThreshold),
+                nameof(ThirstComponent.LastThirstThreshold),
+                nameof(ThirstComponent.ActualDecayRate));
+            // WOLFGATE END
         }
     }
 }

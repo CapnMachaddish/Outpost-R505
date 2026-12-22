@@ -262,7 +262,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
     {
         action = default;
         if (!TryGetEntity(netAction, out var actionId) ||
-            !TryComp(actionId, out BaseActionComponent? actionComp) ||
+            !_actions.TryGetActionData(actionId, out var actionComp, false) ||
             actionComp.AttachedEntity != queen.Owner ||
             !actionComp.Enabled ||
             _rmcActions.IsCooldownActive(actionComp, _timing.CurTime))

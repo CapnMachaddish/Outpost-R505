@@ -149,8 +149,10 @@ public sealed partial class FelinidSystem : EntitySystem
             _actionsSystem.SetCharges(component.HairballAction, 1); // You get the charge back and that's it. Tough.
             _actionsSystem.SetEnabled(component.HairballAction, true);
         }
-        Del(component.EatActionTarget.Value);
+        // WOLFGATE(LiveFixes): forgotten first, or losing it from the hand removes the action that is removed below
+        var mouse = component.EatActionTarget.Value;
         component.EatActionTarget = null;
+        Del(mouse);
 
         _audio.PlayPvs("/Audio/_DV/Items/eatfood.ogg", uid, AudioHelpers.WithVariation(0.15f));
 

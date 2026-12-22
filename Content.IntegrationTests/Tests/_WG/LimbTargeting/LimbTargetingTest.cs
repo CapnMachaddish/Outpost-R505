@@ -407,4 +407,24 @@ public sealed class LimbTargetingTest : InteractionTest
         await RunTicks(10);
         Assert.That(targeting.Limb, Is.Zero, "The head holds only one.");
     }
+
+    /// <summary>A player can only change where their own body aims, whatever body the message names.</summary>
+    [Test]
+    public async Task PickForAnotherBodyIsRefused()
+    {
+        EntityUid other = default;
+        await Server.WaitPost(() => other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
+        await RunTicks(10);
+        var own = SEntMan.GetComponent<TargetingComponent>(SPlayer).Target;
+        var before = SEntMan.GetComponent<TargetingComponent>(other).Target;
+        Assert.That(before, Is.Not.EqualTo(TargetBodyPart.Head));
+
+        var netOther = SEntMan.GetNetEntity(other);
+        await Client.WaitPost(() => CEntMan.EntityNetManager.SendSystemNetworkMessage(
+            new Content.Shared._Shitmed.Targeting.Events.TargetChangeEvent(netOther, TargetBodyPart.Head)));
+        await RunTicks(10);
+
+        Assert.That(SEntMan.GetComponent<TargetingComponent>(other).Target, Is.EqualTo(before), "Another body's aim was changed.");
+        Assert.That(SEntMan.GetComponent<TargetingComponent>(SPlayer).Target, Is.EqualTo(own));
+    }
 }

@@ -690,6 +690,14 @@ public partial class SharedGunSystem
             }
         }
 
+        // WOLFGATE(LiveFixes) START: a round that was gone when the gun was saved loads as an invalid entity
+        for (var i = 0; i < component.AmmoSlots.Count; i++)
+        {
+            if (component.AmmoSlots[i] is { Valid: false })
+                component.AmmoSlots[i] = null;
+        }
+        // WOLFGATE END
+
         DebugTools.Assert(component.AmmoSlots.Count == component.Capacity);
     }
 

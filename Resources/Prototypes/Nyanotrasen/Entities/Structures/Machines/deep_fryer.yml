@@ -49,9 +49,9 @@
       # gained by doing special handling for Stacks, especially since most
       # of the items that use Stack aren't even remotely edible.
       - Stack
-      - SpaceCash # Frontier - Cash
+      - Cash # Frontier - Cash # WOLFGATE(LiveFixes): the component; SpaceCash is an entity
       - IdCard # Frontier - ID
-      - WebCocoon # Frontier
+      - AntiRottingContainer # Frontier # WOLFGATE(LiveFixes): what marks the WebCocoon entity, which is no component
       - Pda # Frontier - ID by proxy
     whitelist:
       components:

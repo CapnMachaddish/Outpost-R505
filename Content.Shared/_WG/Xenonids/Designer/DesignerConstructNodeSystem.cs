@@ -124,7 +124,7 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
         }
 
         // Bound nodes should only be usable by the same hive as the designer who placed them.
-        if (node.Comp.BoundXeno is { } boundXeno && !_hiveSystem.FromSameHive(user, boundXeno))
+        if (!CanUseNode(user, node))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-designer-use-node-wrong-hive"), node, user, PopupType.SmallCaution);
             return;
@@ -148,6 +148,15 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
         // Marks interaction as handled to prevent unneeded logs/processing
         if (StartConstructNodeBuild(node, user))
             args.Handled = true;
+    }
+
+    /// <summary>Whether a xeno is of the hive a node was placed for. A node whose designer is gone still has its hive.</summary>
+    private bool CanUseNode(EntityUid user, Entity<DesignNodeComponent> node)
+    {
+        if (node.Comp.BoundXeno is { } boundXeno)
+            return _hiveSystem.FromSameHive(user, boundXeno);
+
+        return !_hiveSystem.HasHive(node.Owner) || _hiveSystem.FromSameHive(user, node.Owner);
     }
 
     private bool StartConstructNodeBuild(Entity<DesignNodeComponent> node, EntityUid user)
@@ -243,7 +252,7 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
         if (!_plasmaQuery.HasComponent(user))
             return;
 
-        if (nodeComp.BoundXeno is { } boundXeno && !_hiveSystem.FromSameHive(user, boundXeno))
+        if (!CanUseNode(user, (nodeUid, nodeComp)))
             return;
 
         // Weeds must still exist for the weedbound structure to be built.

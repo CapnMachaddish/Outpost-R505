@@ -210,6 +210,10 @@ public sealed partial class WGDrydockSystem
 
             slot.Item = null;
             changed = true;
+
+            // Lifting a hull's last tile deletes it, with items such as its cables perhaps still queued. The job ends after this.
+            if (TerminatingOrDeleted(job.Ship))
+                return true;
         }
 
         // An item out of reach for too long is skipped, along with every item no crane can reach.

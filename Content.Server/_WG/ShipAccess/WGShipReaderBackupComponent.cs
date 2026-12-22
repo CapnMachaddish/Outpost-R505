@@ -16,8 +16,8 @@ public sealed partial class WGShipReaderBackupComponent : Component
     [DataField]
     public List<HashSet<ProtoId<AccessLevelPrototype>>> Access = new();
 
-    /// <summary>The reader's own record keys, rarely set on a ship.</summary>
-    [DataField]
+    /// <summary>The reader's own record keys, rarely set on a ship. Not saved, as they name a station of the current round.</summary>
+    [ViewVariables]
     public HashSet<StationRecordKey> Keys = new();
 
     /// <summary>Whether the ship last wrote the locked-ship access into the reader.</summary>

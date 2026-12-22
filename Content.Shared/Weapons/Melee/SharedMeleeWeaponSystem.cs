@@ -846,7 +846,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         }
         // WOLFGATE END
 
-        if (appliedDamage.GetTotal() > FixedPoint2.Zero)
+        // WOLFGATE(LiveFixes) START: a target the blow destroyed has no transform left, and nothing to flash
+        targets.RemoveAll(t => TerminatingOrDeleted(t));
+        if (appliedDamage.GetTotal() > FixedPoint2.Zero && targets.Count > 0)
+        // WOLFGATE END
         {
             DoDamageEffect(targets, playerUid, Transform(targets[0]));
         }

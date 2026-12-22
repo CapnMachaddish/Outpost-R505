@@ -52,7 +52,8 @@ public sealed partial class WGOceanSystem
 
     private void OnBridgeRemoved(Entity<WGOceanLayerComponent> ent, ref WGBridgeRemovedEvent args)
     {
-        if (!ent.Comp.Submerged)
+        // A layer being deleted takes its bridges along, and has no lookup left to find bodies with.
+        if (!ent.Comp.Submerged && !TerminatingOrDeleted(ent.Owner))
             QueueUnsupported(args.Position, ent.Owner);
     }
 
