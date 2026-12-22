@@ -13839,3 +13839,22 @@ Entries:
   id: 100843
   time: '2026-12-22T16:49:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1323
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Stilted speech and No contractions speech traits.
+    - type: Add
+      message: Plushies and small toys now show in your hand, and many can be worn.
+    - type: Add
+      message: >-
+        Jingling bell and cowbell collars and four oversized sweatshirts in the
+        contractor loadout.
+    - type: Add
+      message: A Drinker trait for characters who need a drink.
+    - type: Tweak
+      message: The fake cap gun now fires caps only and is gone from the uplink.
+    - type: Fix
+      message: Kitsune ears now sit on the same layer as other ears.
+  id: 100844
+  time: '2026-12-22T19:17:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1313
