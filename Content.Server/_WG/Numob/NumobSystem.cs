@@ -1381,7 +1381,8 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>
     /// The circle round the place the mob fetches things from: its home area when it has one, else its home grid,
-    /// else the grid it stands on. False off any grid.
+    /// else the grid it stands on. False off any grid, and for a grid or area with no size yet, such as a grid with no
+    /// tiles: the lookup needs a positive radius.
     /// </summary>
     public bool TryGetHomeReach(EntityUid uid, out MapCoordinates centre, out float radius)
     {
@@ -1408,7 +1409,7 @@ public sealed partial class NumobSystem : EntitySystem
             return false;
 
         centre = BoxCircle(grid.Value, box, out radius);
-        return true;
+        return radius > 0f;
     }
 
     /// <summary>The circle round a box in the grid's local coordinates, on the map.</summary>
@@ -1430,8 +1431,8 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>
     /// The circle round the whole ship the mob stands on, for a search that covers the ship and not only its own
-    /// range. False off a ship or on one too big (<see cref="IsSearchedWhole"/>). Keep only what is on
-    /// <paramref name="grid"/>: the circle reaches past the hull.
+    /// range. False off a ship, on one too big (<see cref="IsSearchedWhole"/>) or on one with no tiles. Keep only what
+    /// is on <paramref name="grid"/>: the circle reaches past the hull.
     /// </summary>
     public bool TryGetShipReach(EntityUid uid, out EntityUid grid, out MapCoordinates centre, out float radius)
     {
@@ -1443,7 +1444,7 @@ public sealed partial class NumobSystem : EntitySystem
 
         grid = on;
         centre = BoxCircle(on, Comp<MapGridComponent>(on).LocalAABB, out radius);
-        return true;
+        return radius > 0f;
     }
 
     /// <summary>
