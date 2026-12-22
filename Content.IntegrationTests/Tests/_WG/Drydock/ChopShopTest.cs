@@ -298,6 +298,8 @@ public sealed class ChopShopTest
             Assert.Multiple(() =>
             {
                 Assert.That(drydock.FactionBreakRefusal(ship, own), Is.Not.Null, "Its own faction can't break a faction hull.");
+                Assert.That(drydock.FactionBreakRefusal(ship, Breaker("TSFCivilian")), Is.Not.Null, "Its faction's civilian arm can't either.");
+                Assert.That(drydock.FactionBreakRefusal(ship, Breaker("TSFHighComm")), Is.Not.Null, "Its faction's high command can't either.");
                 Assert.That(drydock.FactionBreakRefusal(ship, rival), Is.Null, "Another faction can break a faction hull.");
                 Assert.That(drydock.FactionBreakRefusal(ship, none), Is.Null, "A factionless breaker can break a faction hull.");
             });

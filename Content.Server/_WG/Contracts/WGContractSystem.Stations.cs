@@ -113,7 +113,7 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>Whether a station is home to a faction's contractor, so deliveries there stay with the faction.</summary>
-    private bool HousesFaction(EntityUid station)
+    public bool HousesFaction(EntityUid station)
     {
         var homes = ContractorHomes();
         return _proto.EnumeratePrototypes<WGContractorPrototype>()

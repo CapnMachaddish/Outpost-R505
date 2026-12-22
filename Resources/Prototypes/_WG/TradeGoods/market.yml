@@ -105,6 +105,18 @@
   materialStockTarget: 10000
   # Stations use up what they hold, so a glut clears and a station nobody supplies runs down.
   materialHalfLife: 10800
+  # Half of the materials sold at a faction station are kept for its ship vouchers, ore as what it smelts into. They are
+  # numbers on the station, never sheets, so nobody can sell them again.
+  factionStockShare: 0.5
+  factionStockOres:
+    RawIron: Steel
+    RawQuartz: Glass
+    RawPlasma: Plasma
+    RawUranium: Uranium
+    RawGold: Gold
+    RawSilver: Silver
+    CopperOre: Copper
+    LithiumOre: Lithium
   materialGlut: 3
   materialPayMax: 1.2
   materialPayMin: 0.5

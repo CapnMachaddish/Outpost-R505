@@ -115,6 +115,16 @@ stock. Materials aboard a ship count toward its cargo value (`WGTradeMaterialCar
 raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
 or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 
+Faction stock (`WGFactionStockSystem`, #636): at a station a contractor with `companies` calls home, `factionStockShare` (half)
+of the `materialGoods` sold at the pallets goes to the faction instead of the shelf. It is a count per material on the
+station (`WGFactionStockComponent`), ore counted as what it smelts into (`factionStockOres`), and it never becomes
+material. Only what a ship voucher printed by one of the station's lathes is made of is kept; the rest stays on the shelf.
+A lathe on the station that starts a voucher spends the count first and its own stock for the rest (`Draw`), and its
+readiness, queue and tooltip count it (`WgMaterialAmount`). Nothing refunds a started print, so none of it can come back
+as sheets. A recipe qualifies only if its voucher has no price, is on the sale blacklist and has no material makeup
+(`IsShipVoucher`). Examining the station's material silo lists the stock. Pallets pay as if the kept half were still on the
+shelf (`WGMaterialPriceLagComponent.Kept`), so sellers are paid the same and a sale split into small lots gains nothing.
+Freight tops the shelf up to the target less what is kept, for the same reason.
 Contraband (`WGTradeContrabandSystem`, `contrabandGoods`): the smuggling crate is sold by the Underground's fence vendor
 (`WGVendingMachineFence`) and bought well by every open chute, after the usual
 haul, at a fixed street price: sales never glut it, no event raises what chutes pay for it and buying it never makes
@@ -187,6 +197,7 @@ bag is, at the same price (#33, #962).
 - [`Content.Server/_WG/TradeGoods/CargoSystem.Materials.cs`](CargoSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Commands/WGTradeCommand.cs`](Commands/WGTradeCommand.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGContrabandDropExemptComponent.cs`](Components/WGContrabandDropExemptComponent.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGFactionStockComponent.cs`](Components/WGFactionStockComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGSpecialCrateComponents.cs`](Components/WGSpecialCrateComponents.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeBuyerCapBonusComponent.cs`](Components/WGTradeBuyerCapBonusComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeMarketComponent.cs`](Components/WGTradeMarketComponent.cs)
@@ -195,6 +206,7 @@ bag is, at the same price (#33, #962).
 - [`Content.Server/_WG/TradeGoods/MarketSystem.Materials.cs`](MarketSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGChainRadiationExamineSystem.cs`](Systems/WGChainRadiationExamineSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGCrateMaterialStorageSystem.cs`](Systems/WGCrateMaterialStorageSystem.cs)
+- [`Content.Server/_WG/TradeGoods/Systems/WGFactionStockSystem.cs`](Systems/WGFactionStockSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGMarketCartridgeSystem.cs`](Systems/WGMarketCartridgeSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeContrabandSystem.cs`](Systems/WGTradeContrabandSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeContrabandSystem.Drop.cs`](Systems/WGTradeContrabandSystem.Drop.cs)
@@ -239,6 +251,7 @@ bag is, at the same price (#33, #962).
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/FactionStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/FactionStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketAppTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketAppTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketBestSaleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketPdaTest.cs)
@@ -287,6 +300,7 @@ bag is, at the same price (#33, #962).
 
 ## Non-modular edits
 
+- [`Content.Client/Lathe/UI/LatheMenu.xaml.cs`](../../../Content.Client/Lathe/UI/LatheMenu.xaml.cs): a faction's stock counts toward its ship vouchers
 - [`Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs`](../../../Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs): trade vendors show the station's live price
 - [`Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs`](../../../Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs): the menu reads the vendor's live trade-good prices
 - [`Content.Server/_Crescent/Dispenser/DispenserSystem.cs`](../../_Crescent/Dispenser/DispenserSystem.cs)
@@ -300,10 +314,15 @@ bag is, at the same price (#33, #962).
   - every kind of depot spawns once before any repeats, as each sells goods the other doesn't
   - stations take their economy role from their POI
 - [`Content.Server/Cargo/Systems/CargoSystem.Shuttle.cs`](../../Cargo/Systems/CargoSystem.Shuttle.cs): materials pay what the station's stock makes them worth
+- [`Content.Server/Lathe/LatheSystem.cs`](../../Lathe/LatheSystem.cs)
+  - what the faction's stock paid of this print
+  - a faction's stock pays for its ship vouchers first
+  - the other lathes on the station show what is left of the stock
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
   - one buyer takes only so many luxury crates
   - trade vendors charge the station's live price
   - the crate counts against its buyer's luxury cap
+- [`Content.Shared/Lathe/SharedLatheSystem.cs`](../../../Content.Shared/Lathe/SharedLatheSystem.cs): a faction's stock counts toward its ship vouchers
 - [`Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs`](../../../Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs): a blacklisted item ended the scan
 - [`Resources/Locale/en-US/paper/paper-misc.ftl`](../../../Resources/Locale/en-US/paper/paper-misc.ftl)
   - the alt depot manifest lists the chemical supplies it makes medical supplies from

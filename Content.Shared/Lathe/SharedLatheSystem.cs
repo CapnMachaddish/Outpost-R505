@@ -130,7 +130,7 @@ public abstract partial class SharedLatheSystem : EntitySystem
         {
             var adjustedAmount = AdjustMaterial(needed, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier);
 
-            if (_materialStorage.GetMaterialAmount(uid, material) < adjustedAmount * amount)
+            if (WgMaterialAmount(uid, recipe, material) < adjustedAmount * amount) // WOLFGATE(TradeGoods): a faction's stock counts toward its ship vouchers
                 return false;
         }
         // mono start

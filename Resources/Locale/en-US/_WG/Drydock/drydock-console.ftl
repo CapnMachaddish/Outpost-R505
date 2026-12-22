@@ -53,6 +53,7 @@ drydock-console-break-station = Stations and outposts can't be broken.
 drydock-console-break-indestructible = This hull is too tough for the cranes to break.
 drydock-console-break-event = Bluespace event grids and the pieces broken off them can't be broken up.
 drydock-console-break-own-faction = This hull flies for your faction. Only another faction can break it.
+drydock-console-break-own-voucher = You got this hull with a voucher, so you can't break it.
 drydock-console-nothing-to-break = Nothing to break.
 drydock-console-break-started = Breaking up { $ship }: { $count } { $count ->
     [one] tile

@@ -305,12 +305,23 @@ namespace Content.Server.Lathe
             // }
             // WOLFGATE END
 
+            var wgFromStock = 0; // WOLFGATE(TradeGoods): what the faction's stock paid of this print
             foreach (var (mat, amount) in recipe.Materials)
             {
                 var adjustedAmount = -AdjustMaterial(amount, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier);
+                // WOLFGATE(TradeGoods) START: a faction's stock pays for its ship vouchers first
+                var fromStock = _factionStock.Draw(uid, recipe, mat, -adjustedAmount);
+                wgFromStock += fromStock;
+                adjustedAmount += fromStock;
+                // WOLFGATE END
 
                 _materialStorage.TryChangeMaterialAmount(uid, mat, adjustedAmount);
             }
+
+            // WOLFGATE(TradeGoods) START: the other lathes on the station show what is left of the stock
+            if (wgFromStock > 0)
+                _factionStock.RefreshOthers(uid);
+            // WOLFGATE END
 
             // WOLFGATE(Lathe) START: draw reagents and parts from linked silos too
             // foreach (var (reag, amount) in recipe.Reagents)

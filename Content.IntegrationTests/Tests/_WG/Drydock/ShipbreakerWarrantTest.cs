@@ -214,7 +214,7 @@ public sealed class ShipbreakerWarrantTest
             var user = pair.Client.Session!.UserId;
             own = DrydockTest.CreateShip(pair, map.MapId, new Vector2(400f, 0f));
             DrydockTest.SetFloor(pair, own, 2);
-            em.AddComponent<ShuttleDeedComponent>(own);
+            var ownDeed = em.AddComponent<ShuttleDeedComponent>(own);
             var ownership = em.AddComponent<ShipOwnershipComponent>(own);
             ownership.OwnerUserId = user;
 
@@ -222,7 +222,17 @@ public sealed class ShipbreakerWarrantTest
             Assert.That(drydock.IsLawfulProperty(chop, own, breaker), Is.False, "A ship registered to the breaker's player is theirs.");
             ownership.OwnerUserId = new NetUserId(Guid.NewGuid());
             Assert.That(drydock.IsLawfulProperty(chop, own, breaker), Is.True, "A ship registered to another player is not.");
+
+#pragma warning disable RA0002
+            ownDeed.PurchasedWithVoucher = true;
+#pragma warning restore RA0002
+            Assert.That(drydock.FactionBreakRefusal(own, breaker), Is.Null, "Another player's voucher ship can be broken.");
             ownership.OwnerUserId = user;
+            Assert.That(drydock.FactionBreakRefusal(own, breaker), Is.Not.Null, "An owner can't break the ship a voucher got them.");
+#pragma warning disable RA0002
+            ownDeed.PurchasedWithVoucher = false;
+#pragma warning restore RA0002
+            Assert.That(drydock.FactionBreakRefusal(own, breaker), Is.Null, "An owner can break a ship they paid for.");
             Assert.That(bank.TryGetBalance(breaker, out before), "The breaker should have an account.");
         });
 

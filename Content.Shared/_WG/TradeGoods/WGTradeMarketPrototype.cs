@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Company;
+using Content.Shared.Materials;
 using Content.Shared.Radio;
 using Robust.Shared.Prototypes;
 
@@ -172,6 +173,14 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     /// <summary>Time for a station to use up half of the materials it holds.</summary>
     [DataField]
     public TimeSpan MaterialHalfLife = TimeSpan.FromHours(3);
+
+    /// <summary>Share of the materials sold at a faction station's pallets that the faction keeps for its ship vouchers.</summary>
+    [DataField]
+    public float FactionStockShare = 0.5f;
+
+    /// <summary>What an ore counts as in a faction's stock, unit for unit, since no voucher is made of ore.</summary>
+    [DataField]
+    public Dictionary<ProtoId<MaterialPrototype>, ProtoId<MaterialPrototype>> FactionStockOres = new();
 
     /// <summary>Stock, as a multiple of the target, at which prices stop falling.</summary>
     [DataField]

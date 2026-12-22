@@ -4,6 +4,12 @@ wg-trade-refuse-shunned = The merchant won't buy from someone who hurt them.
 wg-trade-refuse-unsealed = The fence only takes sealed freight off the haulers.
 wg-trade-refuse-drop = This chute won't take that crate. Vagrants and Mercenaries can ask Mara at the Filthy Grail where the drop is.
 
+wg-trade-faction-stock = Kept from sales here, for ship vouchers only: {$materials}.
+wg-trade-faction-stock-item = { $amount ->
+    [1] {$amount} {$unit} of {$material}
+    *[other] {$amount} {MAKEPLURAL($unit)} of {$material}
+}
+
 wg-encounter-name-merchant = Merchant {$designation}
 wg-encounter-announce-merchant = {$name} is in the sector buying luxury goods, medicine, reactor fuel, weapon parts and fabric at a premium. Bring cargo alongside before it moves on.
 

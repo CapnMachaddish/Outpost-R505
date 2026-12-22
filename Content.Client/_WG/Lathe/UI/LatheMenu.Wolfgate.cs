@@ -5,6 +5,7 @@ using Content.Shared._WG.Lathe;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Lathe;
+using Content.Shared.Materials;
 using Content.Shared.Research.Prototypes;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
@@ -37,6 +38,16 @@ public sealed partial class LatheMenu
     private bool IsRecipeReady(LatheRecipePrototype recipe)
     {
         return _wolfgateState?.ReadyRecipes.Contains(recipe.ID) == true;
+    }
+
+    /// <summary>
+    /// What the station's faction stock can put toward a recipe: nothing unless it makes a ship voucher.
+    /// </summary>
+    private int GetFactionStock(LatheRecipePrototype recipe, ProtoId<MaterialPrototype> material)
+    {
+        return _wolfgateState is { } state && state.FactionStockRecipes.Contains(recipe.ID)
+            ? state.FactionStock.GetValueOrDefault(material)
+            : 0;
     }
 
     private int GetSiloPartCount(EntProtoId part)

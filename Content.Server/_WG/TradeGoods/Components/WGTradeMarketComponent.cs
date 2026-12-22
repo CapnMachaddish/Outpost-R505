@@ -67,6 +67,13 @@ public sealed partial class WGMaterialPriceLagComponent : Component
     /// <summary>Changes in stock still to reach prices, and when they do.</summary>
     [ViewVariables]
     public List<(string Good, int Change, TimeSpan Due)> Pending = new();
+
+    /// <summary>
+    /// Units of each material sold here that the station's faction kept, used up at the rate the shelf is. They aren't for
+    /// sale, but pallets pay by them.
+    /// </summary>
+    [ViewVariables]
+    public Dictionary<string, double> Kept = new();
 }
 
 /// <summary>A chute's sale in flight: the amount quoted when the crate went in, paid when the chute dispenses.</summary>
