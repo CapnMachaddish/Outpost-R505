@@ -21,6 +21,7 @@ health-analyzer-wound-diagnostics-inactive = No contact with patient.
 health-analyzer-wound-diagnostics-unavailable = Diagnostics unavailable for this patient.
 health-analyzer-wound-blood-level-dangerous = The patient has a [color=red]dangerously low[/color] blood level.
 health-analyzer-wound-count = x{ $count }
+health-analyzer-wound-missing-limb = [color=#d63c2c]MISSING[/color]: { $limb }
 
 # P4-D25: the fracture grade and treatment, which Onyx carries in the payload but never renders. The grade word
 # comes from the fracture-grade-* keys.

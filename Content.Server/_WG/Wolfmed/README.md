@@ -609,6 +609,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_WG/Wolfmed/Damage/treatment_overlays.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Damage/treatment_overlays.yml)
 - [`Resources/Prototypes/_WG/Wolfmed/Decals/blood.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Decals/blood.yml)
 - [`Resources/Prototypes/_WG/Wolfmed/Decals/gibs.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Decals/gibs.yml)
+- [`Resources/Prototypes/_WG/Wolfmed/Entities/bone_knitter.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Entities/bone_knitter.yml)
 - [`Resources/Prototypes/_WG/Wolfmed/Entities/borg_tools.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Entities/borg_tools.yml)
 - [`Resources/Prototypes/_WG/Wolfmed/Entities/Debugging/debug_medbox.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Entities/Debugging/debug_medbox.yml)
 - [`Resources/Prototypes/_WG/Wolfmed/Entities/Debugging/range_spawner.yml`](../../../Resources/Prototypes/_WG/Wolfmed/Entities/Debugging/range_spawner.yml)
@@ -1968,6 +1969,7 @@ Skipped ("dirty-disposed").
   - as the welder, so a chassis's Cold and Caustic damage can be repaired
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/12_gauge.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/12_gauge.yml): W1: buckshot leaves fragments, not a clean channel.
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/shockmaul.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/shockmaul.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/med_assembler.yml): a plain suture, not a bruise pack
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): the drones repair a chassis too; flesh-only mending left every chassis wound open
 - [`Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml`](../../../Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml)
   - M4: OD16 parity, Wolfmed lung data (plan 9.2 group A-prime)
@@ -2010,7 +2012,11 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/wizard_staff.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/wizard_staff.yml): this staff cuts, so it speaks the throat lines its shovel parent replaced
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Crates/emergency_pod.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Crates/emergency_pod.yml): the patient inside doesn't bleed
-- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml): AUTODOC: behind High-End Surgery research
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml)
+  - the medical biofabricator, behind Industrial Medicine
+  - AUTODOC: behind High-End Surgery research
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/misc.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/misc.yml): the fourth advanced surgery tool
+- [`Resources/Prototypes/_NF/Research/civilianservices.yml`](../../../Resources/Prototypes/_NF/Research/civilianservices.yml): printed organs no longer depend on finding one
 - [`Resources/Prototypes/_Onyx/Alerts/alerts.yml`](../../../Resources/Prototypes/_Onyx/Alerts/alerts.yml): WP7: only BrokenBones is ported; ModsuitPower/Centered/HierophantBeat/DragonPower/SneakAttack/LossOfSurprise are unrelated features.
 - [`Resources/Prototypes/_Onyx/Chemistry/circulatory_streams.yml`](../../../Resources/Prototypes/_Onyx/Chemistry/circulatory_streams.yml): ported from Onyx for Wolfmed.
 - [`Resources/Prototypes/_Onyx/Entities/categories.yml`](../../../Resources/Prototypes/_Onyx/Entities/categories.yml): only the StatusEffects entityCategory from Onyx's Resources/Prototypes/Entities/categories.yml.
@@ -2348,13 +2354,17 @@ Skipped ("dirty-disposed").
   - CONSC: painkiller tier. Stimulant: keeps a body on its feet however bad the pain is,
   - CONSC: painkiller tier. Stimulant: holds a body upright however bad the pain is, and
   - PROTO J: Onyx's \<Onyx-PartPain> block on Happiness. Group is Narcotic, not Onyx's
+- [`Resources/Prototypes/Reagents/toxins.yml`](../../../Resources/Prototypes/Reagents/toxins.yml): it wears the heart itself down too
 - [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml)
   - W7: charring has no other exit, so the graft must be printable.
   - playtest 5: the plain suture prints from the start, no research.
+  - the mask an anaesthetic tank needs
   - ITEMS: the empty synthetic repair kit beside the other empty kits.
   - AUTODOC: researched now, in NFMedicalBoards
   - the kidneys and stomach were missing from the biofabricator
-- [`Resources/Prototypes/Research/civilianservices.yml`](../../../Resources/Prototypes/Research/civilianservices.yml): AUTODOC: the program disks moved to High-End Surgery with the pod
+- [`Resources/Prototypes/Research/civilianservices.yml`](../../../Resources/Prototypes/Research/civilianservices.yml)
+  - the fourth advanced surgery tool
+  - AUTODOC: the program disks moved to High-End Surgery with the pod
 - [`Resources/Prototypes/SoundCollections/gasp.yml`](../../../Resources/Prototypes/SoundCollections/gasp.yml): the dying gasp is Bobstation's (owner's pick, playtest 4); organic bodies only
 - [`Resources/Prototypes/SoundCollections/gun_impacts.yml`](../../../Resources/Prototypes/SoundCollections/gun_impacts.yml): playtest 4, the owner's Bob flesh impacts replace the Skyrat ones (WOLFGATE(Weapons))
 - [`Resources/Prototypes/SoundCollections/punching.yml`](../../../Resources/Prototypes/SoundCollections/punching.yml): playtest 4, the owner's Bob punches replace the Skyrat ones (WOLFGATE(Weapons))

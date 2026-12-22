@@ -3,6 +3,8 @@
   parent: [BaseItem, RecyclableItemDeviceTiny]
   id: BaseBrandedLighter
   components:
+  - type: WGFlameHeater
+    heat: 5
   - type: ItemToggle
     predictable: false
     soundActivate:

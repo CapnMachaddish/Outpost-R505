@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Bible.Components;
 using Content.Server.Body.Components;
 using Content.Shared._Common.Consent;
@@ -277,6 +278,7 @@ public sealed partial class WGHemophageSystem
 
         drained = TakeBlood(donor, donorBlood, drained);
         Intake(drinker, meal, drained, WGBloodIntake.LivingDonor, donor, yield);
+        SiphonChemicals((drinker, blood), (donor, donorBlood), rules, drained.Float() / bite.Float());
         MarkBitten(donor, rules.BiteMarkDuration);
 
         var donorLeft = BloodOf(donor, donorBlood);
@@ -309,5 +311,25 @@ public sealed partial class WGHemophageSystem
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-hesitate", ("target", donor)), drinker, drinker, PopupType.MediumCaution);
 
         return drained;
+    }
+
+    /// <summary>Drink and drugs in the donor's blood come with it: <paramref name="bite"/> of a full bite's share.</summary>
+    private void SiphonChemicals(Entity<BloodstreamComponent> drinker, Entity<BloodstreamComponent> donor,
+        WGHemophageComponent rules, float bite)
+    {
+        if (!_solution.TryGetSolution(donor.Owner, donor.Comp.ChemicalSolutionName, out var from, out var carried)
+            || !_solution.TryGetSolution(drinker.Owner, drinker.Comp.ChemicalSolutionName, out var into, out var held))
+            return;
+
+        var kept = rules.UnsiphonedReagents.Select(id => id.Id).ToArray();
+        var volume = carried.Volume;
+        foreach (var reagent in kept)
+        {
+            volume -= carried.GetTotalPrototypeQuantity(reagent);
+        }
+
+        var taken = FixedPoint2.Min(volume * rules.BiteChemicalShare * bite, held.AvailableVolume);
+        if (taken > FixedPoint2.Zero)
+            _solution.TryAddSolution(into.Value, _solution.SplitSolutionWithout(from.Value, taken, kept));
     }
 }

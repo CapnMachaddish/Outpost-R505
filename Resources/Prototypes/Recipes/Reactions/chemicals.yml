@@ -112,10 +112,12 @@
   effects:
     - !type:ExplosionReactionEffect
       explosionType: Default
-      maxIntensity: 100
-      intensityPerUnit: 0.5 # 50+50 reagent for maximum explosion
+      # WOLFGATE(LiveFixes) START: was 100 and 100; one tile of it took limbs off and breached the hull
+      maxIntensity: 20
+      intensityPerUnit: 0.5 # 100+100 reagent for maximum explosion
       intensitySlope: 4
-      maxTotalIntensity: 100
+      maxTotalIntensity: 50
+      # WOLFGATE END
 
 - type: reaction
   id: Smoke

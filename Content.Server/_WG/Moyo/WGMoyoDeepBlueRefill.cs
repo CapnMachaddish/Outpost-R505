@@ -1,4 +1,5 @@
 using Content.Shared.EntityEffects;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Moyo;
@@ -16,6 +17,10 @@ public sealed partial class WGMoyoDeepBlueRefill : EntityEffect
     public override void Effect(EntityEffectBaseArgs args)
     {
         if (args is not EntityEffectReagentArgs reagent)
+            return;
+
+        // Copper only helps a living body rebuild its own; deep-blue taken in fills a dead one too.
+        if (Amount != null && args.EntityManager.System<MobStateSystem>().IsDead(args.TargetEntity))
             return;
 
         var units = Amount is { } tick ? tick * reagent.Scale.Float() : reagent.Quantity.Float();

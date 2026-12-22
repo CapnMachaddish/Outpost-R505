@@ -41,6 +41,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
     private static readonly string[] ObtainableItems =
     [
         "WGWolfmedSkinGraft",
+        "WGWolfmedBoneKnitter",
         "WGSpaceacillinChemistryBottle",
         "WGWolfmedAntisepticSpray",
         "WGWolfmedSplint", // V5

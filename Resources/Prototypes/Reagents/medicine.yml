@@ -815,6 +815,7 @@
   physicalDesc: reagent-physical-desc-salty
   flavor: salty
   color: "#0064C8"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   metabolisms:
     Drink:
       effects:

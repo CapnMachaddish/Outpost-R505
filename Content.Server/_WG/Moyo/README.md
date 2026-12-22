@@ -388,8 +388,8 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   reagent at the rate of the last of the organ's groups that handles it, the Poison group's 0.1 u a second here as
   for iron in a human heart, so a unit of copper lasts ten seconds and makes 4 u of deep-blue. Kiki 2026-12-01: copper
   at 0.4, and no replacement blood type. **A dead Moyo** takes the pack and the drip, neither of which asks whether
-  the body lives; it metabolises nothing, so injected deep-blue and copper are used up for nothing in it, as any
-  chemical is in any dead body (Kiki 2026-12-01: leave it). A blood pack hung on a drip still gives a Moyo nothing;
+  the body lives; injected deep-blue and copper are used up for nothing in it (Kiki 2026-12-01: leave it), though
+  copper refills an arachnid's corpse: `WGMoyoDeepBlueRefill` with an `amount` skips a dead body. A blood pack hung on a drip still gives a Moyo nothing;
   the drip opens one and holds it. The pack's icon is the medical set's blue blood pack until the art project draws
   one; held, it shows the art project's teal in-hands (`Objects/Medical/deep_blue_pack.rsi`, `heldPrefix:
   deep-blue`), not the ointment tube every healing item inherits. Rejuvenation refills through the system.

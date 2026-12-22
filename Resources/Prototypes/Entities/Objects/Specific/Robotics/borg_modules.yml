@@ -552,9 +552,22 @@
     # - Suture10Lingering # WOLFGATE(Cyborgs): the refilling WGSutureBorg above replaces it
     - WGWolfmedTourniquetBorg
     - WGWolfmedSplintBorg
-    - WGWolfmedAntisepticSpray
-    - WGWolfmedHydraulicFluidPack
+    # - WGWolfmedAntisepticSpray # WOLFGATE(Cyborgs): droppable below, as it runs out
+    # - WGWolfmedHydraulicFluidPack # WOLFGATE(Cyborgs): droppable below, as it runs out
     - CableApcStackLingering10
+  # WOLFGATE(Cyborgs) START: the two that don't refill from the cell can be put down and swapped for a full one
+  - type: DroppableBorgModule
+    moduleId: Treatment
+    items:
+    - id: WGWolfmedAntisepticSpray
+      whitelist:
+        components:
+        - WolfmedAntisepticSpray
+    - id: WGWolfmedHydraulicFluidPack
+      whitelist:
+        components:
+        - WolfmedFluidPack
+  # WOLFGATE END
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: treatment-module }
 
@@ -902,6 +915,7 @@
     # WOLFGATE(Wolfmed): fracture setting and burn grafting
     - Bonesetter
     - WGWolfmedSkinGraft
+    - HandheldHealthAnalyzerUnpowered # WOLFGATE(Cyborgs): to read the patient without swapping modules
     # Frontier -> GoobStation -> Monolith: droppable borg items
   - type: DroppableBorgModule
     moduleId: Surgery
@@ -934,6 +948,7 @@
     # WOLFGATE(Wolfmed): fracture setting and burn grafting
     - Bonesetter
     - WGWolfmedSkinGraft
+    - HandheldHealthAnalyzerUnpowered # WOLFGATE(Cyborgs): to read the patient without swapping modules
     # Frontier -> GoobStation -> Monolith: droppable borg items
   - type: DroppableBorgModule
     moduleId: Surgery

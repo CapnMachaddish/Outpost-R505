@@ -4,6 +4,10 @@
   id: Lighter
   description: "A simple plastic cigarette lighter."
   components:
+  # WOLFGATE(WolfChem) START: heats an open beaker while lit, half as fast as a welder
+  - type: WGFlameHeater
+    heat: 5
+  # WOLFGATE END
   - type: IgnitionSource
     ignited: false
   - type: ItemToggle
@@ -139,6 +143,10 @@
   id: FlippoLighter
   description: "A rugged metal lighter, lasts quite a while."
   components:
+  # WOLFGATE(WolfChem) START: heats an open beaker while lit, half as fast as a welder
+  - type: WGFlameHeater
+    heat: 5
+  # WOLFGATE END
   - type: Sprite
     sprite: Objects/Tools/lighters.rsi
     layers:

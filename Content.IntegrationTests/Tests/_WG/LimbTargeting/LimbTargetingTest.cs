@@ -375,7 +375,13 @@ public sealed class LimbTargetingTest : InteractionTest
                     Is.EqualTo(new[] { ((byte) 1, "front Left leg"), ((byte) 2, "rear boldLeft leg") }));
                 Assert.That(scan.Limbs!.Single(l => l.Zone == TargetBodyPart.Groin).Name, Is.EqualTo("tail"));
                 Assert.That(scan.Limbs!.All(l => l.Diagnostic.HasFindings), Is.True);
+                Assert.That(scan.Missing, Is.Empty);
             });
+
+            var at = _bodies.GetParentPartAndSlotOrNull(_tail)!.Value;
+            _bodies.DetachPart(at.Parent, at.Slot, _tail);
+            var lost = SEntMan.System<HealthAnalyzerSystem>().BuildWoundDiagnostics(SPlayer)!.Missing;
+            Assert.That(lost.Select(l => l.Name), Is.EqualTo(new[] { "tail" }));
         });
     }
 

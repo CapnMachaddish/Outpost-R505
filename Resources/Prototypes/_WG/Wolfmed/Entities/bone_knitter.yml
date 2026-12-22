@@ -1,0 +1,35 @@
+# The fourth advanced surgery tool, beside the energy scalpel, the searing tool and the mechanical pinches: the bone
+# setter, the bone gel and the skin graft in one, at their speed. It is the bone setter's sprite, tinted.
+- type: entity
+  parent: BaseToolSurgery
+  id: WGWolfmedBoneKnitter
+  name: bone knitter
+  description: Powered clamps with a gel nozzle and a spool of vat-grown skin. It sets a broken bone, seals the break and grafts skin over burns.
+  components:
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/bonesetter.rsi
+    layers:
+    - state: bonesetter
+      color: "#8fe3ff"
+  - type: Item
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/bonesetter.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#8fe3ff"
+      right:
+      - state: inhand-right
+        color: "#8fe3ff"
+  - type: SurgeryTool
+    startSound:
+      path: /Audio/_Shitmed/Medical/Surgery/retractor1.ogg
+    endSound:
+      path: /Audio/_Shitmed/Medical/Surgery/retractor2.ogg
+  - type: BoneSetter
+    speed: 1.5
+  - type: BoneGel
+    speed: 1.5
+  - type: WolfmedSkinGraft
+    speed: 1.5
+  - type: StaticPrice
+    price: 120

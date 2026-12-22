@@ -12,6 +12,7 @@
   - When unarmed, their claws deal [color=red]Slash[/color] damage instead of Blunt.
   - Smaller than humans.
   - Can fit in duffelbags.
+  - Can eat almost any scrap: raw meat, chocolate, onion and garlic do them no harm.
   - Their resilient goblinly nature makes them take 10% less blunt damage.
 
   ## Special

@@ -659,6 +659,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - tails are optional so players can go without one
   - was 8, more marking slots
 - [`Resources/Prototypes/_NF/Body/Organs/avali.yml`](../../../Resources/Prototypes/_NF/Body/Organs/avali.yml): ported from HardLight
+- [`Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml`](../../../Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml): both, so raw meat still feeds one and scraps do not poison it
 - [`Resources/Prototypes/_NF/Entities/Mobs/Customization/Markings/human_hair.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Customization/Markings/human_hair.yml): ported from HardLight
 - [`Resources/Prototypes/_NF/Loadouts/loadout_effects.yml`](../../../Resources/Prototypes/_NF/Loadouts/loadout_effects.yml): the six species the earlier port missed
 - [`Resources/Prototypes/_NF/Loadouts/species_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/species_loadout_groups.yml)
@@ -787,6 +788,9 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - dexalin plus doesn't heal a body on Avali blood, which is ammonia-based, whatever its heart (Starlight)
   - dexalin plus poisons a body on Avali blood harder than dexalin (Starlight; lethal dose 15u)
   - saline is lethal to a body on Avali blood (Starlight); the heart pass doubles the blood restore for everyone else
+- [`Resources/Prototypes/Reagents/toxins.yml`](../../../Resources/Prototypes/Reagents/toxins.yml)
+  - a goblin eats any scrap
+  - a goblin's stomach is an animal's too, which feeds it above already
 - [`Resources/Prototypes/Species/arachnid.yml`](../../../Resources/Prototypes/Species/arachnid.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots

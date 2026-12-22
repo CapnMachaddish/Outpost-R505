@@ -60,6 +60,7 @@
   - ClothingHandsGlovesLatex
   - ClothingHandsGlovesNitrile
   - ClothingMaskSterile
+  - WGClothingMaskBreathMedical # WOLFGATE(Wolfmed): the mask an anaesthetic tank needs
 
 # These are all empty
 - type: latheRecipePack

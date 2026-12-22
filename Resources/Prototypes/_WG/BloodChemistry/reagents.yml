@@ -87,6 +87,7 @@
   physicalDesc: reagent-physical-desc-wg-brittle
   flavor: metallic
   color: "#9C8F8A"
+  worksOnTheDead: true
   boilingPoint: 2061.0
   meltingPoint: 1246.0
   metabolisms:
@@ -105,6 +106,7 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: metallic
   color: "#3D59AB"
+  worksOnTheDead: true
   boilingPoint: 2927.0
   meltingPoint: 1495.0
   metabolisms:
@@ -123,6 +125,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#8FA3AD"
+  worksOnTheDead: true
   boilingPoint: 3407.0
   meltingPoint: 1910.0
   metabolisms:
@@ -144,6 +147,7 @@
   physicalDesc: reagent-physical-desc-wg-silky
   flavor: metallic
   color: "#B500B5"
+  worksOnTheDead: true
   metabolisms:
     Medicine:
       metabolismRate: 1

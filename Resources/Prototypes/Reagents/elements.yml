@@ -17,6 +17,7 @@
   physicalDesc: reagent-physical-desc-crystalline
   flavor: bitter
   color: "#22282b"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 4200.0
   meltingPoint: 3550.0
   # WOLFGATE(BloodChemistry) START: carbon restores the blood chemistries that name it
@@ -68,6 +69,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#b05b3c"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2595.0
   meltingPoint: 1083.0
   metabolisms:
@@ -153,6 +155,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#F7C430"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2700.0
   meltingPoint: 1064.76
   # WOLFGATE(BloodChemistry) START: gold restores the blood chemistries that name it
@@ -184,6 +187,7 @@
   physicalDesc: reagent-physical-desc-dark-brown
   flavor: bitter
   color: "#BC8A00"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 184.3
   meltingPoint: 113.7
   # WOLFGATE(BloodChemistry) START: iodine restores the blood chemistries that name it
@@ -204,6 +208,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: metallic
   color: "#434b4d"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2862.0
   meltingPoint: 1538.0
   metabolisms:
@@ -331,6 +336,7 @@
   physicalDesc: reagent-physical-desc-powdery
   flavor: metallic
   color: "#f5da9a"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   meltingPoint: 44.2
   boilingPoint: 280.5
   plantMetabolism:
@@ -392,6 +398,7 @@
   physicalDesc: reagent-physical-desc-reasonably-metallic
   flavor: metallic
   color: "#d0d0d0"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 2212.0
   meltingPoint: 960.5
   # WOLFGATE(BloodChemistry) START: silver restores the blood chemistries that name it
@@ -412,6 +419,7 @@
   physicalDesc: reagent-physical-desc-powdery
   flavor: bitter
   color: "#fff385"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   boilingPoint: 445.0
   meltingPoint: 120.0
   metabolisms:
@@ -441,6 +449,7 @@
   physicalDesc: reagent-physical-desc-metallic
   flavor: bitter
   color: "#a7b3d6"
+  worksOnTheDead: true # WOLFGATE(BloodChemistry): refills a corpse before the shock, as a pack does
   meltingPoint: 97.8
   boilingPoint: 883.0
   # WOLFGATE(BloodChemistry) START: sodium restores the blood chemistries that name it

@@ -41,7 +41,8 @@ AfterInteract, and the plasma reserve takes a pack used on a suit on InteractUsi
 `WGRestoresBlood` condition, which passes when the reagent being metabolised is in the body's chemistry's `restoration`
 list. With `restores: false` it passes for every other body, which is how copper, sulfur, ammonia, liquid nitrogen and
 Amoxla spare the bodies they restore and still hurt the rest. Iron and copper were gated by organ type before; a Human
-who picks Haemocyanin is restored by copper, not iron. The standard amount is 0.4 a tick. Ammonoglobin (Vox, Resomi
+who picks Haemocyanin is restored by copper, not iron. Each is `worksOnTheDead`, as saline
+and universal globin are, so a corpse can be refilled before the shock. The standard amount is 0.4 a tick. Ammonoglobin (Vox, Resomi
 and Avali, whose `AvaliBlood` shares the chemistry) takes Amoxla at 3 and ammonia at 0.2.
 
 **Natural routes.** `BloodstreamSystem.Update` calls `WGBloodChemistrySystem.NaturalRegen` from its regeneration step,
@@ -215,10 +216,12 @@ these names; the blood reagents keep their own.
   - one pack pours into an open container as universal globin
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): each blood, what restores it and how it regenerates
 - [`Resources/Prototypes/Reagents/botany.yml`](../../../Resources/Prototypes/Reagents/botany.yml)
+  - refills a corpse before the shock, as a pack does
   - restores the blood chemistries that name it; Food, which a diona's stomach takes up
   - ammonia doesn't burn the bodies it restores
   - ammonia restores Ammonoglobin at half rate, the slower alternative to Amoxla
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)
+  - refills a corpse before the shock, as a pack does
   - carbon restores the blood chemistries that name it
   - copper is harmless to the bodies it restores, not to arachnid organs
   - copper restores the blood chemistries that name it, not arachnid organs
@@ -232,9 +235,11 @@ these names; the blood reagents keep their own.
   - sulfur restores the blood chemistries that name it; in Poison so it isn't cleared faster
   - sodium restores the blood chemistries that name it
 - [`Resources/Prototypes/Reagents/gases.yml`](../../../Resources/Prototypes/Reagents/gases.yml)
+  - refills a corpse before the shock, as a pack does
   - oxygen in the bloodstream restores the blood chemistries that name it; lungs only take Gas
   - liquid nitrogen doesn't chill the bodies it restores
   - nitrogen restores the blood chemistries that name it; in Poison so it isn't cleared faster
+- [`Resources/Prototypes/Reagents/medicine.yml`](../../../Resources/Prototypes/Reagents/medicine.yml): refills a corpse before the shock, as a pack does
 - [`Resources/Prototypes/Stacks/medical_stacks.yml`](../../../Resources/Prototypes/Stacks/medical_stacks.yml): the universal globin pack, its name and its magenta icon
 
 <!-- WOLFGATE-GENERATED END -->

@@ -212,6 +212,31 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
         });
     }
 
+    /// <summary>A whole body reports nothing missing; one that lost an arm reports the arm and the hand on it.</summary>
+    [Test]
+    public async Task LostLimbsAreNamedTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var analyzer = entities.System<HealthAnalyzerSystem>();
+            Assert.That(analyzer.BuildWoundDiagnostics(body)!.Missing, Is.Empty);
+
+            var arm = entities.System<SharedBodySystem>().GetBodyChildren(body).Single(part =>
+                part.Component.PartType == BodyPartType.Arm &&
+                part.Component.Symmetry == BodyPartSymmetry.Left).Id;
+            Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(arm));
+
+            Assert.That(analyzer.BuildWoundDiagnostics(body)!.Missing.Select(missing => missing.Zone),
+                Is.EquivalentTo(new[] { TargetBodyPart.LeftArm, TargetBodyPart.LeftHand }));
+        });
+    }
+
     /// <summary>PLAN4 §6.2 T-AN-CLOT.</summary>
     [Test]
     public async Task ClottingPhaseIsClassifiedTest()

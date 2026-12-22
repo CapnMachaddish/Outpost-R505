@@ -14,10 +14,12 @@
       role: MdMedic
       time: 72000
     # WOLFGATE END
-  alternateRequirementSets: # mono
-    longerPlaytimeLessSec: # mono
-    - !type:OverallPlaytimeRequirement # mono
-      time: 234000 # mono 65 hours
+  # WOLFGATE START: 65 hours of any play let in a director who had never been a medic
+  # alternateRequirementSets: # mono
+  #   longerPlaytimeLessSec: # mono
+  #   - !type:OverallPlaytimeRequirement # mono
+  #     time: 234000 # mono 65 hours
+  # WOLFGATE END
   startingGear: DocGear
   alwaysUseSpawner: true
   assignedCompany: Colonial # Mono

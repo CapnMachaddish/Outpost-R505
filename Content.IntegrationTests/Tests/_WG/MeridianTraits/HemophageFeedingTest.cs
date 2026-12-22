@@ -108,6 +108,51 @@ public sealed class HemophageFeedingTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A full bite carries a tenth of the donor's drink over, and none of what spreads the Chimera infection.</summary>
+    [Test]
+    public async Task BiteCarriesChemicalsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var bloodstreams = entMan.System<BloodstreamSystem>();
+        var solutions = entMan.System<SharedSolutionContainerSystem>();
+        var map = await BloodChemistryKit.CreateMap(pair);
+
+        EntityUid biter = default, donor = default;
+        await server.WaitPost(() =>
+        {
+            biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
+            donor = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+        });
+
+        await pair.RunSeconds(2);
+
+        await server.WaitAssertion(() =>
+        {
+            FixedPoint2 Held(EntityUid uid, string reagent)
+            {
+                var name = entMan.GetComponent<BloodstreamComponent>(uid).ChemicalSolutionName;
+                Assert.That(solutions.TryGetSolution(uid, name, out _, out var chemicals), "The body has no chemical stream.");
+                return chemicals!.GetTotalPrototypeQuantity(reagent);
+            }
+
+            Assert.That(bloodstreams.TryAddToChemicals(donor, new Solution("Ethanol", 50)));
+            Assert.That(bloodstreams.TryAddToChemicals(donor, new Solution("NaturalLetoferol", 5)));
+            Assert.That(entMan.System<WGHemophageSystem>().TryFeed(biter, donor), Is.GreaterThan(FixedPoint2.Zero));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Held(biter, "Ethanol").Float(), Is.EqualTo(5f).Within(0.1f));
+                Assert.That(Held(donor, "Ethanol").Float(), Is.EqualTo(45f).Within(0.1f));
+                Assert.That(Held(biter, "NaturalLetoferol"), Is.EqualTo(FixedPoint2.Zero));
+                Assert.That(Held(donor, "NaturalLetoferol"), Is.EqualTo(FixedPoint2.New(5)));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A second, different living-donor meal ends the first and takes back what the first granted.</summary>
     [Test]
     public async Task SecondMealReplacesFirstTest()

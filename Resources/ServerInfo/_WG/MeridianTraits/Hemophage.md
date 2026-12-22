@@ -32,7 +32,7 @@
 
   **Drain Victim** is the bite. Pull someone and use it: for three seconds they can't move, fight back or break free while you drink. A player who turns off the "Hemophages may feed on me" consent toggle can't be bitten, though they can still accept when you ask.
 
-  One feed takes up to about 27u from the donor. Either way, the donor carries a bite mark for ten minutes, which anyone examining them from a step or so away (1.5 tiles) can see. Take too much and they turn pale, then pass out, then die; the tumor warns you before a bite would bleed them dry.
+  One feed takes up to about 27u from the donor, and about a tenth of whatever drink, drugs or medicine is in their blood comes with it. Either way, the donor carries a bite mark for ten minutes, which anyone examining them from a step or so away (1.5 tiles) can see. Take too much and they turn pale, then pass out, then die; the tumor warns you before a bite would bleed them dry.
 
   ## Blood Meals
 

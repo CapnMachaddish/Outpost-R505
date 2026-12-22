@@ -84,6 +84,7 @@
   - FatExtractorMachineCircuitboard
   - BiogeneratorMachineCircuitboard
   - BiofabricatorMachineCircuitboard 
+  - WGMedicalBiofabMachineBoard # WOLFGATE(Wolfmed): printed organs no longer depend on finding one
   - BiomassReclaimerMachineCircuitboard
   technologyPrerequisites:
   - AdvancedParts

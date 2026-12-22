@@ -6,6 +6,8 @@
 
   Blood drawn from a donor is better than a pack when it matches: blood of the patient's own chemistry refills them and clears blood loss damage as it goes in. Blood of any other chemistry is dangerous. It clumps into agglutinated blood, which poisons the patient and destroys their own blood until it is flushed out, with charcoal or anything else that cleans the bloodstream. Check the patient's blood on a health analyzer before you transfuse. Saline works on everyone but a body running on Avali blood, which it poisons, as dexalin, dexalin plus and iron do. That goes by the blood, not the heart: a cybernetic heart changes nothing, and an Avali who picked another blood takes them all safely. Vox and Resomi take them safely too. A Moyo takes none of these, only deep-blue. A health analyzer names the patient's blood and, while it is low, what restores it.
 
+  Saline, universal globin and the chemical that restores each blood also work in a dead body, so you can refill a corpse before you shock it. A dead Moyo is the exception: only a deep-blue pack or drip helps one.
+
   A restoration chemical rebuilds blood when injected or taken as a pill, and rebuilds none in a body whose blood it doesn't restore. Copper, sulfur, ammonia, liquid nitrogen and Amoxla don't poison the bodies they restore and still hurt everyone else. 25 units or more of Amoxla in the body harms anyone, whatever their blood. The natural condition only speeds things up while blood is low.
 
   ## Species Bloods

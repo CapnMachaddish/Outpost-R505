@@ -30,6 +30,11 @@ public sealed partial class DroppableBorgModuleSystem : EntitySystem
 
     private void OnMapInit(Entity<DroppableBorgModuleComponent> ent, ref MapInitEvent args)
     {
+        WgFill(ent); // WOLFGATE(Cyborgs): also run for a module saved before it had these items
+    }
+
+    private void WgFill(Entity<DroppableBorgModuleComponent> ent) // WOLFGATE(Cyborgs): was the body of OnMapInit
+    {
         _container.EnsureContainer<Container>(ent, ent.Comp.ContainerId);
         var placeholders = _container.EnsureContainer<Container>(ent, ent.Comp.PlaceholderContainerId);
 
@@ -70,6 +75,11 @@ public sealed partial class DroppableBorgModuleSystem : EntitySystem
         var chassis = args.Chassis;
         if (!TryComp<HandsComponent>(chassis, out var hands))
             return;
+
+        // WOLFGATE(Cyborgs) START: a module on a ship saved before it had these items loads without them
+        if (!_container.TryGetContainer(ent, ent.Comp.ContainerId, out _))
+            WgFill(ent);
+        // WOLFGATE END
 
         var container = _container.GetContainer(ent, ent.Comp.ContainerId);
         var items = container.ContainedEntities;

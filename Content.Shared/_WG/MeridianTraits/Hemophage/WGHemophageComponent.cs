@@ -145,6 +145,13 @@ public sealed partial class WGHemophageComponent : Component
     /// <summary>The most one bite drains, as a fraction of a normal bloodstream: 26.8u. Meridian's 50u over 560u.</summary>
     [DataField] public float BiteRatio = 50f / 560f;
 
+    /// <summary>Share of the donor's chemicals a full bite carries over with the blood; a smaller drink carries less.</summary>
+    [DataField] public float BiteChemicalShare = 0.1f;
+
+    /// <summary>Reagents a bite leaves behind: the ones that turn a body into a fleshbeast.</summary>
+    [DataField]
+    public HashSet<ProtoId<ReagentPrototype>> UnsiphonedReagents = new() { "Letoferol", "NaturalLetoferol" };
+
     [DataField] public TimeSpan BiteTime = TimeSpan.FromSeconds(3);
 
     /// <summary>Blood from a willing donor fills this much better than a bite's.</summary>

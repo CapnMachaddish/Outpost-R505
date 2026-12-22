@@ -67,7 +67,9 @@ hemophage that breaks if either moves away, with no hold on the donor and no con
 the consent. The same person can be asked again only after 90 s (`AskCooldown`), whatever the answer. A no, no answer,
 a donor with no player or who can't answer, and a chaplain or garlic eater (who is never shown the prompt) all read the
 same to the asker, after a short random wait where nobody is asked, and nothing shows to anyone else. A bite refuses
-chaplains and garlic eaters openly, and both refuse the dead. A bitten or fed-from donor carries a bite mark
+chaplains and garlic eaters openly, and both refuse the dead. A full bite also
+moves `BiteChemicalShare` (a tenth) of the donor's chemical stream into the drinker's, a smaller one less, but never the
+Letoferols (`UnsiphonedReagents`), which would spread the Chimera infection. A bitten or fed-from donor carries a bite mark
 (`WGBiteMarkComponent`) for ten minutes, an examine line seen from 1.5 tiles or closer. Hungry and starving hemophages
 look pale on examine, and the health analyzer shows a hemophage's tumor and reserve in units
 (`HealthAnalyzerSystem.Hemophage.cs`, the marked `HemophageReserve` field, `WGHemophageScanRow`).
