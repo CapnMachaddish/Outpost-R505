@@ -479,6 +479,35 @@ public static partial class StudioBody
         return !BodyRigLoops.IsUnder(body, parent, index);
     }
 
+    /// <summary>
+    /// Moves a part beside another in the list and in what draws over what: under it before its row, over it after.
+    /// Decoration goes to the other's depth for that. A limb keeps its own, which its clothing needs. Returns its new index.
+    /// </summary>
+    public static int Place(BodyRigData body, int index, int beside, bool over)
+    {
+        var part = body.Parts[index];
+        var other = body.Parts[beside];
+        Renumber(body);
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (part.Kind == BodyRigKind.None)
+                part.Depth[f] = other.Depth[f];
+
+            if (part.Depth[f] != other.Depth[f])
+                continue;
+
+            foreach (var each in body.Parts)
+            {
+                each.Order[f] *= 2;
+            }
+
+            part.Order[f] = other.Order[f] + (over ? 1 : -1);
+        }
+
+        Renumber(body);
+        return Reorder(body, index, over ? beside + 1 : beside);
+    }
+
     /// <summary>Moves a part to another place in the list and returns its new index.</summary>
     /// <param name="to">The index it goes before, counted with the part still in its place.</param>
     public static int Reorder(BodyRigData body, int index, int to)

@@ -190,6 +190,41 @@ public sealed class BasinTest
     }
 
     [Test]
+    public async Task GhostsPassThroughWater()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = (await pair.CreateTestMap()).Grid;
+        var em = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        var water = server.System<WGLiquidSystem>();
+        await server.WaitAssertion(() =>
+        {
+            maps.SetTile(grid, Vector2i.Zero, new Tile(tiles["WGBasinDeep"].TileId));
+            var gravity = em.EnsureComponent<Content.Shared.Gravity.GravityComponent>(grid);
+            gravity.Enabled = gravity.Inherent = true;
+            var pos = maps.GridTileToLocal(grid, grid.Comp, Vector2i.Zero);
+            var swimmer = em.SpawnAttachedTo("MobHuman", pos);
+            var ghost = em.SpawnAttachedTo("MobObserver", pos);
+            Assert.That(server.System<WGBasinSystem>().TryPour(maps.GetTileRef(grid, grid.Comp, Vector2i.Zero), new Solution("Water", 1000)));
+            water.Refresh(ghost);
+            water.Update(0f);
+            Assert.That(water.Swimming(swimmer), "The pool is too shallow, so the test proves nothing.");
+            Assert.That(water.IsWet(ghost), Is.False);
+
+            // The seabed counts as deep water whatever stands on it.
+            em.EnsureComponent<WGSwimBelowComponent>(grid);
+            Assert.That(water.HeadUnder(swimmer, default));
+            Assert.That(water.HeadUnder(ghost, default), Is.False);
+            water.Refresh(ghost);
+            water.Update(0f);
+            Assert.That(water.Swimming(ghost), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task MarkerFillsEachConnectedPoolOnce()
     {
         await using var pair = await PoolManager.GetServerClient();

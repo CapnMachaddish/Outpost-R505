@@ -84,7 +84,7 @@ public abstract partial class SharedClawsSystem : EntitySystem
         if (!TryGetStage(ent, out var stage))
             return;
 
-        args.AddMarkup(Loc.GetString(stage.ClawsExaminationString));
+        args.PushMarkup(Loc.GetString(stage.ClawsExaminationString)); // WOLFGATE: AddMarkup left no line break, so the next examine line ran into it
     }
 
     /// <summary>

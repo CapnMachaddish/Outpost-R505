@@ -74,6 +74,8 @@ public sealed partial class WGCockpitView : Control
             if (_worldHidden)
                 viewport.Visible = true;
         });
+        viewport.Viewport.WgSharpWhenCropped = true;
+        _lease.Remember(() => viewport.Viewport.WgSharpWhenCropped = false);
         var communications = _lease.Take(chat, restoreVisibility: false);
         communications.VerticalExpand = true;
         if (chat is ResizableChatBox resizable)

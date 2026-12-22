@@ -404,7 +404,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
                 if (layerScale < 1f)
                     EntityManager.System<SpriteSystem>().LayerSetScale((uid, sprite), layer, new Vector2(layerScale));
                 // WOLFGATE END
-                _legStyle.FitMarking((uid, humanoid, sprite), layerSlot, layerId, rsi.RsiPath); // WOLFGATE(LegStyle): reshape leg markings like clothing
+                _legStyle.FitMarking((uid, humanoid, sprite), layerSlot, layerId, rsi.RsiPath, markingPrototype.ID); // WOLFGATE(LegStyle): reshape leg markings like clothing
             }
 		    // impstation edit begin - check if there's a shader defined in the markingPrototype's shader datafield, and if there is...
 			if (markingPrototype.Shader != null)

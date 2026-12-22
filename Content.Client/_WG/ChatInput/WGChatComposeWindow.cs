@@ -252,9 +252,13 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     {
         base.FrameUpdate(args);
 
-        // Clicking away from the editor stops the typing indicator; the next key starts it again. Moving to the chat
-        // box leaves it to the chat box, which has just said it is focused.
-        if (_typingShown && !_text.HasKeyboardFocus())
+        // The typing indicator follows the editor's focus, as in the chat box. Moving to the chat box leaves it to the
+        // chat box, which has just said it is focused.
+        if (_text.HasKeyboardFocus())
+        {
+            ShowFocus();
+        }
+        else if (_typingShown)
         {
             _typingShown = false;
             if (!InChatBox(UserInterfaceManager.KeyboardFocused))
@@ -566,13 +570,18 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>Shows the typing indicator while the player writes here, as the chat box does.</summary>
     private void ShowTyping()
     {
-        if (!_typingShown)
-        {
-            _typingShown = true;
-            _chat.NotifyChatFocus(true);
-        }
-
+        ShowFocus();
         _chat.NotifyChatTextChange();
+    }
+
+    /// <summary>Shows that the player has the window open for writing, before the first key and between them.</summary>
+    private void ShowFocus()
+    {
+        if (_typingShown)
+            return;
+
+        _typingShown = true;
+        _chat.NotifyChatFocus(true);
     }
 
     /// <summary>Turns the composer into a subtle emote's, with the target list where the channel list was, or back.</summary>

@@ -9,7 +9,7 @@ anchored barricade can hit the barricade instead of whoever is behind it, more o
   turnstile, handrail, plastic road barrier, barbed wire. Taken apart by unanchoring (wrench), screwdriver, crowbar.
 - Metal and plasteel barricades take composite, biohazard or reinforced upgrades: use two steel sheets on one for a
   radial menu; a multitool removes the upgrade and refunds the steel.
-- Folding barricades open and close by click. A crowbar links folding plasteel barricades so a row moves together.
+- Folding barricades open and close by click, and lie under anyone on the tile while open. A crowbar links folding plasteel barricades so a row moves together.
 - MB-6 folding barricade (`CMFoldingBarricade`): use in hand to deploy where you stand, facing your way; drag it onto
   yourself, use the verb or a crowbar to fold it back. Each folded MB-6 keeps its damage; weld the stack to repair.
 - Sandbags: an unfolded entrenching tool digs natural ground (dirt, sand, grass, snow) to fill empty sandbags next
@@ -67,6 +67,7 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeDrawDepthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeDrawDepthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs)
 
 ### Prototypes

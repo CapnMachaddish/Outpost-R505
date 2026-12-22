@@ -2,7 +2,8 @@
 # A species listed under a style stands the other way by default, unless the style is marked default: then it
 # only fits clothing to legs the species draws itself. displacementSlots are the clothing slots
 # the legs reshape: they use the style's maps (or none) instead of the species' own, and a female body uses
-# femaleDisplacements where it has the slot. The art and the maps under _WG/LegStyle are made by
+# femaleDisplacements where it has the slot. pairedMarkings are leg markings whose one sprite covers both legs, so they
+# are not cut to one of them. The art and the maps under _WG/LegStyle are made by
 # Tools/_WG/LegStyle/port.py: a shoe map and a suit map (jumpsuits and outer clothing) per paw shape.
 
 # Digitigrade legs. Vulpkanin and Canine stand on them by default; for the others they are the option. The
@@ -13,6 +14,7 @@
   id: WGLegsHumanDigitigrade
   species: [ Human, Dwarf, Felinid, Oni ]
   stance: Digitigrade
+  pairedMarkings: [ DwarfLegHair, OniTwoToedFeet ]
   sprites:
     LLeg: WGMobHumanLLegDigi
     RLeg: WGMobHumanRLegDigi
@@ -47,6 +49,7 @@
   displacementSlots: [ jumpsuit, outerClothing, shoes ]
   fittedMarkings:
   - _Starlight/Mobs/Customization/vulpkanin # drawn for these legs; the rest of the vulpkanin markings were drawn for DeltaV's
+  pairedMarkings: [ VulpPointsFeet, VulpPointsCrestLegs, VulpPointsFadeLegs, VulpPointsSharpLegs, ProtoVulpPawSocksFeet, ProtoVulpPawSocksLegs ]
   displacements:
     jumpsuit: &starlightSuit
       sizeMaps:
@@ -68,6 +71,7 @@
   id: WGLegsFeroxiDigitigrade
   species: [ Feroxi ]
   stance: Digitigrade
+  pairedMarkings: [ FeroxiLegStripesBlitz, FeroxiLegStripesTiger ]
   sprites:
     LLeg: WGMobFeroxiLLegDigi
     RLeg: WGMobFeroxiRLegDigi
@@ -147,6 +151,7 @@
   id: WGLegsSkrellDigitigrade
   species: [ Skrell ]
   stance: Digitigrade
+  pairedMarkings: [ RMCSpotsSkrellBodyLeft, RMCSpotsSkrellBodyRight ]
   sprites:
     LLeg: WGMobSkrellLLegDigi
     RLeg: WGMobSkrellRLegDigi
@@ -184,6 +189,7 @@
   id: WGLegsTajaranDigitigrade
   species: [ Tajaran ]
   stance: Digitigrade
+  pairedMarkings: [ TajaranOverlayPatch, TajaranOverlayPoints ]
   sprites:
     LLeg: WGMobTajaranLLegDigi
     RLeg: WGMobTajaranRLegDigi

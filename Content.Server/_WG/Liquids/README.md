@@ -368,6 +368,7 @@ normal movement and breathing while still on the lower map.
 - `WGOceanSystem.Actions` grants a swimmer one reusable action when they reach deep water on
   Neris. The icon and tooltip change underwater. Leaving the water removes the action from the bar.
   A full inland pool costs stamina but never offers a dive.
+  Ghosts are left out of all of it: water doesn't slow them, they leave no wake and get no action.
   The action stays in the character's container for reuse. No swim hotkeys are registered.
 - `WGLiquidVisualsSystem` measures wading depth from the feet and uses the sprite's vertical
   scale for the floating waterline. The renderer follows cosmetic pixel shifts. Contact and

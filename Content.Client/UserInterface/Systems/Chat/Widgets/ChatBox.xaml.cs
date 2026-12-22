@@ -179,6 +179,7 @@ public partial class ChatBox : UIWidget
                 ("size", 8+sizeIncrease)
             ));
         } // WD EDIT END
+        WgScaleTextSize(formatted); // WOLFGATE(ChatTextSize): sizes written into speech follow the player's chat text size
         // WOLFGATE(ChatTabs) START: a line whose tags fail to lay out is shown as text instead of throwing out of a refill
         // Contents.AddMessage(formatted, tagsAllowed: null);
         WgAddEntry(formatted, message, color);
@@ -265,6 +266,10 @@ public partial class ChatBox : UIWidget
 
     private void OnFocusExit(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
+        // WOLFGATE(ChatInput): this comes a frame late, after the compose window has said it is focused
+        if (ChatInput.WgComposer?.Editor.HasKeyboardFocus() == true)
+            return;
+
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);
     }

@@ -3,6 +3,7 @@ using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.GameStates;
 using Content.Shared._WG.GroundCover;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Ghost;
 using Content.Shared.Gravity;
 using Content.Shared.Armor;
 using Content.Shared.Inventory;
@@ -204,7 +205,7 @@ public sealed partial class WGLiquidSystem : EntitySystem
     {
         tile = default;
         var xform = Transform(uid);
-        if (xform.GridUid is not { } grid || !Exposed(uid, xform, grid) ||
+        if (Incorporeal(uid) || xform.GridUid is not { } grid || !Exposed(uid, xform, grid) ||
             !TryComp<MapGridComponent>(grid, out var mapGrid) ||
             !_map.TryGetTileRef(grid, mapGrid, xform.Coordinates, out tile))
             return default;
@@ -217,6 +218,9 @@ public sealed partial class WGLiquidSystem : EntitySystem
 
         return Bridged(grid, mapGrid, tile.GridIndices) ? default : column;
     }
+
+    /// <summary>Ghosts pass through water: it neither slows nor wets them, and they have no need to swim.</summary>
+    public bool Incorporeal(EntityUid uid) => HasComp<GhostComponent>(uid);
 
     private bool Bridged(EntityUid grid, MapGridComponent mapGrid, Vector2i cell)
     {
@@ -272,6 +276,8 @@ public sealed partial class WGLiquidSystem : EntitySystem
     /// <summary>One breathing and rendering rule for swimmers, flooded decks and the lower map.</summary>
     public bool HeadUnder(EntityUid uid, WGLiquidColumn water)
     {
+        if (Incorporeal(uid))
+            return false;
         var xform = Transform(uid);
         if (xform.GridUid is { } grid && HasComp<WGSwimBelowComponent>(grid) && Exposed(uid, xform, grid) &&
             (!TryComp<MapGridComponent>(grid, out var map) || OpenSea(grid, _map.TileIndicesFor(grid, map, xform.Coordinates))))
@@ -430,7 +436,7 @@ public sealed partial class WGLiquidSystem : EntitySystem
                 continue;
 
             var column = Contact(uid);
-            var diving = OpenSea(Transform(uid)) && HasComp<StaminaComponent>(uid);
+            var diving = OpenSea(Transform(uid)) && HasComp<StaminaComponent>(uid) && !Incorporeal(uid);
             var layerChanged = diving ? _diving.Add(uid) : _diving.Remove(uid);
             var previous = _wet.GetValueOrDefault(uid);
             // Equal-looking reservoirs can have different touch reactions.

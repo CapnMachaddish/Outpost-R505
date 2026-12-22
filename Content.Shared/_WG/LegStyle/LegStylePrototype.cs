@@ -1,5 +1,6 @@
 using Content.Shared.DisplacementMap;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -69,4 +70,10 @@ public sealed partial class LegStylePrototype : IPrototype
     /// </summary>
     [DataField]
     public Dictionary<string, string> MarkingSwaps = new();
+
+    /// <summary>
+    /// Leg and foot markings whose one sprite covers both legs. They are reshaped but not cut to the leg they are listed on.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<MarkingPrototype>> PairedMarkings = new();
 }

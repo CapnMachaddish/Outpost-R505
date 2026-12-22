@@ -65,6 +65,9 @@ public sealed partial class WGOceanSystem
     private bool TrySwimDepth(EntityUid uid, bool ascending, out float depth)
     {
         depth = 0f;
+        if (_water.Incorporeal(uid))
+            return false;
+
         if (ascending)
         {
             var xf = Transform(uid);

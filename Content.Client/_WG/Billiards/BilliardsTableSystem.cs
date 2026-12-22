@@ -129,13 +129,16 @@ public sealed partial class BilliardsTableSystem : SharedBilliardsTableSystem
 
     /// <summary>
     /// Whether the table is seen upside down: it faces away from its default on screen, so the window turns its view
-    /// half a turn to match. A table seen sideways, or a multi-piece table whose art doesn't turn, keeps the window
-    /// unturned.
+    /// half a turn to match. A table seen sideways, or a one-piece decor table, keeps the window unturned.
     /// </summary>
     public bool IsSeenUpsideDown(EntityUid uid)
     {
-        if (_displays.TryGetValue(uid, out var display) && display.Decor)
+        if (_displays.TryGetValue(uid, out var display)
+            && display.Decor
+            && !(TryComp(uid, out WGBilliardsTableComponent? table) && table.MultiTile))
+        {
             return false;
+        }
 
         return (_transform.GetWorldRotation(uid) + _eye.CurrentEye.Rotation).GetCardinalDir() == Direction.North;
     }

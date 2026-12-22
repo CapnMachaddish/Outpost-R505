@@ -371,7 +371,7 @@ public sealed partial class CharacterStudioWindow
                 : drop == StudioDrop.Onto ? onto.Id
                 : body.Parts[onto.Id].Parent;
             _pick = StudioPick.Part(drop == StudioDrop.Onto ? part
-                : StudioBody.Reorder(body, part, drop == StudioDrop.Before ? onto.Id : onto.Id + 1));
+                : StudioBody.Place(body, part, onto.Id, drop == StudioDrop.After));
         });
     }
 

@@ -246,6 +246,10 @@ public sealed partial class RotationDrawDepthComponent : Component
 
     [DataField(customTypeSerializer: typeof(ConstantSerializer<DrawDepthTag>))]
     public int SouthDrawDepth = (int) DrawDepth.DrawDepth.OverMobs;
+
+    /// <summary>For a folding barricade lying flat: under anyone standing, crawling or lying on it.</summary>
+    [DataField(customTypeSerializer: typeof(ConstantSerializer<DrawDepthTag>))]
+    public int FoldedDrawDepth = (int) DrawDepth.DrawDepth.HighFloorObjects;
 }
 
 [Serializable, NetSerializable]

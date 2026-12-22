@@ -10,7 +10,8 @@ body** to turn the species artwork into editable parts. Hair, facial hair and un
 **Move decoration to underwear** to detach an older garment as a drawing. See the Underwear module.
 
 - The **layer list** on the left is the body's parts as a tree, what is attached to what indented under it, with the
-  markings under that. Dragging a part onto another attaches it there; between two it moves it. The canvas draws
+  markings under that. Dragging a part onto another attaches it there; at the lower edge of a row it
+  goes after that part and draws over it, at the upper edge before and under it. The canvas draws
   the same attachments as lines while a part is being drawn or moved.
 - The **canvas** has five modes: Draw, Arrange (move the art, in every facing and with what hangs from it unless
   turned off), Clothing (what each limb is dressed as,

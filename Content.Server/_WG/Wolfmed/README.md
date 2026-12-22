@@ -985,6 +985,7 @@ Skipped ("dirty-disposed").
   - HOOK 20 (Option B)
   - HOOK 20 (Option B) - needs HOOK 21's raiseAfterAutoHandleState flag
   - HOOK 20 — per-limb accuracy for wound hosts; body in _WG/Wolfmed/Damage/DamageVisualsSystem.Wolfmed.cs
+- [`Content.Client/DoAfter/DoAfterOverlay.cs`](../../../Content.Client/DoAfter/DoAfterOverlay.cs): the bar goes over the health bar, not under it
 - [`Content.Client/Examine/ExamineSystem.cs`](../../../Content.Client/Examine/ExamineSystem.cs)
   - HOOK 14 — was 400; Onyx's part-status boxes are 520 wide
   - HOOK 14, LOOK2's inspection rows, else Onyx's part-status boxes, replace the plain label when the markup carries them.

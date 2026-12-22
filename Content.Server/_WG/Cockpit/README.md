@@ -23,6 +23,10 @@ opening the helm again is a new request. Buckling after the window is already op
 same entry check as the button, so a helm the pilot cannot use, another active cockpit and replays are all excluded, and
 with the option off the helm opens as a window as before.
 
+The world view crops its sides instead of shrinking the picture, and is often narrower than the whole picture, most of
+all on the GUNS tab. `ScalingViewport.WgSharpWhenCropped` renders it at the scale it is drawn at rather than the scale
+that would fit its width, which looked blurry. `WGCockpitSharpnessTest` covers it.
+
 There is no header row: the Wolfgate wordmark and Exit Cockpit share one slim row at the top of the left column,
 which stays put in every arrangement, so the other columns start at the screen margin. Only a tractor capture
 warning adds a full-width row above everything, and only while it shows.
@@ -153,6 +157,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.Client/_WG/Cockpit/NavScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/NavScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/NavScreen.CockpitStatus.cs`](../../../Content.Client/_WG/Cockpit/NavScreen.CockpitStatus.cs)
 - [`Content.Client/_WG/Cockpit/ResizableChatBox.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ResizableChatBox.Cockpit.cs)
+- [`Content.Client/_WG/Cockpit/ScalingViewport.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ScalingViewport.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShieldShuntScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShieldShuntScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/ShieldShuntScreen.CockpitStatus.cs`](../../../Content.Client/_WG/Cockpit/ShieldShuntScreen.CockpitStatus.cs)
 - [`Content.Client/_WG/Cockpit/ShipScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ShipScreen.Cockpit.cs)
@@ -210,6 +215,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitGunneryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitGunneryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitPanInputTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitPanInputTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSeatTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSharpnessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitSharpnessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTcasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTcasTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cockpit/WGCockpitTest.cs)
@@ -279,6 +285,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
   - preserve the normal chat margins while docked.
 - [`Content.Client/UserInterface/Systems/CloseWindow/CloseRecentWindowUIController.cs`](../../../Content.Client/UserInterface/Systems/CloseWindow/CloseRecentWindowUIController.cs): Escape must not close the hidden helm that supplies the cockpit.
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeContextUIController.cs): Escape leaves the cockpit before it opens the game menu.
+- [`Content.Client/Viewport/ScalingViewport.cs`](../../../Content.Client/Viewport/ScalingViewport.cs): the cockpit view is narrower than its picture and rendered too coarsely
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs)
   - report confirmed steering in the initial helm snapshot.
   - keep autopilot lamps current while any helm page is open.

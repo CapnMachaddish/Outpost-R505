@@ -235,7 +235,7 @@ namespace Content.Client.Viewport
             var vpSizeBase = ViewportSize;
             var ourSize = PixelSize;
             var (ratioX, ratioY) = ourSize / (Vector2) vpSizeBase;
-            var ratio = Math.Min(ratioX, ratioY);
+            var ratio = WgRenderRatio(ratioX, ratioY); // WOLFGATE(Cockpit): the cockpit view is narrower than its picture and rendered too coarsely
             var renderScale = 1;
             switch (_renderScaleMode)
             {
