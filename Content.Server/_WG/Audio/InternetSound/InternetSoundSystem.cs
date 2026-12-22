@@ -87,6 +87,12 @@ public sealed partial class InternetSoundSystem : EntitySystem
         public int Id;
         public string Title = string.Empty;
 
+        /// <summary>The link listeners are given, or empty when its site isn't on the list.</summary>
+        public string Url = string.Empty;
+
+        /// <summary>The title listeners see in chat, or empty when the source gave none.</summary>
+        public string ChatTitle = string.Empty;
+
         /// <summary>Who asked for it, for the admin window and the logs.</summary>
         public string Requester = string.Empty;
 
@@ -319,6 +325,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         {
             Id = id,
             Title = uri.AbsoluteUri,
+            Url = InternetSoundLinkHosts.Allows(_cfg.GetCVar(InternetSoundCVars.LinkHosts), uri) ? uri.AbsoluteUri : string.Empty,
             Requester = requester,
             Stealth = stealth,
             Grid = grid,
@@ -449,6 +456,11 @@ public sealed partial class InternetSoundSystem : EntitySystem
 
         track.Fetch = null;
         track.Title = result.Title;
+
+        // Without a title the downloader falls back to the address, which chat never shows on its own.
+        if (result.Title != url)
+            track.ChatTitle = InternetSoundTitle.ForChat(result.Title);
+
         _resources.Store(id, result.Audio);
 
         // Reading the length here both gives us a duration and proves the Ogg is one the engine can play,

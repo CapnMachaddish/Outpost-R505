@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.Audio.InternetSound;
 using Content.Shared._WG.CCVar;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
@@ -112,5 +113,9 @@ public sealed partial class InternetSoundSystem
         // Keep the asset on this connection until Drop, even if its listener leaves the audience.
         // Mark before queueing so repeated checks cannot queue duplicate downloads.
         Send(session.Channel, transfer);
+
+        // Sent with the audio, which goes out past earshot; the client names the song once it is heard (#396).
+        if (!track.Stealth && track.ChatTitle.Length > 0)
+            RaiseNetworkEvent(new InternetSoundLinkEvent(track.Id, track.ChatTitle, track.Url), session.Channel);
     }
 }

@@ -415,6 +415,13 @@ public sealed partial class InternetSoundSystem : EntitySystem
         _globalStreams[id] = stream.Value.Entity;
     }
 
+    /// <summary>Whether this client is playing a sound sent to everyone, and hasn't muted those.</summary>
+    public bool IsGlobalAudible(int id)
+    {
+        return _globalStreams.TryGetValue(id, out var stream) && Exists(stream)
+               && _cfg.GetCVar(CCVars.AdminSoundsEnabled) && _cfg.GetCVar(InternetSoundCVars.Volume) > 0f;
+    }
+
     /// <summary>Stops this client's stream of a sound played to everyone, or every one of them for id 0.</summary>
     private void StopGlobal(int id)
     {
