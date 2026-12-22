@@ -13878,3 +13878,24 @@ Entries:
   id: 100845
   time: '2026-12-22T19:27:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1303
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Airlocks that were opened again while shutting no longer stay solid when
+        they look open.
+    - type: Fix
+      message: >-
+        NPC crew no longer get stuck inside machines when their ship loses
+        gravity.
+    - type: Fix
+      message: NPCs no longer stop just short of what they were sent to do.
+    - type: Fix
+      message: NPCs without a jetpack no longer wander off open decks into space.
+    - type: Fix
+      message: >-
+        The Remade no longer lose a whole wave when there is no way in out of
+        the crew's sight at that moment.
+  id: 100846
+  time: '2026-12-22T21:30:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1309
