@@ -14010,3 +14010,13 @@ Entries:
   id: 100851
   time: '2026-12-23T03:02:41.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1297
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        AI cores on ships, including ones you build, can now be destroyed.
+        Expect a long fight or about five breaching charges. A welder repairs
+        them, and the AI is warned when hit. Station cores are unchanged.
+  id: 100852
+  time: '2026-12-23T03:02:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1322
