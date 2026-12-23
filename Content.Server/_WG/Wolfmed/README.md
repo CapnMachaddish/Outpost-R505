@@ -345,6 +345,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Wounds/PlateletFactoriesComponent.Wolfmed.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/PlateletFactoriesComponent.Wolfmed.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedArmorEvents.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedArmorEvents.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBleedGateSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBleedGateSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBodyHitEvent.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBodyHitEvent.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedBurnFluidComponents.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedBurnFluidComponents.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedCauteryProfilePrototype.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedCauteryProfilePrototype.cs)
 - [`Content.Shared/_WG/Wolfmed/Wounds/WolfmedChemicalBurnComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Wounds/WolfmedChemicalBurnComponent.cs)

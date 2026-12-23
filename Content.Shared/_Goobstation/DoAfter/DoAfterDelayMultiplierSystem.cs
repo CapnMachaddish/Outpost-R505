@@ -1,6 +1,7 @@
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.DoAfter; // WOLFGATE(RaceHuman)
 
 namespace Content.Shared._Goobstation.DoAfter;
 
@@ -45,6 +46,9 @@ public sealed class DoAfterDelayMultiplierSystem : EntitySystem
 public sealed class GetDoAfterDelayMultiplierEvent(float multiplier = 1f) : EntityEventArgs, IBodyPartRelayEvent
 {
     public float Multiplier = multiplier;
+
+    /// <summary>The job being timed, if the one asking has one.</summary>
+    public DoAfterArgs? Job; // WOLFGATE(RaceHuman): a Human's speed depends on the kind of job
 
     public BodyPartType TargetBodyPart => BodyPartType.Hand;
 }
