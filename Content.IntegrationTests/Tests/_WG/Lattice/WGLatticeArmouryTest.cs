@@ -4,9 +4,12 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Ci;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Monolith;
+using Content.Server.NPC.HTN;
 using Content.Shared._Crescent.ShipShields;
+using Content.Shared._Mono.Company;
 using Content.Shared._WG.Lattice;
 using Content.Shared._WG.Remade;
 using Content.Shared.CCVar;
@@ -65,6 +68,46 @@ public sealed class WGLatticeArmouryTest
     }
 
     private static Vector2 At(IEntityManager entMan, EntityUid uid) => entMan.System<SharedTransformSystem>().GetWorldPosition(uid);
+
+    /// <summary>
+    /// An anchor's call sets a neutral NPC crew on its target, but not a crew of the target's own faction, nor one that
+    /// is itself fighting the anchor.
+    /// </summary>
+    [Test]
+    public async Task TheAnchorsCallSparesTheTargetsSideAndItsOwnFoes()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var station = await SetupStation(pair, map);
+        await server.WaitAssertion(() =>
+        {
+            var from = At(entMan, station);
+            var target = Crewed(new Vector2(0f, 900f), "WGAshfallReavers");
+            var kin = Crewed(new Vector2(200f, 900f), "WGAshfallReavers");
+            var foe = Crewed(new Vector2(400f, 900f), "PDV");
+            var neutral = Crewed(new Vector2(600f, 900f), "TSF");
+            var comp = entMan.GetComponent<WGLatticeAnchorStationComponent>(station);
+            comp.Hostiles[foe] = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(5);
+
+            entMan.System<WGLatticeSystem>().Rally(station, comp, entMan.GetComponent<TransformComponent>(station), new WGLatticeArmoury(), target);
+            var alerts = entMan.System<WGCrewAlertSystem>();
+            Assert.That(alerts.GetHostileShips(kin, "rally"), Is.Empty, "The target's own faction doesn't turn on it.");
+            Assert.That(alerts.GetHostileShips(foe, "rally"), Is.Empty, "A crew attacking the anchor doesn't fight for it.");
+            Assert.That(alerts.GetHostileShips(neutral, "rally"), Is.EquivalentTo(new[] { target }), "Anyone else answers.");
+
+            EntityUid Crewed(Vector2 at, string company)
+            {
+                var ship = Ship(pair, map, from + at);
+                entMan.EnsureComponent<CompanyComponent>(ship).CompanyName = company;
+                var pilot = entMan.System<WGCrewSystem>().SpawnCrewman("WGCrewPilot", new EntityCoordinates(ship, new Vector2(1.5f, 1.5f)), "rally")!.Value;
+                entMan.GetComponent<HTNComponent>(pilot).Enabled = false;
+                return ship;
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
 
     /// <summary>Attackers are slowed to the stillness cap; a ship ramming the wall is thrown back.</summary>
     [Test]

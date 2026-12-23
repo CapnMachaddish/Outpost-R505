@@ -195,6 +195,36 @@ public sealed class WGReaverInterceptTest : WGReaverTestBase
         });
     }
 
+    /// <summary>A patrol called back to its hub whose crew has lost its target, as when it cloaks, goes back to circling the hub.</summary>
+    [Test]
+    public async Task ARecalledPatrolThatLosesItsTargetCirclesTheHubAgain()
+    {
+        await StartCampaign();
+        await Server.WaitAssertion(() =>
+        {
+            var campaign = Server.System<WGReaverCampaignSystem>();
+            var stronghold = FoundAt(Home);
+            campaign.SetTier(1);
+            Assert.That(campaign.TryLaunchPatrol(stronghold), Is.True);
+            var patrol = campaign.Patrols().Single().Owner;
+            var comp = SEntMan.GetComponent<WGReaverPatrolComponent>(patrol);
+            var ship = SpawnGrid(CentreOf(Home.Neighbour(1)), "Test Hauler");
+            Board(ship);
+            Assert.That(campaign.TryIntercept(ship), Is.True);
+            comp.Recalled = true;
+            campaign.CheckIntercepts();
+            Assert.That(comp.Intercepting, Is.EqualTo(ship), "Still after it.");
+
+            // The crew strikes the attack once it can't see the target; only the flight home is left.
+            Assert.That(Server.System<WGEncounterSystem>().SetOrders(patrol, "lead",
+                new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.GoTo, Position = comp.Home, Range = 600f } }), Is.True);
+            campaign.CheckIntercepts();
+            Assert.That(comp.Intercepting, Is.Null);
+            Assert.That(Orders(patrol, "lead").Select(order => order.Kind), Is.EqualTo(new[] { WGCrewObjectiveKind.GoTo, WGCrewObjectiveKind.Circle }));
+            Assert.That(campaign.State()!.InterceptCooldowns.ContainsKey(ship), Is.True);
+        });
+    }
+
     /// <summary>Killing a patrol or hitting a stronghold marks the ship that did it, and raids then go for it wherever it is.</summary>
     [Test]
     public async Task FightingTheReaversMarksTheShipForRaids()

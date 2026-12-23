@@ -255,7 +255,35 @@ public sealed class WGAdsChallengeTest : WGAdsTestBase
             Assert.That(territory.ContestOf(MapData.MapId, Rival), Is.Null, "The challenge is dropped.");
             Assert.That(territory.Owner(MapData.MapId, Rival)?.Id, Is.EqualTo(Reavers));
             Assert.That(Balance() - before, Is.EqualTo(InterdictorBounty));
+            AssertWingGoesHome(interdictor);
         });
+    }
+
+    /// <summary>A picket whose lead is out of the fight is broken as well, and the rest of it turns for home.</summary>
+    [Test]
+    public async Task APicketThatLosesItsLeadGoesHome()
+    {
+        await StartAds();
+        var picket = (await WinChallenges(Rival)).Single();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<WGAdsPicketComponent>(picket), Is.True);
+            KillCrew(picket, "lead");
+        });
+        await RunTicks(90);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<WGEncounterComponent>(picket).Resolution, Is.EqualTo(WGEncounterResolution.Destroyed));
+            AssertWingGoesHome(picket);
+        });
+    }
+
+    /// <summary>Checks that the ship left of a broken encounter is flying to where it set out.</summary>
+    private void AssertWingGoesHome(EntityUid encounter)
+    {
+        var orders = Orders(encounter, "wing");
+        Assert.That(orders.Select(order => order.Kind), Is.EqualTo(new[] { WGCrewObjectiveKind.GoTo }));
+        Assert.That(orders[0].Position, Is.EqualTo(SEntMan.GetComponent<WGEncounterComponent>(encounter).Origin.Position));
     }
 
     /// <summary>A challenge on a cell next to a Reaver stronghold scrambles a response pack at the interdictor; once the cell is lost it turns for home and the loss is counted.</summary>

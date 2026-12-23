@@ -24,6 +24,35 @@ public sealed partial class WGShipDoctrineComponent : Component
     public WGTacticFocus Focus = WGTacticFocus.Majority;
 
     /// <summary>
+    /// The strength a pack may lose while flying one play before it drops the play for another, and leaves it alone for
+    /// two minutes. A lone ship whose shield goes down loses 0.25. 0 flies every play to its end.
+    /// </summary>
+    [DataField]
+    public float AbandonLoss = 0.2f;
+
+    /// <summary>
+    /// How many times its own guns a target may have before a lone ship or a pair keeps its distance (the Kite play,
+    /// no runs in). 0 never.
+    /// </summary>
+    [DataField]
+    public float StandOffAt = 1.5f;
+
+    /// <summary>
+    /// How many seconds a ship under fire from past its own guns' reach tries to close with the attacker at full speed
+    /// before it breaks off, if it isn't gaining on it. 0 never breaks off.
+    /// </summary>
+    [DataField]
+    public float CloseTrial = 25f;
+
+    /// <summary>How many seconds it then keeps out of that attacker's reach.</summary>
+    [DataField]
+    public float BreakTime = 70f;
+
+    /// <summary>The most wolves the pack sends after attackers that stand off outside its fight; never more than half its ships. 0 sends none.</summary>
+    [DataField]
+    public int Hunters = 1;
+
+    /// <summary>
     /// Packmates that must be in place before the pack attacks a new target; until then every ship shadows it from
     /// <see cref="ShadowRadius"/>. 0 attacks on arrival.
     /// </summary>

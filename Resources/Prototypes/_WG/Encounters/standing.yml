@@ -18,7 +18,7 @@
   atWar: [ RedSailCorsairs ]
   declaredWar: [ PDV, PDVCivilian, PDVHighComm ]
 
-# The encounter pirates: at war with both navies and their civilians. They fire through whatever is in the way.
+# The encounter pirates: at war with both navies and their civilians. They fire through any stranger in the way.
 - type: wgStanding
   id: WGAshfallReavers
   atWar: [ TSF, TSFCivilian, TSFHighComm, PDV, PDVCivilian, PDVHighComm ]

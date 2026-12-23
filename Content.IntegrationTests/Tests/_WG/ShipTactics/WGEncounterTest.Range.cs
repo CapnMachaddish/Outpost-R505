@@ -1,0 +1,173 @@
+#nullable enable
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using Content.Server._WG.Encounters.Components;
+using Content.Server._WG.Encounters.Systems;
+using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.ShipTactics;
+using Content.Server.Shuttles.Components;
+using Content.Shared._Mono.Company;
+using Content.Shared._WG.Encounters;
+using Content.Shared._WG.NpcCrew;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
+
+namespace Content.IntegrationTests.Tests._WG.Encounters;
+
+/// <summary>Ships shot at from past their own guns close or get clear, and a pack sends one of its own after the shooter.</summary>
+public sealed partial class WGEncounterTest
+{
+    private static ProtoId<WGEncounterPrototype> WGTestHuntProto => "WGTestHunt";
+
+    [TestPrototypes]
+    private const string RangePrototypes = @"
+- type: wgEncounter
+  id: WGTestHunt
+  name: wg-encounter-name-convoy
+  start: Manual
+  ships:
+  - key: one
+    vessel: WGDredger
+    side: raiders
+    skill: Regular
+    playerTargetsOnly: true
+    traits: [ WGTestDoctrineLone ]
+  - key: two
+    vessel: WGDredger
+    offset: 200, 0
+    side: raiders
+    skill: Regular
+    playerTargetsOnly: true
+    traits: [ WGTestDoctrineLone ]
+  - key: three
+    vessel: WGDredger
+    offset: 400, 0
+    side: raiders
+    skill: Regular
+    playerTargetsOnly: true
+    traits: [ WGTestDoctrineLone ]
+";
+
+    /// <summary>A lone ship under fire it can't answer goes for the shooter at its best speed, and gets out of range when it isn't gaining.</summary>
+    [Test]
+    public async Task AnOutrangedShipClosesThenBreaksOff()
+    {
+        EntityUid encounter = default, prey = default;
+        var tactics = Server.System<WGShipTacticsSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index(WGTestLoneProto);
+            Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(-31000, -33000), MapData.MapId), out encounter), Is.True);
+        });
+        await RunTicks(120);
+        var one = SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["one"].Grid;
+        await Server.WaitAssertion(() =>
+        {
+            Server.System<WGEncounterSystem>().SetOrders(encounter, "one", new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.Hold } });
+            prey = SpawnPrey(Server.System<SharedTransformSystem>().GetWorldPosition(one) + new Vector2(0f, 3000f));
+            Hit(one, prey);
+        });
+        await WaitUntilServer(() => tactics.FocusOf(one) == prey, 600);
+        // A second pass, so the gunners have measured the ship's own guns.
+        await RunTicks(60);
+        await Server.WaitAssertion(() =>
+        {
+            var now = Server.ResolveDependency<IGameTiming>().CurTime;
+            void Step(int seconds)
+            {
+                for (var i = 0; i < seconds; i++)
+                    tactics.Plan(now += TimeSpan.FromSeconds(1));
+            }
+
+            WGPilotDutyComponent Pilot() => SEntMan.EntityQuery<WGPilotDutyComponent>().Single(duty => duty.FocusTarget == prey);
+
+            Step(2);
+            Assert.That(tactics.StanceOf(one), Is.Not.EqualTo(WGTacticStance.Withdraw));
+            Assert.That(Pilot().AttackSpeed, Is.GreaterThanOrEqualTo(MathF.Round(SEntMan.GetComponent<ShuttleComponent>(one).BaseMaxLinearVelocity)),
+                "It makes for the shooter at the best speed its hull has.");
+            Step(60);
+            Assert.That(tactics.StanceOf(one), Is.EqualTo(WGTacticStance.Withdraw), "No nearer for all that time, it breaks off.");
+            Assert.That(Pilot().AttackRadius, Is.GreaterThan(3000f), "Out past where it was being hit.");
+            Step(80);
+            Assert.That(tactics.StanceOf(one), Is.Not.EqualTo(WGTacticStance.Withdraw), "But not for ever.");
+            Server.System<WGEncounterSystem>().End(encounter);
+            SEntMan.DeleteEntity(prey);
+        });
+        await RunTicks(10);
+    }
+
+    /// <summary>A pack busy with one vessel sends one ship after another that shoots at it from far off; the rest fight on, and it stays one pack in formation or not.</summary>
+    [Test]
+    public async Task APackSendsAShipAfterADistantShooter([Values] bool formation)
+    {
+        EntityUid encounter = default, near = default, far = default;
+        var tactics = Server.System<WGShipTacticsSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index(WGTestHuntProto);
+            Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(-31000, -27000), MapData.MapId), out encounter), Is.True);
+        });
+        await RunTicks(120);
+        var ships = SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships.Values.Select(ship => ship.Grid).ToArray();
+        await Server.WaitAssertion(() =>
+        {
+            var escorts = Server.System<WGCrewEscortSystem>();
+            if (!formation)
+            {
+                // Out of formation, ships of one company are a pack by their shared target.
+                foreach (var ship in ships)
+                    SEntMan.EnsureComponent<CompanyComponent>(ship).CompanyName = "PDV";
+
+                var crews = SEntMan.EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+                while (crews.MoveNext(out _, out var crew, out var xform))
+                {
+                    if (xform.GridUid is { } grid && ships.Contains(grid))
+                        crew.Battlegroup = string.Empty;
+                }
+
+                escorts.Invalidate();
+            }
+
+            Assert.That(escorts.AreInFormation(ships[0], ships[1]), Is.EqualTo(formation));
+            foreach (var key in new[] { "one", "two", "three" })
+                Server.System<WGEncounterSystem>().SetOrders(encounter, key, new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.Hold } });
+            var at = Server.System<SharedTransformSystem>().GetWorldPosition(ships[0]);
+            near = SpawnPrey(at + new Vector2(0f, 400f));
+            far = SpawnPrey(at + new Vector2(0f, 3500f));
+            foreach (var ship in ships)
+                Hit(ship, near);
+        });
+        await WaitUntilServer(() => tactics.PackOf(ships[0]).Count == 3 && tactics.FocusOf(ships[0]) == near, 900);
+        await Server.WaitAssertion(() => Hit(ships[0], far));
+        await WaitUntilServer(() => ships.Any(ship => tactics.QuarryOf(ship) == far)
+            && SEntMan.EntityQuery<WGPilotDutyComponent>().Any(duty => duty.FocusTarget == far && duty.LoiterCenter?.EntityId == far), 900);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(ships.Count(ship => tactics.QuarryOf(ship) == far), Is.EqualTo(1), "One ship goes.");
+            Assert.That(ships.Where(ship => tactics.QuarryOf(ship) == null).Select(ship => tactics.FocusOf(ship)), Is.All.EqualTo(near), "The rest stay on theirs.");
+            Assert.That(SEntMan.EntityQuery<WGPilotDutyComponent>().Count(duty => duty.FocusTarget == near), Is.EqualTo(2));
+
+            var start = Server.ResolveDependency<IGameTiming>().CurTime;
+            tactics.Plan(start + TimeSpan.FromSeconds(1));
+            Assert.That(ships.Count(ship => tactics.QuarryOf(ship) == far), Is.EqualTo(1));
+            Assert.That(ships.Select(ship => tactics.PackOf(ship).Count), Is.All.EqualTo(3), "The hunter is still of the pack.");
+
+            // The hunt runs out: the hunter is sent back to the pack's target, and the pack does not follow it to its quarry.
+            var now = start + TimeSpan.FromMinutes(3);
+            tactics.Plan(now);
+            Assert.That(ships.Any(ship => tactics.QuarryOf(ship) == far), Is.False);
+            Assert.That(SEntMan.EntityQuery<WGPilotDutyComponent>().Count(duty => duty.FocusTarget == near), Is.EqualTo(3));
+            tactics.Plan(now + TimeSpan.FromSeconds(1));
+            Assert.That(ships.Select(ship => tactics.FocusOf(ship)), Is.All.EqualTo(near));
+            Assert.That(ships.Select(ship => tactics.PackOf(ship).Count), Is.All.EqualTo(3), "On its way back too.");
+            Server.System<WGEncounterSystem>().End(encounter);
+            SEntMan.DeleteEntity(near);
+            SEntMan.DeleteEntity(far);
+        });
+        await RunTicks(10);
+    }
+}

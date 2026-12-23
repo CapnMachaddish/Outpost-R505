@@ -66,7 +66,8 @@ and counts all the same, and one that never gets near the hub is ended past its 
 founds nothing and pays the patrol bounty. When the hub is hit by player ships its reinforcements undock and attack
 the greatest threat near it, the ship that has lately done the hub, its batteries and its reinforcements the most
 damage with a big hull counting for more (`PickAttacker`, ShipTactics' `TopThreat`), and change target only for a
-clearly greater one; they dock again three minutes after the last hit
+clearly greater one. With no reinforcement docked a sortie pack goes instead, and while none can be sent one of the
+patrols called back goes for a ship shelling the hub from beyond 1200 m, then returns to circling it. Reinforcements dock again three minutes after the last hit
 with no attacker near. Breaking the hub resolves its reinforcements, which then go through the usual cleanup, and pays `strongholdBounty[tier]` times one plus
 half the level.
 

@@ -66,6 +66,13 @@ hull, the guns with a clear line of fire past their own ship (fire control's own
 orbit the pilot holds the best armed bearing on the target, taking the nearer of equal sides, instead of flying nose
 along the orbit. A hull whose guns bear equally all round flies as before.
 
+Point defence (`WGGunnerDutySystem.PointDefence`, `WGMissileThreat`). While a missile is headed for the ship, a gunner
+at the console turns its light guns on it: any gun up to medium size that fires four rounds a second or more and isn't
+a launcher (Phalanx, L85, Draupnir and the like). Three guns go on the missile that arrives first, then three on the next, up to
+eight missiles; the ship's other guns stay on its target. A missile counts when its seeker is on the ship, or when it
+has no lock and will pass within 40 m in the next 8 s. Only enemy missiles are shot at. One fired by the ship, its own side, its formation, a friend or a ship under truce is left alone unless that ship has turned on
+the crew, and so is one whose launching ship can't be told. A ship's gun reach leaves flares out, and takes a missile at its own top speed up to its seeker's range.
+
 Conduct aboard (`WGCrewConductSystem`): a crew that does not already fight strangers and is not in a fight tells a
 player it sees with a gun in hand to put it away, and turns on him if it is still out after 10 s; holstered in time,
 nothing comes of it. Anyone the ship's command forgives (`WGCrewForgiveEvent`) or welcomes where he stands
@@ -152,7 +159,11 @@ their console when taking the shuttle console. Spawned crew register ordinary, r
 ships that do not yet have ship access management.
 A gunner's guns hold fire while any ship its crew does not count as hostile lies between them and the aim point
 (`WGGunnerDutySystem.LineOfFire.cs`, a ray per gun every half second), so bystanders and friends are not shot through;
-a company whose `wgStanding` has `recklessFire` (the Reavers) fires through anything.
+a company whose `wgStanding` has `recklessFire` (the Reavers) fires through strangers. No crew fires through its own side
+(`WGCrewAlertSystem.OwnSide`: faction, formation or kind): each time the guns are laid, a gun holds fire, and drops the
+burst it is in, while such a ship is in its lane or within 20 m of the aim point, now or by the time the round gets there
+(`WGFireLine`). Ships docked to it, and for the Reavers the batteries and hub of its own stronghold, are left out, as
+rounds pass them. Fragments and mines of a crew's round spare the same allies the round does.
 A grid with `WGCrewFoesComponent` (an encounter ship's `foes`, such as a favour's escort wing) counts as hostile only
 a ship with one of those NPC factions aboard and no players (`WGCrewAlertSystem.IsFoe`, checked in `ValidShip`).
 Crew-operated cannon rounds also protect allies and allied hulls, retaining their firing origin after a gunner dies
@@ -623,6 +634,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/HTN/WGTakeConsoleOperator.cs`](HTN/WGTakeConsoleOperator.cs)
 - [`Content.Server/_WG/NpcCrew/HTN/WGTargetOnHomeGridCon.cs`](HTN/WGTargetOnHomeGridCon.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/CarryingSystem.Crew.cs`](Systems/CarryingSystem.Crew.cs)
+- [`Content.Server/_WG/NpcCrew/Systems/ExplosionSystem.CrewBlast.cs`](Systems/ExplosionSystem.CrewBlast.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/FireControlSystem.Crew.cs`](Systems/FireControlSystem.Crew.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/IWGCrewConsoleDuty.cs`](Systems/IWGCrewConsoleDuty.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/NuclearReactorSystem.NpcCrew.cs`](Systems/NuclearReactorSystem.NpcCrew.cs)
@@ -689,6 +701,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewWorkSystem.Standing.cs`](Systems/WGCrewWorkSystem.Standing.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGGunnerDutySystem.cs`](Systems/WGGunnerDutySystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGGunnerDutySystem.LineOfFire.cs`](Systems/WGGunnerDutySystem.LineOfFire.cs)
+- [`Content.Server/_WG/NpcCrew/Systems/WGGunnerDutySystem.PointDefence.cs`](Systems/WGGunnerDutySystem.PointDefence.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGPilotDutySystem.cs`](Systems/WGPilotDutySystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGPilotDutySystem.Docking.cs`](Systems/WGPilotDutySystem.Docking.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGPilotDutySystem.Navigation.cs`](Systems/WGPilotDutySystem.Navigation.cs)
@@ -696,6 +709,8 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/Systems/WGRadioOperatorSystem.cs`](Systems/WGRadioOperatorSystem.cs)
 - [`Content.Server/_WG/NpcCrew/WGCrewEvents.cs`](WGCrewEvents.cs)
 - [`Content.Server/_WG/NpcCrew/WGCrewSkills.cs`](WGCrewSkills.cs)
+- [`Content.Server/_WG/NpcCrew/WGFireLine.cs`](WGFireLine.cs)
+- [`Content.Server/_WG/NpcCrew/WGMissileThreat.cs`](WGMissileThreat.cs)
 - [`Content.Server/_WG/NpcCrew/WGPlayerBodySystem.cs`](WGPlayerBodySystem.cs)
 
 ### Shared
@@ -784,6 +799,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.OwnKind.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.OwnKind.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Panic.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Panic.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PirateAir.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PirateAir.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PointDefence.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PointDefence.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PryGiveUp.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.PryGiveUp.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.RadioSecurity.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.RadioSecurity.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Reload.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Reload.cs)
@@ -817,6 +833,8 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 
 ### Unit tests
 
+- [`Content.Tests/_WG/NpcCrew/WGFireLineTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGFireLineTest.cs)
+- [`Content.Tests/_WG/NpcCrew/WGMissileThreatTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGMissileThreatTest.cs)
 - [`Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs)
 - [`Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs)
 
@@ -887,6 +905,19 @@ server's timeout, which compared the seconds part of a reading's age instead of 
   - carry the NPC controlling this burst; public so a gunner can lay part of the guns on a second target.
   - attribute crew bursts without changing the muzzle.
 - [`Content.Server/_Mono/SpaceArtillery/SpaceArtillerySystem.cs`](../../_Mono/SpaceArtillery/SpaceArtillerySystem.cs): notify crew of damaging impacts from other ships.
+- [`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs`](../../Explosion/EntitySystems/ExplosionSystem.cs)
+  - whose allies the blast spares
+  - blasts that spare different ships stay apart
+- [`Content.Server/Explosion/EntitySystems/ExplosionSystem.Processing.cs`](../../Explosion/EntitySystems/ExplosionSystem.Processing.cs)
+  - whose allies the blast spares
+  - a crew's blast leaves an allied hull's floor alone and starts no fire there
+  - a spared tile counts as blocked, so it keeps its floor and catches no fire
+  - no heat on an allied hull
+  - an ally inside something, and what he carries
+  - a crew's blast spares its allies
+  - a spared locker, listed only for who is inside
+  - a spared locker is neither lit nor thrown
+  - the crewman whose round or mine it is, whose allies it spares
 - [`Content.Server/Medical/CrewMonitoring/CrewMonitoringServerSystem.cs`](../../Medical/CrewMonitoring/CrewMonitoringServerSystem.cs): the whole age, not its seconds part, which wrapped every minute and kept stale sensors (#626)
 - [`Content.Server/Medical/SuitSensors/SuitSensorSystem.cs`](../../Medical/SuitSensors/SuitSensorSystem.cs): only bodies that still hold a player's mind show on the crew monitor (#626)
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.cs`](../../NPC/Systems/NPCSteeringSystem.cs): a mob that cannot move but is where it was going has arrived

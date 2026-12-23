@@ -596,26 +596,26 @@
       target: hauler
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -687,26 +687,26 @@
     zoneLines: wg-encounter-pirate-zone
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -867,7 +867,7 @@
       target: patrol
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1307,7 +1307,7 @@
     stranded: Thrusters
   - key: ambusher
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1359,7 +1359,7 @@
     stranded: Thrusters
   - key: ambusher
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1379,7 +1379,7 @@
     - kind: Hold
   - key: second
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1468,7 +1468,7 @@
       target: raider
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1488,7 +1488,7 @@
       target: escort
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1535,7 +1535,7 @@
   ships:
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1552,7 +1552,7 @@
       target: corsair
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1888,7 +1888,7 @@
   ships:
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -1909,7 +1909,7 @@
       target: corsair
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2025,7 +2025,7 @@
       target: raider
   - key: raider
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2049,7 +2049,7 @@
       target: escort
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2520,7 +2520,7 @@
       target: frigate
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2540,7 +2540,7 @@
       target: frigate
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2560,7 +2560,7 @@
       target: frigate
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -2580,7 +2580,7 @@
       target: frigate
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3361,7 +3361,7 @@
       target: capital
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3381,7 +3381,7 @@
       target: capital
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3401,7 +3401,7 @@
       target: capital
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3421,7 +3421,7 @@
       target: capital
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3794,7 +3794,7 @@
       target: capital
   - key: wing
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3814,7 +3814,7 @@
       target: capital
   - key: wingtwo
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3834,7 +3834,7 @@
       target: capital
   - key: wingthree
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3854,7 +3854,7 @@
       target: capital
   - key: wingfour
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3874,7 +3874,7 @@
       target: capital
   - key: wingfive
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]
@@ -3894,7 +3894,7 @@
       target: capital
   - key: wingsix
     navigation: WGCrewNavigationRaider
-    vessels: [Horsefly, Tick]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt ]
     deckhands: 0
     captain: false
     roles: [ WGCrewPilot, WGCrewGunner ]

@@ -209,7 +209,8 @@ then an attacker it is answering (above), then a neighbour's target in reach. Fr
 - *Glyph swarm* (every 30 s, 2.5 km, shielded targets only): eight missiles that guns can't hit, 3,000 shield heat each,
   barely a scratch on a hull. They are `WGPyramidMissile`s flown by the Pyramid's system with no Pyramid behind them.
 - *Reality waves* (every 10 s, 600 m): each foe a wave reaches loses half its speed, and those aboard take Drift.
-- *Rallied crews*: every 2 s, NPC crews within 1.5 km not of the target's own kind are told it is a threat.
+- *Rallied crews*: every 2 s, NPC crews within 1.5 km are told the target is a threat. Ships on the target's side (its
+  faction, formation or kind) and ships that are themselves fighting the station don't answer.
 - *Live beams*: a standing beam burns any foe or Monolith carrier within 40 m of it about once a second.
 - *Rejection*: a ship hitting a station's hull or wall faster than 4 m/s is thrown 500 m out from it.
 - *A core that holds*: a core knocked loose but still on its station sets itself back down on fresh deck for 3,000

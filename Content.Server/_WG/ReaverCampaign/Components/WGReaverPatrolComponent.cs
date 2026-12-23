@@ -24,9 +24,13 @@ public sealed partial class WGReaverPatrolComponent : Component
     [ViewVariables]
     public Vector2 LastSeen;
 
-    /// <summary>Whether it was called back to defend its stronghold.</summary>
+    /// <summary>Whether it was called back to defend a stronghold.</summary>
     [ViewVariables]
     public bool Recalled;
+
+    /// <summary>The stronghold it was called back to, which need not be the one that sent it.</summary>
+    [ViewVariables]
+    public EntityUid? RecalledTo;
 
     /// <summary>The player ship it was sent to intercept, if any.</summary>
     [ViewVariables]

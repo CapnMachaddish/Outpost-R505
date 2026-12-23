@@ -227,8 +227,15 @@ public sealed partial class ExplosionSystem
         float? temperature,
         float currentIntensity,
         EntityUid? cause,
-        WGBlastReach wgReach = default) // WOLFGATE(Explosion): the tiles this blast hits for themselves
+        WGBlastReach wgReach = default, // WOLFGATE(Explosion): the tiles this blast hits for themselves
+        EntityUid? wgCrew = null) // WOLFGATE(NpcCrew): whose allies the blast spares
     {
+        // WOLFGATE(NpcCrew) START: a crew's blast leaves an allied hull's floor alone and starts no fire there
+        // Whoever is on the tile is spared or not for himself.
+        _wgBlastCrew = wgCrew;
+        var wgSpared = WgSparedByCrew(grid);
+        // WOLFGATE END
+
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
 
@@ -253,7 +260,7 @@ public sealed partial class ExplosionSystem
         }
 
         // process anchored entities
-        var tileBlocked = false;
+        var tileBlocked = wgSpared; // WOLFGATE(NpcCrew): a spared tile counts as blocked, so it keeps its floor and catches no fire
         _anchored.Clear();
         _map.GetAnchoredEntities(grid, tile, _anchored);
         foreach (var entity in _anchored)
@@ -263,7 +270,7 @@ public sealed partial class ExplosionSystem
         }
 
         // heat the atmosphere
-        if (temperature != null)
+        if (temperature != null && !wgSpared) // WOLFGATE(NpcCrew): no heat on an allied hull
         {
             _atmosphere.HotspotExpose(grid.Owner, tile, temperature.Value, currentIntensity, cause, true);
         }
@@ -355,8 +362,10 @@ public sealed partial class ExplosionSystem
         HashSet<EntityUid> processed,
         string id,
         float? fireStacks,
-        EntityUid? cause)
+        EntityUid? cause,
+        EntityUid? wgCrew = null) // WOLFGATE(NpcCrew): whose allies the blast spares
     {
+        _wgBlastCrew = wgCrew; // WOLFGATE(NpcCrew)
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
         var list = new List<(EntityUid, TransformComponent)>();
@@ -467,6 +476,9 @@ public sealed partial class ExplosionSystem
             _toDamage.EnsureCapacity(_toDamage.Count + _containedEntities.Count);
             foreach (var contained in _containedEntities)
             {
+                if (WgPassedOver(contained)) // WOLFGATE(NpcCrew): an ally inside something, and what he carries
+                    continue;
+
                 var newDamage = GetDamage(contained, prototype, damage);
                 _toDamage.Add((contained, newDamage));
             }
@@ -486,11 +498,18 @@ public sealed partial class ExplosionSystem
         float? fireStacksOnIgnite,
         EntityUid? cause)
     {
+        // WOLFGATE(NpcCrew): a crew's blast spares its allies
+        if (WgPassedOver(uid))
+            return;
+
         if (originalDamage != null)
         {
             GetEntitiesToDamage(uid, originalDamage, id);
             foreach (var (entity, damage) in _toDamage)
             {
+                if (WgSparedByCrew(entity)) // WOLFGATE(NpcCrew): a spared locker, listed only for who is inside
+                    continue;
+
                 if (_actorQuery.HasComp(entity))
                 {
                     // Log damage to player entities only, cause this will create a massive amount of log spam otherwise.
@@ -517,6 +536,9 @@ public sealed partial class ExplosionSystem
                 // WOLFGATE END
             }
         }
+
+        if (WgSparedByCrew(uid)) // WOLFGATE(NpcCrew): a spared locker is neither lit nor thrown
+            return;
 
         // ignite entities with the flammable component
         if (fireStacksOnIgnite != null)
@@ -744,6 +766,8 @@ sealed class Explosion
 
     public readonly EntityUid? Cause;
 
+    public EntityUid? WgCrew { get; init; } // WOLFGATE(NpcCrew): whose allies the blast spares
+
     /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
@@ -938,7 +962,8 @@ sealed class Explosion
                     ExplosionType.Temperature,
                     _currentIntensity,
                     Cause,
-                    new ExplosionSystem.WGBlastReach(_explosionData[_currentDataIndex - 1].WgFlood)); // WOLFGATE(Explosion): the index is already past the current grid
+                    new ExplosionSystem.WGBlastReach(_explosionData[_currentDataIndex - 1].WgFlood), // WOLFGATE(Explosion): the index is already past the current grid
+                    WgCrew); // WOLFGATE(NpcCrew)
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -957,7 +982,8 @@ sealed class Explosion
                     ProcessedEntities,
                     ExplosionType.ID,
                     ExplosionType.FireStacks,
-                    Cause);
+                    Cause,
+                    WgCrew); // WOLFGATE(NpcCrew)
             }
 
             _explosionData[_currentDataIndex - 1].WgFlood?.WgDone.Add(_currentEnumerator.Current); // WOLFGATE(Explosion): what steps on it later is hit elsewhere or not at all
@@ -1001,6 +1027,7 @@ public sealed class QueuedExplosion
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public EntityUid? WgCrew; // WOLFGATE(NpcCrew): the crewman whose round or mine it is, whose allies it spares
 
     // WOLFGATE(Planets) START: silent flag, so a crash's storm of blasts makes one bang.
     /// <summary>

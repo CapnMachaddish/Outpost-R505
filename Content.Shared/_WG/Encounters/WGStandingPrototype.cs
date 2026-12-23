@@ -24,7 +24,7 @@ public sealed partial class WGStandingPrototype : IPrototype
     [DataField]
     public List<ProtoId<CompanyPrototype>> DeclaredWar = new();
 
-    /// <summary>Whether its crews fire through any ship in the way of their target, friend or bystander, where others hold fire.</summary>
+    /// <summary>Whether its crews fire through a bystander in the way of their target, where others hold fire. Never through their own side.</summary>
     [DataField]
     public bool RecklessFire;
 

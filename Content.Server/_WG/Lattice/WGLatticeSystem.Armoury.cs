@@ -76,7 +76,7 @@ public sealed partial class WGLatticeSystem
         if (!_nextRally.TryGetValue(station, out var rally) || now >= rally)
         {
             _nextRally[station] = now + RallyEvery;
-            Rally(xform, armoury, target);
+            Rally(station, comp, xform, armoury, target);
         }
     }
 
@@ -232,8 +232,12 @@ public sealed partial class WGLatticeSystem
 
     #region Rally
 
-    /// <summary>Tells NPC crews in reach that the station's target is a threat, unless it is their own kind.</summary>
-    private void Rally(TransformComponent xform, WGLatticeArmoury armoury, EntityUid target)
+    /// <summary>
+    /// Tells NPC crews in reach that the station's target is a threat. A ship on the target's side, or one that is
+    /// itself fighting the station, doesn't answer.
+    /// </summary>
+    public void Rally(EntityUid station, WGLatticeAnchorStationComponent comp, TransformComponent xform, WGLatticeArmoury armoury,
+        EntityUid target)
     {
         if (!HasComp<MapGridComponent>(target))
             return;
@@ -247,7 +251,7 @@ public sealed partial class WGLatticeSystem
             if (crewXform.GridUid is not { } grid || grid == target || crewXform.MapUid != xform.MapUid
                 || HasComp<WGLatticeAnchorStationComponent>(grid) || !_rallied.Add(grid)
                 || Vector2.Distance(from, _transform.GetWorldPosition(grid)) > armoury.RallyRange
-                || _crewAlerts.OwnKind(grid, target))
+                || !Heeds(grid, crew.Group) || _crewAlerts.OwnSide(grid, target))
                 continue;
 
             calls.Add((grid, crew.Group));
@@ -255,7 +259,11 @@ public sealed partial class WGLatticeSystem
 
         // Reported after the walk: an alert changes the crews' components.
         foreach (var (grid, group) in calls)
-            _crewAlerts.ReportShipThreat(grid, group, target);
+            _crewAlerts.ReportCall(grid, group, target, Heeds);
+
+        // The formation of a ship that answers hears of it too, and may be fighting the station itself.
+        bool Heeds(EntityUid grid, string group) => !comp.Hostiles.ContainsKey(grid) && !_foes.Contains(grid)
+                                                    && !_crewAlerts.IsFighting(grid, group, station);
     }
 
     #endregion

@@ -26,15 +26,19 @@ public sealed partial class WGShipTacticsSystem
     /// <summary>A line still unsaid this long after it was due is dropped: the moment has passed.</summary>
     private static readonly TimeSpan Stale = TimeSpan.FromSeconds(10);
 
-    /// <summary>A line waiting its turn: when it is due, who says it and which packmate it is about.</summary>
-    private readonly record struct Pending(TimeSpan At, EntityUid Ship, string Key, string Ally);
+    /// <summary>
+    /// A line waiting its turn: when it is due, who says it, which packmate it is about and which vessel it names, null
+    /// for whatever the pack is fighting by then.
+    /// </summary>
+    private readonly record struct Pending(TimeSpan At, EntityUid Ship, string Key, string Ally, EntityUid? Foe);
 
     /// <summary>
     /// Queues a line for a ship of the pack. False while that kind of call is resting. <paramref name="quiet"/> is
-    /// how many seconds the pack then leaves that kind of call alone.
+    /// how many seconds the pack then leaves that kind of call alone, and <paramref name="foe"/> the vessel it names
+    /// when that isn't simply the pack's target.
     /// </summary>
     private bool Say(Pack pack, EntityUid ship, string key, TimeSpan now, EntityUid? ally = null, float delay = 0f,
-        float quiet = 0f, string? allyName = null)
+        float quiet = 0f, string? allyName = null, EntityUid? foe = null)
     {
         if (pack.Quiet.TryGetValue(key, out var until) && now < until)
             return false;
@@ -43,7 +47,7 @@ public sealed partial class WGShipTacticsSystem
             pack.Quiet[key] = now + TimeSpan.FromSeconds(quiet);
 
         var about = allyName ?? (ally is { } other && !TerminatingOrDeleted(other) ? Name(other) : string.Empty);
-        pack.Lines.Add(new Pending(now + TimeSpan.FromSeconds(delay), ship, key, about));
+        pack.Lines.Add(new Pending(now + TimeSpan.FromSeconds(delay), ship, key, about, foe));
         return true;
     }
 
@@ -134,7 +138,7 @@ public sealed partial class WGShipTacticsSystem
     {
         // A ship that has left the fight, boarded or broken off, no longer calls the pack's moves.
         pack.Lines.RemoveAll(line => now - line.At > Stale || TerminatingOrDeleted(line.Ship) || !_members.ContainsKey(line.Ship));
-        if (now < pack.NextLine || pack.Focus is not { } focus || TerminatingOrDeleted(focus))
+        if (now < pack.NextLine || pack.Focus is not { } focus)
             return;
 
         var index = pack.Lines.FindIndex(line => now >= line.At);
@@ -144,7 +148,8 @@ public sealed partial class WGShipTacticsSystem
         var line = pack.Lines[index];
         pack.Lines.RemoveAt(index);
         var pilot = _members.TryGetValue(line.Ship, out var member) ? member.Pilot : EntityUid.Invalid;
-        if (Voice(line.Ship, pilot, line.Key, focus, line.Ally, ref pack.LastLine))
+        focus = line.Foe ?? focus;
+        if (!TerminatingOrDeleted(focus) && Voice(line.Ship, pilot, line.Key, focus, line.Ally, ref pack.LastLine))
             pack.NextLine = now + LineGap;
     }
 

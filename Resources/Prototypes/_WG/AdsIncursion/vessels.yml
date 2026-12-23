@@ -55,6 +55,24 @@
   - APU
 
 - type: vessel
+  id: WGAdsRazor
+  parent: BaseVesselIFFDisabled
+  name: ADS Razor
+  description: A pre-Fracture Automated Defense System fighter, a Razor N with a pair of Flayers in place of its scuttle charge. Not for sale; admins and the ADS only.
+  price: 175000
+  purchasable: false
+  category: Small
+  group: BlackMarket
+  shuttlePath: /SharedMaps/_WG/AdsIncursion/razor.yml
+  guidebookPage: null
+  class:
+  - Fighter
+  - Pursuit
+  engine:
+  - RTG
+  - APU
+
+- type: vessel
   id: WGAdsRazorN
   parent: BaseVesselIFFDisabled
   name: ADS Razor N
