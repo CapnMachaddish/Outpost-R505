@@ -13965,3 +13965,48 @@ Entries:
   id: 100850
   time: '2026-12-23T01:28:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1296
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The shipyard console lets you pick cold, normal or warm air for a new
+        ship.
+    - type: Add
+      message: >-
+        The drone console has a Park key that stops drones so you can dock with
+        them.
+    - type: Add
+      message: >-
+        The helm's radar menu has Keep station, which follows a ship at the
+        distance you pick.
+    - type: Add
+      message: >-
+        Drydocks can raise solid walls to reinforced and reinforced walls to
+        plastitanium.
+    - type: Add
+      message: Hull refits can be bought for one side of a ship.
+    - type: Add
+      message: >-
+        You can take your pay for a bounty, escort or picket contract as repair
+        credit for your ship.
+    - type: Add
+      message: >-
+        MMC staff can clock out at the requisition kiosk with their cut of its
+        credits.
+    - type: Add
+      message: >-
+        Judges are paid for drugs and smuggling crates at the court evidence
+        console on Central.
+    - type: Add
+      message: ASMGT sentries can be told to spare ID cards and jobs.
+    - type: Add
+      message: The Contracts app shows the way to the last target at a contract site.
+    - type: Add
+      message: >-
+        Cockpits on ships with a crew monitor have a crew page that can set
+        waypoints on people.
+    - type: Tweak
+      message: Repairs no longer add durasteel plating to walls built after the refit.
+  id: 100851
+  time: '2026-12-23T03:02:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1297
