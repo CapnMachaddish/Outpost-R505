@@ -24,6 +24,10 @@ public sealed class WGCompanyRequest(WGCompanyAction action) : EntityEventArgs
     /// <summary>An online player to invite.</summary>
     public NetUserId? TargetUser;
     public int? RankId;
+    /// <summary>
+    /// UpsertRank: the rank it answers to, 0 for the owner. Null leaves a rank where it is, and puts a new one under the sender's own.
+    /// </summary>
+    public int? ParentId;
     public string? Name;
     public string? Tag;
     public string? Description;
@@ -34,7 +38,7 @@ public sealed class WGCompanyRequest(WGCompanyAction action) : EntityEventArgs
     public int WithdrawCap;
     public string? BaseJob;
     public int Amount;
-    /// <summary>MoveRank direction: true moves the rank up one place.</summary>
+    /// <summary>MoveRank direction: true moves the rank one place earlier among the ranks under the same parent.</summary>
     public bool Up;
     /// <summary>SetLogo: raw RGBA pixels, or null to clear the logo.</summary>
     public byte[]? Logo;
@@ -56,9 +60,10 @@ public sealed record WGCompanyListing(int Id, string Name, string Tag, string De
 [Serializable, NetSerializable]
 public sealed record WGCompanyOpenRank(int Id, string Title, string BaseJob);
 
+/// <summary>A rank; <paramref name="ParentId"/> is the rank it answers to, null for the owner.</summary>
 [Serializable, NetSerializable]
-public sealed record WGCompanyRank(int Id, int Order, string Title, WGCompanyPermissions Permissions, int Wage, int WithdrawCap,
-    string BaseJob, int IconVersion = 0, string[]? Loadouts = null);
+public sealed record WGCompanyRank(int Id, string Title, WGCompanyPermissions Permissions, int Wage, int WithdrawCap,
+    string BaseJob, int IconVersion = 0, string[]? Loadouts = null, int? ParentId = null);
 
 [Serializable, NetSerializable]
 public sealed record WGCompanyMember(int Profile, string Name, int? Rank, bool Online);
@@ -113,6 +118,7 @@ public sealed class WGCompanyDetail
     public WGCompanyLicence[] Licences = Array.Empty<WGCompanyLicence>();
     /// <summary>Owner only: designs that can be licensed.</summary>
     public WGCompanyLicenceOffer[] LicenceOffers = Array.Empty<WGCompanyLicenceOffer>();
+    /// <summary>Level by level from the owner, siblings in the company's order; new members start at the last.</summary>
     public WGCompanyRank[] Ranks = Array.Empty<WGCompanyRank>();
     /// <summary>The owner's own rank: title, base job and icon, with the company id negated as its id.</summary>
     public WGCompanyRank? OwnerRank;

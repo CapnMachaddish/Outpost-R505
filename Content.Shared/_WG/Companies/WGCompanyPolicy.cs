@@ -105,7 +105,7 @@ public static class WGCompanyPolicy
     public static int CutOf(int amount, int cut) =>
         amount <= 0 || cut <= 0 ? 0 : (int) ((long) amount * Math.Min(cut, MaximumCut) / 100);
 
-    /// <summary>Ranks a new company starts with, highest first.</summary>
+    /// <summary>Ranks a new company starts with, each under the one before it.</summary>
     public static readonly (string Title, WGCompanyPermissions Permissions, string BaseJob)[] DefaultRanks =
     {
         ("Officer", WGCompanyPermissions.Invite | WGCompanyPermissions.Kick | WGCompanyPermissions.SetRanks |
@@ -168,9 +168,96 @@ public static class WGCompanyPolicy
         return true;
     }
 
-    /// <summary>Ranks are ordered highest first; a member acts only on ranks below their own, the owner on all.</summary>
-    public static bool Outranks(int? actorOrder, int? targetOrder) =>
-        actorOrder == null ? targetOrder != null : targetOrder != null && actorOrder < targetOrder;
+    /// <summary>The place of a member whose rank no longer exists: below every rank.</summary>
+    public const int NoRank = int.MaxValue;
+
+    /// <summary>
+    /// Whether one place in the rank tree manages another: the owner (null) everyone else, a rank only the ranks under it.
+    /// <paramref name="parents"/> holds the rank each one answers to, null for directly under the owner.
+    /// </summary>
+    public static bool Outranks(IReadOnlyDictionary<int, int?> parents, int? actor, int? target)
+    {
+        if (target is not { } place || actor == place)
+            return false;
+        if (place == NoRank)
+            return actor is not { } ranked || parents.ContainsKey(ranked);
+        if (actor is not { } editor)
+            return parents.ContainsKey(place);
+        return Climb(parents, place, editor) is (true, true);
+    }
+
+    /// <summary>
+    /// Whether an editor may put a rank under a parent (null for the owner): the parent has to be the editor or in the editor's
+    /// branch, and neither the rank itself nor below it. A null <paramref name="rank"/> is one not made yet.
+    /// </summary>
+    public static bool CanPlaceUnder(IReadOnlyDictionary<int, int?> parents, int? actor, int? rank, int? parent)
+    {
+        if (parent is not { } above)
+            return actor == null;
+        if (above == rank || actor is { } editor && editor != above && !Outranks(parents, editor, above))
+            return false;
+        // An unknown parent, such as another company's, never leads to the owner.
+        return Climb(parents, above, rank ?? NoRank) is (false, true);
+    }
+
+    /// <summary>Each rank's parent, with null in place of one that isn't in the list or that closes a loop.</summary>
+    public static Dictionary<int, int?> MendParents(IReadOnlyList<(int Id, int? Parent)> ranks)
+    {
+        var parents = new Dictionary<int, int?>();
+        foreach (var (id, parent) in ranks)
+            parents[id] = parent;
+        foreach (var (id, parent) in ranks)
+        {
+            if (parent is { } above && (!parents.ContainsKey(above) || Climb(parents, id, id).Passed))
+                parents[id] = null;
+        }
+        return parents;
+    }
+
+    /// <summary>
+    /// The places in the list, level by level from the owner, with siblings in the order they came. The last is the rank
+    /// furthest from the owner, where new members start.
+    /// </summary>
+    public static List<int> LevelOrder(IReadOnlyList<(int Id, int? Parent)> ranks)
+    {
+        var order = new List<int>();
+        AddUnder(null);
+        for (var next = 0; next < order.Count; next++)
+            AddUnder(ranks[order[next]].Id);
+        // Nothing is dropped, even a rank that never leads to the owner.
+        for (var index = 0; index < ranks.Count; index++)
+        {
+            if (!order.Contains(index))
+                order.Add(index);
+        }
+        return order;
+
+        void AddUnder(int? parent)
+        {
+            for (var index = 0; index < ranks.Count; index++)
+            {
+                if (ranks[index].Parent == parent)
+                    order.Add(index);
+            }
+        }
+    }
+
+    /// <summary>Follows a rank's parents up: whether they pass a given rank, and whether they end at the owner.</summary>
+    private static (bool Passed, bool Rooted) Climb(IReadOnlyDictionary<int, int?> parents, int rank, int sought)
+    {
+        var passed = false;
+        // No line is longer than the number of ranks, so a loop runs out of steps.
+        for (var step = 0; step < parents.Count; step++)
+        {
+            if (!parents.TryGetValue(rank, out var parent))
+                return (passed, false);
+            if (parent is not { } above)
+                return (passed, true);
+            passed |= above == sought;
+            rank = above;
+        }
+        return (passed, false);
+    }
 
     /// <summary>Whether a rank's withdrawal today stays within its daily cap; the owner has none.</summary>
     public static bool WithinWithdrawCap(bool owner, int cap, int withdrawnToday, int amount) =>

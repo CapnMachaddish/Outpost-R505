@@ -233,14 +233,20 @@ public abstract partial class ServerDbBase
         return rank.Id;
     }
 
+    /// <summary>Removes a rank and moves the ranks under it up to its own parent, in one save.</summary>
     public async Task DeleteCompanyRankAsync(int rankId, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);
-        var rank = await db.DbContext.WolfgateCompanyRank.SingleOrDefaultAsync(r => r.Id == rankId, cancel);
+        var ctx = db.DbContext;
+        var rank = await ctx.WolfgateCompanyRank.SingleOrDefaultAsync(r => r.Id == rankId, cancel);
         if (rank == null)
             return;
-        db.DbContext.WolfgateCompanyRank.Remove(rank);
-        await db.DbContext.SaveChangesAsync(cancel);
+        foreach (var child in await ctx.WolfgateCompanyRank.Where(r => r.ParentRankId == rankId).ToListAsync(cancel))
+            child.ParentRankId = rank.ParentRankId;
+        // Seen before the removal, which would otherwise clear the children's parent.
+        ctx.ChangeTracker.DetectChanges();
+        ctx.WolfgateCompanyRank.Remove(rank);
+        await ctx.SaveChangesAsync(cancel);
     }
 
     /// <summary>Adds a member. False when the character already belongs to a company or no longer exists.</summary>

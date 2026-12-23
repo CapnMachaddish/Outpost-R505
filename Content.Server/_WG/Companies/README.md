@@ -30,7 +30,7 @@ make the member list private in Settings, so only members see it; the company st
 
 Apply opens a form: the rank the character wants and up to 500 characters on why. Applications are saved, so they
 survive restarts, and online members who can accept them are told. Accepting gives the asked-for rank when the accepter
-can set it, otherwise the lowest. The owner can turn on open access at one rank in Settings; anyone can then press
+can set it, otherwise the starting rank. The owner can turn on open access at one rank in Settings; anyone can then press
 Join as <rank> in the Companies list without applying.
 
 Each rank (and the owner's) can have a loadout of up to twenty entries from the loadouts any ship crew job can pick in the
@@ -105,8 +105,25 @@ their ID (live members just join). Requests made this way show as "their company
 the server reads, so it covers all of a player's characters) keeps the job's title, or the player's own, on the ID, manifest
 and arrival line from the next spawn, in and out of crews. The company and rank stay on the ID's company line.
 
+**Rank tree.** Each rank answers to another rank or directly to the owner (`parent_rank_id`, null for the owner), and manages
+only the ranks below it on its own branch: kicking, promoting, editing, moving, removing, icons, loadouts and the ranks an
+application can be accepted at all go through `WGCompanyPolicy.Outranks`, which follows the parents up on the server and in
+the window. Someone with Edit ranks can put a rank under their own rank or any rank below it, never under the rank itself
+or one below that; only the owner puts ranks directly under the owner. The server refuses anything else
+(`WGCompanyPolicy.CanPlaceUnder`). A removed rank's branch moves up to the rank it answered to, in the same save. On loading, a
+parent that is missing, belongs to another company or closes a loop becomes the owner, with a warning in the log. A new
+company's ranks are one line, and so are those of companies made before ranks could branch.
+
+The order of ranks sets no authority. It lists them level by level from the owner, with the ranks under one parent in the
+order Move left and Move right give them. Member lists sort by it, a deleted owner's heir and the rank a former owner
+takes come from its start, and new members start at its end: the rank furthest from the owner, the last one if several are.
+
+The Ranks tab draws the tree (`WGCompanyRankTree`). Clicking a rank shows its fields below, where Answers to moves it and its
+branch, and Add a rank under this one makes a new rank there. Move left and Move right show only for a rank with others under
+the same parent, so a single line is reordered with Answers to.
+
 **Owner rank.** The owner has a rank of their own (title, base job and job icon, stored on the company row; its id is
-the company id negated), set at the top of the Ranks tab. It defaults to "Owner" and Contractor and grants every
+the company id negated), set by clicking the owner in the Ranks tab. It defaults to "Owner" and Contractor and grants every
 permission whatever it's called.
 
 **Radio.** Every member playing a Vagrant job gets the company channel (`:4`). A rank with Command radio also gets the command
@@ -126,7 +143,7 @@ server.
 Players open the Company window from the Company button in Crew Setup or from the character creator's Company tab,
 which now shows the character's company instead of the Mono company picker. The window acts as the character being
 played, or the selected one in the lobby. Owners hold every permission; other ranks act only on ranks below their own
-and can't grant permissions they lack. Ironman characters can't join. Deleting a character removes its membership;
+on their branch and can't grant permissions they lack. Ironman characters can't join. Deleting a character removes its membership;
 a deleted owner's company passes to the highest-ranked member at the next round restart, and an empty one is disbanded.
 
 The Mono company on a character profile no longer applies at spawn; jobs still set gameplay factions. The selectable
@@ -188,6 +205,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Client/_WG/Companies/WGCompanyQuickJoin.cs`](../../../Content.Client/_WG/Companies/WGCompanyQuickJoin.cs)
 - [`Content.Client/_WG/Companies/WGCompanyRankHudSystem.cs`](../../../Content.Client/_WG/Companies/WGCompanyRankHudSystem.cs)
 - [`Content.Client/_WG/Companies/WGCompanyRankIcons.cs`](../../../Content.Client/_WG/Companies/WGCompanyRankIcons.cs)
+- [`Content.Client/_WG/Companies/WGCompanyRankTree.cs`](../../../Content.Client/_WG/Companies/WGCompanyRankTree.cs)
 - [`Content.Client/_WG/Companies/WGCompanyWindow.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.cs)
 - [`Content.Client/_WG/Companies/WGCompanyWindow.Hangar.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.Hangar.cs)
 - [`Content.Client/_WG/Companies/WGCompanyWindow.Join.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.Join.cs)
@@ -201,6 +219,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Hangar.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Hangar.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Identity.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Identity.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Payroll.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Payroll.cs)
+- [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.RankTree.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.RankTree.cs)
 
 ### Unit tests
 

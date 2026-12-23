@@ -32,19 +32,19 @@ Status: all five phases built. Licence upkeep (optional) is not built. Numbers m
 - Joining: an invitation from a member with Invite, sent to an online player's current character and accepted on a
   non-modal card (as crew invitations work), or an application from the company directory that a member with Invite
   approves.
-- Leaving is always allowed. Members with Kick can remove anyone of a lower rank.
+- Leaving is always allowed. Members with Kick can remove anyone in the ranks below theirs.
 - Ironman characters cannot join (they cannot draw on shared money elsewhere either).
 - The company directory lists every company with logo, tag, name, description, member count and a Recruiting flag.
 
 ## Ranks and permissions
 
 The owner sits above all ranks and holds every permission. New companies get Officer, Member and Recruit. Up to 12
-ranks (*tunable*), ordered; a member can only act on ranks below their own.
+ranks (*tunable*), in a tree under the owner; a member can only act on the ranks below their own on its branch.
 
 | Permission | Allows |
 |---|---|
 | Invite | Send invitations, approve applications. |
-| Kick | Remove members of lower rank. |
+| Kick | Remove members of the ranks below their own. |
 | SetRanks | Promote and demote members below their own rank. |
 | EditRanks | Edit ranks below their own: name, wage, base job, permissions they hold themselves. |
 | Withdraw | Take credits to their own character, up to the rank's daily cap. |
@@ -167,7 +167,7 @@ Tables are named `WolfgateCompany*` in the model.
 
 - `wg_company`: id, name (unique), tag (2-5 chars, unique), description, colour, owner profile, balance, cut, launch
   fee, recruiting, frozen, art locked, logo hash, created.
-- `wg_company_rank`: id, company, order, title, permissions, wage, withdraw cap, base job, job icon hash, ID icon hash.
+- `wg_company_rank`: id, company, parent rank, order, title, permissions, wage, withdraw cap, base job, job icon hash, ID icon hash.
 - `wg_company_member`: company, profile (cascade on delete), rank, joined, unpaid seconds, withdrawn today.
 - `wg_company_ledger`: id, company, time, kind, amount, balance after, actor profile, other profile, note.
 - `wg_company_licence`: id, company, vessel, price paid, bought, suspended, upkeep paid until.

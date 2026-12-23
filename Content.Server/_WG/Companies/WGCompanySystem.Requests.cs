@@ -174,12 +174,9 @@ public sealed partial class WGCompanySystem
                                                        company.Applications.TryGetValue(applicantId, out var applicant):
                 DropApplication(company, applicantId);
                 var profileRef = _preferences.GetPreferencesOrNull(applicant.User)?.Characters.GetValueOrDefault(applicant.Slot) as Content.Shared.Preferences.HumanoidCharacterProfile;
-                // The asked-for rank, when the accepter may hand it out; otherwise the lowest.
-                var granted = company.Ranks.FindIndex(rank => rank.Id == applicant.RankId) is >= 0 and var grantedOrder &&
-                              Has(company, you, WGCompanyPermissions.SetRanks) && WGCompanyPolicy.Outranks(RankOrder(company, you), grantedOrder)
-                    ? applicant.RankId
-                    : null;
-                return Join(company, applicantId, applicant.User, applicant.Name, applicant.Slot, profileRef, granted);
+                // The asked-for rank, when the accepter may hand it out; otherwise the starting one.
+                var granted = Has(company, you, WGCompanyPermissions.SetRanks) ? ManagedRank(company, you, applicant.RankId) : null;
+                return Join(company, applicantId, applicant.User, applicant.Name, applicant.Slot, profileRef, granted?.Id);
             case WGCompanyAction.RejectApplication when Has(company, you, WGCompanyPermissions.Invite) && msg.Target is { } rejected:
                 return DropApplication(company, rejected) ? null : "wg-company-error-denied";
             case WGCompanyAction.SetPrivate when owner:
@@ -195,15 +192,13 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.SetRankLoadout when FindRank(msg.RankId) is { } loadoutRank && CanEditLoadout(company, you, loadoutRank):
                 return SetRankLoadout(company, loadoutRank, msg.Loadouts);
             case WGCompanyAction.Kick when member != null && Has(company, you, WGCompanyPermissions.Kick) &&
-                                          WGCompanyPolicy.Outranks(RankOrder(company, you), RankOrder(company, member)):
+                                          Outranks(company, you, member):
                 RemoveMember(company, member);
                 extra.Add(member.User);
                 return null;
             case WGCompanyAction.SetMemberRank when member != null && Has(company, you, WGCompanyPermissions.SetRanks) &&
-                                                   company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var newOrder &&
-                                                   WGCompanyPolicy.Outranks(RankOrder(company, you), RankOrder(company, member)) &&
-                                                   WGCompanyPolicy.Outranks(RankOrder(company, you), newOrder):
-                member.Rank = msg.RankId;
+                                                   Outranks(company, you, member) && ManagedRank(company, you, msg.RankId) is { } newRank:
+                member.Rank = newRank.Id;
                 PersistMember(member);
                 return null;
             case WGCompanyAction.UpsertRank when owner && msg.RankId == company.OwnerRank.Id:
@@ -229,13 +224,18 @@ public sealed partial class WGCompanySystem
             case WGCompanyAction.UpsertRank when Has(company, you, WGCompanyPermissions.EditRanks):
                 return UpsertRank(company, you, msg);
             case WGCompanyAction.RemoveRank when Has(company, you, WGCompanyPermissions.EditRanks) &&
-                                                company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var removeOrder &&
-                                                WGCompanyPolicy.Outranks(RankOrder(company, you), removeOrder):
-                if (company.Ranks.Count <= 1 || company.Members.Values.Any(entry => entry.Rank == msg.RankId))
+                                                ManagedRank(company, you, msg.RankId) is { } removed:
+                // A rank still being added has no id yet, so nobody could hold it.
+                if (company.Ranks.Count(entry => entry.Id != 0) <= 1 || company.Members.Values.Any(entry => entry.Rank == removed.Id) ||
+                    company.Ranks.Any(entry => entry.Id == 0 && entry.Parent == removed.Id))
                     return "wg-company-error-rank-in-use";
-                company.Ranks.RemoveAt(removeOrder);
-                Track(_db.DeleteCompanyRankAsync(msg.RankId!.Value));
-                if (company.OpenRank == msg.RankId)
+                company.Ranks.Remove(removed);
+                // Its branch moves up to whoever managed it, as the database does in the same save.
+                foreach (var orphan in company.Ranks.Where(entry => entry.Parent == removed.Id))
+                    orphan.Parent = removed.Parent;
+                SortRanks(company);
+                Track(_db.DeleteCompanyRankAsync(removed.Id));
+                if (company.OpenRank == removed.Id)
                 {
                     company.OpenRank = null;
                     Track(_db.SetCompanyOpenRankAsync(company.Id, null));
@@ -243,11 +243,16 @@ public sealed partial class WGCompanySystem
                 PersistRanks(company);
                 return null;
             case WGCompanyAction.MoveRank when Has(company, you, WGCompanyPermissions.EditRanks) &&
-                                              company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var from:
-                var to = msg.Up ? from - 1 : from + 1;
-                if (to < 0 || to >= company.Ranks.Count || !WGCompanyPolicy.Outranks(RankOrder(company, you), Math.Min(from, to)))
+                                              ManagedRank(company, you, msg.RankId) is { } moved:
+                // Whoever manages a rank manages its siblings too, since they share a parent.
+                var siblings = company.Ranks.Where(entry => entry.Parent == moved.Parent).ToList();
+                var to = siblings.IndexOf(moved) + (msg.Up ? -1 : 1);
+                if (to < 0 || to >= siblings.Count)
                     return "wg-company-error-denied";
-                (company.Ranks[from], company.Ranks[to]) = (company.Ranks[to], company.Ranks[from]);
+                var first = company.Ranks.IndexOf(moved);
+                var second = company.Ranks.IndexOf(siblings[to]);
+                (company.Ranks[first], company.Ranks[second]) = (company.Ranks[second], company.Ranks[first]);
+                SortRanks(company);
                 PersistRanks(company);
                 return null;
             case WGCompanyAction.EditDetails when Has(company, you, WGCompanyPermissions.EditDetails):
@@ -301,13 +306,11 @@ public sealed partial class WGCompanySystem
                 success = "wg-company-logo-saved";
                 return null;
             case WGCompanyAction.SetRankIcon when Has(company, you, WGCompanyPermissions.Design) &&
-                                                 company.Ranks.FindIndex(rank => rank.Id == msg.RankId) is >= 0 and var iconOrder &&
-                                                 (you.Profile == company.Owner || WGCompanyPolicy.Outranks(RankOrder(company, you), iconOrder)):
+                                                 ManagedRank(company, you, msg.RankId) is { } iconRank:
                 if (company.ArtLocked)
                     return "wg-company-error-art-locked";
                 if (msg.Logo != null && msg.Logo.Length != WGCompanyPolicy.IconBytes)
                     return "wg-company-error-icon";
-                var iconRank = company.Ranks[iconOrder];
                 iconRank.Icon = msg.Logo;
                 iconRank.IconVersion++;
                 PersistRanks(company);
@@ -374,14 +377,19 @@ public sealed partial class WGCompanySystem
         WGCompanyRequest msg)
     {
         var now = DateTime.UtcNow;
+        var ranks = new List<WolfgateCompanyRank>();
+        foreach (var (title, permissions, job) in WGCompanyPolicy.DefaultRanks)
+        {
+            ranks.Add(new WolfgateCompanyRank
+            {
+                Order = ranks.Count, ParentRank = ranks.LastOrDefault(), Title = title, Permissions = (int) permissions, BaseJob = job,
+            });
+        }
         var row = new WolfgateCompany
         {
             Name = name, Tag = tag, Description = description, Colour = msg.Colour.WithAlpha(1f).ToHex(), OwnerProfileId = character.ProfileId,
             Cut = WGCompanyPolicy.DefaultCut, CreatedAt = now,
-            Ranks = WGCompanyPolicy.DefaultRanks.Select((rank, order) => new WolfgateCompanyRank
-            {
-                Order = order, Title = rank.Title, Permissions = (int) rank.Permissions, BaseJob = rank.BaseJob,
-            }).ToList(),
+            Ranks = ranks,
         };
         WolfgateCompany? created;
         try
@@ -405,8 +413,8 @@ public sealed partial class WGCompanySystem
             Permissions = WGCompanyPermissions.All };
         foreach (var rank in created.Ranks.OrderBy(rank => rank.Order))
         {
-            company.Ranks.Add(new Rank { Id = rank.Id, Title = rank.Title, Permissions = (WGCompanyPermissions) rank.Permissions,
-                BaseJob = rank.BaseJob });
+            company.Ranks.Add(new Rank { Id = rank.Id, Parent = rank.ParentRankId, Title = rank.Title,
+                Permissions = (WGCompanyPermissions) rank.Permissions, BaseJob = rank.BaseJob });
         }
         company.Members[character.ProfileId] = new Member
         {
@@ -421,7 +429,7 @@ public sealed partial class WGCompanySystem
         return (null, company);
     }
 
-    /// <summary>Adds a character at the lowest rank; null on success.</summary>
+    /// <summary>Adds a character at the given rank, or the one furthest from the owner; null on success.</summary>
     private string? Join(Company company, int profile, Robust.Shared.Network.NetUserId user, string name, int slot,
         Content.Shared.Preferences.HumanoidCharacterProfile? character, int? rankId = null)
     {
@@ -435,8 +443,8 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-full";
         if (AtCharacterLimit(company, user))
             return "wg-company-error-same-player";
-        var member = new Member { Profile = profile, User = user, Name = name, Slot = slot, Rank = rankId ?? company.Ranks[^1].Id,
-            WithdrawDay = DateTime.UtcNow.Date };
+        var member = new Member { Profile = profile, User = user, Name = name, Slot = slot,
+            Rank = rankId ?? company.Ranks.Last(rank => rank.Id != 0).Id, WithdrawDay = DateTime.UtcNow.Date };
         company.Members[profile] = member;
         _memberCompany[profile] = company.Id;
         ClearInvitations(profile);
@@ -548,21 +556,28 @@ public sealed partial class WGCompanySystem
         // Nobody grants a permission they don't hold themselves.
         if ((msg.Permissions & ~Permissions(company, you)) != 0)
             return "wg-company-error-denied";
+        var place = RankPlace(company, you);
         Rank rank;
         if (msg.RankId is not { } id)
         {
             if (company.Ranks.Count >= WGCompanyPolicy.MaximumRanks)
                 return "wg-company-error-ranks-full";
-            rank = new Rank();
+            rank = new Rank { Parent = AskedParent(msg, place) };
+            if (!WGCompanyPolicy.CanPlaceUnder(RankParents(company), place, null, rank.Parent))
+                return "wg-company-error-rank-parent";
             company.Ranks.Add(rank);
         }
         else
         {
-            var order = company.Ranks.FindIndex(existing => existing.Id == id);
-            if (order < 0 || !WGCompanyPolicy.Outranks(RankOrder(company, you), order))
+            if (ManagedRank(company, you, id) is not { } existing)
                 return "wg-company-error-denied";
-            rank = company.Ranks[order];
+            rank = existing;
+            var parent = AskedParent(msg, rank.Parent);
+            if (parent != rank.Parent && !WGCompanyPolicy.CanPlaceUnder(RankParents(company), place, id, parent))
+                return "wg-company-error-rank-parent";
+            rank.Parent = parent;
         }
+        SortRanks(company);
         rank.Title = title;
         rank.Permissions = msg.Permissions;
         rank.Wage = msg.Wage;
@@ -575,6 +590,14 @@ public sealed partial class WGCompanySystem
         return null;
     }
 
+    /// <summary>The parent a request asks for, null for the owner, or the fallback if it names none.</summary>
+    private static int? AskedParent(WGCompanyRequest msg, int? fallback) => msg.ParentId switch
+    {
+        null => fallback,
+        0 => null,
+        _ => msg.ParentId,
+    };
+
     private Rank? FindRank(int? id) => id switch
     {
         null => null,
@@ -586,9 +609,13 @@ public sealed partial class WGCompanySystem
     {
         rank.Id = await _db.SaveCompanyRankAsync(new Content.Server.Database.WolfgateCompanyRank
         {
-            CompanyId = company.Id, Order = company.Ranks.IndexOf(rank), Title = rank.Title, Permissions = (int) rank.Permissions,
-            Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+            CompanyId = company.Id, ParentRankId = rank.Parent, Order = company.Ranks.IndexOf(rank), Title = rank.Title,
+            Permissions = (int) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
         });
+        if (_companies.GetValueOrDefault(company.Id) != company)
+            return;
+        // It may have landed before other ranks, which moves their places.
+        PersistRanks(company);
         Touch(company);
     }
 

@@ -28,8 +28,7 @@ public sealed partial class WGCompanySystem
     {
         if (rank == company.OwnerRank)
             return you.Profile == company.Owner;
-        var order = company.Ranks.IndexOf(rank);
-        return order >= 0 && Has(company, you, WGCompanyPermissions.EditRanks) && WGCompanyPolicy.Outranks(RankOrder(company, you), order);
+        return Has(company, you, WGCompanyPermissions.EditRanks) && ManagedRank(company, you, rank.Id) == rank;
     }
 
     private string? SetRankLoadout(Company company, Rank rank, string[]? loadouts)

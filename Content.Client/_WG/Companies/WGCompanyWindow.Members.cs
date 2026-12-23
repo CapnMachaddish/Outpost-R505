@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client._WG.RoundSetup;
+using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.FactionLock;
 using Content.Shared._WG.RoundSetup;
@@ -19,15 +20,32 @@ public sealed partial class WGCompanyWindow
 
     private Robust.Shared.Network.NetUserId? _inviteTarget;
 
+    /// <summary>Kept between renders, so the tree stays where it was scrolled.</summary>
+    private readonly WGCompanyRankTree _rankTree = new();
+    private readonly WolfgateNestedScrollContainer _rankScroll = new()
+        { HScrollEnabled = true, ReturnMeasure = true, MaxHeight = 330, HorizontalExpand = true };
+    /// <summary>The selected rank and its fields, below the tree.</summary>
+    private BoxContainer _rankDetails = Column(8);
+    /// <summary>The rank picked in the tree; the owner's is the company id negated.</summary>
+    private int? _selectedRank;
+    /// <summary>Whether the fields of a new rank are open under the selected one.</summary>
+    private bool _addingRank;
+
     private static bool Has(WGCompanyDetail own, WGCompanyPermissions permission) => (own.YourPermissions & permission) == permission;
 
     private static bool IsOwner(WGCompanyDetail own) => own.YourProfile == own.OwnerProfile;
 
-    /// <summary>Null for the owner; otherwise the rank's place, highest first.</summary>
-    private static int? Order(WGCompanyDetail own, int profile, int? rank) =>
-        profile == own.OwnerProfile ? null : own.Ranks.FirstOrDefault(entry => entry.Id == rank)?.Order ?? int.MaxValue;
+    /// <summary>A member's place in the rank tree: null for the owner, otherwise their rank's id.</summary>
+    private static int? RankPlace(WGCompanyDetail own, int profile, int? rank) =>
+        profile == own.OwnerProfile ? null : own.Ranks.FirstOrDefault(entry => entry.Id == rank)?.Id ?? WGCompanyPolicy.NoRank;
 
-    private static int? YourOrder(WGCompanyDetail own) => Order(own, own.YourProfile, own.YourRank);
+    private static int? YourPlace(WGCompanyDetail own) => RankPlace(own, own.YourProfile, own.YourRank);
+
+    /// <summary>The rank each rank answers to, by id.</summary>
+    private static Dictionary<int, int?> RankParents(WGCompanyDetail own) => own.Ranks.ToDictionary(rank => rank.Id, rank => rank.ParentId);
+
+    /// <summary>Whether your rank manages a place in the tree, as the server decides it.</summary>
+    private static bool Outranks(WGCompanyDetail own, int? place) => WGCompanyPolicy.Outranks(RankParents(own), YourPlace(own), place);
 
     private static string RankTitle(WGCompanyDetail own, int profile, int? rank) => profile == own.OwnerProfile
         ? own.OwnerRank?.Title ?? Text("owner") : own.Ranks.FirstOrDefault(entry => entry.Id == rank)?.Title ?? string.Empty;
@@ -159,11 +177,10 @@ public sealed partial class WGCompanyWindow
                 Text = Text(member.Online ? "member-online" : "member-offline", ("name", member.Name)),
                 HorizontalExpand = true, FontColorOverride = member.Online ? Color.LightGreen : null,
             });
-            var memberOrder = Order(own, member.Profile, member.Rank);
-            var canManage = member.Profile != own.YourProfile && WGCompanyPolicy.Outranks(YourOrder(own), memberOrder);
+            var canManage = member.Profile != own.YourProfile && Outranks(own, RankPlace(own, member.Profile, member.Rank));
             if (canManage && Has(own, WGCompanyPermissions.SetRanks))
             {
-                var ranks = own.Ranks.Where(rank => WGCompanyPolicy.Outranks(YourOrder(own), rank.Order)).ToArray();
+                var ranks = own.Ranks.Where(rank => Outranks(own, rank.Id)).ToArray();
                 var picker = new OptionButton { MinWidth = 150 };
                 foreach (var rank in ranks)
                     picker.AddItem(rank.Title, rank.Id);
@@ -192,24 +209,65 @@ public sealed partial class WGCompanyWindow
         return page;
     }
 
+    /// <summary>The rank tree, with the selected rank's fields below it.</summary>
     private Control BuildRanks(WGCompanyDetail own)
     {
         var page = Column(8);
-        if (own.OwnerRank is { } ownerRank)
-        {
-            page.AddChild(Heading("rank-owner"));
-            page.AddChild(Card(OwnerRankEditor(own, ownerRank)));
-        }
         page.AddChild(Paragraph(Text("ranks-help")));
-        var editable = Has(own, WGCompanyPermissions.EditRanks);
-        foreach (var rank in own.Ranks)
-            page.AddChild(Card(RankEditor(own, rank, editable && WGCompanyPolicy.Outranks(YourOrder(own), rank.Order))));
-        if (editable && own.Ranks.Length < WGCompanyPolicy.MaximumRanks)
+        if (own.Ranks.Length > 0)
+            page.AddChild(Paragraph(Text("ranks-start", ("rank", own.Ranks[^1].Title))));
+        if (_selectedRank != -own.Id && own.Ranks.All(rank => rank.Id != _selectedRank))
         {
-            page.AddChild(Heading("rank-new"));
-            page.AddChild(Card(RankEditor(own, null, true)));
+            _selectedRank = IsOwner(own) ? -own.Id : own.YourRank ?? -own.Id;
+            _addingRank = false;
         }
+        _rankTree.Show(own, _selectedRank);
+        _rankScroll.Orphan();
+        page.AddChild(Card(_rankScroll));
+        _rankDetails = Column(8);
+        page.AddChild(_rankDetails);
+        FillRankDetails(own);
         return page;
+    }
+
+    private void SelectRank(int id)
+    {
+        _selectedRank = id;
+        _addingRank = false;
+        if (_state?.Own is { } own)
+            FillRankDetails(own);
+    }
+
+    /// <summary>Shows the selected rank's fields, and the way to add one under it for those who may.</summary>
+    private void FillRankDetails(WGCompanyDetail own)
+    {
+        _rankDetails.RemoveAllChildren();
+        var rank = own.Ranks.FirstOrDefault(entry => entry.Id == _selectedRank);
+        var editable = Has(own, WGCompanyPermissions.EditRanks);
+        if (rank != null)
+        {
+            _rankDetails.AddChild(new Label { Text = rank.Title, StyleClasses = { "LabelHeading" } });
+            _rankDetails.AddChild(Card(RankEditor(own, rank, rank.ParentId, editable && Outranks(own, rank.Id))));
+        }
+        else if (own.OwnerRank is { } ownerRank)
+        {
+            _rankDetails.AddChild(Heading("rank-owner"));
+            _rankDetails.AddChild(Card(OwnerRankEditor(own, ownerRank)));
+        }
+        if (!editable || own.Ranks.Length >= WGCompanyPolicy.MaximumRanks ||
+            !WGCompanyPolicy.CanPlaceUnder(RankParents(own), YourPlace(own), null, rank?.Id))
+            return;
+        if (!_addingRank)
+        {
+            _rankDetails.AddChild(Button("rank-add-under", () =>
+            {
+                _addingRank = true;
+                FillRankDetails(own);
+            }));
+            return;
+        }
+        _rankDetails.AddChild(Heading("rank-new"));
+        _rankDetails.AddChild(Card(RankEditor(own, null, rank?.Id, true)));
     }
 
     /// <summary>The owner's own title, base job and job icon; only the owner edits it.</summary>
@@ -272,8 +330,25 @@ public sealed partial class WGCompanyWindow
         .Where(id => _prototypes.TryIndex<JobPrototype>(id, out var job) && WGFactionLockPolicy.IsVagrant(job.AssignedCompany.Id))
         .ToArray();
 
-    /// <summary>One rank's fields; read-only unless the member may edit it.</summary>
-    private Control RankEditor(WGCompanyDetail own, WGCompanyRank? rank, bool editable)
+    /// <summary>Picks the rank a rank answers to, null for the owner, from those the server would accept.</summary>
+    private static OptionButton ParentPicker(WGCompanyDetail own, WGCompanyRank? rank, int? parent, bool editable)
+    {
+        var picker = new OptionButton { MinWidth = 180, Disabled = !editable, ToolTip = Text("rank-parent-help") };
+        var parents = RankParents(own);
+        if (parent == null || editable && IsOwner(own))
+            picker.AddItem(RankTitle(own, own.OwnerProfile, null), 0);
+        foreach (var above in own.Ranks)
+        {
+            if (above.Id == parent || editable && WGCompanyPolicy.CanPlaceUnder(parents, YourPlace(own), rank?.Id, above.Id))
+                picker.AddItem(above.Title, above.Id);
+        }
+        picker.TrySelectId(parent ?? 0);
+        picker.OnItemSelected += args => picker.SelectId(args.Id);
+        return picker;
+    }
+
+    /// <summary>One rank's fields; read-only unless the member may edit it. A null rank is a new one under <paramref name="parent"/>.</summary>
+    private Control RankEditor(WGCompanyDetail own, WGCompanyRank? rank, int? parent, bool editable)
     {
         var editor = Column(6);
         var title = new LineEdit { Text = rank?.Title ?? string.Empty, PlaceHolder = Text("rank-title"), HorizontalExpand = true, Editable = editable };
@@ -293,6 +368,8 @@ public sealed partial class WGCompanyWindow
                 VerticalAlignment = VAlignment.Center, ToolTip = Text("rank-icon-custom") }
             : WGRoundSetupCrewRow.JobIcon(jobs[job.SelectedId]);
         editor.AddChild(Row(icon, title, job));
+        var answersTo = ParentPicker(own, rank, parent, editable);
+        editor.AddChild(Row(new Label { Text = Text("rank-parent") }, answersTo));
         editor.AddChild(Row(new Label { Text = Text("rank-wage") }, wage, new Label { Text = Text("rank-cap") }, cap));
 
         var permissions = rank?.Permissions ?? WGCompanyPermissions.None;
@@ -312,7 +389,7 @@ public sealed partial class WGCompanyWindow
         editor.AddChild(grid);
         if (rank != null)
             editor.AddChild(LoadoutRow(own, rank, editable));
-        if (rank != null && Has(own, WGCompanyPermissions.Design) && !own.ArtLocked && WGCompanyPolicy.Outranks(YourOrder(own), rank.Order))
+        if (rank != null && Has(own, WGCompanyPermissions.Design) && !own.ArtLocked && Outranks(own, rank.Id))
         {
             editor.AddChild(Button("rank-icon-edit", () => new WGCompanyLogoWindow(Text("rank-icon-title", ("rank", rank.Title)),
                 WGCompanyPolicy.IconSize, _system.GetRankIconPixels(rank.Id),
@@ -321,17 +398,28 @@ public sealed partial class WGCompanyWindow
         }
         if (!editable)
             return editor;
-        var actions = Row(Button(rank == null ? "rank-add" : "rank-save", () => Send(new WGCompanyRequest(WGCompanyAction.UpsertRank)
+        var actions = Row(Button(rank == null ? "rank-add" : "rank-save", () =>
         {
-            CompanyId = own.Id, RankId = rank?.Id, Name = title.Text, Wage = ParseNumber(wage), WithdrawCap = ParseNumber(cap),
-            BaseJob = jobs[job.SelectedId], Permissions = permissions,
-        })));
+            if (rank == null)
+                _addingRank = false;
+            // An untouched picker sends no parent, so saving other fields can't undo a move made since the window was drawn.
+            int? newParent = rank != null && answersTo.SelectedId == (parent ?? 0) ? null : answersTo.SelectedId;
+            Send(new WGCompanyRequest(WGCompanyAction.UpsertRank)
+            {
+                CompanyId = own.Id, RankId = rank?.Id, ParentId = newParent, Name = title.Text, Wage = ParseNumber(wage),
+                WithdrawCap = ParseNumber(cap), BaseJob = jobs[job.SelectedId], Permissions = permissions,
+            });
+        }));
         if (rank != null)
         {
-            actions.AddChild(Button("rank-up", () => Send(new WGCompanyRequest(WGCompanyAction.MoveRank) { CompanyId = own.Id, RankId = rank.Id, Up = true }),
-                !WGCompanyPolicy.Outranks(YourOrder(own), rank.Order - 1) || rank.Order == 0));
-            actions.AddChild(Button("rank-down", () => Send(new WGCompanyRequest(WGCompanyAction.MoveRank) { CompanyId = own.Id, RankId = rank.Id }),
-                rank.Order == own.Ranks.Length - 1));
+            var siblings = own.Ranks.Where(entry => entry.ParentId == rank.ParentId).ToArray();
+            if (siblings.Length > 1)
+            {
+                actions.AddChild(Button("rank-up", () => Send(new WGCompanyRequest(WGCompanyAction.MoveRank) { CompanyId = own.Id, RankId = rank.Id, Up = true }),
+                    siblings[0].Id == rank.Id));
+                actions.AddChild(Button("rank-down", () => Send(new WGCompanyRequest(WGCompanyAction.MoveRank) { CompanyId = own.Id, RankId = rank.Id }),
+                    siblings[^1].Id == rank.Id));
+            }
             actions.AddChild(Confirm("rank-remove", () => Send(new WGCompanyRequest(WGCompanyAction.RemoveRank) { CompanyId = own.Id, RankId = rank.Id })));
         }
         editor.AddChild(actions);

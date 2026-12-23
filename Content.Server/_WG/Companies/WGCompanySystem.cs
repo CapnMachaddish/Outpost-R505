@@ -77,7 +77,7 @@ public sealed partial class WGCompanySystem : EntitySystem
         /// <summary>The owner's own title, base job and icon; its id is the company id negated.</summary>
         public Rank OwnerRank = new();
         public readonly List<Licence> Licences = new();
-        /// <summary>Highest first.</summary>
+        /// <summary>Level by level from the owner, siblings in the company's order; see <see cref="SortRanks"/>.</summary>
         public readonly List<Rank> Ranks = new();
         public readonly Dictionary<int, Member> Members = new();
         /// <summary>Newest first, capped at <see cref="WGStoredCompany.LedgerCache"/>.</summary>
@@ -88,7 +88,10 @@ public sealed partial class WGCompanySystem : EntitySystem
 
     private sealed class Rank
     {
+        /// <summary>Zero until the database has given a new rank its id.</summary>
         public int Id;
+        /// <summary>The rank this one answers to; null for directly under the owner.</summary>
+        public int? Parent;
         public string Title = string.Empty;
         public WGCompanyPermissions Permissions;
         public int Wage;
@@ -197,13 +200,14 @@ public sealed partial class WGCompanySystem : EntitySystem
                 Icon = row.OwnerIcon?.Length == WGCompanyPolicy.IconBytes ? row.OwnerIcon : null, IconVersion = row.OwnerIconVersion,
                 Loadout = SplitLoadout(row.OwnerLoadout),
             };
-            foreach (var rank in row.Ranks.OrderBy(rank => rank.Order))
+            foreach (var rank in row.Ranks.OrderBy(rank => rank.Order).ThenBy(rank => rank.Id))
             {
-                company.Ranks.Add(new Rank { Id = rank.Id, Title = rank.Title, Permissions = (WGCompanyPermissions) rank.Permissions,
-                    Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = IsVagrantJob(rank.BaseJob) ? rank.BaseJob : "Contractor",
+                company.Ranks.Add(new Rank { Id = rank.Id, Parent = rank.ParentRankId, Title = rank.Title,
+                    Permissions = (WGCompanyPermissions) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = IsVagrantJob(rank.BaseJob) ? rank.BaseJob : "Contractor",
                     Icon = rank.Icon?.Length == WGCompanyPolicy.IconBytes ? rank.Icon : null, IconVersion = rank.IconVersion,
                     Loadout = SplitLoadout(rank.Loadout) });
             }
+            MendRanks(company);
             foreach (var member in entry.Members)
             {
                 company.Members[member.ProfileId] = new Member
@@ -411,9 +415,58 @@ public sealed partial class WGCompanySystem : EntitySystem
     private static Rank? RankOf(Company company, Member member) =>
         member.Rank is { } id ? company.Ranks.FirstOrDefault(rank => rank.Id == id) : null;
 
-    /// <summary>Null for the owner; otherwise the rank's place, highest first.</summary>
+    /// <summary>Null for the owner; otherwise the rank's place in the list, for sorting. <see cref="Outranks"/> decides authority.</summary>
     private static int? RankOrder(Company company, Member member) =>
         member.Profile == company.Owner ? null : company.Ranks.FindIndex(rank => rank.Id == member.Rank) is >= 0 and var index ? index : int.MaxValue;
+
+    /// <summary>The rank each saved rank answers to, by id.</summary>
+    private static Dictionary<int, int?> RankParents(Company company)
+    {
+        var parents = new Dictionary<int, int?>();
+        foreach (var rank in company.Ranks)
+        {
+            if (rank.Id != 0)
+                parents[rank.Id] = rank.Parent;
+        }
+        return parents;
+    }
+
+    /// <summary>A member's place in the rank tree: null for the owner, otherwise their rank's id.</summary>
+    private static int? RankPlace(Company company, Member member) =>
+        member.Profile == company.Owner ? null : RankOf(company, member)?.Id ?? WGCompanyPolicy.NoRank;
+
+    /// <summary>Whether a member's rank manages another member's.</summary>
+    private static bool Outranks(Company company, Member you, Member other) =>
+        WGCompanyPolicy.Outranks(RankParents(company), RankPlace(company, you), RankPlace(company, other));
+
+    /// <summary>The company's rank with this id, if the member's own rank manages it.</summary>
+    private static Rank? ManagedRank(Company company, Member you, int? id) =>
+        id is { } wanted && WGCompanyPolicy.Outranks(RankParents(company), RankPlace(company, you), wanted)
+            ? company.Ranks.FirstOrDefault(rank => rank.Id == wanted)
+            : null;
+
+    /// <summary>Puts ranks back in level order after one was added, moved or removed.</summary>
+    private static void SortRanks(Company company)
+    {
+        var order = WGCompanyPolicy.LevelOrder(company.Ranks.Select(rank => (rank.Id, rank.Parent)).ToArray());
+        var sorted = order.Select(index => company.Ranks[index]).ToArray();
+        company.Ranks.Clear();
+        company.Ranks.AddRange(sorted);
+    }
+
+    /// <summary>Puts a loaded rank directly under the owner if its parent isn't in the company or closes a loop.</summary>
+    private void MendRanks(Company company)
+    {
+        var parents = WGCompanyPolicy.MendParents(company.Ranks.Select(rank => (rank.Id, rank.Parent)).ToArray());
+        foreach (var rank in company.Ranks)
+        {
+            if (rank.Parent == parents[rank.Id])
+                continue;
+            _log.Warning($"Rank {rank.Title} ({rank.Id}) of {company.Name} ({company.Id}) had a bad parent {rank.Parent}; it now answers to the owner.");
+            rank.Parent = parents[rank.Id];
+        }
+        SortRanks(company);
+    }
 
     /// <summary>A member's title: their rank's, or the owner rank's for the owner.</summary>
     private static string TitleOf(Company company, Member member) =>
@@ -456,11 +509,14 @@ public sealed partial class WGCompanySystem : EntitySystem
         for (var order = 0; order < company.Ranks.Count; order++)
         {
             var rank = company.Ranks[order];
+            // Still being added; AddRankRow saves every rank again once it has its id.
+            if (rank.Id == 0)
+                continue;
             Track(_db.SaveCompanyRankAsync(new WolfgateCompanyRank
             {
-                Id = rank.Id, CompanyId = company.Id, Order = order, Title = rank.Title, Permissions = (int) rank.Permissions,
-                Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob, Icon = rank.Icon, IconVersion = rank.IconVersion,
-                Loadout = string.Join(',', rank.Loadout),
+                Id = rank.Id, CompanyId = company.Id, ParentRankId = rank.Parent, Order = order, Title = rank.Title,
+                Permissions = (int) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+                Icon = rank.Icon, IconVersion = rank.IconVersion, Loadout = string.Join(',', rank.Loadout),
             }));
         }
     }
@@ -518,7 +574,8 @@ public sealed partial class WGCompanySystem : EntitySystem
     private WGCompanyListing Listing(Company company) => new(company.Id, company.Name, company.Tag, company.Description,
         company.Colour, company.Members.TryGetValue(company.Owner, out var owner) ? owner.Name : string.Empty,
         company.Members.Count, company.Recruiting, company.Logo == null ? 0 : company.LogoVersion, CompanyValue(company),
-        company.Ranks.Select(rank => new WGCompanyOpenRank(rank.Id, rank.Title, rank.BaseJob)).ToArray(), OpenRankOf(company), company.Private);
+        company.Ranks.Where(rank => rank.Id != 0).Select(rank => new WGCompanyOpenRank(rank.Id, rank.Title, rank.BaseJob)).ToArray(),
+        OpenRankOf(company), company.Private);
 
     /// <summary>The open-access rank, if it still exists.</summary>
     private static int? OpenRankOf(Company company) =>
@@ -594,9 +651,9 @@ public sealed partial class WGCompanySystem : EntitySystem
             ArtLocked = company.ArtLocked, LogoVersion = company.Logo == null ? 0 : company.LogoVersion,
             LaunchFee = company.LaunchFee, OpenRankId = OpenRankOf(company), Private = company.Private, LaunchedThisRound = LaunchedCount(company), Licences = SnapshotLicences(company),
             LicenceOffers = (permissions & WGCompanyPermissions.ManageHangar) != 0 ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
-            Ranks = company.Ranks.Select((rank, order) => new WGCompanyRank(rank.Id, order, rank.Title, rank.Permissions, rank.Wage,
-                rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray())).ToArray(),
-            OwnerRank = new WGCompanyRank(company.OwnerRank.Id, -1, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,
+            Ranks = company.Ranks.Where(rank => rank.Id != 0).Select(rank => new WGCompanyRank(rank.Id, rank.Title, rank.Permissions, rank.Wage,
+                rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray(), rank.Parent)).ToArray(),
+            OwnerRank = new WGCompanyRank(company.OwnerRank.Id, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,
                 company.OwnerRank.BaseJob, company.OwnerRank.Icon == null ? 0 : company.OwnerRank.IconVersion, company.OwnerRank.Loadout.ToArray()),
             Members = company.Members.Values.OrderBy(member => RankOrder(company, member) ?? -1).ThenBy(member => member.Name)
                 .Select(member => new WGCompanyMember(member.Profile, member.Name, member.Rank,

@@ -600,6 +600,12 @@ namespace Content.Server.Database
                 .HasForeignKey(r => r.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<WolfgateCompanyRank>()
+                .HasOne(r => r.ParentRank)
+                .WithMany()
+                .HasForeignKey(r => r.ParentRankId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             modelBuilder.Entity<WolfgateCompanyMember>()
                 .HasOne(m => m.Company)
                 .WithMany(c => c.Members)
@@ -2377,7 +2383,7 @@ namespace Content.Server.Database
         public List<WolfgateCompanyMember> Members { get; set; } = null!;
     }
 
-    /// <summary>A rank in a company; lower order is higher rank.</summary>
+    /// <summary>A rank in a company, in a tree under the owner.</summary>
     public class WolfgateCompanyRank
     {
         [Key]
@@ -2386,6 +2392,11 @@ namespace Content.Server.Database
         public int CompanyId { get; set; }
         public WolfgateCompany Company { get; set; } = null!;
 
+        /// <summary>The rank this one answers to, which manages it; null for directly under the owner.</summary>
+        public int? ParentRankId { get; set; }
+        public WolfgateCompanyRank? ParentRank { get; set; }
+
+        /// <summary>Place in the company's list, which runs level by level from the owner; it sorts ranks and gives no authority.</summary>
         public int Order { get; set; }
 
         [Required, MaxLength(32)]
