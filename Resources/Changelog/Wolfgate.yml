@@ -14246,3 +14246,30 @@ Entries:
   id: 100863
   time: '2026-12-23T11:54:16.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1349
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Humans get quicker as they keep to one kind of job, up to 27% on the
+        fourth in a row. An icon shows how far in they are.
+    - type: Tweak
+      message: >-
+        A Human's first job of a kind is 15% shorter, down from 19%. Reloading,
+        stripping, cuffing, prying, hacking, cutting cables, unanchoring,
+        treating people and work on doors or guns stay at 15%. Oni keep 19%.
+    - type: Add
+      message: >-
+        Humans can lend a hand to someone nearby, which makes that person's next
+        job take 25% less time, or 35% less if they are another race.
+    - type: Add
+      message: >-
+        Humans can ask people to teach them their language. After three short
+        lessons they understand it for the rest of the round.
+    - type: Add
+      message: >-
+        Every race has its own greeting on the right-click menu, and the other
+        person can return it with a click. Humans can also use the other
+        person's.
+  id: 100864
+  time: '2026-12-23T12:05:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1347
