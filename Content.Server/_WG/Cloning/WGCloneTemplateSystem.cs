@@ -1,6 +1,7 @@
 using Content.Server._WG.BodyRig;
 using Content.Server._WG.EmoteVoices;
 using Content.Server._WG.Genitals;
+using Content.Server._WG.RaceSlime;
 using Content.Server._WG.Voice;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Voice;
@@ -23,6 +24,7 @@ public sealed partial class WGCloneTemplateSystem : EntitySystem
             EmoteVoices = _emoteVoice.GetVoices(body),
             EmotePitch = _emoteVoice.GetPitch(body),
             Body = _bodyRig.BodyOf(body),
+            OwnHeight = CompOrNull<WGReshapeComponent>(body)?.OwnHeight,
         };
 
         if (TryComp<SpeechVoiceComponent>(body, out var voice))
@@ -47,6 +49,8 @@ public sealed partial class WGCloneTemplateSystem : EntitySystem
     public void ApplyBody(EntityUid clone, WGCloneTemplate template)
     {
         _bodyRig.FitStored(clone, template.Body);
+        if (TryComp<WGReshapeComponent>(clone, out var reshape))
+            reshape.OwnHeight = template.OwnHeight;
     }
 
     /// <summary>Applies a template to a clone whose appearance is already set.</summary>

@@ -104,6 +104,7 @@
     - WGHemophagia
     - WGHemophagiaMasquerade
     - WGTheobromineTolerance
+    - WGClearThrough
 
 - type: wgTraitLayout
   id: SpeechTraits

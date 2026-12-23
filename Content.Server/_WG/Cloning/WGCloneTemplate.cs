@@ -26,4 +26,7 @@ public sealed class WGCloneTemplate
 
     /// <summary>The custom body, whose hash is in the appearance.</summary>
     public BodyRigData? Body;
+
+    /// <summary>The height a reshaped slime came with, or null for one that kept it.</summary>
+    public float? OwnHeight;
 }

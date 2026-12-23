@@ -9,8 +9,18 @@
   They exhale nitrous oxide and are unaffected by it.
   Their body can process 6 reagents at the same time instead of just 2.
 
-  Slimepeople have an **internal 2x3 storage inventory** inside of their slime membrane. Anyone can see what's inside and take it out of you without asking,
-  so be careful.
+<!-- WOLFGATE(RaceSlime): what the body can do -->  Slimepeople have an **internal 2x3 storage inventory** inside of their slime membrane. Anyone within 3 tiles who examines you sees what floats
+  in there, and anyone in reach can take it out without asking.
+
+  ## A Clear Body
+
+  - **Firm Up:** draw your body tight. Anyone else needs 4 seconds to work a hand in, you feel it, and stepping away stops them. A hand that is already in stays in. While firm you walk 10% slower and can't reach inside yourself. You go soft when you are out, asleep, stunned, cuffed or down, and have to firm up again yourself.
+  - **Soak up:** right-click a spill and press your bare hand to it for 3 seconds to drink up to 20 units, as long as your stomach has room. It acts on you like any drink: beer makes you tipsy and acid is your own fault. A puddle that is mostly water [color=#ffa500]stings[/color]. Traces of blood in it end up on you, where a forensic scanner finds them. You can't do it while cloaked.
+  - **You are what you drink:** 15 units of one strongly coloured drink tint you for 10 minutes, a third of the way at most and fading. Anyone who looks closely can tell which drink it was. The free Clear Through trait switches this off.
+  - **Reshape Yourself:** give yourself another hairstyle, or stretch or settle by up to 10%. Each change takes 15 seconds of standing still and some hunger, and everyone near sees it. Your hair has to be uncovered, and it doesn't work while you are cloaked. It lasts for the round and changes nothing else about you.
+  - **Set in jelly:** put a fruit, a slice of bread or a piece of cooked meat inside you, then right-click it there. After 4 minutes it is set in jelly in the colour of your slime. It costs 5 units of slime and some hunger, about what it adds to the food. Taking it out early stops it. Anyone who looks closely can read who made it. It can't be ground, chopped or put in a burger or sandwich.
+
+  ## Body and Health
 
   Slimepeople have slight accelerated regeneration compared to other humanoids. They're also capable of hardening their fists, and as such have stronger punches,
   although they punch a little slower.

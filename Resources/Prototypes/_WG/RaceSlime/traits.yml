@@ -1,0 +1,12 @@
+# Free: it only switches off the colour a Slime Person takes on from strong drinks.
+- type: trait
+  id: WGClearThrough
+  name: trait-wg-clear-through-name
+  description: trait-wg-clear-through-desc
+  category: Quirks
+  conditions:
+  - !type:IsSpeciesCondition
+    species: SlimePerson
+  effects:
+  - !type:RemCompsEffect
+    components: [ WGDrinkTint ]

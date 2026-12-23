@@ -1,0 +1,15 @@
+# What sets a Slime Person's body apart, on top of BaseMobSlimePerson.
+- type: entity
+  id: WGSlimeBody
+  abstract: true
+  components:
+  - type: WGFirmBody
+  - type: WGSoakUp
+    sting:
+      types:
+        Heat: 1
+  - type: WGDrinkTint
+    clear: [ Water, Holywater, Ice ]
+  - type: WGReshape
+  - type: WGJellyMaker
+    sets: [ Fruit, Bread ]
