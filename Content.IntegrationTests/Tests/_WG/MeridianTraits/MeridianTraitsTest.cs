@@ -29,6 +29,7 @@ public sealed class MeridianTraitsTest
         new[] { "WGDeaf", "WGPseudobulbarAffect", "WGIlluminated", "WGRadFiend", "WGHardenedSoles", "WGCanineTraits" },
         new[] { "WGFragility" },
         new[] { "WGAvianTraits" },
+        new[] { "WGReptilianTraits" },
     };
 
     [Test]
@@ -148,6 +149,13 @@ public sealed class MeridianTraitsTest
         await pair.CleanReturnAsync();
     }
 
+    private static readonly ProtoId<TraitPrototype>[] SpeciesAccentTraits =
+    {
+        "WGCanineTraits",
+        "WGAvianTraits",
+        "WGReptilianTraits",
+    };
+
     [Test]
     public async Task ExclusiveTraitsAreDropped()
     {
@@ -160,6 +168,16 @@ public sealed class MeridianTraitsTest
             var traits = new ProtoId<TraitPrototype>[] { "WGRadFiend", "WGFragility" };
             Assert.That(profile.GetValidTraits(traits, server.ProtoMan),
                 Is.EquivalentTo(new ProtoId<TraitPrototype>[] { "WGFragility" }));
+
+            for (var i = 0; i < SpeciesAccentTraits.Length; i++)
+            {
+                for (var j = i + 1; j < SpeciesAccentTraits.Length; j++)
+                {
+                    var pairing = new[] { SpeciesAccentTraits[i], SpeciesAccentTraits[j] };
+                    Assert.That(profile.GetValidTraits(pairing, server.ProtoMan), Has.Count.EqualTo(1),
+                        $"Only one species accent trait should be kept from {pairing[0]} and {pairing[1]}.");
+                }
+            }
         });
 
         await pair.CleanReturnAsync();

@@ -21,3 +21,6 @@ trait-wg-canine-traits-desc = You act like a dog and bark now and then when you 
 
 trait-wg-avian-traits-name = Avian Traits
 trait-wg-avian-traits-desc = You act like a bird and squawk now and then when you talk.
+
+trait-wg-reptilian-traits-name = Reptilian Traits
+trait-wg-reptilian-traits-desc = You hissss your s's like a reptilian.
