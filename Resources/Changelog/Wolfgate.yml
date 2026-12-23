@@ -14273,3 +14273,34 @@ Entries:
   id: 100864
   time: '2026-12-23T12:05:50.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1347
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added opt-in private interactions for consenting adult characters, with
+        personal boundaries and round blocks. Servers have to enable them.
+    - type: Add
+      message: >-
+        Added friendly actions such as hugs, headpats and high fives to private
+        interactions.
+    - type: Add
+      message: Added an Alcohol dependence trait.
+    - type: Add
+      message: >-
+        Being drunk now affects your hearing, speech, movement and pain, and
+        wears off with a hangover.
+    - type: Tweak
+      message: >-
+        Normal drinks keep you drunk for about twice as long, but it takes more
+        alcohol to vomit or be poisoned.
+    - type: Tweak
+      message: The Anatomy tab in the character creator is now part of the NSFW tab.
+    - type: Tweak
+      message: You now need to be within one tile of something to climb onto it.
+    - type: Tweak
+      message: Effects from different drugs now blend together.
+    - type: Fix
+      message: Reduced Motion now turns off the moving double vision from being drunk.
+  id: 100865
+  time: '2026-12-23T14:46:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1324
