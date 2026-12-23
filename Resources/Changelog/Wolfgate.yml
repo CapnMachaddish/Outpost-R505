@@ -14351,3 +14351,10 @@ Entries:
   id: 100868
   time: '2026-12-23T14:54:26.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1257
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: Added Reptilian Traits, a speech trait that makes you hiss your s's.
+  id: 100869
+  time: '2026-12-23T14:54:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1275
