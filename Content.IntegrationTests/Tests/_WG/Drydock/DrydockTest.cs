@@ -1,10 +1,12 @@
 #nullable enable
+using Content.IntegrationTests.Tests._WG.Cyborgs;
 using Content.IntegrationTests.Tests._WG.EngineCompat;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Server._Mono.ShipRepair;
 using Content.Server._NF.GameRule;
 using Content.Server._NF.Bank;
@@ -15,6 +17,7 @@ using Content.Server.Construction.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
+using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Bank.Components;
@@ -37,6 +40,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Maths;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -1765,6 +1769,78 @@ public sealed class DrydockTest
                 Assert.That(em.GetComponent<WGDrydockJobComponent>(console).Ship, Is.EqualTo(ship));
                 Assert.That(em.GetComponent<BankAccountComponent>(payer).Balance, Is.LessThan(startBalance), "The payer should be charged.");
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A repair an AI booked from a cyborg is paid once it is back in its core. One it booked is dropped when another player
+    /// drives the AI's cyborg.
+    /// </summary>
+    [Test]
+    public async Task AiBookingFollowsItsPlayer()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+        var minds = server.System<SharedMindSystem>();
+        var remotes = server.System<AiRemoteControlSystem>();
+        var session = pair.Player!;
+
+        EntityUid console = default, op = default, ship = default, brain = default, borg = default;
+        await server.WaitAssertion(() =>
+        {
+            (_, console, op, ship, _) = SetUpDamagedShip(pair, map.MapId);
+            server.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
+            brain = WGAiTestHelpers.SpawnAi(em, map.GridCoords);
+            borg = em.SpawnAttachedTo("BorgChassisEngineer", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f)));
+            em.EnsureComponent<AiRemoteControllerComponent>(borg);
+            minds.WipeMind(session.ContentData()?.Mind);
+            minds.TransferTo(minds.CreateMind(session.UserId).Owner, brain);
+        });
+        await pair.RunTicksSync(5);
+        await server.WaitPost(() => remotes.AiTakeControl(brain, borg));
+        await pair.RunTicksSync(5);
+
+        void Book() => drydock.Book(op, em.GetComponent<WGDrydockOperatorComponent>(op), ship, null, borg, null);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(session.AttachedEntity, Is.EqualTo(borg));
+            Book();
+            var booking = em.GetComponent<WGDrydockBookingComponent>(console);
+            Assert.That(booking.Payer, Is.EqualTo(brain), "The booking is the cyborg's, not the AI's.");
+
+            // As if someone else had booked it and this player had taken over the AI since.
+            booking.PayerUser = new NetUserId(Guid.NewGuid());
+        });
+        await RunUntil(pair, 30, 10, () => !em.HasComponent<WGDrydockBookingComponent>(console));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGDrydockBookingComponent>(console), Is.False, "Another player in the AI's cyborg kept the booking.");
+            Book();
+            Assert.That(em.HasComponent<WGDrydockBookingComponent>(console), Is.True);
+            remotes.ReturnMindIntoAi(borg);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitPost(() =>
+        {
+            Assert.That(session.AttachedEntity, Is.EqualTo(brain));
+            server.System<SharedTransformSystem>().SetWorldPosition(ship, BerthAHull);
+            server.System<SharedPhysicsSystem>().SetLinearVelocity(ship, Vector2.Zero);
+        });
+        await RunUntil(pair, 600, 10, () => em.HasComponent<WGDrydockJobComponent>(console));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGDrydockJobComponent>(console), "The booking failed once the AI was back in its core.");
+            Assert.That(em.GetComponent<WGDrydockJobComponent>(console).Payer, Is.EqualTo(brain));
+            Assert.That(em.GetComponent<WGDrydockJobComponent>(console).PayerUser, Is.EqualTo(session.UserId));
         });
 
         await pair.CleanReturnAsync();

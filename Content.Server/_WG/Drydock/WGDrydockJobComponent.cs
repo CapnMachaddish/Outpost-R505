@@ -1,6 +1,7 @@
 using System.Numerics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
+using Robust.Shared.Network;
 using Robust.Shared.ViewVariables;
 
 namespace Content.Server._WG.Drydock;
@@ -68,6 +69,14 @@ public sealed partial class WGDrydockJobComponent : Component
     [ViewVariables]
     public EntityUid? Payer;
 
+    /// <summary>Player in the payer's body as they paid, who a refund belongs to.</summary>
+    [ViewVariables]
+    public NetUserId? PayerUser;
+
+    /// <summary>The character of that player whose account paid: its slot, and its name in case the slot is reused.</summary>
+    [ViewVariables]
+    public (int Slot, string Name)? PayerCharacter;
+
     /// <summary>Items not started yet.</summary>
     public List<WGDrydockWorkItem> Pending = new();
 
@@ -86,9 +95,17 @@ public sealed partial class WGDrydockJobComponent : Component
     [ViewVariables]
     public int Skipped;
 
-    /// <summary>Credits refunded for skipped items.</summary>
+    /// <summary>Credits due back for skipped items. <see cref="RefundWaiting"/> and <see cref="RefundLost"/> say what of it wasn't paid.</summary>
     [ViewVariables]
     public int SkippedRefund;
+
+    /// <summary>Refunds of this job the bank hasn't taken yet.</summary>
+    [ViewVariables]
+    public int RefundWaiting;
+
+    /// <summary>Refunds of this job that couldn't be paid.</summary>
+    [ViewVariables]
+    public int RefundLost;
 
     /// <summary>Whether the job was paid in materials, so refunds return materials instead of credits.</summary>
     [ViewVariables]

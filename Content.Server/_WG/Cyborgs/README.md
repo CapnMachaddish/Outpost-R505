@@ -120,12 +120,35 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   (`net.pvs_evict_seconds`), such as during a long feed, and gets it back as a new entity; the system sends the movement
   relay again as the AI returns to it, or the client stops predicting the eye and it snaps about.
 - **Consoles**: the drydock consoles and terminal, and the TSFMC and PDV station administration consoles, take an AI
-  under the company, access and payment rules a person meets there. An AI has no bank account, so it can start only
-  work paid in materials or free. On a commanded ship the terminal takes only those with standing there. The mobile
+  under the company, access and payment rules a person meets there. On a commanded ship the terminal takes only those with standing there. The mobile
   drydock console has an AI wire, and cutting one closes the window an AI has open. An AI works machines on its core's
-  grid only, holopads and the airlock menu aside, and those marked `wgNeedsCamera` only while its cameras cover them
+  grid only, holopads and doors aside, and those marked `wgNeedsCamera` only while its cameras cover them
   (`SharedStationAiSystem.WGInReach`, checked on every message). The chop shop takes no AI. An AI with no company breaks hulls for its
   ship's company (`WGDrydockSystem.BreakerCompany`), so a faction can't use it on the faction's own ships.
+- **Doors** (`WGAiDoorSystem`): an AI works the doors of its own grid, and of the other grids of the same station, at
+  once. A docked ship is a station of its own, so its doors aren't the station AI's. On any other ship an AI gets
+  emergency access alone, on an airlock within three tiles of the crewmate it watches by body camera, after ten seconds
+  in which the door beeps. The crewmate has to be alive and someone the AI's overwatch console offers. That, the
+  distance, the AI wire, the power and the AI still having a player are checked every second and at the end.
+  The rule sits where every door menu message arrives (`SharedStationAiSystem.OnRadialMessage`), and the client's menu
+  only follows it. Each change goes to the admin log.
+- **Ship systems** (`WGAiSystemsMenuSystem`): one action lists the consoles on the core's grid the AI could click now,
+  with power, a whole AI wire and a camera on them, and picking one clicks it for the AI.
+- **Alarms** (`WGAiAlarmSystem`): the same menu lists the ship's latest alarms. Every three seconds, for ships with an
+  AI awake, it compares the rooms atmos has venting, burning tiles, APCs without supply and the people aboard with the
+  last look; what was so at the first look is no news. Each kind speaks at most once in 30 seconds, adding up. View Alarm
+  moves the AI's eye to the latest one, and mute stops the chat lines and the sound. A boarding is a living person or
+  cyborg who isn't the ship's owner, on its access list, in its linked crew or company, trusted by its command, of its
+  faction or the AI's, or its NPC crew. Animals don't count, nor the AI's own cyborg, cyborgs that were aboard before
+  the AI or before their player, or a crew member who comes back in a new body under the same name. A station takes
+  visitors, so there only someone of a company at war with it counts. Someone inside something, cloaked or disguised
+  raises nothing until they show themselves. Boarders are never named, and get a place only once a camera shows them.
+- **Bank**: the AI's brain carries `BankAccount`, so it pays from and is paid into the selected character of whoever is
+  playing it. That reaches vending machines, cargo order consoles, drydock berths and bookings, and what hails to the helm
+  demand. Shipyards refuse an AI, in its core or driving a borg (`ShipyardSystem.WgRefuses`). A drydock keeps the
+  character who paid, as a core can change hands before the job ends: a booking lapses then, and a refund goes to that
+  character. A booking is the AI's, whether it made it from its core or a borg, and is charged to whichever of them its
+  player is in when the ship arrives. The shift-end panel is closed to an AI (`WGShiftEndSystem.CanBank`).
 - **Spotlight** (`WGAiSpotlightSystem`): with the camera lights on, the AI's client lights the spot under its cursor.
   Nobody else sees that light, and photos leave it out.
 - **Hologram** (`WGAiHologramSystem`): an AI picks the figure holopads show for it from its Change Hologram action. The
@@ -143,8 +166,8 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   that the amount was added.
 `WGAiCoreTest` covers reopening, the borg exception, the profile name, the borg link, a core destroyed under a
 borg-bound AI, the overwatch view and the chassis company. `WGAiEyeTest` covers the replaced eye, the relay sent
-again, a borg on another planet layer and the holograms, and `WGAiConsoleTest` the consoles, whose hulls an AI may break
-and the cockpit.
+again, a borg on another planet layer and the holograms, `WGAiConsoleTest` the consoles, whose hulls an AI may break
+and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms, and `WGAiBankTest` the account.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -153,16 +176,23 @@ and the cockpit.
 
 ### Server
 
+- [`Content.Server/_WG/Cyborgs/AtmosphereSystem.WGAiAlarm.cs`](AtmosphereSystem.WGAiAlarm.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.ChargeUi.cs`](BorgSystem.ChargeUi.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.FirstHand.cs`](BorgSystem.FirstHand.cs)
+- [`Content.Server/_WG/Cyborgs/StationAiSystem.WGDoors.cs`](StationAiSystem.WGDoors.cs)
 - [`Content.Server/_WG/Cyborgs/StationSpawningSystem.BorgHat.cs`](StationSpawningSystem.BorgHat.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiAlarmsComponent.cs`](WGAiAlarmsComponent.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiAlarmSystem.cs`](WGAiAlarmSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiCoreGhostRoleSystem.cs`](WGAiCoreGhostRoleSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiDoorOverrideComponent.cs`](WGAiDoorOverrideComponent.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiDoorSystem.cs`](WGAiDoorSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiEyeSystem.cs`](WGAiEyeSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiHologramSystem.cs`](WGAiHologramSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiOverwatchEyeComponent.cs`](WGAiOverwatchEyeComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiOverwatchSystem.cs`](WGAiOverwatchSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiSystemsMenuSystem.cs`](WGAiSystemsMenuSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgAdultDescriptionSystem.cs`](WGBorgAdultDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgDescriptionSystem.cs`](WGBorgDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgIdCardServerSystem.cs`](WGBorgIdCardServerSystem.cs)
@@ -179,10 +209,13 @@ and the cockpit.
 - [`Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs`](../../../Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs)
 - [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Whitelist.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Whitelist.cs)
 - [`Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs`](../../../Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs)
+- [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGBody.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGBody.cs)
+- [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs)
+- [`Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgCartridgeSlotSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgCartridgeSlotSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs)
@@ -198,7 +231,10 @@ and the cockpit.
 
 - [`Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs`](../../../Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs)
 - [`Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs`](../../../Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs)
+- [`Content.Client/_WG/Cyborgs/StationAiSystem.WGDoors.cs`](../../../Content.Client/_WG/Cyborgs/StationAiSystem.WGDoors.cs)
 - [`Content.Client/_WG/Cyborgs/WGAiSpotlightSystem.cs`](../../../Content.Client/_WG/Cyborgs/WGAiSpotlightSystem.cs)
+- [`Content.Client/_WG/Cyborgs/WGAiSystemsBoundUserInterface.cs`](../../../Content.Client/_WG/Cyborgs/WGAiSystemsBoundUserInterface.cs)
+- [`Content.Client/_WG/Cyborgs/WGAiSystemsWindow.cs`](../../../Content.Client/_WG/Cyborgs/WGAiSystemsWindow.cs)
 - [`Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs`](../../../Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs)
 
 ### Integration tests
@@ -217,12 +253,16 @@ and the cockpit.
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgStackRefillTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgStackRefillTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/FactionBorgCardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/FactionBorgCardTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiBankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiBankTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiChatRecipientsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiChatRecipientsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTestSystem.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTestSystem.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiCoreTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGBorgRescueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGBorgRescueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGViperAssaultModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGViperAssaultModuleTest.cs)
 
@@ -230,6 +270,7 @@ and the cockpit.
 
 - [`Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_ship.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_ship.yml)
+- [`Resources/Prototypes/_WG/Cyborgs/ai_systems.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_systems.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/hats.yml`](../../../Resources/Prototypes/_WG/Cyborgs/hats.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/id.yml`](../../../Resources/Prototypes/_WG/Cyborgs/id.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/materials.yml`](../../../Resources/Prototypes/_WG/Cyborgs/materials.yml)
@@ -243,7 +284,10 @@ and the cockpit.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Cyborgs/ai_bank.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_bank.ftl)
+- [`Resources/Locale/en-US/_WG/Cyborgs/ai_doors.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_doors.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl)
+- [`Resources/Locale/en-US/_WG/Cyborgs/ai_systems.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_systems.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/description.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/description.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/hats.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/hats.ftl)
@@ -255,16 +299,20 @@ and the cockpit.
 
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): opens the description shown while the character plays a cyborg
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): the cyborg description follows the same setting
+- [`Content.Client/Silicons/StationAi/StationAiMenu.xaml.cs`](../../../Content.Client/Silicons/StationAi/StationAiMenu.xaml.cs): another ship's door gives an AI emergency access alone
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): what examining the character shows while they play a cyborg; empty for none.
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs)
   - a borg the AI already controlled stays reachable off the core's grid
+  - named first, so what hears the player arrive in the cyborg can tell that an AI drives it
   - lets this AI reconnect once the borg leaves the grid
   - list linked borgs off the core's grid too
 - [`Content.Server/_Rat/Overwatch/OverwatchSystem.cs`](../../_Rat/Overwatch/OverwatchSystem.cs)
+  - an AI watches only whom the console offers, as it can help them through doors
   - a reused component must send its new target to the client
   - a feed is seen at the default zoom limit, not an AI's
   - an AI's view returns to its remote eye
   - the client sees the feed end, so an AI's static returns
+  - whom a console lists, for an AI that watches them
 - [`Content.Server/Chat/Systems/ChatSystem.Emote.cs`](../../Chat/Systems/ChatSystem.Emote.cs)
   - resolve shared typed emotes against entity restrictions
   - grants on shared trigger words bypass availability, not entity restrictions
@@ -277,6 +325,7 @@ and the cockpit.
 - [`Content.Server/Silicons/Borgs/BorgSystem.Modules.cs`](../../Silicons/Borgs/BorgSystem.Modules.cs): start on a tool, not on an empty gripper hand
 - [`Content.Server/Silicons/StationAi/StationAiSystem.cs`](../../Silicons/StationAi/StationAiSystem.cs): a core whose hologram or eye was deleted no longer breaks every IC message
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): the hat picked in the cyborg's loadout
+- [`Content.Server/Station/Systems/StationSystem.cs`](../../Station/Systems/StationSystem.cs): a client is told which grids share a station
 - [`Content.Shared/_Common/Consent/ConsentComponent.cs`](../../../Content.Shared/_Common/Consent/ConsentComponent.cs): never saved with a ship; it is set again when a player takes the body, and the save failed on it
 - [`Content.Shared/_CorvaxNext/Silicons/Borgs/SharedAiRemoteControlSystem.cs`](../../../Content.Shared/_CorvaxNext/Silicons/Borgs/SharedAiRemoteControlSystem.cs)
   - a destroyed core leaves the AI in the borg instead of throwing on the deleted brain
@@ -301,9 +350,13 @@ and the cockpit.
   - the core hears when its eye is deleted
   - a cut AI wire also takes away the window an AI has open
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.Held.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.Held.cs)
+  - door menu commands are the AI's
+  - another ship's door gives an AI emergency access alone, and slowly; every change is logged
+  - every change is logged
   - an AI works only what its own ship or station carries
-  - an AI flying by the ship's cameras sees other hulls' airlocks, and those aren't its to work
+  - another ship's door only opens its menu beside the crewmate the AI is watching
 - [`Content.Shared/Silicons/StationAi/StationAiWhitelistComponent.cs`](../../../Content.Shared/Silicons/StationAi/StationAiWhitelistComponent.cs): a console that works on other ships or moves money
+- [`Content.Shared/Station/Components/StationMemberComponent.cs`](../../../Content.Shared/Station/Components/StationMemberComponent.cs): a client is told which grids share a station
 - [`Content.Shared/Storage/EntitySystems/DumpableSystem.cs`](../../../Content.Shared/Storage/EntitySystems/DumpableSystem.cs): only a carried container needs a hand, so borgs can dump structures and crates
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): Mapped Viper Group cyborg spawns beside the other Viper spawns.
 - [`Resources/Maps/_Mono/Test/dev_map.yml`](../../../Resources/Maps/_Mono/Test/dev_map.yml): Added a VG cyborg spawn point to the MonoDev test map.
@@ -323,7 +376,10 @@ and the cockpit.
   - Harpy noise emotes for xenoborgs
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Player/silicon.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/silicon.yml)
   - the AI picks its hologram
+  - the ship's consoles and alarms in one menu
+  - moves the AI's view to the latest alarm
   - the hologram menu
+  - the ship systems menu
   - passes TSF company readers (requisition station, overwatch console)
   - passes PDV company readers (requisition station, overwatch console)
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Robotics/borg_modules.yml): the same scanners as the standard RCD module
@@ -355,7 +411,11 @@ and the cockpit.
   - Harpy noise emotes for syndicate, faction, and xenoborgs
 - [`Resources/Prototypes/Entities/Mobs/Player/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/silicon.yml)
   - the AI picks its hologram
+  - the ship's consoles and alarms in one menu
+  - moves the AI's view to the latest alarm
   - the hologram menu
+  - the ship systems menu
+  - the account of the player's selected character, as for cyborgs
   - was PowerCellMedium, half an hour of work per charge
 - [`Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml)
   - gripper hands for cells, tanks, fuel, flatpacks, vehicle keys and materials, and one holding an ID card

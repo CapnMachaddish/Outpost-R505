@@ -2,10 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Audio;
-using Content.Server._WG.BankLedger;
 using Content.Server.Power.Components;
 using Content.Server.Radio.EntitySystems;
-using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Drydock;
 using Content.Shared.Popups;
 using Content.Shared.Radio.Components;
@@ -64,6 +62,7 @@ public sealed partial class WGDrydockSystem
 
         var curTime = _timing.CurTime;
         UpdateBookings(curTime);
+        UpdateRefunds(curTime);
         UpdateBerthLights(curTime);
         UpdateBlockers(curTime);
         UpdateVisits(curTime);
@@ -791,14 +790,10 @@ public sealed partial class WGDrydockSystem
             (_random.NextFloat() * 2f - 1f) * range);
     }
 
-    /// <summary>Banks a refund to the job's payer, if the payer still exists.</summary>
-    private void Refund(WGDrydockJobComponent job, int amount)
+    /// <summary>Banks a refund to the job's payer, and returns how much of it is paid now.</summary>
+    private int Refund(WGDrydockJobComponent job, int amount)
     {
-        if (amount <= 0 || job.Payer is not { } payer || TerminatingOrDeleted(payer))
-            return;
-
-        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-drydock"));
-        _bank.TryBankDeposit(payer, amount, false);
+        return amount > 0 && RefundPayer(job, amount) == WGDrydockRefund.Paid ? amount : 0;
     }
 
     /// <summary>
@@ -815,11 +810,12 @@ public sealed partial class WGDrydockSystem
             if (job.Refits.Count == 0)
                 ReturnShares(job.Ship);
 
-            Notify(console, comp, job, job.Skipped == 0
+            Notify(console, comp, job, WithUnpaid(job, job.Skipped == 0
                 ? Loc.GetString("drydock-console-finished", ("ship", Name(job.Ship)))
                 : job.PaidInMaterials
                     ? Loc.GetString("drydock-console-finished-skipped-materials", ("ship", Name(job.Ship)), ("count", job.Skipped), ("refund", FormatBill(job.SkippedMaterials, job.SkippedParts)))
-                    : Loc.GetString("drydock-console-finished-skipped", ("ship", Name(job.Ship)), ("count", job.Skipped), ("refund", job.SkippedRefund)));
+                    : Loc.GetString("drydock-console-finished-skipped", ("ship", Name(job.Ship)), ("count", job.Skipped),
+                        ("refund", Math.Max(0, job.SkippedRefund - job.RefundWaiting - job.RefundLost)))));
             _audio.PlayPvs(comp.ConfirmSound, console);
         }
         else
@@ -835,10 +831,10 @@ public sealed partial class WGDrydockSystem
             else
             {
                 var refund = job.Voucher != null ? 0 : (int) MathF.Floor(unfinished.Sum(i => i.Cost) * job.RefundScale);
-                Refund(job, refund);
+                var paid = Refund(job, refund);
                 OweCredit(job, unfinished);
                 ReturnVoucher(job);
-                Notify(console, comp, job, Loc.GetString(powerLost ? "drydock-console-aborted-power" : "drydock-console-aborted", ("refund", refund)));
+                Notify(console, comp, job, WithUnpaid(job, Loc.GetString(powerLost ? "drydock-console-aborted-power" : "drydock-console-aborted", ("refund", paid))));
             }
             _audio.PlayPvs(comp.DenySound, console);
         }

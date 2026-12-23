@@ -1,8 +1,10 @@
 using System.Linq;
 using Content.Server._WG.ShipCommand;
+using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.ShipCommand;
+using Content.Shared.Silicons.StationAi;
 
 namespace Content.Server._NF.Shipyard.Systems;
 
@@ -14,10 +16,16 @@ public sealed partial class ShipyardSystem
 
     [Dependency] private WGShipServiceSystem _wgShipServices = default!;
 
-    /// <summary>True, with a popup and the deny sound, when a shipyard aboard a commanded ship turns the customer away.</summary>
+    /// <summary>
+    /// True, with a popup and the deny sound, when a shipyard turns the customer away: anyone barred from a commanded
+    /// ship's, and an AI from every one, in its core or driving a borg.
+    /// </summary>
     private bool WgRefuses(EntityUid console, EntityUid customer, ShipyardConsoleComponent component)
     {
-        if (!_wgShipServices.Refuses(console, customer, out var reason))
+        string? reason;
+        if (HasComp<StationAiHeldComponent>(customer) || TryComp<AiRemoteControllerComponent>(customer, out var remote) && remote.AiHolder != null)
+            reason = Loc.GetString("wg-ai-shipyard-refused");
+        else if (!_wgShipServices.Refuses(console, customer, out reason))
             return false;
 
         ConsolePopup(customer, reason);

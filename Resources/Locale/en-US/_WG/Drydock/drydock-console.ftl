@@ -31,6 +31,8 @@ drydock-console-finished-skipped = Work complete on { $ship }. Skipped { $count 
 } the cranes couldn't do. Refunded: { $refund } cr.
 drydock-console-aborted = Ship left the berth. Unfinished work refunded: { $refund } cr.
 drydock-console-aborted-power = The cranes lost power. Unfinished work refunded: { $refund } cr.
+drydock-refund-waiting = Another { $amount } cr. will be refunded once the bank finishes a payment.
+drydock-refund-lost = { $amount } cr. could not be refunded.
 drydock-console-no-power = The cranes have no power.
 drydock-console-cranes-blocked = The cranes' arms are blocked.
 drydock-console-crane-busy = This crane is already working for another console.

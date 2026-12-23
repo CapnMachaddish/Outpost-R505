@@ -1,3 +1,5 @@
+using Robust.Shared.Network;
+
 namespace Content.Server._WG.Drydock;
 
 /// <summary>
@@ -9,8 +11,14 @@ public sealed partial class WGDrydockBookingComponent : Component
     /// <summary>Ship the work is booked for.</summary>
     public EntityUid Ship;
 
-    /// <summary>Actor who booked the work and pays for it.</summary>
+    /// <summary>Who booked the work and pays for it. For an AI in a cyborg, the AI.</summary>
     public EntityUid Payer;
+
+    /// <summary>Player in the payer's body as they booked. An AI core can change hands before the ship arrives.</summary>
+    public NetUserId? PayerUser;
+
+    /// <summary>The character of that player who is to pay.</summary>
+    public (int Slot, string Name)? PayerCharacter;
 
     /// <summary>Operator that took the booking.</summary>
     public EntityUid Operator;

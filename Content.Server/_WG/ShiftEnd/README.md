@@ -5,7 +5,7 @@ An emergency shift end for when a round has to stop early. An admin calls it wit
 already running), pays every station role its partial payday (`WGStationSalarySystem.SettleDuty`), calls off live
 contracts with their deposits back (`WGContractSystem.VoidAllActive`), and opens a panel for every player in a body
 with a bank account. Players who join or re-enter a body while it is called get the panel too, and an action reopens
-it. `wg_shiftend cancel` calls it off and recalls the countdown it started; `wg_shiftend status` reports.
+it. An AI gets no panel, in its core or driving a cyborg; a cyborg with a player of its own does. `wg_shiftend cancel` calls it off and recalls the countdown it started; `wg_shiftend status` reports.
 
 From the panel, from anywhere, a player can:
 

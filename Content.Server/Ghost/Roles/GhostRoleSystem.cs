@@ -317,6 +317,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (_ghostRoles.ContainsValue(role))
             return;
 
+        // WOLFGATE(Ghost) START: a role already being removed never unregisters again, and its entry broke the count once its body was gone
+        if (role.Comp.LifeStage > ComponentLifeStage.Running)
+            return;
+        // WOLFGATE END
+
         _ghostRoles[role.Comp.Identifier = GetNextRoleIdentifier()] = role;
         UpdateAllEui();
     }

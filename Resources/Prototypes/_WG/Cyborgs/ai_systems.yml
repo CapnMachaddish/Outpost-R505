@@ -1,0 +1,26 @@
+# An AI's menu of its ship's consoles and alarms (WGAiSystemsMenuSystem), and the jump to the latest alarm.
+
+- type: entity
+  id: WGActionAiSystems
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    useDelay: 1
+    priority: -4
+    itemIconStyle: BigAction
+    icon: _WG/FontAwesome/Solid/table-list.svg.192dpi.png
+    event: !type:WGAiSystemsActionEvent
+
+- type: entity
+  id: WGActionAiViewAlarm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    priority: -4
+    itemIconStyle: BigAction
+    icon: _WG/FontAwesome/Solid/magnifying-glass.svg.192dpi.png
+    event: !type:WGAiViewAlarmActionEvent

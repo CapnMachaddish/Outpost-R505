@@ -7,12 +7,15 @@ public abstract partial class SharedStationAiSystem
 {
     /// <summary>
     /// Whether an AI may still work a machine's window: one on its core's grid, and covered by its cameras if the machine
-    /// asks for that. Holopad calls and the airlock menu work across grids.
+    /// asks for that. Holopad calls work across grids, and the door menu has its own rule (<see cref="WGDoorInReach"/>).
     /// </summary>
     private bool WGInReach(EntityUid ai, Entity<StationAiWhitelistComponent> machine, Enum key)
     {
-        if (key is AiUi or HolopadUiKey)
+        if (key is HolopadUiKey)
             return true;
+
+        if (key is AiUi)
+            return WGDoorInReach(ai, machine);
 
         var xform = Transform(machine);
         if (xform.GridUid != Transform(ai).GridUid)

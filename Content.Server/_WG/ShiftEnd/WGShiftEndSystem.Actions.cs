@@ -20,7 +20,7 @@ public sealed partial class WGShiftEndSystem
     /// <summary>The body a player acts with from the panel, if it can bank.</summary>
     private EntityUid? Actor(ICommonSession session)
     {
-        return Active && session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body) ? body : null;
+        return Active && session.AttachedEntity is { } body && CanBank(body) ? body : null;
     }
 
     private void Tell(EntityUid body, string message)

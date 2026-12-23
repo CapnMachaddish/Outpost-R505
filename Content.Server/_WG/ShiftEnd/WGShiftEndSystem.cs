@@ -28,6 +28,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Stacks;
 using Robust.Server.Player;
 using Robust.Shared.Containers;
@@ -64,6 +65,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
     [Dependency] private SafetyDepositBoxSystem _boxes = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private GameTicker _ticker = default!;
@@ -220,13 +222,22 @@ public sealed partial class WGShiftEndSystem : EntitySystem
         _boxReads.Clear();
     }
 
-    /// <summary>Opens the panel for a player in a body with a bank account and gives that body the action to reopen it.</summary>
+    /// <summary>Whether a body can use the panel: one with a bank account, and no AI, in its core or driving a cyborg.</summary>
+    private bool CanBank(EntityUid body)
+    {
+        return HasComp<BankAccountComponent>(body) && _stationAi.WGAiIn(body) == null;
+    }
+
+    /// <summary>Opens the panel for a player in a body that can bank and gives that body the action to reopen it.</summary>
     public void Offer(ICommonSession session)
     {
-        if (session.Status != SessionStatus.InGame
-            || session.AttachedEntity is not { } body
-            || !HasComp<BankAccountComponent>(body))
+        if (session.Status != SessionStatus.InGame || session.AttachedEntity is not { } body)
+            return;
+
+        if (!CanBank(body))
         {
+            // An AI can go out in a cyborg whose own player had the action.
+            Revoke(body);
             return;
         }
 
@@ -251,7 +262,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
 
     private void OnAction(Entity<WGShiftEndActionsComponent> ent, ref WGShiftEndPanelActionEvent args)
     {
-        if (args.Handled || !Active || !_players.TryGetSessionByEntity(ent, out var session))
+        if (args.Handled || !Active || !CanBank(ent) || !_players.TryGetSessionByEntity(ent, out var session))
             return;
 
         args.Handled = true;
@@ -318,7 +329,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
             RoundId = _ticker.RoundId,
         };
 
-        if (session.AttachedEntity is not { } body || !HasComp<BankAccountComponent>(body))
+        if (session.AttachedEntity is not { } body || !CanBank(body))
             return state;
 
         state.Ironman = HasComp<IronmanComponent>(body);

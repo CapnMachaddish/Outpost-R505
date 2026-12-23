@@ -345,6 +345,10 @@ public sealed partial class StationSystem : SharedStationSystem
 
         var stationMember = EnsureComp<StationMemberComponent>(mapGrid);
         stationMember.Station = station;
+        // WOLFGATE(Cyborgs) START: a client is told which grids share a station
+        stationMember.WGStation = GetNetEntity(station);
+        Dirty(mapGrid, stationMember);
+        // WOLFGATE END
         stationData.Grids.Add(mapGrid);
         Dirty(station, stationData);
 

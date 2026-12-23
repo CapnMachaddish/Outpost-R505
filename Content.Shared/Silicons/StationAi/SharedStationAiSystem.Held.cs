@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Content.Shared._WG.Shuttles; // WOLFGATE(Cyborgs)
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction.Events;
@@ -116,15 +115,32 @@ public abstract partial class SharedStationAiSystem
         if (!TryGetEntity(ev.Entity, out var target))
             return;
 
+        // WOLFGATE(Cyborgs) START: door menu commands are the AI's
+        if (!TryComp(ev.Actor, out StationAiHeldComponent? aiComp))
+            return;
+        // WOLFGATE END
+
         // Validate AI core can interact.
-        if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) && !ValidateAi((ev.Actor, aiComp)))
+        if (!ValidateAi((ev.Actor, aiComp)))
         {
             ShowDeviceNotRespondingPopup(ev.Actor);
             return;
         }
 
+        // WOLFGATE(Cyborgs) START: another ship's door gives an AI emergency access alone, and slowly; every change is logged
+        if (!WGDoorActionNow(ev.Actor, target.Value, ev.Event))
+            return;
+
+        var before = WGReadDoor(target.Value);
+        // WOLFGATE END
+
         ev.Event.User = ev.Actor;
         RaiseLocalEvent(target.Value, (object) ev.Event);
+
+        // WOLFGATE(Cyborgs) START: every change is logged
+        if (WGReadDoor(target.Value) is var after && after != before)
+            WGLogDoorChange(ev.Actor, target.Value, before, after);
+        // WOLFGATE END
     }
 
     private void OnMessageAttempt(ref BoundUserInterfaceMessageAttempt ev) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
@@ -200,10 +216,8 @@ public abstract partial class SharedStationAiSystem
 
         var target = args.Target;
 
-        // WOLFGATE(Cyborgs) START: an AI flying by the ship's cameras sees other hulls' airlocks, and those aren't its to work
-        if (TryComp<ShuttleCameraComponent>(user, out var camera)
-            && camera.View != ShuttleCameraView.Helm
-            && Transform(target).GridUid != Transform(user).GridUid)
+        // WOLFGATE(Cyborgs) START: another ship's door only opens its menu beside the crewmate the AI is watching
+        if (!WGDoorInReach(user, target))
             return;
         // WOLFGATE END
 
