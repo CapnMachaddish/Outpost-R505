@@ -14051,3 +14051,36 @@ Entries:
   id: 100854
   time: '2026-12-23T04:24:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1334
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The parts silo and ammo loaders have a magnet. Alt-click them to switch
+        it on.
+    - type: Add
+      message: Robotic arms can feed a parts silo that has the automation upgrade.
+    - type: Add
+      message: Palm grapple and magnetic sole implants.
+    - type: Add
+      message: >-
+        A setting that lets the use key deploy the implant in your empty hand's
+        arm.
+    - type: Add
+      message: Alt-click a rapid piping device to pick the pipe layer it builds on.
+    - type: Add
+      message: Root-mint brew.
+    - type: Add
+      message: A crowbar moves a loose ship gun to a clear spot, even out of a wall.
+    - type: Tweak
+      message: Drydock repairs put your ship's loose machines back in place.
+    - type: Tweak
+      message: The Tapetum eyes' night vision is picked on a wheel.
+    - type: Tweak
+      message: >-
+        Ammo boxes put their next round in your free hand, and fill a bandolier
+        with one click.
+    - type: Tweak
+      message: Gun cases in the loadout menu show the gun and what comes with it.
+  id: 100855
+  time: '2026-12-23T04:49:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1302
