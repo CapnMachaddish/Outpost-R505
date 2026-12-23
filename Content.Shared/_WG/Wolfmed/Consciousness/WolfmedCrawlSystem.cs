@@ -86,6 +86,8 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
             if (TerminatingOrDeleted(body))
                 continue;
 
+            // The end of an EMP changes no wound, so a cybernetic leg would go on counting as lost.
+            _functionality.Refresh(body);
             _movement.RefreshMovementSpeedModifiers(body);
             // A part switched off with no damage to go with it (an EMP, a custom body's switch) raises nothing else
             // consciousness reads, so the lost legs would wait for some unrelated change.

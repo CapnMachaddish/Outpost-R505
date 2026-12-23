@@ -3,15 +3,23 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._WG.Wolfmed.Emp;
+using Content.Server.Atmos.Components;
+using Content.Server.Body.Components;
+using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Cybernetics;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Emp;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
+using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -138,6 +146,56 @@ public sealed class WolfmedEmpTest : WolfmedGameTest
         await Pulse();
         await Server.WaitAssertion(() => Assert.That(Heart(), Is.LessThan(rested), "a pulse after the interval did nothing."));
     }
+
+    /// <summary>Two cybernetic legs give out in a pulse and carry the body again when it ends, with nobody touching them.</summary>
+    [Test]
+    public async Task LegsWorkAgainAfterAnEmpTest()
+    {
+        var map = await CreateTestMap();
+        EntityUid cyborg = default;
+        await Server.WaitPost(() =>
+        {
+            cyborg = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            // The test map has no air.
+            SEntMan.RemoveComponent<BarotraumaComponent>(cyborg);
+            SEntMan.RemoveComponent<RespiratorComponent>(cyborg);
+            var legs = new Dictionary<WGAugmentPlace, WGAugmentChoice>
+            {
+                [WGAugmentSlot.LeftLeg] = new("WGAugmentCyberLeftLeg", null),
+                [WGAugmentSlot.RightLeg] = new("WGAugmentCyberRightLeg", null),
+            };
+            SEntMan.System<SharedHumanoidAppearanceSystem>()
+                .LoadProfile(cyborg, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(legs));
+        });
+        await RunSeconds(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Legs(cyborg).All(leg => SEntMan.HasComponent<CyberneticsComponent>(leg)), Is.True, "Precondition: flesh legs.");
+            Assert.That(SEntMan.HasComponent<WolfmedDownedComponent>(cyborg), Is.False, "Precondition: it is down already.");
+            SEntMan.System<SharedEmpSystem>().EmpPulse(map.GridCoords, 1f, 100f, System.TimeSpan.FromSeconds(2));
+        });
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<WolfmedDownedComponent>(cyborg), Is.True, "dead legs carried it."));
+        await RunSeconds(4);
+
+        await Server.WaitAssertion(() => Assert.Multiple(() =>
+        {
+            foreach (var leg in Legs(cyborg))
+            {
+                Assert.That(SEntMan.GetComponent<CyberneticsComponent>(leg).Disabled, Is.False, "the pulse never ended.");
+                Assert.That(SEntMan.GetComponent<BodyPartFunctionalityComponent>(leg).State,
+                    Is.Not.EqualTo(BodyPartFunctionalityState.Disabled), "a leg still counts as lost.");
+            }
+
+            Assert.That(SEntMan.GetComponent<WolfmedConsciousnessComponent>(cyborg).Cause, Is.Not.EqualTo(WolfmedCause.Legs));
+        }));
+    }
+
+    private EntityUid[] Legs(EntityUid body) =>
+        SEntMan.System<SharedBodySystem>().GetBodyChildrenOfType(body, BodyPartType.Leg).Select(leg => leg.Id).ToArray();
 
     private static FixedPoint2 Shock(IEntityManager entities, EntityUid uid) =>
         entities.GetComponent<DamageableComponent>(uid).Damage.DamageDict
