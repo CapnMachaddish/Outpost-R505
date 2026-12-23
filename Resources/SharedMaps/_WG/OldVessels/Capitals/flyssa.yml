@@ -14487,7 +14487,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -5.5,44.5
       parent: 1
-- proto: PlayerStationAiTSFMC
+- proto: WGShipAiCoreTSFMC
   entities:
   - uid: 1319
     components:

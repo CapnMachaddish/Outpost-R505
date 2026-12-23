@@ -44,6 +44,12 @@ external:
 # Each entry has a path (a file, a folder or a glob), the module it serves (null for a standalone edit) and a reason.
 # A licensed file needs an entry for every change; for other files an entry is optional and lists the edit in the docs.
 unmarked:
+  - path: Resources/SharedMaps/_Mono/Shuttles/TSF/luda.yml
+    module: AiCores
+    reason: The ship's AI core is the one that can be destroyed.
+  - path: Resources/Maps/_Mono/Supercapitals/chengdu.yml
+    module: AiCores
+    reason: The ship's AI core is the one that can be destroyed.
   # Every upstream guide page is converted to Markdown by Tools/_WG/Guidebook/pages_md.py; a marker on each would change
   # the page. Wolfgate edits inside a page keep their own markers.
   - path: Resources/ServerInfo/**/*.md

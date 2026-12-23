@@ -1,0 +1,78 @@
+# An AI core on a ship, or one a player builds, can be destroyed. Station cores have no Damageable and can't be.
+# List this parent first: among several parents the first one's components win.
+- type: entity
+  id: WGBaseShipAiCore
+  abstract: true
+  components:
+  - type: WGBreakableAiCore
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: WGShipAiCore
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2800
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  # Blasts ignore damage modifier sets, so this is what makes a breaching charge take 2 or 3.
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+  - type: Repairable
+    qualities:
+    - Welding
+    - Applicating
+    doAfterDelay: 15
+  - type: ExaminableDamage
+    messages: WGAiCoreMessages
+  # Acid would delete the core at once, past its health.
+  - type: Corrodible
+    isCorrodible: false
+  # The machine layer, so that bullets and lasers hit it instead of passing over.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+# The TSFMC core for ships; PlayerStationAiTSFMC stays the one on stations.
+- type: entity
+  id: WGShipAiCoreTSFMC
+  parent: [ WGBaseShipAiCore, PlayerStationAiTSFMC ]
+  suffix: Ghost Role, TSFMC, Ship
+
+# Armor penetration is ignored, so that slugs and guns with a high damage modifier still take minutes.
+- type: damageModifierSet
+  id: WGShipAiCore
+  ignoreArmorPierceFlags: [ Positive ]
+  coefficients:
+    Blunt: 0.5
+    Slash: 0.25
+    Piercing: 0.12
+    Shock: 1
+    Heat: 0.5
+    Structural: 0.02
+  flatReductions:
+    Blunt: 10
+    Slash: 20
+    Piercing: 10
+    Shock: 10
+    Heat: 20
+
+- type: examinableDamage
+  id: WGAiCoreMessages
+  messages:
+  - wg-ai-core-damaged-1
+  - wg-ai-core-damaged-2
+  - wg-ai-core-damaged-3
+  - wg-ai-core-damaged-4

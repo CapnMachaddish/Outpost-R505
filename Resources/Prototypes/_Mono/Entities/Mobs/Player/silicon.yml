@@ -360,7 +360,8 @@
 
 - type: entity
   id: PlayerStationAiRedacted
-  parent: PlayerStationAiEmpty
+  # WOLFGATE(AiCores): ship and player-built cores can be destroyed
+  parent: [ WGBaseShipAiCore, PlayerStationAiEmpty ]
   suffix: Ghost Role, Remnant
   components:
   - type: ContainerComp
@@ -455,7 +456,8 @@
 
 - type: entity
   id: PlayerStationAiVessel
-  parent: PlayerStationAiEmpty
+  # WOLFGATE(AiCores): ship and player-built cores can be destroyed
+  parent: [ WGBaseShipAiCore, PlayerStationAiEmpty ]
   suffix: Ghost Role, Vessel
   components:
   - type: ContainerComp

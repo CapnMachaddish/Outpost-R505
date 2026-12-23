@@ -132,6 +132,11 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
                 activeRadio.Channels = [.. stationAiActiveRadio.Channels];
         }
 
+        // WOLFGATE(AiCores) START: a device left behind by a destroyed core lost its back-to-AI action
+        if (aiRemoteComp.BackToAiActionEntity == null)
+            _actions.AddAction(entity, ref aiRemoteComp.BackToAiActionEntity, aiRemoteComp.BackToAiAction);
+        // WOLFGATE END
+
         _mind.ControlMob(ai, entity);
         aiRemoteComp.AiHolder = ai;
         aiRemoteComp.LinkedMind = mindId;
