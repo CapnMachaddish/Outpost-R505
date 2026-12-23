@@ -581,10 +581,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - The cargo request console comes linked to the bay's cargo telepad.
   - An APC cable reaches the fuel vendor, which had no power.
 - [`Resources/Maps/_Mono/POI/hokkaido.yml`](../../Resources/Maps/_Mono/POI/hokkaido.yml): Loose cable coils are ordinary ones; the cyborg coils mapped there stay in the hand at zero.
-- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../Resources/Maps/_Mono/POI/pdvhelios.yml)
-  - Helios mapping fixes for lighting, wallmounts and small layout tweaks.
-  - Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
-- [`Resources/Maps/_Mono/POI/pdvhelios_hw.yml`](../../Resources/Maps/_Mono/POI/pdvhelios_hw.yml): Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
+- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../Resources/Maps/_Mono/POI/pdvhelios.yml): Helios mapping fixes for lighting, wallmounts and small layout tweaks.
 - [`Resources/Maps/_Mono/POI/sevastopol.yml`](../../Resources/Maps/_Mono/POI/sevastopol.yml): The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.
 - [`Resources/Maps/_Mono/POI/tsfmc_industry.yml`](../../Resources/Maps/_Mono/POI/tsfmc_industry.yml): Stellar Blessing lighting, colour-coded distro, fire suit lockers and extinguishers.
 - [`Resources/Maps/Dungeon/haunted.yml`](../../Resources/Maps/Dungeon/haunted.yml): Removed every chasm.

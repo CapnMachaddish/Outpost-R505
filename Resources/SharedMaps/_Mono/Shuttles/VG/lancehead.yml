@@ -3379,7 +3379,7 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 759
     components:

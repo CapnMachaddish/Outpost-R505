@@ -7805,7 +7805,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -1.5,-16.5
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 893
     components:
@@ -7825,7 +7825,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -6.5,11.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 896
     components:
@@ -7839,7 +7839,7 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -6.5,12.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 898
     components:

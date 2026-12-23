@@ -7124,7 +7124,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 25.5,44.5
       parent: 588
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 499
     components:

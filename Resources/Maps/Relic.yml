@@ -14793,14 +14793,14 @@ entities:
     - type: Transform
       pos: 20.5,-14.5
       parent: 2
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 2449
     components:
     - type: Transform
       pos: 57.5,35.5
       parent: 2
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 2450
     components:

@@ -4372,7 +4372,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: 12.5093775,-2.403601
       parent: 818
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 344
     components:
@@ -4383,7 +4383,7 @@ entities:
     missingComponents:
     - Destructible
     - Construction
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 432
     components:

@@ -1794,7 +1794,7 @@ entities:
       parent: 1
     - type: Physics
       bodyType: Static
-- proto: ClosetWallN2Filled
+- proto: CabinetWallN2Filled
   entities:
   - uid: 228
     components:
@@ -1802,7 +1802,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 2.5,-0.5
       parent: 1
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 229
     components:

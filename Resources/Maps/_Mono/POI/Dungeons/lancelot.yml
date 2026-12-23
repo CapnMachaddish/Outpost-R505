@@ -13680,7 +13680,7 @@ entities:
     - type: Transform
       pos: -1.5,-14.5
       parent: 1
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 2009
     components:

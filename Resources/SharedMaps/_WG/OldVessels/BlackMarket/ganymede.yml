@@ -4249,7 +4249,7 @@ entities:
     - type: Transform
       pos: 1.5,-7.5
       parent: 1
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 528
     components:

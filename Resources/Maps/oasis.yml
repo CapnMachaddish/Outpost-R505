@@ -78898,7 +78898,7 @@ entities:
     - type: Transform
       pos: 36.5,50.5
       parent: 2
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 9503
     components:

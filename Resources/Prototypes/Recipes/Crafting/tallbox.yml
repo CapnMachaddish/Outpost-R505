@@ -43,7 +43,7 @@
   objectType: Structure
 
 - type: construction
-  id: ClosetWall
+  id: CabinetWall # WOLFGATE(Resprites): use the renamed maintenance cabinet entity
   name: wall closet
   graph: ClosetWall
   startNode: start

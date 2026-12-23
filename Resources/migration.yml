@@ -810,6 +810,24 @@ ClothingNeckCloakCe: ClothingNeckCloakWhiteCe
 ClothingNeckMantleCE: ClothingNeckMantleWhiteCE
 # WOLFGATE END
 
+# WOLFGATE(Resprites) START: migrate renamed wall cabinet prototypes
+ClosetWall: CabinetWall
+ClosetWallEmergency: CabinetWallO2
+ClosetWallEmergencyFilledRandom: CabinetWallO2FilledRandom
+ClosetWallFire: CabinetWallFire
+ClosetWallFireFilledRandom: CabinetWallFireFilledRandom
+ClosetWallMaintenanceFilledRandom: CabinetWallMaintenanceFilledRandom
+ClosetWallN2: CabinetWallN2
+ClosetWallN2Filled: CabinetWallN2Filled
+ClosetWallN2FilledRandom: CabinetWallN2FilledRandom
+ClosetWallO2: CabinetWallO2
+ClosetWallO2Filled: CabinetWallO2Filled
+ClosetWallO2FilledRandom: CabinetWallO2FilledRandom
+ClosetWallO2N2: CabinetWallO2N2
+ClosetWallO2N2Filled: CabinetWallO2N2Filled
+ClosetWallO2N2FilledRandom: CabinetWallO2N2FilledRandom
+# WOLFGATE END
+
 # WOLFGATE(ShipArmor) START: adamantite walls renamed to durasteel
 # 2026-11-03
 WFWallAdamantite: WGWallDurasteel

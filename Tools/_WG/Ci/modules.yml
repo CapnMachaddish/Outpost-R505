@@ -3352,27 +3352,192 @@ unmarked:
   - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/syndieelite.rsi/
     module: null
     reason: Vulpkanin sprites for Faction suits.
-  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
-    module: null
-    reason: Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
-  - path: Resources/Maps/_Mono/POI/pdvhelios_hw.yml
-    module: null
-    reason: Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
-  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
-    module: FactionBalance
-    reason: Three windoors that asked for pirate or Syndicate access now open to PDV access.
-  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg
-    module: Judges
-    reason: Sounds for BSO weapons
-  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg
-    module: Judges
-    reason: Sounds for BSO weapons
-  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg
-    module: Judges
-    reason: Sounds for BSO weapons
-  - path: Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/
-    module: Judges
-    reason: Port of Goobstation BSO shield
-  - path: Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/
-    module: Judges
-    reason: Port of Goobstation BSO mace
+  - path: Resources/Maps/Relic.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/reach.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/omega.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/oasis.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/convex.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/core.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Misc/terminal.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/gate.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/scrap-hauler.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/bison.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/train.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/flatline.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_crimson.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_box.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_amber.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/dart.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/arrivals.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_wode.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_rod.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_relic.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_plasma.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_lox.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_elkridge.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Shuttles/emergency_omega.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/saltern.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Ruins/abandoned_outpost.yml
+    module: Resprites
+    reason: Use the O2-specific random-filled wall closet prototype.
+  - path: Resources/Maps/Dungeon/lava_brig.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Ruins/ruined_prison_ship.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Salvage/engineering-chunk.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/Shuttles/ShuttleEvent/disaster_evacpod.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/Admin/minicentcomm.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/POI/Dungeons/derelictjupiter.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/POI/derelictdrillsite.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/legionnaire_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/neptune_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/ShuttleEvent/yukikaze_chimera.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_Mono/Supercapitals/jupiter.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/cave_factory.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/lava_brig.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Dungeon/lava_mercenary.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/POI/bahama.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Admin/fishbowl.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/canister.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/disciple.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/_NF/Shuttles/Scrap/point.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Maps/meta.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Bus/busdart.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/spessbite.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/tiger.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/windreign.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/zeros.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianExp/sabinemk2.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/skalpel.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMed/velios.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/kunai.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/MMC/yukikaze.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/SharedMaps/_Mono/Shuttles/World/ramdronemedium.yml
+    module: Resprites
+    reason: Use renamed fire-safety and maintenance wall cabinet prototypes.
+  - path: Resources/Textures/_NF/Structures/Storage/wall_locker.rsi/
+    module: Resprites
+    reason: Add fire-safety and maintenance cabinet sprite states.

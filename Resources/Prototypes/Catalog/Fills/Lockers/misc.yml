@@ -45,16 +45,6 @@
         tableId: FillLockerEmergencyStandard
 
 - type: entity
-  id: ClosetWallEmergencyFilledRandom
-  parent: ClosetWallEmergency
-  suffix: Filled, Random
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:NestedSelector
-        tableId: FillLockerEmergencyStandard
-
-- type: entity
   id: ClosetEmergencyN2FilledRandom
   parent: ClosetEmergencyN2
   suffix: Filled, Random
@@ -100,8 +90,8 @@
         tableId: FillLockerFireStandard
 
 - type: entity
-  id: ClosetWallFireFilledRandom
-  parent: ClosetWallFire
+  id: CabinetWallFireFilledRandom # WOLFGATE(Resprites): rename the fire wall cabinet variant
+  parent: CabinetWallFire # WOLFGATE(Resprites): use the NF fire wall cabinet
   suffix: Filled
   components:
   - type: EntityTableContainerFill
@@ -174,8 +164,8 @@
         tableId: MaintenanceLockerLoot
 
 - type: entity
-  id: ClosetWallMaintenanceFilledRandom
-  parent: ClosetWall
+  id: CabinetWallMaintenanceFilledRandom # WOLFGATE(Resprites): rename the maintenance wall cabinet variant
+  parent: CabinetWall # WOLFGATE(Resprites): use the NF maintenance wall cabinet
   suffix: Filled, Random
   components:
   - type: EntityTableContainerFill

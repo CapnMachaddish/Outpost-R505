@@ -1501,7 +1501,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 358
     components:

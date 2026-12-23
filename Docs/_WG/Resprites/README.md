@@ -441,6 +441,57 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 
 ## Non-modular edits
 
+- [`Resources/Maps/_Mono/Admin/minicentcomm.yml`](../../../Resources/Maps/_Mono/Admin/minicentcomm.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/POI/derelictdrillsite.yml`](../../../Resources/Maps/_Mono/POI/derelictdrillsite.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/POI/Dungeons/derelictjupiter.yml`](../../../Resources/Maps/_Mono/POI/Dungeons/derelictjupiter.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/ShuttleEvent/legionnaire_chimera.yml`](../../../Resources/Maps/_Mono/ShuttleEvent/legionnaire_chimera.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/ShuttleEvent/neptune_chimera.yml`](../../../Resources/Maps/_Mono/ShuttleEvent/neptune_chimera.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/ShuttleEvent/yukikaze_chimera.yml`](../../../Resources/Maps/_Mono/ShuttleEvent/yukikaze_chimera.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_Mono/Supercapitals/jupiter.yml`](../../../Resources/Maps/_Mono/Supercapitals/jupiter.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Dungeon/cave_factory.yml`](../../../Resources/Maps/_NF/Dungeon/cave_factory.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Dungeon/lava_brig.yml`](../../../Resources/Maps/_NF/Dungeon/lava_brig.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Dungeon/lava_mercenary.yml`](../../../Resources/Maps/_NF/Dungeon/lava_mercenary.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/POI/bahama.yml`](../../../Resources/Maps/_NF/POI/bahama.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Shuttles/Admin/fishbowl.yml`](../../../Resources/Maps/_NF/Shuttles/Admin/fishbowl.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Shuttles/Scrap/bison.yml`](../../../Resources/Maps/_NF/Shuttles/Scrap/bison.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/_NF/Shuttles/Scrap/canister.yml`](../../../Resources/Maps/_NF/Shuttles/Scrap/canister.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Shuttles/Scrap/disciple.yml`](../../../Resources/Maps/_NF/Shuttles/Scrap/disciple.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Shuttles/Scrap/point.yml`](../../../Resources/Maps/_NF/Shuttles/Scrap/point.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/_NF/Shuttles/Scrap/scrap-hauler.yml`](../../../Resources/Maps/_NF/Shuttles/Scrap/scrap-hauler.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/convex.yml`](../../../Resources/Maps/convex.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/core.yml`](../../../Resources/Maps/core.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Dungeon/lava_brig.yml`](../../../Resources/Maps/Dungeon/lava_brig.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/gate.yml`](../../../Resources/Maps/gate.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/meta.yml`](../../../Resources/Maps/meta.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/Misc/terminal.yml`](../../../Resources/Maps/Misc/terminal.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/oasis.yml`](../../../Resources/Maps/oasis.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/omega.yml`](../../../Resources/Maps/omega.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/reach.yml`](../../../Resources/Maps/reach.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Relic.yml`](../../../Resources/Maps/Relic.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Ruins/abandoned_outpost.yml`](../../../Resources/Maps/Ruins/abandoned_outpost.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Ruins/ruined_prison_ship.yml`](../../../Resources/Maps/Ruins/ruined_prison_ship.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/saltern.yml`](../../../Resources/Maps/saltern.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Salvage/engineering-chunk.yml`](../../../Resources/Maps/Salvage/engineering-chunk.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/Shuttles/arrivals.yml`](../../../Resources/Maps/Shuttles/arrivals.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/dart.yml`](../../../Resources/Maps/Shuttles/dart.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency.yml`](../../../Resources/Maps/Shuttles/emergency.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_amber.yml`](../../../Resources/Maps/Shuttles/emergency_amber.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_box.yml`](../../../Resources/Maps/Shuttles/emergency_box.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_crimson.yml`](../../../Resources/Maps/Shuttles/emergency_crimson.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_elkridge.yml`](../../../Resources/Maps/Shuttles/emergency_elkridge.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_lox.yml`](../../../Resources/Maps/Shuttles/emergency_lox.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_omega.yml`](../../../Resources/Maps/Shuttles/emergency_omega.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_plasma.yml`](../../../Resources/Maps/Shuttles/emergency_plasma.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_relic.yml`](../../../Resources/Maps/Shuttles/emergency_relic.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_rod.yml`](../../../Resources/Maps/Shuttles/emergency_rod.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/emergency_wode.yml`](../../../Resources/Maps/Shuttles/emergency_wode.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/ShuttleEvent/disaster_evacpod.yml`](../../../Resources/Maps/Shuttles/ShuttleEvent/disaster_evacpod.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/Maps/Shuttles/ShuttleEvent/flatline.yml`](../../../Resources/Maps/Shuttles/ShuttleEvent/flatline.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml`](../../../Resources/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/Maps/train.yml`](../../../Resources/Maps/train.yml): Use the O2-specific random-filled wall closet prototype.
+- [`Resources/migration.yml`](../../../Resources/migration.yml)
+  - GoobStation command cloak and mantle resprites renamed the chief engineer's set
+  - migrate renamed wall cabinet prototypes
 - [`Resources/migration.yml`](../../../Resources/migration.yml): GoobStation command cloak and mantle resprites renamed the chief engineer's set
 - [`Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml): modern tgstation Ripley sprites
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml): build steps that end in the modern tgstation sprite
@@ -462,6 +513,14 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
   - Repathed
   - Needed to not crash
   - Lattice's three placement weights would pick missing variants
+- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/locker_wallmount.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/locker_wallmount.yml)
+  - use the renamed N2 cabinet prototype
+  - rename the N2 filled cabinet prototype
+  - use the renamed mixed-gas cabinet prototype
+  - rename the mixed-gas filled cabinet prototype
+  - Moves the O2 locker to use the O2-specific base instead of the generic wall locker base, which was clashing with the resprited locker. Also for some reason the random version was in a completely different yml file than the standard filled one, so it was moved here for consistency.
+  - use the renamed O2 cabinet prototype
+  - rename the O2 filled cabinet prototype
 - [`Resources/Prototypes/_NF/Entities/Mobs/Corpses/loadouts.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Corpses/loadouts.yml)
   - GoobStation cloak resprite renamed the chief engineer's cloak
   - GoobStation mantle resprite renamed the chief engineer's mantle
@@ -477,6 +536,11 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
   - Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
   - Changed color of the locker to match IRE fuel canisters.
   - Changed the displayed decal to better fit with the resprited icon.
+  - rename the O2 wall cabinet prototype
+  - Adjusted offset to match the new resprited locker sprite.
+  - rename the N2 wall cabinet prototype
+  - rename the mixed-gas wall cabinet prototype
+  - move the maintenance and fire cabinets to the NF wall-locker sprites for consistency with the other cabinets.
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department.yml)
   - Changed shader to unshaded to make the locker's lock glow in the dark.
   - Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
@@ -493,6 +557,11 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/Prototypes/Catalog/Cargo/cargo_engineering.yml`](../../../Resources/Prototypes/Catalog/Cargo/cargo_engineering.yml): RCD sprite without the old one drawn underneath
 - [`Resources/Prototypes/Catalog/Cargo/cargo_service.yml`](../../../Resources/Prototypes/Catalog/Cargo/cargo_service.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Catalog/Fills/Lockers/dressers.yml`](../../../Resources/Prototypes/Catalog/Fills/Lockers/dressers.yml): GoobStation cloak resprite renamed the chief engineer's cloak
+- [`Resources/Prototypes/Catalog/Fills/Lockers/misc.yml`](../../../Resources/Prototypes/Catalog/Fills/Lockers/misc.yml)
+  - rename the fire wall cabinet variant
+  - use the NF fire wall cabinet
+  - rename the maintenance wall cabinet variant
+  - use the NF maintenance wall cabinet
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/engidrobe.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/engidrobe.yml): GoobStation resprites renamed the chief engineer's cloak and mantle
 - [`Resources/Prototypes/Entities/Clothing/Head/hats.yml`](../../../Resources/Prototypes/Entities/Clothing/Head/hats.yml): GoobStation beret resprite
 - [`Resources/Prototypes/Entities/Clothing/Neck/cloaks.yml`](../../../Resources/Prototypes/Entities/Clothing/Neck/cloaks.yml)
@@ -523,7 +592,10 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
   - Mono fuckup, which makes global build fail.
 - [`Resources/Prototypes/Entities/Structures/Storage/Closets/Lockers/base_structurelockers.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/Lockers/base_structurelockers.yml): Port closet sprite mappings from upstream respritening batches.
 - [`Resources/Prototypes/Entities/Structures/Storage/Closets/Lockers/lockers.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/Lockers/lockers.yml): Port closet sprite mappings from upstream respritening batches.
-- [`Resources/Prototypes/Entities/Structures/Storage/Closets/wall_lockers.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/wall_lockers.yml): Port closet sprite mappings from upstream respritening batches.
+- [`Resources/Prototypes/Entities/Structures/Storage/Closets/wall_lockers.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/wall_lockers.yml)
+  - Port closet sprite mappings from upstream respritening batches.
+  - Removes an unused entity that overlaps with the new resprited one.
+  - Removes an unused entity.
 - [`Resources/Prototypes/Entities/Structures/Storage/Closets/wardrobe.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/wardrobe.yml): Port closet sprite mappings from upstream respritening batches.
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/switch.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/switch.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Entities/Tiles/lava.yml`](../../../Resources/Prototypes/Entities/Tiles/lava.yml)
@@ -551,6 +623,8 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/Prototypes/Recipes/Construction/Graphs/structures/conveyor.yml`](../../../Resources/Prototypes/Recipes/Construction/Graphs/structures/conveyor.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Recipes/Construction/machines.yml`](../../../Resources/Prototypes/Recipes/Construction/machines.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Recipes/Construction/structures.yml`](../../../Resources/Prototypes/Recipes/Construction/structures.yml): Imp Sprite Ports
+- [`Resources/Prototypes/Recipes/Crafting/Graphs/storage/tallbox.yml`](../../../Resources/Prototypes/Recipes/Crafting/Graphs/storage/tallbox.yml): use the renamed maintenance cabinet entity
+- [`Resources/Prototypes/Recipes/Crafting/tallbox.yml`](../../../Resources/Prototypes/Recipes/Crafting/tallbox.yml): use the renamed maintenance cabinet entity
 - [`Resources/Prototypes/Research/civilianservices.yml`](../../../Resources/Prototypes/Research/civilianservices.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Research/industrial.yml`](../../../Resources/Prototypes/Research/industrial.yml): Imp Sprite Ports
 - [`Resources/Prototypes/Roles/Jobs/Fun/visitors_startinggear.yml`](../../../Resources/Prototypes/Roles/Jobs/Fun/visitors_startinggear.yml)
@@ -574,7 +648,22 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
   - Repathed
   - Wizden resprite; variant count kept so saved maps don't show error tiles.
   - Added variants
+- [`Resources/SharedMaps/_Mono/Shuttles/Bus/busdart.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Bus/busdart.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/spessbite.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/spessbite.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/tiger.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/tiger.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/windreign.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/windreign.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/zeros.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/zeros.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianExp/sabinemk2.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianExp/sabinemk2.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMed/skalpel.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianMed/skalpel.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMed/velios.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianMed/velios.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMil/kunai.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianMil/kunai.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/MMC/yukikaze.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/MMC/yukikaze.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
+- [`Resources/SharedMaps/_Mono/Shuttles/World/ramdronemedium.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/World/ramdronemedium.yml): Use renamed fire-safety and maintenance wall cabinet prototypes.
 - [`Resources/Textures/_Impstation/Structures/`](../../../Resources/Textures/_Impstation/Structures/): Impstation structure resprites (thermomachines, cryo pod, cryosleep, hydro tray, conveyor, fax, stasis bed, suit storage).
+- [`Resources/Textures/_NF/Structures/Storage/wall_locker.rsi/`](../../../Resources/Textures/_NF/Structures/Storage/wall_locker.rsi/): Add fire-safety and maintenance cabinet sprite states.
 - [`Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/`](../../../Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/): Wall lockers resprited as four-directional sprites that match the walls.
 
 <!-- WOLFGATE-GENERATED END -->

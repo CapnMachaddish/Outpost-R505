@@ -3338,7 +3338,7 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 425
     components:

@@ -2333,7 +2333,7 @@ entities:
     - type: Transform
       pos: 4.5,-5.5
       parent: 1
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 252
     components:
@@ -2347,7 +2347,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -1.5,3.5
       parent: 1
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 247
     components:

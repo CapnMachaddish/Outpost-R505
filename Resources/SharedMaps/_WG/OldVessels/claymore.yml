@@ -4860,7 +4860,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 88
     components:

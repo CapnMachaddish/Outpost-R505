@@ -30372,7 +30372,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -29.5,-7.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 10715
     components:
@@ -30385,7 +30385,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -31.5,-13.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 4753
     components:
@@ -30413,7 +30413,7 @@ entities:
           Oxygen: 1.8856695
           Nitrogen: 7.0937095
         immutable: False
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 4756
     components:
@@ -30450,7 +30450,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,-0.5
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 4762
     components:

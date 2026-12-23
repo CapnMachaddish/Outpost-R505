@@ -32824,7 +32824,7 @@ entities:
           occludes: True
           ents:
           - 9555
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 12375
     components:
@@ -32849,7 +32849,7 @@ entities:
         - 0
         - 0
         - 0
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 11745
     components:

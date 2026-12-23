@@ -204,28 +204,39 @@
 
 # region Emergency
 - type: entity
-  parent: [ ClosetWallN2, StorageFillN2Random ]
-  id: ClosetWallN2FilledRandom
+  parent: [ CabinetWallN2, StorageFillN2Random ] # WOLFGATE(Resprites): use the renamed N2 cabinet prototype
+  id: CabinetWallN2FilledRandom # WOLFGATE(Resprites): rename the N2 filled cabinet prototype
   suffix: Filled, Random
 
 - type: entity
-  parent: [ ClosetWallO2N2, StorageFillO2N2Random ]
-  id: ClosetWallO2N2FilledRandom
+  parent: [ CabinetWallO2N2, StorageFillO2N2Random ] # WOLFGATE(Resprites): use the renamed mixed-gas cabinet prototype
+  id: CabinetWallO2N2FilledRandom # WOLFGATE(Resprites): rename the mixed-gas filled cabinet prototype
   suffix: Filled, Random
 
+# WOLFGATE(Resprites): Moves the O2 locker to use the O2-specific base instead of the generic wall locker base, which was clashing with the resprited locker. Also for some reason the random version was in a completely different yml file than the standard filled one, so it was moved here for consistency.
 - type: entity
-  parent: [ ClosetWallN2, StorageFillN2 ]
-  id: ClosetWallN2Filled
+  parent: CabinetWallO2 # WOLFGATE(Resprites): use the renamed O2 cabinet prototype
+  id: CabinetWallO2FilledRandom # WOLFGATE(Resprites): rename the O2 filled cabinet prototype
+  suffix: Filled, Random
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: FillLockerEmergencyStandard
+
+- type: entity
+  parent: [ CabinetWallO2, StorageFillO2 ] # WOLFGATE(Resprites): use the renamed O2 cabinet prototype
+  id: CabinetWallO2Filled # WOLFGATE(Resprites): rename the O2 filled cabinet prototype
   suffix: Filled
 
 - type: entity
-  parent: [ ClosetWallO2N2, StorageFillO2N2 ]
-  id: ClosetWallO2N2Filled
+  parent: [ CabinetWallN2, StorageFillN2 ] # WOLFGATE(Resprites): use the renamed N2 cabinet prototype
+  id: CabinetWallN2Filled # WOLFGATE(Resprites): rename the N2 filled cabinet prototype
   suffix: Filled
 
 - type: entity
-  parent: [ ClosetWallEmergency, StorageFillO2 ]
-  id: ClosetWallO2Filled
+  parent: [ CabinetWallO2N2, StorageFillO2N2 ] # WOLFGATE(Resprites): use the renamed mixed-gas cabinet prototype
+  id: CabinetWallO2N2Filled # WOLFGATE(Resprites): rename the mixed-gas filled cabinet prototype
   suffix: Filled
 
 # endregion
@@ -297,6 +308,6 @@
   suffix: Empty, Frontier
   parent:
   - LockerWallColorHydroponics
-  - BaseStructureWallmount  
+  - BaseStructureWallmount
   name: botanist wall locker
 # endregion

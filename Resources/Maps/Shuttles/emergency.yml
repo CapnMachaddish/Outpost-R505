@@ -1116,14 +1116,14 @@ entities:
     - type: Transform
       pos: -3.5,-0.5
       parent: 410
-- proto: ClosetWallEmergencyFilledRandom
+- proto: CabinetWallO2FilledRandom
   entities:
   - uid: 408
     components:
     - type: Transform
       pos: -6.5,10.5
       parent: 410
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 409
     components:

@@ -204,6 +204,7 @@
   - type: Transform
     anchored: true
   - type: Sprite # TODO: add sprite for maintenance panel open
+    offset: 0, -0.09375
     drawdepth: WallMountedItems
     sprite: Structures/Power/substation.rsi
     layers:

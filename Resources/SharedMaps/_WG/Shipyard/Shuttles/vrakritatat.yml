@@ -9339,7 +9339,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,-40.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 2912
     components:
