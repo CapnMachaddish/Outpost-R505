@@ -14171,3 +14171,25 @@ Entries:
   id: 100860
   time: '2026-12-23T10:06:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1305
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Adult items, an adult vending machine, two adult drugs, a trait and
+        adult bar drinks, all behind the Adult content setting. With it off you
+        see plain items and plain drinks, the machine doesn't open and none of
+        it affects you.
+    - type: Tweak
+      message: Photos show adult items and masks as the plain ones.
+    - type: Add
+      message: >-
+        Nine more bar drinks for everyone, such as holy vice and the holiday
+        spirit.
+    - type: Tweak
+      message: >-
+        The ball gags, ring gag, leather whip and latex gas mask look like a
+        plain mask to anyone with Adult content off, and only someone with it on
+        can wear them.
+  id: 100861
+  time: '2026-12-23T10:08:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1328
