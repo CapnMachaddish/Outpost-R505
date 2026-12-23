@@ -319,6 +319,51 @@ public sealed class WolfmedCombatRecoveryTest : WolfmedGameTest
             Assert.That(vitals.PainFaintUntil, Is.GreaterThan(deadline ?? SGameTiming.CurTime), "A new wound no longer faints.");
         });
 
+    /// <summary>
+    /// A fire's last hit puts a settled burn's pain back up to its floor just after the fire is out. That neither extends
+    /// a faint nor starts another; pain from something new still does.
+    /// </summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public Task BurnPainReturningAfterTheFireIsNoFreshInjury(bool duringFaint) =>
+        WithPatient("MobHuman", (s, body, _) =>
+        {
+            var flammable = SEntMan.System<FlammableSystem>();
+            var pain = SEntMan.System<PainSystem>();
+            var torso = s.Part(body, BodyPartType.Torso);
+            Assert.That(SEntMan.System<WoundSystem>().CreateOrMergeWound(torso, "BurnWound", 100), Is.Not.Null);
+            flammable.SetFireStacks(body, 5, ignite: true);
+            // The torso's burn has settled well under the floor it holds.
+            pain.SetPain(torso, 40);
+            pain.SetPain(s.Part(body, BodyPartType.Head), 120);
+            pain.SetPain(s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Right), 60);
+            // The body's own pain is at its cap by now, so the arm's doesn't have it checked again.
+            s.Consciousness.Refresh(body);
+            var vitals = s.Vitals(body);
+            Assert.That(vitals.PainFaintUntil, Is.Not.Null);
+
+            vitals.PainFaintStart = SGameTiming.CurTime - TimeSpan.FromSeconds(1);
+            if (!duringFaint)
+            {
+                vitals.PainFaintUntil = SGameTiming.CurTime;
+                s.Consciousness.Refresh(body);
+                Assert.That(vitals.PainFaintUntil, Is.Null);
+            }
+
+            var deadline = vitals.PainFaintUntil;
+            flammable.Extinguish(body);
+            s.Consciousness.Refresh(body);
+            var before = s.Consciousness.GetUncappedPain(body);
+            pain.RecoverPain(torso, 1f);
+            s.Consciousness.Refresh(body);
+            Assert.That(s.Consciousness.GetUncappedPain(body) - before, Is.GreaterThan(40f), "The burn's pain did not come back.");
+            Assert.That(vitals.PainFaintUntil, Is.EqualTo(deadline), "Pain the fire left counted as an injury.");
+
+            pain.SetPain(s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Left), 60);
+            s.Consciousness.Refresh(body);
+            Assert.That(vitals.PainFaintUntil, Is.GreaterThan(deadline ?? SGameTiming.CurTime), "New pain no longer faints.");
+        });
+
     [Test]
     public async Task RecoveryEndsBeforeNextRegularPoll()
     {

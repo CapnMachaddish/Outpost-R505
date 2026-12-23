@@ -558,7 +558,14 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         var rise = summed >= comp.PainFaintBaseline + enough;
         // Burns can raise both pain and fluid loss without a new physical injury, and the pain outlasts the fire.
         var burning = TryComp(body, out FlammableComponent? fire) && fire.OnFire;
-        comp.PainFaintFireLevel = burning ? summed : MathF.Min(comp.PainFaintFireLevel, summed);
+        // A hit puts a settled burn's floor back whole and the pain follows within the second, by when the fire may be
+        // out, so what the burns have yet to put back is the fire's too.
+        if (burning || comp.PainFaintFireLevel > 0f)
+        {
+            var left = summed + PainToReturn(body);
+            comp.PainFaintFireLevel = burning ? left : MathF.Min(comp.PainFaintFireLevel, left);
+        }
+
         var freshInjury = rise && (woundSeverity > comp.FaintTraumaBaseline ||
                                    !burning && summed >= comp.PainFaintFireLevel + enough);
 
@@ -711,6 +718,19 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
             if (TryComp(part, out PainComponent? pain) &&
                 !HasComp<Content.Shared._WG.Synthetics.WGIsolatedPartComponent>(part))
                 total += ReadPain(body, (part, pain)).Float();
+        }
+
+        return total;
+    }
+
+    /// <summary>What the body's pain would still gain if every part climbed to the whole floor its wounds hold.</summary>
+    private float PainToReturn(EntityUid body)
+    {
+        var total = 0f;
+        foreach (var (part, _) in _body.GetBodyChildren(body))
+        {
+            if (TryComp(part, out PainComponent? pain))
+                total += MathF.Max(0f, FixedPoint2.Min(pain.WoundPain, pain.SoftPainCap).Float() - pain.Value.Float());
         }
 
         return total;

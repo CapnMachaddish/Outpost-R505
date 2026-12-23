@@ -49,7 +49,8 @@ man who has fallen:
   from anyone (`forget`). Where those steps are 45 tiles from every player and unseen (`standing`) the squad is put
   straight onto them, one squad a think, so the line is found manned by whoever walks up to it. Nearer than that a
   squad forms on the reserve or support line, as far back and as unseen, a man or two at a time, and walks up; that
-  is how the dead are replaced.
+  is how the dead are replaced. Squads come up 18 to 30 seconds apart, but a party with none of an army's squads
+  within 40 tiles of it (`party`) gets one at once, even when four others farther along the line count as its own.
 - Out of sight is a real check: never within 14 tiles of a player (`near`), and inside a player's view (17 tiles to
   the corner of the widest screen, times their zoom, plus however far a scope pushes their eye, `view`) only with
   something solid in the way, as a trench's banks are. A squad still gathering when someone comes in sight finishes somewhere else.

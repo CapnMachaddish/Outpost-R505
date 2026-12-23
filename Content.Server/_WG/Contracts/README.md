@@ -360,7 +360,8 @@ the carrier. The client joins the two through `WGContractInbox`.
 - `WGContractClear` (Bounty): a wreck with `targets` (carp nests, which keep spawning carp) and `infestation`; done once
   every target is destroyed. On a planet the targets are creature dens (`WGContractDen`): while a player is within
   `range`, a den lets out one of its world's `light` fauna beside it every `interval` seconds, up to `cap` of its own
-  alive. They join the contract's spawned hostiles.
+  alive. They join the contract's spawned hostiles. Dens and nests are set down with clear floor beside them, not in a
+  closet nothing could come out of.
 - `WGContractRepair` (Salvage): a wreck with a damaged `device` (the nav beacon); done once it is welded whole and has a
   power cell in `cell_slot`. The wreck is then deleted after `departure` (10 min) once no player is aboard.
 - `WGContractDownload` (Salvage): a wreck with a `terminal`; progress banks every check while the holder or a crewmate
@@ -546,6 +547,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Contracts/WGContractDenRoomTest.cs`](../../../Content.Tests/_WG/Contracts/WGContractDenRoomTest.cs)
 - [`Content.Tests/_WG/Contracts/WGContractFiltersTest.cs`](../../../Content.Tests/_WG/Contracts/WGContractFiltersTest.cs)
 
 ### Prototypes

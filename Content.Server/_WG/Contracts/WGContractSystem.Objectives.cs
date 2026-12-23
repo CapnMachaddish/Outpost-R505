@@ -1129,9 +1129,9 @@ public sealed partial class WGContractSystem
     /// A random reachable walkable tile of a wreck or site. On a planet site the roof comes first: floor under the site's
     /// roofs, then floor beside its buildings, then the open ground, and within each of those, floor clear of tables and
     /// machines before cluttered floor. A wreck takes clear floor before cluttered. With <paramref name="near"/>, a tile a
-    /// short walk from that tile instead.
+    /// short walk from that tile instead. With <paramref name="roomy"/>, one with clear floor beside it where there is any.
     /// </summary>
-    private EntityCoordinates? FreeTile(Entity<MapGridComponent> grid, Box2i? bounds = null, Vector2i? near = null)
+    private EntityCoordinates? FreeTile(Entity<MapGridComponent> grid, Box2i? bounds = null, Vector2i? near = null, bool roomy = false)
     {
         var scan = ScanTiles(grid, bounds);
 
@@ -1141,7 +1141,7 @@ public sealed partial class WGContractSystem
 
         var picked = near is { } focus
             ? PickNear(scan.Clear.Count > 0 ? scan.Clear.ToList() : scan.Walkable, focus)
-            : PickRanked(scan);
+            : PickRanked(scan, roomy);
         scan.Clear.Remove(picked);
         if (scan.Walkable.Count > 1)
             scan.Walkable.Remove(picked);
@@ -1230,7 +1230,7 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>A random tile of the best rank, clear floor before cluttered at the same rank.</summary>
-    private Vector2i PickRanked(FreeTileScan scan)
+    private Vector2i PickRanked(FreeTileScan scan, bool roomy)
     {
         var best = int.MaxValue;
         var candidates = new List<Vector2i>();
@@ -1249,7 +1249,32 @@ public sealed partial class WGContractSystem
             candidates.Add(tile);
         }
 
-        return _random.Pick(candidates);
+        return _random.Pick(roomy ? Roomiest(candidates, scan.Clear) : candidates);
+    }
+
+    /// <summary>
+    /// The tiles with at least three clear ones round them, so two more dens beside one don't shut it in; with none, those
+    /// with the most.
+    /// </summary>
+    public static List<Vector2i> Roomiest(List<Vector2i> tiles, IReadOnlySet<Vector2i> clear)
+    {
+        const int enough = 3;
+        var room = new Dictionary<Vector2i, int>();
+        foreach (var tile in tiles)
+        {
+            var beside = 0;
+            for (var x = -1; x <= 1; x++)
+            for (var y = -1; y <= 1; y++)
+            {
+                if ((x != 0 || y != 0) && clear.Contains(tile + new Vector2i(x, y)))
+                    beside++;
+            }
+
+            room[tile] = Math.Min(beside, enough);
+        }
+
+        var most = room.Values.DefaultIfEmpty().Max();
+        return tiles.Where(tile => room[tile] == most).ToList();
     }
 
     /// <summary>A random tile <see cref="NativeMin"/>-<see cref="NativeMax"/> tiles from a point, else the nearest band that has one.</summary>

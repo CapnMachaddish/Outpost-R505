@@ -1,10 +1,12 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._WG.Numob;
 using Content.Server._WG.Numob.HTN.PrimitiveTasks.Operators;
 using Content.Server._WG.Numob.HTN.PrimitiveTasks.Operators.Errands;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
+using Content.Shared._WG.CCVar;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Timing;
@@ -85,11 +87,14 @@ public sealed class NumobWorkTest
         var em = server.EntMan;
         var map = await pair.CreateTestMap();
         var timing = server.ResolveDependency<IGameTiming>();
+        var walked = new List<string>();
         await NumobTestKit.StayAwake(pair, async () =>
         {
             EntityUid desk = default, clerk = default;
             await server.WaitPost(() =>
             {
+                // A visit that fails is tried again 10 to 60 s later, so how it ends doesn't show why; the trace does.
+                server.CfgMan.SetCVar(NumobCVars.NumobTrace, true);
                 NumobTestKit.Floor(pair, map, 8, 5, gravity: true);
                 desk = em.SpawnAttachedTo("WGCivilianDesk", NumobTestKit.Tile(map, 5, 2));
                 em.GetComponent<MobWorkPostComponent>(desk).Duration = TimeSpan.FromSeconds(1);
@@ -104,12 +109,20 @@ public sealed class NumobWorkTest
             });
             // Path requests share a time budget with the other tests' servers, so the walk is waited out, not timed.
             for (var second = 0; second < 30 && em.GetComponent<MobWorkPostComponent>(desk).Completed == 0; second++)
+            {
                 await server.WaitRunTicks(timing.TickRate);
+                await server.WaitPost(() => walked.Add($"{em.GetComponent<TransformComponent>(clerk).LocalPosition:0.0}"
+                    + (em.GetComponent<MobWorkerComponent>(clerk).Post == desk ? " sent" : "")
+                    + (em.System<MobJobSystem>().Avoids(clerk, desk) ? " given up" : "")));
+            }
+
             await server.WaitRunTicks(timing.TickRate);
             await server.WaitAssertion(() =>
             {
+                server.CfgMan.SetCVar(NumobCVars.NumobTrace, false);
                 Assert.That(em.GetComponent<MobWorkPostComponent>(desk).Due, Is.GreaterThan(timing.CurTime),
-                    em.System<NumobDebugSystem>().Describe((clerk, em.GetComponent<NumobComponent>(clerk))));
+                    $"No visit in {walked.Count} s. Each second, where the clerk was and whether he was sent to the desk: "
+                    + $"{string.Join("; ", walked)}. {em.System<NumobDebugSystem>().Describe((clerk, em.GetComponent<NumobComponent>(clerk)))}");
                 Assert.That(em.System<MobErrandSystem>().Claimant(desk), Is.Null);
                 var post = em.GetComponent<MobWorkPostComponent>(desk);
                 Assert.That(post.Completed, Is.GreaterThanOrEqualTo(1), "The finished visit was not counted.");
