@@ -433,6 +433,7 @@ source commit or PR. Code AGPL-3.0, no assets.
 - [`Content.Server/_WG/Numob/NumobSystem.Trace.cs`](NumobSystem.Trace.cs)
 - [`Content.Server/_WG/Numob/NumobSystem.WalkTrace.cs`](NumobSystem.WalkTrace.cs)
 - [`Content.Server/_WG/Numob/PathfindingSystem.Hazards.cs`](PathfindingSystem.Hazards.cs)
+- [`Content.Server/_WG/Numob/PathfindingSystem.Navmesh.cs`](PathfindingSystem.Navmesh.cs)
 - [`Content.Server/_WG/Numob/Ship/MobSpaceMoveSystem.cs`](Ship/MobSpaceMoveSystem.cs)
 - [`Content.Server/_WG/Numob/Ship/NumobCrewCommand.cs`](Ship/NumobCrewCommand.cs)
 - [`Content.Server/_WG/Numob/Ship/NumobCrewTestComponent.cs`](Ship/NumobCrewTestComponent.cs)

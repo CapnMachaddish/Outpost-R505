@@ -7,6 +7,7 @@ using Content.Server._WG.Numob.HTN;
 using Content.Server._WG.Numob.HTN.PrimitiveTasks.Operators.Points;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
+using Content.Server.NPC.Pathfinding;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -134,5 +135,62 @@ public sealed class NumobReachTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An item asked about before its grid has a navmesh is not skipped; one walled off on a built navmesh is.</summary>
+    [Test]
+    public async Task ItemOnAGridWithNoNavmeshYetIsNotSkippedTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var items = entMan.System<MobItemUseSystem>();
+        var errands = entMan.System<MobErrandSystem>();
+        EntityUid mob = default, near = default, walled = default;
+        Task<bool> first = null;
+
+        await server.WaitPost(() =>
+        {
+            var deck = CargoDeck.Create(entMan, map, new Vector2(100f, 0f), 10);
+            for (var y = 0; y < 10; y++)
+                entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(deck, new Vector2(5.5f, y + 0.5f)));
+
+            mob = NumobTestKit.Mob(entMan, NumobTestKit.Merc, new EntityCoordinates(deck, new Vector2(1.5f, 1.5f)));
+            near = entMan.SpawnAttachedTo("Magazine45_ACPPistolFMJ", new EntityCoordinates(deck, new Vector2(3.5f, 1.5f)));
+            walled = entMan.SpawnAttachedTo("Magazine45_ACPPistolFMJ", new EntityCoordinates(deck, new Vector2(8.5f, 1.5f)));
+            // On the tick the deck was made, as a crew spawned with its ship plans.
+            first = items.CanReach(mob, near, PathFlags.None, default);
+        });
+
+        Assert.That(await Answer(first), Is.False, "Precondition: a path was found with no navmesh to find it on.");
+        await server.WaitAssertion(() =>
+            Assert.That(errands.Rejected(mob, near), Is.False, "the mob skips an item it asked about before the navmesh was built"));
+
+        await pair.RunSeconds(1f);
+        Assert.That(await Ask(near), Is.True, "no path to an item across open floor");
+        Assert.That(await Ask(walled), Is.False, "a path was found through a wall");
+        await server.WaitAssertion(() =>
+            Assert.That(errands.Rejected(mob, walled), Is.True, "an item walled off on a built navmesh is not skipped"));
+
+        await pair.CleanReturnAsync();
+        return;
+
+        async Task<bool> Ask(EntityUid item)
+        {
+            Task<bool> reach = null;
+            await server.WaitPost(() => reach = items.CanReach(mob, item, PathFlags.None, default));
+            return await Answer(reach);
+        }
+
+        // A third of a second at most, so the first answer comes before the deck's navmesh does.
+        async Task<bool> Answer(Task<bool> reach)
+        {
+            for (var i = 0; i < 10 && !reach.IsCompleted; i++)
+                await pair.RunTicksSync(1);
+
+            Assert.That(reach.IsCompleted, Is.True, "the pathfinder never answered");
+            return await reach;
+        }
     }
 }

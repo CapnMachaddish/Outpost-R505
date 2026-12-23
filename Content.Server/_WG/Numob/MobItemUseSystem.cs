@@ -1079,6 +1079,10 @@ public sealed partial class MobItemUseSystem : EntitySystem
         RejectUnreachable(uid, item);
     }
 
+    /// <summary>
+    /// Whether the mob finds a path to the item. One with no way to it is skipped for a while, but not one asked about
+    /// before the navmesh under either end was built: the next plan asks again.
+    /// </summary>
     public async Task<bool> CanReach(EntityUid uid, EntityUid item, PathFlags flags, CancellationToken cancelToken)
     {
         if (IsCarried(uid, item) || !TryComp<MobItemUseComponent>(uid, out var comp))
@@ -1091,6 +1095,8 @@ public sealed partial class MobItemUseSystem : EntitySystem
             || _ai.CanMoveInSpace(uid) && spot.EntityId != xform.GridUid)
             return true;
 
+        // Read before the path is asked for: the navmesh may be built by the time the answer is in.
+        var unbuilt = _pathfinding.WgAwaitsNavmesh(xform.Coordinates) || _pathfinding.WgAwaitsNavmesh(spot);
         _ai.Tally(NumobStat.Paths);
         var path = await _pathfinding.GetPath(uid, xform.Coordinates, spot, comp.ReachRange, cancelToken, flags);
         if (cancelToken.IsCancellationRequested || !Exists(uid) || !Exists(item))
@@ -1098,7 +1104,8 @@ public sealed partial class MobItemUseSystem : EntitySystem
 
         if (path.Result != PathResult.Path)
         {
-            RejectUnreachable(uid, item);
+            if (!unbuilt)
+                RejectUnreachable(uid, item);
             return false;
         }
 
