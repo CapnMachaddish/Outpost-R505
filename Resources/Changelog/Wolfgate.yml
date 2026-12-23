@@ -14140,3 +14140,34 @@ Entries:
   id: 100859
   time: '2026-12-23T07:31:48.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1339
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The Voice card has three extra emotes, such as trill, chirp and purr,
+        for any species.
+    - type: Add
+      message: The Voice card has a pitch slider for vocal emotes.
+    - type: Add
+      message: >-
+        Aim at the head to pat someone on the head, or at the chest of someone
+        you are pulling to hug them.
+    - type: Add
+      message: Species with paws leave paw prints in snow and blood.
+    - type: Add
+      message: The Accessibility options have Hold to Keep Attacking, off by default.
+    - type: Add
+      message: Cyborgs can pick a hat in their loadout.
+    - type: Add
+      message: >-
+        Synthetics can fit a surge pump for a short burst of speed, after High
+        End Surgery.
+    - type: Tweak
+      message: Prints in snow point the way you face instead of the way you walk.
+    - type: Tweak
+      message: >-
+        Officer's caps and plain beanies, headbands, neckerchiefs, scarves and
+        ties are in the shared civilian loadout lists.
+  id: 100860
+  time: '2026-12-23T10:06:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1305
