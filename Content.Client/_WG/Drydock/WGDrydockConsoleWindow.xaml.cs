@@ -43,7 +43,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>Raised when the repair button is pressed.</summary>
     public event Action? OnRepairPressed;
 
-    /// <summary>Raised with a refit id and the tier picked for it, or a module fitting key and 0.</summary>
+    /// <summary>Raised with a refit id or side order and the tier picked for it, or a module fitting key and 0.</summary>
     public event Action<string, int>? OnUpgradePressed;
 
     /// <summary>Raised when the break key is pressed and confirmed.</summary>
@@ -558,6 +558,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         {
             RefitContainer.RemoveAllChildren();
             _refitRows.Clear();
+            _sidePickers.Clear();
             foreach (var entry in state.Upgrades)
             {
                 var row = BuildRefitRow(entry);
@@ -569,7 +570,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
 
         for (var i = 0; i < state.Upgrades.Count; i++)
         {
-            UpdateRefitRow(_refitRows[i], state.Upgrades[i], state, blocked);
+            UpdateRefitRow(_refitRows[i], Sided(state.Upgrades[i], state.Working), state, blocked);
         }
     }
 
@@ -602,10 +603,10 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         var bill = new WGDrydockReadout("drydock-ui-refit-cost") { Visible = false, EmptyText = Loc.GetString("drydock-console-materials-none") };
 
         var id = entry.Id;
-        button.OnPressed += _ => OnUpgradePressed?.Invoke(id, _refitTiers.TryGetValue(id, out var picked) ? picked.Tier : 0);
+        button.OnPressed += _ => OnUpgradePressed?.Invoke(SideOrder(id), _refitTiers.TryGetValue(id, out var picked) ? picked.Tier : 0);
         pips.OnTierPressed += tier => PickRefitTier(id, tier);
 
-        var root = Column(Row(name, units), Row(pips, button), bill);
+        var root = Column(Row(name, units), BuildSidePicker(id), Row(pips, button), bill);
         root.SeparationOverride = 3;
         return new RefitRow(entry.Id, root, units, pips, button, bill);
     }
@@ -614,11 +615,12 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     private void PickRefitTier(string id, int tier)
     {
         var index = _refitRows.FindIndex(r => r.Id == id);
-        if (index < 0 || index >= _state.Upgrades.Count || _state.Upgrades[index] is not { NextTier: > 0 } entry)
+        if (index < 0 || index >= _state.Upgrades.Count
+            || Sided(_state.Upgrades[index], _state.Working) is not { NextTier: > 0 } entry)
             return;
 
         _refitTiers[id] = (entry.Tier, Math.Clamp(tier, entry.NextTier, entry.MaxTier));
-        UpdateRefitRow(_refitRows[index], entry, _state, _blocked);
+        UpdateRefitRow(_refitRows[index], Sided(_state.Upgrades[index], _state.Working), _state, _blocked);
     }
 
     /// <summary>The step a refit line's picked tier buys; the next tier unless another was picked since the ship's tier last changed.</summary>
@@ -683,7 +685,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             }
             else
             {
-                var price = ViewerQuote(state)?.RefitTierPrices.GetValueOrDefault(WGDrydockQuote.RefitKey(entry.Id, step.Tier), step.Price) ?? step.Price;
+                var price = ViewerQuote(state)?.RefitTierPrices.GetValueOrDefault(WGDrydockQuote.RefitKey(SideOrder(entry.Id), step.Tier), step.Price) ?? step.Price;
                 row.Bill.SetRows(null);
                 row.Bill.Value = Loc.GetString("drydock-ui-credits", ("price", price.ToString("N0", CultureInfo.InvariantCulture)));
             }

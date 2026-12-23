@@ -145,6 +145,7 @@ public sealed partial class WGContractSystem : EntitySystem
         _owed.Clear();
         _unmended.Clear();
         _history.Clear();
+        _repairOffers.Clear();
         _ledger.Clear();
         _streaks.Clear();
         _favours.Clear();
@@ -599,6 +600,8 @@ public sealed partial class WGContractSystem : EntitySystem
             SettleStanding(member, contract, proto, newcomers);
             Tell(member, Loc.GetString(paid ? "wg-contract-completed" : "wg-contract-completed-owed",
                 ("title", Title(contract)), ("pay", pay), ("crew", crew.Count), ("cut", cut)));
+            if (paid)
+                OfferRepairs(contract, member, earned - cut);
         }
 
         return (pool, shares, crew.Count);
@@ -755,6 +758,7 @@ public sealed partial class WGContractSystem : EntitySystem
             if (contract.Status != WGContractStatus.Active)
                 continue;
 
+            UpdateSearch(contract);
             CheckObjective(contract);
             if (contract.StageDone)
                 NextStage(contract);

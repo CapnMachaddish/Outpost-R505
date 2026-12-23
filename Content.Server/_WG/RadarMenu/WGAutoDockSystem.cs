@@ -79,6 +79,7 @@ public sealed partial class WGAutoDockSystem : EntitySystem
         SubscribeLocalEvent<WGAutoDockComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _nextOptions.Clear());
         InitializeOrbit();
+        InitializeStation();
     }
 
     private void OnOptionsRequest(Entity<ShuttleConsoleComponent> ent, ref WGAutoDockOptionsRequestMessage args)
@@ -161,6 +162,8 @@ public sealed partial class WGAutoDockSystem : EntitySystem
             return false;
         }
 
+        EndStation(console);
+
         // The helm's own autopilot lets go, and any orbit trip ends; the docking flies the ship itself from here.
         // A flying autopilot stops its steering as it shuts down on the planner's next update, which would take the
         // docking's with it, so the docking waits for it to let go first.
@@ -191,6 +194,7 @@ public sealed partial class WGAutoDockSystem : EntitySystem
     {
         base.Update(frameTime);
         UpdateOrbit();
+        UpdateStation();
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<WGAutoDockComponent>();
         while (query.MoveNext(out var uid, out var request))
@@ -435,6 +439,7 @@ public sealed partial class WGAutoDockSystem : EntitySystem
     {
         if (HasComp<WGAutoDockComponent>(ent))
             _steering.Stop(ent.Owner);
+        EndStation(ent);
         RemCompDeferred<WGAutoDockComponent>(ent);
         RemCompDeferred<WGAutoOrbitComponent>(ent);
         StopAutopilot(ent);

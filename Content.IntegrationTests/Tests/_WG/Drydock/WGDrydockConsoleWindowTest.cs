@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Client._WG.Drydock;
 using Content.Shared._WG.Drydock;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._WG.Drydock;
 
@@ -52,6 +54,80 @@ public sealed class WGDrydockConsoleWindowTest
         Assert.That(pips.Selected, Is.EqualTo(1), "Another ship should start on its own next tier.");
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A tier picked on a line sold by the side is ordered for the picked side too, and only the tiers that side has walls
+    /// for are on offer.
+    /// </summary>
+    [Test]
+    public async Task PickedTierHoldsForASide()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+
+        WGDrydockConsoleWindow window = default!;
+        WGDrydockTierPips pips = default!;
+        Button front = default!, back = default!, buy = default!;
+        var orders = new List<(string Refit, int Tier)>();
+        await client.WaitPost(() =>
+        {
+            window = new WGDrydockConsoleWindow();
+            window.OnUpgradePressed += (refit, tier) => orders.Add((refit, tier));
+            window.UpdateState(SidedState());
+            var line = window.FindControl<BoxContainer>("RefitContainer");
+            pips = Descendants(line).OfType<WGDrydockTierPips>().Single();
+            var buttons = Descendants(line).OfType<Button>().ToList();
+            front = buttons.Single(b => b.Text == Loc.GetString("wg-drydock-side-front"));
+            back = buttons.Single(b => b.Text == Loc.GetString("wg-drydock-side-back"));
+            buy = buttons.Single(b => !b.ToggleMode);
+        });
+
+        await client.DoGuiEvent(pips, new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Down, default, false,
+            new Vector2(10000, 0), new Vector2(10000, 0)));
+        await client.WaitAssertion(() =>
+        {
+            Press(front);
+            Assert.That(pips.Selected, Is.EqualTo(3), "Picking a side should keep the picked tier.");
+            Press(buy);
+
+            // The back has walls for tier 2 alone.
+            Press(back);
+            Assert.That(pips.Selected, Is.EqualTo(2), "A side without walls for the picked tier should start on one it has.");
+            Press(buy);
+        });
+
+        Assert.That(orders, Is.EqualTo(new[]
+        {
+            (WGRefitSideOrder.Key("Line", WGRefitSide.Front), 3),
+            (WGRefitSideOrder.Key("Line", WGRefitSide.Back), 2),
+        }));
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Raises a button's press. The window is never laid out here, so a click would miss it.</summary>
+    private static void Press(BaseButton button)
+    {
+        Assert.That(button.Disabled, Is.False);
+        var pressed = (Action<BaseButton.ButtonEventArgs>?) typeof(BaseButton)
+            .GetField(nameof(BaseButton.OnPressed), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(button);
+        pressed!.Invoke(new BaseButton.ButtonEventArgs(button,
+            new GUIBoundKeyEventArgs(EngineKeyFunctions.UIClick, BoundKeyState.Up, default, true, default, default)));
+    }
+
+    /// <summary>The stock line sold by the side: the front has walls for every tier, the back for tier 2 alone.</summary>
+    private static WGDrydockConsoleState SidedState()
+    {
+        var state = State(1);
+        foreach (var step in state.Upgrades[0].Steps)
+        {
+            step.Sides.Add(new WGDrydockSideEntry { Side = WGRefitSide.Front, Walls = 1, Price = step.Price });
+            step.Sides.Add(new WGDrydockSideEntry { Side = WGRefitSide.Back, Walls = step.Tier == 2 ? 1 : 0, Price = step.Price });
+        }
+
+        return state;
     }
 
     /// <summary>A console state for a ship with one stock refit line of three tiers, which has no steps while a job runs.</summary>

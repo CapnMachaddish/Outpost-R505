@@ -418,6 +418,7 @@ public sealed partial class WGDrydockSystem
             var refund = job.Voucher != null ? 0 : (int) MathF.Floor(returned.Sum(i => i.Cost) * job.RefundScale);
             job.SkippedRefund += refund;
             Refund(job, refund);
+            OweCredit(job, returned);
         }
         _audio.PlayPvs(comp.DenySound, console);
     }
@@ -832,12 +833,14 @@ public sealed partial class WGDrydockSystem
             {
                 var refund = job.Voucher != null ? 0 : (int) MathF.Floor(unfinished.Sum(i => i.Cost) * job.RefundScale);
                 Refund(job, refund);
+                OweCredit(job, unfinished);
                 ReturnVoucher(job);
                 Notify(console, comp, job, Loc.GetString(powerLost ? "drydock-console-aborted-power" : "drydock-console-aborted", ("refund", refund)));
             }
             _audio.PlayPvs(comp.DenySound, console);
         }
 
+        ReturnCredit(job);
         if (!job.Break)
             RecordRefits(job, end);
 

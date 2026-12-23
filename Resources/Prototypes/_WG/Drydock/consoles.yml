@@ -26,6 +26,8 @@
     - WGRefitGyroscopes
     - WGRefitPower
     - WGRefitLandingThrusters
+    - WGRefitReinforced
+    - WGRefitPlastitanium
     - WGRefitDurasteel
   - type: DeviceLinkSource
     ports:

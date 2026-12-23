@@ -30,6 +30,9 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         _window.ShipTurnLimitRequested += limit => SendMessage(new WGSetTurnLimitMessage(limit));
         // WOLFGATE(Cockpit): preserve camera requests in the same input order as cockpit entry and exit.
         _window.ShipCameraRequested += (view, zoom, lowLight) => SendPredictedMessage(new ShuttleCameraSetMessage(view, zoom, lowLight));
+        // WOLFGATE(Cockpit): the crew page asks for its list and marks people with the helm's own waypoints.
+        _window.CockpitCrewWatching += () => SendMessage(new Content.Shared._WG.Cockpit.WGCockpitCrewWatchMessage());
+        _window.CockpitCrewWaypointRequested += (name, position) => SendMessage(new Content.Shared._WG.Waypoints.WGWaypointAddMessage(name, position));
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
@@ -43,6 +46,9 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         // WOLFGATE(Cockpit): refresh the status lamp without changing the active MFD.
         if (message is Content.Shared._WG.Cockpit.WGCockpitAutopilotUpdateMessage autopilot)
             _window?.WgUpdateCockpitAutopilot(autopilot.Active);
+
+        if (message is Content.Shared._WG.Cockpit.WGCockpitCrewMessage crew)
+            _window?.WgReceiveCockpitCrew(crew);
 
         if (message is ShipStatusMessage status)
             _window?.UpdateShipStatus(status);

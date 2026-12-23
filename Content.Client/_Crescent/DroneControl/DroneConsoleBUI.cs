@@ -23,6 +23,7 @@ public sealed partial class DroneConsoleBoundUserInterface : BoundUserInterface
 
         _window.OnMoveOrder += OnMoveOrder;
         _window.OnAttackOrder += OnAttackOrder;
+        _window.OnParkOrder += OnParkOrder; // WOLFGATE(Drones): the Park key
         _window.SetConsole(Owner);
     }
 
@@ -49,6 +50,14 @@ public sealed partial class DroneConsoleBoundUserInterface : BoundUserInterface
 
         SendMessage(new DroneConsoleTargetMessage(selected, _entMan.GetNetCoordinates(coord)));
     }
+
+    // WOLFGATE(Drones) START: the Park key
+    private void OnParkOrder()
+    {
+        if (_window is { SelectedDrones.Count: > 0 })
+            SendMessage(new Content.Shared._WG.Drones.WGDroneParkMessage(_window.SelectedDrones));
+    }
+    // WOLFGATE END
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {

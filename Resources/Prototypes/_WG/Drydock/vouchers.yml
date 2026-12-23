@@ -28,3 +28,31 @@
     - WGDrydockRepairVoucher
   - type: StaticPrice
     price: 0
+
+# Paid out by a ship combat contract in place of its cash: worth a set sum of repairs, to one ship. Not a voucher, so a
+# card that loses its data is worth nothing. It is bound to a ship of this round, so deposit boxes refuse it.
+- type: entity
+  parent: BaseItem
+  id: WGDrydockRepairCredit
+  name: drydock repair credit
+  description: A card holding credit for repairs to one ship at the Anvilhold Drydock. Keep it on you when the cranes start. What a repair doesn't use stays on the card.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: icon
+    - state: screen
+      color: "#4FB3A5"
+    - state: screen4
+      color: "#4FB3A5"
+      shader: unshaded
+  - type: Item
+    size: Tiny
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+  - type: WGRepairCredit
+  - type: Tag
+    tags:
+    - WGDrydockRepairVoucher # a cyborg's gripper can hold it
+    - SafetyDepositBlacklist
+  - type: StaticPrice
+    price: 0

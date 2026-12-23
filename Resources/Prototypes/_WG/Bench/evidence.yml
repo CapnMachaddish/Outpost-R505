@@ -1,0 +1,42 @@
+# Where judges hand in what they seize. It pays half a thousand thalers for each credit the UN's exchange would give, for
+# drugs and smuggling crates alone. A crate brings 5,000 to 15,000: less than the black market's crates cost, and less
+# than any crate fetches where it was bound.
+- type: entity
+  parent: [ BaseStructureDisableToolUse, BaseStructureIndestructible, BaseComputer ]
+  id: WGComputerEvidence
+  name: court evidence console
+  description: Central's court takes seized drugs and smuggling crates into evidence here, and pays the judge who brings them in. Set them down beside it.
+  components:
+  - type: Sprite
+    sprite: _NF/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: contraband
+    - map: ["computerLayerKeys"]
+      state: telesci_key
+  - type: WGEvidenceConsole
+    crates:
+    - WGTradeGoodContraband
+    - CrateTradeContrabandSecureUnderground
+    - CrateTradeContrabandSecure1
+    - CrateTradeContrabandSecure2
+    - CrateTradeContrabandSecure3
+    - CrateTradeContrabandSecure4
+    - CrateTradeContrabandSecure5
+  - type: ActivatableUI
+    key: enum.WGEvidenceConsoleUiKey.Key
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [["Caelestinus", "Mercenary"], ["CaelestinusCommand"]] # judges and the Overseer; service staff lack Mercenary
+  - type: UserInterface
+    interfaces:
+      enum.WGEvidenceConsoleUiKey.Key:
+        type: WGEvidenceConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: Null

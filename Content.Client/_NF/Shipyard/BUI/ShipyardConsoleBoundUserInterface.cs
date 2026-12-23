@@ -118,7 +118,7 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         }
 
         var vesselId = row.Vessel.ID;
-        SendMessage(new ShipyardConsolePurchaseMessage(vesselId));
+        SendMessage(new ShipyardConsolePurchaseMessage(vesselId) { WGAir = _menu?.WgAir ?? default }); // WOLFGATE(Shipyard): how warm the buyer wants its air
     }
 
     private void SellShip(ButtonEventArgs args)

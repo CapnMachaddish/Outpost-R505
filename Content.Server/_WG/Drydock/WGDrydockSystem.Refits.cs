@@ -18,6 +18,9 @@ public sealed partial class WGDrydockSystem
         var rebuilds = items.Where(i => i.Kind == WGDrydockWorkKind.Entity && i.Prototype != null).ToList();
         foreach (var (refit, owned) in _refits.Owned(ship))
         {
+            if (!refit.Effect.Owned)
+                continue;
+
             var survey = _refits.Survey(ship, refit, owned.Tier);
             var left = _refits.CoverageLeft(ship, refit, survey);
 
@@ -94,6 +97,7 @@ public sealed partial class WGDrydockSystem
             Target = target.Entity,
             Upgrade = refit.ID,
             Tier = target.Lacking.Length,
+            Recorded = refit.Effect.Owned,
             Cost = cost,
             RefitCost = cost,
             RefitMaterials = materials,
@@ -132,7 +136,12 @@ public sealed partial class WGDrydockSystem
         survey ??= _refits.Survey(shipUid, refit, Math.Max(1, owned));
         entry.Units = WGShipRefitSystem.Units(survey);
         if (entry.NextTier == 0)
+        {
+            // Nothing owns a plating line, so its lamp lights once no wall is left to replace.
+            if (!refit.Effect.Owned && entry.Units > 0)
+                entry.Tier = entry.MaxTier;
             return entry;
+        }
 
         for (var tier = entry.NextTier; tier <= refit.Tiers.Count; tier++)
         {
@@ -175,6 +184,9 @@ public sealed partial class WGDrydockSystem
             step.Materials = SumBills(items);
             step.Parts = SumParts(items);
         }
+
+        if (refit.Effect is WGHullPlatingRefit)
+            AddSides(step, refit.ID, console, ship, comp, items);
 
         return step;
     }

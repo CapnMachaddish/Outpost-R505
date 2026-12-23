@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11278
+  entityCount: 11279
 maps:
 - 2838
 grids:
@@ -76304,6 +76304,14 @@ entities:
     - type: Transform
       parent: 1
       pos: -9.5,16.5
+- proto: WGComputerEvidence
+  entities:
+  - uid: 11310
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -14.5,23.5
 - proto: WGComputerMilitaryCounter
   entities:
   - uid: 6481

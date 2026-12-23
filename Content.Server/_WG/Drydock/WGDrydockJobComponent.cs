@@ -98,6 +98,18 @@ public sealed partial class WGDrydockJobComponent : Component
     [ViewVariables]
     public string? Voucher;
 
+    /// <summary>Thalers of the price that repair credit paid.</summary>
+    [ViewVariables]
+    public int Credit;
+
+    /// <summary>The credit's share of each item's cost, as <see cref="RefundScale"/> is the cash's.</summary>
+    [ViewVariables]
+    public double CreditScale;
+
+    /// <summary>Credit for work skipped or left undone so far, put back on a card when the job ends.</summary>
+    [ViewVariables]
+    public double CreditOwed;
+
     /// <summary>Refit lines the job's refit items bring up, to the highest tier among them.</summary>
     public Dictionary<string, int> Refits = new();
 

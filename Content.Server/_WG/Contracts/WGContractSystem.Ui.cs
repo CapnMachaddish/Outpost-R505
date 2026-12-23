@@ -356,6 +356,7 @@ public sealed partial class WGContractSystem
         }
         if (_history.TryGetValue(who, out var history))
             state.History.AddRange(history.Select(View));
+        ViewRepairs(state, who);
 
         state.Owed = _owed.GetValueOrDefault(who);
         foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>().OrderBy(c => c.Order))

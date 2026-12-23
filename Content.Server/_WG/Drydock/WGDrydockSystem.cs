@@ -622,6 +622,11 @@ public sealed partial class WGDrydockSystem : EntitySystem
             {
                 quote.RefitTierPrices[WGDrydockQuote.RefitKey(upgrade.Id, step.Tier)] =
                     _shipServices.Quote(console, viewer, WGShipServiceKind.Drydock, step.Price);
+                foreach (var side in step.Sides)
+                {
+                    quote.RefitTierPrices[WGDrydockQuote.RefitKey(WGRefitSideOrder.Key(upgrade.Id, side.Side), step.Tier)] =
+                        _shipServices.Quote(console, viewer, WGShipServiceKind.Drydock, side.Price);
+                }
             }
         }
 
@@ -679,6 +684,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
             foreach (var step in u.Steps)
             {
                 parts.Add($"{u.Id}#{step.Tier}:{step.Price}:{step.AnvilholdPrice}:{DictKey(step.Materials)}:{DictKey(step.Parts)}");
+                parts.AddRange(step.Sides.Select(side => $"{side.Side}:{side.Walls}:{side.Price}:{DictKey(side.Materials)}"));
             }
         }
 
@@ -991,6 +997,10 @@ public sealed partial class WGDrydockSystem : EntitySystem
         if (upgrade == null && TryStartVoucherRepair(console, comp, ship, actor, items))
             return true;
 
+        // Repair credit pays what it covers, and only once no voucher does.
+        if (upgrade == null && CreditHeld(actor, ship) > 0)
+            return TryStartCreditRepair(console, comp, ship, actor, items);
+
         // A commanded ship's price rules set what this customer pays; a free job charges nothing.
         var basePrice = WorkPrice(console, ship, comp, upgrade, items);
         var price = _shipServices.Quote(console, actor, WGShipServiceKind.Drydock, basePrice, out var rule);
@@ -1146,7 +1156,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
         QueueItems(comp, job, items, maxDuration - deploy);
         foreach (var item in items)
         {
-            if (item.Kind == WGDrydockWorkKind.Upgrade && item.Upgrade is { } refit)
+            if (item.Kind == WGDrydockWorkKind.Upgrade && item.Recorded && item.Upgrade is { } refit)
                 job.Refits[refit] = Math.Max(job.Refits.GetValueOrDefault(refit), item.Tier);
         }
         job.NextSpark = job.WorkStarts;

@@ -334,6 +334,10 @@ public sealed partial class WGDrydockSystem
             return;
         }
 
+        // A repair can be paid by a voucher or credit the actor carries; the start charges only the rest.
+        if (upgrade == null)
+            price = RepairDue(actor, ship, price);
+
         if (bank.Balance < price)
         {
             Tell(actor, helm, Loc.GetString("drydock-console-insufficient-funds", ("price", price.ToString("N0"))));
@@ -556,6 +560,10 @@ public sealed partial class WGDrydockSystem
 
         if (WGShipModuleFitting.TryParse(upgrade, out var slot, out var module))
             return BuildModuleWork(ship, comp, slot, module, out items);
+
+        // Hull plating can be ordered for one side of the ship: the line's work, less the walls on the others.
+        if (WGRefitSideOrder.TryParse(upgrade, out var line, out var side))
+            return BuildSideWork(ship, comp, line, side, tier, out items);
 
         return BuildRefitWork(ship, comp, upgrade, tier, out items);
     }

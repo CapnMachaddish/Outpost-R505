@@ -44,6 +44,9 @@ public sealed class WGDrydockWorkItem
     /// <summary>Tier a refit item brings its target to.</summary>
     public int Tier;
 
+    /// <summary>Whether the job that does this item counts toward the ship owning its refit line.</summary>
+    public bool Recorded = true;
+
     /// <summary>Prototype a rebuild or heal works on, for its construction materials.</summary>
     public EntProtoId? Prototype;
 

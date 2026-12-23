@@ -183,7 +183,10 @@ public sealed class WGDrydockQuote
     /// <summary>The viewer's price for each refit line's next tier, by refit id.</summary>
     public Dictionary<string, int> RefitPrices = new();
 
-    /// <summary>The viewer's price for each tier a refit line can be bought to, by <see cref="RefitKey"/>.</summary>
+    /// <summary>
+    /// The viewer's price for each tier a refit line, or one side of it (<see cref="WGRefitSideOrder"/>), can be bought to,
+    /// by <see cref="RefitKey"/>.
+    /// </summary>
     public Dictionary<string, int> RefitTierPrices = new();
 
     /// <summary>Key for one tier of a refit line in <see cref="RefitTierPrices"/>.</summary>
@@ -290,6 +293,9 @@ public sealed class WGDrydockRefitStep
 
     /// <summary>Parts taken from the parts silos in place of materials, by prototype.</summary>
     public Dictionary<string, int> Parts = new();
+
+    /// <summary>For hull plating, what buying the tier for each side of the ship comes to; empty for other lines.</summary>
+    public List<WGDrydockSideEntry> Sides = new();
 }
 
 /// <summary>One ship module the console fits; its name, description and icon come from its prototype.</summary>
@@ -362,7 +368,7 @@ public sealed class WGDrydockCancelBookingMessage : BoundUserInterfaceMessage;
 [Serializable, NetSerializable]
 public sealed class WGDrydockUpgradeMessage(string upgrade, int tier = 0) : WGDrydockBerthMessage
 {
-    /// <summary>Refit prototype id, or a module fitting key.</summary>
+    /// <summary>Refit prototype id, a side order for one, or a module fitting key.</summary>
     public string Upgrade = upgrade;
 
     /// <summary>Refit tier to buy; 0 is the next one.</summary>

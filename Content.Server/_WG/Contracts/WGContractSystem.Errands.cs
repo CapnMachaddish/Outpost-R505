@@ -489,7 +489,7 @@ public sealed partial class WGContractSystem
             }
         }
 
-        return null;
+        return SearchBearing(contract, viewer);
     }
 
     /// <summary>What an errand's holder is told on signing: where the cargo is and which way the pad lies from it.</summary>

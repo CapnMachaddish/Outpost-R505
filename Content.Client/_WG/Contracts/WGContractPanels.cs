@@ -714,6 +714,7 @@ public sealed partial class WGContractDetails : BoxContainer
         }
 
         Favours(contract, mode);
+        Repairs(contract);
 
         Gap(16);
         if (blocked != null)
@@ -826,6 +827,35 @@ public sealed partial class WGContractDetails : BoxContainer
         }
 
         _body.AddChild(row);
+    }
+
+    /// <summary>The key that hands a finished contract's pay back for repairs. It takes a second press.</summary>
+    private void Repairs(WGContractView contract)
+    {
+        if (contract.RepairPay <= 0)
+            return;
+
+        var armed = _armed == (contract.Id, WGContractFavour.Repairs);
+        var button = new WGContractBigButton(false)
+        {
+            Title = Loc.GetString(armed ? "wg-contract-card-repairs-confirm" : "wg-contract-card-repairs",
+                ("pay", WGContractTheme.Number(contract.RepairPay)), ("value", WGContractTheme.Number(contract.RepairValue))),
+            ToolTip = Loc.GetString("wg-contract-card-repairs-tip"),
+        };
+        button.OnPressed += _ =>
+        {
+            if (!armed)
+            {
+                _armed = (contract.Id, WGContractFavour.Repairs);
+                Show(contract, Mode.View, _blocked, _confirm);
+                return;
+            }
+
+            _armed = null;
+            OnFavour?.Invoke(contract, WGContractFavour.Repairs);
+        };
+        Gap(14);
+        _body.AddChild(button);
     }
 
     private string HeldText(TimeSpan until) =>

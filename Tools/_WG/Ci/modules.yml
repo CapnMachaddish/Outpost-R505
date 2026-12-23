@@ -209,6 +209,9 @@ unmarked:
     module: Cloning
     reason: Mapped a genetic database and a body scanner console, linked to the scanner and pod.
   - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
+    module: Bench
+    reason: Mapped the court evidence console in the judges' briefing room.
+  - path: Resources/Maps/_Mono/Outpost/caelestinus_central.yml
     module: Cloning
     reason: Mapped a genetic database and a body scanner console, linked to the scanner and pod.
   - path: Resources/Maps/_Mono/ShuttleEvent/asakim_medium.yml

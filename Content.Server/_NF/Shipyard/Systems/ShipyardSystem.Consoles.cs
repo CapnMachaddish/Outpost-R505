@@ -512,6 +512,8 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             );
         }
 
+        EntityManager.System<Content.Server._WG.Shipyard.WGShipAirSystem>().Order(shuttleUid, args.WGAir); // WOLFGATE(Shipyard): cold or warm air, if the buyer picked it
+
         var purchaseEv = new ShipyardShuttlePurchaseEvent(shuttleUid, player); // Mono: half of this shit could be an event.
         RaiseLocalEvent(purchaseEv);
         RefreshState(shipyardConsoleUid, bank.Balance, cashBalance, true, name, sellValue, targetId, (ShipyardConsoleUiKey)args.UiKey, voucherUsed); // Mono

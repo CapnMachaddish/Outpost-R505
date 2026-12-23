@@ -1,0 +1,2 @@
+wg-drone-console-park = Park selected
+wg-drone-console-park-tooltip = The selected drones cut their engines, stop dodging and brake to a halt, so you can dock with them. They stay put until you give them another order.

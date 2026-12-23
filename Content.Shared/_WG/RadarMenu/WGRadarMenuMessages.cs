@@ -41,6 +41,14 @@ public sealed class WGAutoOrbitRequestMessage(NetEntity planet, bool confirmed) 
     public bool Confirmed = confirmed;
 }
 
+/// <summary>Follow a grid at a distance, in metres from hull to hull, until cancelled.</summary>
+[Serializable, NetSerializable]
+public sealed class WGKeepStationRequestMessage(NetEntity grid, float distance) : BoundUserInterfaceMessage
+{
+    public NetEntity Grid = grid;
+    public float Distance = distance;
+}
+
 /// <summary>Switch the helm's autopilot off, and any docking it was flying to.</summary>
 [Serializable, NetSerializable]
 public sealed class WGAutopilotCancelMessage : BoundUserInterfaceMessage;

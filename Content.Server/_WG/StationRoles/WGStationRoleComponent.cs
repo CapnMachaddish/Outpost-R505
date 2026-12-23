@@ -21,4 +21,8 @@ public sealed partial class WGStationRoleComponent : Component
     /// <summary>Duty seconds since the last payday.</summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public int UnpaidSeconds;
+
+    /// <summary>Duty seconds in all, paid or not: what a clock-out splits the station's pot by.</summary>
+    [ViewVariables(VVAccess.ReadWrite)]
+    public int DutySeconds;
 }

@@ -98,6 +98,19 @@ public sealed partial class WGStationSalarySystem : EntitySystem
         PayDue(0, true);
     }
 
+    /// <summary>Pays a role the duty it is owed and takes its body off the payroll for good.</summary>
+    public void ClockOut(Entity<WGStationRoleComponent> role)
+    {
+        if (role.Comp.UnpaidSeconds > 0 && TryComp<ActorComponent>(role, out var actor) && actor.PlayerSession.UserId == role.Comp.User
+            && _prototypes.TryIndex<WGStationSalaryPrototype>(role.Comp.Job, out var salary))
+        {
+            var wage = (int) ((long) salary.Wage * role.Comp.UnpaidSeconds / WGCompanyPolicy.PayrollHourSeconds);
+            PayWages(salary.Account, new() { (role, role.Comp, actor.PlayerSession, wage, 0) });
+        }
+
+        RemComp<WGStationRoleComponent>(role);
+    }
+
     private void PayDue(int seconds, bool settle)
     {
         var due = new Dictionary<SectorBankAccount, List<(EntityUid Body, WGStationRoleComponent Role, ICommonSession Session, int Wage, int Restore)>>();
@@ -110,6 +123,7 @@ public sealed partial class WGStationSalarySystem : EntitySystem
                 !_prototypes.TryIndex<WGStationSalaryPrototype>(role.Job, out var salary))
                 continue;
             role.UnpaidSeconds += seconds;
+            role.DutySeconds += seconds;
             if (role.UnpaidSeconds <= 0 || !settle && role.UnpaidSeconds < PaySeconds)
                 continue;
             var paid = settle ? role.UnpaidSeconds : role.UnpaidSeconds / PaySeconds * PaySeconds;

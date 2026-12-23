@@ -22,6 +22,7 @@ public sealed partial class DroneConsoleWindow : FancyWindow
     public ShuttleNavControl Radar => NavRadar;
     public Action<EntityCoordinates>? OnMoveOrder;
     public Action<EntityCoordinates>? OnAttackOrder;
+    public Action? OnParkOrder; // WOLFGATE(Drones): the Park key
 
     private EntityUid? _consoleEntity = null;
 
@@ -37,6 +38,7 @@ public sealed partial class DroneConsoleWindow : FancyWindow
         _xform = _entity.System<SharedTransformSystem>();
 
         NavRadar.OnRadarClick += OnRadarClick;
+        ParkBtn.OnPressed += _ => OnParkOrder?.Invoke(); // WOLFGATE(Drones): the Park key
 
         SelectAllBtn.OnPressed += _ =>
         {

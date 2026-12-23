@@ -25,6 +25,7 @@ public sealed partial class WGDrydockSystem
     private void InitializeVouchers()
     {
         SubscribeLocalEvent<WGDrydockRepairVoucherComponent, ExaminedEvent>(OnVoucherExamined);
+        InitializeCredit();
     }
 
     private void OnVoucherExamined(Entity<WGDrydockRepairVoucherComponent> ent, ref ExaminedEvent args)

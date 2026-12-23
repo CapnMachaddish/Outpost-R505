@@ -98,6 +98,7 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("ClothingBackpackMessengerHolding", false, TestName = "AVariantOfABagOfHoldingStaysOut")]
     [TestCase("OreBagOfHolding", false, TestName = "AnOreBagOfHoldingStaysOut")]
     [TestCase("PassengerIDCard", false, TestName = "TheBlacklistStillWins")]
+    [TestCase("WGDrydockRepairCredit", false, TestName = "RepairCreditStaysOut")]
     [TestCase("Implanter", false, TestName = "ImplantersStayOut")]
     [TestCase("PlantAnalyzer", false, TestName = "APlantAnalyzerStaysOut")]
     [TestCase("TomatoSeeds", false, TestName = "SeedsStayOut")]
