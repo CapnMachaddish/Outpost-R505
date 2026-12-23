@@ -14340,3 +14340,14 @@ Entries:
   id: 100867
   time: '2026-12-23T14:52:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1261
+- author: Moro91GIT
+  changes:
+    - type: Tweak
+      message: >-
+        Resprites for the emergency N2 and O2N2 closets, renaming them to
+        cabinets. Added a standalone O2 Cabinet.
+    - type: Tweak
+      message: Resprites for the APC and Wallmounted Substation.
+  id: 100868
+  time: '2026-12-23T14:54:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1257
