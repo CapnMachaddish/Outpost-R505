@@ -14193,3 +14193,30 @@ Entries:
   id: 100861
   time: '2026-12-23T10:08:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1328
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Vulpkanin can sniff food, drinks, open containers, puddles and dead
+        bodies for a hint about them. Bleach, ammonia, fuel and tear gas take
+        the nose away for a minute.
+    - type: Add
+      message: >-
+        Vulpkanin can take a scent from something a person held, from blood or
+        from the person, and follow their trail for two minutes. Showers, soap,
+        water, sealed suits and cloaks beat it.
+    - type: Add
+      message: >-
+        Vulpkanin can bury up to six small items in soft planet ground. A shovel
+        or another Vulpkanin can dig them up.
+    - type: Add
+      message: >-
+        Vulpkanin can smell out truffles, wild roots, worms and old bones on
+        planets. Truffles make a stew.
+    - type: Tweak
+      message: >-
+        Soap can be used on any item or creature with blood, fingerprints or
+        not, to take a scent off.
+  id: 100862
+  time: '2026-12-23T10:08:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1348
