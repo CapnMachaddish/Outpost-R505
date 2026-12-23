@@ -1,0 +1,11 @@
+- type: entity
+  id: WGActionGoodCatch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 2
+    itemIconStyle: NoItem
+    icon:
+      sprite: _RMC14/Actions/species_emotes.rsi
+      state: bark
+    event: !type:WGGoodCatchActionEvent

@@ -1,0 +1,10 @@
+# What a Canine's words come out as in chat. The upstream Canine verb belongs to dogs that can't talk.
+- type: speechVerb
+  id: WGCanine
+  name: wg-canine-speech-verb-name
+  speechVerbStrings:
+  - wg-canine-speech-verb-1
+  - wg-canine-speech-verb-2
+  - wg-canine-speech-verb-3
+  - wg-canine-speech-verb-4
+  - wg-canine-speech-verb-5
