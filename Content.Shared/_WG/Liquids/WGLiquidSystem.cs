@@ -254,17 +254,18 @@ public sealed partial class WGLiquidSystem : EntitySystem
     /// <summary>Frontier hover vehicles keep their riders clear of the surface even while parked.</summary>
     public bool Hovers(EntityUid uid) => HasComp<CanMoveInAirComponent>(uid) && HasComp<VehicleComponent>(uid);
 
-    /// <summary>A worn flotation vest supports the head even after incapacitation.</summary>
-    public bool Supported(EntityUid uid) => HasComp<InventoryComponent>(uid) &&
-        _inventory.TryGetSlotEntity(uid, "outerClothing", out var suit) &&
+    /// <summary>A worn flotation vest or a strong swimmer supports the head even after incapacitation.</summary>
+    public bool Supported(EntityUid uid) => CompOrNull<WGSwimTowComponent>(uid)?.HeldUp == true ||
+        HasComp<InventoryComponent>(uid) && _inventory.TryGetSlotEntity(uid, "outerClothing", out var suit) &&
         CompOrNull<WGSwimGearComponent>(suit)?.Flotation == true;
 
-    /// <summary>Combine natural swimming ability with flippers and armoured outerwear.</summary>
+    /// <summary>Combine natural swimming ability with flippers, armoured outerwear and someone in tow.</summary>
     public (float Speed, float Effort) SwimmingModifiers(EntityUid uid)
     {
         var affinity = CompOrNull<WGSwimAffinityComponent>(uid);
-        var speed = affinity?.Speed ?? 1f;
-        var effort = affinity?.Effort ?? 1f;
+        var tow = CompOrNull<WGSwimTowComponent>(uid);
+        var speed = (affinity?.Speed ?? 1f) * (tow?.Speed ?? 1f);
+        var effort = (affinity?.Effort ?? 1f) * (tow?.Effort ?? 1f);
         if (!HasComp<InventoryComponent>(uid))
             return (speed, effort);
         var fins = _inventory.TryGetSlotEntity(uid, "shoes", out var shoes)

@@ -1,0 +1,34 @@
+# Worth nothing on purpose: a keepsake.
+- type: entity
+  parent: BaseItem
+  id: WGFeroxiTooth
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Mob/sharktooth.rsi
+    state: tooth
+  - type: Item
+    sprite: Objects/Materials/Mob/sharktooth.rsi
+    size: Tiny
+  - type: WGFeroxiTooth
+    necklace: WGFeroxiToothNecklace
+  - type: WGFishingLure
+  - type: StaticPrice
+    price: 0
+
+# Borrows the talisman's art until it has its own.
+- type: entity
+  parent: BaseItem
+  id: WGFeroxiToothNecklace
+  components:
+  - type: Sprite
+    sprite: _WG/MeridianClothing/Neck/talisman.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _WG/MeridianClothing/Neck/talisman.rsi
+    slots:
+    - neck
+  - type: WGFeroxiTooth
+  - type: StaticPrice
+    price: 0

@@ -160,7 +160,7 @@ public sealed partial class WGFishingSystem : EntitySystem
             rod.Comp.CastBait = rod.Comp.Bait[^1];
             rod.Comp.Bait.RemoveAt(rod.Comp.Bait.Count - 1);
         }
-        var wait = _random.NextFloat(8f, 22f) * (rod.Comp.CastBait != null ? 0.6f : 1f) * rod.Comp.BiteSpeed;
+        var wait = _random.NextFloat(8f, 22f) * (rod.Comp.CastBait != null ? 0.6f : 1f) * rod.Comp.BiteSpeed * UseLure(rod, args.User);
         rod.Comp.BiteAt = _timing.CurTime + TimeSpan.FromSeconds(wait);
         _audio.PlayPvs(Splash, args.ClickLocation);
         _popup.PopupEntity(Loc.GetString("wg-fish-cast"), args.User, args.User);
@@ -353,7 +353,7 @@ public sealed partial class WGFishingSystem : EntitySystem
 
     private void OnBait(Entity<WGFishingRodComponent> rod, ref InteractUsingEvent args)
     {
-        if (args.Handled || !TryComp<WGBaitComponent>(args.Used, out var bait))
+        if (args.Handled || TryTieLure(rod, ref args) || !TryComp<WGBaitComponent>(args.Used, out var bait))
             return;
 
         args.Handled = true;
@@ -374,5 +374,6 @@ public sealed partial class WGFishingSystem : EntitySystem
     private void OnExamined(Entity<WGFishingRodComponent> rod, ref ExaminedEvent args)
     {
         args.PushMarkup(Loc.GetString("wg-fish-rod-examine", ("bait", rod.Comp.Bait.Count)));
+        ExamineLure(rod, args);
     }
 }

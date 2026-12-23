@@ -13,6 +13,14 @@ wg-fish-rod-examine = {$bait ->
 }
 wg-stack-worm = worm
 
+wg-fish-lure-tied = You tie {THE($lure)} to the line as a lure.
+wg-fish-lure-full = There is a lure on the line already.
+wg-fish-lure-worn = The lure is worn through. This is its last cast.
+wg-fish-lure-examine = {$casts ->
+    [one] The lure on its line is good for one more cast.
+   *[other] The lure on its line is good for {$casts} more casts.
+}
+
 wg-fish-caught-junk = You reel in... {THE($item)}. Not quite what you were after.
 wg-fish-caught-legendary = The line nearly tears from your hands... you land {THE($fish)}! The catch of a lifetime!
 wg-fish-caught-treasure = Something heavy came up with it: a sunken chest!

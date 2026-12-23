@@ -104,6 +104,8 @@ public sealed partial class WGSeaSpillSystem : EntitySystem
             if (_blood.Count >= ScentLimit)
                 _blood.Dequeue();
             _blood.Enqueue((grid, origin, _time.CurTime + TimeSpan.FromSeconds(10)));
+            var ev = new WGSeaBloodEvent(grid, origin);
+            RaiseLocalEvent(ref ev);
         }
         if (_plumes.Count >= PlumeLimit || !_plumes.Add(new Cell(grid, cell)))
         {

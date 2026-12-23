@@ -1,3 +1,4 @@
+using Content.Server._WG.HeldBreath;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -29,6 +30,7 @@ public sealed partial class WGSecondhandSmokeSystem : EntitySystem
     [Dependency] private ReactiveSystem _reactive = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SolutionContainerSystem _solutions = default!;
+    [Dependency] private WGHeldBreathSystem _heldBreath = default!;
 
     /// <summary>Share of everything smoked that stays in the air for others.</summary>
     public const float CarryFraction = 0.15f;
@@ -109,6 +111,7 @@ public sealed partial class WGSecondhandSmokeSystem : EntitySystem
         if (smokeMoles < MinMoles
             || _mobState.IsDead(uid)
             || _internals.AreInternalsWorking(uid)
+            || _heldBreath.IsHolding(uid)
             || !HasComp<BloodstreamComponent>(uid))
             return;
 

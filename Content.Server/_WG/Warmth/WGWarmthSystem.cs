@@ -270,6 +270,18 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
             Dirty(body, comp);
     }
 
+    /// <summary>Leaves a body no wetter than <paramref name="most"/>, for when its water is used for something.</summary>
+    public void DryTo(EntityUid body, float most)
+    {
+        if (!TryComp<WGWarmthComponent>(body, out var comp) || comp.Wetness <= most)
+            return;
+
+        var before = comp.Wetness;
+        comp.Wetness = MathF.Max(0f, most);
+        if (Quantize(before) != Quantize(comp.Wetness))
+            Dirty(body, comp);
+    }
+
     private bool UpdateWetness(EntityUid body, WGWarmthComponent comp, TransformComponent xform, bool open,
         float wetting, float seconds)
     {

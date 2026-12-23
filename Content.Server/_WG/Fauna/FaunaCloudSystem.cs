@@ -1,3 +1,4 @@
+using Content.Server._WG.HeldBreath;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Shared.Body.Systems;
@@ -27,6 +28,7 @@ public sealed partial class FaunaCloudSystem : EntitySystem
     [Dependency] private SharedInternalsSystem _internals = default!;
     [Dependency] private SharedDrunkSystem _drunk = default!;
     [Dependency] private StaminaSystem _stamina = default!;
+    [Dependency] private WGHeldBreathSystem _heldBreath = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
 
@@ -49,7 +51,7 @@ public sealed partial class FaunaCloudSystem : EntitySystem
                 if (_mobState.IsDead(mob, mob.Comp)
                     || comp.SparedFaction is { } spared && _faction.IsMember(mob.Owner, spared)
                     || comp.BreathingOnly
-                    && (!HasComp<RespiratorComponent>(mob) || _internals.AreInternalsWorking(mob)))
+                    && (!HasComp<RespiratorComponent>(mob) || _internals.AreInternalsWorking(mob) || _heldBreath.IsHolding(mob)))
                     continue;
 
                 if (comp.Damage != null)

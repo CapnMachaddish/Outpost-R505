@@ -138,11 +138,16 @@ public sealed partial class WGOceanSystem
         });
     }
 
-    /// <summary>Let the swimmer drift while stroking. Recheck both ends at completion.</summary>
+    /// <summary>
+    /// Let the swimmer drift while stroking. Recheck both ends at completion. False if the way is blocked. A refusal by
+    /// something else counts as true, as it has given its own reason.
+    /// </summary>
     private bool BeginCross(EntityUid uid, bool ascending)
     {
         if (Transform(uid).GridUid is not { } from || !TrySwimDepth(uid, ascending, out var depth) || depth <= 0f)
             return false;
+        if (CrossRefused(uid, ascending))
+            return true;
         var duration = TimeSpan.FromSeconds((0.45f + Math.Min(depth, 8f) * 0.15f) / _water.SwimmingModifiers(uid).Speed);
         var ev = new WGSwimStrokeEvent { Ascending = ascending, From = GetNetEntity(from) };
         if (!_strokes.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, duration, ev, uid)
@@ -150,6 +155,13 @@ public sealed partial class WGOceanSystem
             return false;
         _audio.PlayPvs(Descent, uid, AudioParams.Default.WithVolume(-8f));
         return true;
+    }
+
+    private bool CrossRefused(EntityUid uid, bool ascending)
+    {
+        var attempt = new WGSwimCrossAttemptEvent(ascending);
+        RaiseLocalEvent(uid, ref attempt);
+        return attempt.Cancelled;
     }
 
     private void OnCross(Entity<InputMoverComponent> ent, ref WGSwimStrokeEvent args)
@@ -219,7 +231,7 @@ public sealed partial class WGOceanSystem
         if (xform.GridUid is not { } from || xform.ParentUid != from ||
             !TryComp<WGOceanLayerComponent>(from, out var layer) || layer.Submerged != ascending ||
             !TrySwimDepth(uid, ascending, out _) ||
-            !CanLand(xform, layer.Other, ascending))
+            !CanLand(xform, layer.Other, ascending) || CrossRefused(uid, ascending))
             return false;
 
         return CrossWithTow(uid, from, layer, standing: false);

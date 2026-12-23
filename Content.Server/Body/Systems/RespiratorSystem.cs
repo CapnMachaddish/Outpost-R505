@@ -92,6 +92,8 @@ public sealed partial class RespiratorSystem : EntitySystem
             if (_mobState.IsDead(uid) || HasComp<BreathingImmunityComponent>(uid)) // Shitmed: BreathingImmunity
                 continue;
 
+            if (WgHeldAir(uid, respirator)) continue; // WOLFGATE(HeldBreath): nothing is breathed in while the breath is held
+
             // WOLFGATE(Liquids) START: submerged swimmers can spend stamina to hold their current breath
             if (WgHoldBreath(uid, respirator, body))
                 continue;

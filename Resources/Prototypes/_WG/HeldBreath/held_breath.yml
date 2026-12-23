@@ -1,0 +1,19 @@
+- type: entity
+  id: WGActionHoldBreath
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/hourglass-half.svg.192dpi.png
+    event: !type:WGHoldBreathActionEvent
+
+# Shown while a breath is held, with the time left. A click lets it go.
+- type: alert
+  id: WGHeldBreath
+  clickEvent: !type:WGLetBreathGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/hourglass-half.svg.192dpi.png
+  name: wg-held-breath-alert-name
+  description: wg-held-breath-alert-desc
