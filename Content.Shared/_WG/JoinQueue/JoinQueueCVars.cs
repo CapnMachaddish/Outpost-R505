@@ -24,4 +24,11 @@ public sealed class JoinQueueCVars
     /// </summary>
     public static readonly CVarDef<bool> CountInStatus =
         CVarDef.Create("wg.join_queue.count_in_status", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Minutes a player may sit inactive in the lobby while others wait in the queue, before they are disconnected to
+    /// make room. 0 never disconnects anyone.
+    /// </summary>
+    public static readonly CVarDef<float> LobbyIdleMinutes =
+        CVarDef.Create("wg.join_queue.lobby_idle_minutes", 10f, CVar.SERVERONLY);
 }

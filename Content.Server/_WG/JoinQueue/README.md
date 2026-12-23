@@ -10,6 +10,11 @@ nobody else hears it and finished levels win nothing; the window closes when the
 the connect screen wanders about asking for spills, mopping up any the player clicks onto the background.
 
 - Admins who bypass the cap and players who already reached the lobby this round skip the queue, as they skip the cap.
+- While players wait, someone who has sat inactive in the lobby for `wg.join_queue.lobby_idle_minutes` (10, 0 turns it
+  off) is disconnected to make room. They get a chat warning and a window flash a minute before. The longest idle go
+  first, and only as many as it takes to let everyone waiting in. Admins and players in the round stay. A player disconnected this
+  way waits in the queue if they come back. Clients in the lobby report mouse and keyboard use, so time in the character
+  editor counts as active.
 - A round restart leaves waiting players out of the lobby, so they can't ready up past the queue. Admins see
   "waiting in the join queue" when a player starts waiting and "joined from the join queue" when let in.
 - A queued player who disconnects keeps their place for `wg.join_queue.hold_seconds` (120). A slot that opens while
@@ -28,6 +33,9 @@ held places and the estimate are `JoinQueueLine`; the estimate is the pace of th
 place, and is unknown until two slots have opened. Each change sends every waiting player a `MsgJoinQueueUpdate`, and
 at least every ten seconds.
 
+`LobbyIdleSystem` checks the lobby once a second, and `LobbyIdleList` keeps the clocks and picks who is warned and
+removed. The client's `LobbyActivitySystem` sends `LobbyActivityEvent` at most every ten seconds.
+
 The client's `JoinQueueManager` switches to `JoinQueueState` on the first message. `JoinQueueScreen` draws it in the
 join console's look (`_WG/JoinProgress`) and counts the timers between messages. When the run level reaches `InGame`
 the player was let in: the screen says so until the lobby or the game takes over, and the window flashes.
@@ -43,10 +51,13 @@ the player was let in: the screen says so until the lobby or the game takes over
 - [`Content.Server/_WG/JoinQueue/JoinQueueLine.cs`](JoinQueueLine.cs)
 - [`Content.Server/_WG/JoinQueue/JoinQueueManager.cs`](JoinQueueManager.cs)
 - [`Content.Server/_WG/JoinQueue/JoinQueueSystem.cs`](JoinQueueSystem.cs)
+- [`Content.Server/_WG/JoinQueue/LobbyIdleList.cs`](LobbyIdleList.cs)
+- [`Content.Server/_WG/JoinQueue/LobbyIdleSystem.cs`](LobbyIdleSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/JoinQueue/JoinQueueCVars.cs`](../../../Content.Shared/_WG/JoinQueue/JoinQueueCVars.cs)
+- [`Content.Shared/_WG/JoinQueue/LobbyActivityEvents.cs`](../../../Content.Shared/_WG/JoinQueue/LobbyActivityEvents.cs)
 - [`Content.Shared/_WG/JoinQueue/MsgJoinQueueUpdate.cs`](../../../Content.Shared/_WG/JoinQueue/MsgJoinQueueUpdate.cs)
 
 ### Client
@@ -55,15 +66,18 @@ the player was let in: the screen says so until the lobby or the game takes over
 - [`Content.Client/_WG/JoinQueue/JoinQueueScreen.cs`](../../../Content.Client/_WG/JoinQueue/JoinQueueScreen.cs)
 - [`Content.Client/_WG/JoinQueue/JoinQueueState.cs`](../../../Content.Client/_WG/JoinQueue/JoinQueueState.cs)
 - [`Content.Client/_WG/JoinQueue/JoinQueueText.cs`](../../../Content.Client/_WG/JoinQueue/JoinQueueText.cs)
+- [`Content.Client/_WG/JoinQueue/LobbyActivitySystem.cs`](../../../Content.Client/_WG/JoinQueue/LobbyActivitySystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/JoinQueue/JoinQueueArcadeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/JoinQueue/JoinQueueArcadeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/JoinQueue/JoinQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/JoinQueue/JoinQueueTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/JoinQueue/LobbyIdleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/JoinQueue/LobbyIdleTest.cs)
 
 ### Unit tests
 
 - [`Content.Tests/_WG/JoinQueue/JoinQueueLineTest.cs`](../../../Content.Tests/_WG/JoinQueue/JoinQueueLineTest.cs)
+- [`Content.Tests/_WG/JoinQueue/LobbyIdleListTest.cs`](../../../Content.Tests/_WG/JoinQueue/LobbyIdleListTest.cs)
 
 ### Localization
 
