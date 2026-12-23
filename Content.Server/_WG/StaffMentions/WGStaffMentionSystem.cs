@@ -174,7 +174,11 @@ public sealed partial class WGStaffMentionSystem : EntitySystem
     private static ChatMessage Copy(ChatMessage msg, string wrapped, string? audioPath, float audioVolume)
     {
         return new ChatMessage(msg.Channel, msg.Message, wrapped, msg.SenderEntity, msg.SenderKey, msg.HideChat,
-            msg.MessageColorOverride, audioPath, audioVolume);
+            msg.MessageColorOverride, audioPath, audioVolume)
+        {
+            WgRadioChannel = msg.WgRadioChannel,
+            WgAnnouncer = msg.WgAnnouncer,
+        };
     }
 
     private sealed record Scope(NetUserId Sender, Dictionary<NetUserId, string> Targets, string Pinged, bool Hidden);

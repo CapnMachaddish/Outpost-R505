@@ -2,7 +2,8 @@
 
 Player bug reports and suggestions. **Report a bug / Suggest** in the game menu (Esc) opens a window with three tabs:
 a bug report form, a suggestion form, and **My reports**, the player's own reports with the status staff gave each
-(Pending, Checked, Fixed, Non-Issue) and any message staff wrote back. When staff set a status the player gets a
+(Pending, Checked, Fixed, Non-Issue) and any message staff wrote back. A bug or suggestion that is still Pending or
+Checked has a Withdraw button there, with an optional reason: the report is kept, marked Withdrawn, and staff can reopen it. When staff set a status the player gets a
 notice in game: at once if they are online, otherwise when they next log in, and again each login until they close it.
 
 The end of shift survey asks how much the player enjoyed the shift (1 to 5), whether they hit any issues and what
@@ -50,12 +51,14 @@ chat stays as it was.
 | `build_version` | varchar(128) | `build.version`: the commit a published build was made from. Empty on a dev build. |
 | `context` | jsonb | The snapshot, below. |
 | `screenshot` | bytea, null | JPEG (or PNG) of the player's screen, at most 768 KB and 1600 px on the long side. Leave it out of list queries. |
-| `status` | varchar(16) | `pending`, `checked`, `fixed` or `non_issue`. |
+| `status` | varchar(16) | `pending`, `checked`, `fixed`, `non_issue`, `accepted`, `declined`, `read`, `resolved`, or `withdrawn`, which the player sets from the game. |
 | `staff_message` | text, null | Shown to the player with the status. Cut to 1000 characters when shown. |
 | `status_changed_at` | timestamptz, null | |
 | `notify_player` | boolean | True while the player has yet to see the status. The game clears it when they close the notice. |
 
-The game inserts rows and, through the calls below, writes the last four columns. Nothing else is ever changed.
+The game inserts rows and, through the calls below, writes the last four columns. When a player withdraws a report the game
+sets `status` to `withdrawn` and `status_changed_at`, and adds `withdrawn` to `context`. Nothing else is ever changed.
+To reopen a withdrawn report, set its status to `pending`; `context.withdrawn` stays as the record.
 
 ### Setting a status
 
@@ -98,6 +101,8 @@ refresh of everyone.
   `{ prototype, count, nearest }`, nearest first.
 - `server_log`: the server's last 40 warnings and errors, oldest first: `time_utc`, `level`, `sawmill`, `message`
   (with the exception and stack trace), `repeats`.
+- `withdrawn`: only once the player has withdrawn the report. `time_utc`, `reason` (null when none was given) and `was`, the
+  status it had.
 - `survey`: surveys only. `trigger` (`cryo` or `leaving`) and `rating`.
 - `admin_log`: the last 40 admin log lines naming the player this round, oldest first: `time_utc`, `type`, `impact`,
   `message`. The rest is in `admin_log` under `round_id`.

@@ -1,3 +1,4 @@
+using Content.Client._WG.ChatTabs;
 using Content.Client._WG.Notifications;
 using Content.Shared._WG.Notifications;
 using Content.Shared.Chat;
@@ -17,7 +18,7 @@ public sealed partial class ChatUIController
     /// <summary>Plays the highlight sound and flashes the window when highlighting changed someone else's message.</summary>
     private void WgOnHighlights(ChatMessage msg, string before)
     {
-        if (msg.WrappedMessage == before || msg.HideChat)
+        if (msg.WrappedMessage == before || msg.HideChat || UIManager.GetUIController<ChatTabsUIController>().IsMuted(msg))
             return;
 
         if (_player.LocalEntity is { } local && msg.SenderEntity == EntityManager.GetNetEntity(local))

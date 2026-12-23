@@ -548,6 +548,8 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         };
         // WOLFGATE END
 
+        _characterSetup.WgDuplicateCharacter += WgDuplicateCharacter; // WOLFGATE(CharacterSlots): copies a character to a new slot
+
         _characterSetup.DeleteCharacter += args =>
         {
             _preferencesManager.DeleteCharacter(args);

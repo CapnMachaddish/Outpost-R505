@@ -21,6 +21,9 @@ public sealed partial class FeedbackWindow : DefaultWindow
     /// <summary>Raised when the player's own reports should be asked for again.</summary>
     public event Action? HistoryRequested;
 
+    /// <summary>Raised with one of the player's reports to withdraw and their reason, which can be empty.</summary>
+    public event Action<int, string>? WithdrawRequested;
+
     /// <summary>Whether the player wants the screenshot sent along.</summary>
     public bool AttachScreenshot => ScreenshotCheck.Visible && ScreenshotCheck.Pressed;
 
@@ -83,15 +86,23 @@ public sealed partial class FeedbackWindow : DefaultWindow
         StatusLabel.SetMarkup(Loc.GetString("wg-feedback-sent", ("id", result.ReportId.ToString())));
     }
 
-    /// <summary>Fills the My reports tab.</summary>
-    public void ShowHistory(List<FeedbackEntry> reports)
+    /// <summary>Fills the My reports tab, or says above the list why a withdrawal went wrong.</summary>
+    public void ShowHistory(List<FeedbackEntry> reports, string? error = null)
     {
+        if (error != null)
+        {
+            HistoryNote.Text = Loc.GetString(error);
+            HistoryNote.Visible = true;
+            return;
+        }
+
         HistoryList.RemoveAllChildren();
         HistoryNote.Text = Loc.GetString("wg-feedback-history-empty");
         HistoryNote.Visible = reports.Count == 0;
         foreach (var report in reports)
         {
-            HistoryList.AddChild(new FeedbackEntryRow(report));
+            var id = report.Id;
+            HistoryList.AddChild(new FeedbackEntryRow(report, reason => WithdrawRequested?.Invoke(id, reason)));
         }
     }
 

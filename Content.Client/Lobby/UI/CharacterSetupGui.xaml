@@ -60,7 +60,11 @@
                 -->
                 <PanelContainer StyleClasses="CreatorCard" MinWidth="320" Margin="24 12 0 12">
                     <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                        <Label Text="{Loc 'wg-creator-slots'}" StyleClasses="CreatorHeading" />
+                        <!-- WOLFGATE(CharacterSlots): a button beside the heading that sorts the list by name -->
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc 'wg-creator-slots'}" StyleClasses="CreatorHeading" HorizontalExpand="True" />
+                            <Button Name="WgSortButton" Text="{Loc 'wg-character-slots-sort'}" ToolTip="{Loc 'wg-character-slots-sort-tooltip'}" StyleClasses="LinkButton" />
+                        </BoxContainer>
                         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                             <BoxContainer Name="Characters" Orientation="Vertical" SeparationOverride="4" />
                         </ScrollContainer>

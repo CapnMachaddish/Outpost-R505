@@ -22,6 +22,7 @@ public sealed class ChatTabPopup : Popup
     private readonly Button _moveRight;
     private readonly Button _delete;
     private readonly Dictionary<ChatChannel, CheckBox> _checkboxes = new();
+    private readonly ChatTabRadioList _radio;
 
     private const int NoTab = -1;
 
@@ -46,8 +47,15 @@ public sealed class ChatTabPopup : Popup
             _checkboxes.Add(channel, checkbox);
         }
 
+        _radio = new ChatTabRadioList();
+        _radio.OnChanged += radio => _tabs.SetRadio(_index, radio);
+
         var all = new Button { Text = Loc.GetString("wg-chat-tabs-settings-all"), HorizontalExpand = true };
-        all.OnPressed += _ => SetChannels(ChatTab.AllChannels);
+        all.OnPressed += _ =>
+        {
+            _tabs.SetRadio(_index, null);
+            SetChannels(ChatTab.AllChannels);
+        };
         var none = new Button { Text = Loc.GetString("wg-chat-tabs-settings-none"), HorizontalExpand = true };
         none.OnPressed += _ => SetChannels(ChatChannel.None);
 
@@ -96,6 +104,7 @@ public sealed class ChatTabPopup : Popup
                             SeparationOverride = 4,
                             Children = { all, none },
                         },
+                        _radio,
                         new BoxContainer
                         {
                             Orientation = BoxContainer.LayoutOrientation.Horizontal,
@@ -140,6 +149,9 @@ public sealed class ChatTabPopup : Popup
             checkbox.Pressed = (tab.Channels & channel) != 0;
         }
 
+        _radio.Visible = (tab.Channels & ChatChannel.Radio) != 0;
+        _radio.Show(tab.Radio);
+
         _moveLeft.Disabled = _index == 0;
         _moveRight.Disabled = _index >= _tabs.Tabs.Count - 1;
         _delete.Disabled = _tabs.Tabs.Count <= 1;
@@ -172,6 +184,7 @@ public sealed class ChatTabPopup : Popup
         }
 
         _tabs.SetChannels(_index, channels);
+        _radio.Visible = (channels & ChatChannel.Radio) != 0;
     }
 
     private void SetChannels(ChatChannel channels)

@@ -1,9 +1,13 @@
 wg-round-setup-scenario-faction = Faction crew
-wg-round-setup-faction-description = Deploy together aboard a faction ship. Choose a faction job you qualify for, a vessel from its shipyard (T0 or T1 for TSF and PDV), and openings at or below your own command rank. Normal faction job limits, equipment and TSF/PDV population balancing still apply.
+wg-round-setup-faction-description = Deploy together aboard a faction ship. Choose a faction job you qualify for, a vessel from its shipyard (T0 or T1 for TSF and PDV, civilian ships for TSF contractors), and openings at or below your own command rank. Normal faction job limits, equipment and TSF/PDV population balancing still apply.
 wg-round-setup-faction-tsf = TSF Marine Corps
 wg-round-setup-faction-pdv = Phaethon Dynasty Vanguard
 wg-round-setup-faction-vg = Viper Group
 wg-round-setup-faction-ussp = USSP
+wg-round-setup-faction-mmc = Mieyo Manufacturing Concern
+wg-round-setup-faction-asf = Astraeus Star Federation
+wg-round-setup-faction-contractors = TSF contractors
+wg-round-setup-faction-caelestinus = Caelestinus
 wg-round-setup-faction-start = Faction crew — { $faction }
 wg-round-setup-faction-unavailable = Select a character eligible for an available job in this faction. This map must offer faction jobs; job bans, qualifications and open station slots still apply.
 wg-round-setup-faction-no-company = Faction crews serve their faction and never fly under a player company.

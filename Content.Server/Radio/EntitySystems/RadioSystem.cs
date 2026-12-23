@@ -6,6 +6,7 @@ using Content.Server.Power.Components;
 using Content.Shared.Radio.Components;
 using Content.Shared._Mono.Radio;
 using Content.Shared._WG.ChatFont; // WOLFGATE(ChatFont)
+using Content.Shared._WG.ChatTabs; // WOLFGATE(ChatTabs)
 using Content.Shared._WG.Modsuits.Modules; // WOLFGATE(Modsuits)
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -215,6 +216,8 @@ public sealed partial class RadioSystem : EntitySystem
         var notUdsMsg = new ChatMessage(ChatChannel.Radio, ChatSystem.WgUnstyled(obfuscated), obfuscatedWrapped, NetEntity.Invalid, null); // WOLFGATE(ChatFormatting): as above
         var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message, _chat.WgStyleFor(wgSpeaker, message)); // WOLFGATE(ChatFormatting): the raw words and their styling, for speakers
         // Einstein Engines - Language end
+        WGRadioLines.Mark(EntityManager, msg, channel, wgSpeaker, transformEv.Name); // WOLFGATE(ChatTabs): the channel, for tabs that show only some, and automated speakers, for muting
+        WGRadioLines.Mark(EntityManager, notUdsMsg, channel, wgSpeaker, transformEv.Name); // WOLFGATE(ChatTabs): as above
 
         var transmitFrequency = frequency ?? GetFrequency(messageSource, channel);
 

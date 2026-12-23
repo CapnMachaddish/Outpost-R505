@@ -1,4 +1,5 @@
 using System.Globalization;
+using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Message;
 using Content.Shared._WG.Feedback;
 using Robust.Client.UserInterface.Controls;
@@ -6,10 +7,15 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Feedback;
 
-/// <summary>One of the player's reports: its number, date and status, its title, and what staff wrote back.</summary>
+/// <summary>
+/// One of the player's reports: its number, date and status, its title, what staff wrote back, and in their own list a way
+/// to withdraw it while it is open.
+/// </summary>
 public sealed class FeedbackEntryRow : BoxContainer
 {
-    public FeedbackEntryRow(FeedbackEntry entry)
+    /// <param name="entry">The report.</param>
+    /// <param name="withdraw">Withdraws the report with a reason, or null where it can't be.</param>
+    public FeedbackEntryRow(FeedbackEntry entry, Action<string>? withdraw = null)
     {
         Orientation = LayoutOrientation.Vertical;
         Margin = new Thickness(0, 0, 0, 8);
@@ -27,12 +33,55 @@ public sealed class FeedbackEntryRow : BoxContainer
         title.SetMarkup(Loc.GetString("wg-feedback-entry-title", ("title", FormattedMessage.EscapeText(entry.Title))));
         AddChild(title);
 
-        if (entry.StaffMessage is not { } message)
-            return;
+        if (entry.StaffMessage is { } message)
+        {
+            var staff = new RichTextLabel();
+            staff.SetMarkup(Loc.GetString("wg-feedback-entry-staff", ("message", FormattedMessage.EscapeText(message))));
+            AddChild(staff);
+        }
 
-        var staff = new RichTextLabel();
-        staff.SetMarkup(Loc.GetString("wg-feedback-entry-staff", ("message", FormattedMessage.EscapeText(message))));
-        AddChild(staff);
+        if (withdraw != null && FeedbackRules.CanWithdraw(entry.Kind, entry.Status))
+            AddWithdraw(withdraw);
+    }
+
+    /// <summary>A button that opens a box for the reason and the button that withdraws the report.</summary>
+    private void AddWithdraw(Action<string> withdraw)
+    {
+        var open = new Button
+        {
+            Text = Loc.GetString("wg-feedback-withdraw-open"),
+            ToolTip = Loc.GetString("wg-feedback-withdraw-tooltip"),
+            HorizontalAlignment = HAlignment.Left,
+        };
+        var reason = new LineEdit
+        {
+            PlaceHolder = Loc.GetString("wg-feedback-withdraw-reason"),
+            HorizontalExpand = true,
+            IsValid = text => text.Length <= FeedbackRules.MaxWithdrawReason,
+        };
+        var confirm = new WGWarnButton
+        {
+            Text = Loc.GetString("wg-feedback-withdraw"),
+            Warning = Loc.GetString("wg-feedback-withdraw-warning"),
+        };
+        var form = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            SeparationOverride = 4,
+            Visible = false,
+            Children = { reason, confirm },
+        };
+
+        open.OnPressed += _ =>
+        {
+            open.Visible = false;
+            form.Visible = true;
+            reason.GrabKeyboardFocus();
+        };
+        confirm.OnConfirmed += _ => withdraw(reason.Text.Trim());
+
+        AddChild(open);
+        AddChild(form);
     }
 
     private static string StatusColor(FeedbackStatus status)

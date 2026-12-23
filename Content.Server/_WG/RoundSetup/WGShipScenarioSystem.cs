@@ -92,7 +92,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
     {
         var catalog = FactionVessels(faction);
         return _prototypes.EnumeratePrototypes<VesselPrototype>()
-            .Where(v => faction == WGCrewFaction.None ? IsEligible(v, job) : IsFactionVessel(v, faction, catalog))
+            .Where(v => faction == WGCrewFaction.None ? IsEligible(v, job) : IsFactionVessel(v, faction, catalog, job))
             .OrderBy(v => v.Price).ThenBy(v => v.Name)
             .Select(v => new WGRoundSetupVessel(v.ID, v.Name, v.Description, v.Price)).ToArray();
     }
@@ -100,7 +100,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
     /// <summary>Requires a paid design in the civilian or selected faction catalog, including forged requests.</summary>
     public bool IsVesselAvailable(string? id, WGCrewFaction faction = WGCrewFaction.None, string? job = null) => id != null && Enum.IsDefined(faction) &&
         _prototypes.TryIndex<VesselPrototype>(id, out var vessel) &&
-        (faction == WGCrewFaction.None ? IsEligible(vessel, job) : IsFactionVessel(vessel, faction, FactionVessels(faction)));
+        (faction == WGCrewFaction.None ? IsEligible(vessel, job) : IsFactionVessel(vessel, faction, FactionVessels(faction), job));
 
     /// <summary>Returns only the recipient’s selected character’s spendable balance.</summary>
     public int? GetBalance(ICommonSession host) =>

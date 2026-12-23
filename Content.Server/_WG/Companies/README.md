@@ -109,6 +109,11 @@ and arrival line from the next spawn, in and out of crews. The company and rank 
 the company id negated), set at the top of the Ranks tab. It defaults to "Owner" and Contractor and grants every
 permission whatever it's called.
 
+**Radio.** Every member playing a Vagrant job gets the company channel (`:4`). A rank with Command radio also gets the command
+channel (`:5`), heard only by the owner and ranks with that permission; ghosts hear both. New companies start with it on
+the Officer rank. The server checks membership and rank on every line, so a kick or a lost permission counts at once. Both
+channels are in the player's channel selector (`WGCompanyRadioComponent`, sent only to its own player).
+
 **Companies list.** Companies are ranked by member count, then worth (the account plus the cost of their fleet
 licences), and each entry's headline gives both. Tags are unique in any case. A member's examine card (IDENTITY or
 PERSONAL RECORD) gets a COMPANY row from their ID with the logo, rank icon, company and rank.
@@ -145,7 +150,6 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Server/_WG/Companies/WGCompanyCommands.cs`](WGCompanyCommands.cs)
 - [`Content.Server/_WG/Companies/WGCompanyHangarShipComponent.cs`](WGCompanyHangarShipComponent.cs)
 - [`Content.Server/_WG/Companies/WGCompanyPropertyComponent.cs`](WGCompanyPropertyComponent.cs)
-- [`Content.Server/_WG/Companies/WGCompanyRadioComponent.cs`](WGCompanyRadioComponent.cs)
 - [`Content.Server/_WG/Companies/WGCompanySystem.Access.cs`](WGCompanySystem.Access.cs)
 - [`Content.Server/_WG/Companies/WGCompanySystem.Admin.cs`](WGCompanySystem.Admin.cs)
 - [`Content.Server/_WG/Companies/WGCompanySystem.cs`](WGCompanySystem.cs)
@@ -165,6 +169,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Shared/_WG/Companies/WGCompanyLoadouts.cs`](../../../Content.Shared/_WG/Companies/WGCompanyLoadouts.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyMessages.cs`](../../../Content.Shared/_WG/Companies/WGCompanyMessages.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyPolicy.cs`](../../../Content.Shared/_WG/Companies/WGCompanyPolicy.cs)
+- [`Content.Shared/_WG/Companies/WGCompanyRadioComponent.cs`](../../../Content.Shared/_WG/Companies/WGCompanyRadioComponent.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyRankIconComponent.cs`](../../../Content.Shared/_WG/Companies/WGCompanyRankIconComponent.cs)
 - [`Content.Shared/_WG/Companies/WGCompanyShipComponent.cs`](../../../Content.Shared/_WG/Companies/WGCompanyShipComponent.cs)
 
@@ -207,6 +212,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Companies/command-radio.ftl`](../../../Resources/Locale/en-US/_WG/Companies/command-radio.ftl)
 - [`Resources/Locale/en-US/_WG/Companies/companies.ftl`](../../../Resources/Locale/en-US/_WG/Companies/companies.ftl)
 
 ### Docs

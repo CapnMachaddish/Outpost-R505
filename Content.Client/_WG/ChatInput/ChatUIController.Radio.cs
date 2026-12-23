@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.Companies;
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
@@ -11,8 +12,8 @@ public sealed partial class ChatUIController
     public List<RadioChannelPrototype>? WgRadioChannelsOverride;
 
     /// <summary>
-    /// The radio channels the local player can speak on, with a key: those of the headset in their ears slot, and a
-    /// borg's built-in radio. Sorted by name; the channel selector and the composer both list them in this order.
+    /// The radio channels the local player can speak on, with a key: those of the headset in their ears slot, a borg's
+    /// built-in radio, and their company's. Sorted by name; the channel selector and the composer both list them in this order.
     /// </summary>
     public List<RadioChannelPrototype> WgRadioChannels()
     {
@@ -34,6 +35,13 @@ public sealed partial class ChatUIController
             {
                 ids.Add(channel);
             }
+        }
+
+        if (_ent.TryGetComponent<WGCompanyRadioComponent>(body, out var company))
+        {
+            ids.Add(WGCompanyRadioComponent.Channel);
+            if (company.Command)
+                ids.Add(WGCompanyRadioComponent.CommandChannel);
         }
 
         foreach (var id in ids)

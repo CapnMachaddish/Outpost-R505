@@ -15,6 +15,12 @@ public sealed partial class WGShipScenarioSystem
             vessel.Group is not (ShipyardConsoleUiKey.Shipyard or ShipyardConsoleUiKey.Expedition or
                 ShipyardConsoleUiKey.Medical or ShipyardConsoleUiKey.Scrap or ShipyardConsoleUiKey.Sr))
             return false;
+        return HasVesselAccess(vessel, job);
+    }
+
+    /// <summary>Whether a job's ID opens a ship at its shipyard.</summary>
+    private bool HasVesselAccess(VesselPrototype vessel, string? job)
+    {
         if (string.IsNullOrEmpty(vessel.Access))
             return true;
         return job != null && _prototypes.TryIndex<JobPrototype>(job, out var role) &&

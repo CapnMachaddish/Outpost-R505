@@ -297,6 +297,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         _window.OnClose += () => _window = null;
         _window.Submitted += OnSubmitted;
         _window.HistoryRequested += () => _feedback?.RequestHistory();
+        _window.WithdrawRequested += (id, reason) => _feedback?.Withdraw(id, reason);
         _window.SetScreenshotReady(_screenshot != null);
         _window.OpenCentered();
     }
@@ -331,7 +332,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
 
     private void OnHistory(FeedbackHistoryEvent history)
     {
-        _window?.ShowHistory(history.Reports);
+        _window?.ShowHistory(history.Reports, history.Error);
     }
 
     /// <summary>Staff moved some reports on. The server keeps sending them until the notice has been closed.</summary>

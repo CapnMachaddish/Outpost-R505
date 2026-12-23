@@ -51,6 +51,7 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
         _system = _entities.System<WGRoundSetupClientSystem>();
 
         InitializeLayout();
+        InitializeCrewTalk();
 
         _system.Received += Receive;
         _preferences.OnServerDataLoaded += PreferencesLoaded;
@@ -204,6 +205,7 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
                 { LobbyId = lobby.Id, AsRank = true, Code = _enteredCodes.GetValueOrDefault(lobby.Id) });
             content.AddChild(asRank);
         }
+        AddMessageHost(content, state, lobby);
         if (invitation)
         {
             content.AddChild(FlowRow(JoinButton(lobby, "accept-invite", () => JoinLobby(WGRoundSetupAction.AcceptInvite, lobby.Id), !available, disabledReason),
@@ -262,6 +264,7 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
             _draftTitle = lobby.Title;
             _draftDescription = lobby.Description;
         }
+        BuildCrewTalks(lobby);
         BuildInvitations(lobby, state);
         BuildRecruiting(lobby);
         BuildCrewCompany(lobby, state);

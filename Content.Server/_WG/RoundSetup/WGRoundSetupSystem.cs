@@ -11,6 +11,7 @@ using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.RoundSetup;
@@ -104,6 +105,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         SubscribeNetworkEvent<WGRoundSetupRequest>(OnRequest);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnReturnedToLobby);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPoiPrototypesReloaded);
         InitializeShipAccess();
         InitializeCrewSignals();
         InitializeSpawning();

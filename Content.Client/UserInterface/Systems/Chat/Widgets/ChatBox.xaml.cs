@@ -74,7 +74,8 @@ public partial class ChatBox : UIWidget
     private void OnMessageAdded(ChatMessage msg)
     {
         Logger.DebugS("chat", $"{msg.Channel}: {msg.Message}");
-        if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel))
+        if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel)
+            || !WgShows(msg)) // WOLFGATE(ChatTabs): the tab's radio channels and the muted speakers
         {
             return;
         }

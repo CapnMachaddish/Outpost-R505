@@ -218,7 +218,11 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return msg;
 
         return new ChatMessage(msg.Channel, msg.Message, msg.WrappedMessage, GetNetEntity(source), msg.SenderKey,
-            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume);
+            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume)
+        {
+            WgRadioChannel = msg.WgRadioChannel,
+            WgAnnouncer = msg.WgAnnouncer,
+        };
     }
 
     private void AddInterests(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
