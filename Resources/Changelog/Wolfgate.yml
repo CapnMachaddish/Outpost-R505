@@ -14400,3 +14400,31 @@ Entries:
   id: 100872
   time: '2026-12-23T15:07:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1345
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Moyo who use Sense also feel how long their water will last, when they
+        will start to burn and how much Deep-Blue they have.
+    - type: Add
+      message: >-
+        Moyo are warned as soon as they put on a suit that will cook them, with
+        the time they have left. Still Antennae mutes it.
+    - type: Add
+      message: >-
+        Water poured, sprayed or showered on a Moyo's bare membrane cools them
+        and soaks in at half the worth of a drink.
+    - type: Add
+      message: >-
+        Moyo can right-click themselves to give their lights one of five moods,
+        which others can see and read.
+    - type: Add
+      message: >-
+        Shelf-Born, a free trait for Moyo. Hardsuits and running are safe, but
+        vacuum isn't, batteries can't be charged by hand and limbs don't grow
+        back.
+    - type: Tweak
+      message: A cloaked Moyo's antenna torch no longer shines through the cloak.
+  id: 100873
+  time: '2026-12-23T15:23:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1366
