@@ -34,6 +34,7 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
 
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedAccessSystem _access = default!;
+    [Dependency] private DroppableBorgModuleSystem _modules = default!;
     [Dependency] private HandPlaceholderSystem _placeholder = default!;
     [Dependency] private IdCardOwnerSystem _idOwner = default!;
     [Dependency] private SectorServiceSystem _sectorService = default!;
@@ -88,8 +89,12 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
     /// <summary>A tool module carries the card the chassis was already issued, in place of its own blank one.</summary>
     private void OnModuleInstalled(Entity<DroppableBorgModuleComponent> ent, ref BorgModuleInstalledEvent args)
     {
-        if (!_container.TryGetContainer(args.ChassisEnt, WGBorgIdCardSystem.ContainerId, out var own) || own.ContainedEntities.Count == 0
-            || !_container.TryGetContainer(ent, ent.Comp.ContainerId, out var stowed))
+        if (!_container.TryGetContainer(args.ChassisEnt, WGBorgIdCardSystem.ContainerId, out var own) || own.ContainedEntities.Count == 0)
+            return;
+
+        // A module saved before it carried a card gets its blank one now, not when it is first selected.
+        _modules.WgRefresh(ent);
+        if (!_container.TryGetContainer(ent, ent.Comp.ContainerId, out var stowed))
             return;
 
         var issued = own.ContainedEntities[0];

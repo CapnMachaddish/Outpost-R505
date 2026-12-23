@@ -173,7 +173,7 @@
   - type: Climbing
   # WOLFGATE END
   # WOLFGATE(Cyborgs) START: a built-in PDA with a vagrant's apps, opened from an action
-  # Its slots stay locked: the apps read the cyborg's issued ID card wherever it carries it.
+  # The slots here stay locked: the apps read the cyborg's issued ID card wherever it carries it.
   - type: Pda
     idSlot:
       locked: true
@@ -199,8 +199,9 @@
     - NewsReaderCartridge
     - BountyContractsCartridge
     - AstroNavCartridge
+    # Open to the cyborg itself only (WGBorgCartridgeSlotSystem). It has no free hand to swap a cartridge into.
     cartridgeSlot:
-      locked: true
+      swap: false
       priority: -1
       name: device-pda-slot-component-slot-name-cartridge
       whitelist:
@@ -352,6 +353,7 @@
         - borg_module
         - cell_slot
         - key_slots # WOLFGATE(Cyborgs): installed keys drop when the chassis is destroyed
+        - Cartridge-Slot # WOLFGATE(Cyborgs): so does a PDA cartridge
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   #- type: HandheldLight # Mono - Light removal PR: Borg Adjustments

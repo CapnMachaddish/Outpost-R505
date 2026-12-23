@@ -211,6 +211,18 @@
       whitelist:
         components:
         - PowerCell
+        - BorgModule # to fit into itself or another cyborg
+        - SpawnItemsOnUse # presents, drone data recorders and other sealed loot
+        - RandomGift
+        - MechEquipment # carried to a mech; WGBorgMechGearSystem stops it being swung
+        - ShipHarpoon
+        - Cartridge # PDA cartridges
+        - ReactorPart # fuel rods and the reactor's other parts
+        - TetherInstaller # bolts down anchor eyes; rope and cable coils are stacks
+        - BulletBox # vehicle ammo boxes
+        - VehicleWheelItem
+        - WGVehicleRepairKit
+        - WGVehicleBeacon # delivers a bought vehicle
         - GasTank
         - AmeFuelContainer
         - Flatpack
@@ -353,7 +365,7 @@
     - Multitool
     - WelderExperimental
     - RemoteSignaller
-    - GasAnalyzer
+    # - GasAnalyzer # WOLFGATE(Cyborgs): the RCD module, which every engineering cyborg has, carries one
     - GeigerCounter
     - MaintenanceJack # Frontier
     - RPED

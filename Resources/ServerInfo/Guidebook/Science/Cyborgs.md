@@ -39,6 +39,10 @@
   </Box>
   Cyborgs do not have hands, and therefore cannot pick things up like most other players. Instead, their equipment is provided by various [color=#a4885c]modules[/color]. Every cyborg type starts with its own specific set of modules, but additional modules can be inserted as upgrades. These additional modules can be printed at the [color=#a4885c]Exosuit Fabricator[/color].
 
+  The tool module has three [color=#a4885c]gripper hands[/color] that can pick things up and put them down. One takes power cells, cyborg modules, tanks and fuel, reactor parts, flatpacks, PDA cartridges, mech equipment, ship harpoons, tether installers, vehicle parts such as wheels and ammo boxes, and presents and other sealed loot. One takes anything that stacks, such as sheets, cash, and coils of rope, tow cable and power cord. One holds an ID card.
+
+  A cyborg can fit a module or a power cell into itself. Unlock the chassis, open its panel with a screwdriver, then use the held item on yourself, or right-click one lying next to you and choose [color=#a4885c]Install in yourself[/color]. It takes five seconds of standing still. A new power cell takes the place of the old one.
+
   [color=#a4885c]Generic[/color] modules add versatility. They can be fitted into any chassis, granting useful tools such as crowbars, GPS, and the ability to interact with cables. **The generic cyborg chassis can fit up to five additional modules.**
   <Box>
     <GuideEntityEmbed Entity="BorgModuleCable" Caption="Cable"/>

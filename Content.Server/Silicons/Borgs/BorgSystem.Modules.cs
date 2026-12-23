@@ -148,6 +148,7 @@ public sealed partial class BorgSystem
 
         var ev = new BorgModuleSelectedEvent(chassis);
         RaiseLocalEvent(moduleUid, ref ev);
+        WgSelectFirstTool(chassis, moduleUid); // WOLFGATE(Cyborgs): start on a tool, not on an empty gripper hand
         chassisComp.SelectedModule = moduleUid;
         Dirty(chassis, chassisComp);
     }

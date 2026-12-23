@@ -293,7 +293,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
     private void RemoveRaffleAndUpdateEui(EntityUid entityUid, GhostRoleRaffleComponent raffle)
     {
         _ghostRoleRaffles.Remove(raffle.Identifier);
-        RemComp(entityUid, raffle);
+        if (!raffle.Deleted) // WOLFGATE(Cyborgs): the winner taking the role already removed it, and removing it again logs a warning
+            RemComp(entityUid, raffle);
         UpdateAllEui();
     }
 

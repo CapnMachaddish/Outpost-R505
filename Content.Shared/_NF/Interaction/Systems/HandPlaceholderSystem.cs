@@ -7,6 +7,8 @@ using Content.Shared.Item;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Physics; // WOLFGATE(Cyborgs)
+using Robust.Shared.Physics.Components; // WOLFGATE(Cyborgs)
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -126,8 +128,14 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
     private void TryToPickUpTarget(Entity<HandPlaceholderComponent> ent, EntityUid target, EntityUid user)
     {
         // require items regardless of the whitelist
-        if (!HasComp<ItemComponent>(target) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
+        // WOLFGATE(Cyborgs) START: as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
+        // if (!HasComp<ItemComponent>(target) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
+        if (!TryComp<ItemComponent>(target, out var item) || _whitelist.IsWhitelistFail(ent.Comp.Whitelist, target))
             return;
+
+        if (!item.PickupStatic && TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static)
+            return;
+        // WOLFGATE END
 
         if (!TryComp<HandsComponent>(user, out var hands))
             return;

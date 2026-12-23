@@ -76,10 +76,7 @@ public sealed partial class DroppableBorgModuleSystem : EntitySystem
         if (!TryComp<HandsComponent>(chassis, out var hands))
             return;
 
-        // WOLFGATE(Cyborgs) START: a module on a ship saved before it had these items loads without them
-        if (!_container.TryGetContainer(ent, ent.Comp.ContainerId, out _))
-            WgFill(ent);
-        // WOLFGATE END
+        WgRefresh(ent); // WOLFGATE(Cyborgs): a module from an older ship save can lack items or hands, and the loop below threw on it
 
         var container = _container.GetContainer(ent, ent.Comp.ContainerId);
         var items = container.ContainedEntities;
