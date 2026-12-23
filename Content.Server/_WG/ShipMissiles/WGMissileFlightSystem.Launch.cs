@@ -1,6 +1,9 @@
 using System.Numerics;
 using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Shared._WG.ShipMissiles;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 
 namespace Content.Server._WG.ShipMissiles;
 
@@ -22,7 +25,13 @@ public sealed partial class WGMissileFlightSystem
         {
             var targetXform = Transform(target);
             if (targetXform.MapID == xform.MapID)
-                goal = _transform.GetWorldPosition(targetXform) - ownPos;
+            {
+                // For grid targets, use the center of the grid's AABB instead of its origin
+                if (TryComp<MapGridComponent>(target, out var grid))
+                    goal = _transform.ToMapCoordinates(new EntityCoordinates(target, grid.LocalAABB.Center)).Position - ownPos;
+                else
+                    goal = _transform.GetWorldPosition(targetXform) - ownPos;
+            }
         }
 
         if (goal.LengthSquared() <= 0f)
@@ -58,7 +67,10 @@ public sealed partial class WGMissileFlightSystem
             if (markerXform.MapID != xform.MapID)
                 continue;
 
-            var position = _transform.GetWorldPosition(markerXform);
+            // For grid markers, use the center of the grid's AABB instead of its origin
+            var position = TryComp<MapGridComponent>(markerUid, out var grid)
+                ? _transform.ToMapCoordinates(new EntityCoordinates(markerUid, grid.LocalAABB.Center)).Position
+                : _transform.GetWorldPosition(markerXform);
             var distance = Vector2.Distance(ownPos, position);
             if (distance > flight.LaunchAcquireRange || distance >= bestDistance)
                 continue;

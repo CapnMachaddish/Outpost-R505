@@ -16,6 +16,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Input;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -1407,6 +1408,21 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         return (scaledValue - MidPointVector) / MinimapScale;
     }
 
+    /// <summary>
+    /// Converts local coordinates on the control to map coordinates, using the center of the grid's AABB
+    /// instead of its origin (0,0). This ensures that lock-on targets appear at the center of the ship
+    /// rather than potentially far away at the grid's origin.
+    /// </summary>
+    protected Vector2 InverseMapPositionWithGridCenter(Vector2 value)
+    {
+        var inversePos = (value - MidPointVector) / MinimapScale;
+
+        inversePos = inversePos with { Y = -inversePos.Y };
+
+        inversePos = Vector2.Transform(inversePos, Matrix3Helpers.CreateTransform(Offset, Angle.Zero));
+        return inversePos;
+    }
+
     // Mono
     protected EntityCoordinates GetMouseEntityCoordinates(Vector2 relativePosition)
     {
@@ -1414,7 +1430,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             return new();
 
         // multiply by UIScale because UI is Very Intelligent and doesn't scale mouse position for whatever reason
-        var screenRelativeWorldPos = InverseMapPosition(relativePosition * UIScale);
+        var screenRelativeWorldPos = InverseMapPositionWithGridCenter(relativePosition * UIScale);
         var relativeWorldPos = rot.RotateVec(screenRelativeWorldPos);
         var coordEntRot = _transform.GetWorldRotation(cord.EntityId);
         var coords = cord.Offset((-coordEntRot).RotateVec(relativeWorldPos));

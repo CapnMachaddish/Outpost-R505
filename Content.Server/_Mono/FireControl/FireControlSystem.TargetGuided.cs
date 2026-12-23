@@ -5,6 +5,7 @@ using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Shuttles.Components;
+using Robust.Shared.Map.Components;
 using EntityCoordinates = Robust.Shared.Map.EntityCoordinates;
 
 namespace Content.Server._Mono.FireControl;
@@ -47,7 +48,12 @@ public sealed partial class FireControlSystem
             _wgLockOn.GetTarget(grid) is { } targetUid &&
             TryComp<TransformComponent>(targetUid, out var targetXform))
         {
-            _consoleMousePositions[uid] = targetXform.Coordinates;
+            // For grid targets, aim at the centre of the ship's AABB rather than its origin (0,0),
+            // which may be far from the actual hull and send missiles into empty space.
+            if (TryComp<MapGridComponent>(targetUid, out var targetGrid))
+                _consoleMousePositions[uid] = new EntityCoordinates(targetUid, targetGrid.LocalAABB.Center);
+            else
+                _consoleMousePositions[uid] = targetXform.Coordinates;
         }
         else
         {

@@ -7,6 +7,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
@@ -58,7 +59,10 @@ public sealed class WGLockOnOverlay : Control
         if (targetXform is null || targetXform.MapID == MapId.Nullspace)
             return;
 
-        var targetPos = _transform.GetWorldPosition(targetXform);
+        // For grid targets, use the center of the grid's AABB instead of its origin
+        var targetPos = _entities.TryGetComponent<MapGridComponent>(target, out var grid) 
+            ? _transform.ToMapCoordinates(new EntityCoordinates(target, grid.LocalAABB.Center)).Position
+            : _transform.GetWorldPosition(targetXform);
         var targetView = Vector2.Transform(targetPos, worldToView);
 
         // Ring bracket around the target position — shows which ship/grid is locked.
