@@ -148,6 +148,7 @@
   - type: MechAssemblyVisuals
     statePrefix: ripley
   - type: Sprite
+    sprite: _WG/Resprites/Tgstation/Mechs/ripley_construction.rsi # WOLFGATE(Resprites): build steps that end in the modern tgstation sprite
     noRot: true
     state: ripley0
   - type: Construction

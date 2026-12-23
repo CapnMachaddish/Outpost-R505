@@ -166,6 +166,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - a test merge or test fork build is not a release of main, so its entries are not announced
   - Wolfgate copy that also posts Wolfgate.yml
 - [`.github/workflows/rsi-diff.yml`](../../../.github/workflows/rsi-diff.yml)
+  - github.ref is main for every pull request here, so they cancelled each other
   - v4.2.2 runs on a Node version GitHub dropped
   - v1 runs on a Node version GitHub dropped
 - [`.github/workflows/test-packaging.yml`](../../../.github/workflows/test-packaging.yml)

@@ -48,7 +48,7 @@
   - type: Sprite
     drawdepth: Mobs
     noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
+    sprite: _WG/Resprites/Tgstation/Mechs/ripley.rsi # WOLFGATE(Resprites): modern tgstation Ripley sprites
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: ripleymkii

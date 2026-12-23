@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/commit/9926542325eeebc41a1e6b715125eb59422973a8. ripley17 and ripley18 are by INFRARED_BARON and githubuser4141 (GitHub)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "ripley0"
+    },
+    {
+      "name": "ripley1"
+    },
+    {
+      "name": "ripley2"
+    },
+    {
+      "name": "ripley3"
+    },
+    {
+      "name": "ripley4"
+    },
+    {
+      "name": "ripley5"
+    },
+    {
+      "name": "ripley6"
+    },
+    {
+      "name": "ripley7"
+    },
+    {
+      "name": "ripley8"
+    },
+    {
+      "name": "ripley9"
+    },
+    {
+      "name": "ripley10"
+    },
+    {
+      "name": "ripley11"
+    },
+    {
+      "name": "ripley12"
+    },
+    {
+      "name": "ripley13"
+    },
+    {
+      "name": "ripley14"
+    },
+    {
+      "name": "ripley15"
+    },
+    {
+      "name": "ripley16"
+    },
+    {
+      "name": "ripley17"
+    },
+    {
+      "name": "ripley18"
+    }
+  ]
+}
