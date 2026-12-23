@@ -1,0 +1,74 @@
+# Cyborgs an AI ship is sold with: a network device in place of a brain, so the ship's AI can take one over from its
+# Remote Devices list. Mobs aren't saved in map files, so a ship's map holds the spawner.
+- type: entity
+  id: WGBorgAiShip
+  parent: BorgChassisGeneric
+  suffix: AI remote, Battery, Module
+  components:
+  - type: AiRemoteController
+  - type: ContainerFill
+    containers:
+      borg_brain:
+      - AiRemoteBrain
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellHigh
+  - type: PowerCellDraw
+    enabled: false # keeps its charge until an AI takes it
+
+- type: entity
+  id: WGBorgAiShipTSF
+  parent: BorgChassisSelectableTSF
+  name: TSF engineer cyborg
+  suffix: AI remote, Battery, Module
+  components:
+  - type: BorgSwitchableType
+    selectedBorgType: tsfengineer
+  - type: BorgSwitchableSubtype
+    borgSubtype: tsfengineer_default
+  - type: AiRemoteController
+  - type: ContainerFill
+    containers:
+      borg_brain:
+      - AiRemoteBrain
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellCombat
+  - type: PowerCellDraw
+    enabled: false # keeps its charge until an AI takes it
+  - type: RandomMetadata
+    nameSegments: [MonoTSFBorgNameset]
+
+- type: entity
+  id: WGSpawnBorgAiShip
+  parent: MarkerBase
+  name: AI ship cyborg spawner
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - WGBorgAiShip
+    offset: 0
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Silicon/chassis.rsi
+      state: robot
+
+- type: entity
+  id: WGSpawnBorgAiShipTSF
+  parent: MarkerBase
+  name: AI ship TSF cyborg spawner
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - WGBorgAiShipTSF
+    offset: 0
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _Mono/Mobs/Silicon/TSFMC/tsfchassis.rsi
+      state: engineer

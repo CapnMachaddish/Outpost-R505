@@ -6,7 +6,7 @@
   limit: 1
   hyperwarLimit: 2
   hyperwarTimelock: 3600
-  price: 750000
+  price: 756900 # WOLFGATE(Cyborgs): 6900 more for the AI cyborg aboard
   category: Large
   purchasable: false # voucher only - T4
   group: Security

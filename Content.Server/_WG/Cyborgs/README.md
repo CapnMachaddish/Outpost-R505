@@ -131,6 +131,16 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
 - **Hologram** (`WGAiHologramSystem`): an AI picks the figure holopads show for it from its Change Hologram action. The
   figures are the `WGAiHologram` entities in `ai_holograms.yml`, from art already in the game.
 
+- **AI ship cyborgs** (`ai_ship.yml`): each ship with an AI core that players can buy or redeem carries a cyborg its AI
+  can take over from Remote Devices: `WGBorgAiShip`, a generic cyborg, on the Scarab, Vrakritatat, Arkansaw and
+  Skelraak, and `WGBorgAiShipTSF`, a TSF engineer, on the Flyssa and Luda. Its brain slot holds the network device, so
+  no player brain fits until someone takes that out, and it has no ghost role. Its cell doesn't drain until an AI takes
+  it. Ship locks treat it like any cyborg: the owner adds its card, or the AI opens the door from its core. Mobs aren't
+  saved in map files, so the maps hold a spawner (`WGSpawnBorgAiShip`, `WGSpawnBorgAiShipTSF`). A new AI ship needs the
+  spawner near its core and the price raised by 2,100 (generic) or 6,900 (TSF): what the cyborg appraises at with every
+  module's tools out, plus about 25%. Add the ship to `WGAiShipCyborgTest`, which checks its core and its cyborg, and
+  that each kind of cyborg appraises at no more than its amount. It doesn't look at the ship's price, so check by hand
+  that the amount was added.
 `WGAiCoreTest` covers reopening, the borg exception, the profile name, the borg link, a core destroyed under a
 borg-bound AI, the overwatch view and the chassis company. `WGAiEyeTest` covers the replaced eye, the relay sent
 again, a borg on another planet layer and the holograms, and `WGAiConsoleTest` the consoles, whose hulls an AI may break
@@ -212,12 +222,14 @@ and the cockpit.
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTestSystem.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiConsoleTestSystem.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGBorgRescueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGBorgRescueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGViperAssaultModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGViperAssaultModuleTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml)
+- [`Resources/Prototypes/_WG/Cyborgs/ai_ship.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_ship.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/hats.yml`](../../../Resources/Prototypes/_WG/Cyborgs/hats.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/id.yml`](../../../Resources/Prototypes/_WG/Cyborgs/id.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/materials.yml`](../../../Resources/Prototypes/_WG/Cyborgs/materials.yml)
@@ -321,6 +333,7 @@ and the cockpit.
 - [`Resources/Prototypes/_Mono/Roles/Jobs/departments.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/departments.yml): registers the Viper Group borg job
 - [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml): stamped on the issued card so the PDV shipyard sells to it
 - [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml): stamped on the issued card so the TSFMC shipyard sells to it
+- [`Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml): 6900 more for the AI cyborg aboard
 - [`Resources/Prototypes/_NF/Entities/Structures/atm.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/atm.yml)
   - the TSFMC AI carries the company and access this asks for
   - the PDV AI carries the company and access this asks for

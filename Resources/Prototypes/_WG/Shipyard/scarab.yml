@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: 'Scarab'
   description: 'A large mobile drydock for a crew of engineers and salvagers. Built to help ships around the sector: repairs, towing, power and upgrades.'
-  price: 333238 # appraised at 289773
+  price: 335338 # appraised at 289773, plus 2100 for the AI cyborg
   category: Large # 1041 tiles
   group: Shipyard
   requireCrew: true
