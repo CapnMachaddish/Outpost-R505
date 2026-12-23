@@ -60,7 +60,7 @@ public sealed class WGCrewTalk
         Lines = 0;
     }
 
-    /// <summary>Whether the player asking waits on this host: one who has their questions and still can answer.</summary>
+    /// <summary>Whether the player asking waits on this host: one who has their questions, in an exchange with room for an answer.</summary>
     public bool WaitsOn(NetUserId host) => Unanswered > 0 && Lines < MaximumLines && _host == host;
 
     /// <summary>Counts a message from the player asking, or says why it can't be sent.</summary>

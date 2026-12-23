@@ -268,7 +268,10 @@ internal sealed partial class ChatManager : IChatManager
         {
             message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
             if (string.IsNullOrWhiteSpace(message))
+            {
+                WgRefuse(player); // the sender's client puts the text back
                 return;
+            }
         }
         // WOLFGATE END
         if (HandleRateLimit(player) != RateLimitStatus.Allowed)

@@ -18,6 +18,9 @@ public sealed class WGCrewTalkWindow : DefaultWindow
     private readonly Button _send;
     private readonly WGWarnButton? _stop;
 
+    /// <summary>How many of the exchange's lines the log has.</summary>
+    private int _shown;
+
     /// <summary>The player sent a message.</summary>
     public event Action<string>? Sent;
 
@@ -84,17 +87,20 @@ public sealed class WGCrewTalkWindow : DefaultWindow
         _input.GrabKeyboardFocus();
     }
 
-    /// <summary>Shows the exchange as it is now.</summary>
+    /// <summary>Shows the exchange as it is now. New lines are added to the log, which keeps the place of a reader who scrolled up.</summary>
     public void Refresh()
     {
         Title = Loc.GetString("wg-crew-talk-title", ("name", _talk.Other), ("crew", _talk.CrewName));
         _notice.Visible = false;
-        _log.Clear();
+        // Nothing shown yet, or only the note that there is nothing.
+        if (_shown == 0)
+            _log.Clear();
         if (_talk.Lines.Count == 0)
             _log.AddMessage(FormattedMessage.FromUnformatted(Loc.GetString("wg-crew-talk-empty", ("name", _talk.Other))));
 
-        foreach (var (own, text) in _talk.Lines)
+        for (; _shown < _talk.Lines.Count; _shown++)
         {
+            var (own, text) = _talk.Lines[_shown];
             var name = own ? Loc.GetString("wg-crew-talk-you") : _talk.Other;
             _log.AddMessage(FormattedMessage.FromMarkupPermissive(Loc.GetString("wg-crew-talk-line",
                 ("color", own ? "#9FB4C7" : "#7FD3C4"), ("name", FormattedMessage.EscapeText(name)), ("message", FormattedMessage.EscapeText(text)))));

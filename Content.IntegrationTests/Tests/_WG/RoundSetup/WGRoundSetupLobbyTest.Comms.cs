@@ -24,6 +24,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Localization;
 
@@ -163,6 +164,18 @@ public sealed partial class WGRoundSetupLobbyTest
                 Assert.That(setup.TryGetTalkHost(id, out _, out _), Is.True);
                 server.EntMan.EnsureComponent<SleepingComponent>(hostBody);
                 Assert.That(setup.TryGetTalkHost(id, out _, out _), Is.False, "A sleeping host takes no messages.");
+
+                var talks = server.System<WGCrewTalkSystem>();
+                var open = (Dictionary<(int Crew, NetUserId Guest), WGCrewTalk>) typeof(WGCrewTalkSystem)
+                    .GetField("_talks", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(talks)!;
+                var asked = new WGCrewTalk();
+                asked.SetHost(host.UserId);
+                asked.Ask();
+                open[(id, outsider.UserId)] = asked;
+                Assert.That(talks.Waiting(outsider.UserId), Is.EqualTo(1), "A sleeping host still owes an answer.");
+                asked.Stop();
+                Assert.That(talks.Waiting(outsider.UserId), Is.Zero, "A stopped exchange isn't waited on.");
+                open.Remove((id, outsider.UserId));
                 server.EntMan.RemoveComponent<SleepingComponent>(hostBody);
             });
             await pair.Client.WaitAssertion(() => Assert.That(pair.Client.System<WGCrewHudSystem>().Signal!.Status, Is.EqualTo(WGCrewLeaderStatus.Self)));

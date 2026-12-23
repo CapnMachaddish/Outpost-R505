@@ -48,6 +48,13 @@ public sealed partial class ChatTabsUIController
             _unseen.Remove(unseen);
         }
 
+        // Read in the history too, so unmuting doesn't bring them back as unread in the filter popup alone.
+        foreach (var (_, msg) in _chat.History)
+        {
+            if (msg.WgAnnouncer == name)
+                msg.Read = true;
+        }
+
         SaveMuted();
     }
 

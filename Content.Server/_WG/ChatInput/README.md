@@ -57,7 +57,8 @@ A message that isn't sent stays where it was typed, and that box flashes red and
 - What the client can tell is caught before anything is sent: over the limit, nothing to send, a channel the body
   can't use, or OOC or LOOC switched off (`ChatUIController.WgCannotSend`).
 - The server tells the sender's client with `WGChatRefusedEvent` (`WGChatRefusalSystem`, `IChatManager.WgRefuse`) when
-  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), and a
+  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), a message
+  with nothing left once its emoji or tags are taken out, and a
   subtle emote's own checks. The client remembers the last message it sent for three seconds
   (`ChatUIController.WgOnRefused`) and puts it back: into the chat box if that is still empty, or into a reopened
   composer set as it was. The event carries no text, so a refusal of something else within those seconds, such as a

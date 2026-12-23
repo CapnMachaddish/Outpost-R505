@@ -192,6 +192,7 @@ and the cockpit.
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPlaceholderDeletionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPlaceholderDeletionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRepairVoucherTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRepairVoucherTest.cs)
@@ -264,7 +265,10 @@ and the cockpit.
   - the mode switch now runs before the mind transfer
   - a drone being deleted has no place left to drop the eye, and off the core's grid the eye sees nothing
 - [`Content.Shared/_Goobstation/CCVars/CCVars.Goob.cs`](../../../Content.Shared/_Goobstation/CCVars/CCVars.Goob.cs): off, as it always played, since only a change to it is ever read
-- [`Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs`](../../../Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs): as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
+- [`Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs`](../../../Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs)
+  - for the state check below
+  - the server's state says what the hand holds, so a client applying one swaps nothing
+  - as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
 - [`Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs`](../../../Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs)
   - also run for a module saved before it had these items
   - was the body of OnMapInit

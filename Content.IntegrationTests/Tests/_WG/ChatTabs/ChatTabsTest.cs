@@ -832,6 +832,10 @@ public sealed class ChatTabsTest : InteractionTest
                 _tabs.Mute(watch);
                 Assert.That(popup, Is.EqualTo(1));
                 Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.EqualTo(1), "Only the muted speaker's line stops counting.");
+
+                _tabs.Unmute(watch);
+                Assert.That(popup, Is.EqualTo(1), "A line muted away stays read.");
+                Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.EqualTo(1), "The tab and the filter popup disagree.");
             }
             finally
             {

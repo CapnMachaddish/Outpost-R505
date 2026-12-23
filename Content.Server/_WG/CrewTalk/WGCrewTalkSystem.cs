@@ -91,8 +91,7 @@ public sealed partial class WGCrewTalkSystem : EntitySystem
             if (!_talks.TryGetValue((crew, guest.UserId), out talk))
                 talk = new WGCrewTalk();
             talk.SetHost(host.UserId);
-            refusal = talk.Ask(_talks.Count(entry => entry.Key.Guest == guest.UserId &&
-                _crews.TryGetTalkHost(entry.Key.Crew, out var asked, out _) && entry.Value.WaitsOn(asked.UserId)));
+            refusal = talk.Ask(Waiting(guest.UserId));
             if (refusal == WGCrewTalkRefusal.None)
                 _talks[(crew, guest.UserId)] = talk;
         }
@@ -110,6 +109,12 @@ public sealed partial class WGCrewTalkSystem : EntitySystem
         RaiseNetworkEvent(new WGCrewTalkLineEvent(crew, null, crewName, hostName, sender == guest, text), guest);
         return WGCrewTalkRefusal.None;
     }
+
+    /// <summary>
+    /// How many crews a player waits on an answer from. A host who is asleep or away still has the questions, so theirs count.
+    /// </summary>
+    public int Waiting(NetUserId guest) => _talks.Count(entry =>
+        entry.Key.Guest == guest && _crews.CrewHost(entry.Key.Crew) is { } host && entry.Value.WaitsOn(host));
 
     private void OnStop(WGCrewTalkStopEvent msg, EntitySessionEventArgs args)
     {

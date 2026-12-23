@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Tests._WG.CharacterSlots;
 
-/// <summary>The character list keeps the player's order, and a copied character brings no money or bought augments.</summary>
+/// <summary>The character list keeps the player's order, and a copied character brings no money, company or bought augments.</summary>
 [TestFixture]
 [TestOf(typeof(WGCharacterOrder))]
 [TestOf(typeof(WGCharacterCopies))]
@@ -51,13 +51,14 @@ public sealed class WGCharacterSlotsTest
     }
 
     [Test]
-    public void CopyLeavesMoneyAndBoughtAugments()
+    public void CopyLeavesMoneyCompanyAndBoughtAugments()
     {
         ProtoId<WGAugmentPrototype> free = "TestFree";
         ProtoId<WGAugmentPrototype> priced = "TestPriced";
         var original = HumanoidCharacterProfile.DefaultWithSpecies("Human")
             .WithName("Ada Vale")
             .WithBankBalance(5_000_000)
+            .WithCompany("TestCompany")
             .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(priced, null) })
             .WithAugmentImplants(new[] { new WGAugmentPick(free), new WGAugmentPick(priced) })
             .WithAugmentUnlocks(new[] { priced, priced })
@@ -69,6 +70,7 @@ public sealed class WGCharacterSlotsTest
         {
             Assert.That(copy.Name, Is.EqualTo("Ada Vale 2"));
             Assert.That(copy.BankBalance, Is.EqualTo(HumanoidCharacterProfile.DefaultBalance));
+            Assert.That(copy.Company, Is.EqualTo("None"));
             Assert.That(copy.Augments, Is.Empty);
             Assert.That(copy.AugmentImplants.Select(pick => pick.Augment), Is.EqualTo(new[] { free }));
             Assert.That(copy.AugmentUnlocks, Is.Empty);
@@ -76,6 +78,7 @@ public sealed class WGCharacterSlotsTest
             Assert.That(copy.BankedGoo, Is.Zero);
             Assert.That(copy.Species, Is.EqualTo(original.Species));
             Assert.That(original.BankBalance, Is.EqualTo(5_000_000), "The original keeps its own.");
+            Assert.That(original.Company, Is.EqualTo("TestCompany"));
         });
     }
 }

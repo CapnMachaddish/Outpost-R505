@@ -40,6 +40,9 @@ public sealed partial class WGRoundSetupSystem
         TryComp<MobStateComponent>(session.AttachedEntity, out var state) && state.CurrentState == MobState.Alive &&
         !HasComp<SleepingComponent>(session.AttachedEntity);
 
+    /// <summary>Who leads a crew, whether or not they can talk now; null once the crew is gone.</summary>
+    public NetUserId? CrewHost(int crew) => _lobbies.TryGetValue(crew, out var lobby) ? lobby.Host : null;
+
     /// <summary>Whether a player leads this crew.</summary>
     public bool IsCrewHost(int crew, NetUserId user) => _lobbies.TryGetValue(crew, out var lobby) && lobby.Host == user;
 

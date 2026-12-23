@@ -9,17 +9,22 @@ using Content.Server._WG.Remade.Monolith;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Pathfinding;
+using Content.Server.Temperature.Components;
 using Content.Shared._WG.Remade;
+using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
+using Content.Shared.Damage;
 using Content.Shared.DragDrop;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Tiles;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Remade;
@@ -100,6 +105,29 @@ public sealed class WGRemadeDirectorTest
         return text.ToString();
     }
 
+    /// <summary>How the crewman is, for a failure message: with them dead nothing comes, and the damage says what killed them.</summary>
+    private static string DescribeCrewman(TestPair pair, EntityUid crewman)
+    {
+        var entMan = pair.Server.EntMan;
+        if (entMan.Deleted(crewman))
+            return "crewman deleted";
+
+        var transforms = entMan.System<SharedTransformSystem>();
+        var here = transforms.GetMapCoordinates(crewman);
+        var damage = entMan.GetComponent<DamageableComponent>(crewman).Damage.DamageDict
+            .Where(entry => entry.Value > 0)
+            .Select(entry => $"{entry.Key} {entry.Value}");
+        var others = entMan.AllEntities<MobStateComponent>()
+            .Where(mob => mob.Owner != crewman && transforms.GetMapCoordinates(mob.Owner).MapId == here.MapId)
+            .Select(mob => $"{entMan.ToPrettyString(mob.Owner)} at {transforms.GetMapCoordinates(mob.Owner).Position}");
+        return $"crewman {entMan.GetComponent<MobStateComponent>(crewman).CurrentState} at {here.Position}, "
+            + $"damage [{string.Join(", ", damage)}], "
+            + $"{entMan.GetComponentOrNull<TemperatureComponent>(crewman)?.CurrentTemperature:F0} K, "
+            + $"mass {entMan.GetComponentOrNull<PhysicsComponent>(crewman)?.FixturesMass:F1}, "
+            + $"on fire {entMan.GetComponentOrNull<FlammableComponent>(crewman)?.OnFire}, "
+            + $"other mobs [{string.Join(", ", others)}]";
+    }
+
     internal static async Task RunUntil(TestPair pair, Func<bool> done, int seconds)
     {
         var ticks = seconds * 60 / 15;
@@ -124,12 +152,13 @@ public sealed class WGRemadeDirectorTest
         var entMan = server.EntMan;
         var timing = server.ResolveDependency<IGameTiming>();
         EntityUid scion = default;
+        EntityUid crewman = default;
 
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
-            SpawnCrewman(pair, At(map, 0, 0));
+            crewman = SpawnCrewman(pair, At(map, 0, 0));
             scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             var hold = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
             hold.FirstQuietMin = 12f;
@@ -149,7 +178,7 @@ public sealed class WGRemadeDirectorTest
         await RunUntil(pair, () => director.Horde.Count > 0, 15);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Has.Count.EqualTo(1), "the sighting was more than one Remade.");
+            Assert.That(director.Horde, Has.Count.EqualTo(1), $"the sighting wasn't exactly one Remade: {DescribeCrewman(pair, crewman)}.");
             var behaviour = entMan.GetComponent<WGRemadeBehaviourComponent>(director.Horde.First());
             Assert.That(behaviour.Sighting || behaviour.Mode is WGRemadeMode.Retreat or WGRemadeMode.Hidden, Is.True, "the sighting came to fight.");
             Assert.That(timing.CurTime, Is.LessThan(director.FirstWaveAt), "the sighting came after the quiet spell.");
@@ -208,7 +237,7 @@ public sealed class WGRemadeDirectorTest
         float Nearest() => director.Horde.Min(remade => (transforms.GetWorldPosition(remade) - transforms.GetWorldPosition(crewman)).Length());
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, "no wave came.");
+            Assert.That(director.Horde, Is.Not.Empty, $"no wave came: {entMan.System<WGRemadeDirectorSystem>().DescribeWave(scion)}; {DescribeCrewman(pair, crewman)}.");
             Assert.That(director.Horde.Select(remade => entMan.GetComponent<MetaDataComponent>(remade).EntityPrototype?.ID), Is.EqualTo(new[] { WaveMob }));
             startDistance = Nearest();
             Assert.That(startDistance, Is.GreaterThan(14f), "the wave came in where the crewman could see it.");
@@ -239,11 +268,12 @@ public sealed class WGRemadeDirectorTest
         var entMan = server.EntMan;
         var directors = entMan.System<WGRemadeDirectorSystem>();
         EntityUid scion = default;
+        EntityUid crewman = default;
 
         await server.WaitPost(() =>
         {
             LayDeck(pair, map);
-            SpawnCrewman(pair, At(map, 0, 0));
+            crewman = SpawnCrewman(pair, At(map, 0, 0));
             scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
@@ -259,6 +289,8 @@ public sealed class WGRemadeDirectorTest
         await pair.RunSeconds(3f);
         await server.WaitAssertion(() =>
         {
+            Assert.That(entMan.GetComponent<MobStateComponent>(crewman).CurrentState, Is.EqualTo(MobState.Alive),
+                $"the crewman died before there was a way in: {DescribeCrewman(pair, crewman)}.");
             Assert.That(director.NoWaySince, Is.Not.Null, $"it didn't try for a wave: {directors.DescribeWave(scion)}.");
             Assert.That(director.Phase, Is.EqualTo(WGRemadeDirectorPhase.Stalk), $"it gave the wave up: {directors.DescribeWave(scion)}.");
             Assert.That(director.Horde, Is.Empty, "a Remade came in where the crewman could see it.");
@@ -269,7 +301,7 @@ public sealed class WGRemadeDirectorTest
         await RunUntil(pair, () => director.Horde.Count > 0, 10);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, $"no wave came once there was a way in: {directors.DescribeWave(scion)}.");
+            Assert.That(director.Horde, Is.Not.Empty, $"no wave came once there was a way in: {directors.DescribeWave(scion)}; {DescribeCrewman(pair, crewman)}.");
             Assert.That(director.NoWaySince, Is.Null);
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });

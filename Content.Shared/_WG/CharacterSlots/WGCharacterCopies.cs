@@ -9,7 +9,7 @@ namespace Content.Shared._WG.CharacterSlots;
 public static class WGCharacterCopies
 {
     /// <summary>
-    /// The character under a free name, as a new one: the starting bank balance, nothing kept from its rounds, and none of
+    /// The character under a free name, as a new one: the starting bank balance, no company, nothing kept from its rounds, and none of
     /// its priced augments, which the save would otherwise buy again out of that balance.
     /// </summary>
     public static HumanoidCharacterProfile Copy(HumanoidCharacterProfile original, IReadOnlyCollection<string> taken,
@@ -18,6 +18,7 @@ public static class WGCharacterCopies
         var copy = original
             .WithName(FreeName(original.Name, taken))
             .WithBankBalance(HumanoidCharacterProfile.DefaultBalance)
+            .WithCompany("None")
             .WithPersistentData(new List<string>(), new List<PersistentProfileComponent>(), new List<PersistentProfileItem>())
             .WithAugmentsOf(new HumanoidCharacterProfile())
             .WithAugments(original.Augments.Where(pick => isFree(pick.Value.Augment)).ToDictionary(pick => pick.Key, pick => pick.Value))

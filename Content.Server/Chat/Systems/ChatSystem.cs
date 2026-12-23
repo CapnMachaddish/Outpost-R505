@@ -237,7 +237,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         // WOLFGATE(ChatFormatting) START: typed style tags come off here, and the wraps put the colours back on
         using var wgStyle = WgBeginStyle(source, ref message, player, hideLog);
         if (string.IsNullOrWhiteSpace(message))
+        {
+            _chatManager.WgRefuse(player); // nothing but emoji or tags: the sender's client puts the text back
             return;
+        }
 
         if (player != null)
             message = WgFoldLines(message.TrimStart(), desiredType);
@@ -391,7 +394,10 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
             if (string.IsNullOrWhiteSpace(message))
+            {
+                _chatManager.WgRefuse(player); // the sender's client puts the text back
                 return;
+            }
         }
         // WOLFGATE END
 

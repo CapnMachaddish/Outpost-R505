@@ -11,7 +11,7 @@ Limits, all checked by the server (`WGCrewTalkSystem.Send`, `WGCrewTalk`):
 - Only a player who could join the crew can start one, so a ghost or a dead or sleeping character can't, and a closed crew takes none.
   The host has to be in the lobby or playing a character who is alive and awake. A host can't write to anyone first.
 - 200 characters of plain text a message, 1.5 seconds apart, three messages before the host answers, answers awaited from
-  three crews at a time, 40 lines an exchange.
+  three crews at a time (a host who is asleep or away still counts), 40 lines an exchange.
 - **Stop messages** ends an exchange for that crew, whoever leads it later. Otherwise a new host starts every exchange
   afresh: they see none of the old one, and the player asking gets their three messages back.
 

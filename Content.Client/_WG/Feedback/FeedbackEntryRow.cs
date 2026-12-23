@@ -13,10 +13,20 @@ namespace Content.Client._WG.Feedback;
 /// </summary>
 public sealed class FeedbackEntryRow : BoxContainer
 {
+    private LineEdit? _reason;
+
+    /// <summary>The report's number.</summary>
+    public int Id { get; }
+
+    /// <summary>The reason typed so far for withdrawing the report, or null while its form is closed.</summary>
+    public string? Draft => _reason?.Parent is { Visible: true } ? _reason.Text : null;
+
     /// <param name="entry">The report.</param>
     /// <param name="withdraw">Withdraws the report with a reason, or null where it can't be.</param>
-    public FeedbackEntryRow(FeedbackEntry entry, Action<string>? withdraw = null)
+    /// <param name="draft">The <see cref="Draft"/> to open the withdrawal form with, or null to leave it closed.</param>
+    public FeedbackEntryRow(FeedbackEntry entry, Action<string>? withdraw = null, string? draft = null)
     {
+        Id = entry.Id;
         Orientation = LayoutOrientation.Vertical;
         Margin = new Thickness(0, 0, 0, 8);
 
@@ -41,24 +51,27 @@ public sealed class FeedbackEntryRow : BoxContainer
         }
 
         if (withdraw != null && FeedbackRules.CanWithdraw(entry.Kind, entry.Status))
-            AddWithdraw(withdraw);
+            AddWithdraw(withdraw, draft);
     }
 
     /// <summary>A button that opens a box for the reason and the button that withdraws the report.</summary>
-    private void AddWithdraw(Action<string> withdraw)
+    private void AddWithdraw(Action<string> withdraw, string? draft)
     {
         var open = new Button
         {
             Text = Loc.GetString("wg-feedback-withdraw-open"),
             ToolTip = Loc.GetString("wg-feedback-withdraw-tooltip"),
             HorizontalAlignment = HAlignment.Left,
+            Visible = draft == null,
         };
         var reason = new LineEdit
         {
             PlaceHolder = Loc.GetString("wg-feedback-withdraw-reason"),
             HorizontalExpand = true,
             IsValid = text => text.Length <= FeedbackRules.MaxWithdrawReason,
+            Text = draft ?? string.Empty,
         };
+        _reason = reason;
         var confirm = new WGWarnButton
         {
             Text = Loc.GetString("wg-feedback-withdraw"),
@@ -68,7 +81,7 @@ public sealed class FeedbackEntryRow : BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 4,
-            Visible = false,
+            Visible = draft != null,
             Children = { reason, confirm },
         };
 
