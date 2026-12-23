@@ -14121,3 +14121,12 @@ Entries:
   id: 100857
   time: '2026-12-23T06:37:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1335
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Examining a running gas pump shows how much gas it moves, or why it
+        moves none. A pump that is switched off says so.
+  id: 100858
+  time: '2026-12-23T06:56:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1338
