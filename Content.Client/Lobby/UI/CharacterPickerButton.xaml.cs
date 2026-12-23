@@ -74,11 +74,14 @@ public sealed partial class CharacterPickerButton : ContainerButton
             OnDeletePressed?.Invoke();
         };
 
-        DeleteButton.OnPressed += _ =>
-        {
-            DeleteButton.Visible = false;
-            ConfirmDeleteButton.Visible = true;
-        };
+        // WOLFGATE(CharacterDelete) START: the confirm button stays locked for 3 seconds
+        // DeleteButton.OnPressed += _ =>
+        // {
+        //     DeleteButton.Visible = false;
+        //     ConfirmDeleteButton.Visible = true;
+        // };
+        DeleteButton.OnPressed += _ => WgAskDelete();
+        // WOLFGATE END
     }
 
     // WOLFGATE(InRoundCreator): for the character being played, which is not always the highlighted one
