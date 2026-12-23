@@ -14220,3 +14220,29 @@ Entries:
   id: 100862
   time: '2026-12-23T10:08:55.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1348
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Reptilians no longer get woozy in ordinary room air. It starts at a body
+        temperature of 17 °C, where their speech drags and others can see they
+        are cold.
+    - type: Add
+      message: >-
+        Reptilians can bask by a fire, a heater or under a hot sun to lose heat
+        half as fast for 15 minutes, or longer in company.
+    - type: Add
+      message: >-
+        Reptilians can drop their tail to slip away from whoever drags or
+        carries them. It grows back in 20 minutes, and doesn't work in cuffs.
+    - type: Add
+      message: >-
+        Reptilians can shed their skin once an hour. Keep it, hang it on a wall
+        or tan it into leather.
+    - type: Add
+      message: >-
+        Reptilians can thump one of five messages with their tail. Those nearby
+        who know Draconic can read it through walls.
+  id: 100863
+  time: '2026-12-23T11:54:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1349
