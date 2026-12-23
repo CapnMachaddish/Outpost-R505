@@ -14311,3 +14311,32 @@ Entries:
   id: 100866
   time: '2026-12-23T14:52:02.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1282
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        NPC ships now use their light guns to shoot down missiles headed for
+        them.
+    - type: Add
+      message: ADS sweeps and interdictors now fly with a wingman, the Razor.
+    - type: Add
+      message: >-
+        Reavers and other hostile NPC ships now bring a wider mix of light
+        ships.
+    - type: Tweak
+      message: NPC ships now chase down or break away from ships that outrange them.
+    - type: Tweak
+      message: >-
+        NPC ships fighting alone or in pairs now back off when hurt or outgunned
+        instead of charging to their deaths.
+    - type: Fix
+      message: >-
+        NPC ships no longer shoot through their own side to hit you. Friendly
+        fire is not friendly.
+    - type: Fix
+      message: >-
+        Lattice anchors no longer turn ships of the same faction against each
+        other.
+  id: 100867
+  time: '2026-12-23T14:52:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1261
