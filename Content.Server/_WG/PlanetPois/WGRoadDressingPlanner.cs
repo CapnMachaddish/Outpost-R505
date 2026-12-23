@@ -86,6 +86,45 @@ public static class WGRoadDressingPlanner
         return straight;
     }
 
+    /// <summary>
+    /// The unbroken straight stretches at least <paramref name="minLength"/> long and <paramref name="clear"/> steps from
+    /// every bend, junction and end, in order. A tile <paramref name="usable"/> turns down splits its stretch in two.
+    /// </summary>
+    public static List<(List<Vector2i> Run, WGRoadAxis Axis)> Stretches(IReadOnlySet<Vector2i> centreline, int clear, int minLength,
+        Func<Vector2i, WGRoadAxis, bool>? usable = null)
+    {
+        var straight = StraightRuns(centreline, clear);
+        if (usable != null)
+        {
+            foreach (var (tile, axis) in straight.ToList())
+            {
+                if (!usable(tile, axis))
+                    straight.Remove(tile);
+            }
+        }
+
+        var runs = new List<(List<Vector2i>, WGRoadAxis)>();
+        var seen = new HashSet<Vector2i>();
+        foreach (var (tile, axis) in straight.OrderBy(pair => pair.Key.X).ThenBy(pair => pair.Key.Y))
+        {
+            if (!seen.Add(tile))
+                continue;
+
+            var step = axis == WGRoadAxis.EastWest ? East : North;
+            var run = new List<Vector2i> { tile };
+            for (var next = tile + step; straight.TryGetValue(next, out var nextAxis) && nextAxis == axis; next += step)
+            {
+                seen.Add(next);
+                run.Add(next);
+            }
+
+            if (run.Count >= minLength)
+                runs.Add((run, axis));
+        }
+
+        return runs;
+    }
+
     /// <summary>Where the road lies from a shoulder tile, or null when no kerb fits: no road beside it, or road on both sides.</summary>
     public static WGRoadKerb? KerbOf(IReadOnlySet<Vector2i> road, Vector2i shoulder)
     {

@@ -118,6 +118,8 @@ public sealed partial class WGCrewTest : InteractionTest
         await Server.WaitPost(() =>
         {
             crew = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand, new EntityCoordinates(deck, new Vector2(4.5f, 4.5f)), "test")!.Value;
+            // Idle, he turns at random and may have the hostile behind him all along.
+            SEntMan.GetComponent<Content.Server._WG.Numob.MobSensesComponent>(crew).VisionAngle = 360f;
         });
         await RunTicks(5);
 

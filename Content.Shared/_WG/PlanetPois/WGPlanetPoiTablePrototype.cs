@@ -299,7 +299,7 @@ public sealed partial class WGRoadTunnels
     [DataField]
     public int MaxCount = 2;
 
-    /// <summary>Length along the road, in tiles.</summary>
+    /// <summary>Length along the road, in tiles. Where no clear stretch is this long, one half as long will do.</summary>
     [DataField]
     public int MinLength = 16;
 
