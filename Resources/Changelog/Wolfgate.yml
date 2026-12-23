@@ -14107,3 +14107,17 @@ Entries:
   id: 100856
   time: '2026-12-23T05:45:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1315
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A chat option, off by default, shows a small headshot beside what
+        characters you can see say, whisper and emote. Hover it for a larger
+        one.
+    - type: Tweak
+      message: >-
+        A headshot removed by staff also disappears for players who already have
+        it on screen.
+  id: 100857
+  time: '2026-12-23T06:37:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1335
