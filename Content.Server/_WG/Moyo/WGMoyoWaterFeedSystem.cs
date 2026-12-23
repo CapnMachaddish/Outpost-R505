@@ -111,19 +111,38 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
             return;
         }
 
-        if (!TryComp(wearer, out TemperatureComponent? temperature) ||
-            !TryComp(wearer, out ThermalRegulatorComponent? regulator))
+        if (GetSpare(wearer) is not { } spare)
             return;
-
-        var normal = regulator.NormalBodyTemperature;
-        var spare = (temperature.CurrentTemperature - normal) * _temperature.GetHeatCapacity(wearer, temperature);
-        // The vent reads its way out with a joule, and an overheated core needs it when the skin is already cool.
-        if (_bodyTemperature.GetCore(wearer) is { } core && core > normal)
-            spare = MathF.Max(spare, 1f);
 
         var wanted = -change.TemperatureDelta;
         var free = Math.Clamp(spare, 0f, wanted);
         change.TemperatureDelta = -(free + (wanted - free) * suit.Comp.ColdLeakShare);
+    }
+
+    /// <summary>The joules a body has over its normal temperature, which an insulating suit lets out.</summary>
+    private float? GetSpare(EntityUid wearer)
+    {
+        if (!TryComp(wearer, out TemperatureComponent? temperature) ||
+            !TryComp(wearer, out ThermalRegulatorComponent? regulator))
+            return null;
+
+        var normal = regulator.NormalBodyTemperature;
+        var spare = (temperature.CurrentTemperature - normal) * _temperature.GetHeatCapacity(wearer, temperature);
+        // The vent reads its way out with a joule, and an overheated core needs it when the skin is already cool.
+        return _bodyTemperature.GetCore(wearer) is { } core && core > normal ? MathF.Max(spare, 1f) : spare;
+    }
+
+    /// <summary>
+    /// The share of its heat the wearer gets rid of once it is over normal, from the share a one-joule probe just read.
+    /// An insulating suit answers a body no warmer than normal with its leak, which is not what it does with a warm one.
+    /// </summary>
+    public float GetWarmShare(EntityUid wearer, float probed)
+    {
+        if (GetFeed(wearer) is not { } suit || !suit.Comp.Insulates || suit.Comp.ColdLeakShare <= 0f ||
+            GetSpare(wearer) is >= 1f)
+            return probed;
+
+        return MathF.Min(1f, probed / suit.Comp.ColdLeakShare);
     }
 
     private void Feed(Entity<WGMoyoWaterFeedComponent> suit)

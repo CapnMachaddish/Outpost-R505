@@ -14,7 +14,7 @@
       state: purge
     event: !type:WGMoyoPurgeActionEvent
 
-# Feel (WGMoyoSensesSystem): pressure and temperature around the body, and an artifact beside it.
+# Sense (WGMoyoSensesSystem): pressure and temperature around the body, an artifact beside it, and the body itself.
 - type: entity
   id: WGActionMoyoSense
   categories: [ HideSpawnMenu ]

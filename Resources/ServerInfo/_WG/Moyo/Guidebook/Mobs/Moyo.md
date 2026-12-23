@@ -132,6 +132,53 @@
   Due to the nature of light, it is near instantaneous, does not transmit over radio, and cannot be muffled.
   It can be selected from the language menu or start a message with ^lux.
 
+  ## Feel Your Own Core
+
+  Use **Sense** to read the air around you and your own body. It tells you about how long your water will last here, how
+  hot you are and when you will start to burn, and how much Deep-Blue you have. The times are for what you wear and do
+  right now. Running makes them shorter.
+
+  Put on a suit that holds your heat in and your body tells you at once, with the time you have left. It says so once each
+  time you put one on. **Still antennae** turns the warning off. The abyssal hardsuit never sets it off.
+
+  ## Just Add Water
+
+  Anyone can help you with a bucket, a spray bottle or a shower. Water on your bare membrane cools you and soaks in. It is
+  worth half of what drinking it would be, it fills you to Okay and no further, and it cools you to just above normal.
+  Your membrane takes in 40 units at once and then 2 a second. Nothing gets through a sealed suit, and in vacuum the
+  water boils away. Rain, swimming, smoke and foam don't count: you still have to drink.
+
+  ## Glow You Can Read
+
+  Right-click yourself and open **Glow mood** to choose how your lights pulse:
+
+  - **Calm** swells and fades slowly.
+  - **Playful** runs in quick little pulses.
+  - **Scared** flickers unevenly.
+  - **Sad** sinks to a dim glow.
+  - **Danger** is two short blinks and a pause.
+
+  Everyone sees the pulse, and a close look says it in words, Lux or no Lux. It stays until you choose another, and
+  **Steady** ends it. The light takes a moment to go over from one mood to the next. Your lights have to be on, so in the dark it gives you away. Nothing shows under a cloak. You can't
+  change it while you are down or cuffed.
+
+  ## Shelf-Born: Start in the Shallows
+
+  New to Moyo? Take the free **Shelf-Born** trait, under Physical. You come from the warm shallows:
+
+  - An ordinary hardsuit is safe to wear.
+  - Running costs no extra water.
+
+  You give up the deep for it:
+
+  - Cold hurts and slows you as much as a Human, and so does vacuum. Wear a suit in space.
+  - You can't charge batteries by hand.
+  - Lost arms, legs, hands and feet don't grow back. Ask a medic for a new one.
+  - The abyssal hardsuit and the cold suit give you no water.
+
+  The rest is the same. You don't breathe, you are soft, blood packs do nothing for you, and you burn at 42 C. Once you
+  know the race, drop the trait and play the whole of it.
+
   <Box>
     <GuideEntityEmbed Entity="WGMobMoyo" Caption="Moyo"/>
   </Box>

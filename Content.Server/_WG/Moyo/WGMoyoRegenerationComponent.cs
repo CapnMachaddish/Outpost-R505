@@ -26,4 +26,8 @@ public sealed partial class WGMoyoRegenerationComponent : Component
     /// <summary>Kinds of wound the regeneration closes: flesh, as the platelets do.</summary>
     [DataField]
     public HashSet<TreatmentCapability> MendCapabilities = new() { TreatmentCapability.Biological };
+
+    /// <summary>Thirst spent over the last second.</summary>
+    [ViewVariables]
+    public float Spent;
 }

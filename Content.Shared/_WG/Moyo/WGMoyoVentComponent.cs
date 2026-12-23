@@ -40,4 +40,8 @@ public sealed partial class WGMoyoVentComponent : Component
     /// <summary>Server: the body was over the exhaust line at the last tick. The popup comes once per spell.</summary>
     [ViewVariables]
     public bool Exhausting;
+
+    /// <summary>Server: thirst the exhaust spent over the last second.</summary>
+    [ViewVariables]
+    public float Spent;
 }

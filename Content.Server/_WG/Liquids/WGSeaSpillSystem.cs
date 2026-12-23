@@ -412,8 +412,11 @@ public sealed partial class WGSeaSpillSystem : EntitySystem
             Expose(ent, args.Column);
     }
 
+    /// <summary>A touch being raised now is a sample of the water a body stands in, not a dose out of a container.</summary>
+    public bool Sampling { get; private set; }
+
     /// <summary>Apply a depth-scaled touch sample without consuming the shared reservoir.</summary>
-    private void Expose(EntityUid target, WGLiquidColumn column)
+    internal void Expose(EntityUid target, WGLiquidColumn column)
     {
         _exposure.Remove(target);
         if (TerminatingOrDeleted(target))
@@ -435,7 +438,15 @@ public sealed partial class WGSeaSpillSystem : EntitySystem
         }
 
         _exposure[target] = _time.CurTime + TimeSpan.FromSeconds(2);
-        _reactive.DoEntityReaction(target, sample, ReactionMethod.Touch);
+        Sampling = true;
+        try
+        {
+            _reactive.DoEntityReaction(target, sample, ReactionMethod.Touch);
+        }
+        finally
+        {
+            Sampling = false;
+        }
     }
 
     public override void Update(float frameTime)

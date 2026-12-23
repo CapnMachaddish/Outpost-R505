@@ -27,6 +27,7 @@
   - Anything over 42 C burns a Moyo. A hardsuit or any sealed suit cooks it, so take the suit off, unless it is the abyssal hardsuit.
   - Heat stroke damages the deep-core directly. Five minutes of it destroys the deep-core.
   - Cooling stops the damage where it is. Mannitol mends it.
+  - Water splashed or sprayed on a Moyo cools it and soaks in at half the worth of a drink. Take off a sealed suit first.
   - A Moyo does not breathe and has no lungs to treat.
   - It needs no suit in vacuum while it has water. In vacuum it spends water every second.
 
@@ -45,6 +46,7 @@
   - A living Moyo grows back a lost arm, leg, hand or foot by itself, one part at a time.
   - An arm or a leg takes 6 minutes. A hand or a foot takes 3.
   - Nothing grows unless its Deep-Blue is at 95 percent or more.
+  - A Shelf-Born Moyo grows nothing back. Fit it with a bio-synthetic or cybernetic limb, or its own. Cold and vacuum harm it as they do a Human.
   - The head never grows back. The biofabricator grows a hollow Moyo head, and the deep-core and eyes go into it by surgery.
 
   ## Transplants

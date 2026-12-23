@@ -41,4 +41,8 @@ public sealed partial class WGMoyoCoreChargeComponent : Component
     /// <summary>Whether the core is open now.</summary>
     [ViewVariables]
     public bool Charging;
+
+    /// <summary>Thirst the open core spent over the last second.</summary>
+    [ViewVariables]
+    public float Spent;
 }

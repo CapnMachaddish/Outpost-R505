@@ -73,6 +73,7 @@ public sealed partial class WGMoyoRegenerationSystem : EntitySystem
     /// </summary>
     public void Heal(Entity<WGMoyoRegenerationComponent> ent, DamageableComponent damage, float seconds)
     {
+        ent.Comp.Spent = 0f;
         if (_life.GetBleedRate(ent) > 0f ||
             !TryComp(ent, out ThirstComponent? thirst) ||
             thirst.CurrentThirst <= thirst.ThirstThresholds[ThirstThreshold.Parched])
@@ -100,7 +101,10 @@ public sealed partial class WGMoyoRegenerationSystem : EntitySystem
         var points = (before - damage.TotalDamage).Float();
         if (points <= 0f)
             points = closed.Float();
-        if (points > 0f)
-            _thirst.ModifyThirst(ent, thirst, -points * ent.Comp.ThirstPerPoint);
+        if (points <= 0f)
+            return;
+
+        ent.Comp.Spent = points * ent.Comp.ThirstPerPoint;
+        _thirst.ModifyThirst(ent, thirst, -ent.Comp.Spent);
     }
 }

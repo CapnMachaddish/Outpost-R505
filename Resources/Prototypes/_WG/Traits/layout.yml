@@ -60,6 +60,7 @@
     traits:
     - Ironman
     - Heretic
+    - WGShelfBorn
 
 - type: wgTraitLayout
   id: Disabilities

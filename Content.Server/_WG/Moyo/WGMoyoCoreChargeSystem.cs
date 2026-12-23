@@ -126,6 +126,7 @@ public sealed partial class WGMoyoCoreChargeSystem : EntitySystem
     private void Stop(Entity<WGMoyoCoreChargeComponent> ent, string reason)
     {
         ent.Comp.Charging = false;
+        ent.Comp.Spent = 0f;
         _actions.SetToggled(ent.Comp.ActionEntity, false);
         _popup.PopupEntity(Loc.GetString(reason), ent, ent);
     }
@@ -145,6 +146,7 @@ public sealed partial class WGMoyoCoreChargeSystem : EntitySystem
     /// <summary>Runs the open core for this many seconds.</summary>
     public void Charge(Entity<WGMoyoCoreChargeComponent> ent, float seconds)
     {
+        ent.Comp.Spent = 0f;
         if (GetRefusal(ent, out var battery, out var component) is { } refusal)
         {
             Stop(ent, refusal);
@@ -160,7 +162,8 @@ public sealed partial class WGMoyoCoreChargeSystem : EntitySystem
             return;
 
         _temperature.ChangeHeat(ent, given * ent.Comp.HeatPerCharge, ignoreHeatResistance: true);
+        ent.Comp.Spent = given * ent.Comp.ThirstPerCharge;
         if (TryComp(ent, out ThirstComponent? thirst))
-            _thirst.ModifyThirst(ent, thirst, -given * ent.Comp.ThirstPerCharge);
+            _thirst.ModifyThirst(ent, thirst, -ent.Comp.Spent);
     }
 }
