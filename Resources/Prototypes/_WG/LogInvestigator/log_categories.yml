@@ -150,6 +150,7 @@
   - Identity
   - WGPhoto
   - WGPainting
+  - WGPowderToy
 
 - type: wgLogCategory
   id: WGLogRound

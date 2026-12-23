@@ -4,9 +4,11 @@ using System.Threading.Tasks;
 using Content.Client._WG.DoomArcade;
 using Content.Client._WG.DoomArcade.Engine;
 using Content.Client._WG.DoomArcade.MeltySynth;
+using Content.Client._WG.PowderToy;
 using Content.Shared._WG.GameHub;
 using Robust.Client.Audio;
 using Robust.Client.Player;
+using Robust.Client.UserInterface;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.ContentPack;
@@ -21,6 +23,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
 {
     public const string DoomGame = "WGGameFreedoom";
     public const string Doom2Game = "WGGameFreedoom2";
+    public const string PowderToyGame = "WGGamePowderToy";
 
     private const float NoiseVolume = -4f;
     private const float MusicVolume = -13.75f;
@@ -45,6 +48,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGGameDataManager _data = default!;
 
@@ -55,6 +59,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
     private NearbyTrack? _nearby;
     private Task<SoundFont>? _soundFont;
     private DoomArcadeWindow? _pdaWindow;
+    private WGGameHubWindow? _window;
     private TimeSpan _nextCheck;
 
     /// <summary>Other players' tracks this client is rendering or playing.</summary>
@@ -78,6 +83,7 @@ public sealed partial class WGGameHubSystem : EntitySystem
     {
         base.Shutdown();
 
+        _window?.Close();
         StopNearbyTrack();
         _nearbyNoises.Clear();
         _noisySources.Clear();
@@ -119,9 +125,31 @@ public sealed partial class WGGameHubSystem : EntitySystem
 
     public void OpenLeaderboard(string game) => new WGGameLeaderboardWindow(game).OpenCentered();
 
-    /// <summary>Opens a game from a PDA or a synthetic's chassis panel. A game added to the hub needs its window opened here.</summary>
-    public void Launch(string game, EntityUid source)
+    /// <summary>Opens or closes the list of games outside a PDA, as the lobby does.</summary>
+    public void ToggleWindow()
     {
+        if (_window is { IsOpen: true })
+        {
+            _window.Close();
+            return;
+        }
+
+        _window = new WGGameHubWindow();
+        _window.OpenCentered();
+    }
+
+    /// <summary>
+    /// Opens a game from a PDA, a synthetic's chassis panel or, with no source, the lobby. A game added to the hub needs
+    /// its window opened here.
+    /// </summary>
+    public void Launch(string game, EntityUid? source)
+    {
+        if (game == PowderToyGame)
+        {
+            _ui.GetUIController<PowderToyUIController>().Open();
+            return;
+        }
+
         if (game is not (DoomGame or Doom2Game))
             return;
 
@@ -395,10 +423,10 @@ public sealed partial class WGGameHubSystem : EntitySystem
         if (_packs.TryGetValue(game, out var pack))
             return pack;
 
-        if (!_protos.TryIndex<WGGamePrototype>(game, out var proto))
+        if (!_protos.TryIndex<WGGamePrototype>(game, out var proto) || proto.NoisePack is not { } noise)
             return null;
 
-        pack = new Wad(proto.DataFile, ReadResource(proto.NoisePack));
+        pack = new Wad(proto.DataFile, ReadResource(noise));
         _packs[game] = pack;
         return pack;
     }

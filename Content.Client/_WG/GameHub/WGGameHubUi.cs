@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client.UserInterface.Fragments;
 using Content.Shared._WG.GameHub;
 using Robust.Client.UserInterface;
@@ -33,10 +34,11 @@ public sealed partial class WGGameHubFragment : BoxContainer
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private WGGameDataManager _data = default!;
 
-    private readonly EntityUid _pda;
+    private readonly EntityUid? _pda;
     private readonly List<Row> _rows = new();
 
-    public WGGameHubFragment(EntityUid pda)
+    /// <param name="pda">What nearby players hear the games from. Without one, as in the lobby, only this player does.</param>
+    public WGGameHubFragment(EntityUid? pda)
     {
         IoCManager.InjectDependencies(this);
         _pda = pda;
@@ -46,7 +48,7 @@ public sealed partial class WGGameHubFragment : BoxContainer
         Margin = new Thickness(6);
 
         var hub = _systems.GetEntitySystem<WGGameHubSystem>();
-        foreach (var game in _protos.EnumeratePrototypes<WGGamePrototype>())
+        foreach (var game in _protos.EnumeratePrototypes<WGGamePrototype>().OrderBy(g => Loc.GetString(g.Name)))
         {
             var row = new Row(game, this);
             _rows.Add(row);
@@ -102,7 +104,7 @@ public sealed partial class WGGameHubFragment : BoxContainer
             _progress = new ProgressBar { MinValue = 0, MaxValue = 1, MinHeight = 16, Visible = false };
             _status = new Label { Visible = false };
 
-            var leaderboard = new Button { Text = Loc.GetString("wg-gamehub-leaderboard") };
+            var leaderboard = new Button { Text = Loc.GetString("wg-gamehub-leaderboard"), Visible = game.HasLeaderboard };
             leaderboard.OnPressed += _ => owner.OnLeaderboard(_game);
 
             Root = new BoxContainer

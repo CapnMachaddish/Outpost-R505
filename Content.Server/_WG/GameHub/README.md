@@ -2,8 +2,9 @@
 
 Games that run on the player's own client, and what they share with the server: their downloads, the sound nearby
 players hear, the leaderboard and cabinet prizes. Every PDA gets the Gamehub program (`WGGameHubCartridge`), which lists
-each `wgGame` prototype to download, play and compare scores on. Games also run on arcade cabinets, such as `WGDoomArcade`,
-and Freedoom from a synthetic's chassis panel.
+each `wgGame` prototype to download, play and compare scores on. The Games button at the bottom of the lobby opens the
+same list (`WGGameHubWindow`); a game started there is heard by nobody else and earns no score. Games also run on arcade
+cabinets, such as `WGDoomArcade`, and Freedoom from a synthetic's chassis panel.
 
 **Downloads.** A game's data sits under `Resources/GameData`, which clients don't ship (`Content.Packaging/ClientPackaging.cs`).
 `WGGameDownloadSystem` streams it over the transfer channel, rate-limited because most servers share it with the game
@@ -24,7 +25,8 @@ on a synthetic's chassis: their own, or one whose panel they have open. A
 player's board score is the sum of their best score per level, so replaying a level can't inflate it. Cabinets pay
 tickets, once per level per round and up to `wg.gamehub.max_prizes_per_round`; PDAs and chassis pay nothing.
 
-To add a game: a `wgGame` prototype, and a window opened from `Launch` in the client's `WGGameHubSystem`. The block game
+To add a game: a `wgGame` prototype, and a window opened from `Launch` in the client's `WGGameHubSystem`. The data, noise
+pack and levels are optional: The Powder Toy ships with every client, is silent and has no leaderboard. The block game
 and Space Villain aren't listed because they run on the server, tied to their cabinets.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -50,6 +52,7 @@ and Space Villain aren't listed because they run on the server, tied to their ca
 - [`Content.Client/_WG/GameHub/WGGameDataManager.cs`](../../../Content.Client/_WG/GameHub/WGGameDataManager.cs)
 - [`Content.Client/_WG/GameHub/WGGameHubSystem.cs`](../../../Content.Client/_WG/GameHub/WGGameHubSystem.cs)
 - [`Content.Client/_WG/GameHub/WGGameHubUi.cs`](../../../Content.Client/_WG/GameHub/WGGameHubUi.cs)
+- [`Content.Client/_WG/GameHub/WGGameHubWindow.cs`](../../../Content.Client/_WG/GameHub/WGGameHubWindow.cs)
 - [`Content.Client/_WG/GameHub/WGGameLeaderboardWindow.cs`](../../../Content.Client/_WG/GameHub/WGGameLeaderboardWindow.cs)
 
 ### Integration tests
@@ -67,6 +70,7 @@ and Space Villain aren't listed because they run on the server, tied to their ca
 ## Non-modular edits
 
 - [`Content.Client/Entry/EntryPoint.cs`](../../../Content.Client/Entry/EntryPoint.cs): register the game data transfer
+- [`Content.Client/Info/LinkBanner.cs`](../../../Content.Client/Info/LinkBanner.cs): games to play while waiting in the lobby
 - [`Content.Client/IoC/ClientContentIoC.cs`](../../../Content.Client/IoC/ClientContentIoC.cs): downloads and caches game data
 - [`Content.Packaging/ClientPackaging.cs`](../../../Content.Packaging/ClientPackaging.cs): game data under GameData reaches players through the in-game download
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)

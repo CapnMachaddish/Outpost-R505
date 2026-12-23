@@ -90,6 +90,25 @@ public sealed class WGGameHubTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A game every client ships is ready at once, and has no levels to report.</summary>
+    [Test]
+    public async Task GameWithoutDataIsReady()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var data = client.ResolveDependency<WGGameDataManager>();
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.ProtoMan.Index<WGGamePrototype>(ClientHub.PowderToyGame).HasLeaderboard, Is.False);
+            Assert.That(client.ProtoMan.Index<WGGamePrototype>(Game).HasLeaderboard);
+            client.System<ClientHub>().RequestManifest(ClientHub.PowderToyGame);
+            Assert.That(data.GetStatus(ClientHub.PowderToyGame), Is.EqualTo(WGGameDataStatus.Ready));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A manifest that finishes after its client left is dropped; sending it would throw on the game thread.</summary>
     [Test]
     public async Task ManifestForDisconnectedClientIsDropped()

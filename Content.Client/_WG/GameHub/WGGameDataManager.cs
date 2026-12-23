@@ -45,6 +45,9 @@ public sealed partial class WGGameDataManager
     /// <summary>Asks the server what the current data for a game is.</summary>
     public void RequestManifest(string game)
     {
+        if (!NeedsData(game))
+            return;
+
         _net.ClientSendMessage(new MsgWGGameData { Kind = WGGameDataMessage.ManifestRequest, Game = game });
     }
 
@@ -68,7 +71,10 @@ public sealed partial class WGGameDataManager
         }
     }
 
-    public WGGameDataStatus GetStatus(string game) => GetEntry(game).Status;
+    public WGGameDataStatus GetStatus(string game) => NeedsData(game) ? GetEntry(game).Status : WGGameDataStatus.Ready;
+
+    /// <summary>Whether a game has anything to download.</summary>
+    private bool NeedsData(string game) => !_protos.TryIndex<WGGamePrototype>(game, out var proto) || proto.DataPath != null;
 
     public (long Received, long Total) GetProgress(string game)
     {

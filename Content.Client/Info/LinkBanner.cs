@@ -1,6 +1,7 @@
 ﻿using Content.Client.Changelog;
 using Content.Client._WG.Roadmap; // WOLFGATE(Roadmap)
 using Content.Client._WG.Census; // WOLFGATE(Census)
+using Content.Client._WG.GameHub; // WOLFGATE(GameHub)
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared.CCVar;
@@ -60,6 +61,12 @@ namespace Content.Client.Info
             var censusButton = new CensusButton();
             censusButton.OnPressed += _ => UserInterfaceManager.GetUIController<CensusUIController>().ToggleWindow();
             buttons.AddChild(censusButton);
+            // WOLFGATE END
+
+            // WOLFGATE(GameHub) START: games to play while waiting in the lobby
+            var gamesButton = new Button { Text = Loc.GetString("wg-gamehub-lobby-button") };
+            gamesButton.OnPressed += _ => IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<WGGameHubSystem>().ToggleWindow();
+            buttons.AddChild(gamesButton);
             // WOLFGATE END
 
             void AddInfoButton(string loc, CVarDef<string> cVar)

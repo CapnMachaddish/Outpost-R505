@@ -17,24 +17,29 @@ public sealed partial class WGGamePrototype : IPrototype
     [DataField(required: true)]
     public LocId Description;
 
-    /// <summary>Where the server keeps the data players download. Under /GameData, which clients don't ship.</summary>
-    [DataField(required: true)]
-    public ResPath DataPath;
+    /// <summary>
+    /// Where the server keeps the data players download. Under /GameData, which clients don't ship. None for a game that
+    /// every client already has.
+    /// </summary>
+    [DataField]
+    public ResPath? DataPath;
 
     /// <summary>File name of the data in the player's game folder.</summary>
-    [DataField(required: true)]
+    [DataField]
     public string DataFile = string.Empty;
 
-    /// <summary>The sounds and music nearby players hear, which every client ships.</summary>
-    [DataField(required: true)]
-    public ResPath NoisePack;
+    /// <summary>The sounds and music nearby players hear, which every client ships. None for a silent game.</summary>
+    [DataField]
+    public ResPath? NoisePack;
 
-    /// <summary>Lowest and highest level number the game can report.</summary>
+    /// <summary>Lowest and highest level number the game can report. Without a highest it has no levels and no leaderboard.</summary>
     [DataField]
     public int MinLevel = 1;
 
     [DataField]
-    public int MaxLevel = 1;
+    public int MaxLevel;
+
+    public bool HasLeaderboard => MaxLevel >= MinLevel;
 }
 
 /// <summary>One player's row on a game's leaderboard.</summary>

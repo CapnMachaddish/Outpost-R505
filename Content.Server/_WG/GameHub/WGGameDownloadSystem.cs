@@ -12,6 +12,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Network.Transfer;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Server._WG.GameHub;
 
@@ -60,12 +61,12 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
 
     private async void OnManifestRequest(string id, INetChannel channel)
     {
-        if (!_protos.TryIndex<WGGamePrototype>(id, out var game))
+        if (!_protos.TryIndex<WGGamePrototype>(id, out var game) || game.DataPath is not { } path)
             return;
 
         try
         {
-            var (size, version) = await GetManifest(game);
+            var (size, version) = await GetManifest(game.ID, path);
             SendIfConnected(new MsgWGGameData { Kind = WGGameDataMessage.Manifest, Game = game.ID, Size = size, Version = version }, channel);
         }
         catch (Exception e)
@@ -89,7 +90,7 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
 
     private void OnDownloadRequest(string id, ICommonSession session)
     {
-        if (!_protos.TryIndex<WGGamePrototype>(id, out var game))
+        if (!_protos.TryIndex<WGGamePrototype>(id, out var game) || game.DataPath is not { } path)
             return;
 
         // One download per player at a time. Refuse the other out loud, or the client waits on it for good.
@@ -99,14 +100,13 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
             return;
         }
 
-        Send(session, game);
+        Send(session, game.ID, path);
     }
 
-    private Task<(long Size, string Version)> GetManifest(WGGamePrototype game)
+    private Task<(long Size, string Version)> GetManifest(string game, ResPath path)
     {
-        if (!_manifests.TryGetValue(game.ID, out var manifest))
+        if (!_manifests.TryGetValue(game, out var manifest))
         {
-            var path = game.DataPath;
             manifest = Task.Run(() =>
             {
                 using var file = _resources.ContentFileRead(path);
@@ -122,27 +122,27 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
 
                 return (size, Convert.ToHexString(hash.GetHashAndReset()));
             });
-            _manifests[game.ID] = manifest;
+            _manifests[game] = manifest;
         }
 
         return manifest;
     }
 
-    private async void Send(ICommonSession session, WGGamePrototype game)
+    private async void Send(ICommonSession session, string game, ResPath path)
     {
         var channel = session.Channel;
         var acquired = false;
         try
         {
-            var (size, version) = await GetManifest(game);
+            var (size, version) = await GetManifest(game, path);
 
             await _slots.WaitAsync();
             acquired = true;
 
             await using var stream = await OpenTransfer(channel);
-            await using var file = _resources.ContentFileRead(game.DataPath);
+            await using var file = _resources.ContentFileRead(path);
 
-            await stream.WriteAsync(EncodeHeader(game.ID, size, version));
+            await stream.WriteAsync(EncodeHeader(game, size, version));
 
             var bytesPerSecond = Math.Max(1, _cfg.GetCVar(WGGameHubCVars.DownloadRate)) * 1024L;
             var chunk = new byte[ChunkSize];
@@ -166,7 +166,7 @@ public sealed partial class WGGameDownloadSystem : EntitySystem
             _task.RunOnMainThread(() =>
             {
                 if (channel.IsConnected)
-                    _net.ServerSendMessage(Failed(game.ID), channel);
+                    _net.ServerSendMessage(Failed(game), channel);
             });
         }
         finally
