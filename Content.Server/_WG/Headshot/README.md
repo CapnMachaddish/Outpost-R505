@@ -16,13 +16,15 @@ card carries its hash (`ShowNsfw`) and the client fetches the image the same way
 Clients never contact the image host: the server downloads it and relays the PNG. Downloads only connect to public
 addresses (checked at connect time, so redirects and DNS rebinding can't reach the server's own network), are
 capped in size and time, and must be https. The image hash stays server-side until a face is visible, so a client
-can't match hashes to unmask someone. A client may only download a hash it was just shown.
+can't match hashes to unmask someone. A client may only download a hash it was just shown. The `ChatPortraits` module
+shows the first headshot beside chat lines under the same rules, through `HeadshotSystem.ShowInChat`.
 
 Entry points: `HeadshotSystem` (server: spawn, examine, image and preview requests, the admin Remove headshot
 verb), `HeadshotFetcher` (download, address filter, re-encode), `HeadshotRules` (URL checks shared by client and
 server), the client `HeadshotSystem` (tooltip portrait and texture cache) and `HeadshotWindow` (editor).
 
-Admin: the Remove headshot verb clears both of a live character's headshots; spawns are logged with the URL under the
+Admin: the Remove headshot verb clears both of a live character's headshots, also from the screens of players who were
+shown them; spawns are logged with the URL under the
 Identity log type. CVars: `wg.headshot.enabled`, `wg.headshot.allowed_hosts` (comma-separated, subdomains
 included; empty allows any public host) and `wg.headshot.max_download_kb`.
 
@@ -50,6 +52,7 @@ included; empty allows any public host) and `wg.headshot.max_download_kb`.
 - [`Content.Client/_WG/Headshot/HeadshotPortrait.cs`](../../../Content.Client/_WG/Headshot/HeadshotPortrait.cs)
 - [`Content.Client/_WG/Headshot/HeadshotSystem.cs`](../../../Content.Client/_WG/Headshot/HeadshotSystem.cs)
 - [`Content.Client/_WG/Headshot/HeadshotWindow.cs`](../../../Content.Client/_WG/Headshot/HeadshotWindow.cs)
+- [`Content.Client/_WG/Headshot/HeadshotZoom.cs`](../../../Content.Client/_WG/Headshot/HeadshotZoom.cs)
 - [`Content.Client/_WG/Headshot/HumanoidProfileEditor.Headshot.cs`](../../../Content.Client/_WG/Headshot/HumanoidProfileEditor.Headshot.cs)
 
 ### Integration tests

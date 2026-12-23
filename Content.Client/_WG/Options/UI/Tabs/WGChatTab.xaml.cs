@@ -19,6 +19,7 @@ public sealed partial class WGChatTab : Control
         Control.AddOptionCheckBox(HideTypingCVars.ShowMyTyping, ShowMyTypingCheckBox);
         WgAddChatTextSizeOptions();
         WgAddChatStyleOptions();
+        WgAddChatPortraitOptions();
         WgAddChatInputOptions();
         WgAddChatWindowOptions();
         WgAddSpeechBubbleOptions();

@@ -178,6 +178,7 @@ public sealed partial class WGStaffMentionSystem : EntitySystem
         {
             WgRadioChannel = msg.WgRadioChannel,
             WgAnnouncer = msg.WgAnnouncer,
+            WgPortrait = msg.WgPortrait,
         };
     }
 

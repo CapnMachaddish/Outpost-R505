@@ -383,13 +383,14 @@ internal sealed partial class ChatManager : IChatManager
 
     #region Utility
 
-    public void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null)
+    public void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null, string? wgPortrait = null) // WOLFGATE(ChatPortraits): the speaker's headshot, for this client
     {
         var user = author == null ? null : EnsurePlayer(author);
         var netSource = _entityManager.GetNetEntity(source);
         user?.AddEntity(netSource);
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
+        msg.WgPortrait = wgPortrait; // WOLFGATE(ChatPortraits)
         _netManager.ServerSendMessage(new MsgChatMessage() { Message = WgForRecipient(msg, client) }, client); // WOLFGATE(StaffMentions): a pinged player gets their own copy
 
         if (!recordReplay)

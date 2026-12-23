@@ -70,6 +70,8 @@ public sealed partial class ChatSystem
         }
 
         var plain = FormattedMessage.RemoveMarkupPermissive(Wrap(WgHeard.Clear));
+        // An emote under another name or voice, a disguise or a caller's own, gets no headshot.
+        var ownName = name == FormattedMessage.EscapeText(Name(source)) && WgOwnVoice(source);
         foreach (var (session, data) in GetRecipients(source, VoiceRange))
         {
             var entRange = MessageRangeCheck(session, data, range);
@@ -79,8 +81,10 @@ public sealed partial class ChatSystem
             var heard = WgCantHear(listener, source, language) ? WgHeard.Deaf
                 : _language.CanUnderstand(listener, language.ID) ? WgHeard.Clear
                 : WgHeard.Foreign;
+            var hidden = entRange == MessageRangeCheckResult.HideChat;
             _chatManager.ChatMessageToOne(ChatChannel.Emotes, plain, Wrap(heard), data.BubbleSource ?? source,
-                entRange == MessageRangeCheckResult.HideChat, session.Channel, author: author);
+                hidden, session.Channel, author: author,
+                wgPortrait: ownName && !hidden ? WgPortrait(source, listener, session, data) : null);
         }
 
         _replay.RecordServerMessage(new ChatMessage(ChatChannel.Emotes, plain, Wrap(WgHeard.Clear), GetNetEntity(source), null,

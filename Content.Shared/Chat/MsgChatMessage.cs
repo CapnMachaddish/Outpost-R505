@@ -46,6 +46,11 @@ namespace Content.Shared.Chat
         public string? WgAnnouncer;
         // WOLFGATE END
 
+        // WOLFGATE(ChatPortraits) START: the speaker's headshot, for a listener who could see it by examining them
+        /// <summary>The hash of the headshot to show beside the line, or null for none.</summary>
+        public string? WgPortrait;
+        // WOLFGATE END
+
         [NonSerialized]
         public bool Read;
 

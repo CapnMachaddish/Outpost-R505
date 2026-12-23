@@ -8,9 +8,13 @@ using Content.Shared.Administration;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Ghost;
+using Content.Shared.IdentityManagement;
 using Content.Shared.IdentityManagement.Components;
+using Content.Shared.Polymorph.Components;
 using Content.Shared.Verbs;
 using Robust.Server.Player;
+using Robust.Shared.Containers;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
@@ -32,6 +36,8 @@ public sealed partial class HeadshotSystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedGenitalsSystem _genitals = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     private const int MaxCachedUrls = 256;
     private static readonly TimeSpan PreviewCooldown = TimeSpan.FromSeconds(3);
@@ -48,6 +54,9 @@ public sealed partial class HeadshotSystem : EntitySystem
 
     /// <summary>Hashes each session was shown and hasn't downloaded yet; the only ones it may request.</summary>
     private readonly Dictionary<ICommonSession, HashSet<string>> _shown = new();
+
+    /// <summary>Every hash each session was shown this round, told when staff remove one.</summary>
+    private readonly Dictionary<ICommonSession, HashSet<string>> _seen = new();
 
     private readonly Dictionary<ICommonSession, TimeSpan> _nextPreview = new();
 
@@ -98,6 +107,7 @@ public sealed partial class HeadshotSystem : EntitySystem
             return;
 
         var headshot = EnsureComp<HeadshotComponent>(ev.Mob);
+        headshot.SpawnName = Name(ev.Mob);
         headshot.Url = url;
         headshot.Hash = null;
         headshot.NsfwUrl = nsfwUrl;
@@ -139,8 +149,76 @@ public sealed partial class HeadshotSystem : EntitySystem
             || headshot.NsfwHash is not { } hash)
             return null;
 
-        _shown.GetOrNew(examiner).Add(hash);
+        Allow(examiner, hash);
         return hash;
+    }
+
+    /// <summary>
+    /// The headshot's hash for a chat line, which the listener's client may then download. Null unless the speaker is in
+    /// the listener's view with their face uncovered, at any distance they could be examined from, and never for someone
+    /// under another name or disguise.
+    /// </summary>
+    public string? ShowInChat(EntityUid speaker, EntityUid listener, ICommonSession session)
+    {
+        if (!TryComp<HeadshotComponent>(speaker, out var headshot)
+            || headshot.Hash is not { } hash
+            || !_cfg.GetCVar(HeadshotCVars.Enabled)
+            || Name(speaker) != headshot.SpawnName
+            || Identity.Name(speaker, EntityManager, listener) != headshot.SpawnName
+            || HasComp<ChameleonDisguisedComponent>(speaker)
+            || !IsFaceVisible(speaker)
+            || !_examine.CanExamine(listener, speaker)
+            || !HasComp<GhostComponent>(listener) && IsShutAway(speaker, listener))
+            return null;
+
+        Allow(session, hash);
+        return hash;
+    }
+
+    /// <summary>Whether a speaker is inside something that hides them, such as a locker, and the listener isn't in there too.</summary>
+    private bool IsShutAway(EntityUid speaker, EntityUid listener)
+    {
+        foreach (var container in _containers.GetContainingContainers(speaker))
+        {
+            if (!container.ShowContents && !_containers.GetContainingContainers(listener).Contains(container))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Lets a session download a headshot it is being shown.</summary>
+    private void Allow(ICommonSession session, string hash)
+    {
+        _shown.GetOrNew(session).Add(hash);
+        _seen.GetOrNew(session).Add(hash);
+    }
+
+    /// <summary>Takes a character's headshots away, and off the screens of the players who were shown them.</summary>
+    public void RemoveHeadshots(Entity<HeadshotComponent> ent)
+    {
+        var hash = ent.Comp.Hash;
+        var nsfwHash = ent.Comp.NsfwHash;
+        RemComp<HeadshotComponent>(ent);
+        Withdraw(hash);
+        Withdraw(nsfwHash);
+    }
+
+    private void Withdraw(string? hash)
+    {
+        if (hash == null)
+            return;
+
+        foreach (var (session, seen) in _seen)
+        {
+            if (!seen.Remove(hash))
+                continue;
+
+            if (_shown.TryGetValue(session, out var shown))
+                shown.Remove(hash);
+
+            RaiseNetworkEvent(new HeadshotRemovedEvent(hash), session);
+        }
     }
 
     private void OnExamined(Entity<HeadshotComponent> ent, ref ExaminedEvent args)
@@ -152,7 +230,7 @@ public sealed partial class HeadshotSystem : EntitySystem
             || !IsFaceVisible(ent))
             return;
 
-        _shown.GetOrNew(actor.PlayerSession).Add(hash);
+        Allow(actor.PlayerSession, hash);
         RaiseNetworkEvent(new HeadshotShowEvent(GetNetEntity(ent), hash), actor.PlayerSession);
     }
 
@@ -283,7 +361,7 @@ public sealed partial class HeadshotSystem : EntitySystem
             {
                 _adminLog.Add(LogType.Identity, LogImpact.Medium,
                     $"{ToPrettyString(user):actor} removed the headshots {ent.Comp.Url} and {ent.Comp.NsfwUrl} (adult) from {ToPrettyString(ent):target}");
-                RemComp<HeadshotComponent>(ent);
+                RemoveHeadshots(ent);
             },
         });
     }
@@ -294,6 +372,7 @@ public sealed partial class HeadshotSystem : EntitySystem
         _hashes.Clear();
         _images.Clear();
         _shown.Clear();
+        _seen.Clear();
     }
 
     private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
@@ -302,6 +381,7 @@ public sealed partial class HeadshotSystem : EntitySystem
             return;
 
         _shown.Remove(args.Session);
+        _seen.Remove(args.Session);
         _nextPreview.Remove(args.Session);
     }
 }
