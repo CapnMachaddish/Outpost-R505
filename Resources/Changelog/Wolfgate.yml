@@ -14376,3 +14376,27 @@ Entries:
   id: 100871
   time: '2026-12-23T15:06:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1369
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: AIs have a Ship Systems menu that opens the consoles on their ship.
+    - type: Add
+      message: >-
+        AIs get alarms when their ship is venting, on fire, losing power or
+        boarded, and can jump to them or mute them.
+    - type: Add
+      message: >-
+        AIs use the bank account of their player's selected character. They
+        can't buy or sell ships, in a cyborg either.
+    - type: Tweak
+      message: >-
+        Drydock refunds go to the character who paid, even after its player went
+        on as another one.
+    - type: Tweak
+      message: >-
+        On other ships, AIs can only turn on an airlock's emergency access. It
+        takes 10 seconds beside a crewmate they watch by body camera, and the
+        door beeps.
+  id: 100872
+  time: '2026-12-23T15:07:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1345
