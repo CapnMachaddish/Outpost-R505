@@ -14445,3 +14445,10 @@ Entries:
   id: 100874
   time: '2026-12-23T16:19:08.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1337
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed some planets with roads being made without a road tunnel.
+  id: 100875
+  time: '2026-12-23T19:55:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1343
