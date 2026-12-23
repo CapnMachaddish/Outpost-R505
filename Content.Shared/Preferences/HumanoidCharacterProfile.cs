@@ -1039,7 +1039,8 @@ namespace Content.Shared.Preferences
                 if (!protoManager.TryIndex(trait, out var traitProto))
                     continue;
 
-                if (WGBiotypeGates.TraitBlocked(traitProto, this, protoManager)) // WOLFGATE(Biotype): a trait the effective biotype can't take is dropped
+                // WOLFGATE(Biotype): a trait the effective biotype can't take is dropped, but one barred later stays until the player edits the character
+                if (traitProto.BiotypeLostReason == null && WGBiotypeGates.TraitBlocked(traitProto, this, protoManager))
                     continue;
 
                 // WOLFGATE(Traits) START: drop a trait whose known conditions the character does not meet

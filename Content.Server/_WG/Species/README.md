@@ -100,6 +100,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/OptionalDefaultMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/OptionalDefaultMarkingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ProtogenFaceMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ProtogenFaceMarkingsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Species/RaceBalanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/RaceBalanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs)

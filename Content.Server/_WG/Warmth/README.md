@@ -36,6 +36,9 @@ Measured (WarmthTest, unprotected human, -16 °C blizzard): chilly at once, warn
 about five minutes of warning and no cold damage before it. In a winter coat, or by a bonfire, the body stays
 comfortable; a body brought to the fire at the warning line is comfortable again within five seconds.
 
+The Temperature Tolerance trait puts `WGColdToleranceComponent` on the body: it loses 40% less heat to the cold, on top of
+fur and clothes. A body over its normal temperature, or in a cryo pod, cools as fast as without it.
+
 Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSystem.IsActive`, the client
 `WGWarmthSystem` (compact readout, overlay) and `WGPlanetTimepieceHudSystem` (planet panel).
 
@@ -52,12 +55,15 @@ unchanged.
 
 - [`Content.Server/_WG/Warmth/ExchangeHeatOnInteractionSystem.Clamp.cs`](ExchangeHeatOnInteractionSystem.Clamp.cs)
 - [`Content.Server/_WG/Warmth/WGBodyInsulationSystem.cs`](WGBodyInsulationSystem.cs)
+- [`Content.Server/_WG/Warmth/WGColdToleranceComponent.cs`](WGColdToleranceComponent.cs)
+- [`Content.Server/_WG/Warmth/WGColdToleranceSystem.cs`](WGColdToleranceSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Clothing.cs`](WGWarmthSystem.Clothing.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.cs`](WGWarmthSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Gauge.cs`](WGWarmthSystem.Gauge.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Warmth/ModifyChangedTemperatureEvent.SlowCooling.cs`](../../../Content.Shared/_WG/Warmth/ModifyChangedTemperatureEvent.SlowCooling.cs)
 - [`Content.Shared/_WG/Warmth/SharedWGWarmthSystem.cs`](../../../Content.Shared/_WG/Warmth/SharedWGWarmthSystem.cs)
 - [`Content.Shared/_WG/Warmth/WGWarmthComponent.cs`](../../../Content.Shared/_WG/Warmth/WGWarmthComponent.cs)
 - [`Content.Shared/_WG/Warmth/WGWarmthCVars.cs`](../../../Content.Shared/_WG/Warmth/WGWarmthCVars.cs)
@@ -72,6 +78,7 @@ unchanged.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Warmth/ClimateHudLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/ClimateHudLayoutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Warmth/ColdToleranceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/ColdToleranceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Warmth/WarmthGaugeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/WarmthGaugeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Warmth/WarmthHudTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/WarmthHudTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Warmth/WarmthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/WarmthTest.cs)
@@ -99,7 +106,9 @@ unchanged.
   - shared activation check, plus braziers that burn and heaters set to cool
   - body heat is a human's 311 K; a cold-blooded species stops at its own, or the fire cooks it
 - [`Content.Server/_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs`](../../_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs): a hug never warms either body enough to show an overheating alert
+- [`Content.Shared/Temperature/TemperatureEvents.cs`](../../../Content.Shared/Temperature/TemperatureEvents.cs): partial, for SlowCooling
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml): fur at 0.1 kept vulpkanin out of cryo-med range; 0.6 still gets them through a blizzard
+- [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): TemperatureProtection on a body is only read on Vulpkanin and Canines, who have it already
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml): a burning barrel warms whoever stands by it
 - [`Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml`](../../../Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml): radiant warmth that holds off a blizzard, toward body temperature rather than past it
 - [`Resources/Prototypes/Entities/Structures/Decoration/fireplace.yml`](../../../Resources/Prototypes/Entities/Structures/Decoration/fireplace.yml): a fireplace warms whoever sits by it

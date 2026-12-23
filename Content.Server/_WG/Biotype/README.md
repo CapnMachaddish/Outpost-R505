@@ -44,6 +44,14 @@ IPC and Synth stay in the species lists so an organic one gets it. A synthetic b
 a role or antag; the zombie roles refuse Synthetic. Species identity (the IPC name rule, genitals, inventory template,
 markings) stays keyed on the species.
 
+A trait that gets a `biotypeBlacklist` after characters were saved with it also sets `biotypeLostReason`, as Uncloneable
+does. Validation leaves such a trait on the characters that have it, points included, so they load, save and spawn as
+before. `HumanoidProfileEditor.LostTraits.cs` takes it off when the player opens the character in the creator and shows
+the reason, with how far over the trait limit the character is. Nothing is saved until the player saves, so an unsaved
+character says it again the next time it is opened; a save that is still over the limit drops the most expensive traits.
+The server refuses the trait on a character sent by a client unless the character saved in that slot keeps it, or the slot
+is empty and the character is a copy of a saved one that does (`WGBiotypeGates.WithoutNewKeptTraits`).
+
 Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -76,6 +84,9 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 ### Client
 
 - [`Content.Client/_WG/Biotype/HumanoidProfileEditor.Biotype.cs`](../../../Content.Client/_WG/Biotype/HumanoidProfileEditor.Biotype.cs)
+- [`Content.Client/_WG/Biotype/HumanoidProfileEditor.LostTraits.cs`](../../../Content.Client/_WG/Biotype/HumanoidProfileEditor.LostTraits.cs)
+- [`Content.Client/_WG/Biotype/UI/WGLostTraitWindow.xaml`](../../../Content.Client/_WG/Biotype/UI/WGLostTraitWindow.xaml)
+- [`Content.Client/_WG/Biotype/UI/WGLostTraitWindow.xaml.cs`](../../../Content.Client/_WG/Biotype/UI/WGLostTraitWindow.xaml.cs)
 - [`Content.Client/_WG/Biotype/WGBiotypeSystem.cs`](../../../Content.Client/_WG/Biotype/WGBiotypeSystem.cs)
 
 ### Integration tests
@@ -84,6 +95,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeGatesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeGatesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeProfileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeProfileTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Biotype/BiotypeStationSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/BiotypeStationSpawnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Biotype/LostTraitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/LostTraitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Biotype/SyntheticSurgeryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Biotype/SyntheticSurgeryTest.cs)
 
 ### Prototypes
@@ -101,11 +113,14 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
   - the biotypes a trait can't be taken by
   - a biotype the trait lists hides it like a listed species
+  - the notice goes with the editor
   - a new species starts on its own biotype
   - a listed biotype drops the trait like a listed species
+  - says why a trait the saved character still had is gone
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): organic or synthetic body, 0 for the species' own.
 - [`Content.Server/_Shitmed/Medical/Surgery/SurgerySystem.cs`](../../_Shitmed/Medical/Surgery/SurgerySystem.cs): a synthetic patient has nothing to scream with (#821)
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): a client can keep a trait its biotype was barred from later, not add it
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): converts the body before the loadout is equipped on it
 - [`Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs)
   - a synthetic biotype adds this at runtime; the client predicted no slowdown without it
@@ -114,7 +129,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs): converts the body before the profile-load handlers see it
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
   - Default and unknown values become the species' own
-  - a trait the effective biotype can't take is dropped
+  - a trait the effective biotype can't take is dropped, but one barred later stays until the player edits the character
 - [`Resources/Prototypes/_DV/Loadouts/Miscellaneous/survival.yml`](../../../Resources/Prototypes/_DV/Loadouts/Miscellaneous/survival.yml): the box is for flesh bodies, whatever the species
 - [`Resources/Prototypes/_EinsteinEngines/Species/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Species/ipc.yml): a machine by default
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml)
@@ -128,6 +143,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
   - synthetic bodies can't take this, whatever the species
   - any synthetic body can take this and no organic one, whatever the species
 - [`Resources/Prototypes/_NF/Loadouts/loadout_effects.yml`](../../../Resources/Prototypes/_NF/Loadouts/loadout_effects.yml): the box is for flesh bodies, whatever the species
+- [`Resources/Prototypes/_NF/Traits/disabilities.yml`](../../../Resources/Prototypes/_NF/Traits/disabilities.yml): neither cloner takes a machine body, so it paid synthetics for nothing
 - [`Resources/Prototypes/Loadouts/Miscellaneous/survival.yml`](../../../Resources/Prototypes/Loadouts/Miscellaneous/survival.yml): the box is for flesh bodies, whatever the species
 - [`Resources/Prototypes/Roles/Antags/zombie.yml`](../../../Resources/Prototypes/Roles/Antags/zombie.yml): synthetic bodies can't be infected, whatever the species
 

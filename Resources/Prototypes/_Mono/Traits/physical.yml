@@ -310,7 +310,10 @@
     components:
     - BorgChassis
   components:
-  - type: SlowOnDamage
+  # WOLFGATE(Traits) START: every body already has SlowOnDamage, so adding it again did nothing
+  # - type: SlowOnDamage
+  - type: WGSteadfast
+  # WOLFGATE END
     speedModifierThresholds:
       "70": 0.83
       "90": 0.70
@@ -373,7 +376,10 @@
   category: Physical
   cost: 1
   components:
-  - type: TemperatureProtection
+  # WOLFGATE(Warmth) START: TemperatureProtection on a body is only read on Vulpkanin and Canines, who have it already
+  # - type: TemperatureProtection
+  - type: WGColdTolerance
+  # WOLFGATE END
     coolingCoefficient: 0.6
 
 - type: trait

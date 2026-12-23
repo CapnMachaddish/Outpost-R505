@@ -32,5 +32,13 @@
   description: trait-uncloneable-desc
   cost: -4 # Mono
   category: Physical # Mono
+  # WOLFGATE(Biotype) START: neither cloner takes a machine body, so it paid synthetics for nothing
+  biotypeBlacklist:
+  - Synthetic
+  biotypeLostReason: wg-biotype-lost-trait-uncloneable
+  blacklist:
+    components:
+    - BorgChassis
+  # WOLFGATE END
   components:
     - type: Uncloneable

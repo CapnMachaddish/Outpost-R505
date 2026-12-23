@@ -23,6 +23,10 @@ for 2 points each, and picking one blocks the other. Their abilities are in the 
 marks the Clown trait. `ClownTraining` is renamed `Clown`, and both traits cost points under Physical where Wayfarer had
 them free under Quirks.
 
+`components` only adds what the body lacks, so a trait can't change a value every body already has that way. Steadfast adds
+its own `WGSteadfastComponent`, which caps the slowdown `SlowOnDamage` works out and leaves that component alone, so it
+survives biotype changes, implants and cloning. A body that is slowed less by itself keeps its own value.
+
 `Pettable` and `Touch Averse` are free quirks that change what an empty-hand pat on the character says (`WGTouchComponent`,
 read in `InteractionPopupSystem.Touch.cs`): a head pat for any species, or the character stepping away. Neither changes
 shoves, grabs or medical care.
@@ -54,6 +58,8 @@ shoves, grabs or medical care.
 - [`Content.Shared/_WG/Traits/TraitConditionEvaluator.cs`](../../../Content.Shared/_WG/Traits/TraitConditionEvaluator.cs)
 - [`Content.Shared/_WG/Traits/TraitPrototype.WG.cs`](../../../Content.Shared/_WG/Traits/TraitPrototype.WG.cs)
 - [`Content.Shared/_WG/Traits/WGDamageBuffSystem.cs`](../../../Content.Shared/_WG/Traits/WGDamageBuffSystem.cs)
+- [`Content.Shared/_WG/Traits/WGSteadfastComponent.cs`](../../../Content.Shared/_WG/Traits/WGSteadfastComponent.cs)
+- [`Content.Shared/_WG/Traits/WGSteadfastSystem.cs`](../../../Content.Shared/_WG/Traits/WGSteadfastSystem.cs)
 - [`Content.Shared/_WG/Traits/WGTouchComponent.cs`](../../../Content.Shared/_WG/Traits/WGTouchComponent.cs)
 - [`Content.Shared/_WG/Traits/WGTraitLayoutPrototype.cs`](../../../Content.Shared/_WG/Traits/WGTraitLayoutPrototype.cs)
 
@@ -70,6 +76,7 @@ shoves, grabs or medical care.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Traits/ClownMimeTraitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/ClownMimeTraitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traits/SteadfastTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/SteadfastTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TouchTraitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TouchTraitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitsTest.cs)
@@ -123,6 +130,7 @@ shoves, grabs or medical care.
   - removed; Wolfmed doesn't read the crit threshold or the old bleeding, so these were free points.
   - removed; its slow-on-damage is skipped because every species already has one, so it was free points.
   - Feeble is removed.
+  - every body already has SlowOnDamage, so adding it again did nothing
   - its own key, since Dermal Armor is dermal and two modifiers under one key would not merge
   - Hemophilia is removed; Hemophagia already regenerates and clots.
   - 0.3 a second, not 3.5; it was an always-on heal and wound mend that outhealed a medic.

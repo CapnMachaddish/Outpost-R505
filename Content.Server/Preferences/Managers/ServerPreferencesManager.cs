@@ -141,6 +141,11 @@ namespace Content.Server.Preferences.Managers
             var curPrefs = prefsData.Prefs!;
             var session = _playerManager.GetSessionById(userId);
 
+            // WOLFGATE(Biotype) START: a client can keep a trait its biotype was barred from later, not add it
+            if (!authoritative && profile is HumanoidCharacterProfile wgSent)
+                profile = Content.Shared._WG.Biotype.WGBiotypeGates.WithoutNewKeptTraits(wgSent, slot, curPrefs.Characters, _protos);
+            // WOLFGATE END
+
             profile.EnsureValid(session, _dependencies);
 
             // WOLFGATE(Genitals) START: an unreadable anatomy column is kept only if the server loaded it that way

@@ -21,3 +21,5 @@
 
   They take [color=#1e90ff]80% less Cellular damage, 40% less Blunt damage and 20% less Poison damage[/color], but [color=#ffa500]50% more Cold damage, 20% more Slash damage and 20% more Piercing damage[/color].
 
+  They slowly heal by themselves: Heat damage by about 8 points a minute, and Blunt, Slash and Piercing damage by about 3 points a minute each.
+  It works only while they are neither critical nor dead, and stops while their total damage is 65 or more.

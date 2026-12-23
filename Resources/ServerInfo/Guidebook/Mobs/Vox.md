@@ -24,3 +24,5 @@
 
   Vox deal Slash damage with their unarmed attack.
 
+  Besides poison, Vox slowly heal small wounds by themselves: Heat damage by about 4 points a minute, and Blunt, Slash and Piercing damage by 1 to 2 points a minute each.
+  All of this, poison included, works only while they are neither critical nor dead, and stops while their total damage is 20 or more.

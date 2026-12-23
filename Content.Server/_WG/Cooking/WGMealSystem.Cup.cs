@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._WG.Cooking;
+using Content.Shared._WG.Traits;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -43,7 +44,9 @@ public sealed partial class WGMealSystem
     private void InitializeCup()
     {
         SubscribeLocalEvent<WGWarmCupComponent, RefreshMovementSpeedModifiersEvent>(OnCupRefreshSpeed);
-        SubscribeLocalEvent<WGWarmCupComponent, ModifySlowOnDamageSpeedEvent>(OnCupSlowOnDamage);
+        // After Steadfast, so the cup eases the slowdown the trait leaves.
+        SubscribeLocalEvent<WGWarmCupComponent, ModifySlowOnDamageSpeedEvent>(OnCupSlowOnDamage,
+            after: new[] { typeof(WGSteadfastSystem) });
         SubscribeLocalEvent<WGWarmCupComponent, BeforeStaminaDamageEvent>(OnCupStaminaDamage);
         SubscribeLocalEvent<WGWarmCupComponent, ExaminedEvent>(OnCupExamined);
     }
