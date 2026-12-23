@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.Cyborgs;
 using Content.Client._White.Overlays;
 using Content.Client.Construction;
 using Content.Client.Interactable.Components;
@@ -24,6 +25,7 @@ public sealed partial class PhotoCaptureFilterSystem : EntitySystem
     [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TargetOutlineSystem _targetOutline = default!;
+    [Dependency] private WGAiSpotlightSystem _spotlight = default!;
 
     private const OverlaySpace ScreenSpaces = OverlaySpace.ScreenSpace | OverlaySpace.ScreenSpaceBelowWorld;
 
@@ -101,7 +103,7 @@ public sealed partial class PhotoCaptureFilterSystem : EntitySystem
     private readonly List<Overlay> _removedOverlays = new();
     private readonly List<(EntityUid Uid, SpriteComponent.PostShaderArgs Args)> _removedShaders = new();
     private readonly List<EntityUid> _hiddenSprites = new();
-    private EntityUid? _disabledLight;
+    private readonly List<EntityUid> _disabledLights = new();
 
     /// <summary>
     /// Removes UI and the <paramref name="hidden"/> entities from around a photo square until <see cref="Restore"/>.
@@ -114,14 +116,10 @@ public sealed partial class PhotoCaptureFilterSystem : EntitySystem
                 HideSprite((uid.Value, sprite));
         }
 
-        if (_overlays.TryGetOverlay<ThermalVisionOverlay>(out var thermal)
-            && thermal.LightEntity is { } light
-            && TryComp<PointLightComponent>(light, out var pointLight)
-            && pointLight.Enabled)
-        {
-            _light.SetEnabled(light, false, pointLight);
-            _disabledLight = light;
-        }
+        // Lights only this client has: thermal vision's, and an AI's under its cursor.
+        if (_overlays.TryGetOverlay<ThermalVisionOverlay>(out var thermal))
+            DisableLight(thermal.LightEntity);
+        DisableLight(_spotlight.Spot);
 
         var margin = new Vector2(square.Tiles + 2, square.Tiles + 2);
         var box = new Box2Rotated(Box2.CenteredAround(square.Centre, margin), square.Rotation, square.Centre);
@@ -175,13 +173,24 @@ public sealed partial class PhotoCaptureFilterSystem : EntitySystem
             _sprite.SetVisible((uid, null), true);
         }
 
-        if (_disabledLight is { } light)
+        foreach (var light in _disabledLights)
+        {
             _light.SetEnabled(light, true);
+        }
 
         _removedOverlays.Clear();
         _removedShaders.Clear();
         _hiddenSprites.Clear();
-        _disabledLight = null;
+        _disabledLights.Clear();
+    }
+
+    private void DisableLight(EntityUid? uid)
+    {
+        if (uid is not { } light || !TryComp<PointLightComponent>(light, out var pointLight) || !pointLight.Enabled)
+            return;
+
+        _light.SetEnabled(light, false, pointLight);
+        _disabledLights.Add(light);
     }
 
     private bool IsPreview(EntityUid uid)

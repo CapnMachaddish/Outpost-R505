@@ -56,9 +56,13 @@ public sealed class WGAiChatRecipientsTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The drone's shuttle, holding the drone and the AI's hologram, is deleted while the AI controls it.</summary>
-    [Test]
-    public async Task DeletedDroneGridTest()
+    /// <summary>
+    /// The drone's shuttle, holding the drone and the AI's hologram, is deleted while the AI controls it. The hologram's
+    /// deletion is announced before the drone's mind goes home, or it is gone already.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task DeletedDroneGridTest(bool hologramFirst)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
@@ -85,7 +89,12 @@ public sealed class WGAiChatRecipientsTest
             Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(drone), "The AI never reached the drone.");
         });
         await pair.RunTicksSync(5);
-        await server.WaitPost(() => entMan.DeleteEntity(shuttle));
+        await server.WaitPost(() =>
+        {
+            if (hologramFirst)
+                entMan.DeleteEntity(entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value);
+            entMan.DeleteEntity(shuttle);
+        });
         await pair.RunTicksSync(5);
 
         await AssertChatWorks(pair, map.GridCoords);
@@ -162,6 +171,8 @@ public sealed class WGAiChatRecipientsTest
     private static async Task AssertBackInCore(Pair.TestPair pair, EntityUid core, EntityUid brain)
     {
         var entMan = pair.Server.EntMan;
+        // A new core has no power, and so gets no new eye, until the next power update.
+        await PoolManager.WaitUntil(pair.Server, () => entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity != null, maxTicks: 300);
         await pair.Server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<StationAiCoreComponent>(core);

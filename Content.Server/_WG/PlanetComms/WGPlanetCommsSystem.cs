@@ -240,6 +240,9 @@ public sealed partial class WGPlanetCommsSystem : EntitySystem
         RaiseLocalEvent(new WGPlanetCommsRestoredEvent(network.GroundMap, actor));
     }
 
+    /// <summary>The planet network an entity is on, or null off a planet.</summary>
+    public EntityUid? WorldOf(EntityUid uid) => NetworkOf(Transform(uid).MapUid);
+
     /// <summary>
     /// The planet network a map belongs to, or null for any map that is not a planet layer. A vehicle's cabin belongs
     /// to the world its hull is on.

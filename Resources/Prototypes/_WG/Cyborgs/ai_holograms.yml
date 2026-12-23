@@ -1,0 +1,97 @@
+# The figures an AI can show on a holopad, picked from its own action (WGAiHologramSystem). The sprite is the menu's icon.
+
+- type: entity
+  id: WGActionAiHologram
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    priority: -7
+    itemIconStyle: BigAction
+    icon: _WG/FontAwesome/Solid/masks-theater.svg.192dpi.png
+    event: !type:WGAiHologramActionEvent
+
+- type: entity
+  id: WGAiHologramStandard
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/station_ai.rsi
+    state: default
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/station_ai.rsi
+      state: default
+
+- type: entity
+  id: WGAiHologramClassic
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/output.rsi
+    state: default
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/output.rsi
+      state: default
+
+- type: entity
+  id: WGAiHologramScanline
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/output.rsi
+    state: ai-holo-old
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/output.rsi
+      state: ai-holo-old
+
+- type: entity
+  id: WGAiHologramFace
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/output.rsi
+    state: floating_face
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/output.rsi
+      state: floating_face
+
+- type: entity
+  id: WGAiHologramQueen
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/output.rsi
+    state: xeno_queen
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/output.rsi
+      state: xeno_queen
+
+- type: entity
+  id: WGAiHologramHorror
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Silicon/output.rsi
+    state: horror
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Silicon/output.rsi
+      state: horror
+
+- type: entity
+  id: WGAiHologramCarp
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Aliens/Carps/holo.rsi
+    state: alive
+  - type: HolographicAvatar
+    layerData:
+    - sprite: Mobs/Aliens/Carps/holo.rsi
+      state: alive

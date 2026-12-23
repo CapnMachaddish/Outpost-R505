@@ -12,9 +12,12 @@ using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Enums;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.Cockpit;
@@ -31,6 +34,8 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     [Dependency] private FireControlSystem _fireControl = default!;
     [Dependency] private WGCombatConsoleSystem _combat = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private StationAiVisionSystem _aiVision = default!;
     private readonly Dictionary<EntityUid, Session> _sessions = new();
     private float _accumulator;
 
@@ -194,10 +199,20 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
         return _access.IsAllowed(tags, keys, target, reader);
     }
 
-    /// <summary>Uses body fixtures and line of sight without allowing remote range overrides.</summary>
+    /// <summary>
+    /// Uses body fixtures and line of sight without allowing remote range overrides. An AI reaches what its ship's
+    /// cameras cover, as it does for the consoles' own windows.
+    /// </summary>
     private bool InReach(EntityUid actor, EntityUid target)
     {
         var transform = Transform(target);
+        if (HasComp<StationAiHeldComponent>(actor))
+        {
+            return transform.GridUid is { } ship && ship == Transform(actor).GridUid &&
+                TryComp<BroadphaseComponent>(ship, out var broadphase) && TryComp<MapGridComponent>(ship, out var grid) &&
+                _aiVision.IsAccessible((ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true);
+        }
+
         return _interaction.IsAccessible(actor, target) &&
             _interaction.InRangeUnobstructed(actor, target, transform.Coordinates, transform.LocalRotation);
     }

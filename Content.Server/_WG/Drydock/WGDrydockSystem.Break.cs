@@ -23,6 +23,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
 using Robust.Server.Physics;
 using Robust.Shared.Player;
@@ -251,9 +252,19 @@ public sealed partial class WGDrydockSystem
             && CompOrNull<ActorComponent>(breaker)?.PlayerSession.UserId == ownership.OwnerUserId)
             return Loc.GetString("drydock-console-break-own-voucher");
 
-        return WGCompanyFamily.Same(CompOrNull<CompanyComponent>(ship)?.CompanyName.Id, CompOrNull<CompanyComponent>(breaker)?.CompanyName.Id)
+        return WGCompanyFamily.Same(CompOrNull<CompanyComponent>(ship)?.CompanyName.Id, BreakerCompany(breaker))
             ? Loc.GetString("drydock-console-break-own-faction")
             : null;
+    }
+
+    /// <summary>The company a breaker works for. An AI without one works for the ship its core is on.</summary>
+    private string? BreakerCompany(EntityUid breaker)
+    {
+        var own = CompOrNull<CompanyComponent>(breaker)?.CompanyName.Id;
+        if (WGCompanyFamily.Of(own).Length > 0 || !HasComp<StationAiHeldComponent>(breaker))
+            return own;
+
+        return CompOrNull<CompanyComponent>(Transform(breaker).GridUid)?.CompanyName.Id;
     }
 
     /// <summary>

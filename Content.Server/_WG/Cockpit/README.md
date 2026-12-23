@@ -1,7 +1,8 @@
 # Cockpit
 
 Optional fullscreen flight deck for the shuttle console. Enter Cockpit requires piloting that console
-while buckled into any seat on the same grid. Unbuckling, losing piloting, closing the BUI,
+while buckled into any seat on the same grid. A station AI enters from its core instead, by the button only, and links
+the nearest gunnery console on its ship that its cameras cover and whose AI wire is whole. Unbuckling, losing piloting, closing the BUI,
 changing character or leaving gameplay restores the normal HUD. The existing server-side permissions
 still govern every flight, camera, access and shield request; cockpit mode only changes presentation.
 Entry selects EXT while preserving zoom and low-light settings; leaving restores that pilot's prior camera.

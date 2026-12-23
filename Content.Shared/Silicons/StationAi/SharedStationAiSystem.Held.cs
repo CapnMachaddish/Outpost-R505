@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._WG.Shuttles; // WOLFGATE(Cyborgs)
 using Content.Shared.Actions.Events;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction.Events;
@@ -140,7 +141,19 @@ public abstract partial class SharedStationAiSystem
                 ShowDeviceNotRespondingPopup(ev.Actor);
             }
             ev.Cancel();
+            return;
         }
+
+        // WOLFGATE(Cyborgs) START: an AI works only what its own ship or station carries
+        if (aiComp != null
+            && TryComp(ev.Target, out StationAiWhitelistComponent? machine)
+            && !WGInReach(ev.Actor, (ev.Target, machine), ev.UiKey))
+        {
+            ev.Cancel();
+            if (_net.IsServer)
+                _uiSystem.CloseUi(ev.Target, ev.UiKey, ev.Actor);
+        }
+        // WOLFGATE END
     }
 
     private void OnHeldInteraction(Entity<StationAiHeldComponent> ent, ref InteractionAttemptEvent args)
@@ -186,6 +199,13 @@ public abstract partial class SharedStationAiSystem
         var user = args.User;
 
         var target = args.Target;
+
+        // WOLFGATE(Cyborgs) START: an AI flying by the ship's cameras sees other hulls' airlocks, and those aren't its to work
+        if (TryComp<ShuttleCameraComponent>(user, out var camera)
+            && camera.View != ShuttleCameraView.Helm
+            && Transform(target).GridUid != Transform(user).GridUid)
+            return;
+        // WOLFGATE END
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 
