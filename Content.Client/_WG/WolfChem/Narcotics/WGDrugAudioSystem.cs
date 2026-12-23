@@ -25,6 +25,7 @@ public sealed partial class WGDrugAudioSystem : EntitySystem
         [WGDrugFamily.Opioid] = ("Underwater", 0.9f),
         [WGDrugFamily.Cannabinoid] = ("Dizzy", 0.96f),
         [WGDrugFamily.Empathogen] = ("Drugged", 1f),
+        [WGDrugFamily.Aphrodisiac] = ("Drugged", 1f),
         [WGDrugFamily.Stimulant] = (null, 1.06f),
     };
 

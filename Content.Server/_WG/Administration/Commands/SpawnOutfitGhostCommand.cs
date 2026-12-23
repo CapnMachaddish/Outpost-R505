@@ -70,8 +70,9 @@ public sealed partial class SpawnOutfitGhostCommand : LocalizedEntityCommands
 
         var mob = _stationSpawning.SpawnPlayerMob(ghostXform.Coordinates, null, profile, null);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
-        _traits.WgApplyProfileTraits(mob, player, profile);
+        // Before the traits, as at a job spawn: an adult one asks its player's setting.
         _mind.ControlMob(player.UserId, mob);
+        _traits.WgApplyProfileTraits(mob, player, profile);
 
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.High,
             $"{shell.Player?.Name ?? "Server"} spawned {player.Name} as {EntityManager.ToPrettyString(mob):mob} wearing {gear.ID} at {EntityManager.ToPrettyString(ghost.Value):ghost}");

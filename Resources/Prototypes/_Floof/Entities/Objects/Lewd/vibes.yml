@@ -1,0 +1,92 @@
+# WOLFGATE(AdultContent): adult items from Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0. Each prototype is only the plain
+# wrapping; WGAdultContent holds what is inside, for players with Adult content on.
+
+# Without the switch that starts them upstream: its sound has no stated source or license.
+
+- type: entity
+  abstract: true
+  parent: WGAdultItemBase
+  id: BaseVibe
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 75
+      Steel: 25
+  - type: StaticPrice
+    price: 100
+  - type: MeleeWeapon
+    wideAnimationRotation: 180
+    attackRate: 1
+    angle: 90
+    damage:
+      types:
+        Blunt: 1
+  - type: StaminaDamageOnHit
+    damage: 10
+
+- type: entity
+  parent: BaseVibe
+  id: LewdWand
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdWand
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/magic_wand.rsi
+      layers:
+      - state: magicwand_off
+
+- type: entity
+  parent: BaseVibe
+  id: LewdVibeGreen
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdVibeGreen
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/vibrator_green.rsi
+      layers:
+      - state: vibrator_green_off
+
+- type: entity
+  parent: BaseVibe
+  id: LewdVibeTeal
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdVibeTeal
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/vibrator_teal.rsi
+      layers:
+      - state: vibrator_teal_off
+
+- type: entity
+  parent: BaseVibe
+  id: LewdVibePink
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdVibePink
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/vibrator_pink.rsi
+      layers:
+      - state: vibrator_pink_off
+
+- type: entity
+  parent: BaseVibe
+  id: LewdVibeRed
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdVibeRed
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/vibrator_red.rsi
+      layers:
+      - state: vibrator_red_off
+
+- type: entity
+  parent: BaseVibe
+  id: LewdVibeYellow
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-LewdVibeYellow
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Vibes/vibrator_yellow.rsi
+      layers:
+      - state: vibrator_yellow_off

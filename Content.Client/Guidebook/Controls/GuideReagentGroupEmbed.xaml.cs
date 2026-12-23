@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Client._WG.AdultContent; // WOLFGATE(AdultContent)
 using Content.Client.Guidebook.Richtext;
 using Content.Shared.Chemistry.Reagent;
 using JetBrains.Annotations;
@@ -18,6 +19,7 @@ namespace Content.Client.Guidebook.Controls;
 public sealed partial class GuideReagentGroupEmbed : BoxContainer, IDocumentTag
 {
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IEntityManager _wgEntities = default!; // WOLFGATE(AdultContent)
 
     public GuideReagentGroupEmbed()
     {
@@ -29,6 +31,7 @@ public sealed partial class GuideReagentGroupEmbed : BoxContainer, IDocumentTag
     public GuideReagentGroupEmbed(string group) : this()
     {
         var prototypes = _prototype.EnumeratePrototypes<ReagentPrototype>()
+            .Where(p => WGAdultLists.Listed(p, _wgEntities)) // WOLFGATE(AdultContent): adult reagents aren't listed with Adult content off
             .Where(p => p.Group.Equals(group)).OrderBy(p => p.LocalizedName);
         foreach (var reagent in prototypes)
         {
@@ -47,6 +50,7 @@ public sealed partial class GuideReagentGroupEmbed : BoxContainer, IDocumentTag
         }
 
         var prototypes = _prototype.EnumeratePrototypes<ReagentPrototype>()
+            .Where(p => WGAdultLists.Listed(p, _wgEntities)) // WOLFGATE(AdultContent): as above
             .Where(p => p.Group.Equals(group)).OrderBy(p => p.LocalizedName);
         foreach (var reagent in prototypes)
         {

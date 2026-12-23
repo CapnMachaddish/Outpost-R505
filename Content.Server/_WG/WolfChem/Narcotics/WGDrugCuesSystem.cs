@@ -1,3 +1,4 @@
+using Content.Shared._WG.Genitals.Systems;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Drunk;
@@ -15,6 +16,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// </summary>
 public sealed partial class WGDrugCuesSystem : EntitySystem
 {
+    [Dependency] private GenitalConsentSystem _consent = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private WGAlcoholSystem _alcohol = default!;
     [Dependency] private WGIntoxicationSystem _intoxication = default!;
@@ -25,7 +27,7 @@ public sealed partial class WGDrugCuesSystem : EntitySystem
     private static readonly WGDrugFamily[] Families =
     {
         WGDrugFamily.Stimulant, WGDrugFamily.Opioid, WGDrugFamily.Psychedelic, WGDrugFamily.Empathogen,
-        WGDrugFamily.Cannabinoid, WGDrugFamily.Combat,
+        WGDrugFamily.Cannabinoid, WGDrugFamily.Combat, WGDrugFamily.Aphrodisiac,
     };
 
     public override void Initialize()
@@ -47,7 +49,7 @@ public sealed partial class WGDrugCuesSystem : EntitySystem
 
     private void OnExamined(EntityUid uid, ExaminedEvent args)
     {
-        var (face, body) = GetCues(uid, args.IsInDetailsRange);
+        var (face, body) = GetCues(uid, args.IsInDetailsRange, _consent.ExaminerMayRead(args.Examiner));
         var target = Identity.Entity(uid, EntityManager);
         if (face != null)
             args.PushMarkup(Loc.GetString(face, ("target", target)));
@@ -55,8 +57,11 @@ public sealed partial class WGDrugCuesSystem : EntitySystem
             args.PushMarkup(Loc.GetString(body, ("target", target)));
     }
 
-    /// <summary>The face and body lines a body shows, as Fluent IDs; either may be null.</summary>
-    public (string? Face, string? Body) GetCues(EntityUid uid, bool detailed)
+    /// <summary>
+    /// The face and body lines a body shows, as Fluent IDs; either may be null. An adult drug shows only when
+    /// <paramref name="adult"/> is set, for an examiner who may read adult content.
+    /// </summary>
+    public (string? Face, string? Body) GetCues(EntityUid uid, bool detailed, bool adult = false)
     {
         if (_mobState.IsDead(uid))
             return (null, null);
@@ -69,6 +74,9 @@ public sealed partial class WGDrugCuesSystem : EntitySystem
         {
             foreach (var family in Families)
             {
+                if (family == WGDrugFamily.Aphrodisiac && !adult)
+                    continue;
+
                 var phase = _intoxication.FamilyPhase(comp, family);
                 if (phase == WGDrugPhase.None)
                     continue;

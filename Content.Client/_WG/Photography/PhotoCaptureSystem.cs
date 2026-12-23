@@ -1,5 +1,6 @@
 using System.IO;
 using System.Numerics;
+using Content.Client._WG.AdultContent;
 using Content.Client._WG.Genitals;
 using Content.Client.Viewport;
 using Content.Shared._WG.Photography;
@@ -19,6 +20,7 @@ namespace Content.Client._WG.Photography;
 public sealed partial class PhotoCaptureSystem : EntitySystem
 {
     [Dependency] private GenitalsVisualizerSystem _genitals = default!;
+    [Dependency] private WGAdultContentClientSystem _adult = default!;
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private PhotoCaptureFilterSystem _filter = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -109,12 +111,14 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
         try
         {
             _genitals.HoldPlainView();
+            _adult.HoldPlainView();
             _filter.Hide(square, map, hidden);
             draw();
         }
         finally
         {
             _genitals.ReleasePlainView();
+            _adult.ReleasePlainView();
             _filter.Restore();
             HideGhosts(shown);
         }

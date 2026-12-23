@@ -3,7 +3,7 @@
 // family's artefacts, and an overdose corrupts the feed: rows of blocks slip, pixels die. The world bends the way the
 // organic high bends it. A kick flashes a frame in
 // the family's colour; a crash is a weak grey signal. Time is frozen under reduced motion.
-// Families: 0 stimulant, 1 opioid, 2 psychedelic, 3 empathogen, 4 cannabinoid, 5 combat, anything else none.
+// Families: 0 stimulant, 1 opioid, 2 psychedelic, 3 empathogen, 4 cannabinoid, 5 combat, 8 aphrodisiac, anything else none.
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform highp float family;
@@ -95,6 +95,10 @@ void fragment() {
     } else if (f == 5) {
         // Combat: a tunnel lens.
         d *= 1.0 + 0.35 * bend * r * r;
+    } else if (f == 8) {
+        // Aphrodisiac: the empathogen's slow waves.
+        d.y += sin(d.x * 5.0 + t * 1.1) * 0.016 * bend;
+        d.x += sin(d.y * 4.0 + t * 0.9) * 0.008 * bend;
     }
 
     // The kick: a punch-in zoom that settles as it fades.
@@ -194,6 +198,23 @@ void fragment() {
         col += vec3(0.4, 0.05, 0.05) * step(0.47, max(cell.x, cell.y)) * outer * 0.4 * h;
         highp float snow = wgHash(FRAGCOORD.xy + vec2(floor(t * 24.0) * 7.0));
         col = mix(col, vec3(snow * 0.5, 0.0, 0.0), outer * 0.5 * o);
+    } else if (f == 8) {
+        // Aphrodisiac: the empathogen's bloom, over a magenta heat map in an overdose.
+        flash = vec3(1.0, 0.3, 0.9);
+        highp vec2 q = p + vec2(sin(uv.y * 40.0 - t * 4.0) * 0.004 * o, 0.0);
+        col = sampleScreen(q);
+        highp vec3 glow = vec3(0.0);
+        for (int s = 0; s < 8; s++) {
+            highp float angle = float(s) * 0.785398;
+            glow += sampleScreen(q + vec2(cos(angle), sin(angle)) * (0.01 + 0.012 * o));
+        }
+        glow = max(glow / 8.0 - 0.3, 0.0) * 2.5;
+        col += glow * vec3(1.0, 0.75, 0.9) * i * (0.3 + 0.6 * h);
+        col = mix(col, col * vec3(1.15, 0.92, 1.08) + vec3(0.04, 0.0, 0.03), i);
+        highp float heat = zGrayscale(col);
+        highp vec3 thermal = mix(vec3(0.25, 0.0, 0.2), vec3(1.0, 0.1, 0.45), smoothstep(0.1, 0.6, heat));
+        thermal = mix(thermal, vec3(1.0, 0.4, 0.8), smoothstep(0.6, 0.95, heat));
+        col = mix(col, thermal, 0.62 * o);
     }
 
     // Scanlines under every program, deeper with the phase.

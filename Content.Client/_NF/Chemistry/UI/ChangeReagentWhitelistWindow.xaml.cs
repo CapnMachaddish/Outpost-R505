@@ -116,6 +116,9 @@ public sealed partial class ChangeReagentWhitelistWindow : DefaultWindow
                 continue;
             }
 
+            if (!Content.Client._WG.AdultContent.WGAdultLists.Listed(reagent, _entityManager)) // WOLFGATE(AdultContent): adult reagents aren't listed with Adult content off
+                continue;
+
             if (!allowedReagentGroups.Contains(reagent.Group))
             {
                 continue;

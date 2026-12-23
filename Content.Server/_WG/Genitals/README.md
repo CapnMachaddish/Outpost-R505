@@ -21,6 +21,9 @@ examiners `CanExamine` allows. Beside it sits the adult headshot URL (`NsfwHeads
 property), which the Headshot module fetches and shows above the text. `BorgNsfwText` (`borgNsfw`) is the adult
 description the Cyborgs module shows. `MarkingSet` caps top, bottom and socks markings at one per character (`UndergarmentLimitTest`).
 
+The AdultContent module uses the same switch and checks for items, drugs and drinks: `GenitalsSystem.IsAdultViewer` says who
+may be sent what they are, `GenitalConsentSystem.CanAffect` on whom they work.
+
 Don't add an option that hides the adult description or the adult headshot until the character is undressed. Who may
 read them is up to the consent toggles, never to what the character wears.
 

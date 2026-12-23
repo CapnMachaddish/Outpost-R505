@@ -1,0 +1,20 @@
+# What everyone gets of an adult item: a plain package. An item under it says what is inside in WGAdultContent, whose look
+# the server sends only to players with Adult content on.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: WGAdultItemBase
+  suffix: Adult
+  components:
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: box
+  - type: Item
+    sprite: Objects/Storage/boxes.rsi
+    size: Small
+
+# An adult drink as someone with Adult content off tastes it.
+- type: flavor
+  id: WGPlainDrink
+  flavorType: Complex
+  description: flavor-complex-wg-plain-drink

@@ -15,6 +15,7 @@ namespace Content.Client.UserInterface.Systems.Inventory.Controls;
 public sealed partial class ItemStatusPanel : Control
 {
     [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private Robust.Client.Player.IPlayerManager _wgPlayer = default!; // WOLFGATE(AdultContent)
 
     [ViewVariables] private EntityUid? _entity;
 
@@ -141,7 +142,7 @@ public sealed partial class ItemStatusPanel : Control
         }
         else
         {
-            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager);
+            ItemNameLabel.Text = Identity.Name(_entity.Value, _entityManager, _wgPlayer.LocalEntity); // WOLFGATE(AdultContent): with the viewer, for what an adult item is
         }
     }
 

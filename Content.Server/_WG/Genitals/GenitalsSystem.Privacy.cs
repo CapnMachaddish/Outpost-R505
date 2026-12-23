@@ -48,6 +48,15 @@ public sealed partial class GenitalsSystem
     }
 
     /// <summary>
+    /// Whether the session may be sent adult content that isn't about a body, such as what an adult item is: the kill
+    /// switch, Adult content on and an adult viewer. Called from PVS worker threads, so it only reads.
+    /// </summary>
+    public bool IsAdultViewer(ICommonSession session)
+    {
+        return AnatomyEnabled && IsAnatomyViewer(session);
+    }
+
+    /// <summary>
     /// A humanoid attached entity must be adult (ghosts and observers pass, as on the client), and Adult content must be
     /// on for it or for the body its mind owns: a visiting ghost has no toggles of its own. <paramref name="changed"/> reads
     /// as <paramref name="changedOn"/>, for a toggle that is not assigned yet.
@@ -153,9 +162,13 @@ public sealed partial class GenitalsSystem
     /// <summary>Records the filter's answer for the player; a newly allowed player gets every body's full state.</summary>
     private void RefreshViewer(ICommonSession session, bool allowed)
     {
-        if (!allowed)
-            _anatomyViewers.Remove(session.UserId);
-        else if (_anatomyViewers.Add(session.UserId))
+        if (allowed ? !_anatomyViewers.Add(session.UserId) : !_anatomyViewers.Remove(session.UserId))
+            return;
+
+        if (allowed)
             ResendAllAnatomy();
+
+        var ev = new AdultViewerChangedEvent(session, allowed);
+        RaiseLocalEvent(ref ev);
     }
 }

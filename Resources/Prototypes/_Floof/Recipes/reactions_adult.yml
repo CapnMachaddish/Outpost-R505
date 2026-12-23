@@ -1,0 +1,312 @@
+# WOLFGATE(AdultContent): bar drinks from Floof, through Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0.
+# Without upstream's bodily fluids. What is left of some is so short that another drink's recipe contains it, so those have
+# a lower priority; the one that contains a stock cocktail has a higher one.
+
+- type: reaction
+  id: 7DeadlySins
+  reactants:
+    Blood:
+      amount: 1
+    FourteenLoko:
+      amount: 1
+    Pomelustine:
+      amount: 1
+    Sugar:
+      amount: 1
+    TableSalt:
+      amount: 1
+    Tequila:
+      amount: 2
+  products:
+    7DeadlySins: 7
+
+- type: reaction
+  id: ABLustine
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    JuiceApple:
+      amount: 1
+    JuiceBanana:
+      amount: 1
+    Pomelustine:
+      amount: 1
+  products:
+    ABLustine: 3
+
+- type: reaction
+  id: BandE
+  priority: -1
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    BlackRussian:
+      amount: 1
+    BlueCuracao:
+      amount: 1
+  products:
+    BandE: 2
+
+- type: reaction
+  id: BlueBaller
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    BlueCuracao:
+      amount: 1
+    JuiceWatermelon:
+      amount: 1
+    Pomelustine:
+      amount: 1
+  products:
+    BlueBaller: 3
+
+- type: reaction
+  id: DemonSeed
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Blood:
+      amount: 2
+    Pomelustine:
+      amount: 2
+    Vodka:
+      amount: 1
+  products:
+    DemonSeed: 5
+
+- type: reaction
+  id: DoubleCreamBlaster
+  priority: -1
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Cream:
+      amount: 1
+    RootBeer:
+      amount: 1
+  products:
+    DoubleCreamBlaster: 2
+
+- type: reaction
+  id: DragonsSeed
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    CapsaicinOil:
+      amount: 1
+    JuiceOrange:
+      amount: 1
+    JuiceTomato:
+      amount: 1
+  products:
+    DragonsSeed: 3
+
+- type: reaction
+  id: EmeraldSwinger
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    JuiceGrape:
+      amount: 2
+    MelonLiquor:
+      amount: 2
+    JuicePomegranate:
+      amount: 1
+  products:
+    EmeraldSwinger: 5
+
+- type: reaction
+  id: HeartbreakMountain
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    FourteenLoko:
+      amount: 1
+    Pomelustine:
+      amount: 1
+    SpaceMountainWind:
+      amount: 1
+  products:
+    HeartbreakMountain: 3
+
+- type: reaction
+  id: HornyStallion
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    Coffee:
+      amount: 1
+    WGLibidinozenithine:
+      amount: 1
+    SodaWater:
+      amount: 1
+  products:
+    HornyStallion: 3
+
+- type: reaction
+  id: Lamplight
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    FourteenLoko:
+      amount: 1
+    Pomelustine:
+      amount: 1
+    Sugar:
+      amount: 1
+  products:
+    Lamplight: 3
+
+- type: reaction
+  id: LoversKiss
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    Pomelustine:
+      amount: 1
+    Wine:
+      amount: 2
+  products:
+    LoversKiss: 3
+
+- type: reaction
+  id: MarsBar
+  priority: -1
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    HotCocoa:
+      amount: 1
+    Whiskey:
+      amount: 1
+  products:
+    MarsBar: 2
+
+- type: reaction
+  id: OrgasmOnTheBeach
+  priority: 1
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    JuiceOrange:
+      amount: 2
+    JuiceWatermelon:
+      amount: 2
+    Vodka:
+      amount: 1
+  products:
+    OrgasmOnTheBeach: 5
+
+- type: reaction
+  id: PomTwist
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    JuiceLemon:
+      amount: 1
+    JuiceLime:
+      amount: 1
+    Pomelustine:
+      amount: 1
+  products:
+    PomTwist: 3
+
+- type: reaction
+  id: QuadrupleCreamChalice
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Cream:
+      amount: 1
+    IceCream:
+      amount: 1
+    Milk:
+      amount: 1
+  products:
+    QuadrupleCreamChalice: 3
+
+- type: reaction
+  id: RandyStallion
+  reactants:
+    Coffee:
+      amount: 1
+    Pomelustine:
+      amount: 1
+    SodaWater:
+      amount: 1
+  products:
+    RandyStallion: 3
+
+- type: reaction
+  id: RedRocket
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Grenadine:
+      amount: 2
+    JuicePomegranate:
+      amount: 1
+    Rum:
+      amount: 1
+    JuiceWatermelon:
+      amount: 2
+  products:
+    RedRocket: 6
+
+- type: reaction
+  id: SemenHemorrhage
+  priority: -1
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Grenadine:
+      amount: 1
+    JuiceApple:
+      amount: 2
+  products:
+    SemenHemorrhage: 3
+
+- type: reaction
+  id: SpecialSundae
+  priority: -1
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    IceCream:
+      amount: 1
+    JuicePomegranate:
+      amount: 1
+  products:
+    SpecialSundae: 2
+
+- type: reaction
+  id: WatermelonGinJizz
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    JuiceWatermelon:
+      amount: 2
+    SodaWater:
+      amount: 1
+    Vodka:
+      amount: 1
+  products:
+    WatermelonGinJizz: 4
+
+- type: reaction
+  id: YeOlHandy
+  requiredMixerCategories:
+  - Shake
+  reactants:
+    Ice:
+      amount: 1
+    JuiceOrange:
+      amount: 2
+    JuicePomegranate:
+      amount: 1
+    Whiskey:
+      amount: 1
+  products:
+    YeOlHandy: 5

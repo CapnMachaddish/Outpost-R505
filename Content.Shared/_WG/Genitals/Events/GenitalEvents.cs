@@ -1,4 +1,5 @@
 using Content.Shared.Preferences;
+using Robust.Shared.Player;
 
 namespace Content.Shared._WG.Genitals.Events;
 
@@ -13,6 +14,13 @@ public readonly record struct GenitalsChangedEvent;
 /// <summary>Broadcast one tick after an anatomy consent toggle changed on a body, so helpers read the new toggles. Server only.</summary>
 [ByRefEvent]
 public readonly record struct GenitalConsentChangedEvent(EntityUid Body);
+
+/// <summary>
+/// Broadcast when a player starts or stops being an adult content viewer: their switch, or the body they are in, changed.
+/// Raised before the switch is assigned, so read <see cref="Allowed"/>, not the toggles. Server only.
+/// </summary>
+[ByRefEvent]
+public readonly record struct AdultViewerChangedEvent(ICommonSession Session, bool Allowed);
 
 /// <summary>Raised on the body after a shared handler changed a visual field, so a predicting client refreshes at once.</summary>
 [ByRefEvent]

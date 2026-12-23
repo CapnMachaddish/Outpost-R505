@@ -19,6 +19,9 @@ public enum WGDrugFamily : byte
     Combat,
     Nicotine,
     Alcohol,
+
+    /// <summary>Adult: only the adult profiles use it, so it follows <see cref="WGDrugProfilePrototype.Adult"/>.</summary>
+    Aphrodisiac,
 }
 
 /// <summary>Special behaviours a tier can switch on, handled by the systems that own them.</summary>
@@ -96,6 +99,13 @@ public sealed partial class WGDrugProfilePrototype : IPrototype
     /// <summary>The drug is legal, so a stick written with its twin carries no narcotic marks.</summary>
     [DataField]
     public bool Legal;
+
+    /// <summary>
+    /// An adult drug. It gives no level, crash or dependence to a body GenitalConsentSystem.CanAffect refuses, which is
+    /// checked as each effect would land, and what it was giving stops within a tick when the player turns Adult content off.
+    /// </summary>
+    [DataField]
+    public bool Adult;
 
     /// <summary>
     /// Seconds of drunkenness a neuroware host is held at per level, as ethanol holds an organic body at so many per

@@ -1,0 +1,31 @@
+# WOLFGATE(AdultContent): flavours of those drinks
+flavor-complex-7deadlysins = like liquid sin
+flavor-complex-ablustine = fruity and treacly
+flavor-complex-bande = dark, devious, and sinful
+flavor-complex-blueballer = like fruit and unrequited love
+flavor-complex-demonseed = metallic, sweet, and smooth
+flavor-complex-doublecreamblaster = creamy and sweet
+flavor-complex-dragonsseed = juicy and hot
+flavor-complex-emeraldswinger = fruity and colorful
+flavor-complex-heartbreakmountain = citrussy and sweet
+flavor-complex-hornystallion = like a kick in the groin
+flavor-complex-lamplight = sugary and acrid
+flavor-complex-loverskiss = pleasant and smooth
+flavor-complex-marsbar = like a creamy mars bar
+flavor-complex-orgasmonthebeach = like a tart infection
+flavor-complex-pomtwist = citrussy and sour
+flavor-complex-quadruplecreamchalice = creamy and thick
+flavor-complex-randystallion = bittersweet, with a good fizzy feeling
+flavor-complex-redrocket = incredibly sweet, like a rocket pop
+flavor-complex-semenhemorrhage = clumpy and sweet
+flavor-complex-specialsundae = like ice cream and pomegranates
+flavor-complex-watermelonginjizz = bubbly and fruity
+flavor-complex-yeolhandy = like oranges and solitude
+flavor-complex-dragonsblood = coppery and spicy
+flavor-complex-holyvice = refined with darker undertones
+flavor-complex-salvagersdelight = like hoarding contraband
+flavor-complex-slimesdelight = like war crimes
+flavor-complex-syndicatesoverseer = like blood and assassination
+
+reagent-physical-desc-smooth = smooth
+reagent-physical-desc-fizzy-sharp-citrussy = fizzy, sharp, and citrussy

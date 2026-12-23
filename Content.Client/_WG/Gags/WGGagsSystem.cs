@@ -47,6 +47,13 @@ public sealed partial class WGGagsSystem : SharedWGGagsSystem
         _item.VisualsChanged(ent);
     }
 
+    /// <summary>Tints layers another system has just added to the item.</summary>
+    public void Retint(EntityUid uid)
+    {
+        if (TryComp<WGGagsComponent>(uid, out var gags))
+            TintSprite((uid, gags));
+    }
+
     private void TintSprite(Entity<WGGagsComponent> ent)
     {
         if (!TryComp<SpriteComponent>(ent, out var sprite))

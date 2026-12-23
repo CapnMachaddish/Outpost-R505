@@ -411,26 +411,30 @@
   id: WGMeridianClothingMaskGasBdsmMask
   components:
   - type: Sprite
-    sprite: _WG/MeridianClothing/Masks/gas_bdsm_mask.rsi
-    layers:
-    - state: icon-1-c1
-      color: "#383840"
-    - state: icon-2-c2
-      color: "#DC7EF4"
+    sprite: Clothing/Mask/sterile.rsi
+    state: icon
   - type: Clothing
-    sprite: _WG/MeridianClothing/Masks/gas_bdsm_mask.rsi
-    clothingVisuals:
-      mask:
-      - state: equipped-MASK-1-c1
+    sprite: Clothing/Mask/sterile.rsi
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGMeridianClothingMaskGasBdsmMask
+      sprite: _WG/MeridianClothing/Masks/gas_bdsm_mask.rsi
+      layers:
+      - state: icon-1-c1
         color: "#383840"
-      - state: equipped-MASK-2-c2
+      - state: icon-2-c2
         color: "#DC7EF4"
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left-1
-      right:
-      - state: inhand-right-1
+      worn:
+        mask:
+        - state: equipped-MASK-1-c1
+          color: "#383840"
+        - state: equipped-MASK-2-c2
+          color: "#DC7EF4"
+      held:
+        left:
+        - state: inhand-left-1
+        right:
+        - state: inhand-right-1
   - type: HideLayerClothing
     layers:
       FacialHair: MASK
@@ -1023,10 +1027,19 @@
   id: WGMeridianClothingMaskLeatherwhip
   components:
   - type: Sprite
-    sprite: _WG/MeridianClothing/Masks/leatherwhip.rsi
+    sprite: Clothing/Mask/sterile.rsi
     state: icon
   - type: Clothing
-    sprite: _WG/MeridianClothing/Masks/leatherwhip.rsi
+    sprite: Clothing/Mask/sterile.rsi
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGMeridianClothingMaskLeatherwhip
+      sprite: _WG/MeridianClothing/Masks/leatherwhip.rsi
+      layers:
+      - state: icon
+      worn:
+        mask:
+        - state: equipped-MASK
 
 - type: entity
   parent: ClothingMaskBase
@@ -1219,26 +1232,30 @@
   id: WGMeridianClothingMaskMuzzleBallgag
   components:
   - type: Sprite
-    sprite: _WG/MeridianClothing/Masks/muzzle_ballgag.rsi
-    layers:
-    - state: icon-1-c1
-      color: "#383840"
-    - state: icon-2-c2
-      color: "#DC7EF4"
+    sprite: Clothing/Mask/sterile.rsi
+    state: icon
   - type: Clothing
-    sprite: _WG/MeridianClothing/Masks/muzzle_ballgag.rsi
-    clothingVisuals:
-      mask:
-      - state: equipped-MASK-1-c1
+    sprite: Clothing/Mask/sterile.rsi
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGMeridianClothingMaskMuzzleBallgag
+      sprite: _WG/MeridianClothing/Masks/muzzle_ballgag.rsi
+      layers:
+      - state: icon-1-c1
         color: "#383840"
-      - state: equipped-MASK-2-c2
+      - state: icon-2-c2
         color: "#DC7EF4"
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left-1
-      right:
-      - state: inhand-right-1
+      worn:
+        mask:
+        - state: equipped-MASK-1-c1
+          color: "#383840"
+        - state: equipped-MASK-2-c2
+          color: "#DC7EF4"
+      held:
+        left:
+        - state: inhand-left-1
+        right:
+        - state: inhand-right-1
   - type: WGGags
     colors:
     - "#383840"
@@ -1249,26 +1266,30 @@
   id: WGMeridianClothingMaskMuzzleBallgagChoking
   components:
   - type: Sprite
-    sprite: _WG/MeridianClothing/Masks/muzzle_ballgag_choking.rsi
-    layers:
-    - state: icon-1-c2
-      color: "#DC7EF4"
-    - state: icon-2-c1
-      color: "#383840"
+    sprite: Clothing/Mask/sterile.rsi
+    state: icon
   - type: Clothing
-    sprite: _WG/MeridianClothing/Masks/muzzle_ballgag_choking.rsi
-    clothingVisuals:
-      mask:
-      - state: equipped-MASK-1-c1
-        color: "#383840"
-      - state: equipped-MASK-2-c2
+    sprite: Clothing/Mask/sterile.rsi
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGMeridianClothingMaskMuzzleBallgagChoking
+      sprite: _WG/MeridianClothing/Masks/muzzle_ballgag_choking.rsi
+      layers:
+      - state: icon-1-c2
         color: "#DC7EF4"
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left-1
-      right:
-      - state: inhand-right-1
+      - state: icon-2-c1
+        color: "#383840"
+      worn:
+        mask:
+        - state: equipped-MASK-1-c1
+          color: "#383840"
+        - state: equipped-MASK-2-c2
+          color: "#DC7EF4"
+      held:
+        left:
+        - state: inhand-left-1
+        right:
+        - state: inhand-right-1
   - type: WGGags
     colors:
     - "#383840"
@@ -1279,10 +1300,19 @@
   id: WGMeridianClothingMaskMuzzleRing
   components:
   - type: Sprite
-    sprite: _WG/MeridianClothing/Masks/muzzle_ring.rsi
+    sprite: Clothing/Mask/sterile.rsi
     state: icon
   - type: Clothing
-    sprite: _WG/MeridianClothing/Masks/muzzle_ring.rsi
+    sprite: Clothing/Mask/sterile.rsi
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGMeridianClothingMaskMuzzleRing
+      sprite: _WG/MeridianClothing/Masks/muzzle_ring.rsi
+      layers:
+      - state: icon
+      worn:
+        mask:
+        - state: equipped-MASK
 
 - type: entity
   parent: ClothingMaskBase

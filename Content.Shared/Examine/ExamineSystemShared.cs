@@ -24,6 +24,7 @@ namespace Content.Shared.Examine
         [Dependency] private SharedInteractionSystem _interactionSystem = default!;
         [Dependency] private IEntityManager _entity = default!;
         [Dependency] protected MobStateSystem MobStateSystem = default!;
+        [Dependency] private Content.Shared._WG.AdultContent.SharedWGAdultContentSystem _wgAdult = default!; // WOLFGATE(AdultContent)
 
         public const float MaxRaycastRange = 100;
 
@@ -268,18 +269,21 @@ namespace Content.Shared.Examine
 
             var hasDescription = false;
             var metadata = MetaData(entity);
+            var description = _wgAdult.DescriptionFor(entity, examiner.Value) ?? metadata.EntityDescription; // WOLFGATE(AdultContent): an adult item's own, for an examiner who may read it
 
+            // WOLFGATE(AdultContent) START: description, not metadata.EntityDescription
             // Add an entity description if one is declared
-            if (!string.IsNullOrEmpty(metadata.EntityDescription))
+            if (!string.IsNullOrEmpty(description))
             {
                 try
                 {
-                    message.AddMarkupOrThrow(metadata.EntityDescription);
+                    message.AddMarkupOrThrow(description);
                 }
                 catch (Exception _)
                 {
-                    message.AddText(metadata.EntityDescription);
+                    message.AddText(description);
                 }
+                // WOLFGATE END
                 hasDescription = true;
             }
 

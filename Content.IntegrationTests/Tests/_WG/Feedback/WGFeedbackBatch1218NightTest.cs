@@ -162,7 +162,8 @@ public sealed class WGFeedbackBatch1218NightTest
 
                         found++;
                         var clears = protos.Index<ReagentPrototype>(drug).Metabolisms!.Min(entry => entry.Value.MetabolismRate.Float());
-                        Assert.That(made.Amount.Float(), Is.LessThanOrEqualTo(clears * 5f), $"{drink.ID} piles up {drug}.");
+                        // The margin is for rounding: amounts go in hundredths.
+                        Assert.That(made.Amount.Float(), Is.LessThan(clears * 5f + 0.001f), $"{drink.ID} piles up {drug}.");
                     }
                 }
             });

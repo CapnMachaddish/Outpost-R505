@@ -1,5 +1,6 @@
 ﻿using Content.Shared.Ghost;
 using Content.Shared.IdentityManagement.Components;
+using Content.Shared._WG.AdultContent; // WOLFGATE(AdultContent)
 using Content.Shared._WG.RMCCore.IdentityManagement; // WOLFGATE(RMCCore)
 using Content.Shared.Whitelist; // WOLFGATE(RMCCore)
 
@@ -35,6 +36,15 @@ public static class Identity
             var fixedEv = new RMCGetFixedIdentityEvent(Loc.GetString(fixedNameId));
             ent.EventBus.RaiseLocalEvent(uid, ref fixedEv);
             return fixedEv.Name;
+        }
+        // WOLFGATE END
+
+        // WOLFGATE(AdultContent) START: what an adult item is, for a viewer who may read it; its own name is the plain one
+        if (viewer != null &&
+            ent.TryGetComponent(uid, out WGAdultContentComponent? adult) &&
+            ent.System<SharedWGAdultContentSystem>().NameFor((uid, adult), viewer.Value) is { } adultName)
+        {
+            return adultName;
         }
         // WOLFGATE END
 

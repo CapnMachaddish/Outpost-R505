@@ -1,0 +1,102 @@
+# WOLFGATE(AdultContent): adult items from Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0. Each prototype is only the plain
+# wrapping; WGAdultContent holds what is inside, for players with Adult content on.
+
+# Without upstream's hit sound, which has no stated source or license.
+
+- type: entity
+  abstract: true
+  parent: WGAdultItemBase
+  id: BaseWhip
+  components:
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Slash: 2
+    angle: 120
+    animation: WeaponArcSlash
+  - type: StaminaDamageOnHit
+    damage: 5
+  - type: StaminaDamageOnCollide
+    damage: 5
+  - type: StaticPrice
+    price: 60
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: BaseWhip
+  id: WhipPink
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WhipPink
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/whip_pink.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseWhip
+  id: WhipTeal
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WhipTeal
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/whip_teal.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseWhip
+  id: WhipPinkCrotch
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WhipPinkCrotch
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/crotch_pink.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseWhip
+  id: WhipTealCrotch
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WhipTealCrotch
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/crotch_teal.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseWhip
+  id: SpankPinkPaddle
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-SpankPinkPaddle
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/spank_pink.rsi
+      layers:
+      - state: icon
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 4
+
+- type: entity
+  parent: BaseWhip
+  id: SpankTealPaddle
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-SpankTealPaddle
+      sprite: _Floof/Objects/Fun/Lewd/Weapons/spank_teal.rsi
+      layers:
+      - state: icon
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 4

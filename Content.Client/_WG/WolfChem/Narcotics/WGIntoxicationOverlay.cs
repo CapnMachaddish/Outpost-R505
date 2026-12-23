@@ -52,6 +52,7 @@ public sealed partial class WGIntoxicationOverlay : Overlay
         [WGDrugFamily.Opioid] = (0.7f, 0.88f),
         [WGDrugFamily.Cannabinoid] = (0.6f, 0.85f),
         [WGDrugFamily.Empathogen] = (0.55f, 0.8f),
+        [WGDrugFamily.Aphrodisiac] = (0.55f, 0.8f),
         [WGDrugFamily.Stimulant] = (0f, 0.65f),
     };
 

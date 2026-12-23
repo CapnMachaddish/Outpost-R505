@@ -30,6 +30,7 @@ public sealed partial class WGDrugChatSystem : EntitySystem
         [WGDrugFamily.Opioid] = Color.FromHex("#8f98ab"),
         [WGDrugFamily.Empathogen] = Color.FromHex("#ffa8cc"),
         [WGDrugFamily.Cannabinoid] = Color.FromHex("#b4dca0"),
+        [WGDrugFamily.Aphrodisiac] = Color.FromHex("#ff80b7"),
     };
 
     /// <summary>Hue step from one word to the next on a psychedelic.</summary>

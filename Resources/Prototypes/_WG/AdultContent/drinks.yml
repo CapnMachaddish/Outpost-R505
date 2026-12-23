@@ -1,0 +1,179 @@
+# Four ordinary bar drinks from pull request #1214. They are for everyone.
+
+- type: reagent
+  id: WGPeggnog
+  parent: BaseAlcohol
+  name: wg-reagent-name-peggnog
+  desc: wg-reagent-desc-peggnog
+  flavor: WGPeggnog
+  color: "#CCA987"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-milky
+  metamorphicSprite:
+    sprite: _WG/AdultContent/Drinks/peggnog.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.03
+
+- type: reagent
+  id: WGHolidaySpirit
+  parent: BaseAlcohol
+  name: wg-reagent-name-holidayspirit
+  desc: wg-reagent-desc-holidayspirit
+  flavor: WGHolidaySpirit
+  color: "#AC8971"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-wg-jolly
+  metamorphicSprite:
+    sprite: _WG/AdultContent/Drinks/holidayspirit.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 5
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.3
+
+- type: reagent
+  id: WGGoldRoach
+  parent: BaseAlcohol
+  name: wg-reagent-name-goldroach
+  desc: wg-reagent-desc-goldroach
+  flavor: WGGoldRoach
+  color: "#595429"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-metallic
+  metamorphicSprite:
+    sprite: _WG/AdultContent/Drinks/goldroach.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 3
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.15
+      - !type:AdjustReagent
+        reagent: THC
+        amount: 0.1
+
+- type: reagent
+  id: WGMethenol
+  parent: BaseAlcohol
+  name: wg-reagent-name-methenol
+  desc: wg-reagent-desc-methenol
+  flavor: WGMethenol
+  color: "#D6C1CB"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-metallic
+  metamorphicSprite:
+    sprite: _WG/AdultContent/Drinks/methenol.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 6
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.5
+      - !type:GenericStatusEffect
+        key: SeeingRainbows
+        component: SeeingRainbows
+        type: Add
+        time: 10
+        refresh: true
+      - !type:PopupMessage
+        type: Local
+        messages:
+        - norepinephricacid-effect-vision-fade
+        - norepinephricacid-effect-vision-fail
+      - !type:GenericStatusEffect
+        key: TemporaryBlindness
+        component: TemporaryBlindness
+        conditions:
+        - !type:ReagentThreshold
+          min: 1
+
+- type: reaction
+  id: WGPeggnog
+  reactants:
+    Eggnog:
+      amount: 1
+    Cola:
+      amount: 1
+  products:
+    WGPeggnog: 2
+
+- type: reaction
+  id: WGHolidaySpirit
+  reactants:
+    WGPeggnog:
+      amount: 2
+    Rum:
+      amount: 1
+    Whiskey:
+      amount: 1
+    Angobitters:
+      amount: 1
+  products:
+    WGHolidaySpirit: 5
+
+- type: reaction
+  id: WGGoldRoach
+  reactants:
+    InsectBlood:
+      amount: 1
+    Gold:
+      amount: 1
+    THC:
+      amount: 1
+  products:
+    WGGoldRoach: 3
+
+- type: reaction
+  id: WGMethenol
+  reactants:
+    PoisonWine:
+      amount: 1
+    Ethanol:
+      amount: 1
+  products:
+    WGMethenol: 2
+
+- type: flavor
+  id: WGPeggnog
+  flavorType: Complex
+  description: flavor-complex-wg-peggnog
+
+- type: flavor
+  id: WGHolidaySpirit
+  flavorType: Complex
+  description: flavor-complex-wg-holidayspirit
+
+- type: flavor
+  id: WGGoldRoach
+  flavorType: Complex
+  description: flavor-complex-wg-goldroach
+
+- type: flavor
+  id: WGMethenol
+  flavorType: Complex
+  description: flavor-complex-wg-methenol

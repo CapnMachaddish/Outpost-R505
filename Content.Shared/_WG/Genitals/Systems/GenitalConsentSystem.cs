@@ -80,6 +80,15 @@ public abstract partial class GenitalConsentSystem : EntitySystem
                && (!HasComp<HumanoidAppearanceComponent>(examiner) || _genitals.IsAdult(examiner));
     }
 
+    /// <summary>
+    /// Whether an adult drug, drink or worn item may do anything to the body: its player is present with Adult content on,
+    /// and the body is an adult humanoid of a species that isn't excluded. Whoever gave it doesn't matter.
+    /// </summary>
+    public bool CanAffect(EntityUid target)
+    {
+        return TargetConsents(target) && _genitals.IsEligible(target);
+    }
+
     /// <summary>Whether the examiner may read anatomy lines about the target. Humanoid examiners must be adult.</summary>
     public bool CanExamine(EntityUid examiner, EntityUid target)
     {

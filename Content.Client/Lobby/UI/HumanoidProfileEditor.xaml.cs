@@ -794,7 +794,7 @@ namespace Content.Client.Lobby.UI
             TraitsTab.SetProfile(Profile);
             // WOLFGATE END
 
-            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)).ToList();
+            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().Where(t => Content.Client._WG.AdultContent.WGAdultLists.Listed(t, _entManager)).OrderBy(t => Loc.GetString(t.Name)).ToList(); // WOLFGATE(AdultContent): no adult trait with Adult content off
             TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-traits-tab")); // WOLFGATE(Humanoid): shifted by the species tab
 
             // WOLFGATE(Traits) START: the flat list is hidden behind the card-based editor, so don't build it
