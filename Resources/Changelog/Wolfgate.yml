@@ -14020,3 +14020,10 @@ Entries:
   id: 100852
   time: '2026-12-23T03:02:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1322
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The Ripley APLU and Ripley MK-II have new sprites.
+  id: 100853
+  time: '2026-12-23T03:46:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1330
