@@ -13923,3 +13923,20 @@ Entries:
   id: 100848
   time: '2026-12-22T22:16:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1063
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Burned patients no longer faint a second time just because the fire went
+        out.
+    - type: Fix
+      message: >-
+        Creature dens on contract sites are no longer set down in closets where
+        nothing can come out of them.
+    - type: Fix
+      message: >-
+        On Vallum, groups of players spread along the front each get soldiers of
+        both armies in front of them.
+  id: 100849
+  time: '2026-12-23T00:21:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1310
