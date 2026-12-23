@@ -1,0 +1,56 @@
+- type: entity
+  id: WGActionBask
+  name: Bask
+  description: Lie down by a lit fire, a running heater or under a hot sun, and keep still for a minute. You then lose heat half as fast for 15 minutes, or longer in company.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/sun.svg.192dpi.png
+    iconColor: "#f2c14e"
+    event: !type:WGBaskActionEvent
+
+- type: entity
+  id: WGActionDropTail
+  name: Drop Tail
+  description: Slip out of a grab and leave your tail behind. It costs some blood, and you need a free hand to pull things until it grows back in 20 minutes.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    useDelay: 1800
+    icon: /Textures/_WG/FontAwesome/Solid/worm.svg.192dpi.png
+    iconColor: "#8fd694"
+    event: !type:WGDropTailActionEvent
+
+- type: entity
+  id: WGActionShedSkin
+  name: Shed Skin
+  description: Take off your old skin in one piece, with whatever is stuck to it. It takes 20 seconds of keeping still. The new skin loses heat 25% faster for 5 minutes, and is ready to shed again in an hour.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: Mobs/Species/Reptilian/parts.rsi, state: full }
+    iconColor: "#b8d8a0"
+    event: !type:WGShedSkinActionEvent
+
+- type: entity
+  id: WGActionTailTalk
+  name: Tail Talk
+  description: Thump your tail in one of five patterns. Anyone near hears the thump. Those within 12 tiles who know Draconic and stand on the same floor feel it through walls and know what it means.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: Interface/Emotes/tailslap.png
+    event: !type:WGTailTalkActionEvent

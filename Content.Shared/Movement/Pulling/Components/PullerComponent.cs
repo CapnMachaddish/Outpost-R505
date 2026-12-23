@@ -38,7 +38,7 @@ public sealed partial class PullerComponent : Component
     /// <summary>
     ///     Does this entity need hands to be able to pull something?
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField] // WOLFGATE(RaceReptilian): changes when a lizard drops its tail
     public bool NeedsHands = true;
 
     [DataField]

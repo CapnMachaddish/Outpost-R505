@@ -386,6 +386,7 @@ namespace Content.Server.Carrying
                 || HasComp<CarryingComponent>(carrier) // WOLFGATE(CharacterSize): a one-handed carry leaves a hand free, but there is room for one patient
                 || HasComp<BeingCarriedComponent>(carrier)
                 || HasComp<BeingCarriedComponent>(carried)
+                || WgSlipped(carrier, carried) // WOLFGATE(RaceReptilian): a lizard that just dropped its tail to get out of these hands
                 || WgCantTakeDead(carrier, carried) // WOLFGATE(Xenonids): a xenonid can't drag the dead, so it can't carry them
                 || !TryComp<HandsComponent>(carrier, out var hands)
                 || hands.CountFreeHands() < HandsToCarry(carrier, carried, carriedComp)) // WOLFGATE(CharacterSize): a much larger carrier uses one hand
