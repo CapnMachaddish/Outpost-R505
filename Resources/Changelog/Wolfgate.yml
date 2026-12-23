@@ -13940,3 +13940,28 @@ Entries:
   id: 100849
   time: '2026-12-23T00:21:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1310
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Companies have a command radio channel for the ranks they choose.
+    - type: Add
+      message: >-
+        You can mute automated radio speakers and pick radio channels for each
+        chat tab.
+    - type: Add
+      message: >-
+        The character list can be sorted and dragged, and characters can be
+        copied.
+    - type: Add
+      message: You can withdraw your own bug reports and suggestions.
+    - type: Add
+      message: You can message a crew's host before joining.
+    - type: Add
+      message: >-
+        MMC, ASF, TSF contractors and Caelestinus staff can form crews in Crew
+        Setup.
+    - type: Add
+      message: Four hotkeys can each run a right click option you name.
+  id: 100850
+  time: '2026-12-23T01:28:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1296
