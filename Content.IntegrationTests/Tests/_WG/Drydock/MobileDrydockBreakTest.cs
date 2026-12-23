@@ -192,7 +192,7 @@ public sealed class MobileDrydockBreakTest
         {
             (console, crane, ship, actor) = SetUpBreak(pair, map.MapId);
             var wall = new EntityCoordinates(ship, 0.5f, 0.5f);
-            locker = em.SpawnAttachedTo("ClosetWall", wall);
+            locker = em.SpawnAttachedTo("CabinetWall", wall);
             mounts.Add(locker);
             mounts.Add(em.SpawnAttachedTo("SignSecurity", wall));
             mounts.Add(em.SpawnAttachedTo("SignalButton", wall));

@@ -407,11 +407,16 @@ public sealed class IntimacyTest
             var active = panel.Revision;
             await client.WaitAssertion(() => WGButtonTestInput.Click(Find<Button>(ui, "DecisionStop")));
             await GenitalConsentTestHelpers.WaitFor(pair, () => panel.Revision > active, "stop");
-            await pair.RunTicksSync(4);
+            await pair.RunTicksSync(45);
             await client.WaitAssertion(() =>
             {
-                panel.FrameUpdate(1f / 30f);
                 var sprite = client.EntMan.GetComponent<SpriteComponent>(clientBody);
+                // The sprite eases back over some ticks and frames.
+                for (var frame = 0; frame < 90 && (frame == 0 || sprite.Rotation != rotation || sprite.Offset != position); frame++)
+                {
+                    panel.FrameUpdate(1f / 30f);
+                }
+
                 Assert.That(sprite.Offset, Is.EqualTo(position));
                 Assert.That(sprite.Rotation, Is.EqualTo(rotation));
             });

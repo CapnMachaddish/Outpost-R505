@@ -492,7 +492,6 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 - [`Resources/migration.yml`](../../../Resources/migration.yml)
   - GoobStation command cloak and mantle resprites renamed the chief engineer's set
   - migrate renamed wall cabinet prototypes
-- [`Resources/migration.yml`](../../../Resources/migration.yml): GoobStation command cloak and mantle resprites renamed the chief engineer's set
 - [`Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/mechs.yml): modern tgstation Ripley sprites
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mech_construction.yml): build steps that end in the modern tgstation sprite
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mechs.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Mech/mechs.yml): modern tgstation Ripley sprites

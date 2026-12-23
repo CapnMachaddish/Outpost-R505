@@ -309,7 +309,8 @@ public sealed class WolfmedPlaytestThreeTest : WolfmedGameTest
 
             table = SEntMan.SpawnAttachedTo("Table", At(1, 0));
             downed = SEntMan.SpawnAttachedTo("MobHuman", At(0, 0));
-            standing = SEntMan.SpawnAttachedTo("MobHuman", At(0, 1));
+            // Beside the table: a body climbs on by itself from one tile away at most.
+            standing = SEntMan.SpawnAttachedTo("MobHuman", At(2, 0));
             medic = SEntMan.SpawnAttachedTo("MobHuman", At(1, 1));
             crawlTable = SEntMan.SpawnAttachedTo("Table", At(2, -3));
             crawler = SEntMan.SpawnAttachedTo("MobHuman", At(0, -3));
