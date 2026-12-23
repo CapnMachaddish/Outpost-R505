@@ -40,6 +40,17 @@ helm window or cockpit holding that strip by a few pixels, and kicks the view of
 | FS-9 Bastille fortress shield | toggle | unlisted | Absorbed hits heat a quarter as much; guns silent; hard heat every second; field yellow in the world and on radar. |
 | AF-2 ammo feeder | fired, 6 s, 1 charge | unlisted | Guns Mono types `Ballistic` (or, untyped, fed rounds that aren't missiles) fire twice as fast, bursts and the pause after them included; tinted yellow. |
 
+| RF-2 radiator fins | passive, soft sink | unlisted | Soft heat cools 1.5 times as fast; +1M thermal signature. |
+| EF-1 emergency flush | fired, 4 s, 1 charge, soft sink | unlisted | All soft heat gone in 2 s with the field up; guns silent and +3M signature for the 4 s. |
+| HX-6 heat exchanger | passive | unlisted | 0.6% of capacity a second turns from hard heat to soft, under fire too. |
+| RR-0 redline reactor | passive, ill-advised | unlisted | Guns x2 rate and x1.5 damage, thrust x1.75, higher top speed, no heat hold; the ship blows up 5 s after its heat is full. |
+| LA-1 last argument | fired, 5 s, 1 charge, ill-advised | unlisted | Gun damage x3, then 25 s with no guns, field or thrust. |
+| UR-8 unshielded reactor | passive, ill-advised | unlisted | Heat capacity and cooling x2; the largest generator irradiates the ship, worse the hotter it is. |
+| BH-3 hull burner | passive, ill-advised | unlisted | The field never overloads; heat past capacity melts walls and starts fires. |
+| HA-5 heavy armor | passive | unlisted | Walls, guns and thrusters take x0.75 damage; thrust and turning x0.85. |
+| SO-7 safety overrides | passive | unlisted | Thrust x1.5, turning x1.3, top speed x1.4, cooling x2; gun range x0.5 and no vent. |
+| BD-2 burn drive | fired, 5 s, 1 charge | unlisted | Hard push along the nose, up to 55 m/s; turning x0.2; shields off only. |
+
 Mappers fit modules into a ship template with preset markers (`presets.yml`, `WGShipModulePreset<Module>`): placed
 anywhere on the grid, each fits its module for free when the ship spawns (`WGShipModulePresetSystem`, on map init) and
 deletes itself, into hotkey `slot` 1-3 if set or the first free slot. A preset for a module the ship already has, or
@@ -56,6 +67,9 @@ keep their kits and recipes, so making one researchable again takes a technology
 recipe pack on the circuit imprinter (a marked upstream edit to `lathe.yml`). A drydock fits a researched module only
 with a kit (`WGShipModuleKitComponent`) carried anywhere aboard the ship, checked when the job is sold and again when it
 finishes, and uses the kit up. `WGShipModuleAbilitiesTest` fails a module that states none or more than one.
+
+A module's `family` (`WGShipModuleFamily`) is a kind a ship carries only one of: `IllAdvised` or `SoftSink`.
+`WGShipModuleSystem.ConflictSlot` finds the slot in the way, and `Fit`, the command and the drydock refuse.
 
 A module's `mode` is `Fired` (each press spends a charge; a `duration` keeps it running), `Toggle` (each press switches
 it, no charges) or `Passive` (on while fitted, started on the next tick after a fit or a load). A running or switched-on
@@ -75,12 +89,56 @@ code reads for absorbed hits and the gun lock. The gyros multiply the turn step 
 divides each boosted gun's time between shots (`QueryFireRateMultiplierEvent`) and takes the same share off the pause
 after a burst. Effect state on grids and guns is unsaved, so a ship saved mid-effect loads with nothing running.
 
+## Tuning
+
+A module's `tuning` (`WGShipTuning`) is what it changes about its ship while it is on: thrust, turning, top speed, damage
+taken, heat capacity, cooling, gun damage, rate and range, signature, and switches such as `gunsSilent` or `noVent`. A
+module that needs nothing else uses `!type:WGShipTuningEffect`. `WGShipTuningSystem` multiplies the active modules
+together on the grid's `WGShipTuningComponent` whenever one starts or stops; `Get(grid)` reads the total, and `SetExtra`
+adds a change that outlasts its module, such as a burnout. The parts that read it:
+
+- Guns, on every `FireControllable` gun but missile launchers: hit damage, shell blasts (same radius, scaled intensity),
+  time between shots, burst pause, shell flight time and beam reach.
+- Armor, on parts with `ArmorThickness`, `FireControllable`, `Thruster` or `Hardpoint`. It scales
+  `DamageModifyAfterResistEvent`, as explosions ignore resistances and never raise `DamageModifyEvent`.
+- Heat and field, in ShipShields (`ShipShieldsSystem.Modules.cs`): `RefreshWolfgateShipTuning` resizes the hull's heat on
+  a change, and the cooling, gun hold, vent, overload and raise rules read `Get` directly.
+- Thrust, in `MoverController.ShipShields.cs`, and the speed it falls off at, a marked line in `MoverController`.
+
+## Heat sinks
+
+Soft heat is what a ship's own guns make; it cools with the field up. Hard heat came through the field and stays while
+the field is up and being hit. `WGHeatSinkSystem` runs the sinks. The flush refuses a use with under 2% of capacity in
+soft heat. The exchanger does nothing while a fortress shield hardens the field.
+
+## Ill-advised modules
+
+**Redline reactor** (`WGRedlineReactorSystem`). Engines add 1.5% of capacity a second, but only up to 90%, so flying
+alone never sets it off; guns and shield hits do the rest. The key reads the ship's heat. Past 75% an alarm warns the
+crew, and guns and thrusters cut out at random for 5 s (`WGShipPartFaultSystem`). ShipShields raises
+`WGShipHeatFullEvent` when heat passes capacity; the reactor then goes critical (`WGShipReactorCriticalComponent`, a red
+ring on every radar that can see the ship) and nothing the crew does stops the 5 s countdown. The blasts are one per 40
+tiles, 1 to 24, at least 6 tiles apart, the first at the hull's middle. In tests a 9x9 hull lost 60% of its walls and
+a 20x50 hull 93%, with no damage 6 tiles past the hull. The module is used up.
+
+Within 200 m of a grid with `ProtectedGrid`, or docked to one, the reactor shuts down instead: heat cleared, ship burnt out for
+45 s. That is checked at the start and the end of the countdown.
+
+**Last argument**. `WGShipBurnoutSystem` holds the ship dead afterwards and locks its fired modules (`BurntOut`).
+
+**Unshielded reactor**. `WGUnshieldedReactorSystem` keeps an unsaved radiation source at the generator with the most
+supply, or the helm on a ship with none.
+
+**Hull burner**. `WGBurnTheHullSystem` turns every 400 heat past capacity into one burn: 160 heat damage to a random wall
+and a 40% chance of a fire.
+
+NPC ships get the passive modules in full, the redline reactor's blast included.
 
 ## Adding a module
 
 Add a `wgShipModule` prototype (name, description, strip label, drydock icon, price and materials, `free` or
-`technology` and `kit`, mode, charges, recharge, cooldown, duration, shield rule, sounds, jolt) whose `effect` is a new
-`WGShipModuleEffect` subclass with its settings. A server system handles the broadcast events, acting only when
+`technology` and `kit`, mode, charges, recharge, cooldown, duration, shield rule, sounds, jolt, `tuning`, `family`) whose `effect` is
+`WGShipTuningEffect` or a new `WGShipModuleEffect` subclass with its settings. A server system handles the broadcast events, acting only when
 `Module.Effect` is its kind: `WGShipModuleLockEvent` to lock it for reasons of its own (add a value to
 `WGShipModuleLock` with `wg-ship-module-status-*` and `wg-ship-module-refused-*` strings),
 `WGShipModuleActivateAttemptEvent` to refuse a use before the charge is spent, `WGShipModuleActivatedEvent` to do the
@@ -113,10 +171,15 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 ### Server
 
 - [`Content.Server/_WG/ShipModules/WGAmmoFeederSystem.cs`](WGAmmoFeederSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGBurnDriveSystem.cs`](WGBurnDriveSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGBurnTheHullSystem.cs`](WGBurnTheHullSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGFortressShieldSystem.cs`](WGFortressShieldSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGGunGyrosSystem.cs`](WGGunGyrosSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGHeatSinkSystem.cs`](WGHeatSinkSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGManeuveringJetsSystem.cs`](WGManeuveringJetsSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGPhaseSkimmerSystem.cs`](WGPhaseSkimmerSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGRedlineReactorSystem.cs`](WGRedlineReactorSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGShipBurnoutSystem.cs`](WGShipBurnoutSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGShipModuleBayComponent.cs`](WGShipModuleBayComponent.cs)
 - [`Content.Server/_WG/ShipModules/WGShipModuleCommand.cs`](WGShipModuleCommand.cs)
 - [`Content.Server/_WG/ShipModules/WGShipModuleEvents.cs`](WGShipModuleEvents.cs)
@@ -124,12 +187,18 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 - [`Content.Server/_WG/ShipModules/WGShipModulePresetSystem.cs`](WGShipModulePresetSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGShipModuleSystem.cs`](WGShipModuleSystem.cs)
 - [`Content.Server/_WG/ShipModules/WGShipModuleSystem.Locks.cs`](WGShipModuleSystem.Locks.cs)
+- [`Content.Server/_WG/ShipModules/WGShipPartFaultSystem.cs`](WGShipPartFaultSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGShipTuningSystem.cs`](WGShipTuningSystem.cs)
+- [`Content.Server/_WG/ShipModules/WGUnshieldedReactorSystem.cs`](WGUnshieldedReactorSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/ShipModules/WGAmmoFeeder.cs`](../../../Content.Shared/_WG/ShipModules/WGAmmoFeeder.cs)
+- [`Content.Shared/_WG/ShipModules/WGBurnDrive.cs`](../../../Content.Shared/_WG/ShipModules/WGBurnDrive.cs)
 - [`Content.Shared/_WG/ShipModules/WGFortressShield.cs`](../../../Content.Shared/_WG/ShipModules/WGFortressShield.cs)
 - [`Content.Shared/_WG/ShipModules/WGGunGyros.cs`](../../../Content.Shared/_WG/ShipModules/WGGunGyros.cs)
+- [`Content.Shared/_WG/ShipModules/WGHeatSinks.cs`](../../../Content.Shared/_WG/ShipModules/WGHeatSinks.cs)
+- [`Content.Shared/_WG/ShipModules/WGIllAdvised.cs`](../../../Content.Shared/_WG/ShipModules/WGIllAdvised.cs)
 - [`Content.Shared/_WG/ShipModules/WGManeuveringJets.cs`](../../../Content.Shared/_WG/ShipModules/WGManeuveringJets.cs)
 - [`Content.Shared/_WG/ShipModules/WGPhaseSkimmer.cs`](../../../Content.Shared/_WG/ShipModules/WGPhaseSkimmer.cs)
 - [`Content.Shared/_WG/ShipModules/WGShipModuleFitting.cs`](../../../Content.Shared/_WG/ShipModules/WGShipModuleFitting.cs)
@@ -137,10 +206,12 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 - [`Content.Shared/_WG/ShipModules/WGShipModulePresetComponent.cs`](../../../Content.Shared/_WG/ShipModules/WGShipModulePresetComponent.cs)
 - [`Content.Shared/_WG/ShipModules/WGShipModulePrototype.cs`](../../../Content.Shared/_WG/ShipModules/WGShipModulePrototype.cs)
 - [`Content.Shared/_WG/ShipModules/WGShipModulesComponent.cs`](../../../Content.Shared/_WG/ShipModules/WGShipModulesComponent.cs)
+- [`Content.Shared/_WG/ShipModules/WGShipTuning.cs`](../../../Content.Shared/_WG/ShipModules/WGShipTuning.cs)
 
 ### Client
 
 - [`Content.Client/_WG/ShipModules/NavScreen.ShipModules.cs`](../../../Content.Client/_WG/ShipModules/NavScreen.ShipModules.cs)
+- [`Content.Client/_WG/ShipModules/ShuttleNavControl.ReactorCritical.cs`](../../../Content.Client/_WG/ShipModules/ShuttleNavControl.ReactorCritical.cs)
 - [`Content.Client/_WG/ShipModules/WGManeuveringJetsVisualsSystem.cs`](../../../Content.Client/_WG/ShipModules/WGManeuveringJetsVisualsSystem.cs)
 - [`Content.Client/_WG/ShipModules/WGShipModuleBank.cs`](../../../Content.Client/_WG/ShipModules/WGShipModuleBank.cs)
 - [`Content.Client/_WG/ShipModules/WGShipModuleFxOverlay.cs`](../../../Content.Client/_WG/ShipModules/WGShipModuleFxOverlay.cs)
@@ -151,6 +222,7 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/ShipModules/WGShipHullmodsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipModules/WGShipHullmodsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipModules/WGShipModuleAbilitiesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipModules/WGShipModuleAbilitiesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipModules/WGShipModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipModules/WGShipModuleTest.cs)
 
@@ -160,6 +232,7 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 - [`Resources/Prototypes/_WG/ShipModules/modules.yml`](../../../Resources/Prototypes/_WG/ShipModules/modules.yml)
 - [`Resources/Prototypes/_WG/ShipModules/presets.yml`](../../../Resources/Prototypes/_WG/ShipModules/presets.yml)
 - [`Resources/Prototypes/_WG/ShipModules/recipes.yml`](../../../Resources/Prototypes/_WG/ShipModules/recipes.yml)
+- [`Resources/Prototypes/_WG/ShipModules/unshielded_reactor.yml`](../../../Resources/Prototypes/_WG/ShipModules/unshielded_reactor.yml)
 
 ### Localization
 
@@ -185,6 +258,7 @@ turned across the exhaust, growing and fading over 1.4 s. The ring sprite is gen
 
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): ship module hotkeys
 - [`Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../../Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs): the module hotkeys work while piloting
+- [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): a ship module moves the speed thrust falls off at
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): ship module hotkeys while piloting
 
 <!-- WOLFGATE-GENERATED END -->

@@ -56,6 +56,13 @@ public sealed partial class WGShipModuleCommand : LocalizedEntityCommands
             return;
         }
 
+        if (_modules.FittedSlot(grid, module.ID) == null && _modules.ConflictSlot(grid, slot, module.ID) is { } conflict)
+        {
+            shell.WriteError(Loc.GetString("cmd-shipmodule-family", ("module", Loc.GetString(module.Name)), ("slot", conflict + 1),
+                ("family", module.Family.ToString())));
+            return;
+        }
+
         if (!_modules.Fit(grid, slot, module.ID))
         {
             shell.WriteError(Loc.GetString("cmd-shipmodule-fitted-elsewhere", ("module", Loc.GetString(module.Name)),

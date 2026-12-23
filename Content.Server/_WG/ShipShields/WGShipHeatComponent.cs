@@ -50,11 +50,19 @@ public sealed partial class WGShipHeatComponent : Component
     [DataField]
     public float SinkCapacity = 20000f;
 
+    /// <summary>What the ship's modules multiply its whole heat capacity by, its generator's included.</summary>
+    [ViewVariables]
+    public float CapacityFactor = 1f;
+
+    /// <summary>What the ship's modules multiply its whole cooling by, its generator's included.</summary>
+    [ViewVariables]
+    public float CoolingFactor = 1f;
+
     /// <summary>Heat the hull holds with no generator: its size plus its built-in sink.</summary>
-    public float BareCapacity => Capacity + SinkCapacity;
+    public float BareCapacity => (Capacity + SinkCapacity) * CapacityFactor;
 
     /// <summary>Heat the hull sheds each second at the plain rate with no generator.</summary>
-    public float BareDissipation => Dissipation + (CoolSeconds > 0f ? SinkCapacity / CoolSeconds : 0f);
+    public float BareDissipation => (Dissipation + (CoolSeconds > 0f ? SinkCapacity / CoolSeconds : 0f)) * CoolingFactor;
 
     /// <summary>Whether capacity and cooling match the hull's tiles; cleared when the hull gains or loses one.</summary>
     [ViewVariables]

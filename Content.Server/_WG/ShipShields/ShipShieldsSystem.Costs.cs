@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.Detection;
 using Content.Server._Mono.FireControl;
 using Content.Server._WG.ShipCombat;
+using Content.Server._WG.ShipModules;
 using Content.Server._WG.ShipShields;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
@@ -152,7 +153,7 @@ public sealed partial class ShipShieldsSystem
             return;
         if (_wgPlanetFire.Restricted(gun) || IsWolfgateShipVenting(grid) ||
             GetWolfgateGunLockSeconds(grid) > 0 || IsWolfgateShipHeatHeld(grid) ||
-            HasComp<WGShipShieldHardenedComponent>(grid) ||
+            HasComp<WGShipShieldHardenedComponent>(grid) || _wgTuning.Get(grid).GunsSilent || HasComp<WGShipPartFaultComponent>(gun) ||
             _wgNpcHulls.ContainsKey(grid) && WantsWolfgateNpcHoldFire(grid))
             args.Cancelled = true;
     }

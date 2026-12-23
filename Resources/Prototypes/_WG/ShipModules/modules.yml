@@ -149,3 +149,286 @@
     path: /Audio/Weapons/Guns/MagIn/kinetic_reload.ogg
   jolt: 0.5
   effect: !type:WGAmmoFeederEffect {}
+
+# Radiator fins: soft heat cools half as fast again, and the ship shows from much further on sensors.
+- type: wgShipModule
+  id: WGShipModuleRadiatorFins
+  name: wg-ship-module-radiator-name
+  description: wg-ship-module-radiator-description
+  label: wg-ship-module-radiator-label
+  icon:
+    sprite: Structures/Piping/Atmospherics/heatexchanger.rsi
+    state: heStraight
+  unlisted: true # presets and admins only while it is tuned
+  family: SoftSink
+  price: 25000
+  materials:
+    Steel: 6000
+    Plasteel: 1500
+    Silver: 1500
+  mode: Passive
+  jolt: 0
+  tuning:
+    softCooling: 1.5
+    signature: 1000000
+  effect: !type:WGShipTuningEffect {}
+
+# Emergency flush: every bit of soft heat gone in two seconds with the field up; the guns are silent for the whole use.
+- type: wgShipModule
+  id: WGShipModuleEmergencyFlush
+  name: wg-ship-module-flush-name
+  description: wg-ship-module-flush-description
+  label: wg-ship-module-flush-label
+  icon:
+    sprite: _WG/ShipShields/heat_vent.rsi
+    state: plume
+  unlisted: true # presets and admins only while it is tuned
+  family: SoftSink
+  price: 35000
+  materials:
+    Steel: 6000
+    Plasteel: 2000
+    Plasma: 4000
+    Silver: 1500
+  maxCharges: 1
+  rechargeTime: 45
+  cooldown: 1
+  duration: 4
+  activateSound:
+    path: /Audio/_WG/ShipShields/vent.ogg
+  jolt: 0.6
+  tuning:
+    gunsSilent: true
+    signature: 3000000
+  effect: !type:WGEmergencyFlushEffect {}
+
+# Heat exchanger: hard heat turns soft a little every second, even under fire.
+- type: wgShipModule
+  id: WGShipModuleHeatExchanger
+  name: wg-ship-module-exchanger-name
+  description: wg-ship-module-exchanger-description
+  label: wg-ship-module-exchanger-label
+  icon:
+    sprite: Structures/Piping/Atmospherics/hellfirethermomachine.rsi
+    state: heaterOn
+  unlisted: true # presets and admins only while it is tuned
+  price: 40000
+  materials:
+    Steel: 6000
+    Plasteel: 2500
+    Gold: 1500
+    Silver: 2000
+  mode: Passive
+  jolt: 0
+  effect: !type:WGHeatExchangerEffect
+    rate: 0.006
+
+# Redline reactor: guns and engines far past their rating, all of it heating the ship, and a full ship blows up.
+- type: wgShipModule
+  id: WGShipModuleRedlineReactor
+  name: wg-ship-module-redline-name
+  description: wg-ship-module-redline-description
+  label: wg-ship-module-redline-label
+  icon:
+    sprite: _FarHorizons/Structures/Power/Generation/FissionGenerator/small_nuclear_reactor.rsi
+    state: reactor
+  unlisted: true # presets and admins only while it is tuned
+  family: IllAdvised
+  price: 60000
+  materials:
+    Steel: 8000
+    Plasteel: 4000
+    Plasma: 6000
+    Uranium: 5000
+  mode: Passive
+  jolt: 0
+  tuning:
+    gunDamage: 1.5
+    fireRate: 2
+    thrust: 1.75
+    topSpeed: 1.67
+    noHeatHold: true
+  effect: !type:WGRedlineReactorEffect
+    blastIntensity: 2000
+    tilesPerBlast: 40
+    maxBlasts: 24
+    warningSound:
+      path: /Audio/_FarHorizons/Machines/reactor_alarm_1.ogg
+    criticalSound:
+      path: /Audio/_WG/Ordnance/nukeklaxon.ogg
+    scram:
+      gunsSilent: true
+      shieldsDown: true
+      thrust: 0.02
+      turn: 0.02
+
+# Last argument: triple damage for a few seconds, then a dead ship.
+- type: wgShipModule
+  id: WGShipModuleLastArgument
+  name: wg-ship-module-last-name
+  description: wg-ship-module-last-description
+  label: wg-ship-module-last-label
+  icon:
+    sprite: Structures/Power/Generation/Singularity/collector.rsi
+    state: ca_on
+  unlisted: true # presets and admins only while it is tuned
+  family: IllAdvised
+  price: 45000
+  materials:
+    Steel: 6000
+    Plasteel: 3000
+    Gold: 3000
+    Silver: 3000
+  maxCharges: 1
+  rechargeTime: 90
+  cooldown: 1
+  duration: 5
+  activateSound:
+    path: /Audio/_WG/ShipModules/fortress_on.ogg
+    params:
+      pitch: 1.4
+      volume: 2
+  deactivateSound:
+    path: /Audio/_WG/ShipShields/shield_off.ogg
+    params:
+      pitch: 0.5
+      volume: 3
+  jolt: 1
+  tuning:
+    gunDamage: 3
+  effect: !type:WGLastArgumentEffect
+    burnoutTime: 25
+    burnout:
+      gunsSilent: true
+      shieldsDown: true
+      thrust: 0.02
+      turn: 0.02
+
+# Unshielded reactor: twice the heat capacity and cooling, and a crew that glows.
+- type: wgShipModule
+  id: WGShipModuleUnshieldedReactor
+  name: wg-ship-module-unshielded-name
+  description: wg-ship-module-unshielded-description
+  label: wg-ship-module-unshielded-label
+  icon:
+    sprite: _Mono/Structures/Power/Generators/pinchreactor.rsi
+    state: portgen0on
+  unlisted: true # presets and admins only while it is tuned
+  family: IllAdvised
+  price: 45000
+  materials:
+    Steel: 5000
+    Plasteel: 2000
+    Uranium: 6000
+  mode: Passive
+  jolt: 0
+  tuning:
+    heatCapacity: 2
+    cooling: 2
+  effect: !type:WGUnshieldedReactorEffect {}
+
+# Burn the hull: the field never overloads; the heat it can't hold comes out of the walls.
+- type: wgShipModule
+  id: WGShipModuleBurnTheHull
+  name: wg-ship-module-burnhull-name
+  description: wg-ship-module-burnhull-description
+  label: wg-ship-module-burnhull-label
+  icon:
+    sprite: Effects/fire.rsi
+    state: "5"
+  unlisted: true # presets and admins only while it is tuned
+  family: IllAdvised
+  price: 45000
+  materials:
+    Steel: 8000
+    Plasteel: 3000
+    Plasma: 4000
+  mode: Passive
+  jolt: 0
+  tuning:
+    noOverload: true
+  effect: !type:WGBurnTheHullEffect
+    burnSound:
+      path: /Audio/Effects/sizzle.ogg
+
+# Heavy armor: the hull and what is bolted to it take a quarter less damage, and it all flies like it.
+- type: wgShipModule
+  id: WGShipModuleHeavyArmor
+  name: wg-ship-module-armor-name
+  description: wg-ship-module-armor-description
+  label: wg-ship-module-armor-label
+  icon:
+    sprite: Structures/Walls/plastitanium.rsi
+    state: full
+  unlisted: true # presets and admins only while it is tuned
+  price: 40000
+  materials:
+    Steel: 15000
+    Plasteel: 8000
+  mode: Passive
+  jolt: 0
+  tuning:
+    damageTaken: 0.75
+    thrust: 0.85
+    turn: 0.85
+  effect: !type:WGShipTuningEffect {}
+
+# Safety overrides: a brawler's module. Faster and cooler, at half the gun range and with no vent.
+- type: wgShipModule
+  id: WGShipModuleSafetyOverrides
+  name: wg-ship-module-overrides-name
+  description: wg-ship-module-overrides-description
+  label: wg-ship-module-overrides-label
+  icon:
+    sprite: _Nuclear14/Structures/Wallmounts/fuseboxes.rsi
+    state: fusebox_red_open
+  unlisted: true # presets and admins only while it is tuned
+  price: 45000
+  materials:
+    Steel: 5000
+    Plasteel: 2000
+    Plasma: 3000
+    Gold: 2000
+  mode: Passive
+  jolt: 0
+  tuning:
+    thrust: 1.5
+    turn: 1.3
+    topSpeed: 1.4
+    cooling: 2
+    gunRange: 0.5
+    noVent: true
+  effect: !type:WGShipTuningEffect {}
+
+# Burn drive: five seconds of hard thrust along the nose, shields down.
+- type: wgShipModule
+  id: WGShipModuleBurnDrive
+  name: wg-ship-module-burndrive-name
+  description: wg-ship-module-burndrive-description
+  label: wg-ship-module-burndrive-label
+  icon:
+    sprite: Structures/Shuttles/thruster.rsi
+    state: thrust_burn_unshaded
+  unlisted: true # presets and admins only while it is tuned
+  price: 35000
+  materials:
+    Steel: 6000
+    Plasteel: 2000
+    Plasma: 6000
+  maxCharges: 1
+  rechargeTime: 30
+  cooldown: 1
+  duration: 5
+  blockedByShields: true
+  shieldLockout: 5
+  activateSound:
+    path: /Audio/_WG/ShipModules/jets_burn.ogg
+    params:
+      pitch: 0.6
+      volume: 1
+  jolt: 1
+  tuning:
+    turn: 0.2
+    topSpeed: 2
+    signature: 3000000
+  effect: !type:WGBurnDriveEffect {}

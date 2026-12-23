@@ -45,6 +45,11 @@ public sealed partial class WGDrydockSystem
                 : Loc.GetString("drydock-module-fitted-elsewhere", ("slot", fittedSlot + 1));
         }
 
+        if (_shipModules.ConflictSlot(ship, slot, module.ID) is { } conflict)
+        {
+            return Loc.GetString("drydock-module-family", ("family", module.Family.ToString()), ("slot", conflict + 1));
+        }
+
         // Fitting replaces the slot's module, so a taken slot is emptied first rather than losing a paid-for module.
         if (_shipModules.GetFitted(ship, slot) != null)
             return Loc.GetString("drydock-module-slot-taken", ("slot", slot + 1));
@@ -116,7 +121,7 @@ public sealed partial class WGDrydockSystem
 
     /// <summary>
     /// Whether a finished fitting can no longer go in: since the job started the slot took another module, or the
-    /// module went into another slot. The job gives it back rather than fit over a paid-for module or fit nothing.
+    /// module or one of its family went into another slot. The job gives it back rather than fit over a paid-for module or fit nothing.
     /// </summary>
     private bool ModuleRefused(WGDrydockWorkItem item)
     {
@@ -128,6 +133,7 @@ public sealed partial class WGDrydockSystem
         // A kit taken off the ship during the job leaves nothing to fit.
         return !_prototype.TryIndex<WGShipModulePrototype>(module, out var prototype)
                || _shipModules.FittedSlot(item.Target, module) is { } other && other != slot
+               || _shipModules.ConflictSlot(item.Target, slot, module) != null
                || _shipModules.GetFitted(item.Target, slot) is { } there && there.Module.Id != module
                || _shipModules.GetFitted(item.Target, slot) == null && !_shipModules.HasKitFor(item.Target, prototype);
     }

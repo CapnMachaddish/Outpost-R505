@@ -480,7 +480,7 @@ public sealed partial class MoverController : SharedMoverController
         {
             var velLenSq = localVel.LengthSquared();
             var dirCompVel = localVel * dot / velLenSq;
-            var velRatio = localVel.Length() / shuttle.BaseMaxLinearVelocity;
+            var velRatio = localVel.Length() / (shuttle.BaseMaxLinearVelocity * WgTopSpeedFactor(xform.Owner)); // WOLFGATE(ShipModules): a ship module moves the speed thrust falls off at
             // less effect at lower velocities
             var exponent = velRatio * MathF.Pow(velRatio / (1f + velRatio), 3f);
             var scaledComp = dirCompVel / MathF.Pow(2f, exponent);

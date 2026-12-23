@@ -123,6 +123,9 @@ public sealed partial class ShipShieldsSystem
         }
         hull.Capacity = WGShipShieldEffects.HullCapacity(hull.BaseCapacity, hull.CapacityPerTile, hull.MaxCapacity, count);
         hull.Dissipation = hull.CoolSeconds > 0f ? hull.Capacity / hull.CoolSeconds : 0f;
+        var tuning = _wgTuning.Get(grid);
+        hull.CapacityFactor = MathF.Max(0.01f, tuning.HeatCapacity);
+        hull.CoolingFactor = MathF.Max(0f, tuning.Cooling);
     }
 
     /// <summary>Heat a hull holds by its size, measured again if its tiles changed.</summary>
@@ -146,7 +149,7 @@ public sealed partial class ShipShieldsSystem
             return 1f;
         var hull = EnsureComp<WGShipHeatComponent>(grid);
         var own = WGShipShieldEffects.EffectiveCapacity(emitter.DamageLimit, emitter.MaxDraw, emitter.PowerModifier, emitter.DamageExp);
-        var all = own + WolfgateHullCapacity(grid, hull);
+        var all = (own + WolfgateHullCapacity(grid, hull)) * hull.CapacityFactor;
         return own > 0f && float.IsFinite(all) && all > own ? own / all : 1f;
     }
 
@@ -168,7 +171,10 @@ public sealed partial class ShipShieldsSystem
         return capacity > 0f ? MathF.Min(charged, capacity * WGShipShieldEffects.HitHeatCap) : charged;
     }
 
-    /// <summary>Heat per second the hull under this generator sheds by its own size at the plain rate; 0 for an outpost generator.</summary>
+    /// <summary>
+    /// Heat per second the hull under this generator adds to the generator's own plain rate: by its size, and by what
+    /// the ship's modules make of the two together. 0 for an outpost generator.
+    /// </summary>
     public float WolfgateHullCooling(EntityUid uid)
     {
         if (!HasComp<WGShipShieldCostComponent>(uid))
@@ -178,7 +184,9 @@ public sealed partial class ShipShieldsSystem
             return 0f;
         var hull = EnsureComp<WGShipHeatComponent>(grid);
         WolfgateHullCapacity(grid, hull);
-        return float.IsFinite(hull.Dissipation) ? MathF.Max(0f, hull.Dissipation) : 0f;
+        var own = CompOrNull<ShipShieldEmitterComponent>(uid)?.HealPerSecond ?? 0f;
+        var added = hull.Dissipation + (own + hull.Dissipation) * (hull.CoolingFactor - 1f);
+        return float.IsFinite(added) ? MathF.Max(0f, added) : 0f;
     }
 
     /// <summary>
@@ -187,8 +195,10 @@ public sealed partial class ShipShieldsSystem
     /// </summary>
     public float WolfgateGeneratorCooling(EntityUid uid, ShipShieldEmitterComponent emitter)
     {
-        var own = TryComp<ApcPowerReceiverComponent>(uid, out var power) && !power.Powered ? 0f : emitter.HealPerSecond;
-        return own + WolfgateHullCooling(uid);
+        if (!TryComp<ApcPowerReceiverComponent>(uid, out var power) || power.Powered)
+            return emitter.HealPerSecond + WolfgateHullCooling(uid);
+        return HasComp<WGShipShieldCostComponent>(uid) && Transform(uid) is { Anchored: true, GridUid: { } grid } &&
+            TryComp<WGShipHeatComponent>(grid, out var hull) ? MathF.Max(0f, hull.Dissipation * hull.CoolingFactor) : 0f;
     }
 
     /// <summary>
@@ -212,7 +222,7 @@ public sealed partial class ShipShieldsSystem
     {
         var capacity = WGShipShieldEffects.EffectiveCapacity(emitter.DamageLimit, emitter.MaxDraw, emitter.PowerModifier, emitter.DamageExp);
         if (HasComp<WGShipShieldCostComponent>(uid) && TryComp<WGShipHeatComponent>(grid, out var hull))
-            capacity += WolfgateHullCapacity(grid, hull);
+            capacity = (capacity + WolfgateHullCapacity(grid, hull)) * hull.CapacityFactor;
         return capacity;
     }
 
@@ -275,16 +285,21 @@ public sealed partial class ShipShieldsSystem
 
     /// <summary>
     /// Stops a ship's heat at its capacity, as Starsector stops flux. A raised field taken past it overloads, however
-    /// big the hit; with the field already down the excess is simply lost.
+    /// big the hit; with the field already down the excess is simply lost. A module can keep the field from overloading.
     /// </summary>
     private void CapWolfgateShipHeat(EntityUid grid, WGShipHeatComponent hull, EntityUid uid, ShipShieldEmitterComponent emitter)
     {
         var capacity = WolfgateShipCapacity(grid, uid, emitter);
+        var overloads = !_wgTuning.Get(grid).NoOverload;
+        if (!overloads)
+            capacity *= NoOverloadHeat;
         if (capacity <= 0f || hull.Heat <= capacity)
             return;
+        var excess = hull.Heat - capacity;
         hull.Heat = capacity;
         hull.Hard = MathF.Min(hull.Hard, hull.Heat);
-        if (emitter.Shield != null)
+        RaiseWolfgateHeatFull(grid, excess);
+        if (overloads && emitter.Shield != null)
             emitter.OverloadAccumulator = MathF.Max(emitter.OverloadAccumulator, WolfgateOverloadWait(uid, emitter));
     }
 
@@ -354,9 +369,10 @@ public sealed partial class ShipShieldsSystem
             if (hull == null && !TerminatingOrDeleted(grid) && HasComp<MapGridComponent>(grid))
                 hull = AddComp<WGShipHeatComponent>(grid);
             // A hull that lost tiles holds less; what no longer fits is lost.
-            if (hull != null && hull.Heat > WolfgateHullCapacity(grid, hull) + hull.SinkCapacity)
+            if (hull != null)
             {
-                hull.Heat = hull.BareCapacity;
+                WolfgateHullCapacity(grid, hull);
+                hull.Heat = MathF.Min(hull.Heat, hull.BareCapacity);
                 hull.Hard = MathF.Min(hull.Hard, hull.Heat);
             }
             return (hull?.Heat ?? 0f, hull?.BareCapacity ?? WGShipHeatComponent.HullCapacity);
@@ -386,10 +402,14 @@ public sealed partial class ShipShieldsSystem
             most = hull.BareCapacity * MathF.Min(limit, 1f);
         else if (float.IsFinite(limit) && TryComp<ShipShieldEmitterComponent>(uid, out var emitter))
             most = limit * WolfgateShipCapacity(grid, uid, emitter);
-        var heated = MathF.Max(hull.Heat, MathF.Min(hull.Heat + amount, most));
+        var before = hull.Heat;
+        var heated = MathF.Max(before, MathF.Min(hull.Heat + amount, most));
         if (hard)
             hull.Hard = MathF.Min(hull.Hard + heated - hull.Heat, heated);
         hull.Heat = heated;
+        // With a generator the cap is applied, and this told, as the generators read the heat.
+        if (generator == null && limit >= 1f && heated >= most)
+            RaiseWolfgateHeatFull(grid, MathF.Max(0f, before + amount - heated));
         // The generators read the new heat at once, so the field's rules and the panels see it this tick.
         SyncWolfgateShipHeat(grid);
     }
@@ -421,7 +441,8 @@ public sealed partial class ShipShieldsSystem
 
     /// <summary>
     /// Cools a ship for <paramref name="seconds"/> at its rate for its state (<see cref="WolfgateCoolingRate"/>).
-    /// Under a raised field that was hit lately only soft heat goes; a vent runs until no heat is left and
+    /// Under a raised field that was hit lately only soft heat goes, and radiators shed more of it outside a vent; a
+    /// vent runs until no heat is left and
     /// <see cref="WGShipShieldEffects.MinVentSeconds"/> have passed.
     /// </summary>
     private void CoolWolfgateShip(EntityUid grid, WGShipHeatComponent hull, float seconds)
@@ -434,6 +455,9 @@ public sealed partial class ShipShieldsSystem
         if (float.IsFinite(amount) && amount > 0f && most > 0f)
             hull.Heat = MathF.Max(0f, hull.Heat - MathF.Min(amount, most));
         hull.Hard = Math.Clamp(hull.Hard, 0f, hull.Heat);
+        var radiated = hull.Venting ? 0f : amount * (_wgTuning.Get(grid).SoftCooling - 1f);
+        if (float.IsFinite(radiated) && radiated > 0f)
+            hull.Heat -= MathF.Min(radiated, hull.Heat - hull.Hard);
         if (hull.Venting)
             hull.VentHold -= seconds;
         if (hull.Venting && hull.Heat <= 0f && hull.VentHold <= 0f)
@@ -449,8 +473,8 @@ public sealed partial class ShipShieldsSystem
     /// <summary>Whether a ship is too hot to fire, with or without a shield. It holds from the hold mark down to the resume mark.</summary>
     public bool IsWolfgateShipHeatHeld(EntityUid grid)
     {
-        // A hull nothing has heated yet has no heat to hold for.
-        if (!HasComp<WGShipHeatComponent>(grid) || !HasWolfgateShipHeatRules(grid))
+        // A hull nothing has heated yet has no heat to hold for, and a module can take the hold away.
+        if (!HasComp<WGShipHeatComponent>(grid) || _wgTuning.Get(grid).NoHeatHold || !HasWolfgateShipHeatRules(grid))
         {
             _wgHeatHeld.Remove(grid);
             return false;
@@ -466,6 +490,7 @@ public sealed partial class ShipShieldsSystem
     /// <summary>A ship gun heats its hull by a share of each shot's damage, whether or not the ship has a shield.</summary>
     private void OnWolfgateShipGunShot(Entity<FireControllableComponent> gun, ref GunShotEvent args)
     {
+        _wgTuning.ScaleBurstPause(gun);
         var transform = Transform(gun);
         if (!transform.Anchored || transform.GridUid is not { } grid || TerminatingOrDeleted(grid) || !HasWolfgateShipHeatRules(grid))
             return;
@@ -481,8 +506,9 @@ public sealed partial class ShipShieldsSystem
             if (!IsWolfgateMissileShot(uid, shootable))
                 heat += own?.HeatPerShot ?? WolfgateShotDamage(gun, uid, shootable) * share;
         }
-        // It stops at the hold mark, so a ship's own fire never collapses its field.
-        AddWolfgateShipHeat(grid, MathF.Max(0f, heat), WGShipShieldEffects.GunHoldHeat);
+        // It stops at the hold mark, so a ship's own fire never collapses its field, unless a module lifts the hold.
+        AddWolfgateShipHeat(grid, MathF.Max(0f, heat),
+            _wgTuning.Get(grid).NoHeatHold ? float.PositiveInfinity : WGShipShieldEffects.GunHoldHeat);
         // Latch the hold now; cooling before the next shot would otherwise drop it under the mark unlatched.
         IsWolfgateShipHeatHeld(grid);
     }

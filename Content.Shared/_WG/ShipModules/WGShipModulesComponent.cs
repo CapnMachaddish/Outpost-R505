@@ -54,6 +54,9 @@ public enum WGShipModuleLock : byte
 
     /// <summary>The ship has no field of its own generator raised.</summary>
     NoField,
+
+    /// <summary>The ship is dead after a last argument or a reactor shutdown.</summary>
+    BurntOut,
 }
 
 /// <summary>A pilot asks to fire one module slot of the ship they are flying.</summary>

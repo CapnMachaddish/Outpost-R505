@@ -77,6 +77,7 @@ drydock-voucher-issued-crew = [font size=16][bold]FREE REPAIR EARNED![/bold][/fo
 
 drydock-module-already-fitted = That module is already in this slot.
 drydock-module-fitted-elsewhere = That module is already fitted in slot { $slot }; a ship carries one of each.
+drydock-module-family = Slot { $slot } already holds a { wg-ship-module-family }; a ship carries one.
 drydock-module-slot-taken = Slot { $slot } already holds a module; empty it first.
 drydock-module-needs-kit = That module needs a { $kit } aboard the ship.
 drydock-module-not-owner = Only the ship's deed holder can empty its module slots.

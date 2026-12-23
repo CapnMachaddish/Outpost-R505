@@ -1,0 +1,12 @@
+# Put at a ship's largest generator while an unshielded reactor is fitted.
+- type: entity
+  id: WGUnshieldedReactorSource
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: RadiationSource
+    intensity: 0.6
+    slope: 0.2
+  - type: Tag
+    tags:
+    - HideContextMenu
