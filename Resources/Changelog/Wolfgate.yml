@@ -14367,3 +14367,12 @@ Entries:
   id: 100870
   time: '2026-12-23T14:57:07.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1359
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Cybernetic legs carry you again when an EMP ends, without anyone having
+        to treat them first.
+  id: 100871
+  time: '2026-12-23T15:06:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1369
