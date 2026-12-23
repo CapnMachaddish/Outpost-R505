@@ -558,7 +558,7 @@ public partial class RCDSystem : EntitySystem
                 break;
 
             case RcdMode.ConstructObject:
-                var ent = Spawn(component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position));
+                var ent = WgSpawnObject(uid, component.CachedPrototype.Prototype, _mapSystem.GridTileToLocal(mapGridData.GridUid, mapGridData.Component, mapGridData.Position)); // WOLFGATE(Construction): was Spawn; builds on the RPD's pipe layer
 
                 switch (component.CachedPrototype.Rotation)
                 {

@@ -517,6 +517,46 @@
   speciesBlacklist: [ Felinid, Tajaran, Harpy ]
 
 - type: wgAugment
+  id: WGAugmentLeftGrapple
+  name: wg-augment-grapple
+  description: wg-augment-grapple-desc
+  icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: base }
+  slot: LeftHand
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonLeftGrapple
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentRightGrapple
+  name: wg-augment-grapple
+  description: wg-augment-grapple-desc
+  icon: { sprite: Objects/Weapons/Guns/Launchers/grappling_gun.rsi, state: base }
+  slot: RightHand
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonRightGrapple
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentLeftMagSole
+  name: wg-augment-mag-sole
+  description: wg-augment-mag-sole-desc
+  icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+  slot: LeftFoot
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonLeftMagSole
+  price: 100000
+
+- type: wgAugment
+  id: WGAugmentRightMagSole
+  name: wg-augment-mag-sole
+  description: wg-augment-mag-sole-desc
+  icon: { sprite: Clothing/Shoes/Boots/magboots.rsi, state: icon }
+  slot: RightFoot
+  kind: Upgrade
+  autosurgeon: WGAutosurgeonRightMagSole
+  price: 100000
+
+- type: wgAugment
   id: WGAugmentNutrimentPump
   name: wg-augment-nutriment-pump
   description: wg-augment-nutriment-pump-desc

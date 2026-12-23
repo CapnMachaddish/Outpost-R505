@@ -53,7 +53,8 @@ public sealed partial class LoadoutContainer : BoxContainer
                 Sprite.SetEntity(_entity);
 
                 var spriteTooltip = new Tooltip();
-                var description = hasDescription ? loadProto.Description : _entManager.GetComponent<MetaDataComponent>(_entity.Value).EntityDescription; 
+                // WOLFGATE(Loadouts): a description can be a locale key
+                var description = hasDescription ? Loc.TryGetString(loadProto.Description, out var wgText) ? wgText : loadProto.Description : _entManager.GetComponent<MetaDataComponent>(_entity.Value).EntityDescription; 
                 spriteTooltip.SetMessage(FormattedMessage.FromUnformatted(description));
                 Sprite.TooltipSupplier = _ => spriteTooltip; // Frontier: TooltipSupplier<Sprite.TooltipSupplier?
             }

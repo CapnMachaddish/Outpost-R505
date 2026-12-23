@@ -207,7 +207,7 @@ public sealed class LoadoutSelectedPanel : PanelContainer
         {
             HorizontalExpand = true,
             MouseFilter = MouseFilterMode.Pass,
-            ToolTip = entry.Name,
+            ToolTip = LoadoutTile.Describe(entry),
             StyleClasses = { StyleWolfgate.StyleClassLoadoutPick },
             Children = { body },
         };

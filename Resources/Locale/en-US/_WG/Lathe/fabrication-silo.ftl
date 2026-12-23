@@ -37,6 +37,9 @@ fabrication-silo-withdraw-blocked = Insert a container with free space to withdr
 fabrication-silo-discard = Discard
 fabrication-silo-discard-hint = Delete all of this chemical from the silo. Click again to confirm.
 
+signal-port-name-automation-slot-parts = Item: Parts
+signal-port-description-automation-slot-parts = An automation slot for inserting fabrication parts into a parts silo.
+
 fabrication-silo-no-container = Insert a beaker to withdraw into.
 fabrication-silo-container-full = {CAPITALIZE(THE($container))} is full.
 fabrication-silo-no-draw = Stored chemicals can only be withdrawn through the silo's console.

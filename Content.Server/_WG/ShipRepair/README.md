@@ -12,7 +12,8 @@ belongs, or (with grid splitting on) on a tile no hull tile joins, so holes fill
 on one of the hull's own sections, or torn off onto planet ground, is debris: the SRD rebuilds it on the hull and the
 original goes as it does, so there is never a second one. So is a ship gun lying loose aboard the hull itself, as one does
 once its hardpoint is shot out from under it, except in a staff fix. Anything else loose aboard still exists, since a
-machine may hold stock that would go with it. So does whatever was carried to another grid. Neither is rebuilt. If the hull is
+machine may hold stock that would go with it. So does whatever was carried to another grid. Neither is rebuilt,
+though a drydock moves a loose machine back to its place (Drydock module). If the hull is
 deleted, its largest section on the same map takes over the snapshot, provided it holds a quarter of the blueprint;
 a sold ship's sections are always wreckage. A click works on the hull or section under it, so the SRD works from
 planet ground, and from a section a click beside the hull means the hull. `AdminVesselSpawnSystem` (Administration

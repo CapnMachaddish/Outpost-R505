@@ -184,7 +184,7 @@ public sealed partial class WGDrydockSystem
 
     /// <summary>
     /// The items a stock of materials pays for, in work order. Once a tile is left out so are the parts, which might
-    /// stand on it.
+    /// stand on it, and a loose machine that isn't put back isn't healed.
     /// </summary>
     private static List<WGDrydockWorkItem> Affordable(List<WGDrydockWorkItem> items, Dictionary<string, int> stock)
     {
@@ -194,7 +194,9 @@ public sealed partial class WGDrydockSystem
         foreach (var item in items.OrderBy(Rank))
         {
             var bill = item.Materials ?? new Dictionary<string, int>();
-            if ((tileLeftOut && item.Kind == WGDrydockWorkKind.Entity) || bill.Any(m => left.GetValueOrDefault(m.Key) < m.Value))
+            if ((tileLeftOut && item.Kind == WGDrydockWorkKind.Entity)
+                || item.AfterReturn && !affordable.Any(i => i.Kind == WGDrydockWorkKind.Return && i.Target == item.Target)
+                || bill.Any(m => left.GetValueOrDefault(m.Key) < m.Value))
             {
                 tileLeftOut |= item.Kind == WGDrydockWorkKind.Tile;
                 continue;

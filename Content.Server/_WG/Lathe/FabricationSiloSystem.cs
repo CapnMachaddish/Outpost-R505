@@ -51,6 +51,7 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
         SubscribeLocalEvent<FabricationSiloComponent, EjectFabricationSiloPartMessage>(OnEjectPart);
         InitializeChemicals();
         InitializeUpgrades();
+        InitializeMagnet();
     }
 
     public override void Update(float frameTime)
@@ -246,7 +247,11 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
             return;
 
         var part = GetEntity(args.Part);
-        if (parts.Contains(part) && _containers.Remove(part, parts))
-            RefreshClients(ent.Comp);
+        if (!parts.Contains(part) || !_containers.Remove(part, parts))
+            return;
+
+        // Or the magnet would take it straight back.
+        _magnet.SetEnabled(ent.Owner, false);
+        RefreshClients(ent.Comp);
     }
 }

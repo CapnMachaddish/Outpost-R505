@@ -1628,6 +1628,76 @@ public sealed class DrydockTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A job puts a loose machine back before it heals it, and refunds both if the machine is gone by then.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task LooseMachineIsReturnedThenHealedOrRefunded(bool gone)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+
+        EntityUid console = default, machine = default;
+        var place = Vector2.Zero;
+        var cost = 0;
+        WGDrydockJobComponent job = default!;
+
+        await server.WaitAssertion(() =>
+        {
+            (_, console, _) = LoadDrydock(pair, map.MapId);
+            var ship = CreateShip(pair, map.MapId);
+            (machine, _) = BuildHull(pair, ship);
+            server.System<ShipRepairSystem>().GenerateRepairData(ship);
+
+            place = em.GetComponent<TransformComponent>(machine).LocalPosition;
+            server.System<DamageableSystem>().SetAllDamage(machine, em.GetComponent<DamageableComponent>(machine), 1);
+            xforms.Unanchor(machine);
+            xforms.SetLocalPosition(machine, new Vector2(3.5f, 1.5f));
+
+            var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
+            var items = drydock.BuildRepairItems(ship, comp);
+            Assert.That(items.Select(i => i.Kind), Is.EquivalentTo(new[] { WGDrydockWorkKind.Return, WGDrydockWorkKind.Heal }));
+            cost = items.Sum(i => i.Cost);
+            Assert.That(cost, Is.GreaterThan(0));
+
+            drydock.StartJob(console, comp, ship, null, items, 0);
+            job = em.GetComponent<WGDrydockJobComponent>(console);
+            if (gone)
+                em.DeleteEntity(machine);
+        });
+
+        await RunJob(pair, console);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.False, "The job should finish.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(job.Done, Is.EqualTo(job.Total));
+                Assert.That(job.Skipped, Is.EqualTo(gone ? 2 : 0));
+                Assert.That(job.SkippedRefund, Is.EqualTo(gone ? cost : 0));
+            });
+
+            if (gone)
+                return;
+
+            var xform = em.GetComponent<TransformComponent>(machine);
+            Assert.Multiple(() =>
+            {
+                Assert.That(xform.Anchored, "The machine wasn't bolted down.");
+                Assert.That((xform.LocalPosition - place).Length(), Is.LessThan(0.01f), "The machine isn't in its place.");
+                Assert.That(em.GetComponent<DamageableComponent>(machine).TotalDamage, Is.EqualTo(FixedPoint2.Zero), "The machine came back damaged.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Loads the drydock with a damaged 5x5 hull parked outside the bays, and a funded payer.</summary>
     private static (EntityUid Station, EntityUid Console, EntityUid Operator, EntityUid Ship, EntityUid Payer) SetUpDamagedShip(TestPair pair, MapId map)
     {

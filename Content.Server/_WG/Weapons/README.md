@@ -97,6 +97,13 @@ the CHARON keeps firing without a click in the loader window per slug. `WGLoader
 The Echidna's salvaged one (`WGWeaponTurretCharonSalvaged`) has neither that nor a device link, so it is loaded by hand
 only. It is a prototype of its own because repairs rebuild a part from its prototype, not from edits made on the map.
 
+A crowbar levers a loose ship gun onto a clear tile near the user, with room for all of it, out of a wall it is wedged in
+(`WGLooseShipGunSystem`). It takes only a gun a wrench can unbolt and that is already unbolted, raises the same
+`UnanchorAttemptEvent` a wrench does, and never moves a gun to another grid; a gun adrift in space comes onto the user's.
+
+An ammo box used in hand puts its next round in the free hand, and a click on a bandolier with the box fills it, as does
+any storage that holds rounds but not the box (`SharedGunSystem.AmmoBox.cs`, `AmmoBoxHandlingTest`).
+
 Guns above 5 shots/s play the networked gunshot sound at most once per 0.2 s. The shooter still hears every shot
 predicted on their own client; this only cuts the audio entities other players receive (`GunSystem.WGGunshotAudio.cs`,
 `GunshotAudioThrottleTest`).
@@ -131,6 +138,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs`](Ranged/Systems/GunSystem.Prediction.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.WGGunshotAudio.cs`](Ranged/Systems/GunSystem.WGGunshotAudio.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/WGLoaderAutoFeedSystem.cs`](Ranged/Systems/WGLoaderAutoFeedSystem.cs)
+- [`Content.Server/_WG/Weapons/WGLooseShipGunSystem.cs`](WGLooseShipGunSystem.cs)
 
 ### Shared
 
@@ -139,9 +147,11 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
+- [`Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs`](../../../Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs)
 
 ### Client
 
@@ -152,6 +162,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AmmoBoxHandlingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ArmorPiercingRoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/AttachmentWieldBonusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs)
@@ -159,6 +170,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs)
@@ -184,6 +196,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/loose-ship-gun.ftl)
 - [`Resources/Locale/en-US/_WG/Weapons/weapons.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/weapons.ftl)
 
 ### Textures
@@ -353,6 +366,9 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs): a predicted beam is drawn client-side only; reflections are rolled on the server
 - [`Content.Shared/Weapons/Ranged/Components/GunComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/GunComponent.cs): predicted recoil
 - [`Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs`](../../../Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs): predicted shot effects
+- [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Ballistic.cs)
+  - a box fills a bandolier
+  - a box's round goes to a free hand
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs)
   - restore projectile prototypes for client-predicted shots
   - replicate projectile prototypes for client-predicted shots

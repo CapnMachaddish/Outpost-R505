@@ -90,7 +90,9 @@ arm lists six tools, so its action opens a wheel under the mouse instead (`WGDep
 network events): picking a tool folds it out in place of the one that was out, and picking that one folds it back in.
 A tool is spawned as it folds out and deleted as it folds in, so the welder comes out full each time. Pressing drop (Q) with a
 deployable's item or a mantis blade in the active hand folds it back in (`WGAugmentDropRetractSystem`, bound ahead of
-the hands system's drop, through the implant's own retract); anything else drops as usual. A mantis blade hits for
+the hands system's drop, through the implant's own retract); anything else drops as usual. The use key with an empty
+active hand folds that arm's implant out (`WGAugmentDeployKeySystem`) for players who turn on "Use key deploys arm
+implants" (`wg.augment.use_key_deploys`, off by default); one an EMP has locked leaves the key alone. A mantis blade hits for
 Slash 17 + Piercing 9 at 1.5 a second, and its pair strikes along at two thirds (Goob `Multihit`), so one blade is
 well under an energy sword and a pair a little over it. The
 smartlink (`WGSmartlinkSystem`) is recoil control for a gun held in its hand: the camera kick is cut to about a third,
@@ -104,12 +106,17 @@ Wolfmed toxin load three times as fast (`WolfmedOrganComponent.ClearanceFactor`)
 The PD-VI OV-40 "Tapetum" eyes (`WGAugmentThermalTintEyes`, `WGThermalTintsSystem`) put White Dream's `ThermalVision`,
 Mono's `NightVision` and `WGThermalTintsComponent` on the body, and the two visions work at once. Thermal is set up like
 the PDV CV-82 helmet's: White Dream's `PulseThermalVision` action fires one pulse that fades over `pulseTime`, and a
-flash mid-pulse lasts twice as long. Night vision has no toggle of its own: the eyes' action steps it, with the
-quad-tube goggles' settings minus the tubes, through its `phosphors` and then off, each switch playing the goggles'
+flash mid-pulse lasts twice as long. Night vision has no toggle of its own: the eyes' action
+opens a wheel (`WGPhosphorWheel`, on the tool arm wheel's base) of its `phosphors` and off, with the quad-tube goggles'
+settings minus the tubes. The pick is checked on the server (`WGThermalTintsSystem.Pick`). Each switch plays the goggles'
 click under a raised scanner chirp and a quarter-second glitch (`WGThermalGlitchOverlay`) in the new phosphor, with no
 text. The thermal vision is added at runtime and its network state leaves out its pulse length and wash, so the eyes
 mirror both (`ThermalPulseTime`, `ThermalTint`) and `WGThermalTintsVisualsSystem` copies them back on the client;
 without that the pulse would never show. They keep eye protection but not flash immunity.
+
+The palm grapple (`WGGrappleHandComponent`) is a deployable grappling gun. The magnetic soles (`WGMagSolesSystem`) are
+magboots in a foot: an action switches them, with the same grip and slowdown. The body has one switch however many feet
+carry a sole (`WGMagSoleFoot`), and keeps it, on or off, until the last of them is gone (`WGMagSoleFootSystem`).
 
 The cybernetic security and diagnostic eyes carry their HUD in `WGHudEyesComponent`: an action (`WGHudEyesSystem`)
 takes the HUD's components off the body and puts them back. It starts on, and comes back on after an EMP.
@@ -278,6 +285,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/ServerPreferencesManager.Augments.cs`](ServerPreferencesManager.Augments.cs)
 - [`Content.Server/_WG/Augments/SolutionInjectOnCollideSystem.HandShield.cs`](SolutionInjectOnCollideSystem.HandShield.cs)
 - [`Content.Server/_WG/Augments/WGAdrenalBoosterSystem.cs`](WGAdrenalBoosterSystem.cs)
+- [`Content.Server/_WG/Augments/WGAugmentDeployKeySystem.cs`](WGAugmentDeployKeySystem.cs)
 - [`Content.Server/_WG/Augments/WGAugmentDropRetractSystem.cs`](WGAugmentDropRetractSystem.cs)
 - [`Content.Server/_WG/Augments/WGAugmentPaidComponent.cs`](WGAugmentPaidComponent.cs)
 - [`Content.Server/_WG/Augments/WGAugmentScavengeSpawnerComponent.cs`](WGAugmentScavengeSpawnerComponent.cs)
@@ -294,6 +302,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/WGHoloProjectorSystem.cs`](WGHoloProjectorSystem.cs)
 - [`Content.Server/_WG/Augments/WGHudEyesSystem.cs`](WGHudEyesSystem.cs)
 - [`Content.Server/_WG/Augments/WGIatricMonitorSystem.cs`](WGIatricMonitorSystem.cs)
+- [`Content.Server/_WG/Augments/WGMagSoleFootSystem.cs`](WGMagSoleFootSystem.cs)
 - [`Content.Server/_WG/Augments/WGNutrimentPumpSystem.cs`](WGNutrimentPumpSystem.cs)
 - [`Content.Server/_WG/Augments/WGOpticalCamoSystem.cs`](WGOpticalCamoSystem.cs)
 - [`Content.Server/_WG/Augments/WGReflexBoosterServerSystem.cs`](WGReflexBoosterServerSystem.cs)
@@ -311,6 +320,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Shared/_WG/Augments/WGAdrenalBoosterComponent.cs`](../../../Content.Shared/_WG/Augments/WGAdrenalBoosterComponent.cs)
 - [`Content.Shared/_WG/Augments/WGApplyAugmentsEvent.cs`](../../../Content.Shared/_WG/Augments/WGApplyAugmentsEvent.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentChoice.cs`](../../../Content.Shared/_WG/Augments/WGAugmentChoice.cs)
+- [`Content.Shared/_WG/Augments/WGAugmentCVars.cs`](../../../Content.Shared/_WG/Augments/WGAugmentCVars.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentExtraction.cs`](../../../Content.Shared/_WG/Augments/WGAugmentExtraction.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentLayout.cs`](../../../Content.Shared/_WG/Augments/WGAugmentLayout.cs)
 - [`Content.Shared/_WG/Augments/WGAugmentPlace.cs`](../../../Content.Shared/_WG/Augments/WGAugmentPlace.cs)
@@ -328,6 +338,8 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Shared/_WG/Augments/WGHoloProjectorComponent.cs`](../../../Content.Shared/_WG/Augments/WGHoloProjectorComponent.cs)
 - [`Content.Shared/_WG/Augments/WGHudEyesComponent.cs`](../../../Content.Shared/_WG/Augments/WGHudEyesComponent.cs)
 - [`Content.Shared/_WG/Augments/WGIatricMonitorComponent.cs`](../../../Content.Shared/_WG/Augments/WGIatricMonitorComponent.cs)
+- [`Content.Shared/_WG/Augments/WGMagSolesComponent.cs`](../../../Content.Shared/_WG/Augments/WGMagSolesComponent.cs)
+- [`Content.Shared/_WG/Augments/WGMagSolesSystem.cs`](../../../Content.Shared/_WG/Augments/WGMagSolesSystem.cs)
 - [`Content.Shared/_WG/Augments/WGNaturalTrapAvoiderComponent.cs`](../../../Content.Shared/_WG/Augments/WGNaturalTrapAvoiderComponent.cs)
 - [`Content.Shared/_WG/Augments/WGNaturalTrapAvoiderSystem.cs`](../../../Content.Shared/_WG/Augments/WGNaturalTrapAvoiderSystem.cs)
 - [`Content.Shared/_WG/Augments/WGNutrimentPumpComponent.cs`](../../../Content.Shared/_WG/Augments/WGNutrimentPumpComponent.cs)
@@ -360,7 +372,9 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Client/_WG/Augments/UI/WGAugmentScanList.cs`](../../../Content.Client/_WG/Augments/UI/WGAugmentScanList.cs)
 - [`Content.Client/_WG/Augments/UI/WGAugmentStylePicker.cs`](../../../Content.Client/_WG/Augments/UI/WGAugmentStylePicker.cs)
 - [`Content.Client/_WG/Augments/UI/WGAugmentTheme.cs`](../../../Content.Client/_WG/Augments/UI/WGAugmentTheme.cs)
+- [`Content.Client/_WG/Augments/UI/WGAugmentWheel.cs`](../../../Content.Client/_WG/Augments/UI/WGAugmentWheel.cs)
 - [`Content.Client/_WG/Augments/UI/WGDeployableWheel.cs`](../../../Content.Client/_WG/Augments/UI/WGDeployableWheel.cs)
+- [`Content.Client/_WG/Augments/UI/WGPhosphorWheel.cs`](../../../Content.Client/_WG/Augments/UI/WGPhosphorWheel.cs)
 - [`Content.Client/_WG/Augments/UI/WGSmartlinkOverlay.cs`](../../../Content.Client/_WG/Augments/UI/WGSmartlinkOverlay.cs)
 - [`Content.Client/_WG/Augments/UI/WGThermalGlitchOverlay.cs`](../../../Content.Client/_WG/Augments/UI/WGThermalGlitchOverlay.cs)
 - [`Content.Client/_WG/Augments/WGDeployableWheelSystem.cs`](../../../Content.Client/_WG/Augments/WGDeployableWheelSystem.cs)
@@ -378,6 +392,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentCombatImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentCombatImplantsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentCustomBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentCustomBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentCyberChestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentCyberChestTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentDeployKeyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentDeployKeyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentExtractionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentExtractionTest.cs)
@@ -386,6 +401,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs)

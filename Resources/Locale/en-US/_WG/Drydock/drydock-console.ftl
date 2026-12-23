@@ -25,10 +25,10 @@ drydock-console-no-parts = No parts to refit.
 drydock-console-refit-maxed = Fully refitted.
 drydock-console-refit-tier-unavailable = That mark can't be fitted.
 drydock-console-finished = Work complete on { $ship }.
-drydock-console-finished-skipped = Work complete on { $ship }. { $count } { $count ->
+drydock-console-finished-skipped = Work complete on { $ship }. Skipped { $count } { $count ->
     [one] item
    *[other] items
-} out of crane reach refunded: { $refund } cr.
+} the cranes couldn't do. Refunded: { $refund } cr.
 drydock-console-aborted = Ship left the berth. Unfinished work refunded: { $refund } cr.
 drydock-console-aborted-power = The cranes lost power. Unfinished work refunded: { $refund } cr.
 drydock-console-no-power = The cranes have no power.
@@ -40,10 +40,10 @@ drydock-console-started-materials = Work started: { $count } { $count ->
     [one] item
    *[other] items
 }, paid from stored materials.
-drydock-console-finished-skipped-materials = Work complete on { $ship }. { $count } { $count ->
+drydock-console-finished-skipped-materials = Work complete on { $ship }. Skipped { $count } { $count ->
     [one] item
    *[other] items
-} out of crane reach. Materials returned: { $refund }.
+} the cranes couldn't do. Materials returned: { $refund }.
 drydock-console-aborted-materials = Ship left the berth. Unfinished work's materials returned: { $refund }.
 drydock-console-aborted-power-materials = The cranes lost power. Unfinished work's materials returned: { $refund }.
 

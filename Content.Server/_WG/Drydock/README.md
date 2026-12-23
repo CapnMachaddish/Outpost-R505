@@ -52,7 +52,10 @@ sell work on the ship in their berth directly, and their berth lights button sho
 `BerthLightsTime` seconds.
 
 A job restores missing hull tiles and entities and heals damage, from the ship's repair snapshot
-(`ShipRepairDataComponent`). Cranes take the nearest item and skip any they can't reach within 10 s, refunding it. At
+(`ShipRepairDataComponent`). A machine of the ship's own lying unbolted on its floor is moved back to its place with all
+it holds and bolted down, for the labor alone (`WGDrydockSystem.Loose.cs`); damage on it is healed in the same
+job, once it is back in its place. One being pulled, carried, in a container or with someone strapped to it is left. One
+that is gone or can't be put back by the time its crane is done is refunded, not rebuilt. Cranes take the nearest item and skip any they can't reach within 10 s, refunding it. At
 full power a repair takes at most 6 minutes (`maxDuration`) and a refit 2 (`maxRefitDuration`), crane deploy and
 travel included; longer work is sped up to fit, and lost power adds the time it costs. When a job ends, the console
 announces it at the console and to a payer elsewhere; it can also use a radio channel (`noticeChannel`), which no
@@ -362,6 +365,7 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.cs`](WGDrydockSystem.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Job.cs`](WGDrydockSystem.Job.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Linking.cs`](WGDrydockSystem.Linking.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Loose.cs`](WGDrydockSystem.Loose.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Materials.cs`](WGDrydockSystem.Materials.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Modules.cs`](WGDrydockSystem.Modules.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Record.cs`](WGDrydockSystem.Record.cs)

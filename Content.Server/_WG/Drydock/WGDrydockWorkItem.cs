@@ -13,10 +13,12 @@ public enum WGDrydockWorkKind : byte
     Heal,
     Upgrade,
     Break,
+    Return,
 }
 
 /// <summary>
-/// One unit of drydock work: a hull tile, a missing entity, a heal, a refit tier, or a hull tile to break.
+/// One unit of drydock work: a hull tile, a missing entity, a heal, a refit tier, a hull tile to break, or a loose
+/// machine to put back.
 /// </summary>
 public sealed class WGDrydockWorkItem
 {
@@ -29,13 +31,13 @@ public sealed class WGDrydockWorkItem
     /// <summary>Stored tile type to restore.</summary>
     public int TileType;
 
-    /// <summary>Repair snapshot chunk of a rebuild's entity spec.</summary>
+    /// <summary>Repair snapshot chunk of a rebuild's or return's entity spec.</summary>
     public Vector2i ChunkPos;
 
     /// <summary>Key of the entity spec in its chunk.</summary>
     public int SpecId;
 
-    /// <summary>Entity to heal or refit.</summary>
+    /// <summary>Entity to heal, refit or put back.</summary>
     public EntityUid Target;
 
     /// <summary>Refit prototype id of a refit item.</summary>
@@ -52,6 +54,9 @@ public sealed class WGDrydockWorkItem
 
     /// <summary>Whether a rebuild mounts on a hardpoint, so it is built after the other parts.</summary>
     public bool Mounted;
+
+    /// <summary>Whether a heal is on a loose machine that the job first puts back, so it is done after the returns.</summary>
+    public bool AfterReturn;
 
     /// <summary>Share of a full rebuild a rebuild or heal takes, after any repair cap.</summary>
     public float Share = 1f;

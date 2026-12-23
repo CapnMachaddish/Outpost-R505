@@ -19,6 +19,7 @@
                                       Example="{Loc 'ui-options-wg-screentip-color-example'}"/>
                 <CheckBox Name="OutlineCheckBox" Text="{Loc 'ui-options-wg-outline'}" />
                 <CheckBox Name="CombatFaceCursorCheckBox" Text="{Loc 'ui-options-wg-combat-face-cursor'}" />
+                <CheckBox Name="ImplantUseKeyCheckBox" Text="{Loc 'wg-augment-option-use-key'}" ToolTip="{Loc 'wg-augment-option-use-key-tooltip'}" />
                 <Label Text="{Loc 'wg-options-section-ships'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="CockpitAutoEnterCheckBox" Text="{Loc 'ui-options-wg-cockpit-auto-enter'}" />
                 <CheckBox Name="DefaultNorthCheckBox" Text="{Loc 'ui-options-wg-default-north'}" />

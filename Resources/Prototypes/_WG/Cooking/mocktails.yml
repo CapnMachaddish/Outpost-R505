@@ -1,0 +1,31 @@
+# Alcohol-free mixed drinks.
+
+# Muli juice is the mint: the game has no mint plant or syrup.
+- type: reagent
+  id: WGRootMintBrew
+  name: reagent-name-wg-root-mint-brew
+  parent: BaseSoda
+  desc: reagent-desc-wg-root-mint-brew
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: WGRootMintBrew
+  color: "#5E4A33"
+  metamorphicSprite:
+    sprite: Objects/Consumable/Drinks/glass_brown2.rsi
+    state: icon
+
+- type: flavor
+  id: WGRootMintBrew
+  flavorType: Complex
+  description: wg-flavor-complex-root-mint-brew
+
+- type: reaction
+  id: WGRootMintBrew
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    RootBeer:
+      amount: 2
+    WGMuliJuice:
+      amount: 1
+  products:
+    WGRootMintBrew: 3

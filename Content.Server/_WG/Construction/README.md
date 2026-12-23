@@ -23,6 +23,10 @@ The APC recipe and the RCD refuse a tile that already has an APC or APC frame fa
 stacked on one wall face. `WGApcFaceSystem` finds them by the `WGApc` tag; the recipe asks it through the
 `WGApcFaceFree` condition and the RCD through `RCDSystem.ApcFace.cs`, both when a build starts and when it finishes.
 
+Alt-clicking a rapid piping device switches the pipe layer it builds on (`WGPipeLayerSwitch`, `RCDSystem.PipeLayer.cs`).
+The layer is set before a pipe anchors, so pipes on different layers of a tile don't block each other. The placement ghost
+shows the layer too (`RCDConstructionGhostSystem.PipeLayer.cs`).
+
 Examining a flatpack names and describes what it builds (#350), from a partial of `SharedFlatpackSystem`.
 `WGFlatpackResaleSystem` sells a flatpack bought from a vending machine, a trader or a bulk cargo order (one carrying
 Mono's `VendingMachinePurchaseComponent`) for 80% of what was paid (`wg.flatpack.resale_share`; #416), so reselling
@@ -45,12 +49,16 @@ price event.
 
 - [`Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs`](../../../Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs)
 - [`Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs`](../../../Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs)
+- [`Content.Shared/_WG/Construction/RCDSystem.PipeLayer.cs`](../../../Content.Shared/_WG/Construction/RCDSystem.PipeLayer.cs)
+- [`Content.Shared/_WG/Construction/SharedAtmosPipeLayersSystem.Spawn.cs`](../../../Content.Shared/_WG/Construction/SharedAtmosPipeLayersSystem.Spawn.cs)
 - [`Content.Shared/_WG/Construction/SharedFlatpackSystem.Contents.cs`](../../../Content.Shared/_WG/Construction/SharedFlatpackSystem.Contents.cs)
 - [`Content.Shared/_WG/Construction/WGApcFaceFree.cs`](../../../Content.Shared/_WG/Construction/WGApcFaceFree.cs)
 - [`Content.Shared/_WG/Construction/WGApcFaceSystem.cs`](../../../Content.Shared/_WG/Construction/WGApcFaceSystem.cs)
 - [`Content.Shared/_WG/Construction/WGConstructionCVars.cs`](../../../Content.Shared/_WG/Construction/WGConstructionCVars.cs)
 - [`Content.Shared/_WG/Construction/WGKitRefundComponent.cs`](../../../Content.Shared/_WG/Construction/WGKitRefundComponent.cs)
 - [`Content.Shared/_WG/Construction/WGKitRefundSystem.cs`](../../../Content.Shared/_WG/Construction/WGKitRefundSystem.cs)
+- [`Content.Shared/_WG/Construction/WGPipeLayerSwitchComponent.cs`](../../../Content.Shared/_WG/Construction/WGPipeLayerSwitchComponent.cs)
+- [`Content.Shared/_WG/Construction/WGPipeLayerSwitchSystem.cs`](../../../Content.Shared/_WG/Construction/WGPipeLayerSwitchSystem.cs)
 
 ### Client
 
@@ -58,11 +66,13 @@ price event.
 - [`Content.Client/_WG/Construction/ConstructionMenuPresenter.Grid.cs`](../../../Content.Client/_WG/Construction/ConstructionMenuPresenter.Grid.cs)
 - [`Content.Client/_WG/Construction/CraftRepeatButtons.cs`](../../../Content.Client/_WG/Construction/CraftRepeatButtons.cs)
 - [`Content.Client/_WG/Construction/CraftRepeatSystem.cs`](../../../Content.Client/_WG/Construction/CraftRepeatSystem.cs)
+- [`Content.Client/_WG/Construction/RCDConstructionGhostSystem.PipeLayer.cs`](../../../Content.Client/_WG/Construction/RCDConstructionGhostSystem.PipeLayer.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Construction/PipeLayerSwitchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/PipeLayerSwitchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs)
 
 ### Prototypes
@@ -74,6 +84,7 @@ price event.
 - [`Resources/Locale/en-US/_WG/Construction/apc-face.ftl`](../../../Resources/Locale/en-US/_WG/Construction/apc-face.ftl)
 - [`Resources/Locale/en-US/_WG/Construction/craft-repeat.ftl`](../../../Resources/Locale/en-US/_WG/Construction/craft-repeat.ftl)
 - [`Resources/Locale/en-US/_WG/Construction/flatpack-contents.ftl`](../../../Resources/Locale/en-US/_WG/Construction/flatpack-contents.ftl)
+- [`Resources/Locale/en-US/_WG/Construction/pipe-layer-switch.ftl`](../../../Resources/Locale/en-US/_WG/Construction/pipe-layer-switch.ftl)
 
 ## Non-modular edits
 
@@ -89,6 +100,9 @@ price event.
   - was 1.35, which let a large icon stretch its row and column
   - every cell is the same size
   - repeat-craft buttons
+- [`Content.Client/RCD/RCDConstructionGhostSystem.cs`](../../../Content.Client/RCD/RCDConstructionGhostSystem.cs)
+  - the pipe on the RPD's layer
+  - a part without a prototype per pipe layer changes layer in place
 - [`Content.Server/Materials/MaterialReclaimerSystem.cs`](../../Materials/MaterialReclaimerSystem.cs): a screwdriver opens the panel instead of being recycled
 - [`Content.Shared/_DV/Construction/UpgradeKitSystem.cs`](../../../Content.Shared/_DV/Construction/UpgradeKitSystem.cs): deconstructing the machine gives the kit back
 - [`Content.Shared/Construction/EntitySystems/AnchorableSystem.cs`](../../../Content.Shared/Construction/EntitySystems/AnchorableSystem.cs)
@@ -99,6 +113,8 @@ price event.
 - [`Content.Shared/RCD/Systems/RCDSystem.cs`](../../../Content.Shared/RCD/Systems/RCDSystem.cs)
   - checks the facing the build was started with
   - one APC per wall face
+  - was Spawn; builds on the RPD's pipe layer
+- [`Resources/Prototypes/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/Entities/Objects/Tools/tools.yml): alt-click picks the pipe layer it builds on
 - [`Resources/Prototypes/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/Entities/Structures/Power/apc.yml)
   - marks its wall face as taken for the APC recipe
   - a frame takes its wall face like a finished APC

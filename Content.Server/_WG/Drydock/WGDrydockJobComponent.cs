@@ -82,7 +82,7 @@ public sealed partial class WGDrydockJobComponent : Component
     [ViewVariables]
     public int Done;
 
-    /// <summary>Items skipped because no crane could reach them.</summary>
+    /// <summary>Items skipped because no crane could reach them or they could no longer be done.</summary>
     [ViewVariables]
     public int Skipped;
 

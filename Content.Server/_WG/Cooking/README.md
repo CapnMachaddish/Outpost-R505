@@ -180,6 +180,7 @@ the script back in line first.
 - [`Resources/Prototypes/_WG/Cooking/handcraft.yml`](../../../Resources/Prototypes/_WG/Cooking/handcraft.yml)
 - [`Resources/Prototypes/_WG/Cooking/kitchen.yml`](../../../Resources/Prototypes/_WG/Cooking/kitchen.yml)
 - [`Resources/Prototypes/_WG/Cooking/messkit.yml`](../../../Resources/Prototypes/_WG/Cooking/messkit.yml)
+- [`Resources/Prototypes/_WG/Cooking/mocktails.yml`](../../../Resources/Prototypes/_WG/Cooking/mocktails.yml)
 - [`Resources/Prototypes/_WG/Cooking/seasoning.yml`](../../../Resources/Prototypes/_WG/Cooking/seasoning.yml)
 - [`Resources/Prototypes/_WG/Cooking/work.yml`](../../../Resources/Prototypes/_WG/Cooking/work.yml)
 
@@ -188,6 +189,7 @@ the script back in line first.
 - [`Resources/Locale/en-US/_WG/Cooking/brewing.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/brewing.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/cooking.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/cooking.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/kitchen.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/kitchen.ftl)
+- [`Resources/Locale/en-US/_WG/Cooking/mocktails.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/mocktails.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/recipes.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/recipes.ftl)
 
 ### Textures
