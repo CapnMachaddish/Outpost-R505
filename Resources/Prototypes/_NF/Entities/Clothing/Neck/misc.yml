@@ -27,6 +27,7 @@
   name: ascended cultist amulet
   description: "Every time you gaze upon it, you feel as if it is gazing back at you. Summons a drained one that follows the user for a brief period of time. Has a cooldown."
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Item
     size: Tiny
   - type: Sprite

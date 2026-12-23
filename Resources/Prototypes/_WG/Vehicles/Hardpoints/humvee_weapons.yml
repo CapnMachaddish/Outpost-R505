@@ -186,6 +186,7 @@
   name: humvee launcher
   description: A launcher hardpoint for a humvee.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 8400
   - type: Sprite

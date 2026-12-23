@@ -31,7 +31,8 @@ own mob only and works its slowdown out again after each game state, as the serv
 Footprints are client-side only (`WGSnowPrintsSystem`, `WGSnowPrintsOverlay`): each client lays them from the humanoids
 it sees walk on cover, up to 6 a tile and 1500 in all, and they fade over four minutes, fill in under a third of a level
 of fresh snow, fade as the snow under them melts thin (full while it is a level deep or as deep as when they were
-laid, none when bare), and go when their tile is shoveled or melts bare. They use the BloodTrail footprint sprites.
+laid, none when bare), and go when their tile is shoveled or melts bare. They use the BloodTrail footprint sprites, paw
+prints for the species in `WGPawPrints`, and point the way the walker faces, so walking backwards misleads a tracker.
 
 Fire and heat melt snow. A lit radiant heater (fireplaces, torches, braziers, bonfires) melts the snow within its
 warmth radius, falling off with distance. Anything on fire (`FlammableComponent.OnFire`: a burning mob or item) is

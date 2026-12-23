@@ -5,6 +5,32 @@ emote-voice-species-default = Species default
 emote-voice-play = ▶
 emote-voice-play-tooltip = Play how this character sounds
 
+emote-voice-pitch = Emote pitch
+emote-voice-pitch-tooltip = How high or low your screams, laughs and other vocal emotes sound
+emote-voice-extra = Extra emote { $number }
+emote-voice-extra-tooltip = An emote your species doesn't have. Use it from the emote menu, or type it as an emote.
+emote-voice-extra-none = None
+
+emote-voice-extra-trill-bird = Trill (bird)
+emote-voice-extra-trill-cat = Trill (cat)
+emote-voice-extra-chirp = Chirp
+emote-voice-extra-squawk = Squawk
+emote-voice-extra-warble = Warble
+emote-voice-extra-purr = Purr
+emote-voice-extra-meow = Meow
+emote-voice-extra-mew = Mew
+emote-voice-extra-hiss = Hiss
+emote-voice-extra-growl = Growl
+emote-voice-extra-bark = Bark
+emote-voice-extra-yip = Yip
+emote-voice-extra-whine = Whine
+emote-voice-extra-howl = Howl
+emote-voice-extra-chitter-moth = Chitter (moth)
+emote-voice-extra-chitter-spider = Chitter (spider)
+emote-voice-extra-squeak-moth = Squeak (moth)
+emote-voice-extra-squeak-mouse = Squeak (mouse)
+emote-voice-extra-click = Click
+
 emote-voice-name-silent = Silent
 emote-voice-name-human = Human
 emote-voice-name-human-masculine = Human (masculine)

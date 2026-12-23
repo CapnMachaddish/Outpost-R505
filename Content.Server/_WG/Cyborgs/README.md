@@ -72,6 +72,9 @@ cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a c
 `BorgShipAccessTest` a crew door admitting it, and `BorgRadioKeysTest` the lock-gated key slots and channels, and an AI's return. `BorgSelfServiceTest` covers fitting
 itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, module selection, old modules, the RPED verb and the cartridge slot.
 
+- **Hat** (`hats.yml`): the cyborg jobs have a Loadout button with one optional group, `WGBorgHat`, holding the free
+  looks-only hats of the shared `ContractorHead` list. `StationSpawningSystem.EquipBorgHat` puts the pick in the
+  chassis's head slot at spawn; picking a cyborg type later keeps it. `BorgHatTest` covers it.
 - **Cyborg description**: a character has a second description, set from the button under its headshot in the
   character editor, that shows on examine while it plays a cyborg. A job cyborg spawns as its chassis, so the stock
   spawn path never gives it the character's description; `WGBorgDescriptionSystem` puts the cyborg description on
@@ -142,6 +145,7 @@ and the cockpit.
 
 - [`Content.Server/_WG/Cyborgs/BorgSystem.ChargeUi.cs`](BorgSystem.ChargeUi.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.FirstHand.cs`](BorgSystem.FirstHand.cs)
+- [`Content.Server/_WG/Cyborgs/StationSpawningSystem.BorgHat.cs`](StationSpawningSystem.BorgHat.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiCoreGhostRoleSystem.cs`](WGAiCoreGhostRoleSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiEyeSystem.cs`](WGAiEyeSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiHologramSystem.cs`](WGAiHologramSystem.cs)
@@ -190,6 +194,7 @@ and the cockpit.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgHatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgHatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgLimbAimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPlaceholderDeletionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPlaceholderDeletionTest.cs)
@@ -213,6 +218,7 @@ and the cockpit.
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml)
+- [`Resources/Prototypes/_WG/Cyborgs/hats.yml`](../../../Resources/Prototypes/_WG/Cyborgs/hats.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/id.yml`](../../../Resources/Prototypes/_WG/Cyborgs/id.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/materials.yml`](../../../Resources/Prototypes/_WG/Cyborgs/materials.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/medical.yml`](../../../Resources/Prototypes/_WG/Cyborgs/medical.yml)
@@ -228,6 +234,7 @@ and the cockpit.
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/description.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/description.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl)
+- [`Resources/Locale/en-US/_WG/Cyborgs/hats.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/hats.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/power.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/power.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/self_install.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/self_install.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl)
@@ -257,6 +264,7 @@ and the cockpit.
   - a merge leftover switched on every module even without a charged cell
 - [`Content.Server/Silicons/Borgs/BorgSystem.Modules.cs`](../../Silicons/Borgs/BorgSystem.Modules.cs): start on a tool, not on an empty gripper hand
 - [`Content.Server/Silicons/StationAi/StationAiSystem.cs`](../../Silicons/StationAi/StationAiSystem.cs): a core whose hologram or eye was deleted no longer breaks every IC message
+- [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): the hat picked in the cyborg's loadout
 - [`Content.Shared/_Common/Consent/ConsentComponent.cs`](../../../Content.Shared/_Common/Consent/ConsentComponent.cs): never saved with a ship; it is set again when a player takes the body, and the save failed on it
 - [`Content.Shared/_CorvaxNext/Silicons/Borgs/SharedAiRemoteControlSystem.cs`](../../../Content.Shared/_CorvaxNext/Silicons/Borgs/SharedAiRemoteControlSystem.cs)
   - a destroyed core leaves the AI in the borg instead of throwing on the deleted brain
@@ -308,6 +316,7 @@ and the cockpit.
   - passes PDV company readers (requisition station, overwatch console)
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Robotics/borg_modules.yml): the same scanners as the standard RCD module
 - [`Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml): was 50, a 20 minute wait before a cyborg's first real repair
+- [`Resources/Prototypes/_Mono/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/_Mono/Loadouts/role_loadouts.yml): a hat on the chassis
 - [`Resources/Prototypes/_Mono/PointsOfInterest/ussp.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/ussp.yml): raises Camelot's Viper borg cap to three
 - [`Resources/Prototypes/_Mono/Roles/Jobs/departments.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/departments.yml): registers the Viper Group borg job
 - [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml): stamped on the issued card so the PDV shipyard sells to it
@@ -347,6 +356,7 @@ and the cockpit.
   - to tell the beakers apart
   - four beakers, two were not enough to mix anything
   - to read the patient without swapping modules
+- [`Resources/Prototypes/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/Loadouts/role_loadouts.yml): a hat on the chassis
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)
   - Harpy noise emotes for cyborgs
   - Harpy noise emotes for syndicate, faction, and xenoborgs

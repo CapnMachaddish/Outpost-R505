@@ -21,6 +21,7 @@ public sealed partial class WGCloneTemplateSystem : EntitySystem
         var template = new WGCloneTemplate
         {
             EmoteVoices = _emoteVoice.GetVoices(body),
+            EmotePitch = _emoteVoice.GetPitch(body),
             Body = _bodyRig.BodyOf(body),
         };
 
@@ -52,7 +53,7 @@ public sealed partial class WGCloneTemplateSystem : EntitySystem
     public void Apply(EntityUid clone, WGCloneTemplate template)
     {
         if (template.EmoteVoices != null)
-            _emoteVoice.SetVoices(clone, template.EmoteVoices);
+            _emoteVoice.SetVoices(clone, template.EmoteVoices, template.EmotePitch);
 
         if (template.HasSpeech && TryComp<SpeechComponent>(clone, out var speech))
             speech.SpeechSounds = template.SpeechSounds;

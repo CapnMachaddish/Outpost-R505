@@ -17,6 +17,14 @@ public static class EmoteVoiceRules
     /// <summary>The laugh emote.</summary>
     public static readonly ProtoId<EmotePrototype> Laugh = "Laugh";
 
+    /// <summary>Extra emotes a character can pick on top of their species' own.</summary>
+    public const int MaxExtras = 3;
+
+    /// <summary>The emote pitch slider's range; 1 leaves every sound as it is.</summary>
+    public const float MinPitch = 0.75f;
+    public const float MaxPitch = 1.25f;
+    public const float DefaultPitch = 1f;
+
     /// <summary>The voice if it exists and belongs to the emote, otherwise null (the species' own).</summary>
     public static ProtoId<EmoteVoicePrototype>? Sanitize(ProtoId<EmoteVoicePrototype>? voice,
         ProtoId<EmotePrototype> emote,
@@ -26,6 +34,43 @@ public static class EmoteVoiceRules
             return null;
 
         return id;
+    }
+
+    /// <summary>Whether a voice is an extra emote rather than a scream or a laugh.</summary>
+    public static bool IsExtra(EmoteVoicePrototype voice)
+    {
+        return voice.Emote != Scream && voice.Emote != Laugh;
+    }
+
+    /// <summary>The known extra emotes only, one voice per emote, at most <see cref="MaxExtras"/>.</summary>
+    public static List<ProtoId<EmoteVoicePrototype>> SanitizeExtras(IEnumerable<ProtoId<EmoteVoicePrototype>>? extras,
+        IPrototypeManager protoManager)
+    {
+        var valid = new List<ProtoId<EmoteVoicePrototype>>();
+        if (extras == null)
+            return valid;
+
+        var emotes = new HashSet<ProtoId<EmotePrototype>>();
+        foreach (var extra in extras)
+        {
+            if (valid.Count >= MaxExtras)
+                break;
+
+            // Crafted network data can hold a default id, whose string is null.
+            if (extra.Id != null
+                && protoManager.TryIndex(extra, out var voice)
+                && IsExtra(voice)
+                && emotes.Add(voice.Emote))
+                valid.Add(extra);
+        }
+
+        return valid;
+    }
+
+    /// <summary>The pitch inside the slider's range, or the default for NaN and infinity.</summary>
+    public static float SanitizePitch(float pitch)
+    {
+        return float.IsFinite(pitch) ? Math.Clamp(pitch, MinPitch, MaxPitch) : DefaultPitch;
     }
 
     /// <summary>A voice as stored in the database, where an empty string keeps the species' own.</summary>
@@ -51,6 +96,11 @@ public static class EmoteVoiceRules
 
         if (profile.LaughVoice is { } laugh)
             yield return laugh;
+
+        foreach (var extra in profile.ExtraEmotes)
+        {
+            yield return extra;
+        }
     }
 
     /// <summary>Every voice for an emote, sorted by name.</summary>
@@ -63,8 +113,27 @@ public static class EmoteVoiceRules
                 voices.Add(voice);
         }
 
-        voices.Sort((a, b) => string.Compare(Loc.GetString(a.Name), Loc.GetString(b.Name), StringComparison.CurrentCultureIgnoreCase));
+        SortByName(voices);
         return voices;
+    }
+
+    /// <summary>Every extra emote, sorted by name.</summary>
+    public static List<EmoteVoicePrototype> AllExtras(IPrototypeManager protoManager)
+    {
+        var voices = new List<EmoteVoicePrototype>();
+        foreach (var voice in protoManager.EnumeratePrototypes<EmoteVoicePrototype>())
+        {
+            if (IsExtra(voice))
+                voices.Add(voice);
+        }
+
+        SortByName(voices);
+        return voices;
+    }
+
+    private static void SortByName(List<EmoteVoicePrototype> voices)
+    {
+        voices.Sort((a, b) => string.Compare(Loc.GetString(a.Name), Loc.GetString(b.Name), StringComparison.CurrentCultureIgnoreCase));
     }
 
     /// <summary>The emote sounds a species' body loads for a sex, the way VocalSystem picks them.</summary>

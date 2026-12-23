@@ -278,6 +278,8 @@ public sealed class WGRemadeDirectorTest
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
+        // Now and then the carp died in the vacuum before the wave, and nothing comes for a dead one.
+        await server.WaitPost(() => entMan.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(pair.Player!.AttachedEntity!.Value));
         await pair.RunSeconds(2f);
 
         var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);

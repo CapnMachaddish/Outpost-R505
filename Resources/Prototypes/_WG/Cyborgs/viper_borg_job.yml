@@ -28,6 +28,8 @@
 
 - type: roleLoadout
   id: JobWGViperBorg
+  groups:
+  - WGBorgHat
   nameDataset: NFNamesBorg
   canCustomizeName: true
 

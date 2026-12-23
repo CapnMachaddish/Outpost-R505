@@ -929,6 +929,24 @@
   - ContractorClothingHeadHatTophat
   - ContractorClothingHeadHatUNSABeer
   - ContractorClothingHeadSanabi # Mono
+  # WOLFGATE START: looks-only hats that only the captain, TSF and PDV lists had
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcap
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapBlack
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapCustom
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapCustomGold
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapEng
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapMedsci
+  - WGMeridianLoadoutClothingHeadHatsCaphatParadeFedcapSec
+  - WGRMCLoadoutHatBeaniesBeanie
+  - WGRMCLoadoutHatBeaniesGray
+  - WGRMCLoadoutHatBeaniesGreen
+  - WGRMCLoadoutHatBeaniesTan
+  - WGRMCLoadoutHatHeadbandBrown
+  - WGRMCLoadoutHatHeadbandGray
+  - WGRMCLoadoutHatHeadbandGreen
+  - WGRMCLoadoutHatHeadbandRed
+  - WGRMCLoadoutHatHeadbandTan
+  # WOLFGATE END
   # WOLFGATE(ClownCosmetics) START
   - WGContractorClothingHeadHatCircusClown
   - WGContractorClothingHeadJesterEvilHat
@@ -1069,6 +1087,30 @@
   - ContractorClothingNeckCloakCapFormal
   - ContractorClothingNeckCloakQm
   - ContractorClothingNeckMantleQM
+  # WOLFGATE START: plain scarves and ties that only the TSF and PDV lists had
+  - WGRMCLoadoutNeckNeckerchiefBlack
+  - WGRMCLoadoutNeckNeckerchiefGray
+  - WGRMCLoadoutNeckNeckerchiefGreen
+  - WGRMCLoadoutNeckNeckerchiefTan
+  - WGRMCLoadoutNeckNeckerchiefWhite
+  - WGRMCLoadoutNeckScarfBlack
+  - WGRMCLoadoutNeckScarfGray
+  - WGRMCLoadoutNeckScarfGreen
+  - WGRMCLoadoutNeckScarfTan
+  - WGRMCLoadoutNeckTornScarfBlack
+  - WGRMCLoadoutNeckTornScarfDesert
+  - WGRMCLoadoutNeckTornScarfGreen
+  - WGRMCLoadoutNeckTornScarfGrey
+  - WGRMCLoadoutNeckTornScarfSnow
+  - WGRMCLoadoutNeckTornScarfUrban
+  - WGRMCLoadoutTieBlack
+  - WGRMCLoadoutTieBlue
+  - WGRMCLoadoutTieGold
+  - WGRMCLoadoutTieGreen
+  - WGRMCLoadoutTieHorrible
+  - WGRMCLoadoutTiePurple
+  - WGRMCLoadoutTieRed
+  # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo outfits, for every species
   - WGLoadoutMoyoAbyssHoodedCloak
   # WOLFGATE END

@@ -14,7 +14,7 @@ using Robust.Shared.Serialization.Manager;
 
 namespace Content.Server._WG.EmoteVoices;
 
-/// <summary>Gives characters the scream and laugh chosen in the creator in place of their species' own.</summary>
+/// <summary>Gives characters the scream, laugh, extra emotes and emote pitch chosen in the creator.</summary>
 /// <remarks>
 /// The voices go into the entity's loaded emote sounds, so every emote sound path (scream action, muffled emotes)
 /// plays them, while zombies and cluwnes still override them with their own sets.
@@ -44,7 +44,7 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
         if (args.Profile is not { } profile)
             return;
 
-        SetVoices(ent, EmoteVoiceRules.Chosen(profile));
+        SetVoices(ent, EmoteVoiceRules.Chosen(profile), profile.EmotePitch);
 
         if (TryComp<SpeechComponent>(ent, out var speech))
             speech.SpeechSounds = MessageSoundRules.Resolve(profile.Species, profile.MessageSound, _proto, EntityManager.ComponentFactory);
@@ -63,7 +63,7 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
     /// <summary>A clone grows from the same template, so it keeps the voices.</summary>
     private void OnCloning(Entity<EmoteVoiceComponent> ent, ref CloningEvent args)
     {
-        SetVoices(args.Target, ent.Comp.Voices);
+        SetVoices(args.Target, ent.Comp.Voices, ent.Comp.Pitch);
     }
 
     /// <summary>A clone keeps the message sound too.</summary>
@@ -81,7 +81,7 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
             || !polymorphed.Configuration.TransferHumanoidAppearance)
             return;
 
-        SetVoices(args.NewEntity, ent.Comp.Voices);
+        SetVoices(args.NewEntity, ent.Comp.Voices, ent.Comp.Pitch);
     }
 
     /// <summary>A copy of the chosen voices, or null if the entity has none.</summary>
@@ -90,21 +90,88 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
         return TryComp<EmoteVoiceComponent>(uid, out var comp) ? new List<ProtoId<EmoteVoicePrototype>>(comp.Voices) : null;
     }
 
-    /// <summary>Replaces the entity's chosen voices; none gives back the species' own sounds.</summary>
-    public void SetVoices(EntityUid uid, IEnumerable<ProtoId<EmoteVoicePrototype>> voices)
+    /// <summary>The entity's emote pitch.</summary>
+    public float GetPitch(EntityUid uid)
+    {
+        return CompOrNull<EmoteVoiceComponent>(uid)?.Pitch ?? EmoteVoiceRules.DefaultPitch;
+    }
+
+    /// <summary>Audio params at the entity's emote pitch.</summary>
+    public AudioParams AtPitch(EntityUid uid, AudioParams audioParams)
+    {
+        return audioParams.WithPitchScale(audioParams.Pitch * GetPitch(uid));
+    }
+
+    /// <summary>
+    /// The params an emote plays with at the entity's pitch, for a sound set that isn't its own; its own set is
+    /// pitched already.
+    /// </summary>
+    public AudioParams AtPitch(EntityUid uid, EmoteSoundsPrototype sounds, string emote)
+    {
+        var sound = sounds.Sounds.GetValueOrDefault(emote) ?? sounds.FallbackSound;
+        return AtPitch(uid, sounds.GeneralParams ?? sound?.Params ?? AudioParams.Default);
+    }
+
+    /// <summary>Replaces the entity's chosen voices and pitch; none at the usual pitch gives back the species' own sounds.</summary>
+    public void SetVoices(EntityUid uid,
+        IEnumerable<ProtoId<EmoteVoicePrototype>> voices,
+        float pitch = EmoteVoiceRules.DefaultPitch)
     {
         var list = new List<ProtoId<EmoteVoicePrototype>>(voices);
-        if (list.Count == 0)
+        TakeBackEmotes(uid);
+        if (list.Count == 0 && pitch.Equals(EmoteVoiceRules.DefaultPitch))
         {
             if (!RemComp<EmoteVoiceComponent>(uid))
                 return;
         }
         else
         {
-            EnsureComp<EmoteVoiceComponent>(uid).Voices = list;
+            var comp = EnsureComp<EmoteVoiceComponent>(uid);
+            comp.Voices = list;
+            comp.Pitch = pitch;
+            GrantEmotes((uid, comp));
         }
 
         Refresh(uid);
+    }
+
+    /// <summary>Lets the entity use the emotes of its extra voices, by word and in the emote menu.</summary>
+    private void GrantEmotes(Entity<EmoteVoiceComponent> ent)
+    {
+        if (!TryComp<SpeechComponent>(ent, out var speech))
+            return;
+
+        foreach (var id in ent.Comp.Voices)
+        {
+            if (!_proto.TryIndex(id, out var voice)
+                || !EmoteVoiceRules.IsExtra(voice)
+                || speech.AllowedEmotes.Contains(voice.Emote))
+                continue;
+
+            speech.AllowedEmotes.Add(voice.Emote);
+            ent.Comp.Granted.Add(voice.Emote);
+        }
+
+        if (ent.Comp.Granted.Count > 0)
+            Dirty(ent, speech);
+    }
+
+    private void TakeBackEmotes(EntityUid uid)
+    {
+        if (!TryComp<EmoteVoiceComponent>(uid, out var comp) || comp.Granted.Count == 0)
+            return;
+
+        if (TryComp<SpeechComponent>(uid, out var speech))
+        {
+            foreach (var emote in comp.Granted)
+            {
+                speech.AllowedEmotes.Remove(emote);
+            }
+
+            Dirty(uid, speech);
+        }
+
+        comp.Granted.Clear();
     }
 
     /// <summary>Reloads the species' emote sounds, then lays the chosen voices over them.</summary>
@@ -119,7 +186,7 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
         if (TryComp<EmoteVoiceComponent>(uid, out var voices) && vocal.EmoteSounds is { } species)
         {
             var sex = CompOrNull<HumanoidAppearanceComponent>(uid)?.Sex ?? Sex.Unsexed;
-            vocal.EmoteSounds = WithVoices(species, voices.Voices, sex);
+            vocal.EmoteSounds = WithVoices(species, voices.Voices, sex, voices.Pitch);
         }
 
         Dirty(uid, vocal);
@@ -128,18 +195,19 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
     /// <summary>A copy of a species' emote sounds with each voice in place of its emote's sound.</summary>
     private EmoteSoundsPrototype WithVoices(EmoteSoundsPrototype species,
         List<ProtoId<EmoteVoicePrototype>> voices,
-        Sex sex)
+        Sex sex,
+        float pitch)
     {
         // Every sound is copied, never shared with the prototype. The species' general params move onto its own
         // sounds, so they never reach a chosen voice.
         var general = species.GeneralParams;
         var voiced = _serialization.CreateCopy(species, notNullableOverride: true);
         voiced.GeneralParams = null;
-        voiced.FallbackSound = species.FallbackSound is { } fallback ? CopySound(fallback, general) : null;
+        voiced.FallbackSound = species.FallbackSound is { } fallback ? CopySound(fallback, general, pitch) : null;
         voiced.Sounds = new Dictionary<string, SoundSpecifier>();
         foreach (var (emote, sound) in species.Sounds)
         {
-            voiced.Sounds[emote] = CopySound(sound, general);
+            voiced.Sounds[emote] = CopySound(sound, general, pitch);
         }
 
         foreach (var id in voices)
@@ -148,7 +216,7 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
                 continue;
 
             if (voice.GetSound(sex) is { } sound)
-                voiced.Sounds[voice.Emote] = CopySound(sound, voice.Params);
+                voiced.Sounds[voice.Emote] = CopySound(sound, voice.Params, pitch);
             else
                 voiced.Sounds.Remove(voice.Emote);
         }
@@ -157,9 +225,10 @@ public sealed partial class EmoteVoiceSystem : EntitySystem
     }
 
     /// <summary>A new specifier for the same sound; SoundSpecifier is copied by reference, so CreateCopy would share it.</summary>
-    private static SoundSpecifier CopySound(SoundSpecifier sound, AudioParams? audioParams)
+    private static SoundSpecifier CopySound(SoundSpecifier sound, AudioParams? audioParams, float pitch)
     {
         var set = audioParams ?? sound.Params;
+        set = set.WithPitchScale(set.Pitch * pitch);
         return sound switch
         {
             SoundPathSpecifier path => new SoundPathSpecifier(path.Path, set),

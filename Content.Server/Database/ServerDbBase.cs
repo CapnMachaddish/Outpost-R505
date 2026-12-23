@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Mono.Company;
+using Content.Server._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Server._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Server._WG.Prototypes; // WOLFGATE(Prototypes)
 using Content.Server._WG.CustomItems; // WOLFGATE(CustomItems)
@@ -387,6 +388,8 @@ namespace Content.Server.Database
                 TypingIndicator = WGTypingBubbleRules.FromStored(profile.TypingIndicator), // WOLFGATE(TypingBubble)
                 MessageSound = MessageSoundRules.FromStored(profile.MessageSound), // WOLFGATE(EmoteVoices)
                 SpeechVoice = SpeechVoiceJson.FromStored(profile.SpeechVoice), // WOLFGATE(Voice)
+                ExtraEmotes = EmoteVoiceJson.ExtrasFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
+                EmotePitch = EmoteVoiceJson.PitchFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
             };
         }
 
@@ -457,6 +460,7 @@ namespace Content.Server.Database
             profile.LaughVoice = EmoteVoiceRules.ToStored(humanoid.LaughVoice); // WOLFGATE(EmoteVoices)
             profile.MessageSound = MessageSoundRules.ToStored(humanoid.MessageSound); // WOLFGATE(EmoteVoices)
             profile.SpeechVoice = SpeechVoiceJson.ToStored(humanoid.SpeechVoice); // WOLFGATE(Voice)
+            profile.SpeechVoice = EmoteVoiceJson.AddTo(profile.SpeechVoice, humanoid.ExtraEmotes, humanoid.EmotePitch); // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
 
             // WOLFGATE(Genitals) START: anatomy JSON; an unreadable column is kept as it is until the player edits anatomy.
             if (!(existingRow && humanoid.Genitals.LoadFailed))

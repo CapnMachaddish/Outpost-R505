@@ -261,7 +261,8 @@ public sealed class ContractCallInTest
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             sevastopol = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
             board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            vendor = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, sevastopol), 4.5f, 4.5f));
+            // Not a second board: offers are posted from whichever station's board is found first.
+            vendor = entMan.SpawnAttachedTo("VendingMachineCuddlyCritterVend", new EntityCoordinates(ContractFlowTest.Largest(server, sevastopol), 4.5f, 4.5f));
             mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, sevastopol), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Shopper");

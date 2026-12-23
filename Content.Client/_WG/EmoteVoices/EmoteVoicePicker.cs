@@ -6,7 +6,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.EmoteVoices;
 
-/// <summary>Creator card with a dropdown and a play button for the message sound, the scream and the laugh.</summary>
+/// <summary>
+/// Creator card with a dropdown and a play button for the message sound, the scream, the laugh and the extra emotes,
+/// and a slider for the emote pitch.
+/// </summary>
 public sealed partial class EmoteVoicePicker : PanelContainer
 {
     [Dependency] private IPrototypeManager _proto = default!;
@@ -23,10 +26,26 @@ public sealed partial class EmoteVoicePicker : PanelContainer
     /// <summary>The message sound's play button was pressed.</summary>
     public event Action? OnMessageSoundPlayPressed;
 
+    /// <summary>The extra emotes changed.</summary>
+    public event Action<List<ProtoId<EmoteVoicePrototype>>>? OnExtrasChanged;
+
+    /// <summary>An extra emote's play button was pressed.</summary>
+    public event Action<ProtoId<EmoteVoicePrototype>>? OnExtraPlayPressed;
+
+    /// <summary>The emote pitch changed.</summary>
+    public event Action<float>? OnPitchChanged;
+
     private readonly Dictionary<ProtoId<EmotePrototype>, (OptionButton Button, List<ProtoId<EmoteVoicePrototype>?> Voices)> _rows = new();
 
     private OptionButton _messageButton = default!;
     private readonly List<ProtoId<MessageSoundPrototype>?> _messageSounds = new() { null };
+
+    // Item ids index into _extras; id 0 is none.
+    private readonly List<EmoteVoicePrototype?> _extras = new() { null };
+    private readonly List<OptionButton> _extraButtons = new();
+
+    private Slider _pitch = default!;
+    private Label _pitchValue = default!;
 
     public EmoteVoicePicker()
     {
@@ -50,11 +69,90 @@ public sealed partial class EmoteVoicePicker : PanelContainer
         AddMessageRow(box);
         AddRow(box, EmoteVoiceRules.Scream, "emote-voice-scream");
         AddRow(box, EmoteVoiceRules.Laugh, "emote-voice-laugh");
+        AddPitchRow(box);
+
+        _extras.AddRange(EmoteVoiceRules.AllExtras(_proto));
+        for (var i = 0; i < EmoteVoiceRules.MaxExtras; i++)
+        {
+            AddExtraRow(box);
+        }
+    }
+
+    private void AddPitchRow(BoxContainer box)
+    {
+        var row = NewRow(Loc.GetString("emote-voice-pitch"));
+        _pitch = new Slider
+        {
+            MinValue = EmoteVoiceRules.MinPitch,
+            MaxValue = EmoteVoiceRules.MaxPitch,
+            Value = EmoteVoiceRules.DefaultPitch,
+            MinWidth = 220,
+            ToolTip = Loc.GetString("emote-voice-pitch-tooltip"),
+        };
+        _pitchValue = new Label { MinWidth = 40, Align = Label.AlignMode.Right };
+        _pitch.OnValueChanged += _ =>
+        {
+            ShowPitch();
+            // Whole percents, so the middle of the slider is exactly the usual pitch.
+            OnPitchChanged?.Invoke(MathF.Round(_pitch.Value, 2));
+        };
+        ShowPitch();
+        row.AddChild(_pitch);
+        row.AddChild(_pitchValue);
+        box.AddChild(row);
+    }
+
+    private void ShowPitch()
+    {
+        _pitchValue.Text = Loc.GetString("ui-options-value-percent", ("value", _pitch.Value));
+    }
+
+    private void AddExtraRow(BoxContainer box)
+    {
+        var row = NewRow(Loc.GetString("emote-voice-extra", ("number", _extraButtons.Count + 1)));
+        var button = new OptionButton { MinWidth = 220, ToolTip = Loc.GetString("emote-voice-extra-tooltip") };
+        for (var i = 0; i < _extras.Count; i++)
+        {
+            button.AddItem(Loc.GetString(_extras[i]?.Name ?? "emote-voice-extra-none"), i);
+        }
+
+        button.OnItemSelected += args =>
+        {
+            button.SelectId(args.Id);
+            SelectExtra(button, _extras[args.Id]);
+        };
+        row.AddChild(button);
+        row.AddChild(NewPlayButton(() =>
+        {
+            if (_extras[button.SelectedId] is { } extra)
+                OnExtraPlayPressed?.Invoke(extra.ID);
+        }));
+
+        _extraButtons.Add(button);
+        box.AddChild(row);
+    }
+
+    /// <summary>An emote has one sound, so picking a second for it clears the row that had the first.</summary>
+    private void SelectExtra(OptionButton changed, EmoteVoicePrototype? picked)
+    {
+        var extras = new List<ProtoId<EmoteVoicePrototype>>();
+        foreach (var button in _extraButtons)
+        {
+            if (button != changed && picked != null && _extras[button.SelectedId]?.Emote == picked.Emote)
+                button.SelectId(0);
+
+            if (_extras[button.SelectedId] is { } extra)
+                extras.Add(extra.ID);
+        }
+
+        OnExtrasChanged?.Invoke(extras);
+        if (picked != null)
+            OnExtraPlayPressed?.Invoke(picked.ID);
     }
 
     private void AddMessageRow(BoxContainer box)
     {
-        var row = NewRow("message-sound-label");
+        var row = NewRow(Loc.GetString("message-sound-label"));
 
         // Item ids index into _messageSounds; id 0 is the species default.
         _messageButton = new OptionButton { MinWidth = 220 };
@@ -75,7 +173,7 @@ public sealed partial class EmoteVoicePicker : PanelContainer
         box.AddChild(row);
     }
 
-    private static BoxContainer NewRow(LocId label)
+    private static BoxContainer NewRow(string label)
     {
         var row = new BoxContainer
         {
@@ -86,7 +184,7 @@ public sealed partial class EmoteVoicePicker : PanelContainer
 
         row.AddChild(new Label
         {
-            Text = Loc.GetString(label),
+            Text = label,
             VAlign = Label.VAlignMode.Center,
             StyleClasses = { "CreatorFieldLabel" },
         });
@@ -107,7 +205,7 @@ public sealed partial class EmoteVoicePicker : PanelContainer
 
     private void AddRow(BoxContainer box, ProtoId<EmotePrototype> emote, LocId label)
     {
-        var row = NewRow(label);
+        var row = NewRow(Loc.GetString(label));
 
         // Item ids index into voices; id 0 is the species default.
         var voices = new List<ProtoId<EmoteVoicePrototype>?> { null };
@@ -138,6 +236,19 @@ public sealed partial class EmoteVoicePicker : PanelContainer
             return;
 
         row.Button.SelectId(Math.Max(0, row.Voices.IndexOf(voice)));
+    }
+
+    /// <summary>Shows a profile's extra emotes and emote pitch.</summary>
+    public void SetExtras(IReadOnlyList<ProtoId<EmoteVoicePrototype>> extras, float pitch)
+    {
+        for (var i = 0; i < _extraButtons.Count; i++)
+        {
+            var index = i < extras.Count ? _extras.FindIndex(e => e?.ID == extras[i].Id) : 0;
+            _extraButtons[i].SelectId(Math.Max(0, index));
+        }
+
+        _pitch.SetValueWithoutEvent(pitch);
+        ShowPitch();
     }
 
     /// <summary>Selects a profile's message sound; null or an unknown one shows the species default.</summary>

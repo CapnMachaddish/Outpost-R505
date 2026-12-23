@@ -14,6 +14,8 @@ public sealed class WGCloneTemplate
 
     public List<ProtoId<EmoteVoicePrototype>>? EmoteVoices;
 
+    public float EmotePitch = EmoteVoiceRules.DefaultPitch;
+
     public bool HasSpeech;
 
     public ProtoId<SpeechSoundsPrototype>? SpeechSounds;

@@ -12,6 +12,7 @@
   name: LTB cannon
   description: A light tank cannon hardpoint.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 28000
   - type: WGGunExtraSounds
@@ -276,6 +277,7 @@
   name: tank grenade launcher
   description: A tank-mounted grenade launcher hardpoint.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 14000
   - type: Sprite
@@ -351,6 +353,7 @@
   name: tank TOW launcher
   description: A tank-mounted TOW launcher hardpoint.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 19600
   - type: Sprite
@@ -496,6 +499,7 @@
   name: smoke launcher
   description: A smoke launcher support attachment for a tank.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 7000
   - type: Sprite
@@ -557,6 +561,7 @@
   name: flare module
   description: A flare launcher support attachment for a tank.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 7000
   - type: Sprite
@@ -624,6 +629,7 @@
   name: DRGN flamer
   description: A DRGN flamer hardpoint.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     state: drgn_flamer
   - type: HardpointItem

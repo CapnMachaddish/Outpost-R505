@@ -37,6 +37,10 @@
   - MedicalCyberneticEyes
   - DexLeftHand
   - DexRightHand
+  # WOLFGATE(Synthetics) START: the synthetics' speed part
+  - WGOrganSurgePump
+  - WGOrganSurgeSynthHeart
+  # WOLFGATE END
 
 - type: latheRecipePack
   id: BorgLimbsStatic

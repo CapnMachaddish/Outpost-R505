@@ -156,6 +156,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (loadout != null)
             {
                 EquipRoleName(jobEntity, loadout, roleProto!);
+                EquipBorgHat(jobEntity, loadout); // WOLFGATE(Cyborgs): the hat picked in the cyborg's loadout
             }
 
             DoJobSpecials(job, jobEntity);

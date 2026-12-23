@@ -5,6 +5,7 @@
   name: mousetrap mortar
   description: Mounted mousetrap launcher.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     state: mecha_mousetrapmrtr
   - type: Gun
@@ -33,6 +34,7 @@
   name: banana mortar
   description: Mounted banana peel launcher.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     state: mecha_bananamrtr
   - type: Gun

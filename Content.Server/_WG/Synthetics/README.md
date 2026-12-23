@@ -23,6 +23,13 @@ the character's profile. Nothing keys on a species or a mob prototype.
   synthetic would otherwise pile up on its body for ever. Full, the overflow strains it and leaks into the core at half
   rate; missing or burnt out (zero integrity, then deleted), it all corrupts the core. Pulled, it vents; a welder
   restores integrity; replacements print at the exosuit fabricator.
+- **Surge pump** (`servo_surge.yml`, `WGServoSurgeSystem`): a replacement coolant pump (or synth heart) with an action
+  that runs the chassis at 1.5 times normal speed for 6 seconds, once every 60. A burst takes 10% of a full cell and 10
+  overheating, and is refused when overclocking would be. It doesn't stack: `WGServoSurgeSpeedSystem` works after every
+  other modifier and gives the surge's speed or the body's own boosted one, whichever is faster, with every slowdown applied to it. For comparison,
+  overclocking is 1.25 times for as long as charge and heat allow, and a Sandevistan is twice the speed and attack rate
+  for 8 seconds every 40 (the TSF's every 80). Printed with the other
+  cybernetics (exosuit fabricator, medical and security techfabs) after High End Surgery (tier 3).
 - **Survival box** (`survival.yml`): a synthetic body is issued `WGBoxSurvivalSynthetic` (spare cell, hydraulic
   fluid, cable, flares, crowbar, mass scanner) in every survival loadout group where an organic one gets a breather box.
 
@@ -42,10 +49,12 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.Controls.cs`](WGChassisPanelSystem.Controls.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.cs`](WGChassisPanelSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.State.cs`](WGChassisPanelSystem.State.cs)
+- [`Content.Server/_WG/Synthetics/WGChassisPanelSystem.Surge.cs`](WGChassisPanelSystem.Surge.cs)
 - [`Content.Server/_WG/Synthetics/WGChassisVacuumSystem.cs`](WGChassisVacuumSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGCoolantStarvationSystem.cs`](WGCoolantStarvationSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGLowPowerSystem.cs`](WGLowPowerSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGRadCollectorSystem.cs`](WGRadCollectorSystem.cs)
+- [`Content.Server/_WG/Synthetics/WGServoSurgeSystem.cs`](WGServoSurgeSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGSyntheticLimbSystem.cs`](WGSyntheticLimbSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGSynthManualSystem.cs`](WGSynthManualSystem.cs)
 
@@ -58,6 +67,8 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Shared/_WG/Synthetics/WGChassisPanelUi.cs`](../../../Content.Shared/_WG/Synthetics/WGChassisPanelUi.cs)
 - [`Content.Shared/_WG/Synthetics/WGLowPowerComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGLowPowerComponent.cs)
 - [`Content.Shared/_WG/Synthetics/WGRadCollectorComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGRadCollectorComponent.cs)
+- [`Content.Shared/_WG/Synthetics/WGServoSurgeComponent.cs`](../../../Content.Shared/_WG/Synthetics/WGServoSurgeComponent.cs)
+- [`Content.Shared/_WG/Synthetics/WGServoSurgeSpeedSystem.cs`](../../../Content.Shared/_WG/Synthetics/WGServoSurgeSpeedSystem.cs)
 - [`Content.Shared/_WG/Synthetics/WGSyntheticEvents.cs`](../../../Content.Shared/_WG/Synthetics/WGSyntheticEvents.cs)
 
 ### Client
@@ -85,6 +96,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSynthManualTest.cs)
@@ -100,6 +112,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Prototypes/_WG/Synthetics/hud_lines.yml`](../../../Resources/Prototypes/_WG/Synthetics/hud_lines.yml)
 - [`Resources/Prototypes/_WG/Synthetics/low_power.yml`](../../../Resources/Prototypes/_WG/Synthetics/low_power.yml)
 - [`Resources/Prototypes/_WG/Synthetics/rad_collector.yml`](../../../Resources/Prototypes/_WG/Synthetics/rad_collector.yml)
+- [`Resources/Prototypes/_WG/Synthetics/servo_surge.yml`](../../../Resources/Prototypes/_WG/Synthetics/servo_surge.yml)
 - [`Resources/Prototypes/_WG/Synthetics/survival.yml`](../../../Resources/Prototypes/_WG/Synthetics/survival.yml)
 - [`Resources/Prototypes/_WG/Synthetics/wounds.yml`](../../../Resources/Prototypes/_WG/Synthetics/wounds.yml)
 
@@ -110,6 +123,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Locale/en-US/_WG/Synthetics/chassis-panel.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/chassis-panel.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/low-power.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/low-power.ftl)
+- [`Resources/Locale/en-US/_WG/Synthetics/servo-surge.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/servo-surge.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/synthetic-limbs.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/synthetic-limbs.ftl)
 - [`Resources/Locale/en-US/_WG/Synthetics/synthetics.ftl`](../../../Resources/Locale/en-US/_WG/Synthetics/synthetics.ftl)
 
@@ -125,6 +139,9 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Server/Speech/EntitySystems/DamagedSiliconAccentSystem.cs`](../../Speech/EntitySystems/DamagedSiliconAccentSystem.cs): the chance ramps up from DamageAtStartCorruption, not from the first point of damage.
 - [`Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs`](../../../Content.Shared/_Onyx/Wounds/BodyPartFunctionalitySystem.cs): a chassis part isolated from the panel has no servos.
 - [`Content.Shared/_Onyx/Wounds/PainSystem.cs`](../../../Content.Shared/_Onyx/Wounds/PainSystem.cs): a chassis part isolated from the panel has its damage sensors off.
+- [`Content.Shared/Movement/Systems/MovementSpeedModifierSystem.cs`](../../../Content.Shared/Movement/Systems/MovementSpeedModifierSystem.cs)
+  - a surge pump replaces the boosts and keeps the slowdowns
+  - the slowdowns alone, for a surge pump, which replaces the boosts
 - [`Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs`](../../../Content.Shared/Speech/Components/DamagedSiliconAccentComponent.cs): a dead zone, so a scratched chassis still speaks clearly.
 - [`Resources/Locale/en-US/_Mono/reagents/technological.ftl`](../../../Resources/Locale/en-US/_Mono/reagents/technological.ftl): named apart from the nanites that repair a Synth
 - [`Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Body/Organs/ipc.yml): the pump processes contaminants such as Letoferol; the chassis filter flushes all else
@@ -161,7 +178,9 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Prototypes/_Onyx/Wounds/wounds.yml`](../../../Resources/Prototypes/_Onyx/Wounds/wounds.yml)
   - a limb put back by hand. Created only by WGSyntheticLimbSystem.
   - the chassis total sits beside the specific finding (dent, breach, short, overheating), so at 0.87
+- [`Resources/Prototypes/_Shitmed/Research/civilianservices.yml`](../../../Resources/Prototypes/_Shitmed/Research/civilianservices.yml): the synthetics' speed part
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): guide for repairing synthetics
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml): a synthetic body's box, in place of the breather ones
+- [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml): the synthetics' speed part
 
 <!-- WOLFGATE-GENERATED END -->

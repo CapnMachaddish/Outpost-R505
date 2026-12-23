@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._WG.HoldToAttack; // WOLFGATE(HoldToAttack)
 using Content.Client._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
 using Content.Shared._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
 using Content.Client.Gameplay;
@@ -38,6 +39,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private WGMeleeWindupInputSystem _wgWindup = default!; // WOLFGATE(MeleeCombat): a fighter's heavy blow winds up first
     [Dependency] private Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
     [Dependency] private WGMeleeCombatSystem _wgMelee = default!; // WOLFGATE(MeleeCombat): attack modes adjust reach and heavy arc
+
+    [Dependency] private WGHoldToAttackSystem _wgHold = default!; // WOLFGATE(HoldToAttack): repeats light swings while the button is held
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -95,6 +98,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                 RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
             }
         }
+
+        // WOLFGATE(HoldToAttack): with the option on, a held light attack counts as a new press once the weapon is ready
+        if (useDown == BoundKeyState.Down && altDown != BoundKeyState.Down && _wgHold.RepeatsSwing(weaponUid, weapon))
+            RaisePredictiveEvent(new StopAttackEvent(GetNetEntity(weaponUid)));
 
         if (weapon.Attacking || weapon.NextAttack > Timing.CurTime)
         {

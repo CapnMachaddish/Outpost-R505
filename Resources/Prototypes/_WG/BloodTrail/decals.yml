@@ -18,6 +18,15 @@
     state: footprint-right-bare-human
 
 - type: decal
+  id: FootprintPaw
+  showMenu: false
+  defaultCleanable: true
+  defaultSnap: false
+  sprite:
+    sprite: Effects/crayondecals.rsi
+    state: pawprint
+
+- type: decal
   id: FootprintShoes
   showMenu: false
   defaultCleanable: true

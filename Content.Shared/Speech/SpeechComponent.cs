@@ -30,8 +30,9 @@ namespace Content.Shared.Speech
         /// <summary>
         ///     What emotes allowed to use event if emote <see cref="EmotePrototype.Available"/> is false
         /// </summary>
+        // WOLFGATE(EmoteVoices): networked, so the emote menu lists the extra emotes a character picked
         [ViewVariables(VVAccess.ReadWrite)]
-        [DataField]
+        [DataField, AutoNetworkedField]
         public List<ProtoId<EmotePrototype>> AllowedEmotes = new();
 
         /// <summary>

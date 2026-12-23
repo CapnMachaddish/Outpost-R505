@@ -289,6 +289,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - collisions that arrived outside a first-time tick, handled on the next one
   - SharedGunSystem.OnShootRequest replays RequestShootEvent when repredicting instead
   - sweep copies fired this tick before physics moves them
+  - off every map its coordinates name itself, and setting those throws
   - moved to SharedGunSystem.OnShootRequest, which now replays RequestShootEvent when repredicting
   - hits go through Hit, filtered like the server and deferred off first-time ticks
   - same filter as SharedProjectileSystem.OnStartCollide, which skips predicted copies

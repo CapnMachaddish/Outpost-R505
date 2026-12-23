@@ -23,6 +23,10 @@
   - WGAutodocDefibModule
   - WGAutodocAutofixModule
   # WOLFGATE END
+  # WOLFGATE(Synthetics) START: the synthetics' speed part
+  - WGOrganSurgePump
+  - WGOrganSurgeSynthHeart
+  # WOLFGATE END
   technologyPrerequisites:
   - CyberneticEnhancements
   position: -2, 13

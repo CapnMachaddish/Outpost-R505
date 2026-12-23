@@ -7,11 +7,14 @@ A bounded queue rechecks the solution before replacing it.
 
 Blood footprints and drag trails, ported from Colonial Marines Universe's decal footprint system. A mob that touches a
 puddle on the floor is stained with its color and leaves prints as it moves until the stain runs out: footprints while
-walking (bare, shoe or pressure suit), drag marks while crawling, lying down or being hauled around critical or dead. A
+walking (bare, paw, shoe or pressure suit), drag marks while crawling, lying down or being hauled around critical or dead. A
 bleeding body picks up blood from its own puddles. Drag marks start at the full contact opacity and fade with each
 stroke. Space cleaner and a wet mop both remove these decals, even on dry tiles.
 `DecalSystem.WGAtDecalLimit` checks neighbouring chunks at the stored decal corner
 and stops at the local limit for footprints, dried blood and combat splatter.
+
+`WGPawPrints` lists the species whose bare feet leave paw prints, here and in snow. The print is the crayon paw decal's
+sprite, already in the game (tgstation, CC-BY-SA-3.0).
 
 Entry points: `PuddleFootPrintsSystem` stains any mob that starts touching a puddle, and `FootPrintsSystem` places the
 decals from the mob's `MoveEvent`. `FootPrintsSystem.Stain` is the way in for anything else that should leave a trail.
@@ -47,6 +50,10 @@ keep their original colours.
 - [`Content.Server/_WG/BloodTrail/PuddleFootPrintsSystem.cs`](PuddleFootPrintsSystem.cs)
 - [`Content.Server/_WG/BloodTrail/PuddleSystem.Drying.cs`](PuddleSystem.Drying.cs)
 - [`Content.Server/_WG/BloodTrail/WGBloodDecalSystem.cs`](WGBloodDecalSystem.cs)
+
+### Shared
+
+- [`Content.Shared/_WG/BloodTrail/WGPawPrints.cs`](../../../Content.Shared/_WG/BloodTrail/WGPawPrints.cs)
 
 ### Integration tests
 
