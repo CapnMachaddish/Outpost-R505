@@ -14304,3 +14304,10 @@ Entries:
   id: 100865
   time: '2026-12-23T14:46:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1324
+- author: mnemosynium
+  changes:
+    - type: Tweak
+      message: Bomb collars now decapitate their wearer when they detonate.
+  id: 100866
+  time: '2026-12-23T14:52:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1282
