@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.BloodTrail;
 using Content.Server._WG.Cleaning;
+using Content.Server._WG.RaceVulpkanin;
 using Content.Server.Administration.Logs;
 using Content.Server.Decals;
 using Content.Server.Fluids.EntitySystems;
@@ -336,6 +337,9 @@ public sealed partial class WGShowerSystem : EntitySystem
 
     private void ClearForensics(EntityUid uid)
     {
+        var washed = new WGScentWashedEvent();
+        RaiseLocalEvent(uid, ref washed);
+
         if (!TryComp<ForensicsComponent>(uid, out var forensics))
             return;
 

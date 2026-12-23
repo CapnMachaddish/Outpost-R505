@@ -1,0 +1,7 @@
+# Shown while a scent is being followed (WGScentTrackingSystem), with the time left. A click lets it go.
+- type: alert
+  id: WGScent
+  clickEvent: !type:WGDropScentAlertEvent
+  icons: [ /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png ]
+  name: alerts-wg-scent-name
+  description: alerts-wg-scent-desc

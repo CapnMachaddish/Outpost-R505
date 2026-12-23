@@ -1,0 +1,91 @@
+# What a nose turns up under planet ground (WGTruffleSystem).
+- type: weightedRandomEntity
+  id: WGTruffleFinds
+  weights:
+    WGFoodTruffle: 3
+    WGFoodWildRoot: 4
+    WGBaitWorm: 4
+    MaterialBones1: 2
+
+- type: entity
+  parent: FoodInjectableBase
+  id: WGFoodTruffle
+  name: truffle
+  description: A lumpy black truffle, still crumbed with soil. You smell it before you see it.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - mushroom
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 8
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 1
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/chanterelle.rsi
+    state: produce
+    color: "#7A6250"
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 30
+
+- type: entity
+  parent: FoodInjectableBase
+  id: WGFoodWildRoot
+  name: wild root
+  description: A knobbly root dug out of wild ground. It wants a long boil.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - vegetables
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 8
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 2
+  - type: Sprite
+    sprite: _WG/Farming/Crops/turnip.rsi
+    state: produce
+    color: "#B89B76"
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 15
+
+- type: reagent
+  id: WGSoupTruffle
+  name: reagent-name-wg-soup-truffle
+  desc: reagent-desc-wg-soup-truffle
+  group: Foods
+  physicalDesc: reagent-physical-desc-wg-soup
+  flavor: mushroom
+  color: "#5E4A36"
+  metabolisms:
+    Food:
+      effects:
+      - !type:SatiateHunger
+        factor: 2
+      - !type:WGMealBuff
+        traits: [ Hearty, Warming, Soothed ]
+        strength: 1.2
+        minutes: 15
+  pricePerUnit: 3
+
+- type: wgStewRecipe
+  id: WGStewTruffle
+  combine:
+  - ids: [ WGFoodTruffle ]
+    count: 1
+  - ids: [ WGFoodWildRoot, WGFoodPotatoSliced, WGFoodTurnipSliced ]
+    count: 1
+  soup: WGSoupTruffle
+  seconds: 90

@@ -29,7 +29,7 @@ species-summary-synth = Android. No air or food, runs on a battery. Shock hurts.
 species-summary-tajaran = Furred and built for cold. Fragile. Silent on bare paws.
 species-summary-thaven = Bound by Moods you have to play out. Their hits drain stamina.
 species-summary-vox = Breathes nitrogen. Oxygen is poison. Lives on internals.
-species-summary-vulpkanin = Sharp nose, dog colour vision. Burns a little easier.
+species-summary-vulpkanin = Sharp nose, warm fur, dog colour vision. Burns a little easier.
 
 # Protogen chassis. Takes extra shock.
 species-summary-protogen = The standard chassis. Armoured against blows, but shock and radiation bite.

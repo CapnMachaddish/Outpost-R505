@@ -132,6 +132,10 @@
       Female: FemaleVulpkanin
       Unsexed: MaleVulpkanin
   - type: DogVision
+  - type: WGNose # WOLFGATE(RaceVulpkanin): sniffs food, drink and bodies
+  - type: WGScentTracker # WOLFGATE(RaceVulpkanin): follows the trail of a scent
+  - type: WGPawDigger # WOLFGATE(RaceVulpkanin): digs soft ground and buries a cache
+  - type: WGTruffleNose # WOLFGATE(RaceVulpkanin): smells food under planet ground
   - type: InteractionPopup # Frontier
     successChance: 1
     interactSuccessString: pat-success-generic

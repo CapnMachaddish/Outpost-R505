@@ -5,6 +5,10 @@ A wearer-side toggle for clothing that grants stealth. `WGStealthToggleComponent
 setting across re-equips. While it is off the wearer carries `WGStealthSuppressedComponent`, which the stealth system
 checks so a revival from crit or death doesn't switch it back on.
 
+`WGCloakSystem.IsCloaked` answers whether a body is hidden right now by any kind of cloak: stealth, a modsuit's cloak, a
+ghillie suit, the RMC and xeno invisibilities, a burrow, a vent or a projected disguise. Anything that finds people should
+ask it, and a new way to hide belongs in it.
+
 Used by the Cybersun stealth hardsuit helmet, which also carries the CV-53 helmet's night vision, plus a thermal pulse.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -14,6 +18,7 @@ Used by the Cybersun stealth hardsuit helmet, which also carries the CV-53 helme
 
 ### Shared
 
+- [`Content.Shared/_WG/Stealth/WGCloakSystem.cs`](WGCloakSystem.cs)
 - [`Content.Shared/_WG/Stealth/WGStealthToggleComponent.cs`](WGStealthToggleComponent.cs)
 - [`Content.Shared/_WG/Stealth/WGStealthToggleSystem.cs`](WGStealthToggleSystem.cs)
 
