@@ -6,7 +6,27 @@ for all three is [Docs/_WG/WolfChem/DESIGN.md](../../../Docs/_WG/WolfChem/DESIGN
 raise the thermobath's heating and cooling power (`WGThermoregulatorUpgradeSystem`). `Heating` lets a lit welder or
 lighter (`WGFlameHeater`) warm an open beaker, jug or glass it is used on by 10 K or 5 K, two seconds a use.
 
+## Bar alcohol
+
+Ethanol doses `WGBarAlcohol` alongside the existing drunk timer. Blood levels of 2, 6, 9 and 12
+progressively warm the view, change sound and speech, slow movement and ease pain. After 30 seconds
+above threshold, sobering up brings a short stamina and movement hangover. Regular use builds tolerance
+and dependence. The Drinker trait starts dependent, with a hip flask of vodka or a neuroware equivalent.
+Normal alcohol is independent of adult features.
+
+A human clears 0.012 units of ethanol a second, so each unit keeps a body drunk for about 83 seconds: 8 minutes
+for a 50u bottle of beer and 17 for a 30u glass of vodka. Above 18 units it clears 0.032, which keeps spaced drinks from
+piling up. Vomiting starts at 26 units and poisoning at 30. Neuroware drinks fade at the same 0.012.
+
 ## Narcotics
+
+`WGIntoxicationSystem` selects the most advanced phase, then the greatest strength, within each
+family. `WGIntoxicationOverlay` eases each family independently. Organic and neuroware shaders
+take a weighted average of active looks from the same world image, with extra weight at overdose.
+Trails use the longest active persistence, and the crash grade applies once. Organic opioid softness
+shares the DisplayOptions focus pass. Reduced Motion freezes the drug motion and suppresses kicks
+and trails. Private drink colours and pleasure effects enter after trail capture. Chat and audio
+continue to follow the dominant high.
 
 Street drugs and what they do to a body. Each drug doses a `wgDrugProfile` (tiers with speed, traits, popups and an
 overlay, grouped into light, heavy and overdose phases; a crash; neuroware strings). A street drug's level follows the
@@ -26,7 +46,7 @@ where a reagent's old length must stay (mute toxin, chloral hydrate, fentanyl); 
 so they last as long as they used to. A profile marked `quiet` changes phase without a popup and never counts as a high of its family: the stimulant auto-injector's
 `WGCombatStabiliser` gives a light Crystal dose the heavy one's resistances for 200 seconds.
 `WGDependenceSystem` builds a per-family habit with tolerance and withdrawal, which only reaching the family's first tier ends; a meter above the withdrawal mark
-fades at a quarter of the rate, and six habit traits (stimulant, opioid, Halo, cannabis, nicotine, alcohol; the AdultContent module has a seventh) start a character dependent with a first fix in hand, a copied program stick for a neuroware host; the drinker's habit goes by how drunk the body is (tipsy or more counts, from any source), since ethanol doses no profile; cannabis and nicotine withdrawal stop at cravings. The client draws one overlay per family and tints incoming chat (`WGDrugChatSystem`) and changes world sounds (`WGDrugAudioSystem`);
+fades at a quarter of the rate, and six habit traits (stimulant, opioid, Halo, cannabis, nicotine, alcohol; the AdultContent module has a seventh) start a character dependent with a first fix in hand, a copied program stick for a neuroware host; the drinker's habit goes by how drunk the body is (tipsy or more counts, from any source), so spirits, bar drinks and program sticks all count; cannabis and nicotine withdrawal stop at cravings. The client blends the active families and tints incoming chat (`WGDrugChatSystem`) and changes world sounds (`WGDrugAudioSystem`);
 `WGDrugSpeechSystem` rushes stimulant speech and trails opioid speech off, and `WGNodSystem` makes a heavy opioid high
 nod off: the eyes shut and sound muffles for a few seconds while the body stays up and crawls (`WGNodOverlay`). `WGAnalyzerConditionsSystem` fills the health analyzer's
 Conditions tab: each drug level, held status effect, crash and habit, with the reagents behind it, their clearance
@@ -457,8 +477,14 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
   - held while it is in the blood instead of piling up each tick
   - held while it is being digested instead of piling up each tick
 - [`Resources/Prototypes/Reagents/Consumable/Drink/alcohol.yml`](../../../Resources/Prototypes/Reagents/Consumable/Drink/alcohol.yml)
-  - drunk lasts while ethanol does, so it clears at half speed to keep the old duration
-  - halved since ethanol now stays twice as long above the threshold
+  - was 0.5, drunk lasts while ethanol does and a drink lasts about twice as long as upstream
+  - track alcohol tolerance and hangovers alongside the drunk timer
+  - a very drunk body clears faster, so spaced drinks don't pile up into poisoning
+  - was 15, raised since ethanol builds up further at the slower clearance
+  - was 1, scaled to the slower clearance
+  - was -1, scaled to the slower clearance
+  - was 0.04, scaled to the slower clearance
+  - was 12, raised since ethanol builds up further at the slower clearance
   - drunkenness follows the ethanol left in the blood
 - [`Resources/Prototypes/Reagents/medicine.yml`](../../../Resources/Prototypes/Reagents/medicine.yml)
   - drunkenness follows the units in the blood

@@ -11,6 +11,7 @@ using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.Intimacy;
 using Content.Shared._WG.MarkingGlow;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid;
@@ -146,6 +147,8 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<PregnancyStageComponent, AfterAutoHandleStateEvent>(OnStageChanged);
+        SubscribeLocalEvent<PregnancyStageComponent, ComponentShutdown>(OnStageRemoved);
         SubscribeLocalEvent<GenitalsComponent, AfterAutoHandleStateEvent>(OnAfterState);
         SubscribeLocalEvent<GenitalsComponent, GenitalsVisualsChangedEvent>(OnVisualsChanged);
         SubscribeLocalEvent<GenitalsComponent, ComponentStartup>(OnStartup);
@@ -160,6 +163,11 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
 
         _consentManager.OnServerDataLoaded += RefreshAll;
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.PregnancyVisuals, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.ReproductionEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.ClimaxEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, _ => _refreshPending = true);
         Subs.CVar(_cfg, MarkingGlowCVars.Enabled, _ => _refreshPending = true);
     }
 
@@ -209,9 +217,59 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         UpdateVisuals(ent.Owner, ent.Comp1, ent.Comp2);
     }
 
+    private void OnStageChanged(Entity<PregnancyStageComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        QueueVisuals(ent.Owner);
+    }
+
+    private void OnStageRemoved(Entity<PregnancyStageComponent> ent, ref ComponentShutdown args)
+    {
+        QueueVisuals(ent.Owner);
+    }
+
+    private byte StageFor(EntityUid uid, GenitalsComponent genitals)
+    {
+        if (!_cfg.GetCVar(WolfgateCVars.PregnancyVisuals) || !WolfgateCVars.AllowsReproduction(_cfg))
+            return 0;
+
+        return _player.LocalEntity == uid
+            ? CompOrNull<PregnancyStageComponent>(uid)?.Stage ?? 0
+            : genitals.VisiblePregnancyStage;
+    }
+
+    /// <summary>Draw a temporary stage over the configured markings without changing the saved appearance.</summary>
+    public MarkingPrototype? PregnancyOverlay(EntityUid uid)
+    {
+        if (!TryComp<GenitalsComponent>(uid, out var genitals) || genitals.LifeStage > ComponentLifeStage.Running
+            || !Shows(uid))
+            return null;
+
+        var stage = StageFor(uid, genitals);
+        return stage is >= 1 and <= 4 && _proto.TryIndex<MarkingPrototype>($"Pregnant-{stage}", out var overlay)
+            ? overlay : null;
+    }
+
+    private bool HideableMarking(string id) => _genitals.Settings.AdultOnlyMarkings.Contains(id);
+
+    /// <summary>Hide adult-only overlays when the server switches off anatomy.</summary>
+    public bool HideMarking(string id, bool replacing) => (replacing || !_genitals.AnatomyEnabled) && HideableMarking(id);
+
     /// <summary>Redraws every body with anatomy, e.g. after the viewer's consent or the kill switch changed.</summary>
     public void RefreshAll()
     {
+        var bodies = EntityQueryEnumerator<HumanoidAppearanceComponent, SpriteComponent>();
+        while (bodies.MoveNext(out var body, out var humanoid, out _))
+        {
+            foreach (var list in humanoid.MarkingSet.Markings.Values)
+            {
+                if (!list.Exists(marking => HideableMarking(marking.MarkingId)))
+                    continue;
+
+                _humanoid.RefreshMarkings(body);
+                break;
+            }
+        }
+
         var query = EntityQueryEnumerator<GenitalsComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var genitals, out var sprite))
         {
@@ -251,6 +309,9 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
                 Draw(uid, genitals, sprite);
         }
     }
+
+    /// <summary>Whether a picture for others is being taken, so private effects stay out of it too.</summary>
+    internal bool PlainView => _plainHolds > 0;
 
     /// <summary>Whether this body's anatomy is drawn now: the viewer may see it, and no picture for others is being taken.</summary>
     private bool Shows(EntityUid uid)
@@ -702,8 +763,11 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
     /// <summary>Rebuilds the markings when the undergarments this viewer sees as removed change.</summary>
     private void UpdateUndergarments(EntityUid uid, GenitalsComponent genitals, UndergarmentFlags hidden)
     {
-        if (hidden == genitals.LastHiddenUndergarments)
+        var stage = Shows(uid) ? StageFor(uid, genitals) : (byte) 0;
+        if (hidden == genitals.LastHiddenUndergarments && stage == genitals.LastPregnancyStage)
             return;
+
+        genitals.LastPregnancyStage = stage;
 
         genitals.LastHiddenUndergarments = hidden;
 
@@ -779,8 +843,9 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         if (TryComp<SpriteComponent>(ent.Owner, out var sprite))
             HideAll(ent.Owner, sprite);
 
-        if (ent.Comp.LastHiddenUndergarments != UndergarmentFlags.None)
+        if (ent.Comp.LastHiddenUndergarments != UndergarmentFlags.None || ent.Comp.LastPregnancyStage != 0)
         {
+            ent.Comp.LastPregnancyStage = 0;
             ent.Comp.LastHiddenUndergarments = UndergarmentFlags.None;
             if (!_refreshing)
                 RebuildMarkings(ent.Owner);

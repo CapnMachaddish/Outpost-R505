@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.Intimacy; // WOLFGATE(Intimacy)
 using Content.Shared.Administration.Logs;
 using Content.Shared.Alert;
 using Content.Shared.CombatMode;
@@ -102,7 +103,10 @@ public sealed partial class StaminaSystem : EntitySystem
 
         var curTime = _timing.CurTime;
         var pauseTime = _metadata.GetPauseTime(uid);
-        return MathF.Max(0f, component.StaminaDamage - MathF.Max(0f, (float) (curTime - (component.NextUpdate + pauseTime)).TotalSeconds * component.Decay));
+        // WOLFGATE(Intimacy) START: use the effective decay for both the meter and recovery ticks
+        var decay = component.Decay * (CompOrNull<PregnancyStageComponent>(uid)?.Recovery ?? 1f);
+        return MathF.Max(0f, component.StaminaDamage - MathF.Max(0f, (float) (curTime - (component.NextUpdate + pauseTime)).TotalSeconds * decay));
+        // WOLFGATE END
     }
 
     private void OnRejuvenate(EntityUid uid, StaminaComponent component, RejuvenateEvent args)
@@ -401,7 +405,7 @@ public sealed partial class StaminaSystem : EntitySystem
             }
 
             comp.NextUpdate += TimeSpan.FromSeconds(1f);
-            TakeStaminaDamage(uid, -comp.Decay, comp);
+            TakeStaminaDamage(uid, -comp.Decay * (CompOrNull<PregnancyStageComponent>(uid)?.Recovery ?? 1f), comp); // WOLFGATE(Intimacy): stage-dependent natural recovery
             Dirty(uid, comp);
         }
     }

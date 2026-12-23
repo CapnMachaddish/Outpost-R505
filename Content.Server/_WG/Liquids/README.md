@@ -108,6 +108,10 @@ and dried stains. Antiseptic leaves a faint sheen that evaporates in nine second
 Stored items keep their own stain, reagent and remaining drying time. Loading a container rebuilds the visible
 coating without applying another dose.
 
+`WGCoatingVisualsSystem` also accepts local face and torso marks. They share the coating shader,
+lighting and drip effects while keeping their own drying times. Clearing them removes their drips
+and leaves the replicated stain, footwear and inventory icons alone.
+
 Wolfmed uses the same coating when a hit increases bleeding. Slashes spread blood
 to either side of the impact. At close range the weapon and gloves pick up blood
 and a lighter spray hits the exposed garment or body, even when wet.

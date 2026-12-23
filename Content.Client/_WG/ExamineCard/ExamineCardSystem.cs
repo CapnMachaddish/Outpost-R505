@@ -1,7 +1,9 @@
 using Content.Client._WG.Headshot;
 using Content.Client._WG.Wolfmed.Medical;
 using Content.Client.Examine;
+using Content.Shared._WG.CCVar;
 using Content.Shared._WG.ExamineCard;
+using Robust.Shared.Configuration;
 using Content.Shared._WG.Wolfmed.Examine;
 using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
@@ -19,6 +21,7 @@ namespace Content.Client._WG.ExamineCard;
 /// <summary>Rebuilds a character's examine tooltip around their ID card.</summary>
 public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IResourceCache _resources = default!;
@@ -59,6 +62,8 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
     {
         base.Initialize();
 
+        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnAdultContentChanged);
+        Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAdultContentChanged);
         SubscribeNetworkEvent<ExamineCardEvent>(OnCard);
         SubscribeLocalEvent<HumanoidAppearanceComponent, ClientExaminedEvent>(OnClientExamined);
         // After the headshot, so its portrait can move into the card's photo frame.
@@ -76,6 +81,18 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
 
         var detailed = _examine.IsInDetailsRange(args.Examiner, ent);
         Build(box, ent, BuildCard(ent, args.Examiner, detailed, predicted: true), new FormattedMessage());
+    }
+
+    /// <summary>Drop open descriptions and pending responses when the server disables adult content.</summary>
+    private void OnAdultContentChanged(bool enabled)
+    {
+        if (enabled)
+            return;
+
+        _nsfwOpen = false;
+        _pending = null;
+        LastShown = null;
+        _examine.DismissCard();
     }
 
     private void OnCard(ExamineCardEvent ev)
@@ -183,7 +200,7 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
             },
             Visible = _detailsOpen,
         };
-        var hasNsfw = data.NsfwText != null || data.NsfwHeadshot != null;
+        var hasNsfw = WolfgateCVars.AllowsAnatomy(_cfg) && (data.NsfwText != null || data.NsfwHeadshot != null);
         var description = SidePanel(_descriptionOpen && data.Description != null);
         var nsfw = SidePanel(_nsfwOpen && hasNsfw, ExamineCardHeartToggle.Rose);
         side.AddChild(description);

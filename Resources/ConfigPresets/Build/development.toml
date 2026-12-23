@@ -43,3 +43,23 @@ company_whitelist = false
 [wg]
 planet_networks = true
 # WOLFGATE END
+
+# WOLFGATE(Intimacy) START: expose opt-in interaction settings on development servers
+intimacy_enabled = true
+intimacy_positions = true
+intimacy_reactions = true
+intimacy_species = true
+intimacy_pairing = true
+intimacy_continuity = true
+intimacy_physiology = true
+intimacy_equipment = true
+lust_vendor = true
+urination_enabled = true
+intimacy_leaks = true
+aphrodisiacs_enabled = true
+climax_enabled = true
+intimacy_fluids = true
+knotting_enabled = true
+reproduction_enabled = true
+oviposition_enabled = true
+# WOLFGATE END

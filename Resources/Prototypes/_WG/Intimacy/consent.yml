@@ -1,0 +1,97 @@
+- type: consentToggle
+  id: WGIntimacy
+  name: Private interactions
+  description: Let opted-in adults start interactions directly within your saved boundaries. Stop, end or block for the round at any time.
+  sortKey: 0-adult-3
+  requires: GenitalMarkings
+
+- type: consentToggle
+  id: WGReproduction
+  name: Pregnancy attempts
+  description: Allow direct pregnancy attempts on routes enabled in your character settings.
+  sortKey: 0-adult-4
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGSharePregnancy
+  name: Show pregnancy
+  description: Show pregnancy to adult anatomy viewers and allow detection during health scans.
+  sortKey: 0-adult-5
+  requires: WGReproduction
+
+- type: consentToggle
+  id: WGPregnancySymptoms
+  name: Pregnancy symptoms
+  description: Receive private notices about nausea and movement.
+  sortKey: 0-adult-6
+  requires: WGReproduction
+
+- type: consentToggle
+  id: WGIntimacyFluids
+  name: Physical fluids
+  description: Allow private fluid deposits and cleanup during interactions.
+  sortKey: 0-adult-7
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGAphrodisiacs
+  name: Aphrodisiacs
+  description: Aphrodisiacs in my system affect my character, whoever gave them to me.
+  sortKey: 0-adult-8
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGIntimacyNearby
+  name: Nearby interaction effects
+  description: See and hear nearby interactions between adults.
+  sortKey: 0-adult-9
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGIntimacyNearbyChat
+  name: Nearby interaction messages
+  description: Read shared action and pose messages within one tile.
+  sortKey: 0-adult-9-chat
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGIntimacyVoice
+  name: Vocal reactions
+  description: Allow occasional sighs from your character during interactions. Discreet mode silences them.
+  sortKey: 0-adult-9-10
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGIntimacyLeaks
+  name: Gradual leakage
+  description: Release one retained unit every 12 seconds onto the floor. Puddles are public. Discreet deposits stay private.
+  sortKey: 0-adult-9-11
+  requires: WGIntimacyFluids
+
+- type: consentToggle
+  id: WGIntimacyGear
+  name: Interaction equipment
+  description: Enable held toys, wearable bells and lockable belts. You can always release your own belt.
+  sortKey: 0-adult-9-12
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGUrination
+  name: Bladder simulation
+  description: Drinks fill your bladder. Relieve yourself at toilets, in open vessels or on the floor. Spills and collected liquids are public.
+  sortKey: 0-adult-9-13
+  requires: WGIntimacyFluids
+
+- type: consentToggle
+  id: WGUrinationAccidents
+  name: Bladder accidents
+  description: At capacity, wet your outer clothing or spill onto the floor after a 30 second warning. Leave off for manual control.
+  sortKey: 0-adult-9-14
+  requires: WGUrination
+
+- type: consentToggle
+  id: WGIntimacyStrongHolds
+  name: Wall slams and neck lifts
+  description: Allow size-based wall and lift poses during private interactions. Either player can release at any time.
+  sortKey: 0-adult-9-15
+  requires: WGIntimacy

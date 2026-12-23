@@ -1,7 +1,10 @@
 using System.Linq;
 using Content.Server._WG.WolfChem.Narcotics;
+using Content.Server.Body.Components;
+using Content.Server.Body.Systems;
 using Content.Server.EntityEffects.Effects;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Drunk;
 using Content.Shared.EntityEffects;
@@ -55,6 +58,42 @@ public sealed class AlcoholTest
 
             Metabolise(2f);
             Assert.That(Left(), Is.EqualTo(100).Within(0.5), "Less ethanol doesn't cut a longer timer short.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A human liver clears a drink slowly, and faster from 18 u so that drinks don't pile up.</summary>
+    [Test]
+    public async Task ClearanceTest()
+    {
+        const int seconds = 25;
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var solutions = server.System<SharedSolutionContainerSystem>();
+        EntityUid tipsy = default;
+        EntityUid wasted = default;
+
+        float Ethanol(EntityUid mob)
+        {
+            Assert.That(solutions.TryGetSolution(mob, BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var blood));
+            return blood!.GetTotalPrototypeQuantity("Ethanol").Float();
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var bloodstream = server.System<BloodstreamSystem>();
+            tipsy = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            wasted = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(bloodstream.TryAddToChemicals(tipsy, new Solution("Ethanol", 5)));
+            Assert.That(bloodstream.TryAddToChemicals(wasted, new Solution("Ethanol", 22)));
+        });
+        await pair.RunTicksSync(server.Timing.TickRate * seconds);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(5 - Ethanol(tipsy), Is.EqualTo(0.012f * seconds).Within(0.04));
+            Assert.That(22 - Ethanol(wasted), Is.EqualTo(0.032f * seconds).Within(0.08));
         });
 
         await pair.CleanReturnAsync();

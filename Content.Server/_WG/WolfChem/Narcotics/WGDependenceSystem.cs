@@ -186,7 +186,7 @@ public sealed partial class WGDependenceSystem : EntitySystem
     private void TickFamily(Entity<WGDependenceComponent> ent, WGDrugFamily family, float seconds)
     {
         var dep = ent.Comp;
-        // Organic bodies drink ethanol, which doses no profile, so alcohol goes by how drunk the body is.
+        // Several profiles and reagents make a body drunk, so alcohol goes by how drunk it is.
         var high = family == WGDrugFamily.Alcohol
             ? _alcohol.DrunkPhase(ent) != WGDrugPhase.None
             : _intoxication.IsFamilyHigh(ent, family);
@@ -205,7 +205,7 @@ public sealed partial class WGDependenceSystem : EntitySystem
         }
         else if (family == WGDrugFamily.Alcohol && TryComp<WGDependentAlcoholComponent>(ent, out var drinker))
         {
-            // No dose tops up a drinker's meter, so being tipsy does.
+            // Drinks add little to the meter, so being tipsy tops a drinker's back up.
             meter = Math.Max(meter, drinker.Start);
         }
 

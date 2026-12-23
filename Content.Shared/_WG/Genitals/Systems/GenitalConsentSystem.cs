@@ -16,6 +16,12 @@ public abstract partial class GenitalConsentSystem : EntitySystem
     [Dependency] private SharedGenitalsSystem _genitals = default!;
     [Dependency] private MobStateSystem _mobState = default!;
 
+    /// <summary>Only a consenting client may show explicit reagent names.</summary>
+    public virtual bool CanNameFluids() => false;
+
+    /// <summary>Urine has a separate opt-in even for viewers of other fluids.</summary>
+    public virtual bool CanNameUrine() => false;
+
     /// <summary>The replicated kill switch wg.anatomy_enabled.</summary>
     public bool AnatomyEnabled => _genitals.AnatomyEnabled;
 

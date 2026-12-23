@@ -53,6 +53,65 @@
                 <RichTextLabel Name="GeneralWarning" StyleClasses="CreatorWarning" Visible="False" />
             </BoxContainer>
         </PanelContainer>
+        <PanelContainer Name="PhysiologyCard" StyleClasses="CreatorCard" HorizontalExpand="True" Visible="False">
+            <BoxContainer Name="PhysiologyRows" Orientation="Vertical" SeparationOverride="6">
+                <BoxContainer SeparationOverride="12">
+                    <Label Text="{Loc 'wg-intimacy-physiology'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
+                    <Label Text="{Loc 'wg-intimacy-preferred'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                    <OptionButton Name="PreferredIntensity" MinWidth="135" />
+                </BoxContainer>
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer Name="ReactionCard" StyleClasses="CreatorCard" HorizontalExpand="True" Visible="False">
+            <BoxContainer Name="ReactionRows" Orientation="Vertical" SeparationOverride="6">
+                <Label Text="{Loc 'wg-intimacy-reactions'}" StyleClasses="CreatorHeading" />
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer Name="FluidCard" StyleClasses="CreatorCard" HorizontalExpand="True" Visible="False">
+            <BoxContainer SeparationOverride="12">
+                <Label Text="{Loc 'wg-intimacy-fluid-heading'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
+                <OptionButton Name="FluidChoice" MinWidth="180" />
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer Name="KnottingCard" StyleClasses="CreatorCard" HorizontalExpand="True" Visible="False">
+            <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                <Label Text="{Loc 'wg-intimacy-knotting'}" StyleClasses="CreatorHeading" />
+                <BoxContainer SeparationOverride="12">
+                    <CheckBox Name="CanKnotCheck" Text="{Loc 'wg-intimacy-can-knot'}" />
+                    <CheckBox Name="CanBeKnottedCheck" Text="{Loc 'wg-intimacy-can-be-knotted'}" />
+                </BoxContainer>
+                <RichTextLabel Name="KnottingHint" />
+            </BoxContainer>
+        </PanelContainer>
+        <PanelContainer Name="PregnancyCard" StyleClasses="CreatorCard" HorizontalExpand="True" Visible="False">
+            <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                <BoxContainer SeparationOverride="12">
+                    <Label Text="{Loc 'wg-intimacy-pregnancy-heading'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
+                    <CheckBox Name="FertileCheck" Text="{Loc 'wg-intimacy-fertile'}" />
+                </BoxContainer>
+                <RichTextLabel Name="FertilityHint" />
+                <BoxContainer Name="PregnancySettings" Orientation="Vertical" SeparationOverride="6">
+                    <CheckBox Name="LayEggsCheck" Text="{Loc 'wg-intimacy-lay-eggs'}" />
+                    <RichTextLabel Name="EggHint" />
+                    <BoxContainer Name="EggColorRow" SeparationOverride="8">
+                        <Label Text="{Loc 'wg-intimacy-egg-color'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <OptionButton Name="EggColorChoice" MinWidth="180" />
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="8">
+                        <Label Text="{Loc 'wg-intimacy-chance'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <Slider Name="ChanceSlider" MinValue="0" MaxValue="100" Rounded="True" HorizontalExpand="True" VerticalAlignment="Center" />
+                        <Label Name="ChanceValue" MinWidth="55" VAlign="Center" />
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="12">
+                        <Label Text="{Loc 'wg-intimacy-routes'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <CheckBox Name="VaginalRoute" Text="{Loc 'wg-intimacy-vaginal'}" />
+                        <CheckBox Name="AnalRoute" Text="{Loc 'wg-intimacy-anal'}" />
+                        <CheckBox Name="OralRoute" Text="{Loc 'wg-intimacy-oral'}" />
+                    </BoxContainer>
+                </BoxContainer>
+                <RichTextLabel Name="FertilityStatus" StyleClasses="CreatorWarning" />
+            </BoxContainer>
+        </PanelContainer>
         <!-- Penis, with testicles as its linked option -->
         <PanelContainer StyleClasses="CreatorCard" HorizontalExpand="True">
             <BoxContainer Orientation="Vertical" SeparationOverride="6">

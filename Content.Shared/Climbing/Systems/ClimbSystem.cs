@@ -42,6 +42,9 @@ public sealed partial class ClimbSystem : VirtualController
     [Dependency] private SharedStunSystem _stunSystem = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
 
+    // WOLFGATE: self-climbing uses one tile of reach in both the panel and drag-and-drop
+    public const float SelfClimbRange = 1f;
+
     private const string ClimbingFixtureName = "climb";
     private const int ClimbingCollisionGroup = (int) (CollisionGroup.TableLayer | CollisionGroup.LowImpassable);
 
@@ -228,6 +231,11 @@ public sealed partial class ClimbSystem : VirtualController
     private void OnDoAfter(EntityUid uid, ClimbingComponent component, ClimbDoAfterEvent args)
     {
         if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
+            return;
+
+        // WOLFGATE: a moving surface can leave self-climb range during the delay
+        if (uid == args.Args.User && (!_climbableQuery.TryComp(args.Args.Target.Value, out var surface)
+            || !CanVault(surface, uid, args.Args.Target.Value, out _)))
             return;
 
         Climb(uid, args.Args.User, args.Args.Target.Value, climbing: component);
@@ -448,7 +456,10 @@ public sealed partial class ClimbSystem : VirtualController
             return false;
         }
 
-        if (!_interactionSystem.InRangeUnobstructed(user, target, component.Range))
+        // WOLFGATE: cap center distance because interaction reach measures the gap between fixtures
+        if ((_xformSystem.GetWorldPosition(target) - _xformSystem.GetWorldPosition(user)).LengthSquared()
+                > SelfClimbRange * SelfClimbRange
+            || !_interactionSystem.InRangeUnobstructed(user, target, component.Range))
         {
             reason = Loc.GetString("comp-climbable-cant-reach");
             return false;

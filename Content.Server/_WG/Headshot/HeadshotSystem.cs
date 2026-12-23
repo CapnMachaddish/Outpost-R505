@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
+using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals.Systems;
 using Content.Shared._WG.Headshot;
 using Content.Shared.Administration;
@@ -65,6 +66,8 @@ public sealed partial class HeadshotSystem : EntitySystem
         base.Initialize();
 
         _fetcher = new HeadshotFetcher(Log);
+        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnAnatomyChanged);
+        Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAnatomyChanged);
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
@@ -99,7 +102,7 @@ public sealed partial class HeadshotSystem : EntitySystem
 
         var url = ev.Profile.HeadshotUrl ?? string.Empty;
         // Like the adult description, only a body that may carry anatomy keeps it.
-        var nsfwUrl = ev.Profile.Genitals?.NsfwHeadshotUrl is { Length: > 0 } adult
+        var nsfwUrl = _genitals.AnatomyEnabled && ev.Profile.Genitals?.NsfwHeadshotUrl is { Length: > 0 } adult
                       && _genitals.IsEligible(ev.Profile.Age, ev.Profile.Species.Id)
             ? adult
             : string.Empty;
@@ -132,7 +135,7 @@ public sealed partial class HeadshotSystem : EntitySystem
         if (result.Hash == null || !TryComp<HeadshotComponent>(uid, out var headshot))
             return;
 
-        if (nsfw && headshot.NsfwUrl == url)
+        if (nsfw && _genitals.AnatomyEnabled && headshot.NsfwUrl == url)
             headshot.NsfwHash = result.Hash;
         else if (!nsfw && headshot.Url == url)
             headshot.Hash = result.Hash;
@@ -144,7 +147,7 @@ public sealed partial class HeadshotSystem : EntitySystem
     /// </summary>
     public string? ShowNsfw(EntityUid target, ICommonSession examiner)
     {
-        if (!_cfg.GetCVar(HeadshotCVars.Enabled)
+        if (!_genitals.AnatomyEnabled || !_cfg.GetCVar(HeadshotCVars.Enabled)
             || !TryComp<HeadshotComponent>(target, out var headshot)
             || headshot.NsfwHash is not { } hash)
             return null;
@@ -232,6 +235,23 @@ public sealed partial class HeadshotSystem : EntitySystem
 
         Allow(actor.PlayerSession, hash);
         RaiseNetworkEvent(new HeadshotShowEvent(GetNetEntity(ent), hash), actor.PlayerSession);
+    }
+
+    /// <summary>Revoke outstanding adult portrait downloads, leaving normal requests intact.</summary>
+    private void OnAnatomyChanged(bool enabled)
+    {
+        if (enabled)
+            return;
+
+        var query = AllEntityQuery<HeadshotComponent>();
+        while (query.MoveNext(out _, out var portrait))
+        {
+            if (portrait.NsfwHash is not { } hash)
+                continue;
+
+            foreach (var shown in _shown.Values)
+                shown.Remove(hash);
+        }
     }
 
     private void OnRequest(HeadshotRequestEvent msg, EntitySessionEventArgs args)

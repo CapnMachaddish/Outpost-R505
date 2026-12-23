@@ -686,8 +686,12 @@ namespace Content.Client.Lobby.UI
 
             #endregion Markings
 
-            // WOLFGATE(Genitals) START: anatomy tab, found by position so a tab added or moved upstream cannot shift it
-            TabContainer.SetTabTitle(GenitalsTab.GetPositionInParent(), Loc.GetString("wg-genitals-tab"));
+            // WOLFGATE(Intimacy) START: the NSFW tab includes anatomy and character preferences
+            TabContainer.SetTabTitle(GenitalsTab.GetPositionInParent(), Loc.GetString("wg-intimacy-tab"));
+            TabContainer.OnTabChanged += OnCreatorTabChanged;
+            // WOLFGATE END
+
+            // WOLFGATE(Genitals) START: keep the profile and preview in sync with anatomy edits
             GenitalEditor.OnProfileChanged += genitals =>
             {
                 Profile = Profile?.WithGenitals(genitals);
@@ -1487,6 +1491,7 @@ namespace Content.Client.Lobby.UI
             UpdateBloodChemistry(); // WOLFGATE(BloodChemistry): after the traits the species rules out are dropped
             RefreshFlavorText();
             RefreshSavedItems(); // Mono
+            RefreshCreatorTabs(); // WOLFGATE(Intimacy): reflect saved item tab changes
             ReloadPreview();
 
             if (Profile != null)
@@ -1517,8 +1522,14 @@ namespace Content.Client.Lobby.UI
 
             if (previews.Count == 0)
             {
+                // WOLFGATE(Intimacy) START: leave a disappearing page before updating the tab strip
                 if (_savedItemsTab.Parent == TabContainer)
+                {
+                    if (TabContainer.CurrentTab == _savedItemsTab.GetPositionInParent())
+                        TabContainer.CurrentTab = 0;
                     TabContainer.RemoveChild(_savedItemsTab);
+                }
+                // WOLFGATE END
 
                 return;
             }
@@ -2106,6 +2117,7 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            WatchAdultFlags(); // WOLFGATE(Intimacy): update creator tabs on live server changes
             WatchBodyRig(); // WOLFGATE(CharacterSize): refresh the profile when its body arrives
             ReloadPreview();
         }
@@ -2113,6 +2125,7 @@ namespace Content.Client.Lobby.UI
         protected override void ExitedTree()
         {
             base.ExitedTree();
+            UnwatchAdultFlags(); // WOLFGATE(Intimacy): release creator tab subscriptions
             UnwatchBodyRig(); // WOLFGATE(CharacterSize): stop listening for custom bodies
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;

@@ -42,9 +42,8 @@ public sealed partial class GenitalsSystem
     /// </remarks>
     public bool CanReceiveAnatomy(ICommonSession? session, EntityUid body)
     {
-        return session == null
-               || session.AttachedEntity == body
-               || (IsAnatomyViewer(session) && _consent.IsActivelyPresent(body));
+        return AnatomyEnabled && (session == null || session.AttachedEntity == body
+            || IsAnatomyViewer(session) && _consent.IsActivelyPresent(body));
     }
 
     /// <summary>

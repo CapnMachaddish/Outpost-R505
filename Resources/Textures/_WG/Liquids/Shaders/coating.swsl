@@ -17,6 +17,14 @@ uniform highp vec3 spot_a;
 uniform highp vec3 spot_b;
 uniform highp vec3 spot_c;
 
+// Client-local regions use the same pigment and splash pattern as a reagent stain.
+uniform highp vec4 local_body;
+uniform highp vec4 local_face;
+uniform highp vec4 local_detail;
+uniform highp vec3 local_x;
+uniform highp vec3 local_y;
+uniform highp float profile_dir;
+
 highp float speck(highp vec2 p) {
     highp vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     q += dot(q, q.yzx + 33.33);
@@ -24,10 +32,10 @@ highp float speck(highp vec2 p) {
 }
 
 // A rounded patch with a tapered run below the bead. Shift alternate rows.
-highp float blot(highp vec2 p, highp float amount) {
+highp float blot(highp vec2 p, highp float amount, highp float variation) {
     p.x += floor(p.y / 9.0) * 3.0;
     highp vec2 cell = floor(p / vec2(7.0, 9.0));
-    highp float r = speck(cell + seed);
+    highp float r = speck(cell + variation);
     highp vec2 d = mod(p, vec2(7.0, 9.0)) - vec2(2.0 + floor(3.0 * r), 5.0);
     highp float bead = 0.6 + amount * 3.4 - r * 1.8;
     highp float run = max(abs(d.x) - bead * 0.32, abs(d.y + 2.0) - 2.6 * amount);
@@ -111,34 +119,48 @@ highp vec3 acidFilm(highp vec2 pixel, highp vec4 src) {
     return mix(src.rgb, film * src.a, wet * (0.24 + 0.55 * amount));
 }
 
-highp vec3 coating(highp vec2 p, highp vec4 src) {
-    highp float side = dot(p / max(sprite_px, vec2(1.0)), face);
-    p += floor(vec2(seed, seed * 1.7));
+highp vec3 coating(highp vec2 p, highp vec4 src, highp vec3 dye, highp float density,
+        highp float variation, highp float moisture, highp float kind, highp vec2 bias) {
+    highp float side = dot(p / max(sprite_px, vec2(1.0)), bias);
+    p += floor(vec2(variation, variation * 1.7));
     highp float grain = speck(p);
-    highp float edge = min(blot(p, coverage), blot(p + vec2(13.0, 4.0), coverage * 0.72));
-    highp float mask = max(1.0 - step(0.0, edge + (grain - 0.5) * 1.4), step(1.0 - 0.20 * coverage, grain));
-    if (dot(face, face) > 0.0) {
+    highp float edge = min(blot(p, density, variation), blot(p + vec2(13.0, 4.0), density * 0.72, variation));
+    highp float mask = max(1.0 - step(0.0, edge + (grain - 0.5) * 1.4), step(1.0 - 0.20 * density, grain));
+    if (dot(bias, bias) > 0.0) {
         mask *= smoothstep(-0.15, 0.34, side + (grain - 0.5) * 0.16);
     }
     highp float lightness = dot(src.rgb, vec3(0.30, 0.55, 0.15));
-    highp vec3 ink = tint.rgb * (0.46 + lightness * 0.78);
-    highp float strength = finish == 0.0 ? 0.42 : 0.82;
-    highp float glint = step(0.82, grain) * wet;
-    if (finish == 2.0) {
-        strength = 0.25 * wet;
-        ink = mix(src.rgb * 0.68, tint.rgb, 0.32);
-    } else if (finish == 4.0) {
+    highp vec3 ink = dye * (0.46 + lightness * 0.78);
+    highp float strength = kind == 0.0 ? 0.42 : 0.82;
+    highp float glint = step(0.82, grain) * moisture;
+    if (kind == 2.0) {
+        strength = 0.25 * moisture;
+        ink = mix(src.rgb * 0.68, dye, 0.32);
+    } else if (kind == 4.0) {
         ink += vec3(0.12, 0.04, 0.16) * grain;
-    } else if (finish == 6.0) {
-        strength = 0.53 * wet;
-        mask *= wet;
-    } else if (finish == 5.0) {
-        strength = 0.16 * wet;
+    } else if (kind == 6.0) {
+        strength = 0.53 * moisture;
+        mask *= moisture;
+    } else if (kind == 5.0) {
+        strength = 0.16 * moisture;
         ink = mix(src.rgb * 0.75, vec3(0.77, 0.85, 0.90), 0.32);
         glint *= 0.45;
     }
     highp vec3 film = mix(src.rgb, ink * src.a, strength) + vec3(0.24 * glint * src.a);
     return mix(src.rgb, film, mask * step(0.01, src.a));
+}
+
+highp vec3 regionStain(highp vec2 p, highp vec4 src, highp vec4 mark, highp float variation, highp float moisture) {
+    highp float radius = length(p * vec2(0.9, 1.0));
+    if (radius > 6.0 || mark.a <= 0.0)
+        return src.rgb;
+    // Center one of the ordinary blot cells on the impact, with a tapered run below it.
+    highp float r = speck(vec2(variation));
+    highp vec2 center = vec2(2.0 + floor(3.0 * r), 5.0) - floor(vec2(variation, variation * 1.7));
+    highp vec3 pigment = coating(floor(p) + center, src, mark.rgb, mark.a,
+        variation, moisture, 0.0, vec2(0.0));
+    highp float rim = radius + speck(floor(p) + variation) - 0.5;
+    return mix(src.rgb, pigment, (1.0 - smoothstep(3.0, 5.8, rim)) * (0.65 + 0.35 * moisture));
 }
 
 void fragment() {
@@ -149,7 +171,20 @@ void fragment() {
     if (spot_a.z > 0.0 || finish == 3.0)
         rgb = acidFilm(pixel, src);
     else if (coverage > 0.0)
-        rgb = finish == 1.0 ? blood(floor(pixel), src) : coating(floor(pixel), src);
+        rgb = finish == 1.0 ? blood(floor(pixel), src) : coating(floor(pixel), src, tint.rgb,
+            coverage, seed, wet, finish, face);
+
+    if (src.a > 0.01 && (local_body.a > 0.0 || local_face.a > 0.0) && profile_dir < 1.5) {
+        highp vec3 uv = vec3(UV2, 1.0);
+        highp vec2 art = vec2(dot(uv, local_x), dot(uv, local_y));
+        if (profile_dir < 0.0)
+            art.x = -art.x;
+        highp float side = abs(profile_dir);
+        rgb = regionStain((art - vec2(side * 2.4, 0.0)) * vec2(1.0 + side * 0.45, 1.0),
+            vec4(rgb, src.a), local_body, local_detail.x, local_detail.z);
+        rgb = regionStain((art - vec2(side * 3.2, 8.0)) * vec2(1.3 + side * 0.45, 1.35),
+            vec4(rgb, src.a), local_face, local_detail.y, local_detail.w);
+    }
 
     if (boot_blood.a > 0.0 && src.a > 0.01) {
         highp vec2 local = pixel / max(sprite_px, vec2(1.0));

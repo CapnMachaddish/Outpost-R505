@@ -57,7 +57,7 @@
     gear: CigPackGreen
     hostGear: WGNeurowareStickSmoke
 
-# A drinker is satisfied by being tipsy or more. Nothing about drinking changes for anyone else.
+# A drinker is satisfied by being tipsy or more.
 - type: trait
   id: WGDependentAlcohol
   name: trait-wg-dependent-alcohol-name

@@ -3,17 +3,21 @@
 // family's artefacts, and an overdose corrupts the feed: rows of blocks slip, pixels die. The world bends the way the
 // organic high bends it. A kick flashes a frame in
 // the family's colour; a crash is a weak grey signal. Time is frozen under reduced motion.
-// Families: 0 stimulant, 1 opioid, 2 psychedelic, 3 empathogen, 4 cannabinoid, 5 combat, 8 aphrodisiac, anything else none.
+// Each channel carries intensity, heavy phase, overdose phase and kick.
 
 uniform sampler2D SCREEN_TEXTURE;
-uniform highp float family;
-uniform highp float intensity;
-uniform highp float heavy;
-uniform highp float overdose;
-uniform highp float kick;
+uniform highp vec4 stimulant;
+uniform highp vec4 opioid;
+uniform highp vec4 psychedelic;
+uniform highp vec4 empathogen;
+uniform highp vec4 cannabinoid;
+uniform highp vec4 combatDrug;
+uniform highp vec4 nicotine;
+uniform highp vec4 alcohol;
+uniform highp vec4 aphrodisiac;
 uniform highp float crash;
 uniform highp float motion;
-uniform highp float pulseRate;
+uniform highp vec2 pulseRates;
 
 highp vec3 sampleScreen(highp vec2 uv) {
     return zTextureSpec(SCREEN_TEXTURE, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
@@ -58,16 +62,15 @@ highp float wgEdge(highp vec2 uv) {
     return clamp(length(vec2(r - l, d - u)) * 4.0, 0.0, 1.0);
 }
 
-void fragment() {
-    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
+highp vec3 wgLook(highp int f, highp vec4 dose, highp float pulseRate, highp vec2 pixel) {
+    highp vec2 uv = pixel * SCREEN_PIXEL_SIZE.xy;
     highp float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
     highp float dist = length((uv - vec2(0.5)) * vec2(aspect, 1.0));
     highp float t = TIME * motion;
-    highp float i = clamp(intensity, 0.0, 1.0);
-    highp float h = clamp(heavy, 0.0, 1.0);
-    highp float o = clamp(overdose, 0.0, 1.0);
-    highp float k = clamp(kick, 0.0, 1.0);
-    int f = int(family + 0.5);
+    highp float i = dose.x;
+    highp float h = dose.y;
+    highp float o = dose.z;
+    highp float k = dose.w * motion;
     highp vec2 px = SCREEN_PIXEL_SIZE.xy;
 
     // The world bends as it does for an organic high: a little when light, fully when heavy, further in an overdose.
@@ -141,7 +144,7 @@ void fragment() {
         highp vec3 amber = mix(vec3(zGrayscale(col)), col, 0.6) * vec3(1.2, 1.0, 0.72) + vec3(0.04, 0.02, 0.0);
         col = mix(col, amber, i * (1.0 - o));
         col = mix(col, vec3(zGrayscale(col)) * vec3(0.8, 0.9, 1.1), 0.9 * o);
-        col *= 1.0 - mod(floor(FRAGCOORD.y), 2.0) * 0.12 * h;
+        col *= 1.0 - mod(floor(pixel.y), 2.0) * 0.12 * h;
         highp float standby = motion > 0.5 ? smoothstep(0.55, 1.0, sin(t * 0.5)) : 0.3;
         col *= 1.0 - standby * 0.45 * o;
     } else if (f == 2) {
@@ -185,6 +188,12 @@ void fragment() {
         col = mix(col, phosphor, (0.3 + 0.35 * h + 0.35 * o) * i);
         col *= 1.0 + 0.15 * smoothstep(0.85, 1.0, sin(uv.y * 3.0 + t * 0.6)) * h;
         col *= 1.0 - smoothstep(0.45, 0.85, dist) * 0.35 * i;
+    } else if (f == 7) {
+        // Alcohol leaves an amber ghost on the synthetic feed.
+        highp vec3 ghost = sampleScreen(p + vec2(0.008 * i * motion, 0.0));
+        col = mix(col, ghost, 0.3 * h);
+        col *= mix(vec3(1.0), vec3(1.12, 1.03, 0.8), i);
+        flash = vec3(1.0, 0.78, 0.45);
     } else if (f == 5) {
         // Combat: targeting. Light: outside a centre circle the feed drops to red traced edges. Heavy: the circle
         // tightens with the pulse and a range grid shows. Overdose: it shrinks to a point, static outside.
@@ -196,7 +205,7 @@ void fragment() {
         col = mix(col, wire, outer * (0.6 + 0.35 * h));
         highp vec2 cell = abs(fract(uv / (px * 32.0)) - 0.5);
         col += vec3(0.4, 0.05, 0.05) * step(0.47, max(cell.x, cell.y)) * outer * 0.4 * h;
-        highp float snow = wgHash(FRAGCOORD.xy + vec2(floor(t * 24.0) * 7.0));
+        highp float snow = wgHash(pixel + vec2(floor(t * 24.0) * 7.0));
         col = mix(col, vec3(snow * 0.5, 0.0, 0.0), outer * 0.5 * o);
     } else if (f == 8) {
         // Aphrodisiac: the empathogen's bloom, over a magenta heat map in an overdose.
@@ -218,20 +227,49 @@ void fragment() {
     }
 
     // Scanlines under every program, deeper with the phase.
-    highp float scan = 0.5 + 0.5 * sin(FRAGCOORD.y * 3.14159);
+    highp float scan = 0.5 + 0.5 * sin(pixel.y * 3.14159);
     col *= 1.0 - scan * (0.04 + 0.06 * h + 0.06 * o) * i;
 
     // Dead pixels flicker in an overdose.
-    highp float noise = wgHash(FRAGCOORD.xy * 0.37 + vec2(frame * 13.0));
+    highp float noise = wgHash(pixel * 0.37 + vec2(frame * 13.0));
     col = mix(col, vec3(noise), step(0.985, noise) * o);
 
     // The kick: a frame flashed in the family's colour.
     col = mix(col, flash, k * k * mix(0.15, 0.45, motion));
 
-    // Crash: a weak signal, grey, dim and snowy.
-    highp float c = clamp(crash, 0.0, 1.0);
-    col = mix(col, vec3(zGrayscale(col)), c * 0.8) * (1.0 - 0.25 * c);
-    col = mix(col, vec3(noise), 0.08 * c);
+    return col;
+}
 
-    COLOR = vec4(col, 1.0);
+void fragment() {
+    highp vec3 total = vec3(0.0);
+    highp float weight = 0.0;
+    // Evaluate only visible families, all against the same source. Blend once, then apply the crash.
+    for (int f = 0; f < 9; f++) {
+        highp vec4 dose = stimulant;
+        if (f == 1) dose = opioid;
+        if (f == 2) dose = psychedelic;
+        if (f == 3) dose = empathogen;
+        if (f == 4) dose = cannabinoid;
+        if (f == 5) dose = combatDrug;
+        if (f == 6) dose = nicotine;
+        if (f == 7) dose = alcohol;
+        if (f == 8) dose = aphrodisiac;
+        if (dose.x >= 0.005) {
+            highp float pulse = f == 5 ? pulseRates.y : pulseRates.x;
+            highp float share = dose.x * (1.0 + 0.25 * dose.z);
+            total += clamp(wgLook(f, dose, pulse, FRAGCOORD.xy), 0.0, 1.0) * share;
+            weight += share;
+        }
+    }
+
+    highp vec3 scene = total / max(weight, 0.001);
+    if (weight < 0.08) {
+        highp vec3 source = sampleScreen(FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy).rgb;
+        scene = mix(source, scene, smoothstep(0.0, 0.08, weight));
+    }
+    highp float grey = clamp(crash, 0.0, 1.0);
+    scene = mix(scene, vec3(zGrayscale(scene)), grey * 0.8) * (1.0 - 0.25 * grey);
+    highp float snow = wgHash(FRAGCOORD.xy * 0.37 + vec2(floor(TIME * motion * 8.0) * 13.0));
+    scene = mix(scene, vec3(snow), 0.08 * grey);
+    COLOR = vec4(scene, 1.0);
 }

@@ -46,4 +46,4 @@ public readonly record struct WGSuppressTasteEvent(TimeSpan Duration);
 
 /// <summary>Raised on whoever just drank a sip, with what went down.</summary>
 [ByRefEvent]
-public readonly record struct WGDrankEvent(EntityUid Drink, Solution Drunk);
+public readonly record struct WGDrankEvent(EntityUid Drink, Solution Drunk, bool Forced = false);

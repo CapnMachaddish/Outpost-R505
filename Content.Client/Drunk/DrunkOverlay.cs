@@ -25,6 +25,7 @@ public sealed partial class DrunkOverlay : Overlay
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IEntitySystemManager _sysMan = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Robust.Shared.Configuration.IConfigurationManager _config = default!; // WOLFGATE(DisplayOptions): Read Reduced Motion
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -73,6 +74,11 @@ public sealed partial class DrunkOverlay : Overlay
 
         if (args.Viewport.Eye != eyeComp.Eye)
             return false;
+
+        // WOLFGATE(DisplayOptions) START: Skip the moving double image under Reduced Motion
+        if (_config.GetCVar(Content.Shared.CCVar.CCVars.ReducedMotion))
+            return false;
+        // WOLFGATE END
 
         var visualPower = CurrentBoozePower;
         if (_entityManager.TryGetComponent(_playerManager.LocalEntity, out Content.Shared.Traits.Assorted.AlcoholToleranceComponent? tolerance))

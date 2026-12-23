@@ -157,6 +157,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
 
         OpenUserInterface(args.User, uid);
         BeginAnalyzingEntity(uid, args.Target.Value);
+        _wgPregnancy.Scan(args.User, args.Target.Value); // WOLFGATE(Intimacy): privately report authorized pregnancy scans
         args.Handled = true;
     }
 

@@ -175,12 +175,22 @@
   meltingPoint: -114.1
   metabolisms:
     Alcohol:
-      metabolismRate: 0.25 # WOLFGATE(WolfChem): drunk lasts while ethanol does, so it clears at half speed to keep the old duration
+      metabolismRate: 0.12 # WOLFGATE(WolfChem): was 0.5, drunk lasts while ethanol does and a drink lasts about twice as long as upstream
       effects:
+      # WOLFGATE(WolfChem): track alcohol tolerance and hangovers alongside the drunk timer
+      - !type:WGDose
+        profile: WGBarAlcohol
+      # WOLFGATE(WolfChem): a very drunk body clears faster, so spaced drinks don't pile up into poisoning
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentThreshold
+          min: 18
+        reagent: Ethanol
+        amount: -0.02
       - !type:HealthChange
         conditions:
         - !type:ReagentThreshold
-          min: 15
+          min: 30 # WOLFGATE(WolfChem): was 15, raised since ethanol builds up further at the slower clearance
         - !type:OrganType
           type: Dwarf
           shouldHave: false
@@ -189,7 +199,7 @@
           shouldHave: false
         damage:
           types:
-            Poison: 0.5 # WOLFGATE(WolfChem): halved since ethanol now stays twice as long above the threshold
+            Poison: 0.25 # WOLFGATE(WolfChem): was 1, scaled to the slower clearance
       # dwarves take less toxin damage and heal a marginal amount of brute
       # - !type:HealthChange
       #   conditions:
@@ -208,7 +218,7 @@
           type: Dwarf
         damage:
           groups:
-            Brute: -0.5 # WOLFGATE(WolfChem): halved since ethanol now stays twice as long above the threshold
+            Brute: -0.25 # WOLFGATE(WolfChem): was -1, scaled to the slower clearance
       - !type:HealthChange
         conditions:
         - !type:ReagentThreshold
@@ -217,13 +227,13 @@
           type: Yowie
         damage:
           groups:
-            Brute: -0.5 # WOLFGATE(WolfChem): halved since ethanol now stays twice as long above the threshold
+            Brute: -0.25 # WOLFGATE(WolfChem): was -1, scaled to the slower clearance
       - !type:ChemVomit
-        probability: 0.02 # WOLFGATE(WolfChem): halved since ethanol now stays twice as long above the threshold
+        probability: 0.01 # WOLFGATE(WolfChem): was 0.04, scaled to the slower clearance
         conditions:
         - !type:ReagentThreshold
           reagent: Ethanol
-          min: 12
+          min: 26 # WOLFGATE(WolfChem): was 12, raised since ethanol builds up further at the slower clearance
         # dwarves immune to vomiting from alcohol
         - !type:OrganType
           type: Dwarf

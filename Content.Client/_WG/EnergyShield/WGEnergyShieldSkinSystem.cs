@@ -238,7 +238,7 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
     /// any character scale, zoom or position. Mirrors how the engine sizes and places that box around the sprite. Also
     /// used by other skins drawn with this shader, such as the Moyo's cooling field.
     /// </summary>
-    public void PlaceSprite(EntityUid ent, BeforePostShaderRenderEvent args, bool entitySpace = false)
+    public void PlaceSprite(EntityUid ent, BeforePostShaderRenderEvent args, bool entitySpace = false, bool localPixels = false)
     {
         var sprite = args.Sprite;
         var scale = Vector2.Abs(sprite.Scale);
@@ -257,6 +257,23 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
             return;
 
         var topLeft = (Vector2i) bounds.Center - size / 2;
+
+        // Region masks need native pixels even when another effect uses the full bounds or entity space.
+        if (localPixels)
+        {
+            var turn = sprite.NoRotation ? -eyeRotation : rotation;
+            if (!sprite.NoRotation && sprite.SnapCardinals)
+                turn -= (rotation + eyeRotation).RoundToCardinalAngle();
+            var relative = toScreen;
+            relative.Translation = Vector2.Transform(position, toScreen) - topLeft;
+            var draw = sprite.LocalMatrix * Matrix3x2.CreateRotation((float) turn.Theta) * relative;
+            if (!Matrix3x2.Invert(draw, out var inverse))
+                return;
+            var uvToArt = new Matrix3x2(size.X, 0, 0, -size.Y, 0, size.Y) * inverse
+                * Matrix3x2.CreateScale(EyeManager.PixelsPerMeter);
+            args.Shader.SetParameter("local_x", new Vector3(uvToArt.M11, uvToArt.M21, uvToArt.M31));
+            args.Shader.SetParameter("local_y", new Vector3(uvToArt.M12, uvToArt.M22, uvToArt.M32));
+        }
 
         // Physical impacts rotate about the entity origin, independent of sprite padding and turret overhang.
         if (entitySpace)

@@ -424,6 +424,10 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - the attempt repeats every tick while the trigger is held
 - [`Content.Shared/CCVar/CCVars.Game.cs`](../../Content.Shared/CCVar/CCVars.Game.cs): off, froze round end for 45 s at 90 players
 - [`Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs`](../../Content.Shared/Chemistry/EntitySystems/SharedSolutionContainerSystem.cs): an emptied glass drops its last drink's sprite
+- [`Content.Shared/Climbing/Systems/ClimbSystem.cs`](../../Content.Shared/Climbing/Systems/ClimbSystem.cs)
+  - self-climbing uses one tile of reach in both the panel and drag-and-drop
+  - a moving surface can leave self-climb range during the delay
+  - cap center distance because interaction reach measures the gap between fixtures
 - [`Content.Shared/Clothing/EntitySystems/HideLayerClothingSystem.cs`](../../Content.Shared/Clothing/EntitySystems/HideLayerClothingSystem.cs)
   - a modsuit seal adds and removes this on a worn helmet, which raises no equip events
   - layers follow the component while the clothing is worn

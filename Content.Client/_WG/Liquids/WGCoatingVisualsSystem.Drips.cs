@@ -39,13 +39,25 @@ public sealed partial class WGCoatingVisualsSystem
     }
 
     /// <summary>Use the visible liquid colour before falling back to residual pool water or rain.</summary>
-    private bool DripTint(EntityUid uid, out Color tint)
+    private bool DripTint(EntityUid uid, out Color tint, out EntityUid? localSource)
     {
+        localSource = null;
         var mark = CompOrNull<WGCoatingComponent>(uid)?.Visible ?? default;
         if (mark.Soaked(_time.CurTime))
         {
             tint = mark.Tint;
             return true;
+        }
+
+        if (_local.TryGetValue(uid, out var regions))
+        {
+            var local = regions.Body.Soaked(_time.CurTime) ? regions.Body : regions.Face;
+            if (local.Soaked(_time.CurTime))
+            {
+                tint = local.Tint;
+                localSource = uid;
+                return true;
+            }
         }
 
         if (_immersion.TryGetValue(uid, out var wet) && wet.Soaked(_time.CurTime))
@@ -66,7 +78,7 @@ public sealed partial class WGCoatingVisualsSystem
         _nextDrop = now + TimeSpan.FromSeconds(0.65);
         foreach (var uid in _dripping)
         {
-            if (TerminatingOrDeleted(uid) || !DripTint(uid, out var tint))
+            if (TerminatingOrDeleted(uid) || !DripTint(uid, out var tint, out var localSource))
             {
                 _finished.Add(uid);
                 continue;
@@ -82,7 +94,7 @@ public sealed partial class WGCoatingVisualsSystem
             // Vary the side and release time without a timer or entity per droplet.
             var phase = uid.GetHashCode() * 0.73f + (float) (now.TotalSeconds % 600) * 4f;
             var offset = new Vector2(MathF.Sin(phase) * 0.19f, MathF.Cos(phase * 2f) * 0.08f);
-            _splash.Drip(grid, xf.LocalPosition + offset, tint, now + TimeSpan.FromSeconds(0.12 * (1 + MathF.Cos(phase))));
+            _splash.Drip(grid, xf.LocalPosition + offset, tint, now + TimeSpan.FromSeconds(0.12 * (1 + MathF.Cos(phase))), localSource);
         }
         foreach (var uid in _finished)
         {

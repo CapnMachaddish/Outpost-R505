@@ -1,0 +1,36 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp float reach;
+uniform highp float focusLoss;
+uniform highp float saturationLift;
+uniform highp vec3 edgeTint;
+uniform highp vec3 midTint;
+uniform highp vec3 lightTint;
+
+void fragment() {
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 p = uv * 2.0 - vec2(1.0);
+    highp float edge = dot(p, p) * 0.5;
+    highp vec3 scene = zTextureSpec(SCREEN_TEXTURE, uv).rgb;
+
+    // Keep the centre legible as the periphery softens.
+    if (focusLoss > 0.001) {
+        highp float peripheral = smoothstep(0.01, 0.66, edge);
+        highp vec2 delta = SCREEN_PIXEL_SIZE * (0.65 + 1.65 * peripheral) * focusLoss;
+        highp vec2 diagonal = vec2(delta.x, -delta.y);
+        highp vec3 soft = zTextureSpec(SCREEN_TEXTURE, uv + delta).rgb
+            + zTextureSpec(SCREEN_TEXTURE, uv - delta).rgb
+            + zTextureSpec(SCREEN_TEXTURE, uv + diagonal).rgb
+            + zTextureSpec(SCREEN_TEXTURE, uv - diagonal).rgb;
+        scene = mix(scene, soft * 0.25, focusLoss * (0.24 + 0.49 * peripheral));
+    }
+
+    highp float luma = dot(scene, vec3(0.2126, 0.7152, 0.0722));
+    scene = mix(vec3(luma), scene, 1.0 + saturationLift);
+    highp float veil = smoothstep(0.69 - 0.61 * reach, 1.0 - 0.27 * reach, edge);
+    highp float lights = smoothstep(0.12, 0.84, luma);
+    highp vec3 grade = midTint * (1.0 - lights) + lightTint * lights;
+    scene += (vec3(1.0) - scene) * min(grade + edgeTint * veil, vec3(0.42));
+    COLOR = vec4(clamp(scene, 0.0, 1.0), 1.0);
+}

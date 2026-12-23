@@ -28,6 +28,7 @@ public sealed partial class WGDrugChatSystem : EntitySystem
     private static readonly Dictionary<WGDrugFamily, Color> Tints = new()
     {
         [WGDrugFamily.Opioid] = Color.FromHex("#8f98ab"),
+        [WGDrugFamily.Alcohol] = Color.FromHex("#ffcf99"),
         [WGDrugFamily.Empathogen] = Color.FromHex("#ffa8cc"),
         [WGDrugFamily.Cannabinoid] = Color.FromHex("#b4dca0"),
         [WGDrugFamily.Aphrodisiac] = Color.FromHex("#ff80b7"),

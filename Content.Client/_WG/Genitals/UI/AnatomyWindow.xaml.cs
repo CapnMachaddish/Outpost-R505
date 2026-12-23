@@ -234,7 +234,7 @@ public sealed partial class AnatomyWindow : FancyWindow
             if (ent.Comp.HasExternalOrgan(slot))
             {
                 anyExternal = true;
-                status = Status(ent, slot, coverageSystem.GetExposure(ent, slot, coverage));
+                status = Status(_entMan, ent, slot, coverageSystem.GetExposure(ent, slot, coverage));
             }
 
             _rows[slot].Update(Describe(ent.Comp, slot), status, ent.Comp.Visibility.Get(slot));
@@ -294,7 +294,7 @@ public sealed partial class AnatomyWindow : FancyWindow
     }
 
     /// <summary>Status line from the shared coverage function: hidden, exposed, shown through, or what covers it.</summary>
-    private string Status(Entity<GenitalsComponent> ent, GenitalSlot slot, GenitalExposure exposure)
+    internal static string Status(IEntityManager entities, Entity<GenitalsComponent> ent, GenitalSlot slot, GenitalExposure exposure)
     {
         string status;
         if (ent.Comp.Visibility.Get(slot) == GenitalVisibility.AlwaysHidden)
@@ -303,7 +303,7 @@ public sealed partial class AnatomyWindow : FancyWindow
             status = Loc.GetString(exposure.Layer == GenitalLayerSet.Over ? "wg-anatomy-status-through" : "wg-anatomy-status-exposed");
         else if (exposure.Layer == GenitalLayerSet.BelowClothing)
             status = Loc.GetString("wg-anatomy-status-under");
-        else if (exposure.CoveredBy is { } item && _entMan.TryGetComponent<MetaDataComponent>(item, out var meta))
+        else if (exposure.CoveredBy is { } item && entities.TryGetComponent<MetaDataComponent>(item, out var meta))
             status = Loc.GetString("wg-anatomy-status-covered", ("item", meta.EntityName));
         else if (exposure.CoveredByUndergarment)
             status = Loc.GetString("wg-anatomy-status-undergarment");

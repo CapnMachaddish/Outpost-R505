@@ -221,6 +221,8 @@
                 <RichTextLabel Name="WarningLabel" StyleClasses="CreatorWarning" />
             </BoxContainer>
         </PanelContainer>
+        <!-- WOLFGATE(Intimacy): independently coloured NSFW tab -->
+        <WrapContainer Name="CreatorTabStrip" SeparationOverride="3" CrossSeparationOverride="3" HorizontalExpand="True" />
         <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="CreatorTabs">
             <!-- Species -->
             <BoxContainer Orientation="Vertical">
@@ -438,7 +440,7 @@
                     </BoxContainer>
                 </ScrollContainer>
             </BoxContainer>
-            <!-- WOLFGATE(Genitals): anatomy tab (xmlns:wgg), appended last so tabs 0-5 keep their indices -->
+            <!-- WOLFGATE(Genitals): the NSFW tab hosts the anatomy editor (xmlns:wgg) -->
             <BoxContainer Name="GenitalsTab" Orientation="Vertical" Margin="8">
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <wgg:WolfgateGenitalEditor Name="GenitalEditor" HorizontalExpand="True" />

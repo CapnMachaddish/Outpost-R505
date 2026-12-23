@@ -48,6 +48,7 @@ public sealed partial class WGShowerSystem : EntitySystem
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private WGDecalCleaningSystem _cleaning = default!;
+    [Dependency] private Content.Server._WG.Intimacy.IntimacyFluidSystem _fluids = default!; // WOLFGATE(Intimacy)
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private DecalSystem _decal = default!;
     [Dependency] private Content.Server._WG.Liquids.WGCoatingSystem _coats = default!;
@@ -324,6 +325,7 @@ public sealed partial class WGShowerSystem : EntitySystem
     private void Scrub(EntityUid target)
     {
         _coats.Wash(target);
+        _fluids.Wash(target); // WOLFGATE(Intimacy): clean showers remove exposed deposits
         ClearForensics(target);
         foreach (var item in _inventory.GetHandOrInventoryEntities(target))
         {

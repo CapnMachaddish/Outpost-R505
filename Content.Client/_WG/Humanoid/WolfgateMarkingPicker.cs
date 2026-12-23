@@ -3,8 +3,11 @@ using System.Numerics;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
+using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.MarkingGlow;
 using Content.Shared._WG.Species;
+using Robust.Shared.Configuration;
 using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -26,6 +29,7 @@ namespace Content.Client._WG.Humanoid;
 /// </summary>
 public sealed partial class WolfgateMarkingPicker : BoxContainer
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private MarkingManager _markingManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
@@ -200,6 +204,32 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             _hiddenMarkings = value;
             Populate(_search.Text);
         }
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _cfg.OnValueChanged(WolfgateCVars.NsfwEnabled, OnAdultFlag);
+        _cfg.OnValueChanged(WolfgateCVars.AnatomyEnabled, OnAdultFlag);
+    }
+
+    protected override void ExitedTree()
+    {
+        _cfg.UnsubValueChanged(WolfgateCVars.NsfwEnabled, OnAdultFlag);
+        _cfg.UnsubValueChanged(WolfgateCVars.AnatomyEnabled, OnAdultFlag);
+        base.ExitedTree();
+    }
+
+    private void OnAdultFlag(bool value)
+    {
+        Populate(_search.Text);
+        PopulateUsed();
+    }
+
+    private bool HiddenByServer(string id)
+    {
+        return !WolfgateCVars.AllowsAnatomy(_cfg)
+            && GenitalProfileValidator.GetSettings(_prototypeManager).AdultOnlyMarkings.Contains(id);
     }
 
     public WolfgateMarkingPicker()
@@ -447,7 +477,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     {
         var valid = _allCategories.Where(c => !_ignoreCategories.Contains(c))
             .SelectMany(c => GetMarkings(c).Values)
-            .Where(m => !_hiddenMarkings.Contains(m.ID))
+            .Where(m => !_hiddenMarkings.Contains(m.ID) && !HiddenByServer(m.ID))
             .Where(m => MismatchedPartsRules.Drawable(m, _species, _prototypeManager));
         return IgnoreSpecies || MismatchedParts ? WithoutCopies(valid) : valid;
     }
@@ -809,7 +839,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
             var stack = new List<(Marking marking, MarkingPrototype proto)>();
             foreach (var marking in _current.GetReverseEnumerator(category))
             {
-                if (_markingManager.TryGetMarking(marking, out var proto) && Tab(proto) == _part)
+                if (!HiddenByServer(marking.MarkingId) && _markingManager.TryGetMarking(marking, out var proto) && Tab(proto) == _part)
                     stack.Add((marking, proto));
             }
 

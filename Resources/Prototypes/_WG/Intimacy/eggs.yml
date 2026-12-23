@@ -1,0 +1,58 @@
+- type: entity
+  id: WGInertEgg
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/egg.rsi
+    state: white
+  - type: Item
+    size: Tiny
+
+- type: entity
+  id: WGInertEggCream
+  parent: WGInertEgg
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: icon
+
+- type: entity
+  id: WGInertEggBlue
+  parent: WGInertEgg
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: blue
+  - type: Item
+    heldPrefix: blue
+
+- type: entity
+  id: WGInertEggGreen
+  parent: WGInertEgg
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: green
+  - type: Item
+    heldPrefix: green
+
+- type: entity
+  id: WGInertEggPurple
+  parent: WGInertEgg
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: purple
+  - type: Item
+    heldPrefix: purple
+
+- type: entity
+  id: WGInertEggRed
+  parent: WGInertEgg
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: red
+  - type: Item
+    heldPrefix: red
