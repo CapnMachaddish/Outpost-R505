@@ -14428,3 +14428,20 @@ Entries:
   id: 100873
   time: '2026-12-23T15:23:02.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1366
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added The Powder Toy, a falling-sand physics game. It is in the Gamehub
+        on your PDA.
+    - type: Add
+      message: >-
+        Added a Games button to the lobby, so you can play Freedoom and The
+        Powder Toy while you wait.
+    - type: Add
+      message: >-
+        Added a Powder Toy gallery where you can share your creations, search
+        and open other players' and give them a +1.
+  id: 100874
+  time: '2026-12-23T16:19:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1337
