@@ -14084,3 +14084,26 @@ Entries:
   id: 100855
   time: '2026-12-23T04:49:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1302
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: AIs can fly from the cockpit.
+    - type: Add
+      message: AIs can choose their hologram.
+    - type: Add
+      message: With the camera lights on, a light follows an AI's cursor.
+    - type: Tweak
+      message: The mobile drydock console has an AI wire.
+    - type: Fix
+      message: AIs can use drydock consoles.
+    - type: Fix
+      message: The TSFMC and PDV AIs can use their station administration consoles.
+    - type: Fix
+      message: AIs can reach borgs they have driven before on planets.
+    - type: Fix
+      message: An AI's view no longer rubber-bands after a long body camera session.
+    - type: Fix
+      message: An AI's photos no longer show its own eye marker.
+  id: 100856
+  time: '2026-12-23T05:45:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1315
