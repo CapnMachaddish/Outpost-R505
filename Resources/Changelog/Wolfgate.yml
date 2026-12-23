@@ -14027,3 +14027,27 @@ Entries:
   id: 100853
   time: '2026-12-23T03:46:12.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1330
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Company ranks can branch. The Ranks tab draws them as a tree, where you
+        click a rank to edit it, choose which rank it answers to or add one
+        under it.
+    - type: Tweak
+      message: >-
+        A company rank manages only the ranks below it on its own branch.
+        Existing companies keep their ranks in one line until someone changes
+        them.
+    - type: Tweak
+      message: >-
+        Company ranks in one line are reordered with "Answers to". Move left and
+        Move right replace Up and Down, and only swap ranks that answer to the
+        same rank.
+    - type: Tweak
+      message: >-
+        New company members start at the rank furthest from the owner, or the
+        last of those if several are as far.
+  id: 100854
+  time: '2026-12-23T04:24:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1334
