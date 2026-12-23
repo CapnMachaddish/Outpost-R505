@@ -14130,3 +14130,13 @@ Entries:
   id: 100858
   time: '2026-12-23T06:56:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1338
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        When the server is full and players are waiting in the queue, players
+        who sit inactive in the lobby for 10 minutes are disconnected to make
+        room. A warning comes a minute before.
+  id: 100859
+  time: '2026-12-23T07:31:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1339
