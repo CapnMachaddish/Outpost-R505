@@ -1,4 +1,5 @@
 wg-chat-input-compose-tooltip = Open a bigger editor for long messages. Click again to close it.
+wg-chat-input-emoji-tooltip = Add an emoji. Emoji work in LOOC and OOC.
 wg-chat-input-help-tooltip = Prefixes, keys and formatting.
 wg-chat-input-filter-tooltip = Choose which channels this tab shows, and which words get a message highlighted.
 

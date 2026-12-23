@@ -192,6 +192,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         LanguagePrototype? languageOverride = null // Einstein Engines - Language
         )
     {
+        message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message); // WOLFGATE(NanoChat): emoji are for ColoTalk, OOC and LOOC
         if (HasComp<GhostComponent>(source) && !HasComp<WGManifestedComponent>(source)) // WOLFGATE(AdminObserver): a manifested admin observer speaks in character
         {
             // Ghosts can only send dead chat messages, so we'll forward it to InGame OOC.
@@ -347,6 +348,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null
         )
     {
+        if (type != InGameOOCChatType.Looc) message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message); // WOLFGATE(NanoChat): emoji are for ColoTalk, OOC and LOOC
         // WOLFGATE(ChatLimits): LOOC takes the in-character length limit; dead chat keeps the OOC one
         if (!CanSendInGame(message, shell, player, type == InGameOOCChatType.Looc ? _configurationManager.GetCVar(WGChatLimitCVars.IcMaxMessageLength) : null))
             return;
@@ -383,6 +385,15 @@ public sealed partial class ChatSystem : SharedChatSystem
         // If crit player LOOC is disabled, don't send the message at all.
         if (!_critLoocEnabled && _mobStateSystem.IsCritical(source))
             return;
+
+        // WOLFGATE(NanoChat) START: LOOC sent on to dead chat loses its emoji
+        if (sendType == InGameOOCChatType.Dead)
+        {
+            message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+        }
+        // WOLFGATE END
 
         switch (sendType)
         {
@@ -963,7 +974,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var wrappedMessage = Loc.GetString("chat-manager-entity-looc-wrap-message",
             ("entityName", name),
-            ("message", FormattedMessage.EscapeText(message)));
+            ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(FormattedMessage.EscapeText(message)))); // WOLFGATE(NanoChat): LOOC shows emoji
         wrappedMessage = Content.Server._WG.Mentors.MentorChatTag.Apply(EntityManager.System<Content.Server._WG.Mentors.WGMentorSystem>(), player, name, wrappedMessage); // WOLFGATE(Mentors): mentor tag on LOOC
 
         SendInVoiceRange(ChatChannel.LOOC, name, message, wrappedMessage,

@@ -197,7 +197,10 @@ namespace Content.Server.PDA
             var message = FormattedMessage.EscapeText(args.Message);
             var wrappedMessage = Loc.GetString("pda-notification-message",
                 ("header", args.Header),
-                ("message", message));
+                // WOLFGATE(NanoChat) START: emoji in a quoted ColoTalk message draw in the emoji font, not as missing glyphs
+                // ("message", message));
+                ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(message)));
+                // WOLFGATE END
 
             _chatManager.ChatMessageToOne(
                 ChatChannel.Notifications,

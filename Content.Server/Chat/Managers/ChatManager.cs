@@ -199,7 +199,7 @@ internal sealed partial class ChatManager : IChatManager
         {
             return;
         }
-        var wrappedMessage = Loc.GetString("chat-manager-send-hook-ooc-wrap-message", ("senderName", sender), ("message", FormattedMessage.EscapeText(message)));
+        var wrappedMessage = Loc.GetString("chat-manager-send-hook-ooc-wrap-message", ("senderName", sender), ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(FormattedMessage.EscapeText(message)))); // WOLFGATE(NanoChat): OOC shows emoji
         ChatMessageToAll(ChatChannel.DiscordOOC, message, wrappedMessage, source: EntityUid.Invalid, hideChat: false, recordReplay: true); // WOLFGATE(ChatTabs): a channel of its own, so players can hide it
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Hook OOC from {sender}: {message}");
     }
@@ -263,6 +263,14 @@ internal sealed partial class ChatManager : IChatManager
     /// <param name="type">The type of message.</param>
     public void TrySendOOCMessage(ICommonSession player, string message, OOCChatType type)
     {
+        // WOLFGATE(NanoChat) START: emoji are for ColoTalk, OOC and LOOC
+        if (type != OOCChatType.OOC)
+        {
+            message = Content.Server._WG.NanoChat.WGEmojiFilter.Strip(message);
+            if (string.IsNullOrWhiteSpace(message))
+                return;
+        }
+        // WOLFGATE END
         if (HandleRateLimit(player) != RateLimitStatus.Allowed)
             return;
 
@@ -316,7 +324,7 @@ internal sealed partial class ChatManager : IChatManager
         }
 
         Color? colorOverride = null;
-        var wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message", ("playerName",player.Name), ("message", FormattedMessage.EscapeText(message)));
+        var wrappedMessage = Loc.GetString("chat-manager-send-ooc-wrap-message", ("playerName",player.Name), ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(FormattedMessage.EscapeText(message)))); // WOLFGATE(NanoChat): OOC shows emoji
         if (_adminManager.HasAdminFlag(player, AdminFlags.Admin))
         {
             var prefs = _preferencesManager.GetPreferences(player.UserId);
@@ -327,7 +335,7 @@ internal sealed partial class ChatManager : IChatManager
             PatronOocColors.TryGetValue(patron, out var patronColor) &&
             !string.IsNullOrEmpty(patronColor))
         {
-            wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", patronColor),("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
+            wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", patronColor),("playerName", player.Name), ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(FormattedMessage.EscapeText(message)))); // WOLFGATE(NanoChat): OOC shows emoji
         }
         wrappedMessage = Content.Server._WG.Mentors.MentorChatTag.Apply(_entityManager.System<Content.Server._WG.Mentors.WGMentorSystem>(), player, player.Name, wrappedMessage); // WOLFGATE(Mentors): mentor tag on OOC
 
