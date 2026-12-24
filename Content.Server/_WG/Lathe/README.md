@@ -13,7 +13,9 @@ A silo's machine list, the ore silo's included, tags each machine with the neare
 grid's name where it has none (`NavMapSystem.WgMachinePlace`), so a ship's machines never carry a station's beacon.
 
 In the lathe menu, a batch that lacks supplies waits in the queue instead of being dropped, queued totals can be
-edited, and each recipe and batch shows its readiness and what it is missing.
+edited, and each recipe and batch shows its readiness and what it is missing. More of a recipe joins the last batch only
+for the person who queued that batch, so a print is always known to whoever queued it. A batch that somebody else has
+raised the total of is marked `Shared`.
 
 Entry points: `SharedFabricationSiloSystem` (linking, stock, filling, whitelist), `FabricationSiloSystem` (drawing
 supplies, chemical withdrawal), `LatheSystem.Wolfgate` (queue and readiness), `LatheSupplySystem` (loading parts by
@@ -120,10 +122,12 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
   - the heated tiles pass their heat on to the room
   - cap the batch size
   - queued jobs wait for supplies; batch size and queue length are capped
+  - only with this person's own batch, so each print is known to whoever queued it
   - skip blocked batches without dropping them
   - blocked batches are handled by the batch selection above
   - draw reagents and parts from linked silos too
   - remove the batch that printed, which may not be first
+  - a looped print of a batch several people added to stays nobody's in particular
   - a queued batch waiting for supplies is not being fabricated
   - add the printing batch and recipe readiness
   - was lathe-heat-producing-too-hot, also shown in a vacuum

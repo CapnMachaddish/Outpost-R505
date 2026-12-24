@@ -92,12 +92,22 @@ public sealed partial class LatheSystem
     /// <summary>
     /// Whether a new batch fits in the queue.
     /// </summary>
-    private bool CanQueue(LatheComponent component, LatheRecipePrototype recipe, int quantity)
+    private bool CanQueue(LatheComponent component, LatheRecipePrototype recipe, int quantity, EntityUid? actor)
     {
-        if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+        if (CanMerge(component, recipe, actor))
             return component.Queue[^1].ItemsRequested <= LatheRecipeBatch.MaxItemsRequested - quantity;
 
         return component.Queue.Count < LatheComponent.MaxQueuedBatches;
+    }
+
+    /// <summary>
+    /// Whether more of a recipe joins the last batch in the queue: the same recipe, queued by the same person.
+    /// </summary>
+    private bool CanMerge(LatheComponent component, LatheRecipePrototype recipe, EntityUid? actor)
+    {
+        return component.Queue.Count > 0
+               && component.Queue[^1].Recipe.ID == recipe.ID
+               && component.Queue[^1].Actor == GetNetEntity(actor);
     }
 
     /// <summary>

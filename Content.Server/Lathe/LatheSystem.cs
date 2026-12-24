@@ -249,12 +249,13 @@ namespace Content.Server.Lathe
             // // Mono - debt
             // if (!canDebt && !CanProduceEnd((uid, component), recipe, quantity)) // Frontier: 1<quantity
             //     return false;
-            if ((!canDebt && !HasRecipe(uid, recipe, component)) || !CanQueue(component, recipe, quantity))
+            if ((!canDebt && !HasRecipe(uid, recipe, component)) || !CanQueue(component, recipe, quantity, actor))
                 return false;
             // WOLFGATE END
 
             // Frontier: queue up a batch
-            if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+            // if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+            if (CanMerge(component, recipe, actor)) // WOLFGATE(Lathe): only with this person's own batch, so each print is known to whoever queued it
                 component.Queue[^1].ItemsRequested += quantity;
             else
                 component.Queue.Add(new LatheRecipeBatch(recipe, 0, quantity,
@@ -288,6 +289,7 @@ namespace Content.Server.Lathe
 
             var batch = component.Queue[batchIndex];
             component.PrintingBatch = batch.Index;
+            component.PrintingShared = batch.Shared;
             // WOLFGATE END
             var actor = batch.Actor; // Mono: Adds actor
             var recipe = batch.Recipe;
@@ -459,7 +461,13 @@ namespace Content.Server.Lathe
                 // <Mono>
                 // Add the actor that previously queued to looped items
                 if (comp.Loop)
-                    TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true);
+                {
+                    // WOLFGATE(Lathe) START: a looped print of a batch several people added to stays nobody's in particular
+                    // TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true);
+                    if (TryAddToQueue(uid, comp.CurrentRecipe, 1, comp, prodComp.Actor, true) && comp.PrintingShared)
+                        comp.Queue[^1].Shared = true;
+                    // WOLFGATE END
+                }
 
                 _deviceLink.SendSignal(uid, comp.ProducedPort, true);
                 // </Mono>

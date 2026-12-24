@@ -424,6 +424,14 @@ namespace Content.Server.Construction
             var afterChangeEv = new AfterConstructionChangeEntityEvent(construction.Graph, construction.Node, previousNode);
             RaiseLocalEvent(newUid, ref afterChangeEv);
 
+            // WOLFGATE(RaceDwarf) START: tells the builder what their step made
+            if (userUid is { } wgBuilder)
+            {
+                var wgAdvanced = new Content.Server._WG.RaceDwarf.WGBuildAdvancedEvent(uid, newUid);
+                RaiseLocalEvent(wgBuilder, ref wgAdvanced);
+            }
+            // WOLFGATE END
+
             return newUid;
         }
 

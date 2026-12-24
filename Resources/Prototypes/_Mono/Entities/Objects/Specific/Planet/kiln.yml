@@ -69,6 +69,7 @@
     - OreSmeltingKiln
   - type: PlaceableSurface
     isPlaceable: false
+  - type: WGForge # WOLFGATE(RaceDwarf): a dwarf can hammer small goods at it
   - type: Construction
     graph: ForgeGraph
     node: ForgeNode

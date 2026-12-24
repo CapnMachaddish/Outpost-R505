@@ -1,0 +1,171 @@
+# What a dwarf can hammer out at a forge (WGForgeWorkSystem). Every piece is worth less than the metal in it, sold or
+# recycled, and no less than what it recycles into. The tools are the printed ones in all but price. No weapons, armour or ammunition.
+
+# The hot metal on the forge. Only drawn; the hammer is used on the forge itself. WGForgeGlowSystem sets its colour.
+- type: entity
+  id: WGForgePiece
+  name: hot metal
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/ingots.rsi
+    state: iron
+    drawdepth: Items
+    noRot: true
+    scale: 0.6, 0.6
+    offset: 0, 0.1
+    color: "#5a1f16"
+  - type: PointLight
+    netsync: false
+    radius: 2
+    energy: 0
+    color: "#FFB700"
+  - type: WGForgePiece
+
+- type: wgForgeGood
+  id: WGForgeTankard
+  result: WGForgedTankard
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+
+- type: wgForgeGood
+  id: WGForgeTankardSilver
+  result: WGForgedTankardSilver
+  metal: Silver
+  metalName: wg-dwarf-forge-silver
+
+- type: wgForgeGood
+  id: WGForgeNameplate
+  result: WGForgedNameplate
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+
+- type: wgForgeGood
+  id: WGForgeDoorKnocker
+  result: WGForgedDoorKnocker
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+  amount: 4
+
+- type: wgForgeGood
+  id: WGForgeWrench
+  result: WGForgedWrench
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+
+- type: wgForgeGood
+  id: WGForgeScrewdriver
+  result: WGForgedScrewdriver
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+
+- type: wgForgeGood
+  id: WGForgeWirecutter
+  result: WGForgedWirecutter
+  metal: Steel
+  metalName: wg-dwarf-forge-steel
+
+- type: entity
+  parent: DrinkMugMetal
+  id: WGForgedTankard
+  name: steel tankard
+  description: A heavy steel tankard, hammered out by hand.
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 50
+  - type: StaticPrice
+    price: 3
+
+- type: entity
+  parent: DrinkMugMetal
+  id: WGForgedTankardSilver
+  name: silver tankard
+  description: A silver tankard, hammered out by hand.
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/mug_metal.rsi
+    color: "#e6eef5"
+  - type: PhysicalComposition
+    materialComposition:
+      Silver: 50
+  - type: StaticPrice
+    price: 8
+
+- type: entity
+  parent: BaseItem
+  id: WGForgedNameplate
+  name: steel nameplate
+  description: A blank plate, hammered flat. A label says whose door or desk it is, and a dwarf's mark says who made it.
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Sheets/metal.rsi
+    state: brass
+    color: "#b8c2cc"
+    scale: 0.7, 0.4
+  - type: Item
+    size: Tiny
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 50
+  - type: StaticPrice
+    price: 3
+
+- type: entity
+  parent: BaseItem
+  id: WGForgedDoorKnocker
+  name: door knocker
+  description: A heavy iron knocker. Hold it to a door and use it, and nobody can say they didn't hear.
+  components:
+  - type: Sprite
+    sprite: Structures/Wallmounts/bell.rsi
+    state: bell
+    color: "#8d949c"
+  - type: Item
+    size: Small
+  - type: UseDelay
+    delay: 3
+  - type: EmitSoundOnUse
+    sound:
+      path: /Audio/Effects/metal_thud2.ogg
+      params:
+        volume: 2
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 100
+  - type: StaticPrice
+    price: 6
+
+- type: entity
+  parent: Wrench
+  id: WGForgedWrench
+  name: forged wrench
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 50
+  - type: StaticPrice
+    price: 3
+
+- type: entity
+  parent: Screwdriver
+  id: WGForgedScrewdriver
+  name: forged screwdriver
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 50
+  - type: StaticPrice
+    price: 3
+
+- type: entity
+  parent: Wirecutter
+  id: WGForgedWirecutter
+  name: forged wirecutter
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 50
+  - type: StaticPrice
+    price: 3

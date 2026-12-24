@@ -1,0 +1,13 @@
+- type: entity
+  id: WGActionHeelsIn
+  name: Heels In
+  description: Your next building, mining or repair job can't be broken by hits or shoves, and you can't move until it is done. Use it again to give up. Two minutes between uses. Not for people, weapons, doors or bombs, and being knocked down still stops you.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+    iconColor: "#d9a25b"
+    event: !type:WGHeelsInActionEvent

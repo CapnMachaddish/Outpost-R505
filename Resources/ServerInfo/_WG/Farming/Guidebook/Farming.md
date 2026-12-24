@@ -63,7 +63,7 @@ You can make all of these yourself. A **composter** rots spare produce, meat and
 </Box>
 A basket of fresh produce is worth a little, but what you make from it is worth a good deal more. Use produce on a machine to start a batch, and the goods turn up beside it when it's done. Examine a machine to see how it's coming along. Machines must be anchored to work, and some need power too. Whatever comes out keeps the quality of what went in. A busy machine will take more of the same while it works and get to each in turn, so you can hand it a whole stack and come back later. Use **Empty it out** to take back anything still waiting.
 
-- **Brewing keg**: ferments fruit into wine and wheat into beer, and bottles it for you.
+- **Brewing keg**: ferments fruit into wine and wheat into beer, and bottles it for you. A lump of iron, silver or gold ore and an empty bottle make stone ale, which only a dwarf can stomach.
 - **Glass kiln**: blows sheets of glass into empty glass bottles.
 - **Preserves jar**: turns fruit into preserves, vegetables into pickles and fish roe into caviar.
 - **Cheese press**: presses a carton of milk into a wheel of cheese.
