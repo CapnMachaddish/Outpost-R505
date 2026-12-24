@@ -16,6 +16,7 @@ public sealed partial class FultonSystem : SharedFultonSystem
 {
     [Dependency] private ISerializationManager _serManager = default!;
     [Dependency] private AnimationPlayerSystem _player = default!;
+    [Dependency] private SpriteSystem _sprite = default!; // WOLFGATE(Fultons)
 
     private static readonly TimeSpan AnimationDuration = TimeSpan.FromSeconds(0.4);
 
@@ -73,7 +74,12 @@ public sealed partial class FultonSystem : SharedFultonSystem
         var animationEnt = Spawn(null, coordinates);
         // TODO: Spawn fulton layer
         var sprite = AddComp<SpriteComponent>(animationEnt);
-        _serManager.CopyTo(entSprite, ref sprite, notNullableOverride: true);
+        // WOLFGATE(Fultons) START: copying by serializer kept no layers, and kept shader passes without their shader
+        // Drawing such a pass throws, which blacked out the screen of everyone nearby until they restarted.
+        // _serManager.CopyTo(entSprite, ref sprite, notNullableOverride: true);
+        _sprite.CopySprite((entity, entSprite), (animationEnt, sprite));
+        _sprite.ClearPostShaders(sprite);
+        // WOLFGATE END
 
         if (TryComp<AppearanceComponent>(entity, out var entAppearance))
         {

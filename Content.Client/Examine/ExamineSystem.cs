@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading;
 using Content.Client.Verbs;
 using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
@@ -270,6 +271,8 @@ namespace Content.Client.Examine
             {
                 return;
             }
+
+            message = message.DropStrayClosings(); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
 
             foreach (var msg in message.Nodes)
             {

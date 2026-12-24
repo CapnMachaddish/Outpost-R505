@@ -1,4 +1,5 @@
 using System.Linq;
+using Robust.Shared.Utility; // WOLFGATE(MarkupTags)
 
 namespace Content.Shared.Telephone;
 
@@ -18,6 +19,12 @@ public abstract class SharedTelephoneSystem : EntitySystem
 
         if (presumedName == null)
             return callerId;
+
+        // WOLFGATE(MarkupTags) START: a name and a job title show as typed; a device's label is escaped when it is written
+        presumedName = FormattedMessage.EscapeText(presumedName);
+        if (presumedJob != null)
+            presumedJob = FormattedMessage.EscapeText(presumedJob);
+        // WOLFGATE END
 
         if (presumedJob != null)
             callerId = Loc.GetString("chat-telephone-caller-id-with-job",

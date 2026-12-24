@@ -62,6 +62,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - post-shader flags are set through SpriteSystem since engine 291
   - wizden#38042 and #34876, both displacement shaders
   - engine 291 ignores the sprite-wide RaiseShaderEvent; it is per post-shader now
+- [`Content.Client/Holopad/HolopadWindow.xaml.cs`](../../Content.Client/Holopad/HolopadWindow.xaml.cs): names and job titles are typed by players, and a stray bracket in one threw
 - [`Content.Client/Inventory/StrippableBoundUserInterface.cs`](../../Content.Client/Inventory/StrippableBoundUserInterface.cs): strip rows past the sixth that the window grows to fit
 - [`Content.Client/Light/EntitySystems/SunShadowSystem.cs`](../../Content.Client/Light/EntitySystems/SunShadowSystem.cs): at round start the time can be negative or sit exactly on the first entry, which fell through to the throw; wrap it into the last span instead.
 - [`Content.Client/Light/RgbLightControllerSystem.cs`](../../Content.Client/Light/RgbLightControllerSystem.cs): wizden#34876, unshaded layers on displaced wearers
@@ -427,6 +428,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileHitEvent.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileHitEvent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileServerComponent.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/PredictedProjectileServerComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_RMC14/Weapons/Ranged/Prediction/SharedGunPredictionSystem.cs`](../../Content.Shared/_RMC14/Weapons/Ranged/Prediction/SharedGunPredictionSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Shared/Access/Systems/IdExaminableSystem.cs`](../../Content.Shared/Access/Systems/IdExaminableSystem.cs): a card's name and job title are typed by players
 - [`Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs`](../../Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs): magboots that hold gas raise this event for their magnets too
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../Content.Shared/Blocking/BlockingSystem.User.cs)
   - throttles the shield refusal popup
@@ -477,6 +479,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - for DoorComponent below
   - a door can be emagged again, but the demag needs the mark to undo it
 - [`Content.Shared/Ensnaring/SharedEnsnareableSystem.cs`](../../Content.Shared/Ensnaring/SharedEnsnareableSystem.cs): no container moves while either side is being deleted; removing it then threw
+- [`Content.Shared/Examine/ExamineSystemShared.cs`](../../Content.Shared/Examine/ExamineSystemShared.cs)
+  - text a player wrote, such as a paper label, may hold a stray bracket; it is shown as it is
+  - as in PushMarkup
 - [`Content.Shared/Gibbing/Systems/GibbingSystem.cs`](../../Content.Shared/Gibbing/Systems/GibbingSystem.cs)
   - bodiless giblets are skipped when flung.
   - bodiless dropped contents are skipped instead of flung.

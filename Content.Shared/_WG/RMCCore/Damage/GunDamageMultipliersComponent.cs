@@ -7,5 +7,5 @@ namespace Content.Shared._WG.RMCCore.Damage;
 public sealed partial class GunDamageMultipliersComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
-    public Dictionary<DamageMultiplierFlag, float> Multipliers;
+    public Dictionary<DamageMultiplierFlag, float> Multipliers = new();
 }

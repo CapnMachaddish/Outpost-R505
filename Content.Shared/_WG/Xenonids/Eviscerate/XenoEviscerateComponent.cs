@@ -10,13 +10,13 @@ namespace Content.Shared._WG.Xenonids.Eviscerate;
 public sealed partial class XenoEviscerateComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
-    public List<DamageSpecifier> DamageAtRageLevels;
+    public List<DamageSpecifier> DamageAtRageLevels = new();
 
     [DataField(required: true), AutoNetworkedField]
-    public List<float> RangeAtRageLevels;
+    public List<float> RangeAtRageLevels = new();
 
     [DataField(required: true), AutoNetworkedField]
-    public List<TimeSpan> WindupReductionAtRageLevels;
+    public List<TimeSpan> WindupReductionAtRageLevels = new();
 
     [DataField, AutoNetworkedField]
     public int LifeStealPerMarine = 50;

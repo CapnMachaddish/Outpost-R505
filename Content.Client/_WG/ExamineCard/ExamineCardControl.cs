@@ -5,6 +5,7 @@ using Content.Client._WG.BodyRig;
 using Content.Client.Resources;
 using Content.Shared._WG.CustomItems;
 using Content.Shared._WG.ExamineCard;
+using Content.Shared._WG.MarkupTags;
 using Content.Shared.Mobs;
 using Content.Shared.StatusIcon;
 using Robust.Client.GameObjects;
@@ -662,7 +663,7 @@ public sealed class ExamineCardControl : PanelContainer
                 ink.PushTag(node);
         }
         ink.TrimEnd();
-        return ink;
+        return ink.DropStrayClosings();
     }
 
     /// <summary>Prints leftover examine text in the card's ink, without its own colours, which were picked for a dark tooltip.</summary>

@@ -187,7 +187,7 @@ public sealed partial class XenoLeapSystem : EntitySystem
 
         // A distance too small to measure has no direction to leap in.
         var length = direction.Length();
-        if (origin.MapId != target.MapId || length <= 0f)
+        if (origin.MapId != target.MapId || !(length > 0.001f))
             return;
 
         if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&

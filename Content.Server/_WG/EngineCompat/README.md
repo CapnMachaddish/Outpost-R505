@@ -101,6 +101,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGNetworkedCollectionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGNetworkedCollectionsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeRsi.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeRsi.cs)

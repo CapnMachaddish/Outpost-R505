@@ -172,8 +172,9 @@ public sealed partial class WGPairedFriendSystem : EntitySystem
         if (TellWait(ent, user))
             return false;
 
+        // The asker reads the same line either way, so it never tells who has a question open already.
         var asked = _ask.TryAsk(ent, target, ent.Comp.Ask, ent.Comp.AskTime);
-        _popup.PopupEntity(Loc.GetString(asked ? "wg-protogen-pair-ask-self" : "wg-protogen-pair-asked", ("target", Identity.Entity(target, EntityManager))), ent, ent);
+        _popup.PopupEntity(Loc.GetString("wg-protogen-pair-ask-self", ("target", Identity.Entity(target, EntityManager))), ent, ent);
         if (asked)
         {
             _popup.PopupEntity(Loc.GetString("wg-protogen-pair-ask-target", ("user", Identity.Entity(ent, EntityManager))), ent, target,

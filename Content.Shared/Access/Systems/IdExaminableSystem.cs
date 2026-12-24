@@ -30,7 +30,7 @@ public sealed partial class IdExaminableSystem : EntitySystem
         {
             Act = () =>
             {
-                var markup = FormattedMessage.FromMarkupOrThrow(info);
+                var markup = FormattedMessage.FromMarkupPermissive(info); // WOLFGATE: a card's name and job title are typed by players
 
                 _examineSystem.SendExamineTooltip(args.User, uid, markup, false, false);
             },
@@ -70,7 +70,7 @@ public sealed partial class IdExaminableSystem : EntitySystem
 
     private string GetNameAndJob(IdCardComponent id)
     {
-        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";
+        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({FormattedMessage.EscapeText(id.LocalizedJobTitle)})"; // WOLFGATE(MarkupTags): shown as typed
 
         // Get company information if available
         var companySuffix = string.Empty;
@@ -91,7 +91,7 @@ public sealed partial class IdExaminableSystem : EntitySystem
                 ("jobSuffix", jobSuffix),
                 ("companySuffix", companySuffix))
             : Loc.GetString(id.FullNameLocId,
-                ("fullName", id.FullName),
+                ("fullName", FormattedMessage.EscapeText(id.FullName)), // WOLFGATE(MarkupTags): shown as typed
                 ("jobSuffix", jobSuffix),
                 ("companySuffix", companySuffix));
 
