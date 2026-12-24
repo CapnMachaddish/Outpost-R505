@@ -14919,3 +14919,12 @@ Entries:
   id: 100894
   time: '2026-12-24T21:14:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1397
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        A new character's starting money stays in its bank until the character
+        has been played for an hour.
+  id: 100895
+  time: '2026-12-24T22:38:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1417
