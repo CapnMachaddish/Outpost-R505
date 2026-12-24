@@ -82,6 +82,9 @@ public abstract partial class SharedShuttleSystem
         // WOLFGATE(Encounters): a ship holding someone says so on the scanner
         if (HasComp<Content.Shared._WG.Encounters.WGHostageShipComponent>(gridUid))
             labelText = Loc.GetString("wg-encounter-abduct-iff-label", ("name", labelText));
+        // WOLFGATE(SafeZones): a ship a station has warned or is carrying out of its safe zone says so on the scanner
+        if (TryComp<Content.Shared._WG.SafeZones.WGSafeZoneWarnedComponent>(gridUid, out var safeZoneWarning))
+            labelText = Loc.GetString(safeZoneWarning.Held ? "wg-safe-zone-iff-held" : "wg-safe-zone-iff-warned", ("name", labelText));
 
         // Add company info if available
         if (companyName != null && companyColor != null)

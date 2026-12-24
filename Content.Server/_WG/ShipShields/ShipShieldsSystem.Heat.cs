@@ -27,6 +27,7 @@ namespace Content.Server._Crescent.ShipShields;
 public sealed partial class ShipShieldsSystem
 {
     [Dependency] private Content.Server._WG.Drones.WGDroneTargetSystem _wgDroneTargets = default!;
+    [Dependency] private Content.Server._WG.SafeZones.WGSafeZoneSystem _wgSafeZones = default!;
     [Dependency] private IComponentFactory _wgHeatFactory = default!;
 
     /// <summary>Shield damage of one shot of each projectile prototype.</summary>
@@ -492,7 +493,10 @@ public sealed partial class ShipShieldsSystem
     {
         _wgTuning.ScaleBurstPause(gun);
         var transform = Transform(gun);
-        if (!transform.Anchored || transform.GridUid is not { } grid || TerminatingOrDeleted(grid) || !HasWolfgateShipHeatRules(grid))
+        if (!transform.Anchored || transform.GridUid is not { } grid || TerminatingOrDeleted(grid))
+            return;
+        _wgSafeZones.GunFired(gun, grid);
+        if (!HasWolfgateShipHeatRules(grid))
             return;
         _wgDroneTargets.RecordActivity(grid);
         var hull = EnsureComp<WGShipHeatComponent>(grid);

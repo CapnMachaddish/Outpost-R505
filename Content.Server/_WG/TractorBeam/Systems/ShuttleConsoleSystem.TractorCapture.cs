@@ -38,6 +38,9 @@ public sealed partial class ShuttleConsoleSystem
             ships.Add(source);
         }
 
+        // A station's beam has no dish: it warns the ship it carries out of its safe zone the same way.
+        EntityManager.System<Content.Server._WG.SafeZones.WGSafeZoneSystem>().CollectHeld(shipsByTarget);
+
         var current = new Dictionary<EntityUid, string[]>();
         foreach (var (target, ships) in shipsByTarget)
         {
