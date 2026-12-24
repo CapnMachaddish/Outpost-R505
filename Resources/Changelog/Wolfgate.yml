@@ -14789,3 +14789,14 @@ Entries:
   id: 100889
   time: '2026-12-24T18:59:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1392
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added the docking umbilical, a hatch that extends a passage from a ship
+        with a docking port at the front. The short one reaches four tiles
+        (12,000), the long one eight (28,000). Both are sold at the flatpack
+        vendors, and their boards print after Shuttlecraft research.
+  id: 100890
+  time: '2026-12-24T20:17:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1384
