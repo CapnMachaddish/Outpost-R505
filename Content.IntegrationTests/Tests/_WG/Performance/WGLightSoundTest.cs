@@ -155,4 +155,73 @@ public sealed class WGLightSoundTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>A sound from something that has left the client's view plays nothing, since its client copy is detached.</summary>
+    [Test]
+    public async Task SomethingOutOfViewStaysSilent()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var entMan = server.EntMan;
+        var heard = client.System<ClientLightSound>();
+        var map = await pair.CreateTestMap();
+        var session = pair.Player!;
+
+        EntityUid listener = default;
+        EntityUid source = default;
+        NetEntity sourceNet = default;
+        await server.WaitPost(() =>
+        {
+            listener = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            source = entMan.SpawnAttachedTo("CrowbarRed", map.GridCoords);
+            sourceNet = entMan.GetNetEntity(source);
+            server.PlayerMan.SetAttachedEntity(session, listener);
+            server.CfgMan.SetCVar(CVars.NetPVS, true);
+        });
+        await pair.RunTicksSync(10);
+
+        var played = 0;
+        void OnSound(NetEntity from)
+        {
+            if (from == sourceNet)
+                played++;
+        }
+
+        await client.WaitPost(() => heard.SoundPlayed += OnSound);
+        try
+        {
+            await server.WaitPost(() =>
+                server.System<SharedTransformSystem>().SetMapCoordinates(source, new MapCoordinates(new Vector2(500f, 0f), map.MapId)));
+            await pair.RunTicksSync(10);
+
+            await client.WaitAssertion(() =>
+            {
+                var copy = client.EntMan.GetEntity(sourceNet);
+                Assert.That(client.EntMan.GetComponent<MetaDataComponent>(copy).Flags & MetaDataFlags.Detached, Is.Not.EqualTo(MetaDataFlags.None),
+                    "The source is still in view, so this shows nothing.");
+
+                client.EntMan.EventBus.RaiseEvent(EventSource.Network, new WGLightSoundEvent
+                {
+                    Source = sourceNet,
+                    Sound = new ResolvedPathSpecifier(Sound.Path),
+                    Params = Sound.Params,
+                });
+                Assert.That(played, Is.Zero, "A sound played on something out of view.");
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() => heard.SoundPlayed -= OnSound);
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(CVars.NetPVS, false);
+                server.PlayerMan.SetAttachedEntity(session, null);
+                entMan.DeleteEntity(listener);
+                entMan.DeleteEntity(source);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
 }

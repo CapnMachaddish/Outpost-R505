@@ -23,8 +23,9 @@ public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
 
     private void OnSound(WGLightSoundEvent ev)
     {
-        // A source outside this client's view has no sound to hear.
-        if (!TryGetEntity(ev.Source, out var source) || TerminatingOrDeleted(source))
+        // A source outside this client's view has no sound to hear. One that left it is kept, detached, and can't be played on.
+        if (!TryGetEntity(ev.Source, out var source) || TerminatingOrDeleted(source)
+            || (MetaData(source.Value).Flags & MetaDataFlags.Detached) != 0)
             return;
 
         // A local stream loads its file as it is made, so the gasp option has to be applied first.
