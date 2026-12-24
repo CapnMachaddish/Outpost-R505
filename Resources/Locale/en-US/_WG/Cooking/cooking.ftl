@@ -197,6 +197,7 @@ wg-hearth-stage-cooking-minded = cooking, well minded
 wg-hearth-stage-done = done
 wg-hearth-stage-smoking = smoking!
 wg-hearth-stage-burned = burned
+wg-hearth-stage-paused = paused, empty it first
 wg-hearth-stage-waiting = this hearth can't cook it
 
 wg-oven-tend = Tend the oven

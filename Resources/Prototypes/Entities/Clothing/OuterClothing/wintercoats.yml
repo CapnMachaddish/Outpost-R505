@@ -45,6 +45,12 @@
   name: winter coat with hood
   categories: [ HideSpawnMenu ]
   components:
+  # WOLFGATE(RaceMoth) START: the first parent's tags hid the coat's own, so moths couldn't eat or cook a hooded coat
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+  # WOLFGATE END
   - type: ToggleableClothing # Goobstation - Modsuits change
     clothingPrototypes:
       head: ClothingHeadHatHoodWinterDefault

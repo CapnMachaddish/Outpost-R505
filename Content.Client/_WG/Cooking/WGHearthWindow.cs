@@ -313,6 +313,7 @@ public sealed class WGHearthWindow : DefaultWindow
                 WGHeatStage.Done => "wg-hearth-stage-done",
                 WGHeatStage.Smoking => "wg-hearth-stage-smoking",
                 WGHeatStage.Burned => "wg-hearth-stage-burned",
+                WGHeatStage.Paused => "wg-hearth-stage-paused",
                 _ => "wg-hearth-stage-waiting",
             });
             _stage.FontColorOverride = item.Stage switch

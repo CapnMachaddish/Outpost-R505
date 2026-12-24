@@ -113,7 +113,7 @@ public sealed partial class WGCookingSystem
             return (kitchen.CookTime * HearthTimeScale + RawDishTime, kitchen.Result);
         }
 
-        if (CookRecipe(food, method) is { } recipe)
+        if (HearthRecipe(food, method) is { } recipe)
             return (recipe.Seconds, recipe.Result);
         return HeatResult(hearth, food, method) is { } heated ? (heated.Seconds, heated.Result) : null;
     }
@@ -137,6 +137,14 @@ public sealed partial class WGCookingSystem
 
         if (proto == BurnedMess)
             return new WGHeatItemView(net, name, proto, null, WGHeatStage.Burned, 3f, 0f, false);
+
+        // As in Cook, a garment with something in it takes no heat: it stays where it was.
+        if (_cloth.Refusal(food) != null)
+        {
+            var dish = _cloth.DishOf(food);
+            var cooked = Math.Clamp(heat / (dish?.Seconds ?? BurnAfter), 0f, 0.999f);
+            return new WGHeatItemView(net, name, proto, dish?.Dish.Id, WGHeatStage.Paused, cooked, 0f, false);
+        }
 
         if (CookTarget(hearth, food, method, out var waiting) is { } target)
         {

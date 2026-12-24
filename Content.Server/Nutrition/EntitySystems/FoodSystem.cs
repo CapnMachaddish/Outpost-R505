@@ -195,6 +195,10 @@ public sealed partial class FoodSystem : EntitySystem
         if (!TryGetRequiredUtensils(user, foodComp, out _))
             return (false, false);
 
+        // WOLFGATE(RaceMoth): a garment is no meal while something is in it
+        if (WgPocketsFull(food, user))
+            return (false, true);
+
         // Check for used storage on the food item
         if (TryComp<StorageComponent>(food, out var storageState) && storageState.Container.ContainedEntities.Any())
         {
@@ -307,6 +311,10 @@ public sealed partial class FoodSystem : EntitySystem
 
         // TODO this should really be checked every tick.
         if (!_interaction.InRangeUnobstructed(args.User, args.Target.Value))
+            return;
+
+        // WOLFGATE(RaceMoth): something may have been put in the garment during the bite
+        if (WgPocketsFull(entity, args.User))
             return;
 
         var forceFeed = args.User != args.Target;

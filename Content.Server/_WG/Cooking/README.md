@@ -14,6 +14,7 @@ becomes a meal from raw ingredients in one step.
   seconds; left on, it smokes, then burns to a mess. Food with no such recipe still cooks if heat alone makes it
   something: a kitchen recipe of that one item and no reagents (dough into bread, cake batter into cake), or its
   construction graph's heating step (raw meat, cutlets and bacon into cooked ones, coffee beans roasting on).
+  Plain clothes cook too, into dishes for moths (module `RaceMoth`), and any with something in the pockets are refused.
 - **Hearth window** (`WGHearthUiKey`, `WGCookingSystem.Minding`): every hearth declares it in its `UserInterface`
   (the stove and camp stove here, the microwave and the range by marked edits; `HearthMindingTest` checks none is
   missed). It opens when a player puts food in the pan or the oven, or from the *Tend the hearth* verb, and shows what

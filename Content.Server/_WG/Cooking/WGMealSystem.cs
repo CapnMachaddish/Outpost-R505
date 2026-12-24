@@ -74,6 +74,10 @@ public sealed partial class WGWellFedComponent : Component
     public TimeSpan Until;
 }
 
+/// <summary>Raised on a dish that was just finished. Cancelled, it does its eater no more good than plain food.</summary>
+[ByRefEvent]
+public record struct WGMealTakenEvent(EntityUid Eater, bool Cancelled = false);
+
 /// <summary>Meal buffs.</summary>
 public sealed partial class WGMealSystem : EntitySystem
 {
@@ -143,6 +147,11 @@ public sealed partial class WGMealSystem : EntitySystem
     private void OnEaten(Entity<WGMealComponent> ent, ref AfterFullyEatenEvent args)
     {
         var eater = ent.Comp.Eater ?? args.User;
+        var taken = new WGMealTakenEvent(eater);
+        RaiseLocalEvent(ent, ref taken);
+        if (taken.Cancelled)
+            return;
+
         // Spoon-fed to someone lying down, it stays with them half as long again.
         var minutes = ent.Comp.Tended ? ent.Comp.Minutes * 1.5f : ent.Comp.Minutes;
         Give(eater, ent.Comp.Traits, Strength(ent), minutes, popup: true);
