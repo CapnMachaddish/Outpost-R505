@@ -14733,3 +14733,16 @@ Entries:
   id: 100887
   time: '2026-12-24T17:31:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1375
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The game no longer breaks for new players who have the welcome window
+        open when the round restarts.
+    - type: Fix
+      message: Protogens are told when a friend can't be asked to pair.
+    - type: Fix
+      message: A Protogen can end a laugh by picking its mood again.
+  id: 100888
+  time: '2026-12-24T18:19:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1405
