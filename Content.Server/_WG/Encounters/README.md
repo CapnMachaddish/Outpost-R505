@@ -212,6 +212,13 @@ A ship docked to a station (a station member without a deed) is in sanctuary (`D
 `@player` objectives, the Reaver raids and intercepts and the zones never pick it, and a hunter, extorter, raid or
 patrol already on it lets it go when it berths. A hull boarders stole from the Reavers has none (`.Stolen`).
 
+A new player's ship (`WGNewbieSystem.IsNewbieShip`, "(L)" on radar) is never boarded. Hunters, extorters and abductors
+pass it over, and Reaver boarders and the pirates after a Scion are not sent at it. One that gets the tag before anyone is
+aboard is let go: guards on their way over are called back, and the ship casts off if it has docked and looks for another.
+Once any of the crew has crossed (`Landed`), the tag changes nothing. An extorter threatens only boarding, so it makes no
+demand of a new player's ship either, and takes no toll from one. Guns, zones and `@player` objectives treat it like any
+other ship. An admin's Extort or Board order at one is refused.
+
 Boarders and extorters are stealth ships (`stealth: true`): their IFF label is off for good, so a scope shows an
 unknown contact, and their encounter never comes onto the sector markers unless an admin reveals it. Every hunting
 ship carries docking clamps (`WGDockingClampSystem`): the ship it docks with cannot undock from it at its own helm or
@@ -364,6 +371,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs)

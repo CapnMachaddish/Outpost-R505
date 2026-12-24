@@ -318,8 +318,9 @@ public sealed partial class WGEncounterSystem
         if (AbductAnswered(ref args))
             return;
 
-        if (!TryExtorter(args.Grid, args.Console, out _, out _, out _, out var extort) || extort.Phase != WGExtortPhase.Calling
-            || extort.Operator is not { } speaker)
+        if (!TryExtorter(args.Grid, args.Console, out var encounter, out var key, out var ship, out var extort)
+            || extort.Phase != WGExtortPhase.Calling || extort.Operator is not { } speaker
+            || ExtortSparesNewbie(encounter, key, ship, extort))
             return;
 
         var toll = extort.Toll = CargoToll(extort.Config.Toll, extort.Mark);
@@ -341,7 +342,7 @@ public sealed partial class WGEncounterSystem
             return;
 
         if (!TryExtorter(args.OffererGrid, args.Offerer, out var encounter, out var key, out var ship, out var extort)
-            || extort.Phase != WGExtortPhase.Demand)
+            || extort.Phase != WGExtortPhase.Demand || ExtortSparesNewbie(encounter, key, ship, extort))
             return;
 
         var toll = extort.Toll ?? extort.Config.Toll;
@@ -602,12 +603,25 @@ public sealed partial class WGEncounterSystem
         });
     }
 
-    /// <summary>Its mark, if it is still there to go for and not berthed at a station.</summary>
+    /// <summary>
+    /// Its mark, if it is still there to go for, not berthed at a station and not a new player's ship. Boarding is all an
+    /// extorter threatens, so it makes no demand of a ship it can't board.
+    /// </summary>
     private bool ExtortMark(WGEncounterShipState ship, WGExtortState extort, out EntityUid mark)
     {
         mark = extort.Mark ?? default;
         return extort.Mark != null && !TerminatingOrDeleted(mark) && Transform(mark).MapID == Transform(ship.Grid).MapID
-               && !DockedAtStation(mark) && !_stealth.ShipUnseen(mark);
+               && !DockedAtStation(mark) && !_stealth.ShipUnseen(mark) && !_newbies.IsNewbieShip(mark);
+    }
+
+    /// <summary>Lets a mark that got the tag since the last look go, and hangs up, before it is asked for a toll or pays one.</summary>
+    private bool ExtortSparesNewbie(Entity<WGEncounterComponent> encounter, string key, WGEncounterShipState ship, WGExtortState extort)
+    {
+        if (extort.Mark is not { } mark || !_newbies.IsNewbieShip(mark))
+            return false;
+
+        DropMark(encounter, key, ship, extort, null);
+        return true;
     }
 
     private string ExtortMarkName(WGExtortState extort)

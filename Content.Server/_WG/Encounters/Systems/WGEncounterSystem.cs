@@ -18,6 +18,7 @@ using Content.Server.Worldgen.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Encounters;
+using Content.Shared._WG.Newbie;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
@@ -69,6 +70,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private WGPirateRetrofitSystem _retrofit = default!;
     [Dependency] private WGBattleHeatSystem _battleHeat = default!;
+    [Dependency] private WGNewbieSystem _newbies = default!;
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(5);
 

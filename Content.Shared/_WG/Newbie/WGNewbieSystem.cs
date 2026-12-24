@@ -21,11 +21,19 @@ public sealed class WGNewbieSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether a ship is a new player's, by owner or pilot. NPC crews don't board one.
+    /// </summary>
+    public bool IsNewbieShip(EntityUid ship)
+    {
+        return HasComp<WGNewbieShipComponent>(ship);
+    }
+
+    /// <summary>
     /// Adds the newbie tag to a ship's shown name, unless the ship isn't a newbie's or hides its label.
     /// </summary>
     public string TagShipName(EntityUid ship, string name)
     {
-        if (!HasComp<WGNewbieShipComponent>(ship))
+        if (!IsNewbieShip(ship))
             return name;
 
         if (TryComp<IFFComponent>(ship, out var iff) &&

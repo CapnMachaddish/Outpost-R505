@@ -390,6 +390,9 @@ public sealed partial class WGEncounterShipState
     /// <summary>The ship a hunter's raid went aboard.</summary>
     public EntityUid? Boarded;
 
+    /// <summary>The ship its crew have set foot on in this raid; docked with guards still on their way, it is none yet.</summary>
+    public EntityUid? Landed;
+
     /// <summary>When its crew next top up its batteries.</summary>
     public TimeSpan NextPower;
 

@@ -405,7 +405,7 @@ public sealed partial class WGEncounterSystem
         var fewest = abduct.Config.MaxCrew + 1;
         for (var i = 0; i < MarkCandidates; i++)
         {
-            if (NearestCrewedShip(ship.Grid, abduct.Config.Reach, skip, ship.NeutralCompanies) is not { } candidate)
+            if (NearestCrewedShip(ship.Grid, abduct.Config.Reach, skip, ship.NeutralCompanies, boarding: true) is not { } candidate)
                 break;
 
             skip.Add(candidate);
@@ -474,6 +474,13 @@ public sealed partial class WGEncounterSystem
         // Looked at first: an encounter ship counts as a station, so its own dock would read as the mark being berthed.
         if (abduct.Mark is { } alongside && !TerminatingOrDeleted(alongside) && _docking.AreGridsDocked(ship.Grid, alongside))
         {
+            // Casting off is the first leg of its wander.
+            if (SparesNewbie(ship, alongside))
+            {
+                AbductDrop(encounter, key, ship, abduct, null);
+                return;
+            }
+
             AbductBoard(encounter, key, ship, abduct, alongside);
             return;
         }
@@ -508,6 +515,7 @@ public sealed partial class WGEncounterSystem
         }
 
         ship.Boarded = mark;
+        ship.Landed = null;
         var crew = EntityQueryEnumerator<WGCrewComponent>();
         while (crew.MoveNext(out var uid, out var member))
         {
@@ -539,6 +547,18 @@ public sealed partial class WGEncounterSystem
         }
 
         var retaking = abduct.RansomEnds != null;
+        if (!retaking && abduct.Mark is { } boarded && !TerminatingOrDeleted(boarded))
+        {
+            NoteLanding(ship, boarded);
+            // A new player's ship nobody has reached yet is let go. Someone already on its own deck is not boarding.
+            var caught = abduct.Prisoner is { } loose && !TerminatingOrDeleted(loose) && Transform(loose).GridUid == ship.Grid;
+            if (!caught && SparesNewbie(ship, boarded, true))
+            {
+                AbductFail(encounter, key, ship, abduct);
+                return;
+            }
+        }
+
         if (_timing.CurTime - abduct.PhaseSince > AbductGrabTime || AbductGrabbers(ship).Count == 0 && !AbductFreeHands(ship))
         {
             AbductFail(encounter, key, ship, abduct);
@@ -975,12 +995,12 @@ public sealed partial class WGEncounterSystem
         return queue;
     }
 
-    /// <summary>Its mark, if it is still there to go for and not berthed at a station.</summary>
+    /// <summary>Its mark, if it is still there to go for, not berthed at a station and not a new player's ship it isn't aboard yet.</summary>
     private bool AbductMark(WGEncounterShipState ship, WGAbductState abduct, out EntityUid mark)
     {
         mark = abduct.Mark ?? default;
         return abduct.Mark != null && !TerminatingOrDeleted(mark) && Transform(mark).MapID == Transform(ship.Grid).MapID
-               && !DockedAtStation(mark) && !_stealth.ShipUnseen(mark);
+               && !DockedAtStation(mark) && !_stealth.ShipUnseen(mark) && !SparesNewbie(ship, mark);
     }
 
     private void SetAbductPhase(WGAbductState abduct, WGAbductPhase phase)

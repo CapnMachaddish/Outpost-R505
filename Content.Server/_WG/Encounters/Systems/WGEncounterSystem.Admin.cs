@@ -38,6 +38,10 @@ public sealed partial class WGEncounterSystem
                 || Transform(chosen).MapID != Transform(ship.Grid).MapID)
                 return Loc.GetString("wg-encounter-admin-order-no-target");
             mark = chosen;
+
+            // Both end in boarding, and the ship would drop the mark at its next look.
+            if (order is WGEncounterAdminOrder.Extort or WGEncounterAdminOrder.Board && _newbies.IsNewbieShip(mark))
+                return Loc.GetString("wg-encounter-admin-order-newbie");
         }
 
         // An encounter still waiting for a player is begun: the admin's order is the start it was waiting for.

@@ -7,8 +7,8 @@
 -- Round-removing means gibbing, borging, selling them or refusing to clone them.
 -- Arrest, fine, rob or disable them instead, then let them go.
 
-- **Newbie ships are not for sinking.** You can hail, board, rob or disable a ship tagged **(L)**. You can't destroy it or kill its crew unless they fight back.
--- [Demands and piracy](MonolithRuleConflictThreeFairPlay) still apply on top of this.
+- **Newbie ships are not for boarding or sinking.** You can hail, rob or disable a ship tagged **(L)**, but you can't board it uninvited. You can't destroy it or kill its crew unless they fight back.
+-- [Demands and piracy](MonolithRuleConflictThreeFairPlay) still apply on top of this, except that you can't board in secret either.
 
 - **No big handouts.** Don't give a newbie more than [color=#b8860b]**20,000 thalers**[/color] in cash or gear per round.
 -- No gifting ships, top-tier weapons or contraband.

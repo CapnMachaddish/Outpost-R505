@@ -5,6 +5,7 @@ using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.Remade.Corruption;
 using Content.Server._WG.Remade.Monolith;
 using Content.Shared._WG.Encounters;
+using Content.Shared._WG.Newbie;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.Remade;
 using Content.Shared._WG.Remade.Sector;
@@ -37,6 +38,7 @@ public sealed partial class WGRemadeSignalSystem : EntitySystem
     [Dependency] private WGCorruptionSystem _corruption = default!;
     [Dependency] private WGEncounterSchedulerSystem _scheduler = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
+    [Dependency] private WGNewbieSystem _newbies = default!;
     [Dependency] private WGRemadeSiteSystem _sites = default!;
 
     /// <summary>Draw at which a Scion counts as drawn on hard.</summary>
@@ -197,7 +199,7 @@ public sealed partial class WGRemadeSignalSystem : EntitySystem
             Log.Info($"The Choir of {ToPrettyString(uid)} are after {ToPrettyString(carrier)}.");
     }
 
-    /// <summary>Pirates come for a ship with a Scion and people aboard, now and then, one band at a time.</summary>
+    /// <summary>Pirates come for a ship with a Scion and people aboard, now and then, one band at a time. They mean to board, so never for a new player's.</summary>
     private void TryHunt(Entity<WGScionSignalComponent> ent, EntityUid carrier, TimeSpan now)
     {
         var interval = _config.GetCVar(WGRemadeSectorCVars.HuntInterval);
@@ -205,7 +207,7 @@ public sealed partial class WGRemadeSignalSystem : EntitySystem
             return;
 
         ent.Comp.NextHunt = now + TimeSpan.FromSeconds(interval);
-        if (!_random.Prob(_config.GetCVar(WGRemadeSectorCVars.HuntChance)) || !PlayersAboard(carrier)
+        if (!_random.Prob(_config.GetCVar(WGRemadeSectorCVars.HuntChance)) || !PlayersAboard(carrier) || _newbies.IsNewbieShip(carrier)
             || !_proto.TryIndex<WGEncounterPrototype>(HuntPrototype, out var hunt) || _encounters.IsRunning(HuntPrototype))
             return;
 
