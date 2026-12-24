@@ -2,7 +2,7 @@
   parent: BaseItem
   id: Chitzite
   name: chitzite
-  description: A small radioactive stone formed in the chest cavity of a radioactive chitinid, gross.... but kinda pretty?
+  description: A small radioactive stone formed in the chest cavity of a radioactive chitinid, gross.... but kinda pretty? It crumbles to dust within minutes. # WOLFGATE(RaceChitinid): it doesn't last
   components:
   - type: Sprite
     sprite: _DV/Objects/Specific/Species/chitinid.rsi
@@ -10,7 +10,13 @@
       - state: chitzite
       - state: chitzite_glow
   - type: RadiationSource
-    intensity: 0.5
+    intensity: 0.15 # WOLFGATE(RaceChitinid): was 0.5; they are coughed up more often now, so each is weaker
+  # WOLFGATE(RaceChitinid) START: stones don't pile up and aren't worth collecting
+  - type: TimedDespawn
+    lifetime: 600
+  - type: StaticPrice
+    price: 0
+  # WOLFGATE END
   - type: Extractable
     grindableSolutionName: chitzite
   - type: SolutionContainerManager
@@ -26,7 +32,7 @@
     damage:
       types:
         Blunt: 3
-        Radiation: 3
+        # Radiation: 3 # WOLFGATE(RaceChitinid): a stone is no weapon
   - type: Tag
     tags:
     - Recyclable
