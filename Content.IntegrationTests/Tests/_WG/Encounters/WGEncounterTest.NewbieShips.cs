@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Encounters.Components;
@@ -14,10 +15,14 @@ using Content.Shared._WG.Encounters;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.Newbie;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Encounters;
@@ -52,6 +57,41 @@ public sealed partial class WGEncounterTest
         return (encounter, SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["hunter"], ship);
     }
 
+    /// <summary>
+    /// Holds a crewman where he is. Without gravity one caught mid-step drifts off a bare deck, and is then no longer
+    /// aboard it.
+    /// </summary>
+    private void Pin(EntityUid crewman)
+    {
+        Server.System<SharedPhysicsSystem>().SetBodyType(crewman, BodyType.Static);
+    }
+
+    /// <summary>What a raider is up to with a ship, for a wait or a check that failed.</summary>
+    private string RaiderState(EntityUid encounter, WGEncounterShipState raider, EntityUid ship)
+    {
+        var crew = new List<string>();
+        var query = SEntMan.EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var member, out var xform))
+        {
+            if (member.Group != raider.Group)
+                continue;
+
+            var flying = SEntMan.TryGetComponent<WGPilotDutyComponent>(uid, out var pilot)
+                ? $", {pilot.Orders}, at helm {pilot.AtHelm}, docked {pilot.Docked}"
+                : string.Empty;
+            crew.Add($"{member.Role} {member.Duty} on {xform.GridUid} at {xform.LocalPosition}, alive {Server.System<MobStateSystem>().IsAlive(uid)}{flying}");
+        }
+
+        return $"ship {ship}, tagged {SEntMan.HasComponent<WGNewbieShipComponent>(ship)}, raider {raider.Grid}, prey {raider.Prey}, "
+            + $"docked {Server.System<DockingSystem>().AreGridsDocked(raider.Grid, ship)}, boarded {raider.Boarded}, landed {raider.Landed}, "
+            + $"raid ends {raider.RaidEnds}, resolved {SEntMan.GetComponent<WGEncounterComponent>(encounter).Resolution}, "
+            + $"queue {Server.System<WGCrewObjectiveSystem>().QueueStatus(raider.Grid, raider.Group)}, "
+            + $"alerted {Server.System<WGCrewAlertSystem>().IsAlerted(raider.Grid, raider.Group)}, "
+            + $"takes it for an intruder {Server.System<WGCrewSecuritySystem>().IsHostileDockingTarget(raider.Grid, raider.Group, ship)}, "
+            + $"extort {raider.Extort?.Phase} {raider.Extort?.Mark}, abduct {raider.Abduct?.Phase} {raider.Abduct?.Mark}; "
+            + string.Join("; ", crew);
+    }
+
     private async Task EndNewbieScene(EntityUid encounter, EntityUid ship)
     {
         await Server.WaitAssertion(() =>
@@ -67,14 +107,15 @@ public sealed partial class WGEncounterTest
     public async Task HunterPassesOverANewbieShip()
     {
         (EntityUid Encounter, WGEncounterShipState Hunter, EntityUid Ship) scene = (default, default!, default);
+        string State() => RaiderState(scene.Encounter, scene.Hunter, scene.Ship);
         await Server.WaitAssertion(() => scene = StartNewbieHunt(new Vector2(-65000, 65000), true));
         await RunTicks(400);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(scene.Hunter.Prey, Is.Null, "It goes to board a new player's ship.");
+            Assert.That(scene.Hunter.Prey, Is.Null, $"It goes to board a new player's ship. {State()}");
             UntagNewbieShip(scene.Ship);
         });
-        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900);
+        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900, State);
         await EndNewbieScene(scene.Encounter, scene.Ship);
     }
 
@@ -83,17 +124,18 @@ public sealed partial class WGEncounterTest
     public async Task HunterDropsAPreyThatTurnsOutToBeANewbieShip()
     {
         (EntityUid Encounter, WGEncounterShipState Hunter, EntityUid Ship) scene = (default, default!, default);
+        string State() => RaiderState(scene.Encounter, scene.Hunter, scene.Ship);
         await Server.WaitAssertion(() => scene = StartNewbieHunt(new Vector2(-66000, 66000), false));
-        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900);
+        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900, State);
         await Server.WaitAssertion(() => TagNewbieShip(scene.Ship));
-        await WaitUntilServer(() => scene.Hunter.Prey == null, 900);
+        await WaitUntilServer(() => scene.Hunter.Prey == null, 900, State);
         await Server.WaitAssertion(() =>
         {
             var orders = Server.System<WGCrewObjectiveSystem>().Snapshot().Single(crew => crew.Group == scene.Hunter.Group).Objectives;
             Assert.That(orders.Select(order => order.Kind), Is.EqualTo(new[] { WGCrewObjectiveKind.Hold }), "The run at it is called off.");
             UntagNewbieShip(scene.Ship);
         });
-        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900);
+        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900, State);
         await EndNewbieScene(scene.Encounter, scene.Ship);
     }
 
@@ -102,8 +144,9 @@ public sealed partial class WGEncounterTest
     public async Task ATagDoesNotEndARaidWithTheCrewAboard()
     {
         (EntityUid Encounter, WGEncounterShipState Hunter, EntityUid Ship) scene = (default, default!, default);
+        string State() => RaiderState(scene.Encounter, scene.Hunter, scene.Ship);
         await Server.WaitAssertion(() => scene = StartNewbieHunt(new Vector2(-67000, 67000), false));
-        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900);
+        await WaitUntilServer(() => scene.Hunter.Prey == scene.Ship, 900, State);
         await Server.WaitAssertion(() =>
         {
             var boarder = EntityUid.Invalid;
@@ -115,13 +158,14 @@ public sealed partial class WGEncounterTest
             }
 
             Assert.That(boarder.IsValid(), Is.True, "The hunter has a hand to send.");
-            // Off his feet, or he would walk home before the hunt next looks.
+            // Without a mind of his own, or he would walk home before the hunt next looks.
             SEntMan.RemoveComponent<Content.Server.NPC.HTN.HTNComponent>(boarder);
             Server.System<SharedTransformSystem>().SetCoordinates(boarder, new EntityCoordinates(scene.Ship, new Vector2(1.5f, 0.5f)));
+            Pin(boarder);
             TagNewbieShip(scene.Ship);
         });
         await RunTicks(200);
-        await Server.WaitAssertion(() => Assert.That(scene.Hunter.Prey, Is.EqualTo(scene.Ship), "Changing pilots shook off a raid already aboard."));
+        await Server.WaitAssertion(() => Assert.That(scene.Hunter.Prey, Is.EqualTo(scene.Ship), $"Changing pilots shook off a raid already aboard. {State()}"));
         await EndNewbieScene(scene.Encounter, scene.Ship);
     }
 
@@ -133,8 +177,9 @@ public sealed partial class WGEncounterTest
     public async Task ExtorterLetsANewbieShipGoAndMakesNoDemandOfOne()
     {
         var scene = await StartExtortion("WGTestExtorter", new Vector2(-44000, 44000), false);
+        string State() => RaiderState(scene.Encounter, scene.Ship, scene.PlayerShip);
         await Server.WaitAssertion(() => TagNewbieShip(scene.PlayerShip));
-        await WaitUntilServer(() => scene.Extort.Phase == WGExtortPhase.Roam, 300);
+        await WaitUntilServer(() => scene.Extort.Phase == WGExtortPhase.Roam, 300, State);
         await Server.WaitAssertion(() =>
         {
             Assert.That(scene.Extort.Mark, Is.Null, "The mark is let go.");
@@ -146,12 +191,12 @@ public sealed partial class WGEncounterTest
         await RunTicks(400);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(scene.Extort.Phase, Is.EqualTo(WGExtortPhase.Roam), "It goes after a new player's ship.");
+            Assert.That(scene.Extort.Phase, Is.EqualTo(WGExtortPhase.Roam), $"It goes after a new player's ship. {State()}");
             Assert.That(scene.Extort.Mark, Is.Null);
             UntagNewbieShip(scene.PlayerShip);
             scene.Extort.NextMark = TimeSpan.Zero;
         });
-        await WaitUntilServer(() => scene.Extort.Mark == scene.PlayerShip, 900);
+        await WaitUntilServer(() => scene.Extort.Mark == scene.PlayerShip, 900, State);
         await EndExtortion(scene);
     }
 
@@ -200,39 +245,55 @@ public sealed partial class WGEncounterTest
                 new MapCoordinates(at + new Vector2(-1500f, 0f), MapData.MapId), out encounter), Is.True);
         });
         WGEncounterShipState Hunter() => SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["boarder"];
-        await WaitUntilServer(() => Hunter().Prey == prey.Grid, 900);
+        string State() => RaiderState(encounter, Hunter(), prey.Grid);
+        await WaitUntilServer(() => Hunter().Prey == prey.Grid, 900, State);
+
+        // A ship that docks before the pilot has his order to dock with it is an intruder: he casts off and circles it.
+        var security = Server.System<WGCrewSecuritySystem>();
+        await WaitUntilServer(() => security.IsOutboundDock(Hunter().Grid, Hunter().Group, prey.Grid), 300, State);
 
         await Server.WaitAssertion(() =>
         {
             // Pinned, so nobody crosses however the looks fall.
-            var physics = Server.System<Robust.Shared.Physics.Systems.SharedPhysicsSystem>();
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
             while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group != Hunter().Group)
                     continue;
 
-                physics.SetBodyType(uid, Robust.Shared.Physics.BodyType.Static);
+                Pin(uid);
                 if (member.Role == WGCrewRoles.Marine)
                     guard = uid;
             }
 
             Assert.That(guard.IsValid(), Is.True, "The boarder has a guard.");
 
-            // The prey is set down off the boarder's port, and docked.
+            // The prey is set down port to port with the boarder, both at rest. A joint made any other way drags the two
+            // hulls into each other, and a crewman where they overlap counts as aboard the prey.
             var transform = Server.System<SharedTransformSystem>();
             var docking = Server.System<DockingSystem>();
-            var port = docking.GetDocks(Hunter().Grid).First();
-            var outward = transform.GetWorldRotation(port.Owner).RotateVec(new Vector2(0f, -1f));
-            transform.SetWorldPosition(prey.Grid, transform.GetWorldPosition(port.Owner) + outward * 6f);
-            docking.Dock(port, (prey.Dock, SEntMan.GetComponent<DockingComponent>(prey.Dock)));
+            var hunter = Hunter().Grid;
+            var pose = docking.GetDockingConfig(prey.Grid, hunter);
+            Assert.That(pose, Is.Not.Null, "The prey fits none of the boarder's ports.");
+            var physics = Server.System<SharedPhysicsSystem>();
+            foreach (var grid in new[] { hunter, prey.Grid })
+            {
+                physics.SetLinearVelocity(grid, Vector2.Zero);
+                physics.SetAngularVelocity(grid, 0f);
+            }
+
+            transform.SetWorldPositionRotation(prey.Grid, transform.ToMapCoordinates(pose!.Coordinates).Position,
+                transform.GetWorldRotation(hunter) + pose.Angle);
+            var (ours, theirs, ourDock, theirDock) = pose.Docks[0];
+            docking.Dock((ours, ourDock), (theirs, theirDock));
             Assert.That(docking.AreGridsDocked(Hunter().Grid, prey.Grid), Is.True);
+            Assert.That(security.IsHostileDockingTarget(Hunter().Grid, Hunter().Group, prey.Grid), Is.False, "Its crew take their own prey for an intruder.");
         });
-        await WaitUntilServer(() => Hunter().RaidEnds != null, 600);
+        await WaitUntilServer(() => Hunter().RaidEnds != null, 600, State);
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(Hunter().Landed, Is.Null, "Precondition: nobody has crossed.");
+            Assert.That(Hunter().Landed, Is.Null, $"Precondition: nobody has crossed. {State()}");
             // Sent over by hand if the bare deck had no post for him.
             var member = SEntMan.GetComponent<WGCrewComponent>(guard);
             if (Hunter().BoardingParty.TryAdd(guard, member.Post))
@@ -240,7 +301,7 @@ public sealed partial class WGEncounterTest
 
             TagNewbieShip(prey.Grid);
         });
-        await WaitUntilServer(() => Hunter().Prey == null, 300);
+        await WaitUntilServer(() => Hunter().Prey == null, 300, State);
         await Server.WaitAssertion(() =>
         {
             Assert.That(Hunter().RaidEnds, Is.Null, "The raid is over.");
@@ -262,11 +323,14 @@ public sealed partial class WGEncounterTest
         var at = new Vector2(-9000f, -9000f);
         var (encounter, ship, abduct, cell) = await StartAbductor(at);
         EntityUid mark = default;
+        string State() => RaiderState(encounter, ship, mark);
         await Server.WaitAssertion(() =>
         {
             mark = PutPlayerOnGrid(at + new Vector2(0f, 2000f));
             // The test body is bare, and an abductor wants someone living: the player takes a real one aboard.
             var body = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(mark, new Vector2(0.5f)));
+            // The deck is open to space, and he has to live through the whole test.
+            Server.System<SharedGodmodeSystem>().EnableGodmode(body);
             Server.PlayerMan.SetAttachedEntity(ServerSession, body, force: true);
             TagNewbieShip(mark);
             abduct.NextMark = TimeSpan.Zero;
@@ -274,7 +338,7 @@ public sealed partial class WGEncounterTest
         await RunTicks(300);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(abduct.Mark, Is.Null, "It goes to take someone off a new player's ship.");
+            Assert.That(abduct.Mark, Is.Null, $"It goes to take someone off a new player's ship. {State()}");
             Assert.That(abduct.Phase, Is.EqualTo(WGAbductPhase.Roam));
             var refusal = Server.System<WGEncounterSystem>().AdminOrder((encounter, SEntMan.GetComponent<WGEncounterComponent>(encounter)),
                 "abductor", WGEncounterAdminOrder.Board, mark, null);
@@ -284,13 +348,13 @@ public sealed partial class WGEncounterTest
             UntagNewbieShip(mark);
             abduct.NextMark = TimeSpan.Zero;
         });
-        await WaitUntilServer(() => abduct.Mark == mark, 900);
+        await WaitUntilServer(() => abduct.Mark == mark, 900, State);
         await Server.WaitAssertion(() =>
         {
             Assert.That(ship.Boarded, Is.Null, "Precondition: it isn't aboard yet.");
             TagNewbieShip(mark);
         });
-        await WaitUntilServer(() => abduct.Mark == null, 900);
+        await WaitUntilServer(() => abduct.Mark == null, 900, State);
         await Server.WaitAssertion(() =>
         {
             Assert.That(abduct.Phase, Is.EqualTo(WGAbductPhase.Roam), "Its mark gone, it roams.");
@@ -302,7 +366,7 @@ public sealed partial class WGEncounterTest
             abduct.PhaseSince = Server.Timing.CurTime;
             abduct.Spared.Clear();
         });
-        await WaitUntilServer(() => abduct.Phase == WGAbductPhase.Roam, 300);
+        await WaitUntilServer(() => abduct.Phase == WGAbductPhase.Roam, 300, State);
         await Server.WaitAssertion(() =>
         {
             Assert.That(abduct.Mark, Is.Null);
