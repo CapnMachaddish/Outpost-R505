@@ -394,6 +394,8 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         if (user != body.Owner)
             _popup.PopupEntity(Loc.GetString("wg-chassis-bay-installed-other", ("item", item)), body, body);
 
+        var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Installed, item);
+        RaiseLocalEvent(body, ref repaired);
         return true;
     }
 

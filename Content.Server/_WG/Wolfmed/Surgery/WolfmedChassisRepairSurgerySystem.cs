@@ -1,4 +1,5 @@
 using Content.Server._EinsteinEngines.Silicon.WeldingHealing;
+using Content.Server._WG.Synthetics;
 using Content.Server.Medical.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery;
@@ -53,6 +54,8 @@ public sealed partial class WolfmedChassisRepairSurgerySystem : EntitySystem
             _wounds.TryHealWounds(part, repair);
 
         _damageSync.SyncPart(part);
+        var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Mended, part);
+        RaiseLocalEvent(body, ref repaired);
     }
 
     /// <summary>A run of cable coil uses, each exactly a hand coil's, until the part's wiring faults are gone.</summary>
@@ -71,6 +74,8 @@ public sealed partial class WolfmedChassisRepairSurgerySystem : EntitySystem
         }
 
         _damageSync.SyncPart(args.Part);
+        var repaired = new WGChassisRepairedEvent(args.User, WGChassisRepair.Treated, coil);
+        RaiseLocalEvent(args.Body, ref repaired);
     }
 
     /// <summary>The first tool that is both the step's tool and carries the repair it does by hand.</summary>

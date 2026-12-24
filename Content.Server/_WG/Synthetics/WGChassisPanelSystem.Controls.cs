@@ -470,11 +470,13 @@ public sealed partial class WGChassisPanelSystem
             _battery.ChangeCharge(cell.Value.Owner, -drain, cell.Value.Comp);
         }
 
+        var heat = new WGOverclockHeatEvent(OverclockHeat);
+        RaiseLocalEvent(body, ref heat);
         var carriers = _body.WgCarriers(body);
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso || carriers.Exists(carrier => carrier.Id == part))
-                _wounds.CreateOrMergeWound(part, OverheatingWound, OverclockHeat);
+                _wounds.CreateOrMergeWound(part, OverheatingWound, heat.Heat);
         }
 
         Overheat(body);

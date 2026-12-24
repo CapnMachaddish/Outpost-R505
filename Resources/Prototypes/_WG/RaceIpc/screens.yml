@@ -1,0 +1,67 @@
+# The wheel of screen faces. The faces that report a fault (ScreenExclaim, ScreenLoading and ScreenBsod, set on
+# WGLiveScreen) are left out, so that nobody can fake one from the wheel.
+- type: wgIpcScreenGroup
+  id: WGIpcScreensFaces
+  name: wg-ipc-screen-group-faces
+  order: 0
+  screens:
+  - ScreenSmile
+  - ScreenFrown
+  - ScreenEyes
+  - ScreenEyestall
+  - ScreenEyesangry
+  - ScreenMonoeye
+  - ScreenGoggles
+  - ScreenHeart
+
+- type: wgIpcScreenGroup
+  id: WGIpcScreensSigns
+  name: wg-ipc-screen-group-signs
+  order: 1
+  screens:
+  - ScreenQuestion
+  - ScreenEight
+  - ScreenL
+  - ScreenRing
+  - ScreenEcgwave
+  - ScreenSinewave
+  - ScreenSquarewave
+
+- type: wgIpcScreenGroup
+  id: WGIpcScreensText
+  name: wg-ipc-screen-group-text
+  order: 2
+  screens:
+  - ScreenConsole
+  - ScreenScroll
+  - ScreenRedtext
+  - ScreenTextdrop
+  - ScreenWindowsxp
+
+- type: wgIpcScreenGroup
+  id: WGIpcScreensPictures
+  name: wg-ipc-screen-group-pictures
+  order: 3
+  screens:
+  - ScreenTv
+  - ScreenBreakout
+  - ScreenTetris
+  - ScreenGlider
+  - ScreenNature
+  - ScreenShower
+  - ScreenStars
+
+- type: wgIpcScreenGroup
+  id: WGIpcScreensColours
+  name: wg-ipc-screen-group-colours
+  order: 4
+  screens:
+  - ScreenRgb
+  - ScreenBlue
+  - ScreenOrange
+  - ScreenPink
+  - ScreenYellow
+  - ScreenRainbowhoriz
+  - ScreenRainbowdiag
+  - ScreenStatic
+  - ScreenBlank

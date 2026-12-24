@@ -1,6 +1,6 @@
 - type: entity
   id: MobIPC
-  parent: PlayerSiliconHumanoidBase
+  parent: [ PlayerSiliconHumanoidBase, WGIpcBody ] # WOLFGATE(RaceIpc): the live screen, readings and the rest of what only an IPC can do
   name: Urist McPositronic
   description: A positronic brain in a metal body.
   components:

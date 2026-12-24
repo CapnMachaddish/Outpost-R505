@@ -409,6 +409,7 @@
     # Shitmed Change
     - IPCPartsStatic
     - WGSynthOrgansStatic # WOLFGATE(Wolfmed): replacement synth organs
+    - WGIpcMakerKitsStatic # WOLFGATE(RaceIpc): limb kits from the seven chassis makers
     dynamicPacks:
     - Robotics
     - BorgModules

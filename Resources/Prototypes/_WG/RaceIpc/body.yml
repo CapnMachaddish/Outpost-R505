@@ -1,0 +1,10 @@
+# What the IPC's chassis can do that a synthetic biotype alone can't.
+- type: entity
+  id: WGIpcBody
+  abstract: true
+  components:
+  - type: WGLiveScreen
+  - type: WGMachineReading
+  - type: WGPatchThrough
+  - type: WGServiceRecord
+  - type: WGIpcHabit

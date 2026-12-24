@@ -62,7 +62,7 @@ public sealed partial class WGCatchUpSystem : EntitySystem
 
             if (from < until)
             {
-                var charge = battery.CurrentCharge + recharger.AutoRechargeRate * (float) (until - from).TotalSeconds;
+                var charge = battery.CurrentCharge + _battery.WgFillAmount(uid, recharger.AutoRechargeRate * (float) (until - from).TotalSeconds);
                 _battery.SetCharge(uid, MathF.Min(battery.MaxCharge, charge), battery);
             }
         }

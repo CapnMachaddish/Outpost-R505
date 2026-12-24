@@ -3,6 +3,7 @@
 // (hooks-a.md 5a/5b/5d). Kept out of the upstream file so it carries only the call site.
 
 using System.Linq;
+using Content.Server._WG.Synthetics;
 using Content.Shared.FixedPoint;
 using Content.Server.Body.Components;
 using Content.Server.Medical.Components;
@@ -72,6 +73,10 @@ public sealed partial class HealingSystem
         if (!_woundHealing.TryApplyHealing(entity, requestedPart, (used, healing), args.User,
                 out var healed, out var stoppedBleeding))
             return;
+
+        // Synthetics: a chassis logs what was used on it.
+        var repaired = new WGChassisRepairedEvent(args.User, WGChassisRepair.Treated, used);
+        RaiseLocalEvent(entity, ref repaired);
 
         if (sterilePart is { } cleanPart)
             _wgInfection.CleanPart(cleanPart);

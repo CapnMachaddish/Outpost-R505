@@ -117,7 +117,7 @@ namespace Content.Server.Power.EntitySystems
                         continue;
                 }
 
-                TrySetCharge(uid, batt.CurrentCharge + comp.AutoRechargeRate * _updateInterval, batt); // Frontier: Upstream - #28984
+                TrySetCharge(uid, batt.CurrentCharge + WgFillAmount(uid, comp.AutoRechargeRate * _updateInterval), batt); // Frontier: Upstream - #28984, WOLFGATE(RaceIpc): an IPC's Morpheus legs slow the cell in it
             }
         }
 
