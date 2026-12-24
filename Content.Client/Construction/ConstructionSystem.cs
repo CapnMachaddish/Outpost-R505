@@ -225,6 +225,8 @@ namespace Content.Client.Construction
                 sprite.LayerSetVisible(i, true);
             }
 
+            WgOffsetGhost(ghost, prototype); // WOLFGATE(Construction): a wall light is drawn a tile off its own
+
             if (prototype.CanBuildInImpassable)
                 EnsureComp<WallMountComponent>(ghost.Value).Arc = new(Math.Tau);
 

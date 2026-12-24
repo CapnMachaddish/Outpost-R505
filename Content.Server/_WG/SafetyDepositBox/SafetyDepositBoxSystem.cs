@@ -502,9 +502,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Delete the physical box
         QueueDel(boxEntity);
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-console-deposit-success"));
-        if (nestedRefused > 0)
-            ConsolePopup(player, Loc.GetString("safety-deposit-console-deposit-nested-refused", ("count", nestedRefused)));
+        ConsolePopup(player, DepositPopup(nestedRefused));
         PlayConfirmSound(console);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -772,9 +770,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
                 _transform.SetLocalRotation(boxEntity, Angle.Zero);
             }
 
-            ConsolePopup(player, WithdrawPopup(refused.Count));
-            if (failed > 0)
-                ConsolePopup(player, Loc.GetString("safety-deposit-console-withdraw-failed", ("count", failed)));
+            ConsolePopup(player, WithdrawPopup(refused.Count, failed));
             PlayConfirmSound(console);
 
             var kept = box.Items.Count - loaded.Count;

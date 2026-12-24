@@ -77,6 +77,8 @@
       - WGGrowth
   - type: Hands
   - type: ComplexInteraction
+  # Climbs or breaks a folding barricade instead of opening it.
+  - type: WGBarricadeShutOut
   # No hands to pull with: a Remade drags a corpse to a vent by its grip all the same.
   - type: Puller
     needsHands: false

@@ -179,6 +179,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
             if (_wgNear.Count >= WGPileSize)
                 comp.NextScan = currentTime + WGPileBackoff; // put back below if anything is taken
             var wgInserted = false;
+            var wgMaxSize = _storage.GetMaxItemSize((uid, storage)); // WOLFGATE(TradeGoods): see below
             foreach (var near in _wgNear)
             // WOLFGATE END
             {
@@ -201,9 +202,14 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 if (!TryComp<ItemComponent>(near, out var item))
                     continue;
 
+                // WOLFGATE(TradeGoods) START: an item with no room is passed over; it ended the scan, so nothing smaller went in
+                if (_item.GetSizePrototype(item.Size) > wgMaxSize)
+                    continue;
+
                 var itemSize = _item.GetItemShape((near, item)).GetArea();
                 if (itemSize > totalSlots - slotCount)
-                    break;
+                    continue;
+                // WOLFGATE END
 
                 // Count only objects we _could_ insert.
                 count++;
@@ -223,7 +229,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 var wgTook = _storage.Insert(uid, near, out var stacked, storageComp: storage, playSound: !playedSound);
                 wgCost.InsertMs += (_wgTimer.Elapsed - wgInsert).TotalMilliseconds;
                 if (!wgTook)
-                    break; // Frontier: continue<break
+                    continue; // Frontier: continue<break, WOLFGATE(TradeGoods): back to continue; MaxEntitiesToInsert limits the tries
                 wgCost.Taken++;
                 // WOLFGATE END
 

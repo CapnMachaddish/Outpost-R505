@@ -261,7 +261,7 @@
 - type: entity
   id: SafetyDepositBoxSmall
   name: safety deposit box (small)
-  description: A small secure box for storing valuables. Holds a 4x3 grid of items up to normal size.
+  description: A small secure box for storing valuables. Holds a 4x3 grid of items up to medium size, so no long guns.
   parent: SafetyDepositBoxBase
   components:
   - type: Sprite

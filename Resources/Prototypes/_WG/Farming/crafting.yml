@@ -1355,6 +1355,7 @@
     sprite: Structures/Wallmounts/Lighting/light_small.rsi
     state: base
   objectType: Structure
+  ghostOffset: 0, 1
   placementMode: SnapgridCenter
   canRotate: true
   canBuildInImpassable: true

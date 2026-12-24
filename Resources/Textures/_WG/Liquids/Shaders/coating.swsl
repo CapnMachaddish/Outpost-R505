@@ -164,7 +164,8 @@ highp vec3 regionStain(highp vec2 p, highp vec4 src, highp vec4 mark, highp floa
 }
 
 void fragment() {
-    highp vec4 src = texture2D(TEXTURE, UV);
+    // Not texture2D: without sRGB support (compatibility mode, older cards) that leaves the colour encoded, to be encoded again.
+    highp vec4 src = zTexture(UV);
     highp vec2 pixel = ((UV2 - sprite_box.xy) / sprite_box.zw - 0.5) * sprite_px;
     // Clyde inlines this body before the framebuffer write. Every finish must reach it.
     highp vec3 rgb = src.rgb;

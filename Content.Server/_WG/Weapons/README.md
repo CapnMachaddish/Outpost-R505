@@ -179,6 +179,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/NpcHitscanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ProjectileSweepTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverEmptiedRoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverEmptiedRoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs)
@@ -384,6 +385,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs)
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
+  - only a spent casing goes; live rounds tipped out of a revolver used to go too
   - unequipping during deletion must not add attachment components back to a terminating entity
   - the holder's own aim counts after the grip and the attachments
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs)

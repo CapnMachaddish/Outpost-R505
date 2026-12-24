@@ -85,7 +85,7 @@ void ripple(highp vec4 hit, highp vec2 p, inout highp vec2 warp, inout highp flo
 }
 
 void fragment() {
-    highp vec4 base = texture2D(TEXTURE, UV);
+    highp vec4 base = zTexture(UV); // not texture2D, which stays encoded without sRGB support
 
     // One sprite pixel in texture coordinates. Its sign carries any flip between the texture and the box.
     highp vec2 perBox = vec2(dFdx(UV.x) / dFdx(UV2.x), dFdy(UV.y) / dFdy(UV2.y));

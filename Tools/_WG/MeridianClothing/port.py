@@ -376,6 +376,10 @@ def mechanics(src, t, item, parent):
         m.component("  - type: NoSlip")
         m.protective = True
 
+    if slot == "shoes" and re.search(r"(?<!w)heel", t):
+        m.component("  - type: FootstepModifier", "    footstepSoundCollection:", "      collection: FootstepHighHeels",
+                    "      params:", "        variation: 0.09")
+
     slowdown = num("slowdown")
     if slowdown and slowdown > 0:
         modifier = round(max(0.5, 1 - 0.2 * slowdown), 2)

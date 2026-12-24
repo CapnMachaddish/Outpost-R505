@@ -746,7 +746,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (cartridge.DeleteOnSpawn) // Mono - No need to update appearance if cartridge is getting deleted anyways
             return;
 
-        if (despawn && cartridge.AutoTimedDespawn != 0) // WOLFGATE(Wolfmed): playtest 1: not for a casing left in a revolver's cylinder
+        // WOLFGATE(Weapons): only a spent casing goes; live rounds tipped out of a revolver used to go too
+        if (spent && despawn && cartridge.AutoTimedDespawn != 0) // WOLFGATE(Wolfmed): playtest 1: not for a casing left in a revolver's cylinder
             EnsureComp<TimedDespawnComponent>(uid).Lifetime = cartridge.AutoTimedDespawn;
         // End mono
 

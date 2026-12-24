@@ -3,7 +3,7 @@ safety-deposit-console-title = Safety Deposit Box Console
 safety-deposit-console-header = Safety Deposit Box Management
 safety-deposit-console-purchase-section = Purchase New Box
 safety-deposit-console-bank-payment-note = Cost will be deducted from your bank and savings accounts.
-safety-deposit-console-purchase-small = Small (4x3) - ${$cost}
+safety-deposit-console-purchase-small = Small (4x3, no large items) - ${$cost}
 safety-deposit-console-purchase-medium = Medium (6x4) - ${$cost}
 safety-deposit-console-purchase-large = Large (9x4) - ${$cost}
 safety-deposit-console-deposit-section = Deposit Box
@@ -48,7 +48,7 @@ safety-deposit-console-error-invalid-box = Invalid safety deposit box.
 safety-deposit-console-error-not-owner = This box does not belong to you.
 safety-deposit-console-error-no-storage = Error: Box has no storage.
 safety-deposit-console-deposit-success = Safety deposit box contents saved. The box has been stored.
-safety-deposit-console-deposit-nested-refused = {$count ->
+safety-deposit-console-deposit-nested-refused = The box has been stored. {$count ->
     [one] One item can't be stored or would go over the box's limits, and was handed back.
    *[other] {$count} items can't be stored or would go over the box's limits, and were handed back.
 }

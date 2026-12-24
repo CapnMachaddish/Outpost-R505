@@ -47,6 +47,7 @@ price event.
 
 ### Shared
 
+- [`Content.Shared/_WG/Construction/ConstructionPrototype.GhostOffset.cs`](../../../Content.Shared/_WG/Construction/ConstructionPrototype.GhostOffset.cs)
 - [`Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs`](../../../Content.Shared/_WG/Construction/CraftRepeatRequestEvent.cs)
 - [`Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs`](../../../Content.Shared/_WG/Construction/RCDSystem.ApcFace.cs)
 - [`Content.Shared/_WG/Construction/RCDSystem.PipeLayer.cs`](../../../Content.Shared/_WG/Construction/RCDSystem.PipeLayer.cs)
@@ -64,6 +65,7 @@ price event.
 
 - [`Content.Client/_WG/Construction/ConstructionMenuPresenter.Favorites.cs`](../../../Content.Client/_WG/Construction/ConstructionMenuPresenter.Favorites.cs)
 - [`Content.Client/_WG/Construction/ConstructionMenuPresenter.Grid.cs`](../../../Content.Client/_WG/Construction/ConstructionMenuPresenter.Grid.cs)
+- [`Content.Client/_WG/Construction/ConstructionSystem.GhostOffset.cs`](../../../Content.Client/_WG/Construction/ConstructionSystem.GhostOffset.cs)
 - [`Content.Client/_WG/Construction/CraftRepeatButtons.cs`](../../../Content.Client/_WG/Construction/CraftRepeatButtons.cs)
 - [`Content.Client/_WG/Construction/CraftRepeatSystem.cs`](../../../Content.Client/_WG/Construction/CraftRepeatSystem.cs)
 - [`Content.Client/_WG/Construction/RCDConstructionGhostSystem.PipeLayer.cs`](../../../Content.Client/_WG/Construction/RCDConstructionGhostSystem.PipeLayer.cs)
@@ -72,6 +74,7 @@ price event.
 
 - [`Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ApcFaceFreeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/ConstructionStartStepsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Construction/GhostOffsetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/GhostOffsetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/PipeLayerSwitchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/PipeLayerSwitchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Construction/WGFlatpackResaleTest.cs)
 
@@ -88,6 +91,8 @@ price event.
 
 ## Non-modular edits
 
+- [`Content.Client/Construction/ConstructionPlacementHijack.cs`](../../../Content.Client/Construction/ConstructionPlacementHijack.cs): a wall light is drawn a tile off its own
+- [`Content.Client/Construction/ConstructionSystem.cs`](../../../Content.Client/Construction/ConstructionSystem.cs): a wall light is drawn a tile off its own
 - [`Content.Client/Construction/UI/ConstructionMenu.xaml`](../../../Content.Client/Construction/UI/ConstructionMenu.xaml)
   - was Horizontal, which squeezed the category list in beside the search bar
   - repeat-craft row for item recipes (xmlns:wgc above)
@@ -118,6 +123,7 @@ price event.
 - [`Resources/Prototypes/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/Entities/Structures/Power/apc.yml)
   - marks its wall face as taken for the APC recipe
   - a frame takes its wall face like a finished APC
+- [`Resources/Prototypes/Recipes/Construction/structures.yml`](../../../Resources/Prototypes/Recipes/Construction/structures.yml): the blueprint is drawn on the wall, as the light is
 - [`Resources/Prototypes/Recipes/Construction/utilities.yml`](../../../Resources/Prototypes/Recipes/Construction/utilities.yml): one APC per wall face
 
 <!-- WOLFGATE-GENERATED END -->

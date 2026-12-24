@@ -297,6 +297,58 @@ public sealed class WGCrewMedicTest
         await scene.Pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A trader's medic, whose own faction fights nobody much, still leaves a downed raider lying, and takes a downed
+    /// crewman of another peaceful crew (report 2721).
+    /// </summary>
+    [Test]
+    public async Task RaidersAreLeftWhereTheyLie()
+    {
+        var scene = await Setup();
+        var server = scene.Pair.Server;
+        var entMan = server.EntMan;
+        var factions = entMan.System<NpcFactionSystem>();
+        var medics = entMan.System<WGCrewMedicSystem>();
+        EntityUid raider = default;
+        await server.WaitAssertion(() =>
+        {
+            factions.ClearFactions(scene.Medic.Owner);
+            factions.AddFaction(scene.Medic.Owner, "WGCrew");
+            raider = Downed("raidertest", "PirateNF");
+        });
+
+        await scene.Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(medics.IsDown(raider), Is.True, "Precondition: the raider is still down.");
+            Assert.That(scene.Medic.Comp.Patient, Is.Null, "The medic treats a raider.");
+            entMan.DeleteEntity(raider);
+        });
+
+        EntityUid trader = default;
+        await server.WaitAssertion(() => trader = Downed("tradertest", "WGCrew"));
+        await scene.Pair.RunTicksSync(90);
+        await server.WaitAssertion(() =>
+            Assert.That(scene.Medic.Comp.Patient, Is.EqualTo(trader),
+                $"A crewman of another peaceful crew gets no care (down {medics.IsDown(trader)}, "
+                + $"next {medics.NextAction(scene.Medic, trader, out _)}, "
+                + $"grudge {entMan.System<WGCrewSystem>().HasGrudge(scene.Medic.Owner, trader)})."));
+        await scene.Pair.CleanReturnAsync();
+
+        // Past the hardsuit a deckhand wears: one left on his feet can wake in the bad air and fight the medic, who then
+        // has a reason of his own to refuse him.
+        EntityUid Downed(string group, string faction)
+        {
+            var crewman = entMan.System<WGCrewSystem>().SpawnCrewman("WGCrewDeckhand", scene.Corner, group)!.Value;
+            entMan.System<NPCSystem>().SleepNPC(crewman, entMan.GetComponent<HTNComponent>(crewman));
+            factions.ClearFactions(crewman);
+            factions.AddFaction(crewman, faction);
+            var torso = Part(entMan, crewman, BodyPartType.Torso);
+            Assert.That(entMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(crewman, torso, Blunt(110), ignoreResistances: true), Is.True);
+            return crewman;
+        }
+    }
+
     [Test]
     public async Task BadlyHurtAreTakenToABed()
     {

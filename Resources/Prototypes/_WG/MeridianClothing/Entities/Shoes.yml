@@ -13,6 +13,11 @@
       shoes:
       - state: equipped-FEET-1-c1
         color: "#383840"
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
   - type: WGGags
     colors:
     - "#383840"
@@ -26,6 +31,11 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/Shoes/ballet_heels_domina_heels.rsi
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
 
 - type: entity
   parent: ClothingShoesBase
@@ -93,6 +103,11 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/Shoes/clown_shoes_heeled.rsi
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
 
 - type: entity
   parent: ClothingShoesBase
@@ -346,6 +361,11 @@
       shoes:
       - state: equipped-FEET-1-c1
         color: "#FFFFFF"
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
   - type: WGGags
     colors:
     - "#FFFFFF"
@@ -365,6 +385,11 @@
       shoes:
       - state: equipped-FEET-1-c1
         color: "#252525"
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
   - type: WGGags
     colors:
     - "#252525"
@@ -407,6 +432,11 @@
   - type: Clothing
     sprite: _WG/MeridianClothing/Shoes/galoshes_heeled.rsi
   - type: NoSlip
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
 
 - type: entity
   parent: ClothingShoesBase
@@ -468,6 +498,11 @@
       shoes:
       - state: equipped-FEET-1-c1
         color: "#FFFFFF"
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
   - type: WGGags
     colors:
     - "#FFFFFF"
@@ -1110,6 +1145,11 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/Shoes/workboots_mining_heeled.rsi
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepHighHeels
+      params:
+        variation: 0.09
 
 - type: entity
   parent: ClothingShoesBase

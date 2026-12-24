@@ -9,6 +9,8 @@ using Content.Server._WG.NpcIntents;
 using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Modsuits.Systems;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Body.Organ;
@@ -20,10 +22,12 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Stacks;
+using Content.Shared.Storage.EntitySystems;
 using static Robust.UnitTesting.RobustIntegrationTest;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -406,6 +410,41 @@ public sealed class NpcIntentTest
             Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.EqualTo(HTNOperatorStatus.Finished));
             Assert.That(system.Goal(raider, out _), Is.False, "He would walk off a second time.");
             Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.Null, "The tree still plans after the walk off.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A mugger takes what a worn MODsuit carries, not the core that powers it (report 2689).</summary>
+    [Test]
+    public async Task MugLeavesTheModsuitItsCore()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsTunnelRaider");
+
+        await server.WaitAssertion(() =>
+        {
+            var at = entMan.GetComponent<TransformComponent>(victim).Coordinates;
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", at);
+            Assert.That(server.System<InventorySystem>().TryEquip(victim, suit, "back", silent: true, force: true), Is.True);
+            var loot = entMan.SpawnAttachedTo("MonolithicCrystalSmall", at);
+            Assert.That(server.System<SharedStorageSystem>().Insert(suit, loot, out _, playSound: false), Is.True);
+
+            var suitComp = entMan.GetComponent<ModSuitComponent>(suit);
+            var core = server.System<ModSuitSystem>().GetCore((suit, suitComp));
+            var modules = suitComp.ModulesContainer.ContainedEntities.Count;
+            Assert.That(core, Is.Not.Null);
+
+            Begin(server, raider, victim, WGNpcIntentKind.Mug);
+            PutDown(server, victim);
+            var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+            server.System<WGNpcIntentSystem>().Take((raider, comp), victim);
+
+            Assert.That(comp.Took, Is.EqualTo(new[] { loot }), "He didn't take the one thing the suit carried.");
+            Assert.That(server.System<ModSuitSystem>().GetCore((suit, suitComp)), Is.EqualTo(core), "The core is gone.");
+            Assert.That(suitComp.ModulesContainer.ContainedEntities, Has.Count.EqualTo(modules), "A module is gone.");
         });
 
         await pair.CleanReturnAsync();

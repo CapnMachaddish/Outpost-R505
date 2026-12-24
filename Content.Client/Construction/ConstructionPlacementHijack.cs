@@ -49,6 +49,7 @@ namespace Content.Client.Construction
         {
             base.StartHijack(manager);
             manager.CurrentTextures = _prototype?.Layers.Select(sprite => sprite.DirFrame0()).ToList();
+            _constructionSystem.WgOffsetGhost(manager.CurrentPlacementOverlayEntity, _prototype); // WOLFGATE(Construction): a wall light is drawn a tile off its own
         }
     }
 }
