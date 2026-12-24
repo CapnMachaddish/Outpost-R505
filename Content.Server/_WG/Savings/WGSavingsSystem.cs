@@ -14,6 +14,7 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Preferences;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -121,6 +122,18 @@ public sealed partial class WGSavingsSystem : EntitySystem
             if (toSavings ? bank.Balance < amount : savings < amount)
             {
                 Deny(atm, player, "bank-insufficient-funds");
+                return;
+            }
+
+            if (toSavings && TryGetCharacter(user, out _, out var profile)
+                && WGStartingMoney.Movable(profile, bank.Balance) is var movable && amount > movable)
+            {
+                _popup.PopupEntity(Loc.GetString("wg-savings-error-starting",
+                    ("held", BankSystemExtensions.ToSpesoString(HumanoidCharacterProfile.DefaultBalance)),
+                    ("minutes", WGStartingMoney.Left(profile)),
+                    ("room", BankSystemExtensions.ToSpesoString(movable))), player, player);
+                if (atm is { } held)
+                    _audio.PlayPvs(held.Comp.ErrorSound, held);
                 return;
             }
 

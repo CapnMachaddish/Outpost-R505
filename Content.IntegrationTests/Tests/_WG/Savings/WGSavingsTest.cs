@@ -98,6 +98,58 @@ public sealed class WGSavingsTest
         await pair.CleanReturnAsync();
     }
 
+    [TestCase(100_000, 25_001, 0, 100_000, TestName = "StartingMoneyStaysInTheBank")]
+    [TestCase(100_000, 25_000, 0, 75_000, TestName = "MoneyAboveTheStartingBalanceMoves")]
+    [TestCase(75_000, 75_000, WGStartingMoney.Minutes, 0, TestName = "APlayedCharacterMovesItsStartingMoney")]
+    public async Task NewCharacter(int bank, int amount, int minutesPlayed, int bankAfter)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair, bank, 0);
+        var server = pair.Server;
+        var savingsSys = server.EntMan.System<WGSavingsSystem>();
+
+        var marked = Task.CompletedTask;
+        await server.WaitPost(() => marked = bench.SetFlags(WGStartingMoney.Mark()));
+        await marked;
+
+        await server.WaitPost(() =>
+        {
+            // Minutes as a dead body don't count.
+            var mobs = server.EntMan.System<MobStateSystem>();
+            mobs.ChangeMobState(bench.Body, MobState.Dead);
+            for (var i = 0; i < WGStartingMoney.Minutes; i++)
+            {
+                savingsSys.CountMinute();
+            }
+
+            Assert.That(WGStartingMoney.Left(bench.Profile()), Is.EqualTo(WGStartingMoney.Minutes), "Time as a dead body was counted.");
+            mobs.ChangeMobState(bench.Body, MobState.Alive);
+
+            for (var i = 0; i < minutesPlayed; i++)
+            {
+                savingsSys.CountMinute();
+            }
+
+            savingsSys.RemoteTransfer(bench.Body, amount, true);
+        });
+
+        for (var i = 0; i < 50 && bench.Bank() != bankAfter; i++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await pair.RunTicksSync(5);
+        Assert.Multiple(() =>
+        {
+            Assert.That(bench.Bank(), Is.EqualTo(bankAfter), "The bank holds the wrong amount.");
+            Assert.That(bench.Savings(), Is.EqualTo(bank - bankAfter), "Savings hold the wrong amount.");
+        });
+
+        await server.WaitPost(() => marked = bench.SetFlags());
+        await marked;
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(60, false, true, TestName = "ASurvivorEarnsInterest")]
     [TestCase(5, false, false, TestName = "ALateJoinerEarnsNone")]
     [TestCase(60, true, false, TestName = "TheDeadEarnNone")]
@@ -148,7 +200,14 @@ public sealed class WGSavingsTest
         private IServerPreferencesManager _prefs = default!;
         private MonoCoinsManager _coins = default!;
 
-        public int Bank() => ((HumanoidCharacterProfile) _prefs.GetPreferences(User).SelectedCharacter).BankBalance;
+        public HumanoidCharacterProfile Profile() => (HumanoidCharacterProfile) _prefs.GetPreferences(User).SelectedCharacter;
+
+        public int Bank() => Profile().BankBalance;
+
+        public Task SetFlags(params string[] flags)
+        {
+            return _prefs.SetProfile(User, _prefs.GetPreferences(User).SelectedCharacterIndex, Profile().WithPersistentData(flags, [], []));
+        }
 
         public long Savings() => _coins.GetMonoCoinsBalance(User) ?? 0;
 

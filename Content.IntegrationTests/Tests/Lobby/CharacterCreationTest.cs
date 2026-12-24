@@ -65,7 +65,7 @@ namespace Content.IntegrationTests.Tests.Lobby
                 var serverCharacters = serverPrefManager.GetPreferences(clientNetId).Characters;
 
                 Assert.That(serverCharacters, Has.Count.EqualTo(2));
-                Assert.That(serverCharacters[1].MemberwiseEquals(profile));
+                Assert.That(((HumanoidCharacterProfile) serverCharacters[1]).WithPersistentData([], [], []).MemberwiseEquals(profile)); // WOLFGATE(Savings): the server marks a new character
             });
 
             await client.WaitAssertion(() =>
@@ -106,7 +106,7 @@ namespace Content.IntegrationTests.Tests.Lobby
                 var serverCharacters = serverPrefManager.GetPreferences(clientNetId).Characters;
 
                 Assert.That(serverCharacters, Has.Count.EqualTo(2));
-                Assert.That(serverCharacters[1].MemberwiseEquals(profile));
+                Assert.That(((HumanoidCharacterProfile) serverCharacters[1]).WithPersistentData([], [], []).MemberwiseEquals(profile)); // WOLFGATE(Savings): the server marks a new character
             });
             await pair.CleanReturnAsync();
         }
