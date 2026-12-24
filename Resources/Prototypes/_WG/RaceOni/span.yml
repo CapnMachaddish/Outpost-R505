@@ -1,0 +1,72 @@
+- type: entity
+  id: WGActionOniSpan
+  name: Hands Across the Gap
+  description: Stand on the edge of your ship and take hold of one that drifts beside it, no more than 2.5 tiles off. For about 40 seconds you are the docking clamp. People click you, or your hand on the other hull, and you hand them across. It tires you, and a touch of the engines breaks your grip. Use it again to let go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    useDelay: 2
+    icon: /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+    iconColor: "#8fe3a0"
+    event: !type:WGOniSpanActionEvent
+
+- type: alert
+  id: WGOniSpanning
+  clickEvent: !type:WGOniSpanLetGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+  name: wg-oni-span-alert-name
+  description: wg-oni-span-alert-desc
+
+- type: alert
+  id: WGOniOtherHull
+  clickEvent: !type:WGOniOtherHullAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/shuttle-space.svg.192dpi.png
+  name: wg-oni-span-choice-name
+  description: wg-oni-span-choice-desc
+
+# An Oni's arms between two hulls. They sit slack until the hulls part, pull with less than a small shuttle's engines, and give way soon after.
+- type: ropeType
+  id: WGOniArms
+  name: wg-oni-span-arms
+  stiffness: 3000
+  dampingRatio: 1
+  maxStretch: 0.35
+  breakForce: 600
+  maxLength: 5
+  loadBearing: true
+  color: "#a8613f"
+  tautColor: "#d98a5f"
+  width: 0.16
+  segmentsPerMetre: 3
+  bendStiffness: 1
+
+- type: entity
+  id: WGOniArmHold
+  name: grip
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: RopeAttachPoint
+
+- type: entity
+  id: WGOniGrip
+  name: huge hand
+  description: Someone very strong has hold of this hull. Click to be handed across.
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: WGOniGrip
+  - type: Sprite
+    noRot: true
+    drawdepth: OverMobs
+    layers:
+    - texture: /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+      color: "#8fe3a0"
+      scale: 0.6, 0.6

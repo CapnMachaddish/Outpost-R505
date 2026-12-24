@@ -253,7 +253,7 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
     /// What about a door stops it being held: a weld, a bolt, power, anything else that stops a crowbar, or something
     /// solid in the same doorway.
     /// </summary>
-    private string? Refusal(EntityUid door, EntityUid user)
+    public string? Refusal(EntityUid door, EntityUid user)
     {
         if (TerminatingOrDeleted(door) || !IsHoldable(door) || !Transform(door).Anchored)
             return "wg-oni-door-refuse-stuck";

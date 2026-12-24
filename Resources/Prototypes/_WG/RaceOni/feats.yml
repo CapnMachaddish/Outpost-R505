@@ -1,0 +1,10 @@
+# What an Oni does with their strength for the people around them.
+- type: entity
+  id: WGOniFeatBody
+  abstract: true
+  components:
+  - type: WGOniAnchor
+  - type: WGOniRingFighter
+  - type: WGOniThrower
+  - type: WGOniDoorTearer
+  - type: WGOniSpanner

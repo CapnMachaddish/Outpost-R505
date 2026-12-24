@@ -276,7 +276,7 @@ public sealed partial class WGShoulderLoadSystem : EntitySystem
     }
 
     /// <summary>Anyone at all, alive or not, however deep in bags and boxes.</summary>
-    private bool HasSomeoneInside(EntityUid crate)
+    public bool HasSomeoneInside(EntityUid crate)
     {
         return Holds(crate, uid => HasComp<MobStateComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind);
     }

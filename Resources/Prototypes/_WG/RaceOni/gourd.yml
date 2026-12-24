@@ -1,0 +1,53 @@
+# A gourd of sake. What is left in it gets better through the shift, in taste and comfort but never in strength.
+- type: entity
+  parent: DrinkTokkuri
+  id: WGOniGourd
+  name: sake gourd
+  description: A gourd of sake that has been in the family longer than most ships last. Leave some in it. It gets better.
+  components:
+  - type: WGSakeGourd
+
+# Sake that has been in a gourd. As strong as any other.
+- type: reagent
+  id: WGGourdSake
+  name: reagent-name-wg-gourd-sake
+  parent: BaseAlcohol
+  desc: reagent-desc-wg-gourd-sake
+  physicalDesc: reagent-physical-desc-strong-smelling
+  flavor: sake
+  color: "#e6dcc0"
+  metamorphicSprite:
+    sprite: Objects/Consumable/Drinks/sakeglass.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.06
+      - !type:WGGourdSakeEffect
+
+# An Oni offers you a cup.
+- type: alert
+  id: WGSakeOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/flask.svg.192dpi.png
+  name: wg-oni-gourd-alert-name
+  description: wg-oni-gourd-alert-desc
+
+- type: loadout
+  id: WGOniGourdLoadout
+  price: 0
+  effects:
+  - !type:SpeciesLoadoutEffect
+    species:
+    - Oni
+  storage:
+    back:
+    - WGOniGourd

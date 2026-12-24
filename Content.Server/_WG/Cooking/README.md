@@ -108,6 +108,7 @@ the script back in line first.
 - [`Content.Server/_WG/Cooking/WGMealSystem.Comfort.cs`](WGMealSystem.Comfort.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.cs`](WGMealSystem.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Cup.cs`](WGMealSystem.Cup.cs)
+- [`Content.Server/_WG/Cooking/WGMealSystem.Feast.cs`](WGMealSystem.Feast.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Garnish.cs`](WGMealSystem.Garnish.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Seasoning.cs`](WGMealSystem.Seasoning.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Tending.cs`](WGMealSystem.Tending.cs)

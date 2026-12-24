@@ -21,6 +21,8 @@
       collection: BoxingHit
     animation: WeaponArcFist
     mustBeEquippedToUse: true
+  - type: WGOniTrainingWeapon # WOLFGATE(RaceOni): can be taken into a ring
+    kind: gloves
   - type: Fiber
     fiberMaterial: fibers-leather
     fiberColor: fibers-red

@@ -158,6 +158,9 @@ public sealed partial class WGMealSystem : EntitySystem
         AteHomeCooking(eater);
         if (ent.Comp.Plated > 0f)
             AddComfort(eater, PlatedComfort * ent.Comp.Plated);
+
+        var finished = new WGDishFinishedEvent(eater, ent.Comp.Traits, minutes);
+        RaiseLocalEvent(eater, ref finished, true);
     }
 
     private void OnBuffEvent(ref WGMealBuffEvent args)

@@ -240,6 +240,39 @@ public sealed partial class WGMeleeModePrototype : IPrototype
     [DataField]
     public float StaggerStamina;
 
+    /// <summary>
+    /// Tiles a heavy blow in this mode throws whoever the attacker holds, or 0 for none. It does nothing to anyone else.
+    /// </summary>
+    [DataField]
+    public float ThrowDistance;
+
+    /// <summary>Tiles a heavy blow in this mode walks its target back, guard or no guard, or 0 for none.</summary>
+    [DataField]
+    public float PushDistance;
+
+    /// <summary>The body can't be shoved off its feet in this mode, and can't dodge.</summary>
+    [DataField]
+    public bool Rooted;
+
+    /// <summary>Parrying a light blow in this mode catches the arm that threw it.</summary>
+    [DataField]
+    public bool Catches;
+
+    /// <summary>A heavy blow in this mode shows two wedges and lands in one, dodges drift, and one standing still is a fall.</summary>
+    [DataField]
+    public bool Sways;
+
+    /// <summary>The shape of the ring on the floor around a body that fights in this mode with empty hands.</summary>
+    [DataField]
+    public WGStanceRing Ring = WGStanceRing.None;
+
+    /// <summary>
+    /// Whether the heavy attack key winds this blow up with bare hands. Without it that key shoves, and the mode's heavy
+    /// blow is out of a player's reach. It takes two empty hands. Otherwise the first mode without it is used.
+    /// </summary>
+    [DataField]
+    public bool BareHanded;
+
     [DataField]
     public float ClashMultiplier = 1f;
 
@@ -260,6 +293,16 @@ public enum WGMeleeModeMark : sbyte
     Stab = 1,
     Strike = 2,
     Sunder = 3,
+}
+
+/// <summary>The ring a fighting school draws on the floor.</summary>
+public enum WGStanceRing : byte
+{
+    None,
+    Triangle,
+    Wave,
+    Bell,
+    Broken,
 }
 
 [DataDefinition]

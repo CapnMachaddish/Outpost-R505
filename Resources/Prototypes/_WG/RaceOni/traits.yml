@@ -1,0 +1,101 @@
+# What an Oni was taught. Each costs one point of its own category, so the category's points are how many one can know.
+- type: traitCategory
+  id: WGOniSchools
+  name: wg-trait-category-oni-schools
+  maxTraitPoints: 2
+
+- type: trait
+  id: WGSchoolMountain
+  name: trait-wg-school-mountain-name
+  description: trait-wg-school-mountain-desc
+  category: WGOniSchools
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnSchoolEffect
+    school: WGMeleeModeMountain
+
+- type: trait
+  id: WGSchoolRiver
+  name: trait-wg-school-river-name
+  description: trait-wg-school-river-desc
+  category: WGOniSchools
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnSchoolEffect
+    school: WGMeleeModeRiver
+
+- type: trait
+  id: WGSchoolBell
+  name: trait-wg-school-bell-name
+  description: trait-wg-school-bell-desc
+  category: WGOniSchools
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnSchoolEffect
+    school: WGMeleeModeBell
+
+- type: traitCategory
+  id: WGOniKata
+  name: wg-trait-category-oni-kata
+  maxTraitPoints: 3
+
+- type: trait
+  id: WGKataPutAway
+  name: trait-wg-kata-put-away-name
+  description: trait-wg-kata-put-away-desc
+  category: WGOniKata
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnKataEffect
+    kata: PutAway
+
+- type: trait
+  id: WGKataChangePlaces
+  name: trait-wg-kata-change-places-name
+  description: trait-wg-kata-change-places-desc
+  category: WGOniKata
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnKataEffect
+    kata: ChangePlaces
+
+- type: trait
+  id: WGKataHangUp
+  name: trait-wg-kata-hang-up-name
+  description: trait-wg-kata-hang-up-desc
+  category: WGOniKata
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnKataEffect
+    kata: HangUp
+
+- type: trait
+  id: WGKataSweep
+  name: trait-wg-kata-sweep-name
+  description: trait-wg-kata-sweep-desc
+  category: WGOniKata
+  cost: 1
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Oni
+  effects:
+  - !type:WGLearnKataEffect
+    kata: Sweep

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._NF.Shuttles.Components;
+using Content.Server._WG.RaceOni.HoldOn;
 using Content.Server.Shuttles.Components;
 using Content.Shared._FarHorizons.StarSystem;
 using Content.Shared._WG.FtlEffects;
@@ -158,7 +159,7 @@ public sealed partial class WGPlanetHopSystem
 
         foreach (var child in _knock)
         {
-            if (!HasComp<FTLKnockdownImmuneComponent>(child))
+            if (!HasComp<FTLKnockdownImmuneComponent>(child) && !_holdOn.TryEndure(child, WGShipJolt.Crash))
                 _stuns.TryKnockdown(child, time, true, _statusQuery.GetComponent(child));
         }
     }

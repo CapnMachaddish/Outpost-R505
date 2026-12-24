@@ -102,6 +102,11 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("Implanter", false, TestName = "ImplantersStayOut")]
     [TestCase("PlantAnalyzer", false, TestName = "APlantAnalyzerStaysOut")]
     [TestCase("TomatoSeeds", false, TestName = "SeedsStayOut")]
+    [TestCase("WGOniClub", true, TestName = "AnOniClubGoesIn")]
+    [TestCase("WGOniClubBanded", true, TestName = "ABandedOniClubGoesIn")]
+    [TestCase("WGOniClubStudded", true, TestName = "AStuddedOniClubGoesIn")]
+    [TestCase("WGOniWarBow", true, TestName = "AnOniWarBowGoesIn")]
+    [TestCase("WGOniGourd", true, TestName = "ASakeGourdGoesIn")]
     [TestCase("MobMouse", false, TestName = "AMouseStaysOut")]
     public async Task BoxTakes(string proto, bool takes)
     {

@@ -58,6 +58,8 @@
       collection: WoodDestroyHeavy
   - type: StaminaDamageOnHit
     damage: 10
+  - type: WGOniTrainingWeapon # WOLFGATE(RaceOni): can be taken into a ring
+    kind: shinai
   - type: Item
     size: Normal
     sprite: Nyanotrasen/Objects/Weapons/Melee/shinai.rsi

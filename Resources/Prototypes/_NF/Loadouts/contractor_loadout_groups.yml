@@ -1490,6 +1490,7 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
+  - WGOniGourdLoadout # WOLFGATE(RaceOni): a gourd of sake for Oni
   - ContractorCigPackBlue
   - ContractorCigPackRed
   - ContractorCigPackBlack

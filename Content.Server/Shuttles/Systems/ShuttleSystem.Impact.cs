@@ -327,6 +327,8 @@ public sealed partial class ShuttleSystem
             if (TryComp<Content.Shared._WG.BodyRig.BodyRigShapeComponent>(ent.Owner, out var shape)
                 && EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MovementEnabled)
                 jolt *= shape.Metrics.Agility;
+            if (WgHoldsOn(ent, jolt.LengthSquared() > minsq)) // WOLFGATE(RaceOni): an Oni with a grip on the deck keeps their group in place
+                continue;
             if (jolt.LengthSquared() > minsq)
             // WOLFGATE END
             {
@@ -494,6 +496,8 @@ public sealed partial class ShuttleSystem
                 else
                 {
                     WgStandingDoor(tileData.Tile, localEnt, physics); // WOLFGATE(ShipCombat): a closed airlock covers as a wall does
+                    if (WgHoldsOn(localEnt, true)) // WOLFGATE(RaceOni): hurt by the crash, but not thrown
+                        continue;
                     var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor, physics); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                     _throwing.TryThrow(localEnt, direction, physics, localEnt.Comp, _projQuery, direction.Length(), playSound: false);
                 }

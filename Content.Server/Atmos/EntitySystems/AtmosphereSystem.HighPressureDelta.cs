@@ -157,6 +157,7 @@ namespace Content.Server.Atmos.EntitySystems
                     continue;
 
                 if (_containers.IsEntityInContainer(entity, metas.GetComponent(entity))) continue;
+                if (WGHoldsOn(entity, tile)) continue; // WOLFGATE(RaceOni): an Oni with a grip on the deck holds their group against the wind
 
                 var pressureMovements = EnsureComp<MovedByPressureComponent>(entity);
                 if (pressure.LastHighPressureMovementAirCycle < gridAtmosphere.Comp.UpdateCounter)

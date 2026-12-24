@@ -5,6 +5,7 @@ using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Components;
 using Content.Shared.Atmos;
+using Content.Shared.Gravity;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -36,6 +37,25 @@ public static class OniTestFloor
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, air);
         });
         return map;
+    }
+
+    /// <summary>Gives the strip gravity, for whatever needs feet on the ground.</summary>
+    public static async Task Ground(TestPair pair, TestMapData map)
+    {
+        await pair.Server.WaitPost(() =>
+        {
+            var gravity = pair.Server.EntMan.EnsureComponent<GravityComponent>(map.Grid.Owner);
+            gravity.Enabled = true;
+            gravity.Inherent = true;
+            pair.Server.EntMan.Dirty(map.Grid.Owner, gravity);
+        });
+        await pair.RunTicksSync(5);
+    }
+
+    /// <summary>Turns a body to face east or west.</summary>
+    public static void Face(IEntityManager entMan, EntityUid uid, bool east)
+    {
+        entMan.System<SharedTransformSystem>().SetWorldRotation(uid, new Vector2(east ? 1f : -1f, 0f).ToWorldAngle());
     }
 
     /// <summary>The middle of a tile.</summary>

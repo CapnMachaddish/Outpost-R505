@@ -1,0 +1,41 @@
+# What an Oni gathers by sitting still, and what they do with it.
+- type: entity
+  id: WGActionSitStill
+  name: Sit Still
+  description: Sit down cross-legged. Every 8 seconds you gather a breath, up to 3, and it shows as a flame over your shoulders. A hit, a shove or a step ends it. Whoever stays beside you for a minute gets up calmer.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/hourglass-half.svg.192dpi.png
+    iconColor: "#8fc7ff"
+    event: !type:WGSitStillActionEvent
+
+- type: entity
+  id: WGActionLetBreathGo
+  name: Let a Breath Go
+  description: Spend a breath. On your feet, no hit can break your next heavy attack. On the floor, you are up at once. Once every 6 seconds.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/bolt.svg.192dpi.png
+    iconColor: "#f2a65a"
+    event: !type:WGLetBreathGoActionEvent
+
+- type: entity
+  id: WGActionBreathClap
+  name: Thunder Clap
+  description: Spend a breath and clap with both hands empty. It blows out fires and clears smoke within 3 tiles.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/Interface/Emotes/clap.png
+    event: !type:WGBreathClapActionEvent

@@ -1029,7 +1029,7 @@ public sealed partial class ShuttleSystem
             {
                 // goob edit - stunmeta
                 // WOLFGATE: FTLKnockdownImmune, dropped by Monolith#3414, stops the knockdown again
-                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child))
+                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child) && !WgHoldsOn(child, true)) // WOLFGATE(RaceOni): an Oni's group keeps its feet
                     _stuns.TryKnockdown(child, _hyperspaceKnockdownTime, true, _statusQuery.Get(child));
 
                 // WOLFGATE START: the jump knocks crew down but never throws them off the grid; only leaving it strands you

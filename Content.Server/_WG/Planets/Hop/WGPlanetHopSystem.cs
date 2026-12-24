@@ -4,6 +4,7 @@ using Content.Server._Crescent.ShipShields;
 using Content.Server._NF.Shuttles.Components;
 using Content.Server._WG.FtlEffects;
 using Content.Server._WG.Planets.Bounds;
+using Content.Server._WG.RaceOni.HoldOn;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Stunnable;
@@ -45,6 +46,7 @@ public sealed partial class WGPlanetHopSystem : EntitySystem
     [Dependency] private WGPlanetBoundsSystem _bounds = default!;
     [Dependency] private FtlDepartureSystem _departure = default!;
     [Dependency] private ShipShieldsSystem _shields = default!;
+    [Dependency] private WGHoldOnSystem _holdOn = default!;
 
     /// <summary>Warm-up of a hop, in seconds.</summary>
     public const float StartupTime = 5f;

@@ -3,6 +3,8 @@ using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.RaceOni.Feats;
+using Content.Shared._WG.RaceOni.Tripod;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -231,6 +233,17 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         LowerGuard(uid);
     }
 
+    /// <summary>Ends a body's exposure early: it can guard again and blows no longer hit it harder.</summary>
+    public void EndExposure(EntityUid uid)
+    {
+        if (!TryComp<WGMeleeStatusComponent>(uid, out var status) || _timing.CurTime >= status.ExposedUntil)
+            return;
+
+        status.ExposedUntil = _timing.CurTime;
+        status.SlowUntil = _timing.CurTime;
+        Dirty(uid, status);
+    }
+
     public void LockAttacks(EntityUid uid, TimeSpan duration)
     {
         var status = Status(uid);
@@ -384,6 +397,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                     combatant.Releasing = true;
                     combatant.ReleasedAt = now;
                     EndWindup((attacker, combatant));
+                    _breath.EndSteady(attacker);
+                    var released = new WGMeleeHeavyReleasedEvent(weapon, CurrentMode(attacker, weapon));
+                    RaiseLocalEvent(attacker, ref released);
                     if (!_gravity.IsWeightless(attacker))
                     {
                         var lunge = Stat(attacker, weapon, WGMeleeStat.HeavyLungeDistance);
@@ -395,8 +411,8 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                 }
 
                 // A second blade following up a released heavy lands as one too.
-                if (!fromInput && HasComp<ActiveMultihitComponent>(weapon) && combatant.ReleasedAt is { } released &&
-                    now - released <= FollowUpWindow)
+                if (!fromInput && HasComp<ActiveMultihitComponent>(weapon) && combatant.ReleasedAt is { } last &&
+                    now - last <= FollowUpWindow)
                     combatant.Releasing = true;
 
                 // Guns that club with their alt key swing at once.
@@ -754,11 +770,13 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     /// <summary>
     /// Whether a body can guard and parry: alive, unstunned and in combat mode, standing or not, so a floored fighter
-    /// can turn blows aside and finish standing.
+    /// can turn blows aside and finish standing. One planted as a gun mount, or in a feat of
+    /// strength (RaceOni), can't.
     /// </summary>
     public bool CanGuard(EntityUid uid)
     {
-        return _mobState.IsAlive(uid) && !HasComp<StunnedComponent>(uid) && _combatMode.IsInCombatMode(uid);
+        return _mobState.IsAlive(uid) && !HasComp<StunnedComponent>(uid) && !HasComp<WGPlantedComponent>(uid)
+               && !HasComp<WGOniFeatComponent>(uid) && _combatMode.IsInCombatMode(uid);
     }
 
     /// <summary>The melee weapon a body holds, or the body itself when it fights with its fists.</summary>

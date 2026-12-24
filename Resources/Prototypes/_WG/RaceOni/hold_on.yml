@@ -1,0 +1,30 @@
+- type: entity
+  id: WGActionOniHoldOn
+  name: Hold on to Me
+  description: Take hold of the deck with both hands. Up to three people beside you can click you and hang on. A crash, a jump or rushing air then moves none of you, for 15 stamina a person each time, or a breath once you have none left. Nobody in it can walk, fight or use anything. Use it again to let go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    useDelay: 2
+    icon: /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+    iconColor: "#8fc7ff"
+    event: !type:WGOniHoldOnActionEvent
+
+- type: alert
+  id: WGOniHoldingFast
+  clickEvent: !type:WGOniLetGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+  name: wg-oni-hold-alert-name
+  description: wg-oni-hold-alert-desc
+
+- type: alert
+  id: WGOniClinging
+  clickEvent: !type:WGOniLetGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-oni-cling-alert-name
+  description: wg-oni-cling-alert-desc

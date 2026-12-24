@@ -584,6 +584,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (_wgMeleeCombat.TryDefend(user, target.Value, meleeUid, component, false))
             return;
 
+        if (_wgMeleeCombat.TryBoutBlow(user, target.Value, meleeUid, component, false)) // WOLFGATE(RaceOni): blows in a ring leave no wounds
+            return;
+
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
         RaiseLocalEvent(meleeUid, hitEvent);
@@ -751,7 +754,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         for (var i = targets.Count - 1; i >= 0; i--)
         {
             if (Blocker.CanAttack(user, targets[i], (meleeUid, component)) &&
-                _wgMeleeCombat.TryDefend(user, targets[i], meleeUid, component, true))
+                (_wgMeleeCombat.TryDefend(user, targets[i], meleeUid, component, true) ||
+                 _wgMeleeCombat.TryBoutBlow(user, targets[i], meleeUid, component, true))) // WOLFGATE(RaceOni): blows in a ring leave no wounds
                 targets.RemoveAt(i);
 
             if (_wgMeleeCombat.SwingStopped(user))

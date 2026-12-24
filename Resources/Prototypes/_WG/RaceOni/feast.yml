@@ -1,0 +1,13 @@
+- type: entity
+  id: WGActionFeast
+  name: Call a Feast
+  description: Call a feast at a table for 3 minutes. Finish two home-cooked dishes yourself, and every home-cooked dish finished within 4 tiles of the table works half as long again. You are stuffed afterwards, and it takes 30 minutes before you can call the next one.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/bell-concierge.svg.192dpi.png
+    iconColor: "#f2a65a"
+    event: !type:WGFeastActionEvent
