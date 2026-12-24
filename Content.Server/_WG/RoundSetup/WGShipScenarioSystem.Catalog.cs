@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Access;
 using Content.Shared.Roles;
 
@@ -14,6 +15,9 @@ public sealed partial class WGShipScenarioSystem
         if (vessel.Abstract || !vessel.Purchasable || vessel.Price <= 0 ||
             vessel.Group is not (ShipyardConsoleUiKey.Shipyard or ShipyardConsoleUiKey.Expedition or
                 ShipyardConsoleUiKey.Medical or ShipyardConsoleUiKey.Scrap or ShipyardConsoleUiKey.Sr))
+            return false;
+        // A ship's AI needs a core to wake up in.
+        if (job == WGShipAiRules.Job && !WGShipAiRules.HasCore(vessel))
             return false;
         return HasVesselAccess(vessel, job);
     }

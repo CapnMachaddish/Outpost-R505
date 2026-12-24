@@ -16,6 +16,7 @@
   shuttlePath: /SharedMaps/_WG/OldVessels/Capitals/flyssa.yml
   tags:
   - WGClassicVessel
+  - WGAiVessel
   guidebookPage: Null
   class:
   - Capital

@@ -106,6 +106,9 @@ public sealed partial class WGShiftEndWindow : FancyWindow
     public void UpdateState(WGShiftEndEuiState state)
     {
         _endsAt = state.EndsAt;
+        BankPanel.Visible = !state.ShipOnly;
+        BoxPanel.Visible = !state.ShipOnly;
+        LeavePanel.Visible = !state.ShipOnly;
 
         UpdateShip(state);
         UpdateVehicles(state);
@@ -130,6 +133,7 @@ public sealed partial class WGShiftEndWindow : FancyWindow
 
     private void UpdateShip(WGShiftEndEuiState state)
     {
+        SellShipButton.Text = Loc.GetString(state.ShipOnly ? "wg-shift-end-sell-ship-ai" : "wg-shift-end-sell-ship");
         SellShipButton.Disabled = state.ShipName == null;
         if (state.ShipName == null)
         {

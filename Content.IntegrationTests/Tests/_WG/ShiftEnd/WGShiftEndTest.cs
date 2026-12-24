@@ -21,6 +21,7 @@ using Content.Shared._WG.Companies;
 using Content.Shared._WG.ScratchTickets;
 using Content.Shared._WG.StationRoles;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Ghost;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.Players;
@@ -29,6 +30,7 @@ using Robust.Client.UserInterface;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
@@ -353,6 +355,8 @@ public sealed class WGShiftEndTest
         });
 
         var shuttle = EntityUid.Invalid;
+        var brain = EntityUid.Invalid;
+        var aiMind = EntityUid.Invalid;
         await server.WaitPost(() => Assert.That(shipyard.TryGetDeedShip(idCard, out shuttle)));
 
         // Let the delivery arrive, then cast it off from the station.
@@ -365,6 +369,14 @@ public sealed class WGShiftEndTest
 
             // The owner stands aboard.
             entMan.System<SharedTransformSystem>().SetCoordinates(customer, new EntityCoordinates(shuttle, 0, 0));
+
+            // So does an AI, in its core, on a tile far enough from the owner not to push them off the ship.
+            var tile = server.System<SharedMapSystem>().GetAllTiles(shuttle, entMan.GetComponent<MapGridComponent>(shuttle))
+                .First(candidate => candidate.GridIndices.LengthSquared > 9);
+            brain = WGAiTestHelpers.SpawnAi(entMan, new EntityCoordinates(shuttle, tile.X + 0.5f, tile.Y + 0.5f));
+            var minds = server.System<SharedMindSystem>();
+            aiMind = minds.CreateMind(null, "Ship AI").Owner;
+            minds.TransferTo(aiMind, brain);
         });
         await pair.RunTicksSync(5);
 
@@ -378,6 +390,12 @@ public sealed class WGShiftEndTest
 
             before = entMan.GetComponent<BankAccountComponent>(customer).Balance;
             Assert.That(shipyard.TryShiftEndSell(customer, out var refusal), $"The sale was refused: {refusal}");
+
+            // The AI has no body to leave at the station, so its player is a ghost there.
+            Assert.That(server.System<SharedMindSystem>().TryGetMind(brain, out _, out _), Is.False, "The AI was left in its brain.");
+            var body = entMan.GetComponent<MindComponent>(aiMind).CurrentEntity;
+            Assert.That(entMan.HasComponent<GhostComponent>(body), Is.True, "The AI's player isn't a ghost.");
+            Assert.That(entMan.GetComponent<TransformComponent>(body!.Value).GridUid, Is.EqualTo(map.Grid.Owner), "The ghost went with the ship.");
         });
         await pair.RunTicksSync(5);
 

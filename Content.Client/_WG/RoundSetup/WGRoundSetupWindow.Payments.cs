@@ -1,4 +1,5 @@
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._WG.RoundSetup;
@@ -13,6 +14,8 @@ public sealed partial class WGRoundSetupWindow
         var section = Column(6);
         section.AddChild(Heading("payment-title"));
         section.AddChild(Description("payment-help"));
+        if (lobby.HostJob == WGShipAiRules.Job)
+            section.AddChild(Description("ai-shares"));
         var allocated = PlainDescription(Text("payment-total", ("allocated", payment.Allocated), ("price", Price(payment.Price))));
         section.AddChild(allocated);
         foreach (var member in lobby.Members)

@@ -1,3 +1,4 @@
+using Content.Server._WG.ShipAi;
 using Content.Server.Administration.Logs;
 using Content.Server.Storage.Components;
 using Content.Shared._Mono.Shipyard;
@@ -25,6 +26,7 @@ public sealed partial class WGShipAccessServerSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private WGAiDeedServerSystem _aiDeeds = default!;
     [Dependency] private WGShipAccessSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;

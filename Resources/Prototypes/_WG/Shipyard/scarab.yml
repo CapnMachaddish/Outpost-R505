@@ -11,6 +11,8 @@
   group: Shipyard
   requireCrew: true
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/scarab.yml
+  tags:
+  - WGAiVessel
   guidebookPage: null
   class:
   - Scrapyard

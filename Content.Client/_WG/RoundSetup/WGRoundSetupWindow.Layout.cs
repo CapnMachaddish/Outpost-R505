@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client._WG.FactionLock;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -363,7 +364,8 @@ public sealed partial class WGRoundSetupWindow
                 if (host && WGRoundSetupPolicy.IsShip(lobby.Scenario) && member is { Spawned: false })
                 {
                     _body.SeparationOverride = 6;
-                    _pageScroll.VScrollEnabled = false;
+                    // What a ship's AI can't do takes a few lines, which don't always fit a small window.
+                    _pageScroll.VScrollEnabled = member.Job == WGShipAiRules.Job;
                     if (!lobby.Started)
                         BuildScenarioSelector(state, lobby);
                     BuildCrewCompanyRow(lobby, state);

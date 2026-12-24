@@ -667,7 +667,11 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             else
             {
                 using (_wgLedger.Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.ShipSale)) // WOLFGATE(BankLedger): the deposit is a ship sale
-                _bank.TryBankDeposit(player, bill);
+                // WOLFGATE(ShipAi) START: an AI selling its ship is told what it got
+                // _bank.TryBankDeposit(player, bill);
+                if (_bank.TryBankDeposit(player, bill) || bill == 0)
+                    _wgAiPaid = bill;
+                // WOLFGATE END
                 PlayConfirmSound(player, uid, component);
             } // Mono end
         }
@@ -925,6 +929,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         {
             // Ghosts don't stop a ship sale.
             if (HasComp<GhostComponent>(child))
+                continue;
+
+            // WOLFGATE(ShipAi): an AI selling its own ship is aboard it
+            if (child == _wgSellingAi)
                 continue;
 
             // Check if we have a player entity that's either still around or alive and may come back

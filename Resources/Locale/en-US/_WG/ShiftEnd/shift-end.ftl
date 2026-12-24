@@ -47,6 +47,7 @@ wg-shift-end-ship-quote = { $ship }: the shipyard pays { $amount } into your ban
 wg-shift-end-ship-quote-cash = { $ship }: the shipyard pays { $amount } in cash.
 wg-shift-end-ship-voucher = { $ship }: given on a voucher, so it goes back for nothing.
 wg-shift-end-sell-ship = Sell ship (everyone aboard goes to the station)
+wg-shift-end-sell-ship-ai = Sell ship (ends your round as its AI)
 wg-shift-end-vehicle-line = { $vehicle }: { $amount }
 wg-shift-end-sell-vehicle = Sell
 

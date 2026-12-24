@@ -157,6 +157,15 @@ public sealed partial class ShuttleRecordsSystem
             return;
         }
 
+        // WOLFGATE(ShipAi) START: a deed kept in an AI's core isn't copied; one that dropped out of it is, like any other
+        if (EntityManager.System<Content.Server._WG.ShipAi.WGAiDeedServerSystem>().IsKept(GetEntity(record.EntityUid)))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-ship-ai-deed-kept"), args.Actor);
+            _audioSystem.PlayPredicted(component.ErrorSound, uid, null, AudioParams.Default.WithMaxDistance(5f));
+            return;
+        }
+        // WOLFGATE END
+
         // Ensure that after the deduction math there is more than 0 left in the account.
         var transactionPrice = GetTransactionCost(component, record.PurchasePrice);
         if (!_bank.TrySectorWithdraw(component.Account, (int)transactionPrice, LedgerEntryType.ShuttleRecordFees))

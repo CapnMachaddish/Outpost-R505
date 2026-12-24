@@ -6,6 +6,7 @@ using Content.Server._NF.Bank;
 using Content.Server._NF.SectorServices;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.ShipAi;
 using Content.Server.GameTicking;
 using Content.Server.Hands.Systems;
 using Content.Server.Preferences.Managers;
@@ -19,6 +20,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.GameTicking;
@@ -58,6 +60,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
     [Dependency] private WGShipAccessSystem _credentials = default!;
     [Dependency] private WGSafeSpawnSystem _safeSpawn = default!;
     [Dependency] private WGShipTierSystem _shipTiers = default!;
+    [Dependency] private WGAiDeedServerSystem _aiDeeds = default!;
 
     private readonly Dictionary<int, Scenario> _scenarios = new();
 
@@ -249,8 +252,9 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
         if (!HasSectorServices() || host.AttachedEntity is not { } body || !scenario.Grids.Contains(Transform(body).GridUid ?? EntityUid.Invalid) ||
             TerminatingOrDeleted(scenario.Hull) || TerminatingOrDeleted(scenario.Station))
             return false;
-        // A cyborg host takes the deed on its issued card, which is stowed in its chassis or module.
-        if (!_credentials.TryGetCard(body, out var card))
+        // A cyborg host takes the deed on its issued card, which is stowed in its chassis or module, and an AI on one kept
+        // in its core.
+        if (!_credentials.TryGetCard(body, out var card) && !_aiDeeds.TryIssue(body, out card))
         {
             card = SpawnAttachedTo("PassengerIDCard", Transform(body).Coordinates);
             _cards.TryChangeFullName(card, Name(body));
@@ -261,6 +265,8 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
         _shipyard.SetupShipyardIfNeeded();
         if (!_shipyard.TryAssignDeed(scenario.Hull, card, host, vessel, string.IsNullOrWhiteSpace(shipName) ? Name(scenario.Station) : shipName, existingStation: scenario.Station))
             return false;
+        if (HasComp<WGAiDeedCardComponent>(card))
+            EnsureComp<WGAiBoughtShipComponent>(scenario.Hull).Buyer = host.UserId;
         scenario.Used = true;
         EnsureComp<ShipActivityComponent>(scenario.Hull);
         _repair.GenerateRepairData(scenario.Hull);

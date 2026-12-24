@@ -42,6 +42,8 @@ Players already in the round can form or join a crew without respawning (live me
 
 Hosts turn on Looking for crew in Who can join. A crew shows as recruiting only while outsiders could take an opening (Public or Request access, late joining on, a free slot); recruiting crews sort to the top of every crew list with a slow pulsing border. Post for crew sends a 200-character in-character posting, at most every 10 minutes, as a Crew Board chat line and a bottom-right card to every connected player outside a crew who could join it. The card's View opens the crew in Crew Setup; Mute sets the client setting `wg.round_setup.show_postings` to false. Postings go to the admin log, and `crewunpost <id>` withdraws one. The server side is `WGRoundSetupSystem.Postings`; the card is `WGCrewPostingCardSystem`.
 
+The leader of a Ship crew can also be the AI of the ship they buy, and any other leader whose ship has an AI core can add one opening for its AI, which keeps ghosts out of the core. The crew's details and its row's tooltip say when the leader is the ship's AI. See the [ShipAi](../ShipAi/README.md) module; here the rules are in `WGRoundSetupSystem.ShipAi` and `WGShipScenarioSystem.ShipAi`.
+
 Entry points: `WGRoundSetupSystem`, `GameTicker.RoundSetup`, `WGCrashScenarioSystem`, `WGDoomedScenarioSystem`, `WGShipScenarioSystem`, and the client Crew Setup window.
 
 A broadcast queues every viewer's snapshot and sends at most 12 a tick, or as many as fit in 2 ms (`WGRoundSetupSystem.SendQueuedStates`), since each snapshot walks every lobby, its jobs and its members for that viewer. A viewer still queued from the last broadcast isn't queued twice; its snapshot is built when it is sent.
@@ -83,6 +85,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Roles.cs`](WGRoundSetupSystem.Roles.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Saved.cs`](WGRoundSetupSystem.Saved.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.ShipAccess.cs`](WGRoundSetupSystem.ShipAccess.cs)
+- [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.ShipAi.cs`](WGRoundSetupSystem.ShipAi.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Ships.cs`](WGRoundSetupSystem.Ships.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Signals.cs`](WGRoundSetupSystem.Signals.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Spawning.cs`](WGRoundSetupSystem.Spawning.cs)
@@ -100,6 +103,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioSystem.Payments.cs`](WGShipScenarioSystem.Payments.cs)
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioSystem.Prepared.cs`](WGShipScenarioSystem.Prepared.cs)
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioSystem.Refunds.cs`](WGShipScenarioSystem.Refunds.cs)
+- [`Content.Server/_WG/RoundSetup/WGShipScenarioSystem.ShipAi.cs`](WGShipScenarioSystem.ShipAi.cs)
 
 ### Shared
 
@@ -185,6 +189,8 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Factions.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Factions.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAssignment.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAssignment.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipClaim.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipClaim.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGSafeSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGSafeSpawnTest.cs)
@@ -224,6 +230,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Resources/Locale/en-US/_WG/RoundSetup/recruiting.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/recruiting.ftl)
 - [`Resources/Locale/en-US/_WG/RoundSetup/round-setup.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/round-setup.ftl)
 - [`Resources/Locale/en-US/_WG/RoundSetup/server.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/server.ftl)
+- [`Resources/Locale/en-US/_WG/RoundSetup/ship-ai.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/ship-ai.ftl)
 - [`Resources/Locale/en-US/_WG/RoundSetup/ship-assignment.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/ship-assignment.ftl)
 - [`Resources/Locale/en-US/_WG/RoundSetup/ship.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/ship.ftl)
 - [`Resources/Locale/en-US/_WG/RoundSetup/wizard.ftl`](../../../Resources/Locale/en-US/_WG/RoundSetup/wizard.ftl)

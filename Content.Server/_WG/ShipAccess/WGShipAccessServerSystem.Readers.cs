@@ -4,6 +4,7 @@ using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.Xenonids.Construction.ResinWhisper;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -441,6 +442,11 @@ public sealed partial class WGShipAccessServerSystem
 
             keys.Add(key);
             cardKey |= HasComp<IdCardComponent>(uid);
+
+            // While the ship's AI is out driving a cyborg, the cyborg's own card makes it the owner at the helm.
+            if (HasComp<WGAiDeedCardComponent>(uid) && _aiDeeds.DrivenCyborg(uid) is { } cyborg && _access.TryGetWornCard(cyborg, out var carried) &&
+                CompOrNull<StationRecordKeyStorageComponent>(carried)?.Key is { } carriedKey)
+                keys.Add(carriedKey);
         }
 
         if (!cardKey && ship.Comp.BuyerKey is { } buyer)

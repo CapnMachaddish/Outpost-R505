@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._WG.BodyRig;
 using Content.Client.Lobby;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface.Controls;
@@ -20,6 +21,8 @@ public sealed partial class WGRoundSetupWindow
         identity.AddChild(PlainDescription(Text("crew-leader", ("name", lobby.Portrait?.Name ?? lobby.HostName))));
         identity.AddChild(Row(WGRoundSetupCrewRow.JobIcon(lobby.HostJob, lobby.HostRankId),
             PlainDescription(lobby.HostTitle.Length > 0 ? lobby.HostTitle : JobName(lobby.HostJob))));
+        if (lobby.HostJob == WGShipAiRules.Job)
+            identity.AddChild(Description("ai-leader"));
         return Row(new LeaderPortrait(lobby.Portrait, lobby.HostJob), identity);
     }
 

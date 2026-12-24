@@ -4,6 +4,7 @@ using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.NanoChat;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.ShipAi;
 using Content.Server._WG.Traders;
 using Content.Server.Administration.Logs;
 using Content.Server.GameTicking;
@@ -16,6 +17,7 @@ using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.NanoChat;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.Traders;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -108,7 +110,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
     /// <summary>A card being destroyed mid-round is remembered as it was last, ColoTalk number and job changes included.</summary>
     private void OnCardTerminating(Entity<IdCardOwnerComponent> ent, ref EntityTerminatingEvent args)
     {
-        if (_gameTicker.RunLevel == GameRunLevel.InRound)
+        if (_gameTicker.RunLevel == GameRunLevel.InRound && !HasComp<WGAiDeedCardComponent>(ent))
             Remember(ent.Comp.UserId, ent.Comp.CharacterName, ent);
     }
 
@@ -324,14 +326,14 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         return null;
     }
 
-    /// <summary>Every ID card issued to this character.</summary>
+    /// <summary>Every ID card issued to this character. The deed card from an AI's core isn't an ID anyone lost.</summary>
     private List<EntityUid> CardsOf(NetUserId user, string name)
     {
         var cards = new List<EntityUid>();
         var query = EntityQueryEnumerator<IdCardOwnerComponent, IdCardComponent>();
         while (query.MoveNext(out var uid, out var owner, out _))
         {
-            if (owner.UserId == user && owner.CharacterName == name && !TerminatingOrDeleted(uid))
+            if (owner.UserId == user && owner.CharacterName == name && !TerminatingOrDeleted(uid) && !HasComp<WGAiDeedCardComponent>(uid))
                 cards.Add(uid);
         }
 
@@ -361,7 +363,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
     /// <summary>
     /// The character's ships: those whose deed one of their cards holds or went with a card they voided, and those
-    /// registered to their account under this character's name, which covers a card that was destroyed.
+    /// registered to their account under this character's name, which covers a card that was destroyed. A ship its own AI
+    /// bought belongs to whoever has the card from the core or a copy of it, so a reissue never moves that deed.
     /// </summary>
     private HashSet<EntityUid> OwnedShips(NetUserId userId, string name, List<EntityUid> owned)
     {
@@ -375,7 +378,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         var registered = EntityQueryEnumerator<ShipOwnershipComponent, ShuttleDeedComponent>();
         while (registered.MoveNext(out var uid, out var ownership, out var deed))
         {
-            if (ownership.OwnerUserId == userId && deed.ShuttleOwner?.Trim() == name.Trim())
+            if (ownership.OwnerUserId == userId && deed.ShuttleOwner?.Trim() == name.Trim() &&
+                CompOrNull<WGAiBoughtShipComponent>(uid)?.Buyer != userId)
                 ships.Add(uid);
         }
 

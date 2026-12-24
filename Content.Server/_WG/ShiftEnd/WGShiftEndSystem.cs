@@ -6,6 +6,7 @@ using Content.Server._WG.Contracts;
 using Content.Server._WG.SafetyDepositBox;
 using Content.Server._WG.Savings;
 using Content.Server._WG.ScratchTickets;
+using Content.Server._WG.ShipAi;
 using Content.Server._WG.Shipyard;
 using Content.Server._WG.StationRoles;
 using Content.Server._WG.VehicleShop;
@@ -72,6 +73,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
     [Dependency] private WGScratchTicketSystem _tickets = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private WGVehicleShopSystem _vehicles = default!;
+    [Dependency] private WGAiSellUpSystem _aiSales = default!;
 
     public static readonly EntProtoId ActionId = WGShiftEndCommands.PanelAction;
 
@@ -222,19 +224,25 @@ public sealed partial class WGShiftEndSystem : EntitySystem
         _boxReads.Clear();
     }
 
-    /// <summary>Whether a body can use the panel: one with a bank account, and no AI, in its core or driving a cyborg.</summary>
+    /// <summary>Whether a body can use the whole panel: one with a bank account, and no AI, in its core or driving a cyborg.</summary>
     private bool CanBank(EntityUid body)
     {
         return HasComp<BankAccountComponent>(body) && _stationAi.WGAiIn(body) == null;
     }
 
-    /// <summary>Opens the panel for a player in a body that can bank and gives that body the action to reopen it.</summary>
+    /// <summary>Whether a body gets the panel: one that can bank, or an AI that bought its ship, which can only sell it there.</summary>
+    private bool MayOpen(EntityUid body)
+    {
+        return CanBank(body) || HasComp<BankAccountComponent>(body) && _aiSales.TryGetSeller(body, out _, out _);
+    }
+
+    /// <summary>Opens the panel for a player in a body that may use it and gives that body the action to reopen it.</summary>
     public void Offer(ICommonSession session)
     {
         if (session.Status != SessionStatus.InGame || session.AttachedEntity is not { } body)
             return;
 
-        if (!CanBank(body))
+        if (!MayOpen(body))
         {
             // An AI can go out in a cyborg whose own player had the action.
             Revoke(body);
@@ -262,7 +270,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
 
     private void OnAction(Entity<WGShiftEndActionsComponent> ent, ref WGShiftEndPanelActionEvent args)
     {
-        if (args.Handled || !Active || !CanBank(ent) || !_players.TryGetSessionByEntity(ent, out var session))
+        if (args.Handled || !Active || !MayOpen(ent) || !_players.TryGetSessionByEntity(ent, out var session))
             return;
 
         args.Handled = true;
@@ -272,7 +280,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
     private void Open(ICommonSession session)
     {
         // Read the current body's boxes even when the panel is already open, since the body may be a new one.
-        if (session.AttachedEntity is { } body)
+        if (session.AttachedEntity is { } body && CanBank(body))
             RefreshBoxes(body);
 
         if (_open.ContainsKey(session))
@@ -329,9 +337,10 @@ public sealed partial class WGShiftEndSystem : EntitySystem
             RoundId = _ticker.RoundId,
         };
 
-        if (session.AttachedEntity is not { } body || !CanBank(body))
+        if (session.AttachedEntity is not { } body || !MayOpen(body))
             return state;
 
+        state.ShipOnly = !CanBank(body);
         state.Ironman = HasComp<IronmanComponent>(body);
 
         if (_shipyard.TryShiftEndQuote(body, out var shuttle, out var quote, out var voucher))
@@ -340,6 +349,9 @@ public sealed partial class WGShiftEndSystem : EntitySystem
             state.ShipQuote = quote;
             state.ShipVoucher = voucher;
         }
+
+        if (state.ShipOnly)
+            return state;
 
         foreach (var vehicle in _vehicles.VehiclesBoughtBy(session.UserId))
         {

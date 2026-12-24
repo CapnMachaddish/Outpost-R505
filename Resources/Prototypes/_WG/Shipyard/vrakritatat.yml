@@ -10,6 +10,8 @@
   category: Large # 1327 tiles
   group: Scrap
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml
+  tags:
+  - WGAiVessel
   guidebookPage: null
   class:
   - Capital

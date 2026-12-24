@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Shared._WG.ShipAi;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.RoundSetup;
@@ -16,6 +18,9 @@ public static class WGShipCrewJobs
         "Scientist", "CargoTechnician", "Botanist", "Chef", "Bartender", "Janitor",
         "Borg",
     };
+
+    /// <summary>What a Ship crew can field: the professions, and the AI of a ship that has a core.</summary>
+    public static readonly string[] ShipJobs = Jobs.Append(WGShipAiRules.Job).ToArray();
 
     /// <summary>Supplies localized role labels, real jobs and capacities without assigning any player.</summary>
     public static (string Name, string Job, int Capacity)[] Roster(WGCrewRoster roster) => roster switch

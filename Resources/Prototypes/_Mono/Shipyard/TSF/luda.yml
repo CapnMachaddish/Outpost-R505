@@ -12,6 +12,8 @@
   group: Security
   access: Tsfmc
   shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/luda.yml
+  tags: # WOLFGATE(ShipAi): has an AI core
+  - WGAiVessel
   guidebookPage: Null
   class:
   - AntiShipMissileCarrier

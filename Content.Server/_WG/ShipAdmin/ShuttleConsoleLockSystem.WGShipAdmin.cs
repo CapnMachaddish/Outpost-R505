@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Audio;
 
 namespace Content.Server.Shuttles.Systems;
@@ -50,12 +51,14 @@ public sealed partial class ShuttleConsoleLockSystem
 
     /// <summary>
     /// Toggles the helm lock for a manager who holds no deed for the ship. A deed holder is left to the swipe below,
-    /// and so is anyone else, who gets the wrong-deed popup or guest access from it.
+    /// and so is anyone else, who gets the wrong-deed popup or guest access from it. An AI has no hand to swipe the card in
+    /// its core with, so it toggles the lock here.
     /// </summary>
     /// <returns>True when the toggle was handled here.</returns>
     private bool WgTryManagerToggle(EntityUid console, EntityUid user, ShuttleConsoleLockComponent lockComp, bool locked)
     {
-        if (Transform(console).GridUid is not { } grid || _wgAccessRules.HasDeedFor(user, grid) || !_wgShipAccess.IsOwner(user, grid))
+        if (Transform(console).GridUid is not { } grid || _wgAccessRules.HasDeedFor(user, grid) && !HasComp<StationAiHeldComponent>(user) ||
+            !_wgShipAccess.IsOwner(user, grid))
             return false;
 
         var gridLock = CompOrNull<ShipGridLockComponent>(grid);

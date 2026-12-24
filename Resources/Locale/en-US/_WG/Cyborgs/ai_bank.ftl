@@ -1,1 +1,1 @@
-wg-ai-shipyard-refused = An AI can't buy or sell ships.
+wg-ai-shipyard-refused = Shipyards don't serve AIs. An AI that owns its ship can sell it from the helm.

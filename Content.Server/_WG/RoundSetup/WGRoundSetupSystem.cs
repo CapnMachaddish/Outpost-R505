@@ -152,6 +152,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 break;
             case 4:
                 SyncCompanyShips();
+                _checkChanged |= SyncShipAi();
                 break;
             case 5:
                 BroadcastIfChanged(UpdateCrewStatus() | _checkChanged);
@@ -433,6 +434,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         else
         {
             SyncCompanyLocks();
+            SyncShipAi();
             SendState(session, joinConfirmed: msg.Action is WGRoundSetupAction.ConfirmJoin or WGRoundSetupAction.Launch);
             Broadcast();
         }
@@ -816,7 +818,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 .Select(ForRecipient).ToArray(),
             InviteTargets = own?.Host == session.UserId ? _players.Sessions.Where(s => FindLobby(s.UserId) == null && CanAdmit(own, s))
                 .Select(s => new WGRoundSetupPlayer(s.UserId, CharacterName(s.UserId))).ToArray() : Array.Empty<WGRoundSetupPlayer>(),
-            Jobs = own != null && (canEnter || own.Host == session.UserId) ? JobsFor(own).ToArray() : Array.Empty<WGRoundSetupJob>(),
+            Jobs = own != null && (canEnter || own.Host == session.UserId) ? OwnJobs(own, session.UserId, JobsFor(own)) : Array.Empty<WGRoundSetupJob>(),
             SavedSetups = GetSavedSetups(session.UserId).ToArray(),
             RoleJobs = own?.Host == session.UserId ? (WGRoundSetupPolicy.IsShip(own.Scenario) || WGRoundSetupPolicy.IsFormed(own.Scenario) ? GetRoleJobs(session, own) : JobsFor(own)).ToArray() : Array.Empty<WGRoundSetupJob>(),
             Factions = WGFactionCrewPolicy.All.Where(faction => CanCreateFaction(session, faction, eligibility)).ToArray(),

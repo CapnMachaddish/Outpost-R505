@@ -3,6 +3,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -48,6 +49,17 @@ public sealed partial class ShipyardSystem
         return null;
     }
 
+    /// <summary>The card whose ship a player sells from the panel: their ID card, or the one in the core of an AI that bought its ship.</summary>
+    private bool TryFindShiftEndDeed(EntityUid player, out EntityUid card)
+    {
+        if (_wgAiSales.TryGetSeller(player, out _, out card))
+            return true;
+
+        var found = _idSystem.TryFindIdCard(player, out var idCard);
+        card = idCard.Owner;
+        return found;
+    }
+
     /// <summary>
     /// The ship on the player's deed and what the main station's shipyard would pay for it now, after the sale rate and
     /// taxes. A voucher ship pays nothing. False when there is no ship, or no shipyard to sell it to.
@@ -58,7 +70,7 @@ public sealed partial class ShipyardSystem
         voucher = false;
         shuttle = default;
 
-        if (!_idSystem.TryFindIdCard(player, out var idCard) || !TryGetDeedShip(idCard, out shuttle))
+        if (!TryFindShiftEndDeed(player, out var idCard) || !TryGetDeedShip(idCard, out shuttle))
             return false;
 
         if (FindShiftEndConsole() is not { } console || !TryComp<ShipyardConsoleComponent>(console, out var comp))
@@ -79,39 +91,18 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryShiftEndSell(EntityUid player, out string? refusal)
     {
-        refusal = null;
+        // An AI's card is in its core and its core goes with the ship.
+        if (_wgAiSales.TryGetSeller(player, out var ai, out _))
+            return _wgAiSales.TryShiftEndSell(player, ai, out refusal);
 
-        if (!_idSystem.TryFindIdCard(player, out var idCard) || !TryGetDeedShip(idCard, out var shuttle))
+        if (!_idSystem.TryFindIdCard(player, out var idCard))
         {
             refusal = Loc.GetString("shipyard-console-no-deed");
             return false;
         }
 
-        if (FindShiftEndConsole() is not { } console)
-        {
-            refusal = Loc.GetString("wg-shift-end-no-shipyard");
+        if (!CanShiftEndSell(idCard, out var shuttle, out var console, out refusal))
             return false;
-        }
-
-        // What the console would refuse anyway, checked before anyone is moved off the ship for nothing.
-        if (HasComp<Content.Server._WG.Companies.WGCompanyHangarShipComponent>(shuttle))
-        {
-            refusal = Loc.GetString("shipyard-console-sale-invalid-ship");
-            return false;
-        }
-
-        if (FindDisableShipyardSaleObjects(shuttle, Content.Shared._NF.Shipyard.ShipyardConsoleUiKey.Shipyard,
-                GetEntityQuery<ShipyardSellConditionComponent>(), GetEntityQuery<TransformComponent>()) is { } blocked)
-        {
-            refusal = Loc.GetString(blocked);
-            return false;
-        }
-
-        if (FindVehicleOccupant(shuttle) is { } inVehicle)
-        {
-            refusal = Loc.GetString("shipyard-console-sale-organic-aboard", ("name", inVehicle));
-            return false;
-        }
 
         var host = SpawnAttachedTo(ShiftEndHost, Transform(console).Coordinates);
         try
@@ -137,7 +128,7 @@ public sealed partial class ShipyardSystem
                 return false;
             }
 
-            EvacuateForSale(shuttle, ArrivalPoint(console));
+            EvacuateForSale(shuttle, console);
 
             var sold = TryHostedSell(host, player, uiKey, card, out refusal);
 
@@ -155,6 +146,50 @@ public sealed partial class ShipyardSystem
             ClearHostedConsole(host);
             QueueDel(host);
         }
+    }
+
+    /// <summary>
+    /// Whether the main station's shipyard would buy the ship on a card: everything its console would refuse anyway, checked
+    /// before anyone is moved off the ship for nothing.
+    /// </summary>
+    public bool CanShiftEndSell(EntityUid card, out EntityUid shuttle, out EntityUid console, out string? refusal)
+    {
+        refusal = null;
+        console = default;
+
+        if (!TryGetDeedShip(card, out shuttle))
+        {
+            refusal = Loc.GetString("shipyard-console-no-deed");
+            return false;
+        }
+
+        if (FindShiftEndConsole() is not { } found)
+        {
+            refusal = Loc.GetString("wg-shift-end-no-shipyard");
+            return false;
+        }
+
+        console = found;
+        if (HasComp<Content.Server._WG.Companies.WGCompanyHangarShipComponent>(shuttle))
+        {
+            refusal = Loc.GetString("shipyard-console-sale-invalid-ship");
+            return false;
+        }
+
+        if (FindDisableShipyardSaleObjects(shuttle, Content.Shared._NF.Shipyard.ShipyardConsoleUiKey.Shipyard,
+                GetEntityQuery<ShipyardSellConditionComponent>(), GetEntityQuery<TransformComponent>()) is { } blocked)
+        {
+            refusal = Loc.GetString(blocked);
+            return false;
+        }
+
+        if (FindVehicleOccupant(shuttle) is { } inVehicle)
+        {
+            refusal = Loc.GetString("shipyard-console-sale-organic-aboard", ("name", inVehicle));
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>Puts a card back where it came from, or in the player's hands.</summary>
@@ -184,14 +219,28 @@ public sealed partial class ShipyardSystem
         return spots.Count > 0 ? _wgShiftEndRandom.Pick(spots) : Transform(console).Coordinates;
     }
 
-    /// <summary>Moves everyone aboard a ship, alive or dead, to a point off it, out of any locker or seat they are in.</summary>
-    private void EvacuateForSale(EntityUid shuttle, EntityCoordinates to)
+    /// <summary>
+    /// Moves everyone aboard a ship, alive or dead, to the station, out of any locker or seat they are in. An AI has no body
+    /// to put down there, so its player becomes a ghost at the station. One that is out in a cyborg is moved in it like anyone.
+    /// </summary>
+    /// <param name="stays">The AI selling its own ship, whose round the sale ends once it has been paid.</param>
+    private void EvacuateForSale(EntityUid shuttle, EntityUid console, EntityUid? stays = null)
     {
+        var to = ArrivalPoint(console);
         var aboard = new List<EntityUid>();
         FindAboard(shuttle, aboard);
 
         foreach (var mob in aboard)
         {
+            if (mob == stays)
+                continue;
+
+            if (HasComp<StationAiHeldComponent>(mob))
+            {
+                _wgAiSales.GhostAi(mob, console, to);
+                continue;
+            }
+
             _wgShiftEndBuckle.Unbuckle(mob, null);
             if (_wgShiftEndContainers.TryGetContainingContainer(mob, out var container))
                 _wgShiftEndContainers.Remove(mob, container, force: true);

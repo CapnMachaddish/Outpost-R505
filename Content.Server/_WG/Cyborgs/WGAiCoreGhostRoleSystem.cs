@@ -1,4 +1,5 @@
 using Content.Server._WG.Encounters.Components;
+using Content.Server._WG.ShipAi;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Preferences.Managers;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
@@ -98,6 +99,7 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
             if (!HasComp<GhostRoleComponent>(uid)
                 && !_mind.TryGetMind(uid, out _, out _)
                 && _stationAi.TryGetCore(uid, out _)
+                && !HasComp<WGAiCoreReservedComponent>(uid)
                 && !IsInBorg(uid))
                 abandoned.Add(uid);
         }
@@ -122,8 +124,39 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
         Update(0f);
     }
 
+    /// <summary>
+    /// Keeps these waiting brains, and no others, out of the ghost roles for the crews that want an AI. One that is let go
+    /// is offered to ghosts again at once.
+    /// </summary>
+    public void Reserve(HashSet<EntityUid> brains)
+    {
+        var released = new List<EntityUid>();
+        var query = AllEntityQuery<WGAiCoreReservedComponent>();
+        while (query.MoveNext(out var uid, out _))
+        {
+            if (!brains.Contains(uid))
+                released.Add(uid);
+        }
+
+        foreach (var uid in released)
+            RemComp<WGAiCoreReservedComponent>(uid);
+
+        foreach (var uid in brains)
+        {
+            if (HasComp<WGAiCoreReservedComponent>(uid))
+                continue;
+
+            AddComp<WGAiCoreReservedComponent>(uid);
+            RemComp<GhostTakeoverAvailableComponent>(uid);
+            RemComp<GhostRoleComponent>(uid);
+        }
+
+        if (released.Count > 0)
+            Check();
+    }
+
     /// <summary>Whether this AI's mind is out controlling a borg.</summary>
-    private bool IsInBorg(EntityUid ai)
+    public bool IsInBorg(EntityUid ai)
     {
         var query = EntityQueryEnumerator<AiRemoteControllerComponent>();
         while (query.MoveNext(out var borg, out var remote))

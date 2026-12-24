@@ -232,16 +232,16 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Files the cyborg on the sector records service, as a crew spawn is, and keys a card that has no record yet
-    /// to it.
+    /// Files the cyborg, or an AI under a job of its own, on the sector records service, as a crew spawn is, and keys a
+    /// card that has no record yet to it.
     /// </summary>
-    private void EnsureRecord(EntityUid borg, EntityUid card)
+    public void EnsureRecord(EntityUid borg, EntityUid card, ProtoId<JobPrototype>? recordJob = null)
     {
         if (!TryComp<StationRecordKeyStorageComponent>(card, out var storage) || storage.Key != null)
             return;
 
         var service = _sectorService.GetServiceEntity();
-        if (!TryComp<StationRecordsComponent>(service, out var records) || !_proto.TryIndex(RecordJob, out var job))
+        if (!TryComp<StationRecordsComponent>(service, out var records) || !_proto.TryIndex(recordJob ?? RecordJob, out var job))
             return;
 
         var name = Name(borg);

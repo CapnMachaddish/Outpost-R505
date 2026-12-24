@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.GameTicking;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.GameTicking;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -70,6 +71,9 @@ public sealed partial class WGRoundSetupSystem
     {
         if (!lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned || !CanEnter(session))
             return false;
+        // Only the leader picks the ship's AI as a job of their own.
+        if (member.RoleId == null && member.Job == WGShipAiRules.Job && lobby.Host != session.UserId)
+            return false;
         if (member.RoleId is not { } roleId)
             return GetJobs(session, lobby).Any(job => job.Id == member.Job &&
                 (job.Station == member.Station || lobby.Scenario == WGRoundScenario.Normal && member.Station == null));
@@ -91,7 +95,8 @@ public sealed partial class WGRoundSetupSystem
         if (roleId == null || !lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned ||
             !TryGetRole(lobby, session, roleId, out var role))
             return false;
-        if (lobby.Host == session.UserId && !CanLeadFaction(lobby, session.UserId, role.Job))
+        // A leader who wants to be the AI picks it as their own job, which makes the ship theirs to buy as one.
+        if (lobby.Host == session.UserId && (!CanLeadFaction(lobby, session.UserId, role.Job) || role.Job == WGShipAiRules.Job))
             return false;
         member.RoleId = role.Id;
         member.Job = role.Job;
@@ -104,7 +109,8 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>Validates personal host choices while keeping crew selections within advertised openings.</summary>
     private bool SelectRoleByJob(Lobby lobby, ICommonSession session, string? job, NetEntity? station)
     {
-        if (!lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned || !CanEnter(session) || LockedRank(lobby, session) != null)
+        if (!lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned || !CanEnter(session) || LockedRank(lobby, session) != null ||
+            job == WGShipAiRules.Job && lobby.Host != session.UserId)
             return false;
         if (lobby.Host == session.UserId || member.RoleId == null)
         {
@@ -132,7 +138,8 @@ public sealed partial class WGRoundSetupSystem
                 WGFactionCrewPolicy.CanRecruit(lobby.Faction, lobby.Members[lobby.Host].Job, job))
             .Select(job => new WGRoundSetupJob(job, null, string.Empty)).ToList()
         : WGRoundSetupPolicy.UsesShipRoles(lobby.Scenario)
-        ? WGShipCrewJobs.Jobs.Where(job => _prototypes.HasIndex<Content.Shared.Roles.JobPrototype>(job))
+        ? WGShipCrewJobs.Jobs.Concat(CanOfferAi(lobby) ? new[] { WGShipAiRules.Job } : Array.Empty<string>())
+            .Where(job => _prototypes.HasIndex<Content.Shared.Roles.JobPrototype>(job))
             .Select(job => new WGRoundSetupJob(job, null, string.Empty)).ToList()
         : GetJobs(host, lobby);
 
@@ -159,7 +166,7 @@ public sealed partial class WGRoundSetupSystem
     private bool UpsertRole(Lobby lobby, ICommonSession host, WGRoundSetupRequest msg)
     {
         if (msg.Job == null || msg.Capacity is < 1 or > WGRoundSetupPolicy.MaximumMembers ||
-            !WGRoundSetupPolicy.TryNormalizeRoleName(msg.RoleName, out var name))
+            !WGRoundSetupPolicy.TryNormalizeRoleName(msg.RoleName, out var name) || msg.Job == WGShipAiRules.Job && msg.Capacity != 1)
             return false;
         if (lobby.Scenario == WGRoundScenario.FactionShip &&
             (name.Length != 0 || !WGFactionCrewPolicy.CanRecruit(lobby.Faction, lobby.Members[lobby.Host].Job, msg.Job)))

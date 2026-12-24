@@ -17,7 +17,8 @@ public sealed partial class WGRoundSetupSystem
 {
     private static string[] ScenarioJobs(WGRoundScenario scenario, WGCrewFaction faction) => scenario switch
     {
-        WGRoundScenario.Ship or WGRoundScenario.Doomed or WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
+        WGRoundScenario.Ship => WGShipCrewJobs.ShipJobs,
+        WGRoundScenario.Doomed or WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
         WGRoundScenario.FactionShip => WGFactionCrewPolicy.Jobs(faction),
         _ => WGCrashScenarioSystem.AllowedJobs,
     };

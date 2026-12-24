@@ -18,12 +18,12 @@ public sealed partial class ShipyardSystem
 
     /// <summary>
     /// True, with a popup and the deny sound, when a shipyard turns the customer away: anyone barred from a commanded
-    /// ship's, and an AI from every one, in its core or driving a borg.
+    /// ship's, and an AI from every one, in its core or driving a borg, unless it is selling its own ship from the helm.
     /// </summary>
     private bool WgRefuses(EntityUid console, EntityUid customer, ShipyardConsoleComponent component)
     {
         string? reason;
-        if (HasComp<StationAiHeldComponent>(customer) || TryComp<AiRemoteControllerComponent>(customer, out var remote) && remote.AiHolder != null)
+        if (customer != _wgSellingAi && (HasComp<StationAiHeldComponent>(customer) || TryComp<AiRemoteControllerComponent>(customer, out var remote) && remote.AiHolder != null))
             reason = Loc.GetString("wg-ai-shipyard-refused");
         else if (!_wgShipServices.Refuses(console, customer, out reason))
             return false;

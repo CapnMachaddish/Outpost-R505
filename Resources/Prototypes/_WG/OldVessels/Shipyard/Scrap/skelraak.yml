@@ -16,6 +16,7 @@
   shuttlePath: /SharedMaps/_WG/OldVessels/Scrap/skelraak.yml
   tags:
   - WGClassicVessel
+  - WGAiVessel
   guidebookPage: Null
   class:
   - Frigate
