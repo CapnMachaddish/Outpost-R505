@@ -103,6 +103,10 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     public override void Initialize()
     {
         base.Initialize();
+
+        // Both take a new body on the same tick. Read before its core is, a chilled skin counted as a chilled core.
+        UpdatesAfter.Add(typeof(WolfmedBodyTemperatureSystem));
+
         Subs.CVar(Cfg, WGWarmthCVars.WindChillPerSpeed, value => _windChillPerSpeed = value, true);
         Subs.CVar(Cfg, WGWarmthCVars.WindChillMax, value => _windChillMax = value, true);
         Subs.CVar(Cfg, WGWarmthCVars.WetCooling, value => _wetCooling = value, true);

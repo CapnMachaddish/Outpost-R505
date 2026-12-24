@@ -161,10 +161,12 @@ public sealed partial class WGEncounterTest
                 foreach (var ship in ships)
                     SEntMan.EnsureComponent<CompanyComponent>(ship).CompanyName = "PDV";
 
-                var crews = SEntMan.EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
-                while (crews.MoveNext(out _, out var crew, out var xform))
+                // By the ship they belong to, as a formation goes: one off the deck just then would hold it together.
+                var crewmen = Server.System<WGCrewSystem>();
+                var crews = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
+                while (crews.MoveNext(out var uid, out var crew))
                 {
-                    if (xform.GridUid is { } grid && ships.Contains(grid))
+                    if (crewmen.HomeGrid(uid, crew) is { } home && ships.Contains(home))
                         crew.Battlegroup = string.Empty;
                 }
 

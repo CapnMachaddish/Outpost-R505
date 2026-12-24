@@ -48,6 +48,14 @@ public sealed class VisorTest : WolfmedGameTest
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(visor.Comp!.Shown?.Id, Is.EqualTo("WGVisorLaugh"), "a laugh didn't show."));
 
+        await RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<WGProtogenVisorSystem>().TryHold(visor, Calm), Is.True, "the held mood can't end a laugh.");
+            Assert.That(visor.Comp!.Shown?.Id, Is.EqualTo(Calm));
+            SEntMan.System<ChatSystem>().TryEmoteWithoutChat(visor, "Laugh");
+        });
+
         await RunSeconds(6);
         await Server.WaitAssertion(() =>
         {

@@ -47,9 +47,10 @@ public static class ArachnidTestKit
         return Protect(entMan, Place(entMan, map, prototype, x, y));
     }
 
-    /// <summary>Lets a body do without air.</summary>
+    /// <summary>Lets a body do without air, and keeps the cold of space from slowing it.</summary>
     public static EntityUid Protect(IEntityManager entMan, EntityUid body)
     {
+        entMan.RemoveComponent<AtmosExposedComponent>(body);
         entMan.RemoveComponent<BarotraumaComponent>(body);
         entMan.RemoveComponent<RespiratorComponent>(body);
         return body;

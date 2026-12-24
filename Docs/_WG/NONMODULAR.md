@@ -255,6 +255,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - a freed tile is never scheduled earlier than the current iteration.
   - a blocker never clears earlier than the current iteration.
 - [`Content.Server/Explosion/EntitySystems/TriggerSystem.cs`](../../Content.Server/Explosion/EntitySystems/TriggerSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Server/GameTicking/GameTicker.Player.cs`](../../Content.Server/GameTicking/GameTicker.Player.cs): a player who joins before the first round has its number has no round to be listed in yet
 - [`Content.Server/GameTicking/GameTicker.Spawning.cs`](../../Content.Server/GameTicking/GameTicker.Spawning.cs): OwO accent removed
 - [`Content.Server/Gateway/Systems/GatewaySystem.cs`](../../Content.Server/Gateway/Systems/GatewaySystem.cs)
   - unlink gateways pointing at a deleted destination

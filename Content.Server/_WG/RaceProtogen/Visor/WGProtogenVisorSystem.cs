@@ -106,7 +106,8 @@ public sealed partial class WGProtogenVisorSystem : EntitySystem
         if (_ready.Refuses(ent))
             return false;
 
-        if (mood == ent.Comp.Mood || mood is { } wanted && (!_prototypes.TryIndex(wanted, out var proto) || proto.Name == null))
+        // The mood already held can be picked again to end a laugh early.
+        if (mood == ent.Comp.Mood && !IsReacting(ent) || mood is { } wanted && (!_prototypes.TryIndex(wanted, out var proto) || proto.Name == null))
             return false;
 
         if (_timing.CurTime < ent.Comp.NextMood)
@@ -214,8 +215,12 @@ public sealed partial class WGProtogenVisorSystem : EntitySystem
         if (down || HasComp<SleepingComponent>(ent))
             return (down ? ent.Comp.DarkMood : ent.Comp.SleepMood, look.Effect == WGVisorEffect.Pulse ? WGVisorEffect.Pulse : WGVisorEffect.None);
 
-        var mood = ent.Comp.Reaction != null && _timing.CurTime < ent.Comp.ReactionUntil ? ent.Comp.Reaction : ent.Comp.Mood;
-        return (mood, look.Effect);
+        return (IsReacting(ent) ? ent.Comp.Reaction : ent.Comp.Mood, look.Effect);
+    }
+
+    private bool IsReacting(Entity<WGProtogenVisorComponent> ent)
+    {
+        return ent.Comp.Reaction != null && _timing.CurTime < ent.Comp.ReactionUntil;
     }
 
     private void OnExamined(Entity<WGProtogenVisorComponent> ent, ref ExaminedEvent args)

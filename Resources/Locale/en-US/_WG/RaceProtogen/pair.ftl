@@ -21,6 +21,7 @@ wg-protogen-pair-wait = You can pair again in { $minutes ->
 }.
 wg-protogen-pair-late = It's too late to pair now.
 wg-protogen-pair-ask-self = You ask { THE($target) } to pair with you.
+wg-protogen-pair-asked = { CAPITALIZE(THE($target)) } can't be asked again just yet.
 wg-protogen-pair-ask-target = { CAPITALIZE(THE($user)) } { CONJUGATE-BASIC($user, "want", "wants") } to pair with you.
 wg-protogen-pair-done-self = A small heartbeat starts on your visor. It beats for { THE($target) }.
 wg-protogen-pair-done-target = A small heartbeat starts on the visor of { THE($user) }. It beats for you.

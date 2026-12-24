@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._WG.BattleFlags;
+using Content.Server.Atmos.Components;
 using Content.Shared._Goobstation.DoAfter;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.BattleFlags;
@@ -122,6 +123,8 @@ public sealed class WGBattleFlagTest
             entities.EnsureComponent<CompanyComponent>(raider).CompanyName = "PDV";
             tsfFlag = Spawn("WGBattleFlagTsf", 0f);
             pdvFlag = Spawn("WGBattleFlagPdv", 40f);
+            // The cold of space slows a body too.
+            entities.RemoveComponent<AtmosExposedComponent>(raider);
             walk = entities.GetComponent<MovementSpeedModifierComponent>(raider).CurrentWalkSpeed;
 
             // A flag set down from the hands waits out its cooldown; one planted at once does not.
