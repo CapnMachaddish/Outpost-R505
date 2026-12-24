@@ -11,6 +11,7 @@ using Content.Server._WG.Companies;
 using Content.Server._WG.Cyborgs;
 using Content.Server._WG.ShiftEnd;
 using Content.Server._WG.ShipAi;
+using Content.Server._WG.Traders;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
@@ -24,10 +25,13 @@ using Content.Shared._NF.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared._WG.ShipAi;
+using Content.Shared._WG.Traders;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Ghost;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Players;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Radio.Components;
@@ -78,7 +82,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 minds.TransferTo(minds.CreateMind(null, "Stowaway").Owner, stowaway);
 
                 Assert.That(sales.TryGetOffer(ai, helm, out var offer, out var refusal), Is.True, refusal);
-                Assert.That(offer!.Console, Is.EqualTo(console));
+                Assert.That(offer!.Shipyard, Is.EqualTo(console));
                 Assert.That(offer.Price, Is.GreaterThan(0));
                 Assert.That(sales.TrySell(ai, helm, out refusal), Is.False, "A ship was sold with someone aboard.");
                 Assert.That(refusal, Does.Contain(em.GetComponent<MetaDataComponent>(stowaway).EntityName), "The shipyard's own reason should come back.");
@@ -115,6 +119,67 @@ public sealed partial class WGRoundSetupLobbyTest
             {
                 Assert.That(em.EntityExists(ship) || em.EntityExists(core) || em.EntityExists(ai), Is.False, "Something of the sold ship was left behind.");
                 Assert.That(em.Count<WGAiDeedCardComponent>(), Is.Zero);
+            });
+        });
+    }
+
+    /// <summary>
+    /// At a station with a used ship salesman and no console, the helm sells to him at the
+    /// price a person at his counter gets. He turns the AI away as he would a person: once it has hurt him, or when he is
+    /// dead. A new ship dealer buys nothing.
+    /// </summary>
+    [Test]
+    public async Task AiSellsItsShipToTheSalesman()
+    {
+        await WithAiCrew(async (pair, crew) =>
+        {
+            var server = pair.Server;
+            var em = server.EntMan;
+            var loc = server.ResolveDependency<ILocalizationManager>();
+            var sales = server.System<WGAiSellUpSystem>();
+            var shipyard = server.System<ShipyardSystem>();
+            EntityUid ai = default, ship = default, helm = default;
+            await server.WaitAssertion(() =>
+            {
+                (ai, _, ship) = AiOf(pair);
+                helm = HelmOf(em, ship);
+            });
+            var console = await DockAtShipyard(pair, ship);
+
+            await server.WaitAssertion(() =>
+            {
+                var counter = em.GetComponent<TransformComponent>(console).Coordinates;
+                em.DeleteEntity(console);
+                em.SpawnAttachedTo("WGTraderShipyard", counter);
+                Assert.That(sales.TryGetOffer(ai, helm, out _, out var refusal), Is.False, "A dealer who buys no ships made an offer.");
+                Assert.That(refusal, Is.EqualTo(loc.GetString("wg-ship-ai-sell-no-shipyard")));
+
+                var dead = em.SpawnAttachedTo("WGTraderUsedShips", new EntityCoordinates(counter.EntityId, 6.5f, 2.5f));
+                em.GetComponent<TraderComponent>(dead).Killable = true;
+                server.System<MobStateSystem>().ChangeMobState(dead, MobState.Dead);
+                Assert.That(sales.TryGetOffer(ai, helm, out _, out _), Is.False, "A dead salesman made an offer.");
+                em.DeleteEntity(dead);
+
+                var salesman = em.SpawnAttachedTo("WGTraderUsedShips", new EntityCoordinates(counter.EntityId, 6.5f, 2.5f));
+                var flee = em.EnsureComponent<TraderFleeComponent>(salesman);
+                flee.Attackers.Add(ai);
+                Assert.That(sales.TryGetOffer(ai, helm, out _, out refusal), Is.False, "The salesman deals with an AI that hurt him.");
+                Assert.That(refusal, Is.EqualTo(loc.GetString("trader-wont-trade")));
+                flee.Attackers.Clear();
+
+                // What he quotes over the counter.
+                Assert.That(shipyard.TryHostConsole(salesman, em.GetComponent<TraderUsedShipsComponent>(salesman).Console, out _), Is.True);
+                var quote = shipyard.GetShipResaleValue(salesman, ship);
+                shipyard.ClearHostedConsole(salesman);
+
+                Assert.That(sales.TryGetOffer(ai, helm, out var offer, out refusal), Is.True, refusal);
+                Assert.That(offer!.Shipyard, Is.EqualTo(salesman));
+                Assert.That(offer.Price, Is.EqualTo(quote).And.GreaterThan(0), "The AI is offered another price than a person.");
+
+                var before = AiBalanceOf(pair);
+                Assert.That(sales.TrySell(ai, helm, out refusal), Is.True, refusal);
+                Assert.That(AiBalanceOf(pair), Is.GreaterThan(before), "The AI wasn't paid.");
+                Assert.That(em.HasComponent<GhostComponent>(pair.Player!.AttachedEntity), Is.True, "The sale should end the AI's round.");
             });
         });
     }

@@ -96,8 +96,7 @@ public sealed partial class ShipyardSystem
             return true;
 
         var appraisal = _wgShipServices.ResaleValue(shuttle, WGShownAppraisal(shuttle));
-        var resale = rates.IgnoreBaseSaleRate ? appraisal : (int) (_baseSaleRate * appraisal);
-        quote = WGLessBroken(shuttle, resale - CalculateTotalSalesTax(rates, resale));
+        quote = WGLessBroken(shuttle, WgResaleValue(rates, appraisal));
         return true;
     }
 

@@ -29,12 +29,13 @@ using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.ShipAi;
 
-/// <summary>What a station pays an AI for its ship.</summary>
-public sealed record WGAiSaleOffer(EntityUid Ship, EntityUid Card, EntityUid Console, string ShipName, string StationName, int Price);
+/// <summary>What a station pays an AI for its ship, which of its shipyards buys it and under which console's listing.</summary>
+public sealed record WGAiSaleOffer(EntityUid Ship, EntityUid Card, EntityUid Shipyard, EntProtoId Listing, string ShipName, string StationName, int Price);
 
 /// <summary>
 /// Lets the AI of the player who bought a ship sell it from the helm, docked at a station with a shipyard, or from the
@@ -283,13 +284,13 @@ public sealed partial class WGAiSellUpSystem : EntitySystem
         if (!CanBePaid(ai, out refusal))
             return false;
 
-        if (!_shipyard.TryGetAiSaleConsole(ai, card, ship, out var console, out var station, out var price, out var blocked))
+        if (!_shipyard.TryGetAiSaleShipyard(ai, card, ship, out var shipyard, out var listing, out var station, out var price, out var blocked))
         {
             refusal = blocked ?? Loc.GetString("wg-ship-ai-sell-no-shipyard");
             return false;
         }
 
-        offer = new WGAiSaleOffer(ship, card, console, ShipName(ai), Name(station), price);
+        offer = new WGAiSaleOffer(ship, card, shipyard, listing, ShipName(ai), Name(station), price);
         return true;
     }
 
@@ -310,13 +311,13 @@ public sealed partial class WGAiSellUpSystem : EntitySystem
             return false;
 
         var session = actor.PlayerSession;
-        if (!_shipyard.TryAiSell(ai, offer.Card, offer.Console, out var paid, out refusal))
+        if (!_shipyard.TryAiSell(ai, offer.Card, offer.Shipyard, offer.Listing, out var paid, out refusal))
         {
             refusal ??= Loc.GetString("wg-ship-ai-sell-refused");
             return false;
         }
 
-        Finish(session, ai, offer.Console, offer.ShipName, offer.StationName, paid);
+        Finish(session, ai, offer.Shipyard, offer.ShipName, offer.StationName, paid);
         return true;
     }
 

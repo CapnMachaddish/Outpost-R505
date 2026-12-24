@@ -464,11 +464,10 @@ public sealed partial class TraderSystem : EntitySystem
         if (!_proto.TryIndex(ent.Comp.Dialogue, out var dialogue))
             return false;
 
-        if (ent.Comp.Killable && _mobState.IsIncapacitated(ent))
+        if (IsOut(ent))
             return false;
 
-        // Whoever hurt the trader is not served again.
-        if (TryComp<TraderFleeComponent>(ent, out var fled) && fled.Attackers.Contains(customer))
+        if (WasHurtBy(ent, customer))
         {
             _popup.PopupEntity(Loc.GetString("trader-wont-trade"), ent.Owner, customer);
             return false;
@@ -497,6 +496,31 @@ public sealed partial class TraderSystem : EntitySystem
         _ui.TryOpenUi(ent.Owner, TraderUiKey.Dialogue, customer);
         UpdateDialogueState(ent);
         return true;
+    }
+
+    /// <summary>A killable trader who is down or dead trades with nobody.</summary>
+    private bool IsOut(Entity<TraderComponent> ent) => ent.Comp.Killable && _mobState.IsIncapacitated(ent);
+
+    /// <summary>Whoever hurt the trader is not served again.</summary>
+    private bool WasHurtBy(EntityUid trader, EntityUid customer) => CompOrNull<TraderFleeComponent>(trader)?.Attackers.Contains(customer) == true;
+
+    /// <summary>
+    /// Whether the trader would deal with this customer, for a sale made without a conversation. The refusal is what he
+    /// would tell them, or null if he says nothing.
+    /// </summary>
+    public bool Serves(Entity<TraderComponent> ent, EntityUid customer, out string? refusal)
+    {
+        refusal = null;
+        if (IsOut(ent))
+            return false;
+
+        if (WasHurtBy(ent, customer))
+        {
+            refusal = Loc.GetString("trader-wont-trade");
+            return false;
+        }
+
+        return !_shipServices.Refuses(ent.Owner, customer, WGShipServiceKind.Counter, out refusal);
     }
 
     /// <summary>
