@@ -1903,6 +1903,7 @@ Skipped ("dirty-disposed").
   - its overdose brute is toxin load on a wound host, more than the overdose still flushes.
 - [`Resources/Locale/en-US/traits/traits.ftl`](../../../Resources/Locale/en-US/traits/traits.ftl): a numb body still goes down from pain it can't feel.
 - [`Resources/Maps/_NF/POI/medical.yml`](../../../Resources/Maps/_NF/POI/medical.yml): An autodoc pod placed in the medical POI.
+- [`Resources/migration.yml`](../../../Resources/migration.yml): the placeholder Shitmed autodoc and its boards become the real autodoc
 - [`Resources/Prototypes/_DV/Body/Organs/chitinid.yml`](../../../Resources/Prototypes/_DV/Body/Organs/chitinid.yml): Wolfmed liver data, so the organ can be hurt, scanned and treated
 - [`Resources/Prototypes/_DV/Body/Organs/feroxi.yml`](../../../Resources/Prototypes/_DV/Body/Organs/feroxi.yml): M4: OD16 parity, Wolfmed lung data (plan 9.2 group A-prime)
 - [`Resources/Prototypes/_DV/Body/Organs/harpy.yml`](../../../Resources/Prototypes/_DV/Body/Organs/harpy.yml): M4: OD16 parity, Wolfmed lung data (plan 9.2 group A-prime)
@@ -2141,6 +2142,7 @@ Skipped ("dirty-disposed").
   - P5-2/P5-D20, U13'b: restores Cold and Caustic, which Onyx's SiliconIpc supports and
   - P5-D8b, U15a: CyberneticPartBase declared no Destructible, so every concrete limb took its
 - [`Resources/Prototypes/_Shitmed/Body/Parts/generic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Parts/generic.yml): bio-synthetic tissue adapts to any host; a species that rejects foreign flesh spares it
+- [`Resources/Prototypes/_Shitmed/Entities/Objects/Devices/Circuitboards/Machine/production.yml`](../../../Resources/Prototypes/_Shitmed/Entities/Objects/Devices/Circuitboards/Machine/production.yml): the placeholder autodoc boards built a dead scanner; WGAutodocMachineCircuitboard is the autodoc
 - [`Resources/Prototypes/_Shitmed/Entities/Surgery/surgeries.yml`](../../../Resources/Prototypes/_Shitmed/Entities/Surgery/surgeries.yml)
   - PROTO F, P4-D19: deep wounds get WGSurgeryTendWoundsBruteDeep instead
   - PROTO F, P4-D19: GetGroupSeverity must read the Burn group here

@@ -5363,6 +5363,13 @@ WGChimeraAnchor: null
 # WOLFGATE(Xenonids): Retire the queen's Gut action.
 ActionXenoGut: null
 
+# WOLFGATE(Wolfmed) START: the placeholder Shitmed autodoc and its boards become the real autodoc
+Autodoc: WGMachineAutodoc
+AutodocSyndie: WGMachineAutodoc
+AutodocCircuitboard: WGAutodocMachineCircuitboard
+AutodocSyndieCircuitboard: WGAutodocMachineCircuitboard
+# WOLFGATE END
+
 # WOLFGATE(Weapons) START: armor-piercing rounds for handheld guns were removed; each becomes the ordinary round, magazine or box
 # 2026-12-22
 WeaponRevolverMatebaAP: WeaponRevolverMateba
