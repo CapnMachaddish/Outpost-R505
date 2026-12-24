@@ -107,6 +107,13 @@
     - WGTheobromineTolerance
     - WGGoldenNightEyes
     - WGClearThrough
+  - name: wg-trait-group-study
+    traits:
+    - WGStudyMedicine
+    - WGStudyStars
+    - WGStudyLife
+    - WGStudyMachines
+    - WGStudyHistory
 
 - type: wgTraitLayout
   id: SpeechTraits

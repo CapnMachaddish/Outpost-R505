@@ -1,0 +1,58 @@
+# The Skrell's own tongue: warbles held in the throat and vowels drawn out long.
+- type: language
+  id: WGSkrellian
+  chatPrefix: skr
+  icon: LanguageIconFish
+  speech:
+    color: "#8fa4f2cc"
+  obfuscation:
+    !type:SyllableObfuscation
+    minSyllables: 1
+    maxSyllables: 4
+    replacement:
+    - uul
+    - luu
+    - ooli
+    - wuul
+    - rruu
+    - lirr
+    - woo
+    - eeul
+    - murr
+    - uma
+    - lua
+    - virr
+    - aalu
+    - woru
+    - uurr
+    - oom
+    - tilu
+    - ruul
+    - iilo
+    - vuu
+    - warru
+    - olee
+    - nuu
+    - turr
+    - iu
+    - ae
+
+- type: entity
+  id: WGSkrellianTranslator
+  parent: [ TranslatorPoweredBase ]
+  components:
+  - type: HandheldTranslator
+    spoken:
+    - TauCetiBasic
+    - WGSkrellian
+    understood:
+    - TauCetiBasic
+    - WGSkrellian
+    requires:
+    - TauCetiBasic
+    - WGSkrellian
+
+- type: latheRecipe
+  id: WGSkrellianTranslator
+  result: WGSkrellianTranslator
+  parent: BaseTranslatorRecipe

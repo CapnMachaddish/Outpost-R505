@@ -1,0 +1,33 @@
+# What a Skrell's body can do, on top of RMCMobSkrell.
+- type: entity
+  id: WGSkrellBody
+  abstract: true
+  components:
+  - type: WGHeldBreath
+    action: WGActionLongBreath
+    alert: WGLongBreath
+    capacity: 90
+    refill: Air
+    refillRate: 1.5
+    neededShare: 1
+    runningDrain: 2
+    started: wg-long-breath-started
+    letGo: wg-long-breath-let-go
+    ranOut: wg-long-breath-ran-out
+    tooLittle: wg-long-breath-too-little
+  - type: WGLongBreath
+  - type: WGLanguageTutor
+    rules:
+      # Ten minutes in all. Getting up loses the minute that was running and no more.
+      lessons: 10
+      length: 60
+      spacing: 0
+      range: 2
+      nativeTeacher: false
+      soldAsTrait: true
+      alsoTaught: [ WGSkrellian, Bubblish ]
+      seated: true
+      goesOn: true
+      onePupil: true
+      alert: WGTutorLesson
+  - type: WGChronicleKeeper

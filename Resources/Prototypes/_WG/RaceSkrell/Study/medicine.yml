@@ -1,0 +1,166 @@
+# What someone who studied medicine can tell. An entity's note goes for everything that inherits from it.
+- type: wgStudyNote
+  id: WGStudyMedicineCut
+  field: Medicine
+  text: wg-study-medicine-cut
+  wounds:
+  - SlashWound
+  - SlimeSlashWound
+  - PlantSlashWound
+  - WGMoyoSlashWound
+  - WGWolfmedClawLacerationWound
+
+- type: wgStudyNote
+  id: WGStudyMedicinePuncture
+  field: Medicine
+  text: wg-study-medicine-puncture
+  wounds:
+  - PiercingWound
+  - SlimePiercingWound
+  - PlantPiercingWound
+  - WGMoyoPiercingWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineBruise
+  field: Medicine
+  text: wg-study-medicine-bruise
+  wounds:
+  - BluntWound
+  - SlimeBluntWound
+  - PlantBluntWound
+  - WGMoyoBluntWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineBurn
+  field: Medicine
+  text: wg-study-medicine-burn
+  wounds:
+  - BurnWound
+  - SlimeBurnWound
+  - PlantBurnWound
+  - WGMoyoBurnWound
+  - WGWolfmedCharringWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineFracture
+  field: Medicine
+  text: wg-study-medicine-fracture
+  wounds:
+  - BoneFractureWound
+  - WGWolfmedDislocationWound
+  - WGWolfmedCrushInjuryWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineGunshot
+  field: Medicine
+  text: wg-study-medicine-gunshot
+  wounds:
+  - WGWolfmedGunshotWound
+  - WGWolfmedGrazeWound
+  - WGWolfmedLodgedRoundWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineShrapnel
+  field: Medicine
+  text: wg-study-medicine-shrapnel
+  wounds:
+  - WGWolfmedShrapnelWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineFrostbite
+  field: Medicine
+  text: wg-study-medicine-frostbite
+  wounds:
+  - WGWolfmedFrostbiteWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineChemical
+  field: Medicine
+  text: wg-study-medicine-chemical
+  wounds:
+  - WGWolfmedChemicalBurnWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineElectrical
+  field: Medicine
+  text: wg-study-medicine-electrical
+  wounds:
+  - ElectricalWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineNecrosis
+  field: Medicine
+  text: wg-study-medicine-necrosis
+  wounds:
+  - WGWolfmedNecrosisWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineArterial
+  field: Medicine
+  text: wg-study-medicine-arterial
+  wounds:
+  - WGWolfmedArterialBleedWound
+  - WGWolfmedAvulsionWound
+  - WGWolfmedTendonCutWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineSevered
+  field: Medicine
+  text: wg-study-medicine-severed
+  wounds:
+  - DismembermentWound
+  - AmputationConsequenceWound
+  - WGWolfmedEviscerationWound
+
+- type: wgStudyNote
+  id: WGStudyMedicinePlating
+  field: Medicine
+  text: wg-study-medicine-plating
+  wounds:
+  - IpcMechanicalDamageWound
+  - CyberneticMechanicalDamageWound
+  - WGWolfmedDentWound
+  - WGWolfmedBreachWound
+  - WGWolfmedChassisBreachWound
+
+- type: wgStudyNote
+  id: WGStudyMedicineScalpel
+  field: Medicine
+  text: wg-study-medicine-scalpel
+  entities:
+  - Scalpel
+
+- type: wgStudyNote
+  id: WGStudyMedicineSyringe
+  field: Medicine
+  text: wg-study-medicine-syringe
+  entities:
+  - Syringe
+
+- type: wgStudyNote
+  id: WGStudyMedicineTourniquet
+  field: Medicine
+  text: wg-study-medicine-tourniquet
+  entities:
+  - Tourniquet
+
+- type: wgStudyNote
+  id: WGStudyMedicineGauze
+  field: Medicine
+  text: wg-study-medicine-gauze
+  entities:
+  - Gauze
+
+- type: wgStudyNote
+  id: WGStudyMedicineDefibrillator
+  field: Medicine
+  text: wg-study-medicine-defibrillator
+  entities:
+  - Defibrillator
+
+- type: wgStudyNote
+  id: WGStudyMedicineBloodpack
+  field: Medicine
+  text: wg-study-medicine-bloodpack
+  entities:
+  - Bloodpack

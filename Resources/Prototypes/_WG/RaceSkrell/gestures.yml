@@ -1,0 +1,70 @@
+# What Skrell say with their head-tails, in place of a face. The body names all five in its allowed emotes.
+- type: emote
+  id: WGSkrellCurl
+  name: wg-skrell-emote-name-curl
+  icon: { sprite: _RMC14/Actions/species_emotes.rsi, state: warble }
+  category: Vocal
+  available: false
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-skrell-emote-curl ]
+  chatTriggers:
+  - curl head-tails
+  - curls head-tails
+
+- type: emote
+  id: WGSkrellDroop
+  name: wg-skrell-emote-name-droop
+  icon: Interface/Emotes/cry.png
+  category: Hands
+  available: false
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-skrell-emote-droop ]
+  chatTriggers:
+  - droop head-tails
+  - droops head-tails
+
+- type: emote
+  id: WGSkrellLift
+  name: wg-skrell-emote-name-lift
+  icon: { sprite: _RMC14/Actions/species_emotes.rsi, state: trill }
+  category: Vocal
+  available: false
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-skrell-emote-lift ]
+  chatTriggers:
+  - lift head-tails
+  - lifts head-tails
+
+- type: emote
+  id: WGSkrellWrap
+  name: wg-skrell-emote-name-wrap
+  icon: Interface/Emotes/sigh.png
+  category: Hands
+  available: false
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-skrell-emote-wrap ]
+  chatTriggers:
+  - wrap head-tails
+  - wraps head-tails
+
+- type: emote
+  id: WGSkrellFlick
+  name: wg-skrell-emote-name-flick
+  icon: { sprite: _RMC14/Actions/species_emotes.rsi, state: skrellanger }
+  category: Vocal
+  available: false
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: [ wg-skrell-emote-flick ]
+  chatTriggers:
+  - flick head-tails
+  - flicks head-tails

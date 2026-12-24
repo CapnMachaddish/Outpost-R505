@@ -490,7 +490,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml)
   - psionic components (InnatePsionicPowers, PsionicBonusChance) dropped - Wolfgate has no psionics system.
   - HardLight's GalacticCommon is TauCetiBasic here
-  - was RMCSkrellWarble, which shared Warble's trigger words
+  - Warble was RMCSkrellWarble, which shared Warble's trigger words
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml)
   - this species has wag-capable tails but had no Wagging Tail action
   - upstream's vulpkanin speech bubble

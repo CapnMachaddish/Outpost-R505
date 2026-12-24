@@ -21,6 +21,7 @@
   - WGLoadoutTranslatorRootSpeak
   - WGLoadoutTranslatorScratch
   - WGLoadoutTranslatorSiikMaas
+  - WGLoadoutTranslatorSkrellian
   - WGLoadoutTranslatorSolCommon
   - WGLoadoutTranslatorSqueakish
   - WGLoadoutTranslatorValyrianStandard
@@ -143,6 +144,14 @@
   storage:
     back:
     - SiikMaasTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorSkrellian
+  dummyEntity: WGSkrellianTranslator
+  storage:
+    back:
+    - WGSkrellianTranslator
     - PowerCellMedium
 
 - type: loadout

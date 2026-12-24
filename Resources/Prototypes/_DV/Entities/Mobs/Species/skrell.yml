@@ -1,7 +1,7 @@
 # WOLFGATE(Species): psionic components (InnatePsionicPowers, PsionicBonusChance) dropped - Wolfgate has no psionics system.
 - type: entity
   save: false
-  parent: BaseMobSpeciesOrganic
+  parent: [ BaseMobSpeciesOrganic, WGSkrellBody ] # WOLFGATE(RaceSkrell): what only a Skrell can do
   id: RMCMobSkrell
   name: Urist R McFrog
   suffix: RMC14
@@ -11,9 +11,11 @@
     speaks:
     - TauCetiBasic # WOLFGATE(Species): HardLight's GalacticCommon is TauCetiBasic here
     - Bubblish
+    - WGSkrellian # WOLFGATE(RaceSkrell): their own language
     understands:
     - TauCetiBasic
     - Bubblish
+    - WGSkrellian # WOLFGATE(RaceSkrell): their own language
   # HardLight end
   - type: HumanoidAppearance
     species: Skrell
@@ -68,7 +70,7 @@
   - type: Respirator
     damage:
       types:
-        Asphyxiation: 2.0
+        Asphyxiation: 1.0 # WOLFGATE(RaceSkrell): was 2.0; an amphibian suffocates no faster than a human
     damageRecovery:
       types:
         Asphyxiation: -1.0
@@ -82,7 +84,9 @@
         type: SurgeryBui
   - type: Speech
     speechVerb: Skrell
-    allowedEmotes: [ 'RMCSkrellPeep', 'RMCSkrellAnger', 'Trill', 'Warble' ] # WOLFGATE(Species): was RMCSkrellWarble, which shared Warble's trigger words
+    # WOLFGATE(Species): Warble was RMCSkrellWarble, which shared Warble's trigger words
+    # WOLFGATE(RaceSkrell): the last five are their head-tail gestures
+    allowedEmotes: [ 'RMCSkrellPeep', 'RMCSkrellAnger', 'Trill', 'Warble', 'WGSkrellCurl', 'WGSkrellDroop', 'WGSkrellLift', 'WGSkrellWrap', 'WGSkrellFlick' ]
   - type: Vocal
     sounds:
       Male: RMCMaleSkrell

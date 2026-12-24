@@ -1,3 +1,4 @@
+using Content.Shared._EinsteinEngines.Language;
 using Content.Shared.Alert;
 using Robust.Shared.Prototypes;
 
@@ -27,13 +28,32 @@ public sealed partial class WGLessonRules
     [DataField]
     public TimeSpan AskTime = TimeSpan.FromSeconds(20);
 
-    /// <summary>Whether the teacher has to be born to the language, not have it from a trait or a translator.</summary>
+    /// <summary>Whether the teacher has to be born to the language. Otherwise any they know without a translator will do.</summary>
     [DataField]
     public bool NativeTeacher = true;
 
     /// <summary>Whether only languages sold as a trait can be taught.</summary>
     [DataField]
     public bool SoldAsTrait = true;
+
+    /// <summary>Languages that can be taught although no trait sells them.</summary>
+    [DataField]
+    public HashSet<ProtoId<LanguagePrototype>> AlsoTaught = new();
+
+    /// <summary>Whether both have to stay seated.</summary>
+    [DataField]
+    public bool Seated;
+
+    /// <summary>
+    /// Whether the next lesson begins by itself, until the language is learned or one of the two gets up. Only without
+    /// <see cref="Spacing"/>: nothing starts a lesson again after a wait.
+    /// </summary>
+    [DataField]
+    public bool GoesOn;
+
+    /// <summary>Whether the teacher can only have one pupil at a time.</summary>
+    [DataField]
+    public bool OnePupil;
 
     /// <summary>The alert the other player clicks to agree. Its click event is WGAskAlertEvent.</summary>
     [DataField]

@@ -1,0 +1,91 @@
+# The one field a Skrell spent a century on. Each names the others, so a character has one at most.
+
+- type: trait
+  id: WGStudyMedicine
+  name: trait-wg-study-medicine-name
+  description: trait-wg-study-medicine-desc
+  category: Quirks
+  cost: 0
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Skrell
+  mutuallyExclusiveTraits:
+  - WGStudyStars
+  - WGStudyLife
+  - WGStudyMachines
+  - WGStudyHistory
+  components:
+  - type: WGStudied
+    field: Medicine
+
+- type: trait
+  id: WGStudyStars
+  name: trait-wg-study-stars-name
+  description: trait-wg-study-stars-desc
+  category: Quirks
+  cost: 0
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Skrell
+  mutuallyExclusiveTraits:
+  - WGStudyMedicine
+  - WGStudyLife
+  - WGStudyMachines
+  - WGStudyHistory
+  components:
+  - type: WGStudied
+    field: Stars
+
+- type: trait
+  id: WGStudyLife
+  name: trait-wg-study-life-name
+  description: trait-wg-study-life-desc
+  category: Quirks
+  cost: 0
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Skrell
+  mutuallyExclusiveTraits:
+  - WGStudyMedicine
+  - WGStudyStars
+  - WGStudyMachines
+  - WGStudyHistory
+  components:
+  - type: WGStudied
+    field: Life
+
+- type: trait
+  id: WGStudyMachines
+  name: trait-wg-study-machines-name
+  description: trait-wg-study-machines-desc
+  category: Quirks
+  cost: 0
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Skrell
+  mutuallyExclusiveTraits:
+  - WGStudyMedicine
+  - WGStudyStars
+  - WGStudyLife
+  - WGStudyHistory
+  components:
+  - type: WGStudied
+    field: Machines
+
+- type: trait
+  id: WGStudyHistory
+  name: trait-wg-study-history-name
+  description: trait-wg-study-history-desc
+  category: Quirks
+  cost: 0
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Skrell
+  mutuallyExclusiveTraits:
+  - WGStudyMedicine
+  - WGStudyStars
+  - WGStudyLife
+  - WGStudyMachines
+  components:
+  - type: WGStudied
+    field: History

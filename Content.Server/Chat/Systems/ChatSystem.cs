@@ -612,7 +612,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
+        // WOLFGATE(RaceSkrell): the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+        if (!WgCanSpeak(source, language) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         WgBeginSpeechAction(source, ref originalMessage, hideLog); // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
@@ -717,7 +718,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
+        // WOLFGATE(RaceSkrell): the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+        if (!WgCanSpeak(source, language) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         var prefix = _language.GetLanguageFromPrefix(source, ref originalMessage, out var parsed, true); // Starlight: Language prefixes

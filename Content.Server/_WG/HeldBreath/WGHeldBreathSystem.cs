@@ -231,7 +231,7 @@ public sealed partial class WGHeldBreathSystem : EntitySystem
             gas = clean;
         }
 
-        return _respirator.CanMetabolizeGas((ent.Owner, null), gas);
+        return _respirator.WgIsGoodBreath((ent.Owner, null), gas);
     }
 
     private LocId? Refusal(Entity<WGHeldBreathComponent> ent)

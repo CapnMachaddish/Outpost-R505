@@ -1,0 +1,201 @@
+# What someone who studied history can tell. An entity's note goes for everything that inherits from it.
+# The ones with a lore page follow Resources/Prototypes/_WG/LoreBook/links.yml.
+- type: wgStudyNote
+  id: WGStudyHistoryTsf
+  field: History
+  text: wg-study-history-tsf
+  entities:
+  - ClothingUniformTSFMC
+  - ClothingUniformTSFMCDesert
+  - ClothingUniformTSFMCForest
+  - ClothingUniformTsfmcMopp
+  - ClothingUniformTSFMCDress
+  - ClothingUniformTSFMCEngi
+  - ClothingBackpackTsfmc
+  - ClothingHeadsetTsfmc
+  lore: TSFMC_Entry
+
+- type: wgStudyNote
+  id: WGStudyHistoryPdv
+  field: History
+  text: wg-study-history-pdv
+  entities:
+  - ClothingHeadHelmetCombatPDV
+  - ClothingHeadsetAltVanguardCommand
+  lore: PDV_Entry
+
+- type: wgStudyNote
+  id: WGStudyHistoryUssp
+  field: History
+  text: wg-study-history-ussp
+  entities:
+  - ClothingUniformUSSP
+  - ClothingUniformServiceDressUSSP
+  - ClothingHeadHelmetCombatUSSP
+  - ClothingHeadHelmetHeavyUSSP
+  - ClothingHeadsetUSSP
+  lore: USSP_Entry
+
+- type: wgStudyNote
+  id: WGStudyHistoryMmc
+  field: History
+  text: wg-study-history-mmc
+  entities:
+  - ClothingUniformMMC
+  lore: MMC
+
+- type: wgStudyNote
+  id: WGStudyHistoryAsf
+  field: History
+  text: wg-study-history-asf
+  entities:
+  - WGAsfBanner
+  - WGAsfMarineBanner
+  - WGAsfClothingUniformService
+  - WGAsfClothingUniformColonist
+  - WGAsfClothingUniformResearcher
+  lore: WGAsf
+
+- type: wgStudyNote
+  id: WGStudyHistoryReavers
+  field: History
+  text: wg-study-history-reavers
+  entities:
+  - WGClothingOuterHardsuitReaver
+  - WGClothingOuterHardsuitReaverCombat
+  - WGClothingOuterHardsuitReaverVoid
+  - WGClothingUniformReaverFatigues
+  - WGClothingUniformReaverDeck
+  - WGClothingUniformReaverEngine
+  - WGClothingHeadReaverBeret
+  - WGClothingNeckReaverCaptainCloak
+  - WGClothingNeckReaverWarlordCloak
+  lore: WGLoreReavers
+
+- type: wgStudyNote
+  id: WGStudyHistoryAds
+  field: History
+  text: wg-study-history-ads
+  entities:
+  - ShipRepairDeviceRedacted
+  - WGCrateAdsRepair
+  - WGCrateAdsArms
+  lore: WGLoreAds
+
+- type: wgStudyNote
+  id: WGStudyHistoryMonolith
+  field: History
+  text: wg-study-history-monolith
+  entities:
+  - WGMonolithScion
+  - WGRemadeBase
+  - MobMonolithicBase
+  lore: WGLoreMonolith
+
+- type: wgStudyNote
+  id: WGStudyHistoryXenonids
+  field: History
+  text: wg-study-history-xenonids
+  entities:
+  - CMXenoBase
+  lore: WGLoreXenonids
+
+- type: wgStudyNote
+  id: WGStudyHistoryChimera
+  field: History
+  text: wg-study-history-chimera
+  entities:
+  - ChimeraFleshKudzu
+  lore: WGLoreChimera
+
+- type: wgStudyNote
+  id: WGStudyHistorySultan
+  field: History
+  text: wg-study-history-sultan
+  entities:
+  - WGAltarSultan
+  lore: WGLoreSultan
+
+- type: wgStudyNote
+  id: WGStudyHistoryMusket
+  field: History
+  text: wg-study-history-musket
+  entities:
+  - Musket
+
+- type: wgStudyNote
+  id: WGStudyHistoryKatana
+  field: History
+  text: wg-study-history-katana
+  entities:
+  - Katana
+
+- type: wgStudyNote
+  id: WGStudyHistoryCutlass
+  field: History
+  text: wg-study-history-cutlass
+  entities:
+  - Cutlass
+
+- type: wgStudyNote
+  id: WGStudyHistoryClaymore
+  field: History
+  text: wg-study-history-claymore
+  entities:
+  - Claymore
+
+- type: wgStudyNote
+  id: WGStudyHistorySpear
+  field: History
+  text: wg-study-history-spear
+  entities:
+  - Spear
+
+- type: wgStudyNote
+  id: WGStudyHistoryCash
+  field: History
+  text: wg-study-history-cash
+  entities:
+  - SpaceCash
+
+- type: wgStudyNote
+  id: WGStudyHistoryViolin
+  field: History
+  text: wg-study-history-violin
+  entities:
+  - ViolinInstrument
+
+- type: wgStudyNote
+  id: WGStudyHistoryPiano
+  field: History
+  text: wg-study-history-piano
+  entities:
+  - PianoInstrument
+
+- type: wgStudyNote
+  id: WGStudyHistoryDice
+  field: History
+  text: wg-study-history-dice
+  entities:
+  - d6Dice
+
+- type: wgStudyNote
+  id: WGStudyHistoryChess
+  field: History
+  text: wg-study-history-chess
+  entities:
+  - ChessBoard
+
+- type: wgStudyNote
+  id: WGStudyHistoryCuffs
+  field: History
+  text: wg-study-history-cuffs
+  entities:
+  - Handcuffs
+
+- type: wgStudyNote
+  id: WGStudyHistoryBible
+  field: History
+  text: wg-study-history-bible
+  entities:
+  - Bible
