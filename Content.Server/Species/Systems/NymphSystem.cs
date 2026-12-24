@@ -1,4 +1,5 @@
 using Content.Server.Cargo.Components;
+using Content.Server.Body.Systems; // WOLFGATE(Species)
 using Content.Server.Mind;
 using Content.Shared._NF.Bank.Components; // Frontier
 using Content.Shared.Species.Components;
@@ -21,7 +22,8 @@ public sealed partial class NymphSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<NymphComponent, OrganRemovedFromBodyEvent>(OnRemovedFromPart);
+        // WOLFGATE(Species): before the brain takes the mind along, as this organ is deleted
+        SubscribeLocalEvent<NymphComponent, OrganRemovedFromBodyEvent>(OnRemovedFromPart, before: [typeof(BrainSystem)]);
     }
 
     private void OnRemovedFromPart(EntityUid uid, NymphComponent comp, ref OrganRemovedFromBodyEvent args)
