@@ -244,7 +244,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         if (!LegsGone(body))
             body.Comp.HadLegs = true;
-        else if (body.Comp.HadLegs)
+        else if (body.Comp.HadLegs && !WgOnSpareLegs(body))
             AddInput(WolfmedCause.Legs, 1f, 0f);
 
         if (_relief.InCrash(body.Owner))

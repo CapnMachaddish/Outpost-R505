@@ -1,0 +1,38 @@
+- type: entity
+  id: WGActionSignalWeb
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon: Interface/Actions/web.png
+    iconColor: "#9BD8F2"
+    event: !type:WGLaySignalWebEvent
+
+- type: entity
+  parent: WGBaseSilkWeb
+  id: WGSignalWeb
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/spiderweb.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: spider_web_1
+      map: [ "spiderWebLayer" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.SpiderWebVisuals.Variant:
+        spiderWebLayer:
+          1: { state: spider_web_1 }
+          2: { state: spider_web_2 }
+  - type: SpiderWebObject
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.5
+    sprintSpeedModifier: 0.5
+    ignoreWhitelist:
+      components:
+      - IgnoreSpiderWeb
+  - type: WGSilkWeb
+    max: 5
+  - type: WGSignalWeb

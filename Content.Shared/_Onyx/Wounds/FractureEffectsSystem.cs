@@ -109,6 +109,11 @@ public sealed partial class FractureEffectSystem : EntitySystem
         if (_wolfmedPainRelief.MasksSlowdown(body))
             return;
 
+        // WOLFGATE(RaceArachnid) START: legs that no longer carry the body don't slow it
+        if (HasComp<Content.Shared._WG.RaceArachnid.SpareLegs.WGOnSpareLegsComponent>(body))
+            return;
+        // WOLFGATE END
+
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (!WgMoves(body, part, bodyPart) || // WOLFGATE(BodyRig): a custom body may be carried by any part

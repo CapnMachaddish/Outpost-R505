@@ -11,3 +11,19 @@
     damageRecovery:
       types:
         Asphyxiation: -0.5 # Recovery will suck without chems
+  # WOLFGATE(RaceArachnid) START: webs that warn, crossing any web freely, words in a web, a lifeline and the back limbs
+  - type: IgnoreSpiderWeb
+  - type: WGSignalThreads
+  - type: WGWordWeaver
+  - type: WGDragline
+    loads:
+      components:
+      - Item
+      - EntityStorage
+    noLoads:
+      components:
+      - Mech
+      - Vehicle
+      - NukeDisk
+  - type: WGSpareLegs
+  # WOLFGATE END

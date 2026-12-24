@@ -1,0 +1,29 @@
+- type: entity
+  id: WGActionWeaveWords
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 2
+    range: 2.9 # the far corner of the farthest tile in reach; the server measures to its middle
+    checkCanAccess: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/pen-nib.svg.192dpi.png
+    iconColor: "#E8E6F2"
+    event: !type:WGWeaveWordsEvent
+
+# Thin enough to see what is behind it. A closed door is drawn over it, and can be clicked as usual.
+- type: entity
+  parent: WGBaseSilkWeb
+  id: WGWordWeb
+  save: false
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/spiderweb.rsi
+    state: spider_web_2
+    color: "#FFFFFFA6"
+    drawdepth: WallMountedItems
+  - type: WallMount
+    arc: 360
+  - type: WGSilkWeb
+    max: 6
+  - type: WGWordWeb
