@@ -14574,3 +14574,12 @@ Entries:
   id: 100879
   time: '2026-12-24T12:31:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1361
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        The autopilot no longer flies ships into parked ships and asteroids it
+        should steer round. The Tetsu-kuzu was hit worst.
+  id: 100880
+  time: '2026-12-24T13:31:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1329
