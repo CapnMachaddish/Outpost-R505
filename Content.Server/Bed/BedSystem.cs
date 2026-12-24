@@ -81,6 +81,13 @@ namespace Content.Server.Bed
                         || HasComp<SiliconComponent>(healedEntity)) // Goobstation
                         continue;
 
+                    // WOLFGATE(RaceDiona) START: a Diona in winter doesn't mend in a bed
+                    var wgMend = new Content.Shared._WG.Wolfmed.Body.WGNaturalMendAttemptEvent();
+                    RaiseLocalEvent(healedEntity, ref wgMend);
+                    if (wgMend.Cancelled)
+                        continue;
+                    // WOLFGATE END
+
                     var damage = bedComponent.Damage;
                     // WOLFGATE(CharacterSize) START: cramped indoor beds give tall occupants less rest
                     var rest = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().RestFactor(healedEntity, uid);

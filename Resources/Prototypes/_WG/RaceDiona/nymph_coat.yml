@@ -1,0 +1,173 @@
+# Three nymphs in a coat (WGNymphCoatSystem).
+- type: entity
+  id: WGActionWearCoat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 1
+    range: 1.8
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    icon:
+      sprite: Clothing/OuterClothing/Coats/trenchcoat.rsi
+      state: icon
+    event: !type:WGWearCoatActionEvent
+
+- type: entity
+  id: WGActionLeaveCoat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/eject.svg.192dpi.png
+    event: !type:WGLeaveCoatActionEvent
+
+- type: entity
+  id: WGActionOpenLegs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 5
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ghost.svg.192dpi.png
+    event: !type:WGOpenLegsActionEvent
+
+- type: alert
+  id: WGCoatAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-diona-coat-ask-alert-name
+  description: wg-diona-coat-ask-alert-desc
+
+# What a head nymph needs to get into a coat. The list holds long coats; whatever is made from one counts too.
+- type: entity
+  abstract: true
+  id: WGCoatWearerBase
+  components:
+  - type: WGCoatWearer
+    coats:
+    - ClothingOuterCoatArcadiaTrench
+    - ClothingOuterCoatDetective
+    - ClothingOuterCoatExpensive
+    - ClothingOuterCoatGentle
+    - ClothingOuterCoatHoSTrench
+    - ClothingOuterCoatLab
+    - ClothingOuterCoatLabChem
+    - ClothingOuterCoatLabCmo
+    - ClothingOuterCoatLabGene
+    - ClothingOuterCoatLabSeniorPhysician
+    - ClothingOuterCoatLabSeniorResearcher
+    - ClothingOuterCoatLabViro
+    - ClothingOuterCoatNfsdLongCoat
+    - ClothingOuterCoatPirate
+    - ClothingOuterCoatRD
+    - ClothingOuterCoatRnd
+    - ClothingOuterCoatRobo
+    - ClothingOuterCoatSpaceAsshole
+    - ClothingOuterCoatSyndieCap
+    - ClothingOuterCoatTrench
+    - ClothingOuterCoatUSSP
+    - ClothingOuterCoatVRexFurCoat
+    - ClothingOuterDameDane
+    - ClothingOuterWinterCoatLong
+    - WGAsfClothingOuterGreatcoat
+
+- type: inventoryTemplate
+  id: wgNymphCoat
+  slots:
+  - name: outerClothing
+    slotTexture: suit
+    slotFlags: OUTERCLOTHING
+    stripTime: 3
+    uiWindowPos: 1,1
+    strippingWindowPos: 1,2
+    displayName: Suit
+  - name: head
+    slotTexture: head
+    slotFlags: HEAD
+    uiWindowPos: 1,3
+    strippingWindowPos: 1,0
+    displayName: Head
+
+# The three of them as one. They are inside, and this has no life of its own: whatever hits it brings it down.
+- type: entity
+  parent: [ StripableInventoryBase, BaseMob, MobDamageable, MobFlammable ]
+  id: WGNymphCoat
+  categories: [ HideSpawnMenu ]
+  save: false
+  name: coat
+  description: A short stranger in a long coat. It sways a little.
+  components:
+  - type: WGNymphCoat
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    layers:
+    - sprite: Mobs/Animals/nymph.rsi
+      state: nymph
+      offset: 0, -0.16
+    - sprite: Mobs/Animals/nymph.rsi
+      state: nymph
+      offset: 0, 0.06
+    - sprite: Mobs/Animals/nymph.rsi
+      state: nymph
+      offset: 0, 0.28
+    - map: [ "outerClothing" ]
+    - map: [ "head" ]
+  - type: Inventory
+    templateId: wgNymphCoat
+  - type: Hands
+  - type: ComplexInteraction
+  # A person's usual pace is 4.5. This is 70% of it, and there is no faster one.
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.15
+    baseSprintSpeed: 3.15
+  - type: WaddleAnimation
+    hopIntensity: 0, 0.06
+    tumbleIntensity: 9
+    animationLength: 0.6
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: StatusEffects
+    allowed:
+    - Stun
+    - KnockedDown
+    - SlowedDown
+    - Stutter
+    - Flashed
+    - TemporaryBlindness
+  - type: StandingState
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
+  - type: Speech
+    speechVerb: Plant
+    speechSounds: Alto
+    allowedEmotes: [ Chirp ]
+  - type: Vocal
+    sounds:
+      Male: UnisexDiona
+      Female: UnisexDiona
+      Unsexed: UnisexDiona
+  - type: Emoting
+  - type: BodyEmotes
+    soundsId: Nymph
+  - type: TypingIndicator
+    proto: diona
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - RootSpeak
+    understands:
+    - TauCetiBasic
+    - RootSpeak
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+  - type: MobPrice
+    price: 0

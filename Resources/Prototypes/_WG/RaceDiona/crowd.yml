@@ -1,0 +1,11 @@
+# An extra nymph of a Diona, outside its body (WGCrowdSystem). It has the 30 health of any nymph.
+- type: entity
+  parent: MobDionaNymph
+  id: WGSpareNymph
+  categories: [ HideSpawnMenu ]
+  name: diona nymph
+  components:
+  - type: WGSpareNymph
+  - type: WGGestaltNymph
+  - type: MobPrice
+    price: 0

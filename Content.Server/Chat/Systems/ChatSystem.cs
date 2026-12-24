@@ -289,6 +289,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         // Mono Change: Is this being sent direct
         var targetEv = new CheckTargetedSpeechEvent();
         RaiseLocalEvent(source, targetEv);
+        if (targetEv.WgSilenced) // WOLFGATE(RaceDiona): a hushed mind isn't heard inside the head or out of it
+            return;
 
         if (targetEv.Targets.Count > 0 && !targetEv.ChatTypeIgnore.Contains(desiredType))
         {
@@ -1437,6 +1439,7 @@ public sealed class CheckTargetedSpeechEvent : EntityEventArgs
 {
     public List<InGameICChatType> ChatTypeIgnore = new();
     public List<EntityUid> Targets = new();
+    public bool WgSilenced; // WOLFGATE(RaceDiona): the line goes nowhere
 }
 
 /// <summary>

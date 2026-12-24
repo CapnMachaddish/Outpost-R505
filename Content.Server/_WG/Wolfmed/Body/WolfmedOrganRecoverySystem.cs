@@ -77,6 +77,11 @@ public sealed partial class WolfmedOrganRecoverySystem : EntitySystem
             if (_mobState.IsDead(uid))
                 continue;
 
+            var mend = new WGNaturalMendAttemptEvent();
+            RaiseLocalEvent(uid, ref mend);
+            if (mend.Cancelled)
+                continue;
+
             var amount = FixedPoint2.New(rate * elapsed * (_concussion.IsResting(uid) ? rest : 1f));
             if (amount <= FixedPoint2.Zero)
                 continue;

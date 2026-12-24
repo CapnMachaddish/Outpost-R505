@@ -193,6 +193,10 @@ public sealed partial class WGShipAccessSystem : EntitySystem
     /// </summary>
     public bool IsOwner(EntityUid user, EntityUid grid)
     {
+        // Whoever has a body on loan opens its doors, and answers for none of its ships.
+        if (HasComp<RaceDiona.WGBorrowedBodyComponent>(user))
+            return false;
+
         if (HasDeedFor(user, grid))
             return true;
 

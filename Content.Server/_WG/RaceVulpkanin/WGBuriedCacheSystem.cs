@@ -230,7 +230,7 @@ public sealed partial class WGBuriedCacheSystem : EntitySystem
     /// Whether an item is, or has anywhere in it, a creature or something a player is in or could come to be in. Nobody
     /// can be buried.
     /// </summary>
-    private bool HoldsSomeone(EntityUid uid)
+    public bool HoldsSomeone(EntityUid uid)
     {
         if (HasComp<MobStateComponent>(uid)
             || HasComp<MindContainerComponent>(uid)

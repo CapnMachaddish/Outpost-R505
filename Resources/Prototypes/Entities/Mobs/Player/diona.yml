@@ -23,6 +23,60 @@
       - FloorPlanetDirt
       - FloorPlanetGrass
       - WGCavernFloorCaveSoil
+    - type: WGSeasons
+      armour:
+        Summer: WGDionaSummer
+        Winter: WGDionaWinter
+      colours:
+        Spring: "#8FCF5A"
+        Summer: "#2F7A34"
+        Autumn: "#C4541E"
+        Winter: "#C9D3D6"
+    - type: WGSeasonGift
+    - type: WGRootRoad
+    - type: WGNymphSender
+    - type: WGNymphThrower
+    - type: WGCrowd
+    - type: WGHeartPlanter
+    - type: WGRoomMaker
+    - type: WGCouncil
+      personal:
+        components:
+        - BankATM
+        - StationBankATM
+        - SafetyDepositConsole
+        - ShipyardConsole
+        - TraderShipyard
+        - TraderUsedShips
+        - Trader
+        - CargoOrderConsole
+        - CargoPalletConsole
+        - ContrabandPalletConsole
+        - GasSaleConsole
+        - MarketConsole
+        - PirateBountyConsole
+        - IdCardConsole
+        - Pda
+        - NanoChatCard
+        - WGContractBoard
+        - WGShipConsole
+        - WGTradeVendor
+        - WGVehicleShop
+        - WGDrydockConsole
+    - type: WGArmLender
+      actions:
+      - WGActionArmWave
+      - WGActionArmPoint
+      - WGActionArmThumbsUp
+      - WGActionArmTap
+      - WGActionArmHold
+      - WGActionArmLetGo
+      newArms:
+        Left: LeftArmDiona
+        Right: RightArmDiona
+      newHands:
+        Left: LeftHandDiona
+        Right: RightHandDiona
     - type: WGFruitBearer
       crops:
       - apple

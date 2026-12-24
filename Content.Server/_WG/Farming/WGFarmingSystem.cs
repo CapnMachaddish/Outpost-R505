@@ -120,6 +120,17 @@ public sealed partial class WGFarmingSystem : EntitySystem
         }
     }
 
+    /// <summary>Makes a crop grow faster until a given time, for something near it. The stronger of two counts.</summary>
+    public void Hasten(EntityUid holder, float speed, TimeSpan until)
+    {
+        var plot = EnsureComp<WGFarmPlotComponent>(holder);
+        if (_timing.CurTime < plot.HastenedUntil && plot.Hastened > speed)
+            return;
+
+        plot.Hastened = speed;
+        plot.HastenedUntil = until;
+    }
+
     private void Tend(EntityUid uid, PlantHolderComponent holder, WGFarmPlotComponent plot, EntityUid grid, TransformComponent xform)
     {
         var crop = _seedIds.TryGetValue(holder.Seed!.Name, out var seedId) && _proto.TryIndex<WGCropPrototype>(seedId, out var c) ? c : null;
@@ -130,7 +141,7 @@ public sealed partial class WGFarmingSystem : EntitySystem
         if (crop != null && holder.Seed.Maturation > 0)
         {
             var seconds = crop.Minutes * 60f * AgeChance / holder.Seed.Maturation;
-            holder.CycleDelay = TimeSpan.FromSeconds(Math.Max(5f, seconds / (1f + plot.FertSpeed)));
+            holder.CycleDelay = TimeSpan.FromSeconds(Math.Max(5f, seconds / (1f + plot.FertSpeed + (_timing.CurTime < plot.HastenedUntil ? plot.Hastened : 0f))));
         }
 
         // Retaining soil waters a dry plant once a planet day.

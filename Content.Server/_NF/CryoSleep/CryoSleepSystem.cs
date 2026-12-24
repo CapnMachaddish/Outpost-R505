@@ -234,7 +234,7 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
         var xformQuery = GetEntityQuery<TransformComponent>();
         EntityManager.System<Content.Server._WG.CharacterSize.CharacterSizeSystem>().SetRiderDown(toInsert.Value); // WOLFGATE(CharacterSize): whoever is put in goes without the one on their shoulders
         // Refuse to accept "passengers" (e.g. pet felinids in bags)
-        string? name = _shipyard.FoundOrganics(toInsert.Value, mobQuery, xformQuery);
+        string? name = _shipyard.FoundOrganics(toInsert.Value, mobQuery, xformQuery, wgStoring: true); // WOLFGATE(RaceDiona): minds in its own seats are put out when it is stored
         if (name is not null)
         {
             _popup.PopupEntity(Loc.GetString("cryopod-refuse-organic", ("cryopod", cryopod), ("name", name)), cryopod, PopupType.SmallCaution);
@@ -296,6 +296,11 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
 
         if (WgIsStored(bodyId)) // WOLFGATE(Roles): a dialog answered after the pod had put the body away
             return;
+
+        // WOLFGATE(RaceDiona) START: whoever sits in a Diona's body is put out of it before it is stored
+        var wgStoring = new Content.Server._WG.RaceDiona.WGCryoStoringEvent();
+        RaiseLocalEvent(bodyId, ref wgStoring);
+        // WOLFGATE END
 
         NetUserId? id = null;
         var characterName = "Unknown";

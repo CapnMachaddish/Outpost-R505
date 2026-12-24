@@ -31,6 +31,13 @@ public sealed partial class WGFarmPlotComponent : Component
     [DataField]
     public bool Retain;
 
+    /// <summary>Growth speed share from something near it, and until when.</summary>
+    [ViewVariables]
+    public float Hastened;
+
+    [ViewVariables]
+    public TimeSpan HastenedUntil;
+
     /// <summary>Whether a plant grew here at the last check; the soil's fertilizer goes when the plant does.</summary>
     [DataField]
     public bool HadSeed;

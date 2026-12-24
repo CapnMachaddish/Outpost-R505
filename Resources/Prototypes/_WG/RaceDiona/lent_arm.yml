@@ -1,0 +1,85 @@
+# Lend an arm (WGLendArmSystem).
+- type: alert
+  id: WGArmAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: Mobs/Species/Diona/parts.rsi
+    state: l_arm
+  name: wg-diona-arm-ask-alert-name
+  description: wg-diona-arm-ask-alert-desc
+
+- type: entity
+  abstract: true
+  id: WGBaseActionArm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmWave
+  components:
+  - type: InstantAction
+    icon: /Textures/Interface/Emotes/salute.png
+    event: !type:WGLentArmActionEvent
+      gesture: Wave
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmPoint
+  components:
+  - type: InstantAction
+    icon:
+      sprite: Mobs/Species/Diona/parts.rsi
+      state: r_arm
+    event: !type:WGLentArmActionEvent
+      gesture: Point
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmThumbsUp
+  components:
+  - type: InstantAction
+    icon: /Textures/Interface/Emotes/snap.png
+    event: !type:WGLentArmActionEvent
+      gesture: ThumbsUp
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmTap
+  components:
+  - type: InstantAction
+    icon: /Textures/Interface/Emotes/clap.png
+    event: !type:WGLentArmActionEvent
+      gesture: Tap
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmHold
+  components:
+  - type: InstantAction
+    icon: /Textures/Interface/Alerts/Pull/pulling.png
+    event: !type:WGLentArmActionEvent
+      gesture: Hold
+
+- type: entity
+  parent: WGBaseActionArm
+  id: WGActionArmLetGo
+  components:
+  - type: InstantAction
+    icon: /Textures/Interface/AdminActions/remove-hand.png
+    event: !type:WGLentArmActionEvent
+      gesture: LetGo
+
+# A nymph that carries a lent arm home. It has the 30 health of any nymph.
+- type: entity
+  parent: MobDionaNymph
+  id: WGArmNymph
+  categories: [ HideSpawnMenu ]
+  name: diona nymph
+  components:
+  - type: WGArmNymph
+  - type: MobPrice
+    price: 0

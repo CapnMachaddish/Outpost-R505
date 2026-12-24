@@ -66,9 +66,11 @@ public sealed class GatherNymphsTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var split = await Split(pair);
+        EntityUid tank = default;
 
         await server.WaitPost(() =>
         {
+            tank = DionaTestKit.HangTank(entMan, split.Head);
             foreach (var other in split.Others)
             {
                 entMan.DeleteEntity(other);
@@ -84,6 +86,7 @@ public sealed class GatherNymphsTest
             Assert.That(body, Is.Not.EqualTo(split.Head), "could not reform alone");
             Assert.That(entMan.GetComponent<MetaDataComponent>(body).EntityName, Is.Not.EqualTo(Name));
             Assert.That(entMan.HasComponent<IsDeadICComponent>(body), Is.True);
+            Assert.That(entMan.Deleted(tank), Is.False, "what hung on it went with it");
             entMan.DeleteEntity(split.Mind);
         });
 

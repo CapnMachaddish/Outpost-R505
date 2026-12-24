@@ -107,6 +107,11 @@ public sealed partial class AGhostCommand : LocalizedCommands
             else if (!string.IsNullOrWhiteSpace(player.Name))
                 metaDataSystem.SetEntityName(ghost, player.Name);
 
+            // WOLFGATE(RaceDiona) START: a mind out in something else, such as a nymph, leaves it first, or the visit is refused
+            if (mind.VisitingEntity != null)
+                mindSystem.UnVisit(mindId, mind);
+            // WOLFGATE END
+
             mindSystem.Visit(mindId, ghost, mind);
         }
         else

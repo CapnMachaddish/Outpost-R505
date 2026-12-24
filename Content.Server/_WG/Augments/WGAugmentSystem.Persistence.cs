@@ -228,6 +228,10 @@ public sealed partial class WGAugmentSystem
                 || HasComp<GhostComponent>(mind.Value.Comp.OwnedEntity) && !_mind.TryGetMind(played.Body, out _, out _)))
             return SaveBody(user, played, played.Body);
 
+        // A character its player gave to another mind lives on, and keeps what is still in it.
+        if (!Deleted(played.Body) && !_mobState.IsDead(played.Body) && EntityManager.System<RaceDiona.WGBorrowedBodySystem>().BelongsTo(played.Body, user))
+            return SaveBody(user, played, played.Body);
+
         return _cryoSleep.HasCryosleepingBody(user) ? null : Forfeit(user, played, "wg-augments-forfeit-dead");
     }
 

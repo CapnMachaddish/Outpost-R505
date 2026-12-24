@@ -421,11 +421,11 @@ public sealed partial class WGTakeRootSystem : EntitySystem
 
     /// <summary>
     /// Closes a little of the worst bruise or cut, and takes the damage it stood for off with it, no more than that of
-    /// either. Nothing knits while the body bleeds, so it never stops a bleed. False if there was nothing to do.
+    /// either. Nothing knits while the body bleeds, so it never stops a bleed, nor in winter. False if there was nothing to do.
     /// </summary>
     private bool Mend(Entity<WGTakeRootComponent> ent)
     {
-        if (_life.GetBleedRate(ent) > 0f || !TryComp<DamageableComponent>(ent, out var damageable))
+        if (CompOrNull<WGSeasonsComponent>(ent)?.Season == WGSeason.Winter || _life.GetBleedRate(ent) > 0f || !TryComp<DamageableComponent>(ent, out var damageable))
             return false;
 
         var before = damageable.TotalDamage;

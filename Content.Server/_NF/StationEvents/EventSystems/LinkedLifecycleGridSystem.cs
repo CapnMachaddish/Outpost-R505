@@ -141,6 +141,10 @@ public sealed partial class LinkedLifecycleGridSystem : EntitySystem
             if (_mind.GetMind(mobUid, mindContainer) == null)
                 continue;
 
+            // WOLFGATE(RaceDiona): a mind in a Diona's seat goes where the body goes, not out of it
+            if (HasComp<Content.Server._WG.RaceDiona.WGCouncilSeatComponent>(mobUid))
+                continue;
+
             // All humans and borgs should have mind containers - if we've handled them already, no need.
             if (handledMindContainers.Contains(mobUid))
                 continue;

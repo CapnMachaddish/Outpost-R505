@@ -26,6 +26,7 @@ using Content.Shared._WG.ShipCommand;
 using Content.Shared.Chat;
 using Content.Shared.Climbing.Components;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared._WG.Traders;
 using Content.Shared.Access.Components;
 using Content.Shared.Body.Systems;
@@ -470,6 +471,13 @@ public sealed partial class TraderSystem : EntitySystem
         if (WasHurtBy(ent, customer))
         {
             _popup.PopupEntity(Loc.GetString("trader-wont-trade"), ent.Owner, customer);
+            return false;
+        }
+
+        // What a body on loan carries isn't its player's to sell.
+        if (HasComp<WGBorrowedBodyComponent>(customer))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-diona-borrowed-refuse-console"), ent.Owner, customer);
             return false;
         }
 

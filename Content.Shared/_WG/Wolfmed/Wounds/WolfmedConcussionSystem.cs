@@ -140,6 +140,11 @@ public sealed partial class WolfmedConcussionSystem : EntitySystem
         if (seconds <= 0f || Deleted(body))
             return;
 
+        var mend = new Body.WGNaturalMendAttemptEvent();
+        RaiseLocalEvent(body, ref mend);
+        if (mend.Cancelled)
+            return;
+
         var resting = IsResting(body);
         foreach (var (part, _) in _body.GetBodyChildren(body).ToArray())
         {

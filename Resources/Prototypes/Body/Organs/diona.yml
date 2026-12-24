@@ -167,7 +167,7 @@
 # Nymphs that the organs will turn into
 - type: entity
   id: OrganDionaNymphBrain
-  parent: MobDionaNymph
+  parent: [ MobDionaNymph, WGCoatWearerBase ] # WOLFGATE(RaceDiona): can get into a long coat with two others
   categories: [ HideSpawnMenu ]
   name: diona nymph
   suffix: Brain

@@ -194,6 +194,10 @@ namespace Content.Server.PDA
                 || !TryComp<ActorComponent>(container.Owner, out var actor))
                 return;
 
+            // WOLFGATE(RaceDiona): it rings, and whoever has the body on loan doesn't read what came for its owner
+            if (HasComp<Content.Shared._WG.RaceDiona.WGBorrowedBodyComponent>(container.Owner))
+                return;
+
             var message = FormattedMessage.EscapeText(args.Message);
             var wrappedMessage = Loc.GetString("pda-notification-message",
                 ("header", args.Header),

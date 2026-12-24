@@ -52,6 +52,7 @@ by Udav Okruzhen under CC-BY-SA-3.0. The original states are `generic_underlay`,
 - [`Content.Server/_WG/Fire/FlammableSystem.WGExposure.cs`](FlammableSystem.WGExposure.cs)
 - [`Content.Server/_WG/Fire/FlammableSystem.WGSweep.cs`](FlammableSystem.WGSweep.cs)
 - [`Content.Server/_WG/Fire/WGFireDamageEvent.cs`](WGFireDamageEvent.cs)
+- [`Content.Server/_WG/Fire/WGFireStacksGainedEvent.cs`](WGFireStacksGainedEvent.cs)
 - [`Content.Server/_WG/Fire/WGGroundFireComponent.cs`](WGGroundFireComponent.cs)
 - [`Content.Server/_WG/Fire/WGGroundFireSystem.cs`](WGGroundFireSystem.cs)
 - [`Content.Server/_WG/Fire/WGNoFireSpreadComponent.cs`](WGNoFireSpreadComponent.cs)
@@ -92,6 +93,7 @@ by Udav Okruzhen under CC-BY-SA-3.0. The original states are `generic_underlay`,
   - see Update
   - tracks what is burning, wet or resisting
   - a flammable without appearance (an envelope, a xeno wall) has no fire visuals to set, not an error
+  - the body may catch more
   - it may have caught fire or got wet
   - it may have caught fire
   - swap buffers so events raised while igniting wait for the next tick

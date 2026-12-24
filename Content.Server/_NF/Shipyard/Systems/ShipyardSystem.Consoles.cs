@@ -920,13 +920,17 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
     /// <param name="mobQuery">A query to get the MobState from an entity</param>
     /// <param name="xformQuery">A query to get the transform component of an entity</param>
     /// <returns>The name of the sapient being if one was found, null otherwise.</returns>
-    public string? FoundOrganics(EntityUid uid, EntityQuery<MobStateComponent> mobQuery, EntityQuery<TransformComponent> xformQuery)
+    public string? FoundOrganics(EntityUid uid, EntityQuery<MobStateComponent> mobQuery, EntityQuery<TransformComponent> xformQuery,
+        bool wgStoring = false) // WOLFGATE(RaceDiona): asked about a body that goes into cryosleep
     {
         var xform = xformQuery.GetComponent(uid);
         var childEnumerator = xform.ChildEnumerator;
 
         while (childEnumerator.MoveNext(out var child))
         {
+            if (wgStoring && HasComp<Content.Server._WG.RaceDiona.WGCouncilSeatComponent>(child)) // WOLFGATE(RaceDiona): a mind in this body's own seat is put out when it is stored
+                continue;
+
             // Ghosts don't stop a ship sale.
             if (HasComp<GhostComponent>(child))
                 continue;

@@ -415,6 +415,10 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (ent.Comp.SelectedSessions.Contains(session))
             return false;
 
+        // WOLFGATE(RaceDiona): nobody is made an antagonist in a body that is lent, or in a seat inside one
+        if (session.AttachedEntity is { } wgBody && EntityManager.System<Content.Server._WG.RaceDiona.WGCouncilSystem>().IsHandedOver(wgBody))
+            return false;
+
         mind ??= session.GetMind();
 
         // If the player has not spawned in as any entity (e.g., in the lobby), they can be given an antag role/entity.

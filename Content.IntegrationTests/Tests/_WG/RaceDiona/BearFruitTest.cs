@@ -1,5 +1,6 @@
 #nullable enable
 using System.Linq;
+using Content.Server._Mono.Cloning;
 using Content.Server._WG.RaceDiona;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Botany;
@@ -7,6 +8,7 @@ using Content.Server.Botany.Components;
 using Content.Server.Botany.Systems;
 using Content.Server.Cargo.Systems;
 using Content.Server.Nutrition.EntitySystems;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -55,6 +57,7 @@ public sealed class BearFruitTest
 
         Entity<WGFruitBearerComponent> diona = default;
         EntityUid friend = default;
+        var ripe = 0;
         await server.WaitAssertion(() =>
         {
             DionaTestKit.LayFloor(entMan, server.ResolveDependency<ITileDefinitionManager>(), map.Grid, "Plating");
@@ -72,13 +75,25 @@ public sealed class BearFruitTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.GetComponent<WGGraftComponent>(diona).Grown, Is.EqualTo(TimeSpan.Zero), "grew in the dark");
+            Assert.That(entMan.HasComponent<WGHangingFruitComponent>(diona), Is.False, "green fruit shows");
             entMan.SpawnAttachedTo("WGTestDionaFruitLamp", DionaTestKit.At(grid, 3, 3));
         });
         await pair.RunSeconds(4.5f);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.GetComponent<WGGraftComponent>(diona).Ripe, Is.InRange(2, 3));
+            ripe = entMan.GetComponent<WGGraftComponent>(diona).Ripe;
+            Assert.That(ripe, Is.InRange(2, 3));
+            var hanging = entMan.GetComponent<WGHangingFruitComponent>(diona);
+            Assert.That(hanging.Fruit.Id, Is.EqualTo("FoodApple"));
+            Assert.That(hanging.Count, Is.EqualTo(ripe));
+
+            // A copy of the body bears nothing.
+            var cloning = entMan.System<GeneticCloningSystem>();
+            var record = cloning.Snapshot(diona, EntityUid.Invalid);
+            var clone = cloning.Grow(record, server.ProtoMan.Index(record.Species), map.MapCoords);
+            Assert.That(entMan.HasComponent<WGHangingFruitComponent>(clone), Is.False, "a clone was made with the fruit");
+            entMan.DeleteEntity(clone);
             Assert.That(hunger.GetHunger(entMan.GetComponent<HungerComponent>(diona)), Is.EqualTo(84f).Within(1f));
             Assert.That(entMan.GetComponent<ThirstComponent>(diona).CurrentThirst, Is.EqualTo(330f).Within(2f));
 
@@ -94,7 +109,18 @@ public sealed class BearFruitTest
             Assert.That(entMan.GetComponent<MetaDataComponent>(held).EntityPrototype?.ID, Is.EqualTo("FoodApple"));
             Assert.That(entMan.HasComponent<ProduceComponent>(held), Is.False, "has seeds to extract");
             Assert.That(entMan.System<PricingSystem>().GetPrice(held), Is.EqualTo(0));
-            Assert.That(fruits.TryPick(diona, diona), Is.True);
+            Assert.That(entMan.GetComponent<WGHangingFruitComponent>(diona).Count, Is.EqualTo(ripe - 1), "a picked fruit still hangs there");
+        });
+        for (var i = 1; i < ripe; i++)
+        {
+            await server.WaitAssertion(() => Assert.That(fruits.TryPick(diona, diona), Is.True));
+            await pair.RunSeconds(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGGraftComponent>(diona), Is.False);
+            Assert.That(entMan.HasComponent<WGHangingFruitComponent>(diona), Is.False, "fruit hangs on a bare branch");
         });
         await pair.CleanReturnAsync();
     }
@@ -143,6 +169,7 @@ public sealed class BearFruitTest
             var diona = Place(entMan, map.Grid.Owner);
             body = diona;
             Assert.That(Swallow(entMan, diona, "AppleSeeds"), Is.True);
+            entMan.EnsureComponent<WGHangingFruitComponent>(diona).Count = 3;
 
             if (fire)
             {
@@ -156,7 +183,11 @@ public sealed class BearFruitTest
         });
         await pair.RunTicksSync(5);
 
-        await server.WaitAssertion(() => Assert.That(entMan.HasComponent<WGGraftComponent>(body), Is.False));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGGraftComponent>(body), Is.False);
+            Assert.That(entMan.HasComponent<WGHangingFruitComponent>(body), Is.False, "burned or withered fruit still hangs there");
+        });
         await pair.CleanReturnAsync();
     }
 

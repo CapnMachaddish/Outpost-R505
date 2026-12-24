@@ -44,6 +44,17 @@ public sealed partial class FlammableSystem
         }
     }
 
+    /// <summary>How many of these stacks a mob really gains. A loss is always the same.</summary>
+    private float WgStacksGained(EntityUid uid, float stacks)
+    {
+        if (stacks <= 0f || !HasComp<MobStateComponent>(uid))
+            return stacks;
+
+        var ev = new WGFireStacksGainedEvent(stacks);
+        RaiseLocalEvent(uid, ref ev);
+        return ev.Stacks;
+    }
+
     /// <summary>Give small burns more weight on mobs, meeting the normal damage curve at ten stacks.</summary>
     private float WgDamageStacks(EntityUid uid, float stacks)
     {

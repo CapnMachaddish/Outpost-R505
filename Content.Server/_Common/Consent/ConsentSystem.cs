@@ -22,8 +22,17 @@ public sealed class ConsentSystem : SharedConsentSystem
         _consentManager.OnConsentUpdated += OnConsentUpdated;
     }
 
+    // WOLFGATE(RaceDiona) START: a body lent to another player consents only to what both of them do
+    /// <summary>Works out again what a body consents to, when who plays it has changed and no mind has.</summary>
+    public void WgRefresh(EntityUid uid, PlayerConsentSettings consentSettings)
+    {
+        UpdateConsent((uid, EnsureComp<ConsentComponent>(uid)), consentSettings);
+    }
+    // WOLFGATE END
+
     private void UpdateConsent(Entity<ConsentComponent> ent, PlayerConsentSettings consentSettings)
     {
+        consentSettings = EntityManager.System<Content.Server._WG.RaceDiona.WGBorrowedBodySystem>().Strictest(ent, consentSettings); // WOLFGATE(RaceDiona): the stricter of both players on a lent body
         foreach (var protoId in ent.Comp.ConsentSettings.Toggles.Keys.Union(consentSettings.Toggles.Keys))
         {
             string? oldState = ent.Comp.ConsentSettings.Toggles.GetValueOrDefault(protoId);

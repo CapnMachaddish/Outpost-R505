@@ -87,6 +87,9 @@ public sealed partial class WGBonfireFuelSystem : EntitySystem
     /// <summary>Seconds of burning an item gives, from its wood and its tags; 0 if it won't burn.</summary>
     public float FuelOf(Entity<WGBonfireFuelComponent> fire, EntityUid item)
     {
+        if (TryComp<WGBonfireKindlingComponent>(item, out var kindling))
+            return kindling.Seconds;
+
         var seconds = 0f;
         if (TryComp<PhysicalCompositionComponent>(item, out var composition)
             && composition.MaterialComposition.TryGetValue(Wood, out var wood))

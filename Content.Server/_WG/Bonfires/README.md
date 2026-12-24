@@ -27,6 +27,7 @@ Entry points: `WGBonfireFuelSystem.AddFuel`, `SetLit`, `FuelOf`.
 
 - [`Content.Server/_WG/Bonfires/WGBonfireFuelComponent.cs`](WGBonfireFuelComponent.cs)
 - [`Content.Server/_WG/Bonfires/WGBonfireFuelSystem.cs`](WGBonfireFuelSystem.cs)
+- [`Content.Server/_WG/Bonfires/WGBonfireKindlingComponent.cs`](WGBonfireKindlingComponent.cs)
 - [`Content.Server/_WG/Bonfires/WGCampfireCookingComponent.cs`](WGCampfireCookingComponent.cs)
 - [`Content.Server/_WG/Bonfires/WGCampfireCookingSystem.cs`](WGCampfireCookingSystem.cs)
 

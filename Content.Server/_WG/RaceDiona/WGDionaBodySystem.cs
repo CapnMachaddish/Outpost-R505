@@ -1,6 +1,11 @@
+using System.Linq;
 using Content.Server._WG.BloodChemistry;
+using Content.Server.Body.Components;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Cuffs.Components;
+using Content.Shared.FixedPoint;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
@@ -11,8 +16,11 @@ namespace Content.Server._WG.RaceDiona;
 /// <summary>Whether a Diona's body is free to do what a Diona does, and whether it stands in the light.</summary>
 public sealed partial class WGDionaBodySystem : EntitySystem
 {
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private WGBloodChemistrySystem _chemistry = default!;
 
@@ -29,10 +37,32 @@ public sealed partial class WGDionaBodySystem : EntitySystem
         return false;
     }
 
+    /// <summary>Uses sap up. Nothing runs out of the body, as it would from a wound.</summary>
+    public void SpendSap(EntityUid uid, FixedPoint2 amount)
+    {
+        if (TryComp<BloodstreamComponent>(uid, out var blood) && _solutions.ResolveSolution(uid, blood.BloodSolutionName, ref blood.BloodSolution))
+            _solutions.SplitSolution(blood.BloodSolution.Value, amount);
+    }
+
+    /// <summary>Whether it is awake, uncuffed and on its feet, without a word to it.</summary>
+    public bool IsFree(EntityUid uid)
+    {
+        return Refusal(uid) == null;
+    }
+
     /// <summary>Whether a body stands in bright light. Looks up the lights around it, so don't ask every tick.</summary>
     public bool InBrightLight(EntityUid uid)
     {
         return _chemistry.Lit(uid, BrightLight);
+    }
+
+    /// <summary>Puts what somebody hung on a nymph on the floor beside it. Do this before the nymph goes.</summary>
+    public void DropGear(EntityUid nymph)
+    {
+        foreach (var item in _inventory.GetHandOrInventoryEntities(nymph).ToList())
+        {
+            _transform.DropNextTo(item, nymph);
+        }
     }
 
     private string? Refusal(EntityUid uid)

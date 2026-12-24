@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Server._Mono.Cloning;
 using Content.Server._WG.Cloning;
 using Content.Server._WG.Genitals;
@@ -9,7 +8,6 @@ using Content.Shared.Database;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction;
-using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
@@ -32,13 +30,14 @@ public sealed partial class WGGestaltSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGDionaBodySystem _body = default!;
+    [Dependency] private WGSentNymphSystem _sent = default!;
 
     /// <summary>How many nymphs the head needs beside it.</summary>
     public const int Needed = 2;
@@ -61,6 +60,7 @@ public sealed partial class WGGestaltSystem : EntitySystem
         SubscribeLocalEvent<WGGestaltNymphComponent, WGNymphSplitEvent>(OnSplit);
         SubscribeLocalEvent<WGGestaltNymphComponent, WGReformAttemptEvent>(OnReformAttempt);
         SubscribeLocalEvent<WGGestaltMemoryComponent, WGReformEvent>(OnReform);
+        SubscribeLocalEvent<WGGestaltNymphComponent, WGReformEvent>(OnReformStranger);
     }
 
     #region Remembering
@@ -79,6 +79,10 @@ public sealed partial class WGGestaltSystem : EntitySystem
 
     private void OnSplit(Entity<WGGestaltNymphComponent> ent, ref WGNymphSplitEvent args)
     {
+        // This one is out already.
+        if (_sent.TakesPlaceOf(args.Body, ent))
+            return;
+
         ent.Comp.Body = args.Body;
 
         // Only the head nymph is given the mind. A body nobody was in leaves nobody to come back.
@@ -98,6 +102,9 @@ public sealed partial class WGGestaltSystem : EntitySystem
 
     private void OnReformAttempt(Entity<WGGestaltNymphComponent> ent, ref WGReformAttemptEvent args)
     {
+        if (args.Cancelled)
+            return;
+
         if (!TryComp<WGGestaltMemoryComponent>(ent, out var memory) || !IsOwnMind(ent, memory))
         {
             _popup.PopupEntity(Loc.GetString("wg-diona-gather-stranger"), ent, ent);
@@ -171,6 +178,13 @@ public sealed partial class WGGestaltSystem : EntitySystem
         }
 
         _popup.PopupEntity(Loc.GetString("wg-diona-gather-done", ("name", body)), body, PopupType.Medium);
+    }
+
+    /// <summary>A nymph that becomes a stranger goes too, and what hung on it stays. This may run before or after the other.</summary>
+    private void OnReformStranger(Entity<WGGestaltNymphComponent> ent, ref WGReformEvent args)
+    {
+        if (!args.Cancelled && args.Body == null && CompOrNull<WGGestaltMemoryComponent>(ent)?.Gathering != true)
+            DropGear(ent);
     }
 
     /// <summary>Whether whoever is in the head nymph is who the body belonged to, and not a ghost who took it over.</summary>
@@ -250,10 +264,8 @@ public sealed partial class WGGestaltSystem : EntitySystem
 
     private void DropGear(EntityUid nymph)
     {
-        foreach (var item in _inventory.GetHandOrInventoryEntities(nymph).ToList())
-        {
-            _transform.DropNextTo(item, nymph);
-        }
+        _body.DropGear(nymph);
+        _sent.DropCarried(nymph);
     }
 
     #endregion

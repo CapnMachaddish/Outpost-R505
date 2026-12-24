@@ -156,7 +156,11 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             _audio.PlayPvs(uid.Comp.ScanningEndSound, uid);
 
         OpenUserInterface(args.User, uid);
-        BeginAnalyzingEntity(uid, args.Target.Value);
+        // WOLFGATE(RaceDiona) START: three nymphs in a coat are read as the nymph on top
+        var wgScan = new Content.Server._WG.RaceDiona.WGScanTargetEvent(args.Target.Value);
+        RaiseLocalEvent(args.Target.Value, ref wgScan);
+        BeginAnalyzingEntity(uid, wgScan.Target);
+        // WOLFGATE END
         _wgPregnancy.Scan(args.User, args.Target.Value); // WOLFGATE(Intimacy): privately report authorized pregnancy scans
         args.Handled = true;
     }

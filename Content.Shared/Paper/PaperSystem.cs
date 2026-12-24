@@ -354,6 +354,10 @@ public sealed partial class PaperSystem : EntitySystem
         if (!TryComp<StampComponent>(pen, out var stamp))
             return false;
 
+        // WOLFGATE(RaceDiona): nobody signs with the name of a body that is lent to them
+        if (HasComp<Content.Shared._WG.RaceDiona.WGBorrowedBodyComponent>(signer))
+            return false;
+
         // Generate display information.
         var info = GetStampInfo(stamp);
         info.Type = StampType.Signature;

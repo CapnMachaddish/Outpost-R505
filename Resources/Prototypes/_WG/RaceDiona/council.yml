@@ -1,0 +1,69 @@
+# The council (WGCouncilSystem): places for other minds in a Diona's body.
+- type: entity
+  id: WGCouncilOwnSeat
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: WGCouncilSeat
+    actions:
+    - WGActionCouncilAloud
+    - WGActionCouncilWindow
+  - type: Eye
+    drawFov: true
+  - type: ContentEye
+  - type: Input
+    context: "human"
+  - type: Physics
+    ignorePaused: true
+    bodyType: Kinematic
+  - type: Examiner
+  - type: Actions
+  - type: Alerts
+  - type: MindContainer
+  - type: UserInterface
+  - type: Speech
+    speechVerb: Plant
+  - type: LanguageSpeaker
+
+- type: entity
+  parent: WGCouncilOwnSeat
+  id: WGCouncilSeat
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: GhostRole
+    name: wg-diona-council-role-name
+    description: wg-diona-council-role-name
+    rules: wg-diona-council-role-rules
+
+- type: entity
+  id: WGActionCouncilAloud
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/comment.svg.192dpi.png
+    event: !type:WGSpeakAloudActionEvent
+
+- type: entity
+  id: WGActionCouncilWindow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png
+    event: !type:WGCouncilWindowActionEvent
+
+- type: entity
+  id: WGActionCouncilTakeBack
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon:
+      sprite: Mobs/Species/Diona/parts.rsi
+      state: full
+    event: !type:WGTakeBodyBackActionEvent

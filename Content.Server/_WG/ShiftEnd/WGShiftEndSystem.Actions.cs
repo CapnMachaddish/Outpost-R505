@@ -265,7 +265,7 @@ public sealed partial class WGShiftEndSystem
             return;
         }
 
-        if (_shipyard.FoundOrganics(body, GetEntityQuery<MobStateComponent>(), GetEntityQuery<TransformComponent>()) is { } passenger)
+        if (_shipyard.FoundOrganics(body, GetEntityQuery<MobStateComponent>(), GetEntityQuery<TransformComponent>(), wgStoring: true) is { } passenger)
         {
             Tell(body, Loc.GetString("wg-shift-end-cryo-passenger", ("name", passenger)));
             return;

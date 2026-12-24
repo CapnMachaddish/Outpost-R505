@@ -153,9 +153,16 @@ public sealed partial class BloodstreamSystem : EntitySystem
             if (bloodSolution.Volume < bloodSolution.MaxVolume && !_mobStateSystem.IsDead(uid)
                 && !HasComp<Content.Shared._WG.MeridianTraits.Hemophage.WGHemophageComponent>(uid))
             {
-                // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
-                TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
-                _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
+                // WOLFGATE(RaceDiona) START: a Diona's sap doesn't come back by itself in winter
+                var wgMend = new Content.Shared._WG.Wolfmed.Body.WGNaturalMendAttemptEvent();
+                RaiseLocalEvent(uid, ref wgMend);
+                if (!wgMend.Cancelled)
+                {
+                    // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
+                    TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
+                    _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
+                }
+                // WOLFGATE END
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)

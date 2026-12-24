@@ -377,6 +377,13 @@ public abstract partial class SharedSurgerySystem : EntitySystem
             return false;
         // WOLFGATE END
 
+        // WOLFGATE(RaceDiona) START: a lent arm takes no new parts, and a lent body keeps what its owner paid for
+        var wgOperation = new Content.Shared._WG.RaceDiona.WGOperationAttemptEvent(user, targetPart, stepEnt);
+        RaiseLocalEvent(body, ref wgOperation);
+        if (wgOperation.Cancelled)
+            return false;
+        // WOLFGATE END
+
         surgeryEnt = (surgeryEntId, surgeryComp);
         part = targetPart;
         step = stepEnt;

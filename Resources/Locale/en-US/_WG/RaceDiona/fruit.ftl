@@ -23,6 +23,7 @@ wg-diona-fruit-withered = What grew on you withers.
 wg-diona-fruit-burned = The fire burns away what grew on you.
 
 wg-diona-fruit-stalled-hurt = It isn't growing: you are too badly hurt.
+wg-diona-fruit-stalled-winter = It isn't growing: you bear no fruit in winter.
 wg-diona-fruit-stalled-hungry = It isn't growing: you are too hungry.
 wg-diona-fruit-stalled-dry = It isn't growing: you are too thirsty.
 wg-diona-fruit-stalled-dark = It isn't growing: it needs bright light.

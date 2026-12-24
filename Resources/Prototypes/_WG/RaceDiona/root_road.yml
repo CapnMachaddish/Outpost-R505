@@ -1,0 +1,85 @@
+# The root road (WGRootRoadSystem): cuttings a Diona plants on a world, and the trees they become.
+- type: entity
+  id: WGActionPlantCutting
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: Objects/Specific/Hydroponics/tea_plant.rsi
+      state: stage-3
+    event: !type:WGPlantCuttingActionEvent
+
+- type: entity
+  id: WGRootCutting
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    noRot: true
+    drawdepth: SmallObjects
+    sprite: Objects/Specific/Hydroponics/tea_plant.rsi
+    state: stage-3
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.3,0.3,0.3"
+        density: 50
+        hard: false
+        layer:
+        - LowImpassable
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: WGRoadTree
+    growsInto: WGRootTree
+
+- type: entity
+  parent: FloraTree
+  id: WGRootTree
+  components:
+  - type: Sprite
+    color: "#C8E0A8"
+  - type: InteractionOutline
+  - type: Transform
+    anchored: true
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/tree_fell.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          Log:
+            min: 1
+            max: 1
+  - type: WGRoadTree
