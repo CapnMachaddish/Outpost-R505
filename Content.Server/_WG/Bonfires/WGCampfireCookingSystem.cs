@@ -1,5 +1,6 @@
 using Content.Server._WG.Cooking;
 using Content.Server._WG.Farming;
+using Content.Server._WG.RaceFelionoid.Pride;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
 using Content.Server.DoAfter;
@@ -30,6 +31,7 @@ public sealed partial class WGCampfireCookingSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private WGCookingSystem _cooking = default!;
+    [Dependency] private WGPrideMealSystem _pride = default!;
 
     private static readonly ProtoId<TagPrototype> Meat = "Meat";
     private static readonly ProtoId<TagPrototype> GameMeat = "WGGameMeat";
@@ -73,6 +75,7 @@ public sealed partial class WGCampfireCookingSystem : EntitySystem
         args.Handled = true;
         var cooked = SpawnAtPosition(form, Transform(args.User).Coordinates);
         _cooking.SetQuality(cooked, CompOrNull<WGProduceQualityComponent>(raw)?.Quality);
+        _pride.Carry(raw, cooked);
         _audio.PlayPvs(ent.Comp.CookedSound, ent);
         Del(raw);
         _hands.PickupOrDrop(args.User, cooked);

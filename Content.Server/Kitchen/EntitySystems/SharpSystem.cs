@@ -117,8 +117,19 @@ public sealed partial class SharpSystem : EntitySystem
         }
         // WOLFGATE END
 
+        // WOLFGATE(RaceFelionoid) START: a method of its own, as bare claws butcher the same way
+        Butcher(uid, args.Args.Target.Value, args.Args.User, butcher);
+        args.Handled = true;
+    }
+
+    /// <summary>
+    /// Takes a carcass apart into its cuts and returns them. For bare claws the user is the knife too.
+    /// </summary>
+    public List<EntityUid> Butcher(EntityUid knife, EntityUid target, EntityUid user, ButcherableComponent butcher, bool bareClaws = false)
+    {
+        // WOLFGATE END
         var spawnEntities = EntitySpawnCollection.GetSpawns(butcher.SpawnedEntities, _robustRandom);
-        var coords = _transform.GetMapCoordinates(args.Args.Target.Value);
+        var coords = _transform.GetMapCoordinates(target);
         EntityUid popupEnt = default!;
         var wgSpawned = new List<EntityUid>(); // WOLFGATE(Hunting): collect the cuts for hunting to grade
         foreach (var proto in spawnEntities)
@@ -129,31 +140,31 @@ public sealed partial class SharpSystem : EntitySystem
         }
 
         // WOLFGATE(Hunting) START: let hunting grade the cuts by how clean the kill was, before the carcass goes
-        var wgButchered = new Content.Server._WG.Hunting.WGButcheredEvent(args.Args.Target.Value, args.Args.User, wgSpawned);
+        var wgButchered = new Content.Server._WG.Hunting.WGButcheredEvent(target, user, wgSpawned);
         RaiseLocalEvent(ref wgButchered);
         // WOLFGATE END
 
-        var hasBody = TryComp<BodyComponent>(args.Args.Target.Value, out var body);
+        var hasBody = TryComp<BodyComponent>(target, out var body);
 
         // only show a big popup when butchering living things.
         var popupType = PopupType.Small;
         if (hasBody)
             popupType = PopupType.LargeCaution;
 
-        _popupSystem.PopupEntity(Loc.GetString("butcherable-knife-butchered-success", ("target", args.Args.Target.Value), ("knife", uid)),
-            popupEnt, args.Args.User, popupType);
+        _popupSystem.PopupEntity(Loc.GetString(bareClaws ? "wg-felionoid-claw-done" : "butcherable-knife-butchered-success", ("target", target), ("knife", knife)), // WOLFGATE(RaceFelionoid): claws are no knife
+            popupEnt, user, popupType);
 
         if (hasBody)
-            _bodySystem.GibBody(args.Args.Target.Value, body: body);
+            _bodySystem.GibBody(target, body: body);
 
-        _destructibleSystem.DestroyEntity(args.Args.Target.Value);
-
-        args.Handled = true;
+        _destructibleSystem.DestroyEntity(target);
 
         _adminLogger.Add(LogType.Gib,
-            $"{EntityManager.ToPrettyString(args.User):user} " +
-            $"has butchered {EntityManager.ToPrettyString(args.Target):target} " +
-            $"with {EntityManager.ToPrettyString(args.Used):knife}");
+            $"{EntityManager.ToPrettyString(user):user} " +
+            $"has butchered {EntityManager.ToPrettyString(target):target} " +
+            $"with {EntityManager.ToPrettyString(knife):knife}");
+
+        return wgSpawned; // WOLFGATE(RaceFelionoid): the cuts, for sharing them
     }
 
     private void OnGetInteractionVerbs(EntityUid uid, ButcherableComponent component, GetVerbsEvent<InteractionVerb> args)

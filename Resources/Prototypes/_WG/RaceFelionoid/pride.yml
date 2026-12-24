@@ -1,0 +1,19 @@
+# What a person's body gives when it is clawed open. It cooks and chops like other raw meat, and what is made of it still says
+# what it was (WGPrideMealSystem).
+- type: entity
+  parent: FoodMeatHuman
+  id: WGMeatPerson
+  components:
+  - type: Sprite
+    state: plain
+    color: "#e8b8b0"
+  - type: InternalTemperature
+    conductivity: 0.43
+  - type: Construction
+    graph: MeatSteak
+    node: start
+    defaultTarget: meat steak
+  - type: WGStandIn
+    for: [ FoodMeatHuman ]
+  - type: WGPrideCut
+    person: true

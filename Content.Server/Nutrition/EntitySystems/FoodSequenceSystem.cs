@@ -26,6 +26,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private Content.Server._WG.RaceFelionoid.Pride.WGPrideMealSystem _wgPride = default!; // WOLFGATE(RaceFelionoid): food remembers the kill it was cut from
 
     public override void Initialize()
     {
@@ -105,6 +106,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
         MergeFlavorProfiles(start, result);
         MergeTrash(start, result);
         MergeTags(start, result);
+        _wgPride.Carry(start, result); // WOLFGATE(RaceFelionoid): food remembers the kill it was cut from
     }
 
     private bool TryAddFoodElement(Entity<FoodSequenceStartPointComponent> start, Entity<FoodSequenceElementComponent> element, EntityUid? user = null)
@@ -150,6 +152,7 @@ public sealed partial class FoodSequenceSystem : SharedFoodSequenceSystem
         MergeFlavorProfiles(start, element);
         MergeTrash(start, element);
         MergeTags(start, element);
+        _wgPride.Carry(element, start); // WOLFGATE(RaceFelionoid): food remembers the kill it was cut from
 
         var ev = new FoodSequenceIngredientAddedEvent(start, element, elementProto, user);
         RaiseLocalEvent(start, ev);

@@ -75,6 +75,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private IPrototypeManager _prototype = default!;
         [Dependency] private IAdminLogManager _adminLogger = default!;
         [Dependency] private SharedSuicideSystem _suicide = default!;
+        [Dependency] private Content.Server._WG.RaceFelionoid.Pride.WGPrideMealSystem _wgPride = default!; // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 
@@ -221,7 +222,7 @@ namespace Content.Server.Kitchen.EntitySystems
             }
         }
 
-        private void SubtractContents(MicrowaveComponent component, FoodRecipePrototype recipe)
+        private void SubtractContents(MicrowaveComponent component, FoodRecipePrototype recipe, ref Content.Server._WG.RaceFelionoid.Pride.WGPrideCutComponent? wgKill) // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
         {
             // TODO Turn recipe.IngredientsReagents into a ReagentQuantity[]
 
@@ -252,6 +253,8 @@ namespace Content.Server.Kitchen.EntitySystems
                         totalReagentsToRemove[reagent] -= quant;
                     }
 
+                    if (quant > FixedPoint2.Zero) // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                        _wgPride.AddMark(ref wgKill, item); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
                     _solutionContainer.RemoveReagent(solutionEntity.Value, reagent, quant);
                 }
             }
@@ -284,6 +287,7 @@ namespace Content.Server.Kitchen.EntitySystems
                             continue;
                         }
 
+                        _wgPride.AddMark(ref wgKill, item); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
                         if (stackComp is not null)
                         {
                             if (stackComp.Count == 1)
@@ -755,11 +759,12 @@ namespace Content.Server.Kitchen.EntitySystems
                     var coords = Transform(uid).Coordinates;
                     for (var i = 0; i < active.PortionedRecipe.Item2; i++)
                     {
-                        SubtractContents(microwave, active.PortionedRecipe.Item1);
+                        Content.Server._WG.RaceFelionoid.Pride.WGPrideCutComponent? wgKill = null; // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                        SubtractContents(microwave, active.PortionedRecipe.Item1, ref wgKill); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
                         // Frontier: ResultCount - support multiple results per recipe
                         for (var r = 0; r < active.PortionedRecipe.Item1.ResultCount; r++)
                         {
-                            Spawn(active.PortionedRecipe.Item1.Result, coords);
+                            _wgPride.Mark(Spawn(active.PortionedRecipe.Item1.Result, coords), wgKill); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
                         }
                         // End Frontier
                     }
