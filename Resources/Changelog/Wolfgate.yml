@@ -14550,3 +14550,27 @@ Entries:
   id: 100878
   time: '2026-12-24T11:14:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1350
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Rodentia can stuff small things in their cheeks. Full cheeks bulge and
+        make them mumble, and a search through the strip window finds
+        everything.
+    - type: Add
+      message: >-
+        Rodentia can craft a nest that hides six small items and is as
+        comfortable as sitting by a hearth, with room for friends.
+    - type: Add
+      message: >-
+        Rodentia can squeak an alarm. Everyone within 15 tiles hears it, and
+        those who understand Squeakish see where it came from.
+    - type: Add
+      message: >-
+        Rodentia with empty hands and nothing on their back can go under tables
+        while they sneak, without lying down.
+    - type: Fix
+      message: Rodentia can't climb while they sneak, as was always intended.
+  id: 100879
+  time: '2026-12-24T12:31:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1361
