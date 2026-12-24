@@ -148,6 +148,8 @@ namespace Content.Client.Inventory
                 _strippingMenu.SnareContainer.AddChild(button);
             }
 
+            wgExtraRows += WGAddCheeksButton(); // WOLFGATE(RaceRodentia): a search finds what is in the cheeks
+
             // TODO fix layout container measuring (its broken atm).
             // _strippingMenu.InvalidateMeasure();
             // _strippingMenu.Contents.Measure(Vector2Helpers.Infinity);

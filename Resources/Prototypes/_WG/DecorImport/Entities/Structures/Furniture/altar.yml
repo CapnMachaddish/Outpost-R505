@@ -2,6 +2,8 @@
   parent: TableBase
   id: YogTableAltarOfGods
   components:
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/altar.rsi
     state: convertaltar

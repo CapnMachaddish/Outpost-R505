@@ -1,4 +1,5 @@
 using System.Numerics; // WOLFGATE(Species)
+using Content.Shared._WG.RaceRodentia.UnderTable; // WOLFGATE(RaceRodentia)
 using Content.Shared.Climbing.Events; // WOLFGATE(Species)
 using Content.Shared.IdentityManagement; // WOLFGATE(Species)
 using Content.Shared.Movement.Systems; // WOLFGATE(Species)
@@ -16,7 +17,8 @@ namespace Content.Shared._DV.Abilities;
 // The Delta-V original was server-only and stripped table bits from the collision mask instead.
 /// <summary>
 /// Sneaking slows the mob down and shrinks its circle fixtures so it can squeeze past mobs and furniture.
-/// Walking through tables stays blocked; once it has climbed onto one it is drawn underneath it.
+/// Walking through tables stays blocked; once it has climbed onto one it is drawn underneath it. A body that can go
+/// flat passes under them: <see cref="WGUnderTableSystem"/>.
 /// Runs predicted on the client; the server stays authoritative.
 /// </summary>
 public abstract partial class SharedCrawlUnderObjectsSystem : EntitySystem
@@ -128,8 +130,7 @@ public abstract partial class SharedCrawlUnderObjectsSystem : EntitySystem
     }
 
     /// <summary>
-    /// Tries to start or stop sneaking. Starting fails while downed; stopping is always allowed so
-    /// nobody gets stuck squeezed.
+    /// Tries to start or stop sneaking. Starting fails while downed. <see cref="WGSneakAttemptEvent"/> can refuse either.
     /// </summary>
     public bool TrySetEnabled(Entity<CrawlUnderObjectsComponent> ent, bool enabled)
     {
@@ -143,6 +144,12 @@ public abstract partial class SharedCrawlUnderObjectsSystem : EntitySystem
             if (_standing.IsDown(ent))
                 return false;
         }
+
+        // WOLFGATE(RaceRodentia): nobody stands up under a table
+        var attempt = new WGSneakAttemptEvent(enabled);
+        RaiseLocalEvent(ent.Owner, ref attempt);
+        if (attempt.Cancelled)
+            return false;
 
         SetEnabled(ent, enabled, popup: true);
         return true;
@@ -177,6 +184,10 @@ public abstract partial class SharedCrawlUnderObjectsSystem : EntitySystem
         _movespeed.RefreshMovementSpeedModifiers(ent);
         _appearance.SetData(ent, SneakMode.Enabled, enabled);
         Dirty(ent);
+
+        // WOLFGATE(RaceRodentia): going flat goes with sneaking
+        var changed = new WGSneakChangedEvent(enabled);
+        RaiseLocalEvent(ent.Owner, ref changed);
 
         if (!popup)
             return;

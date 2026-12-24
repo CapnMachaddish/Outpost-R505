@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._WG.Barricades; // WOLFGATE(Barricades)
 using Content.Shared._WG.MeleeCombat; // WOLFGATE(MeleeCombat)
+using Content.Shared._WG.RaceRodentia.UnderTable; // WOLFGATE(RaceRodentia)
 using Content.Shared._WG.Perch; // WOLFGATE(Perch)
 using Content.Shared._WG.Wolfmed.Sounds; // WOLFGATE(Wolfmed)
 using Content.Shared.ActionBlocker;
@@ -55,6 +56,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] private   WolfmedOrganicSoundSystem _wolfmedSounds = default!; // WOLFGATE(Wolfmed): Bob's stab and melee hit sounds on flesh
     [Dependency] private   BarricadeMeleeBlockSystem _barricadeMelee = default!; // WOLFGATE(Barricades): melee hits on barricades in the way
     [Dependency] private   WGMeleeCombatSystem _wgMeleeCombat = default!; // WOLFGATE(MeleeCombat): guard, parry and windups decide each swing
+    [Dependency] private   WGUnderTableSystem _wgUnderTable = default!; // WOLFGATE(RaceRodentia): wide swings reach under tables
     [Dependency] private   Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
 
     private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
@@ -902,6 +904,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                         resSet.Add(wgTaken.Sitter);
                     // WOLFGATE END
                 }
+
+                // WOLFGATE(RaceRodentia) START: a wide swing reaches someone flat under a table
+                if (_wgUnderTable.HitUnderTable(res) is { } under
+                    && Interaction.InRangeUnobstructed(ignore, under, range + 0.1f, overlapCheck: false))
+                    resSet.Add(under);
+                // WOLFGATE END
             }
         }
 
