@@ -10,7 +10,8 @@ the ship there ([ShipAi](../ShipAi/README.md)); a cyborg with a player of its ow
 
 From the panel, from anywhere, a player can:
 
-- sell the ship on their deed to the main station's shipyard (`ComputerShipyard`). The ship needn't be docked: everyone
+- sell the ship on their deed to the main station's shipyard (`ComputerShipyard`, or the dealer who fronts it, as at
+  Caelestinus Central). The ship needn't be docked: everyone
   aboard is moved to a latejoin spawn on that station first. The sale is the console's own, run on a hidden stand-in
   (`WGShiftEndShipyardHost`) through `ShipyardSystem.TryHostedSell`; a marked hook in `TrySellShuttle` skips the dock
   check for it. Ironmen are paid in cash, into their hands;

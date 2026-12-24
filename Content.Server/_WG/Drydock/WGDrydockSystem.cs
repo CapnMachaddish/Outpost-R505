@@ -739,7 +739,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
         var working = WorkingCranes(console, comp);
         var state = new WGDrydockConsoleState
         {
-            PowerRatio = working.Count == 0 ? 1f : working.Min(CranePower),
+            PowerRatio = (job != null ? JobCranes(job) : ReadyCranes(working)).Select(CranePower).DefaultIfEmpty(1f).Min(),
             CraneCount = linked.Count,
             BlockedCranes = linked.Count(uid => Comp<WGDrydockCraneComponent>(uid).Blocked),
         };
@@ -1045,7 +1045,10 @@ public sealed partial class WGDrydockSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Checks the console's working cranes can start a job: unblocked, at half power and free. Denies if not.</summary>
+    /// <summary>
+    /// Checks the console's working cranes can start a job: unblocked, one at half power, and those that have it free.
+    /// Denies if not.
+    /// </summary>
     private bool CranesReady(EntityUid console, WGDrydockConsoleComponent comp, EntityUid actor, out List<EntityUid> cranes)
     {
         RefreshCranes(console);
@@ -1053,14 +1056,22 @@ public sealed partial class WGDrydockSystem : EntitySystem
         if (cranes.Count == 0 && LinkedCranes(console).Count > 0)
             return Deny(console, comp, actor, Loc.GetString("drydock-console-cranes-blocked"));
 
-        // Every working crane needs half its power to start.
-        if (cranes.Any(c => CranePower(c) < 0.5f))
+        // The job runs on the cranes that have the power; the rest sit it out.
+        var ready = ReadyCranes(cranes);
+        if (ready.Any(c => CranePower(c) < StartPower))
             return Deny(console, comp, actor, Loc.GetString("drydock-console-no-power"));
 
-        if (cranes.Any(c => CraneBusyElsewhere(console, c)))
+        if (ready.Any(c => CraneBusyElsewhere(console, c)))
             return Deny(console, comp, actor, Loc.GetString("drydock-console-crane-busy"));
 
         return true;
+    }
+
+    /// <summary>The cranes with the power to start a job, or all of them when none has it.</summary>
+    private List<EntityUid> ReadyCranes(List<EntityUid> cranes)
+    {
+        var ready = cranes.Where(c => CranePower(c) >= StartPower).ToList();
+        return ready.Count > 0 ? ready : cranes;
     }
 
     /// <summary>
@@ -1212,12 +1223,12 @@ public sealed partial class WGDrydockSystem : EntitySystem
         UpdateUi(console, comp);
     }
 
-    /// <summary>One slot per berth crane; a berth without cranes still gets one slot.</summary>
+    /// <summary>One slot per berth crane with the power to start; a berth without cranes still gets one slot.</summary>
     private void AddSlots(EntityUid console, WGDrydockConsoleComponent comp, WGDrydockJobComponent job)
     {
         if (TryGetBerth(console, comp, out var berth))
         {
-            foreach (var crane in berth.Cranes)
+            foreach (var crane in ReadyCranes(berth.Cranes))
                 job.Slots.Add(new WGDrydockJobSlot { Crane = crane });
         }
 

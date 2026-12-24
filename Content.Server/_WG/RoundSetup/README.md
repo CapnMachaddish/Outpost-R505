@@ -166,6 +166,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrashEquipmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrashEquipmentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrashPocketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrashPocketTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrashScenarioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrashScenarioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrewAiBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrewAiBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/CrewLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/CrewLoadoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/DoomedScenarioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/DoomedScenarioTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupDemoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupDemoTest.cs)

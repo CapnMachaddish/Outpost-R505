@@ -201,8 +201,10 @@ public sealed partial class WGRoundSetupLobbyTest
     /// At the end of the shift the AI sells its ship from the panel, undocked and with its crew aboard: the crew is moved to
     /// the station, the AI is paid once and its round ends. Neither the helm nor another copy of the deed sells it again.
     /// </summary>
-    [Test]
-    public async Task AiSellsItsShipAtTheShiftEnd()
+    /// <param name="dealer">Whether the main station's shipyard is a dealer, as at Caelestinus Central.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AiSellsItsShipAtTheShiftEnd(bool dealer)
     {
         await WithAiCrew(async (pair, crew) =>
         {
@@ -211,15 +213,21 @@ public sealed partial class WGRoundSetupLobbyTest
             var loc = server.ResolveDependency<ILocalizationManager>();
             var shipyard = server.System<ShipyardSystem>();
             var sales = server.System<WGAiSellUpSystem>();
-            var (deck, _) = await BuildShipyard(pair);
+            var (deck, console) = await BuildShipyard(pair);
 
             await server.WaitAssertion(() =>
             {
                 MakeMainStation(em, deck);
+                if (dealer)
+                {
+                    em.DeleteEntity(console);
+                    em.SpawnAttachedTo("WGTraderShipyard", new EntityCoordinates(deck, 2.5f, 2.5f));
+                }
+
                 var (ai, core, ship) = AiOf(pair);
                 var helm = HelmOf(em, ship);
                 Assert.That(server.System<WGAiDeedSystem>().TryGetStored(core, out var card), Is.True);
-                var station = em.GetComponent<TransformComponent>(shipyard.FindShiftEndConsole()!.Value).GridUid;
+                var station = em.GetComponent<TransformComponent>(shipyard.FindShiftEndShipyard()!.Value).GridUid;
 
                 var mate = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(helm).Coordinates);
                 var minds = server.System<SharedMindSystem>();
@@ -320,7 +328,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 if (shiftEnd)
                 {
                     MakeMainStation(em, deck);
-                    station = em.GetComponent<TransformComponent>(shipyard.FindShiftEndConsole()!.Value).GridUid;
+                    station = em.GetComponent<TransformComponent>(shipyard.FindShiftEndShipyard()!.Value).GridUid;
                     Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(holder, copy, checkActionBlocker: false), Is.True);
                     Assert.That(shipyard.TryShiftEndSell(holder, out refusal), Is.True, refusal);
                 }

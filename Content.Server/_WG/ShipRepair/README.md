@@ -107,6 +107,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
   - a grid may have moved into the spot, or the hull beside it gone, while the repair ran.
 - [`Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml): rebuilt like the basic APC it is a locked version of
 - [`Resources/Prototypes/Entities/Structures/Furniture/sink.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/sink.yml): a ship's repair record holds only anchored parts, and a sink can be built
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
 - [`Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml): a drydock or repair tool rebuilds it

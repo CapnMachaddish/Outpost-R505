@@ -2145,12 +2145,9 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 1.5,6.5
-      anchored: False
     - type: DeviceNetwork
       deviceLists:
       - 702
-    - type: Physics
-      bodyType: Dynamic
   - uid: 471
     components:
     - type: Transform

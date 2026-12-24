@@ -31,6 +31,9 @@ public sealed partial class WGDrydockSystem
     /// <summary>Pause after the cranes reach the ship before work starts.</summary>
     private const float DeploySettle = 0.75f;
 
+    /// <summary>Share of its power a crane needs to start a job.</summary>
+    private const float StartPower = 0.5f;
+
     /// <summary>Shortest work time an item is paced down to, so its crane still visibly works it.</summary>
     private const float MinWorkTime = 0.5f;
 

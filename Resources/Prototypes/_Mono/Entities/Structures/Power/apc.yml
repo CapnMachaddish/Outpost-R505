@@ -10,6 +10,9 @@
     maxAmount: 5000
   - type: AccessReader
     access: [["TsfmcEngineering"]]
+  - type: ShipRepairable # WOLFGATE(ShipRepair): rebuilt like the basic APC it is a locked version of
+    repairTime: 3
+    repairCost: 10
 
 - type: entity
   id: LargeAPC

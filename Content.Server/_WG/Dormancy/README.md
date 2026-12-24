@@ -70,6 +70,7 @@ each system's update cost and what it walks; run it by hand when tuning.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Dormancy/AnomalyVesselPauseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/AnomalyVesselPauseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/DormancyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/DormancyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/PlanetIdleProfileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/PlanetIdleProfileTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/ProximityTriggerPauseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/ProximityTriggerPauseTest.cs)
@@ -80,6 +81,7 @@ each system's update cost and what it walks; run it by hand when tuning.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests look at a formed world's sites with nobody near
 - [`Content.Server/_CE/ZLevels/Core/CEZGroundFrictionController.cs`](../../_CE/ZLevels/Core/CEZGroundFrictionController.cs): a sleeping hull has no velocity or force to scrape, so skip sampling its grip.
 - [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs): a resting hull's contact is sampled now and then, not every tick.
+- [`Content.Server/Anomaly/AnomalySystem.Vessel.cs`](../../Anomaly/AnomalySystem.Vessel.cs): an anomaly asleep with its site neither pulses nor grows, so it makes no points either.
 - [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs)
   - skips NPC bodies nobody is near
   - an NPC body no player is near on a planet skips its upkeep

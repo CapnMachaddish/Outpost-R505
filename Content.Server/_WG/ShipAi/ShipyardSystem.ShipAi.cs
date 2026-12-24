@@ -112,7 +112,7 @@ public sealed partial class ShipyardSystem
     /// into the core and the refusal is the console's own reason.
     /// </summary>
     public bool TryAiSell(EntityUid ai, EntityUid card, EntityUid console, out int? paid, out string? refusal) =>
-        TryAiSell(ai, card, console, AiSaleHost, out paid, out refusal);
+        TryAiSell(ai, card, console, AiSaleHost, MetaData(console).EntityPrototype?.ID, out paid, out refusal);
 
     /// <summary>
     /// The shift-end panel's sale for an AI: the main station's shipyard buys the ship wherever it is, and everyone else
@@ -122,18 +122,20 @@ public sealed partial class ShipyardSystem
     {
         paid = null;
         refusal = null;
-        if (_wgSellingAi != null || !CanShiftEndSell(card, out var ship, out var console, out refusal))
+        if (_wgSellingAi != null || !CanShiftEndSell(card, out var ship, out var shipyard, out refusal))
             return false;
 
-        EvacuateForSale(ship, console, ai);
-        return TryAiSell(ai, card, console, ShiftEndHost, out paid, out refusal);
+        EvacuateForSale(ship, shipyard, ai);
+        // The shipyard can be a dealer, who has no listing of his own.
+        return TryAiSell(ai, card, shipyard, ShiftEndHost, ShiftEndConsole, out paid, out refusal);
     }
 
-    private bool TryAiSell(EntityUid ai, EntityUid card, EntityUid console, EntProtoId hostProto, out int? paid, out string? refusal)
+    /// <param name="listing">The console whose listing and taxes the sale uses.</param>
+    private bool TryAiSell(EntityUid ai, EntityUid card, EntityUid console, EntProtoId hostProto, EntProtoId? listing, out int? paid, out string? refusal)
     {
         paid = null;
         refusal = null;
-        if (_wgSellingAi != null || MetaData(console).EntityPrototype?.ID is not { } proto ||
+        if (_wgSellingAi != null || listing is not { } proto ||
             !_wgShiftEndContainers.TryGetContainingContainer(card, out var core))
             return false;
 

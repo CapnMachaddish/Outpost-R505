@@ -1,3 +1,4 @@
+using Content.Shared._WG.ShipRepair;
 using Content.Shared.Construction.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
@@ -32,6 +33,7 @@ public sealed partial class WGHullBondSystem : EntitySystem
         SubscribeLocalEvent<WGHullBondComponent, ItemSlotInsertAttemptEvent>(OnSlotInsertAttempt);
         SubscribeLocalEvent<WGHullBondComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
+        SubscribeLocalEvent<WGShipPartRebuiltEvent>(OnPartRebuilt);
     }
 
     /// <summary>True when the fitting is unbonded or bonded to the hull it stands on.</summary>
@@ -162,6 +164,13 @@ public sealed partial class WGHullBondSystem : EntitySystem
         }
     }
 
+    private void OnPartRebuilt(ref WGShipPartRebuiltEvent args)
+    {
+        // A part built off a hull's blueprint is that hull's for good, loose or not: only what it was built with is up for grabs.
+        if (TryComp<WGHullBondComponent>(args.Part, out var bond) && bond.Hull == null && Transform(args.Part).GridUid is { } grid)
+            Bond((args.Part, bond), grid);
+    }
+
     /// <summary>
     /// Makes a hull loose: the fittings already bonded to it lose their bond, and nothing bonds to it again. A stripped
     /// fitting then bonds to the first other hull it is bolted to.
@@ -194,10 +203,15 @@ public sealed partial class WGHullBondSystem : EntitySystem
         if (!xform.Anchored || xform.GridUid is not { } grid || TerminatingOrDeleted(grid))
             return;
 
-        var id = EnsureComp<WGHullBondIdComponent>(grid);
-        if (id.Loose)
+        if (TryComp<WGHullBondIdComponent>(grid, out var id) && id.Loose)
             return;
 
+        Bond(ent, grid);
+    }
+
+    private void Bond(Entity<WGHullBondComponent> ent, EntityUid grid)
+    {
+        var id = EnsureComp<WGHullBondIdComponent>(grid);
         if (id.Id.Length == 0)
             id.Id = Guid.NewGuid().ToString("N");
 

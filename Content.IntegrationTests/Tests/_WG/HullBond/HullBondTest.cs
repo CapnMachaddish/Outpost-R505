@@ -279,10 +279,11 @@ public sealed class HullBondTest
 
     /// <summary>
     /// The mobile drydock crane spawns loose, so an SRD rebuild once left it unbolted and unbonded, free to carry to
-    /// another ship.
+    /// another ship. A fitting rebuilt on a loose hull bonds to it too.
     /// </summary>
-    [Test]
-    public async Task SrdRebuildsFittingBoltedAndBonded()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SrdRebuildsFittingBoltedAndBonded(bool loose)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -299,6 +300,8 @@ public sealed class HullBondTest
             bravo = CreateHull(pair, map.MapId, new Vector2(60, 60), "Bravo");
             var crane = entMan.SpawnAttachedTo(Crane, At(alpha, 1, 2));
             Bolt(pair, crane);
+            if (loose)
+                server.System<WGHullBondSystem>().Loosen(alpha);
             server.System<ShipRepairSystem>().GenerateRepairData(alpha);
             entMan.DeleteEntity(crane);
 

@@ -309,8 +309,10 @@ public sealed class WGShiftEndTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task SellsAShipWhereverItIs()
+    /// <summary>The main station's shipyard is a console, or a dealer in its place as at Caelestinus Central.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SellsAShipWhereverItIs(bool dealer)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
@@ -366,6 +368,12 @@ public sealed class WGShiftEndTest
             var docking = server.System<DockingSystem>();
             foreach (var dock in docking.GetDocks(shuttle))
                 docking.Undock(dock);
+
+            if (dealer)
+            {
+                entMan.DeleteEntity(console);
+                entMan.SpawnAttachedTo("WGTraderShipyard", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            }
 
             // The owner stands aboard.
             entMan.System<SharedTransformSystem>().SetCoordinates(customer, new EntityCoordinates(shuttle, 0, 0));

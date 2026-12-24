@@ -33,8 +33,8 @@ come in until the centre of its bounds is in the area.
 
 Cranes come in three sizes, `WGDrydockCrane` (36-tile arm), `WGDrydockCraneLarge` (60) and `WGDrydockCraneHuge` (80,
 the station's), each with a `Mirrored` variant. They are 2x2 HV machines whose speed scales with the power they get.
-Below 25% a crane stalls, and starting work needs every crane at half power. A job whose cranes stay stalled for
-`powerAbortTime` (60 s) aborts and refunds its unfinished work.
+Below 25% a crane stalls. A job starts on the cranes that have at least half their power and leaves the others parked; it
+needs one. A job whose cranes all stay stalled for `powerAbortTime` (60 s) aborts and refunds its unfinished work.
 
 Each arm lane is scanned every 2 s, gap included. A solid entity there (walls, windows, machines; not cables, pipes
 or decals) blocks the crane: it takes no work, and stalls its slot if it blocks mid-job. The boom also stops short of
