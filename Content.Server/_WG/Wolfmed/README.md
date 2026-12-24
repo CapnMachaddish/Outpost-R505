@@ -565,6 +565,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReagentTreatmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReagentTreatmentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReagentWoundMendTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReagentWoundMendTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReattachTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReattachTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReseatedEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedReseatedEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlashBiteWoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlashBiteWoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSleepThroughDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSleepThroughDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlimeCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlimeCoreTest.cs)
@@ -1895,6 +1896,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Locale/en-US/_Onyx/reagents/medicine.ftl`](../../../Resources/Locale/en-US/_Onyx/reagents/medicine.ftl): the ten Tier-A keys from ONYX Resources/Locale/en-US/_Onyx/reagents/medicine.ftl (pin 2f5bab9).
 - [`Resources/Locale/en-US/_Onyx/targeting/targeting.ftl`](../../../Resources/Locale/en-US/_Onyx/targeting/targeting.ftl): D9: Onyx's `chest` is Wolfgate's `torso`, and `groin` is omitted - GetValidParts() has it
 - [`Resources/Locale/en-US/_Onyx/traits/quirks.ftl`](../../../Resources/Locale/en-US/_Onyx/traits/quirks.ftl): WP10-3: only the HighPainThreshold keys are ported; the rest of Onyx's quirks.ftl belongs to traits not in scope.
+- [`Resources/Locale/en-US/_Shitmed/surgery/surgery-popup.ftl`](../../../Resources/Locale/en-US/_Shitmed/surgery/surgery-popup.ftl): one close chain serves every part, so the ribcage was named on heads and limbs too
 - [`Resources/Locale/en-US/damage/damage-command.ftl`](../../../Resources/Locale/en-US/damage/damage-command.ftl): P6, optional body part.
 - [`Resources/Locale/en-US/Goobstation/reagents/meta/medicine.ftl`](../../../Resources/Locale/en-US/Goobstation/reagents/meta/medicine.ftl): its overdose brute is toxin load on a wound host, a toxic coma within seconds rather than torn limbs.
 - [`Resources/Locale/en-US/reagents/meta/medicine.ftl`](../../../Resources/Locale/en-US/reagents/meta/medicine.ftl)

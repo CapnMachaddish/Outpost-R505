@@ -406,6 +406,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentRegrownLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentRegrownLimbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentRespawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentRespawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentSeveredTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentSeveredTest.cs)
@@ -543,8 +544,10 @@ scratch, so an unpicked augment comes off it.
   - of several limbs the first without the upgrade, which its paid mark goes on
   - recheck the host on the part this completion actually upgrades; another kit may have taken the first
   - OnAdd isn't networked; mirror its keys for the client's surgery checks
+  - an unused one says how to use it, as clicking it straps you to it
   - an implant's damage buff joins the one a trait or a drug gave
 - [`Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs`](../../../Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs): some species avoid real traps by nature, but not every step trigger
+- [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs): a prosthetic takes its look along, or a limb that grows back is drawn as the prosthetic
 - [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs): a part cut loose for an augment isn't lost
 - [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs)
   - who dealt it and with what, for the hand shield

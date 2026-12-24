@@ -1,12 +1,12 @@
 wg-trait-category-allergies = Allergies
-wg-trait-group-allergy-severity = Severity
+wg-trait-group-allergy-severity = Severity (moderate if you pick none)
 wg-trait-group-allergy-food = Food and Drink
 wg-trait-group-allergy-medicine = Medicine
 
 trait-wg-allergy-mild-name = Mild Allergies
-trait-wg-allergy-mild-desc = Your allergies stop at itching, hives and sneezing. Without a severity picked they are moderate, and make you vomit too.
+trait-wg-allergy-mild-desc = Your allergies stop at itching, hives and sneezing. Moderate ones would make you vomit as well.
 trait-wg-allergy-severe-name = Severe Allergies
-trait-wg-allergy-severe-desc = Your allergies can kill you. After about 45 seconds with an allergen in your blood your throat swells shut and you suffocate. Epinephrine, as in the emergency medipen, opens it, and diphenhydramine ends the reaction.
+trait-wg-allergy-severe-desc = Your allergies make you itch, sneeze, break out in hives and vomit, and they can kill you. After about 45 seconds with an allergen in your blood your throat swells shut and you suffocate. Epinephrine, as in the emergency medipen, opens it, and diphenhydramine ends the reaction.
 
 trait-wg-allergy-dairy-name = Dairy
 trait-wg-allergy-dairy-desc = Milk, cream and butter set off a reaction.

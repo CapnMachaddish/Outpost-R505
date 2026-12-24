@@ -57,6 +57,6 @@ wg-neuroware-aphrodisiac-fault-1 = UNSIGNED PROCESS: pom.g
 wg-neuroware-aphrodisiac-fault-2 = CORE TEMPERATURE ABOVE NOMINAL
 
 wg-adult-trait-dependent-aphrodisiac = Party Starter
-    .desc = You start with one vial of Pomelustine, and a condom. Performance issues? Never...
+    .desc = You start every shift already hooked on aphrodisiacs, with one vial of Pomelustine and a condom to your name, or a data stick of it if you run neuroware. Go more than a few minutes without and the shakes and exhaustion set in. Stay clean long enough and they ease to cravings, but the habit never fades. Performance issues? Never...
 trait-wg-dependent-aphrodisiac-name = { WGADULT("wg-adult-trait-dependent-aphrodisiac", "wg-adult-content-plain-trait") }
 trait-wg-dependent-aphrodisiac-desc = { WGADULT("wg-adult-trait-dependent-aphrodisiac.desc", "wg-adult-content-plain-trait.desc") }

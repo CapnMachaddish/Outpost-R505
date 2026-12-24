@@ -4,7 +4,8 @@ surgery-popup-step-SurgeryStepRetractSkin = {$user} is retracting the skin on {$
 surgery-popup-step-SurgeryStepSawBones = {$user} is sawing through the bones on {$target}'s {$part}.
 surgery-popup-step-SurgeryStepPriseOpenBones = {$user} is prising the bones open on {$target}'s {$part}.
 surgery-popup-step-SurgeryStepCloseBones = {$user} is closing the bones on {$target}'s {$part}.
-surgery-popup-step-SurgeryStepMendRibcage = {$user} is mending the ribcage on {$target}'s {$part}.
+# WOLFGATE(Wolfmed): one close chain serves every part, so the ribcage was named on heads and limbs too
+surgery-popup-step-SurgeryStepMendRibcage = {$user} is mending the bones in {$target}'s {$part}.
 surgery-popup-step-SurgeryStepCloseIncision = {$user} is closing the incision on {$target}'s {$part}.
 
 surgery-popup-step-SurgeryStepInsertFeature = {$user} is inserting something onto {$target}'s {$part}!

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._NF.Medical.Components;
 using Content.Server.Body.Components;
@@ -12,6 +13,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Polymorph;
 using Content.Shared.Popups;
@@ -49,6 +51,7 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
         SubscribeLocalEvent<DropOriginalBodyOnDeathComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<DropOriginalBodyOnDeathComponent, BeforeGibbedEvent>(OnBeforeGibbed);
         SubscribeLocalEvent<DropOriginalBodyOnDeathComponent, PolymorphedEvent>(OnPolymorphed);
+        SubscribeLocalEvent<DropOriginalBodyOnDeathComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<ChimeraTurnCooldownComponent, ExaminedEvent>(OnCooldownExamined);
     }
 
@@ -125,6 +128,24 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
             _container.EmptyContainer(storage.Container, true);
     }
 
+    private void OnMindRemoved(Entity<DropOriginalBodyOnDeathComponent> ent, ref MindRemovedMessage args)
+    {
+        ent.Comp.LastMind = args.Mind.Owner;
+    }
+
+    /// <summary>The mob's mind, also when it went along with the brain of a severed head.</summary>
+    private bool TryGetMind(Entity<DropOriginalBodyOnDeathComponent> ent, out EntityUid mindId, [NotNullWhen(true)] out MindComponent? mind)
+    {
+        if (_mind.TryGetMind(ent, out mindId, out mind))
+            return true;
+
+        if (ent.Comp.LastMind is not { } last || !TryComp(last, out mind) || !HasComp<BrainComponent>(mind.OwnedEntity))
+            return false;
+
+        mindId = last;
+        return true;
+    }
+
     /// <summary>
     /// Puts the body the mob was polymorphed from next to it, purged and holding the mob's mind, then collapses the
     /// husk so a body that can be turned again doesn't farm a corpse each time.
@@ -152,7 +173,7 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
         if (ent.Comp.TurnCooldown > TimeSpan.Zero)
             EnsureComp<ChimeraTurnCooldownComponent>(original).ReadyAt = _timing.CurTime + ent.Comp.TurnCooldown;
 
-        if (_mind.TryGetMind(ent, out var mindId, out var mind))
+        if (TryGetMind(ent, out var mindId, out var mind))
         {
             _mind.TransferTo(mindId, original, mind: mind);
 

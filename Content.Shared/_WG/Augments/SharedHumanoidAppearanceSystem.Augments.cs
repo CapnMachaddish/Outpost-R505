@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Shared._WG.Augments;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Humanoid;
 
@@ -86,5 +88,23 @@ public abstract partial class SharedHumanoidAppearanceSystem
         }
 
         Dirty(uid, humanoid);
+    }
+
+    /// <summary>
+    /// Stops drawing a layer as a prosthetic that came off. The layer goes back to the character's leg style, or else
+    /// to its species.
+    /// </summary>
+    public void WgForgetPartLook(Entity<HumanoidAppearanceComponent> body, HumanoidVisualLayers layer, ProtoId<HumanoidSpeciesSpriteLayer>? look)
+    {
+        var humanoid = body.Comp;
+        if (look == null || !humanoid.CustomBaseLayers.TryGetValue(layer, out var drawn) || drawn.Id != look)
+            return;
+
+        humanoid.CustomBaseLayers.Remove(layer);
+        humanoid.AugmentLayers.Remove(layer);
+        if (humanoid.LegStyle is { } styleId && _proto.TryIndex(styleId, out var style) && style.Sprites.TryGetValue(layer, out var sprite))
+            humanoid.CustomBaseLayers[layer] = new(sprite, humanoid.SkinColor);
+
+        Dirty(body);
     }
 }

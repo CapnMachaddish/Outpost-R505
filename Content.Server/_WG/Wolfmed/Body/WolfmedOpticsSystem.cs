@@ -1,5 +1,7 @@
+using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.EntityEffects;
 using Content.Shared.Body.Organ;
@@ -13,7 +15,8 @@ namespace Content.Server._WG.Wolfmed.Body;
 /// <summary>
 /// Shows a body's eye damage (welder flashes, bright light) on its eyes organ, so the analyzer reads it and the eye
 /// surgery lists. Eye damage blurs and blinds by itself, so it never takes the organ below one health. Oculine
-/// clears the eye damage and mends the organ's other losses.
+/// clears the eye damage and mends the organ's other losses. Eyes that are taken out keep the damage and bring it to
+/// the body they are put in.
 /// </summary>
 public sealed partial class WolfmedOpticsSystem : EntitySystem
 {
@@ -26,6 +29,25 @@ public sealed partial class WolfmedOpticsSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WoundHostComponent, EyeDamageChangedEvent>(OnEyeDamageChanged);
         SubscribeLocalEvent<WoundHostComponent, WolfmedMendEyesEvent>(OnMendEyes);
+        SubscribeLocalEvent<WolfmedOpticStrainComponent, OrganEnabledEvent>(OnEyesSeated, after: new[] { typeof(EyesSystem) });
+    }
+
+    /// <summary>Taking eyes out clears the body's eye damage, so unmended eyes put it back when they go in.</summary>
+    private void OnEyesSeated(Entity<WolfmedOpticStrainComponent> eyes, ref OrganEnabledEvent args)
+    {
+        if (eyes.Comp.Damage <= 0 || args.Organ.Comp.Body is not { } body || !TryComp(body, out BlindableComponent? sight))
+            return;
+
+        if (TryComp(eyes, out WolfmedOrganComponent? health) && health.Health >= health.MaxHealth)
+        {
+            eyes.Comp.Damage = 0;
+            eyes.Comp.Applied = FixedPoint2.Zero;
+            return;
+        }
+
+        var missing = eyes.Comp.Damage - sight.EyeDamage;
+        if (missing > 0)
+            _blindable.AdjustEyeDamage((body, sight), missing);
     }
 
     private void OnMendEyes(Entity<WoundHostComponent> body, ref WolfmedMendEyesEvent args)
@@ -47,6 +69,7 @@ public sealed partial class WolfmedOpticsSystem : EntitySystem
             return;
 
         var strain = EnsureComp<WolfmedOpticStrainComponent>(eyes);
+        strain.Damage = args.Damage;
 
         // An organ at zero is destroyed on the next organ tick; strain clearing in between must not hand it health back.
         if (eyes.Comp.Health <= FixedPoint2.Zero)
@@ -91,4 +114,8 @@ public sealed partial class WolfmedOpticStrainComponent : Component
 {
     [ViewVariables]
     public FixedPoint2 Applied;
+
+    /// <summary>The eye damage of the body these eyes are in, or were taken out of.</summary>
+    [ViewVariables]
+    public int Damage;
 }

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.NPC.HTN;
 using Content.Shared._WG.Liquids;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
@@ -499,10 +500,14 @@ public sealed partial class WGSeaSpillSystem : EntitySystem
         Step();
     }
 
-    /// <summary>Charge for keeping the head up even at rest. The shore restores ordinary recovery.</summary>
+    /// <summary>
+    /// Charge for keeping the head up even at rest. The shore restores ordinary recovery. A creature nobody plays
+    /// wanders in without knowing it tires, so it stays afloat.
+    /// </summary>
     private void TreadWater(EntityUid uid, StaminaComponent stamina)
     {
-        if (stamina.Critical || _mobs.IsIncapacitated(uid) || _water.Supported(uid))
+        if (stamina.Critical || _mobs.IsIncapacitated(uid) || _water.Supported(uid)
+            || HasComp<HTNComponent>(uid) && !HasComp<ActorComponent>(uid))
             return;
 
         if (WGSwimming.Reserve(stamina) > 0f)

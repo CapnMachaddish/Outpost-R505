@@ -162,5 +162,6 @@ wg-analyzer-cyberware = Cyberware
 
 wg-sandevistan-no-blood = You don't have the blood to feed the Sandevistan.
 
+wg-autosurgeon-how-to = Click it on the floor to lie down on it, then activate it. Click it again to get up, or use the Pick Up verb to carry it.
 wg-autosurgeon-needs-organic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a flesh body.
 wg-autosurgeon-needs-synthetic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a synthetic body.
