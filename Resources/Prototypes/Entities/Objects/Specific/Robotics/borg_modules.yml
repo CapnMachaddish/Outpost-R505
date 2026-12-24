@@ -129,6 +129,7 @@
   id: BorgModuleFireExtinguisher
   parent: [ BaseBorgModule, BaseProviderBorgModule ]
   name: fire extinguisher cyborg module
+  description: Comes with a GPS, a mass scanner and a station map. # WOLFGATE(Cyborgs)
   components:
   - type: Sprite
     layers:
@@ -138,7 +139,16 @@
   #- type: ItemBorgModule
   #  items:
   #  - FireExtinguisher
+  # WOLFGATE(Cyborgs) START: the GPS module's items, so flying takes one module
+  - type: ItemBorgModule
+    moduleId: FireExtinguisher
+    items:
+    - HandheldGPSBasic
+    - HandHeldMassScannerBorg
+    - HandheldStationMapUnpowered
+  # WOLFGATE END
   - type: DroppableBorgModule
+    wgOpenFirst: true # WOLFGATE(Cyborgs): opens on the extinguisher
     moduleId: FireExtinguisher
     items:
     - id: FireExtinguisher
@@ -203,45 +213,7 @@
     - WelderIndustrial # Frontier
     - MaintenanceJack # Frontier
     - NaniteApplicator # Monolith
-  # WOLFGATE(Cyborgs) START: gripper hands for cells, tanks, fuel, flatpacks, vehicle keys and materials, and one holding an ID card
-  - type: DroppableBorgModule
-    moduleId: Tools
-    items:
-    - id: PowerCellSmallPrinted
-      whitelist:
-        components:
-        - PowerCell
-        - BorgModule # to fit into itself or another cyborg
-        - SpawnItemsOnUse # presents, drone data recorders and other sealed loot
-        - RandomGift
-        - MechEquipment # carried to a mech; WGBorgMechGearSystem stops it being swung
-        - ShipHarpoon
-        - Cartridge # PDA cartridges
-        - ReactorPart # fuel rods and the reactor's other parts
-        - TetherInstaller # bolts down anchor eyes; rope and cable coils are stacks
-        - BulletBox # vehicle ammo boxes
-        - VehicleWheelItem
-        - WGVehicleRepairKit
-        - WGVehicleBeacon # delivers a bought vehicle
-        - GasTank
-        - AmeFuelContainer
-        - Flatpack
-        - ReagentTank # jerry cans
-        - NFShipyardVoucher # ship vouchers, for a shipyard console
-        - VehicleKey # keys from the vehicle shops; the janicart's and other older ones only have the tag
-        - WGHeavyVehicleLicence
-        tags:
-        - WGDrydockRepairVoucher
-        - VehicleKey
-    - id: SheetSteel1
-      whitelist:
-        components:
-        - Stack
-    - id: WGBorgIdCard # buys a ship and unlocks its consoles
-      whitelist:
-        components:
-        - IdCard
-  # WOLFGATE END
+  # WOLFGATE(Cyborgs): its gripper hands are in WGBorgModuleGripper
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: tool-module }
 
@@ -368,7 +340,7 @@
     # - GasAnalyzer # WOLFGATE(Cyborgs): the RCD module, which every engineering cyborg has, carries one
     - GeigerCounter
     - MaintenanceJack # Frontier
-    - RPED
+    # - RPED # WOLFGATE(Cyborgs): in the construction module
     - NaniteApplicatorExperimental # Monolith
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-tools-module }
@@ -400,9 +372,7 @@
     - WGSheetPlasticBorg
     - WGSheetPlasteelBorg
     - WGPartRodMetalBorg
-    - WGFloorTileItemSteelBorg
-    - WGFloorTileItemDarkBorg
-    - WGFloorTileItemWhiteBorg
+    - RPED # was in the advanced tool module
     # WOLFGATE END
   # Frontier: droppable borg items
   - type: DroppableBorgModule
@@ -413,15 +383,23 @@
         components:
         - ConstructionBag
     - id: APCElectronics
+      wgLabel: wg-borg-hand-boards # WOLFGATE(Cyborgs)
       whitelist:
         components:
           - ComputerBoard
           - MachineBoard
           - BaseElectronics
-    - id: CapacitorStockPart
+    # WOLFGATE(Cyborgs) START: the RPED holds machine parts, and one hand takes any floor tile
+    # - id: CapacitorStockPart
+    #   whitelist:
+    #     components:
+    #       - MachinePart
+    - id: FloorTileItemSteel
+      wgLabel: wg-borg-hand-tiles
       whitelist:
         components:
-          - MachinePart
+        - FloorTile
+    # WOLFGATE END
     - id: Beaker
       whitelist:
         tags:
@@ -936,6 +914,7 @@
     moduleId: Surgery
     items:
     - id: OrganHumanBrain
+      wgLabel: wg-borg-hand-organs # WOLFGATE(Cyborgs)
       whitelist:
         components:
         - Organ
@@ -969,6 +948,7 @@
     moduleId: Surgery
     items:
     - id: OrganHumanBrain
+      wgLabel: wg-borg-hand-organs # WOLFGATE(Cyborgs)
       whitelist:
         components:
         - Organ

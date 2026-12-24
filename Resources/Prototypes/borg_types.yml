@@ -13,6 +13,7 @@
 
   defaultModules:
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
 
   radioChannels:
   - Science
@@ -45,6 +46,7 @@
 
   defaultModules:
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -90,6 +92,7 @@
 
   defaultModules:
   - BorgModuleTool # Mono
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleGrapplingGun
   - BorgModuleMining
   - BorgModuleAppraisal
@@ -127,6 +130,7 @@
 
   defaultModules:
   - BorgModuleTool # Mono
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleLightReplacer
   - BorgModuleCleaning
 
@@ -163,6 +167,7 @@
 
   defaultModules:
   - BorgModuleTool # Mono
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleTreatment
   - BorgModuleSurgery # Mono
   # - BorgModuleDefibrillator # Mono # WOLFGATE(Cyborgs): the treatment module carries the defibrillator
@@ -213,6 +218,7 @@
 
   defaultModules:
   - BorgModuleTool # Mono
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleMusique
   - BorgModuleService
   - BorgModuleClowning

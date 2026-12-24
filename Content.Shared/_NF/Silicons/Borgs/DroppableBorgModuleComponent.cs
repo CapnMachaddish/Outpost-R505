@@ -35,6 +35,14 @@ public sealed partial class DroppableBorgModuleComponent : Component
     /// </summary>
     [DataField(required: true)]
     public string ModuleId = default!;
+
+    // WOLFGATE(Cyborgs) START: for a module that also has built-in tools
+    /// <summary>
+    /// Whether the module opens on its first filled gripper hand instead of its first built-in tool.
+    /// </summary>
+    [DataField]
+    public bool WgOpenFirst;
+    // WOLFGATE END
 }
 
 [DataDefinition]
@@ -52,4 +60,12 @@ public sealed partial class DroppableBorgItem
     /// </summary>
     [DataField(required: true)]
     public EntityWhitelist Whitelist;
+
+    // WOLFGATE(Cyborgs) START: for a hand that takes more than its first item suggests
+    /// <summary>
+    /// What the empty hand says it takes. Without one it shows the name of the first item.
+    /// </summary>
+    [DataField]
+    public LocId? WgLabel;
+    // WOLFGATE END
 }

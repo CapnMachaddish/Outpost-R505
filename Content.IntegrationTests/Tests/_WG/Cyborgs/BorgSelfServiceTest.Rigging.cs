@@ -42,7 +42,7 @@ public sealed partial class BorgSelfServiceTest
             var hands = entMan.System<SharedHandsSystem>();
             var physics = entMan.System<SharedPhysicsSystem>();
             var borg = SpawnBorg(entMan, map);
-            var module = Select(entMan, borg, Tool);
+            var module = Select(entMan, borg, Gripper);
             Assert.That(hands.TryDrop(borg, Held(entMan, borg, Gripped)));
 
             var harpoon = entMan.SpawnAttachedTo(harpoonProto, map.GridCoords);
@@ -84,7 +84,7 @@ public sealed partial class BorgSelfServiceTest
             // Beside the cyborg: the two would push each other apart, which ends the fitting.
             mech = entMan.SpawnAttachedTo(Mech, SecondTile(entMan, map));
             borg = SpawnBorg(entMan, map);
-            module = Select(entMan, borg, Tool);
+            module = Select(entMan, borg, Gripper);
             Assert.That(hands.TryDrop(borg, Held(entMan, borg, Gripped)));
 
             gear = entMan.SpawnAttachedTo(MechDrill, map.GridCoords);
@@ -128,7 +128,7 @@ public sealed partial class BorgSelfServiceTest
             near = entMan.SpawnAttachedTo(AnchorEye, map.GridCoords);
             far = entMan.SpawnAttachedTo(AnchorEye, SecondTile(entMan, map));
             borg = SpawnBorg(entMan, map);
-            module = Select(entMan, borg, Tool);
+            module = Select(entMan, borg, Gripper);
             Assert.That(hands.TryDrop(borg, Held(entMan, borg, Material)));
 
             coil = entMan.SpawnAttachedTo(RopeCoil, map.GridCoords);
@@ -200,7 +200,7 @@ public sealed partial class BorgSelfServiceTest
         {
             var hands = entMan.System<SharedHandsSystem>();
             borg = SpawnBorg(entMan, map);
-            module = Select(entMan, borg, Tool);
+            module = Select(entMan, borg, Gripper);
             Assert.That(hands.TryDrop(borg, Held(entMan, borg, Gripped)));
             var installer = entMan.SpawnAttachedTo(Installer, map.GridCoords);
             Grip(entMan, borg, installer);

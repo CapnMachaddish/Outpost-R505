@@ -125,6 +125,8 @@ public sealed class WGAiShipCyborgTest
             var chassis = entMan.GetComponent<BorgChassisComponent>(borg);
             Assert.That(entMan.HasComponent<AiRemoteBrainComponent>(chassis.BrainEntity), Is.True, "The brain slot should hold a network device.");
             Assert.That(chassis.ModuleCount, Is.GreaterThan(0), "The cyborg has no modules.");
+            Assert.That(chassis.ModuleContainer.ContainedEntities.Any(module => entMan.GetComponent<MetaDataComponent>(module).EntityPrototype?.ID == "WGBorgModuleGripper"),
+                Is.True, "The cyborg can't pick anything up.");
             Assert.That(entMan.HasComponent<GhostRoleComponent>(borg), Is.False, "The cyborg is offered as a ghost role.");
             Assert.That(entMan.HasComponent<GhostTakeoverAvailableComponent>(borg), Is.False);
 

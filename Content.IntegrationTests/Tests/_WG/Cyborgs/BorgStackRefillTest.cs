@@ -25,7 +25,7 @@ public sealed class BorgStackRefillTest
     private const string Borg = "BorgChassisEngineer";
     private const string Cell = "PowerCellMedium";
     private const string Construction = "BorgModuleConstruction";
-    private const string Tool = "BorgModuleTool";
+    private const string Gripper = "WGBorgModuleGripper";
     private const string Steel = "WGSheetSteelBorg";
 
     [Test]
@@ -53,8 +53,8 @@ public sealed class BorgStackRefillTest
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             string? Proto(EntityUid uid) => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
 
-            var tool = modules.Single(m => Proto(m) == Tool);
-            Assert.That(entMan.HasComponent<DroppableBorgModuleComponent>(tool), "The tool module has no gripper hands.");
+            var gripper = modules.Single(m => Proto(m) == Gripper);
+            Assert.That(entMan.HasComponent<DroppableBorgModuleComponent>(gripper), "The gripper module has no gripper hands.");
 
             // Modules install when a mind powers the chassis up; this one has none.
             borgs.InstallAllModules(borg);

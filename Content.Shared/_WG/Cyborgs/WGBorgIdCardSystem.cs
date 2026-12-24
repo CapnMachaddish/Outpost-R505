@@ -21,7 +21,7 @@ public sealed partial class WGBorgIdCardSystem : EntitySystem
         SubscribeLocalEvent<BorgChassisComponent, GetAdditionalAccessEvent>(OnGetAdditionalAccess);
     }
 
-    /// <summary>The chassis container that holds a crew cyborg's card until a tool module takes it.</summary>
+    /// <summary>The chassis container that holds a crew cyborg's card until a gripper module takes it.</summary>
     public const string ContainerId = "wg-borg-id";
 
     /// <summary>The cyborg's issued card: in its hand, stowed in an installed module or kept in its chassis. False once it has parted with it.</summary>
@@ -55,7 +55,7 @@ public sealed partial class WGBorgIdCardSystem : EntitySystem
         return _container.TryGetContainer(borg, ContainerId, out var own) && TryFindCard(own, out card);
     }
 
-    /// <summary>The items a cyborg's installed modules have put away, such as a voucher in a tool module that isn't selected.</summary>
+    /// <summary>The items a cyborg's installed modules have put away, such as a voucher in a gripper module that isn't selected.</summary>
     public IEnumerable<EntityUid> StowedItems(EntityUid borg)
     {
         if (!TryComp<BorgChassisComponent>(borg, out var chassis) || chassis.ModuleContainer == null)

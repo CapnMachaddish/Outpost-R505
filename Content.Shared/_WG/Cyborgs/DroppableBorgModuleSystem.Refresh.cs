@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._NF.Interaction.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -6,18 +7,21 @@ namespace Content.Shared._NF.Silicons.Borgs;
 
 public sealed partial class DroppableBorgModuleSystem
 {
-    /// <summary>
-    /// Brings a stowed module up to date with its prototype: something stowed for each hand, and each hand's current
-    /// whitelist. A module saved on a ship can be older than either, and a stowed item can have been destroyed.
-    /// </summary>
-    public void WgRefresh(Entity<DroppableBorgModuleComponent> ent)
-    {
-        if (!_container.TryGetContainer(ent, ent.Comp.ContainerId, out var items))
-        {
-            WgFill(ent);
-            return;
-        }
+    [Dependency] private SharedTransformSystem _wgTransform = default!;
 
+    /// <summary>
+    /// Brings a stowed module up to date with its prototype: its hands, something stowed for each, and what each takes.
+    /// A module saved on a ship can be older than its prototype, and a stowed item can have been destroyed. An item in a
+    /// hand the module no longer has is put down by the cyborg.
+    /// </summary>
+    public void WgRefresh(Entity<DroppableBorgModuleComponent> ent, EntityUid chassis)
+    {
+        if (!_container.TryGetContainer(ent, ent.Comp.ContainerId, out _))
+            WgFill(ent);
+
+        WgRetireHands(ent, chassis, ent.Comp.ContainerId, ent.Comp.PlaceholderContainerId, ent.Comp.Items);
+
+        var items = _container.GetContainer(ent, ent.Comp.ContainerId);
         WgTopUp(ent, items);
 
         foreach (var item in items.ContainedEntities)
@@ -25,7 +29,49 @@ public sealed partial class DroppableBorgModuleSystem
             var placeholder = WgPlaceholder(item);
             var id = CompOrNull<HandPlaceholderComponent>(placeholder)?.Prototype;
             if (ent.Comp.Items.Find(slot => slot.Id == id) is { } hand)
-                _placeholder.WgSetWhitelist(placeholder, hand.Whitelist);
+                _placeholder.WgUpdate(placeholder, hand);
+        }
+    }
+
+    /// <summary>
+    /// Puts down what is stowed in the module for hands that aren't listed, and removes those hands. With no list, that
+    /// is everything: the module lost its gripper hands altogether.
+    /// </summary>
+    public void WgRetireHands(EntityUid module, EntityUid chassis, string itemsId, string placeholdersId, List<DroppableBorgItem>? hands = null)
+    {
+        if (!_container.TryGetContainer(module, itemsId, out var items))
+            return;
+
+        var known = hands == null ? new List<EntProtoId?>() : hands.Select(slot => (EntProtoId?) slot.Id).ToList();
+        var unused = new List<EntProtoId?>(known);
+        foreach (var item in items.ContainedEntities.ToArray())
+        {
+            var placeholder = WgPlaceholder(item);
+            if (unused.Remove(CompOrNull<HandPlaceholderComponent>(placeholder)?.Prototype))
+                continue;
+
+            // An empty hand has nothing in it to put down.
+            if (HasComp<HandPlaceholderComponent>(item))
+            {
+                Del(item);
+                continue;
+            }
+
+            RemComp<HandPlaceholderRemoveableComponent>(item);
+            _container.Remove(item, items, reparent: false, force: true);
+            _wgTransform.DropNextTo(item, chassis);
+            if (placeholder != item && Exists(placeholder))
+                Del(placeholder);
+        }
+
+        if (!_container.TryGetContainer(module, placeholdersId, out var placeholders))
+            return;
+
+        // Left by an item that was destroyed.
+        foreach (var placeholder in placeholders.ContainedEntities.ToArray())
+        {
+            if (!known.Contains(CompOrNull<HandPlaceholderComponent>(placeholder)?.Prototype))
+                Del(placeholder);
         }
     }
 

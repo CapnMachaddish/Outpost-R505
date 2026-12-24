@@ -147,6 +147,10 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
         if (!TryComp<HandsComponent>(user, out var hands))
             return;
 
+        // WOLFGATE(Cyborgs): two hands can take the same item, and taking it from the other hand crossed their placeholders
+        if (_hands.IsHolding(user, target, out _, hands))
+            return;
+
         // Can't get the hand we're holding this with? Something's wrong, abort.  No empty hands.
         if (!_hands.IsHolding(user, ent, out var hand, hands))
             return;

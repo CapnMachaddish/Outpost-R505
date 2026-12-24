@@ -36,14 +36,17 @@
   ## Modules
   <Box>
     <GuideEntityEmbed Entity="BorgModuleTool" Caption="Tool Cyborg Module"/>
+    <GuideEntityEmbed Entity="WGBorgModuleGripper" Caption="Gripper Cyborg Module"/>
   </Box>
   Cyborgs do not have hands, and therefore cannot pick things up like most other players. Instead, their equipment is provided by various [color=#a4885c]modules[/color]. Every cyborg type starts with its own specific set of modules, but additional modules can be inserted as upgrades. These additional modules can be printed at the [color=#a4885c]Exosuit Fabricator[/color].
 
-  The tool module has three [color=#a4885c]gripper hands[/color] that can pick things up and put them down. One takes power cells, cyborg modules, tanks and fuel, reactor parts, flatpacks, PDA cartridges, mech equipment, ship harpoons, tether installers, vehicle parts such as wheels and ammo boxes, and presents and other sealed loot. One takes anything that stacks, such as sheets, cash, and coils of rope, tow cable and power cord. One holds an ID card.
+  The [color=#a4885c]gripper module[/color] has four hands that can pick things up and put them down. Two take power cells, cyborg modules, tanks and fuel, reactor parts, flatpacks, PDA cartridges, mech equipment, ship harpoons, tether installers, vehicle keys, licences and parts such as wheels and ammo boxes, and presents and other sealed loot. One takes anything that stacks, such as sheets, machine parts, cash, and coils of rope, tow cable and power cord. One holds an ID card, which opens doors even while the module is put away. An empty hand shows what it takes.
+
+  Engineering cyborgs also have a [color=#a4885c]construction module[/color]. Its steel, glass, plastic and rods refill from the power cell. It has hands for a circuit board, floor tiles, a beaker and a construction bag, and an RPED for machine parts, which you can empty onto the floor with alt-click.
 
   A cyborg can fit a module or a power cell into itself. Unlock the chassis, open its panel with a screwdriver, then use the held item on yourself, or right-click one lying next to you and choose [color=#a4885c]Install in yourself[/color]. It takes five seconds of standing still. A new power cell takes the place of the old one.
 
-  [color=#a4885c]Generic[/color] modules add versatility. They can be fitted into any chassis, granting useful tools such as crowbars, GPS, and the ability to interact with cables. **The generic cyborg chassis can fit up to five additional modules.**
+  [color=#a4885c]Generic[/color] modules add versatility. They can be fitted into any chassis, granting useful tools such as crowbars, GPS, and the ability to interact with cables. **The generic cyborg chassis can fit up to seven additional modules.**
   <Box>
     <GuideEntityEmbed Entity="BorgModuleCable" Caption="Cable"/>
     <GuideEntityEmbed Entity="BorgModuleGPS" Caption="GPS"/>
@@ -53,7 +56,7 @@
     *Examples of generic modules*
   </Box>
 
-  For more specific needs, [color=#a4885c]specialized[/color] modules are available, granting capabilities like scanning anomalies, constructing walls, reviving crew mates, or cleaning a space lube spill. These modules are typically colored with the same palette as the department *(or occupation)* they relate to. These modules *(with exception to [color=#D381C9]science[/color] modules, which can fit any chassis,)* can only be fitted in their associated borg chassis. **The specialized borg chassis, being the engineering, janitorial, service, medical, and mining chassis, can fit up to three additional modules.**
+  For more specific needs, [color=#a4885c]specialized[/color] modules are available, granting capabilities like scanning anomalies, constructing walls, reviving crew mates, or cleaning a space lube spill. These modules are typically colored with the same palette as the department *(or occupation)* they relate to. These modules *(with exception to [color=#D381C9]science[/color] modules, which can fit any chassis,)* can only be fitted in their associated borg chassis. **The specialized borg chassis, being the engineering, janitorial, service, medical, and mining chassis, can fit up to five additional modules.**
   <Box>
     <GuideEntityEmbed Entity="BorgModuleAnomaly" Caption="Anomaly"/>
     <GuideEntityEmbed Entity="BorgModuleRCD" Caption="RCD"/>
@@ -65,6 +68,8 @@
   <Box>
     [italic]Examples of specialized modules. Note the housing and circuit board colors.
   </Box>
+  The fire extinguisher and jetpack modules both come with a GPS, a mass scanner and a station map.
+
   Additional modules with advanced or novel capabilities can be acquired through new [textlink="technologies"  link="Technologies"] researched by scientists.
 </Document>
 
