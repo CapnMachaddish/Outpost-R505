@@ -14828,3 +14828,63 @@ Entries:
   id: 100892
   time: '2026-12-24T20:32:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1409
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A nymph that a Diona sent out can climb into a vending machine, a
+        jukebox, an arcade cabinet, a toilet or a disposal unit and talk as the
+        machine. Shake it to get the nymph out.
+    - type: Add
+      message: >-
+        Dionae can pluck a nymph and throw it to fetch a small thing or a hat,
+        or to cling to somebody's leg.
+    - type: Add
+      message: >-
+        After a Diona has come apart, its three nymphs can get into a long coat
+        and pass for a person, badly.
+    - type: Add
+      message: >-
+        Dionae can lend an arm to someone who lost theirs, and still wave, point
+        and grab with it.
+    - type: Add
+      message: >-
+        Dionae can spread their vines over a room and use everything the vines
+        touch.
+    - type: Add
+      message: >-
+        Dionae can open seats in their body for ghosts, who talk inside their
+        head or through their mouth.
+    - type: Add
+      message: >-
+        Dionae can lend their body to a mind in one of those seats, or give it
+        away for the rest of the round.
+    - type: Fix
+      message: A Diona's nurse nymph walks all the way home.
+    - type: Add
+      message: >-
+        Dionae can turn to spring, summer, autumn or winter. Each season gives
+        them something and costs them something.
+    - type: Add
+      message: >-
+        Dionae can plant cuttings on a world and travel between the grown trees.
+        Knock on one to talk to its owner.
+    - type: Add
+      message: >-
+        Dionae can send out their stomach or lungs as a nymph and see, hear and
+        speak through it.
+    - type: Add
+      message: >-
+        Dionae start the shift with one extra nymph and bud up to three in
+        bright light, which can be a third hand, bark or a nurse for someone who
+        bleeds.
+    - type: Add
+      message: Ripe fruit hangs in a Diona's branches for everyone to see.
+    - type: Add
+      message: >-
+        Dionae can plant a heart root in a ship whose owner agrees. It closes
+        holes in the hull and freshens the air for as long as it has water and
+        light.
+  id: 100893
+  time: '2026-12-24T21:05:51.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1393
