@@ -14684,3 +14684,21 @@ Entries:
   id: 100885
   time: '2026-12-24T16:35:28.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1357
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A Diona that reforms with both of its other nymphs beside it comes back
+        with its own name and look.
+    - type: Add
+      message: >-
+        Dionae can take root in soil or an empty planter. In bright light they
+        feed, drink and slowly mend there, but fire and weed killer hurt them
+        twice as much.
+    - type: Add
+      message: >-
+        Dionae can swallow the seeds of common food crops and bear two or three
+        of the fruit after 20 minutes in bright light.
+  id: 100886
+  time: '2026-12-24T17:05:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1373
