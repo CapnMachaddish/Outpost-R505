@@ -229,7 +229,7 @@ public sealed class StudioDocument
     public bool CanDetachGarment(int index)
     {
         return Body is { } body && index >= 0 && index < body.Parts.Count
-               && body.Parts[index] is { Kind: BodyRigKind.None, Tint: BodyRigTint.None, Mount.Length: 0, Abilities: BodyRigAbility.None }
+               && body.Parts[index] is { Kind: BodyRigKind.None, Tint: BodyRigTint.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Visor: false } // WOLFGATE(RaceProtogen): nor a visor
                && !body.Parts.Exists(part => part.Parent == index)
                && !body.Anchors.Exists(anchor => anchor.Part == index)
                && !body.Animations.Exists(animation => animation.Part == index || animation.Frames.Exists(frame => frame.Get(index) != null));

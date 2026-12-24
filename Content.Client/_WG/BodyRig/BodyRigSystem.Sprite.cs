@@ -864,6 +864,8 @@ public sealed partial class BodyRigSystem
             if (_sprite.LayerMapTryGet(sprite, key, out var index, false))
                 _sprite.LayerSetOffset(sprite, index, BodyOffset(worn.Variant.Rig) + MoveOffset(worn, part));
         }
+
+        PlaceVisor(sprite, worn); // WOLFGATE(RaceProtogen): the face goes with its part
     }
 
     private void OnWoundsState(Entity<BodyRigWoundsComponent> ent, ref AfterAutoHandleStateEvent args)

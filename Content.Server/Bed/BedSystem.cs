@@ -88,7 +88,9 @@ namespace Content.Server.Bed
                         damage *= rest;
                     // WOLFGATE END
 
-                    if (HasComp<SleepingComponent>(healedEntity))
+                    // WOLFGATE(RaceProtogen): a Protogen that leaves its sensors awake gives up the sleep bonus
+                    // if (HasComp<SleepingComponent>(healedEntity))
+                    if (HasComp<SleepingComponent>(healedEntity) && !HasComp<Content.Server._WG.RaceProtogen.Watch.WGKeepingWatchComponent>(healedEntity))
                         damage *= bedComponent.SleepMultiplier;
 
                     _damageableSystem.TryChangeDamage(healedEntity, damage, true, origin: uid);

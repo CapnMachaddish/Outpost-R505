@@ -226,6 +226,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig)
         profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): preview the saved visibility
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): the doll glows as the profile says
+        humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the doll wears the visor the player made
         humanoid.PermanentlyHidden = new HashSet<HumanoidVisualLayers>();
         humanoid.HiddenLayers = new Dictionary<HumanoidVisualLayers, SlotFlags>();
         humanoid.CustomBaseLayers = customBaseLayers;
@@ -554,5 +555,10 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
                     ApplyMarking(ent.Owner, markingPrototype, marking.MarkingColors, marking.Visible, ent, sprite); // WOLFGATE(Genitals)
             }
         }
+
+        // WOLFGATE(RaceProtogen) START: a visor goes and comes back with the layer it is on, before the server confirms it
+        var redrawn = new Content.Client._WG.RaceProtogen.WGLayerRedrawnEvent(layer);
+        RaiseLocalEvent(ent.Owner, ref redrawn);
+        // WOLFGATE END
     }
 }

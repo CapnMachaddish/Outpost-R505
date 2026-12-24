@@ -89,6 +89,8 @@ public sealed partial class HumanoidProfileEditor
         UpdateBodyRigStats();
         if (!ReferenceEquals(previous, Profile))
             ReloadPreview();
+        else
+            UpdateVisor(); // WOLFGATE(RaceProtogen): the visor of the body can be shown now
     }
 
     /// <summary>Use the same resolved body for both the slider bounds and the preview stats.</summary>

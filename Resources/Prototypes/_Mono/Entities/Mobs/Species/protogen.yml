@@ -82,7 +82,7 @@
         Asphyxiation: -1.0
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: [ BaseSpeciesDummy, WGProtogenVisorBody ] # WOLFGATE(RaceProtogen): the creator's doll shows its visor
   id: MobProtogenDummy
   categories: [ HideSpawnMenu ]
   components:

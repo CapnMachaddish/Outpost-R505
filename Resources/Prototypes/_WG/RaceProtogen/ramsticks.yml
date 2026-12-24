@@ -1,0 +1,119 @@
+# Ramsticks: a snack of memory chips that only a Protogen's stomach takes (specialDigestible in
+# _Mono/Body/Organs/protogen.yml). They look like a data stick in a wrapper, but nothing can read one. A sheet of
+# each material is worth more than the snack, and no lathe upgrade makes it cheaper.
+- type: Tag
+  id: WGRamstick
+
+- type: entity
+  parent: FoodBase
+  id: WGRamstickBase
+  abstract: true
+  components:
+  - type: Food
+    requiresSpecialDigestion: true
+  - type: Tag
+    tags:
+    - WGRamstick
+    - FoodSnack
+  - type: FlavorProfile
+    flavors:
+    - metallic
+    - electrons
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+  - type: Item
+    size: Tiny
+  - type: UseDelay
+    delay: 2
+  - type: StaticPrice
+    price: 1
+
+- type: entity
+  parent: WGRamstickBase
+  id: WGRamstickShimmer
+  name: ramstick snack (rainbow)
+  description: A crunchy snack of memory chips, for Protogens only. This one makes a visor shimmer in every color for a few minutes.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#b48ad8"
+    - state: plug
+    - state: tape
+  - type: WGRamstick
+    flavour: Shimmer
+
+- type: entity
+  parent: WGRamstickBase
+  id: WGRamstickHum
+  name: ramstick snack (happy hum)
+  description: A crunchy snack of memory chips, for Protogens only. This one adds a chime to what they say for a few minutes.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#e8cd7a"
+    - state: plug
+    - state: tape
+  - type: WGRamstick
+    flavour: Hum
+
+- type: entity
+  parent: WGRamstickBase
+  id: WGRamstickSparks
+  name: ramstick snack (crackling)
+  description: A crunchy snack of memory chips, for Protogens only. This one makes a visor flicker with sparks for a few minutes.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#6fb6e0"
+    - state: plug
+    - state: tape
+  - type: WGRamstick
+    flavour: Sparks
+
+- type: latheRecipe
+  id: WGRamstickShimmer
+  result: WGRamstickShimmer
+  categories:
+  - Food
+  completetime: 4
+  materialDiscountScale: 0
+  materials: &ramstickMaterials
+    Steel: 100
+    Glass: 100
+    Plastic: 100
+
+- type: latheRecipe
+  id: WGRamstickHum
+  result: WGRamstickHum
+  categories:
+  - Food
+  completetime: 4
+  materialDiscountScale: 0
+  materials: *ramstickMaterials
+
+- type: latheRecipe
+  id: WGRamstickSparks
+  result: WGRamstickSparks
+  categories:
+  - Food
+  completetime: 4
+  materialDiscountScale: 0
+  materials: *ramstickMaterials
+
+- type: latheRecipePack
+  id: WGRamstickStatic
+  recipes:
+  - WGRamstickShimmer
+  - WGRamstickHum
+  - WGRamstickSparks

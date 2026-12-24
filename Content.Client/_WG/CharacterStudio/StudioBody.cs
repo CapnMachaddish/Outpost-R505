@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.BodyRig;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.RaceProtogen.Visor; // WOLFGATE(RaceProtogen)
 
 namespace Content.Client._WG.CharacterStudio;
 
@@ -133,6 +134,7 @@ public static partial class StudioBody
         var first = body.Parts.Count;
         var torso = BodyRigRules.Count(body, BodyRigKind.Torso) > 0;
         var head = BodyRigRules.Count(body, BodyRigKind.Head) > 0;
+        var visor = WGVisorParts.Find(body) >= 0; // WOLFGATE(RaceProtogen): a second visor becomes a drawing
         Renumber(loose);
         Renumber(body);
         foreach (var part in loose.Parts)
@@ -142,6 +144,7 @@ public static partial class StudioBody
             if (part.Kind == BodyRigKind.Torso && torso || part.Kind == BodyRigKind.Head && head)
                 part.Kind = BodyRigKind.None;
 
+            part.Visor &= !visor; // WOLFGATE(RaceProtogen)
             for (var f = 0; f < BodyRigRules.Facings; f++)
             {
                 part.Order[f] += first;
@@ -207,6 +210,7 @@ public static partial class StudioBody
         foreach (var loose in marking.Loose.Parts)
         {
             var part = loose.Clone();
+            part.Visor &= WGVisorParts.Find(body) < 0; // WOLFGATE(RaceProtogen): one visor for a body
             part.Parent = on;
             part.Pixels = Shift(loose.Pixels, marking.Loose.Canvas, body.Canvas, f => by[f]);
             cut |= BodyRigRules.OpaquePixels(part) < BodyRigRules.OpaquePixels(loose);
@@ -476,7 +480,8 @@ public static partial class StudioBody
     /// <summary>Whether a part is only a drawing on another, so that it can become part of that one's art.</summary>
     public static bool CanMerge(BodyRigData body, int index)
     {
-        return body.Parts[index] is { Kind: BodyRigKind.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Parent: >= 0 }
+        // WOLFGATE(RaceProtogen): merging a visor would take it off the body without a word
+        return body.Parts[index] is { Kind: BodyRigKind.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Parent: >= 0, Visor: false }
                && !body.Animations.Exists(animation => animation.Part == index);
     }
 
@@ -683,6 +688,8 @@ public static partial class StudioBody
         part.Kind = kind;
         if (!BodyRigRules.TakesAbilities(kind))
             part.Abilities = BodyRigAbility.None;
+
+        part.Visor &= WGVisorParts.CanBe(part); // WOLFGATE(RaceProtogen): only a decoration is a visor
 
         DropStrayAnchors(body);
     }

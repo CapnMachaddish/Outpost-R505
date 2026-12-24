@@ -1,7 +1,7 @@
 - type: entity
   save: false
   name: Urist McHardDrive
-  parent: BaseMobProtogen
+  parent: [ BaseMobProtogen, WGProtogenBody ] # WOLFGATE(RaceProtogen): the visor and the rest of what only a Protogen can do
   id: MobProtogen
   components:
   - type: LanguageKnowledge

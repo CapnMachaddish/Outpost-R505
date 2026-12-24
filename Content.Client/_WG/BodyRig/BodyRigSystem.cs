@@ -751,6 +751,11 @@ public sealed class BodyRigVariant
     /// <summary>The frames of its animations, one animation after another.</summary>
     public readonly List<BodyRigPosed> Poses = new();
 
+    // WOLFGATE(RaceProtogen) START: worked out once for each frame
+    /// <summary>The outline of its visor in each frame it was shown in, over parts in the color of the eyes or not.</summary>
+    public readonly Dictionary<(BodyRigFrame? Frame, bool OverEyes), RaceProtogen.WGVisorCut?> Visors = new();
+    // WOLFGATE END
+
     public long LastUsed;
 
     public int Canvas => Rig.Canvas;

@@ -329,6 +329,8 @@ A **body** is immutable and stored under a hash of its contents, like custom mar
     it draws. Per facing because a tail is behind the body from the front and over it from the back.
   - **Mount**: the gear mount it has (`GearMounts`), or none. Any kind may have one, decoration too; it is there while
     the part and all it is attached to are.
+  - **Visor**: whether the part is the screen of a visor. Only decoration can be, and one part of a body. A species with a
+    visor (`RaceProtogen`) has its face drawn inside the part's art, and any other shows the art.
 - **Anchors**: for each rigid slot (`head`, `eyes`, `mask`, `ears`, `neck`, `back`, `belt`, `id`, `suitstorage`) and
   for hair, an offset and an angle per facing from where a human wears it, or hidden in that facing. Each hand part has
   one for the held item, and each part with a gear mount one for the gear. Items can be flipped too. Breasts, penis (with

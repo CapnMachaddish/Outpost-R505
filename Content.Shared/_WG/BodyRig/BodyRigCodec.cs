@@ -52,6 +52,11 @@ public static class BodyRigCodec
     /// <summary>The version that added items drawn larger or smaller. Likewise only written for bodies with any.</summary>
     private const byte ScaleVersion = 11;
 
+    // WOLFGATE(RaceProtogen) START: the visor of a body
+    /// <summary>The version that added a part that is a visor. Likewise only written for bodies with one.</summary>
+    private const byte VisorVersion = 12;
+    // WOLFGATE END
+
     /// <summary>Which of a slot's anchors one is. Room for several of one organ: so far there is only the first.</summary>
     private const byte FirstAnchor = 0;
 
@@ -83,7 +88,8 @@ public static class BodyRigCodec
     {
         var stream = new MemoryStream();
         stream.Write(Magic);
-        var version = rig.Anchors.Exists(anchor => anchor.IsScaled) ? ScaleVersion
+        var version = rig.Parts.Exists(part => part.Visor) ? VisorVersion // WOLFGATE(RaceProtogen)
+            : rig.Anchors.Exists(anchor => anchor.IsScaled) ? ScaleVersion
             : BodyRigRules.Takes(rig, BodyRigTint.Custom) ? ColourVersion
             : HasAnatomy(rig) ? AnatomyVersion
             : Turns(rig) ? TurnVersion
@@ -118,6 +124,11 @@ public static class BodyRigCodec
             }
 
             WriteText(stream, part.Mount);
+            // WOLFGATE(RaceProtogen) START
+            if (version >= VisorVersion)
+                stream.WriteByte(part.Visor ? (byte) 1 : (byte) 0);
+            // WOLFGATE END
+
             for (var f = 0; f < BodyRigRules.Facings; f++)
             {
                 stream.WriteByte((byte) part.Depth[f]);
@@ -305,7 +316,7 @@ public static class BodyRigCodec
             }
 
             var version = bytes[at++];
-            if (version is < FirstVersion or > ScaleVersion)
+            if (version is < FirstVersion or > VisorVersion) // WOLFGATE(RaceProtogen): was ScaleVersion
                 return null;
 
             var png = bytes[at++] == 1;
@@ -351,6 +362,17 @@ public static class BodyRigCodec
 
                 if (version >= MountVersion)
                     part.Mount = ReadText(bytes, ref at);
+
+                // WOLFGATE(RaceProtogen) START
+                if (version >= VisorVersion)
+                {
+                    var visor = bytes[at++];
+                    if (visor > 1)
+                        return null;
+
+                    part.Visor = visor == 1;
+                }
+                // WOLFGATE END
 
                 for (var f = 0; f < BodyRigRules.Facings; f++)
                 {

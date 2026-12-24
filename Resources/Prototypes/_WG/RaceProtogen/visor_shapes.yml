@@ -1,0 +1,582 @@
+# Written by Tools/_WG/RaceProtogen/gen_visor.py. Change the shapes there.
+
+- type: wgVisorHead
+  id: WGVisorHeadProtogen
+  front:
+  - "................"
+  - "................"
+  - "................"
+  - "......###......."
+  - ".....#####......"
+  - "....#######....."
+  - "...#########...."
+  - "...#########...."
+  - "....#######....."
+  - ".....#####......"
+  - "................"
+  - "................"
+  - "................"
+  - "................"
+  - "................"
+  - "................"
+  side:
+  - "................"
+  - "................"
+  - "................"
+  - "......####......"
+  - ".....######....."
+  - "....########...."
+  - "....#########..."
+  - "....##########.."
+  - "....##########.."
+  - ".....########..."
+  - ".....######....."
+  - "................"
+  - "................"
+  - "................"
+  - "................"
+  - "................"
+
+- type: wgVisorOutline
+  id: WGVisorOutlineClassic
+  name: wg-visor-outline-classic
+  order: 0
+  rows: [ 0.45, 0.8, 1, 1, 0.8, 0.5 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineOval
+  name: wg-visor-outline-oval
+  order: 1
+  rows: [ 0.4, 0.72, 0.92, 1, 1, 0.92, 0.72, 0.4 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineBlock
+  name: wg-visor-outline-block
+  order: 2
+  rows: [ 0.9, 1, 1, 1, 1, 0.9 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineWedge
+  name: wg-visor-outline-wedge
+  order: 3
+  rows: [ 1, 1, 0.9, 0.65, 0.4, 0.2 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineCrest
+  name: wg-visor-outline-crest
+  order: 4
+  rows: [ 0.2, 0.45, 0.7, 0.9, 1, 1 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineGoggles
+  name: wg-visor-outline-goggles
+  order: 5
+  rows: [ 0.75, 1, 1, 1, 0.75 ]
+  gap: [ 0.4, 0.14, 0.14, 0.14, 0.4 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineSlit
+  name: wg-visor-outline-slit
+  order: 6
+  rows: [ 0, 0, 0.9, 1, 1, 0.9, 0, 0 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineHourglass
+  name: wg-visor-outline-hourglass
+  order: 7
+  rows: [ 1, 0.95, 0.75, 0.75, 0.95, 1 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineFork
+  name: wg-visor-outline-fork
+  order: 8
+  rows: [ 0.8, 1, 1, 1, 0.95, 0.8 ]
+  gap: [ 0, 0, 0, 0, 0.2, 0.4 ]
+
+- type: wgVisorOutline
+  id: WGVisorOutlineBrow
+  name: wg-visor-outline-brow
+  order: 9
+  rows: [ 0.6, 0.9, 1, 1, 0, 0 ]
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphRound
+  name: wg-visor-glyph-round
+  group: Eye
+  order: 0
+  rows:
+  - ".##."
+  - "####"
+  - "####"
+  - ".##."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphOval
+  name: wg-visor-glyph-oval
+  group: Eye
+  order: 1
+  rows:
+  - "###"
+  - "###"
+  - "###"
+  - "###"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphTall
+  name: wg-visor-glyph-tall
+  group: Eye
+  order: 2
+  rows:
+  - ".#."
+  - "###"
+  - "###"
+  - "###"
+  - "###"
+  - ".#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphWide
+  name: wg-visor-glyph-wide
+  group: Eye
+  order: 3
+  rows:
+  - ".###."
+  - "#####"
+  - ".###."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSquare
+  name: wg-visor-glyph-square
+  group: Eye
+  order: 4
+  rows:
+  - "####"
+  - "####"
+  - "####"
+  - "####"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphDiamond
+  name: wg-visor-glyph-diamond
+  group: Eye
+  order: 5
+  rows:
+  - "..#.."
+  - ".###."
+  - "#####"
+  - ".###."
+  - "..#.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphRing
+  name: wg-visor-glyph-ring
+  group: Eye
+  order: 6
+  rows:
+  - ".###."
+  - "#...#"
+  - "#...#"
+  - "#...#"
+  - ".###."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphDot
+  name: wg-visor-glyph-dot
+  group: Eye
+  order: 7
+  rows:
+  - "##"
+  - "##"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphLine
+  name: wg-visor-glyph-line
+  group: Eye
+  order: 8
+  rows:
+  - "####"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphUpright
+  name: wg-visor-glyph-upright
+  group: Eye
+  order: 9
+  rows:
+  - "#"
+  - "#"
+  - "#"
+  - "#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphArcUp
+  name: wg-visor-glyph-arcup
+  group: Eye
+  order: 10
+  rows:
+  - ".###."
+  - "#...#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphArcDown
+  name: wg-visor-glyph-arcdown
+  group: Eye
+  order: 11
+  rows:
+  - "#...#"
+  - ".###."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphAngled
+  name: wg-visor-glyph-angled
+  group: Eye
+  order: 12
+  rows:
+  - "##..."
+  - "####."
+  - "#####"
+  - ".####"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSleepy
+  name: wg-visor-glyph-sleepy
+  group: Eye
+  order: 13
+  rows:
+  - "#####"
+  - ".###."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphHalf
+  name: wg-visor-glyph-half
+  group: Eye
+  order: 14
+  rows:
+  - "#####"
+  - "#####"
+  - ".###."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSquint
+  name: wg-visor-glyph-squint
+  group: Eye
+  order: 15
+  rows:
+  - "#.."
+  - ".#."
+  - "..#"
+  - ".#."
+  - "#.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphCross
+  name: wg-visor-glyph-cross
+  group: Eye
+  order: 16
+  rows:
+  - "#...#"
+  - ".#.#."
+  - "..#.."
+  - ".#.#."
+  - "#...#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphPlus
+  name: wg-visor-glyph-plus
+  group: Eye
+  order: 17
+  rows:
+  - ".#."
+  - "###"
+  - ".#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphHeart
+  name: wg-visor-glyph-heart
+  group: Eye
+  order: 18
+  rows:
+  - ".#.#."
+  - "#####"
+  - "#####"
+  - ".###."
+  - "..#.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphStar
+  name: wg-visor-glyph-star
+  group: Eye
+  order: 19
+  rows:
+  - "..#.."
+  - ".###."
+  - "#####"
+  - ".###."
+  - "#...#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSpiral
+  name: wg-visor-glyph-spiral
+  group: Eye
+  order: 20
+  rows:
+  - "#####"
+  - "#...#"
+  - "#.#.#"
+  - "#.###"
+  - "#...."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSmile
+  name: wg-visor-glyph-smile
+  group: Mouth
+  order: 21
+  rows:
+  - "#......#"
+  - ".######."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphFrown
+  name: wg-visor-glyph-frown
+  group: Mouth
+  order: 22
+  rows:
+  - ".######."
+  - "#......#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphFlat
+  name: wg-visor-glyph-flat
+  group: Mouth
+  order: 23
+  rows:
+  - "######"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphOpen
+  name: wg-visor-glyph-open
+  group: Mouth
+  order: 24
+  rows:
+  - "####"
+  - "####"
+  - "####"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphGrin
+  name: wg-visor-glyph-grin
+  group: Mouth
+  order: 25
+  rows:
+  - "#######"
+  - "#.#.#.#"
+  - ".#####."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphFangs
+  name: wg-visor-glyph-fangs
+  group: Mouth
+  order: 26
+  rows:
+  - "#######"
+  - ".#...#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphCat
+  name: wg-visor-glyph-cat
+  group: Mouth
+  order: 27
+  rows:
+  - "#..#..#"
+  - ".##.##."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphWobble
+  name: wg-visor-glyph-wobble
+  group: Mouth
+  order: 28
+  rows:
+  - ".##...##"
+  - "#..###.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphZigzag
+  name: wg-visor-glyph-zigzag
+  group: Mouth
+  order: 29
+  rows:
+  - "#...#...#"
+  - ".#.#.#.#."
+  - "..#...#.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphDots
+  name: wg-visor-glyph-dots
+  group: Mouth
+  order: 30
+  rows:
+  - "#.#.#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphBlush
+  name: wg-visor-glyph-blush
+  group: Extra
+  order: 31
+  rows:
+  - ".#.#"
+  - "#.#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphDrop
+  name: wg-visor-glyph-drop
+  group: Extra
+  order: 32
+  rows:
+  - ".#."
+  - ".#."
+  - "###"
+  - "###"
+  - ".#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSparkle
+  name: wg-visor-glyph-sparkle
+  group: Extra
+  order: 33
+  rows:
+  - "..#.."
+  - "..#.."
+  - "#####"
+  - "..#.."
+  - "..#.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphBolt
+  name: wg-visor-glyph-bolt
+  group: Extra
+  order: 34
+  rows:
+  - "..##"
+  - ".##."
+  - "####"
+  - ".##."
+  - "##.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphExclaim
+  name: wg-visor-glyph-exclaim
+  group: Extra
+  order: 35
+  rows:
+  - "#"
+  - "#"
+  - "#"
+  - "."
+  - "#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphQuestion
+  name: wg-visor-glyph-question
+  group: Extra
+  order: 36
+  rows:
+  - "##."
+  - "..#"
+  - ".#."
+  - "..."
+  - ".#."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphNote
+  name: wg-visor-glyph-note
+  group: Extra
+  order: 37
+  rows:
+  - ".###"
+  - ".#.#"
+  - ".#.."
+  - "##.."
+  - "##.."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphBrow
+  name: wg-visor-glyph-brow
+  group: Extra
+  order: 38
+  rows:
+  - "##.."
+  - ".###"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphChevron
+  name: wg-visor-glyph-chevron
+  group: Extra
+  order: 39
+  rows:
+  - "#...."
+  - "##..."
+  - ".###."
+  - "##..."
+  - "#...."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphBars
+  name: wg-visor-glyph-bars
+  group: Extra
+  order: 40
+  rows:
+  - "#.#.#"
+  - "#.#.#"
+  - "#.#.#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphMoon
+  name: wg-visor-glyph-moon
+  group: Extra
+  order: 41
+  rows:
+  - ".##."
+  - "##.."
+  - "#..."
+  - "##.."
+  - ".##."
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphDoze
+  name: wg-visor-glyph-doze
+  group: Extra
+  order: 42
+  rows:
+  - "####"
+  - "..#."
+  - ".#.."
+  - "####"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphWhiskers
+  name: wg-visor-glyph-whiskers
+  group: Extra
+  order: 43
+  rows:
+  - "###"
+  - "..."
+  - "###"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphSignal
+  name: wg-visor-glyph-signal
+  group: Extra
+  order: 44
+  rows:
+  - "....#"
+  - "..#.#"
+  - "#.#.#"
+
+- type: wgVisorGlyph
+  id: WGVisorGlyphTriangle
+  name: wg-visor-glyph-triangle
+  group: Extra
+  order: 45
+  rows:
+  - "..#.."
+  - ".###."
+  - "#####"

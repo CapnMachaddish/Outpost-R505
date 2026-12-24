@@ -368,6 +368,7 @@ namespace Content.Server.Database
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
                 Density = Content.Shared._WG.CharacterSize.WGBodyDensity.FromStored(markingsRaw), // WOLFGATE(CharacterSize)
+                Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.FromStored(markingsRaw), // WOLFGATE(RaceProtogen)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
                 // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
                 BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
@@ -406,6 +407,10 @@ namespace Content.Server.Database
             // WOLFGATE(CharacterSize) START: the density goes with the markings, as an entry other builds skip
             if (Content.Shared._WG.CharacterSize.WGBodyDensity.ToStored(humanoid.Density) is { } density)
                 markingStrings.Add(density);
+            // WOLFGATE END
+            // WOLFGATE(RaceProtogen) START: a visor the player made goes there too
+            if (Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.ToStored(humanoid.Visor) is { } visor)
+                markingStrings.Add(visor);
             // WOLFGATE END
             var markings = JsonSerializer.SerializeToDocument(markingStrings);
 

@@ -10,3 +10,46 @@
 
   Their durable bodies make them take 20% less Blunt damage, 10% less Piercing/Slash damage, but their hybrid electronic nature makes them take 30% more heat, 15% more cold, 50% more shock and 55% more radiation damage.
 
+  ## Your Visor
+
+  Use Hold a Mood to show calm, happy, sad, worried or angry on your visor. You can change it every 3 seconds.
+
+  - A laugh, a cry, a scream or a growl shows for a few seconds by itself.
+  - A blank visor hides what you feel, but people can read that it is blank.
+  - It goes dark while you sleep or are knocked out. A mask or helmet over your face hides it.
+  - The color shows on the two Protogen visors. With any other face, people read your mood when they examine you.
+
+  You can also make your own visor. Open the Visor tab in the character creator and tick Make my own visor.
+
+  - Pick an outline, then set its width, height, tilt, curve and how far it wraps around your head.
+  - Set the color, shine, scanlines and pixel size of the screen, and if it blinks or moves.
+  - Every mood has its own face with eyes, a mouth and two extras. So do laughing, crying, screaming, growling, sleeping and shutting down. Change the ones you like, or copy one to another mood.
+  - It replaces your visor marking.
+  - A custom body can have a visor of any shape, anywhere on it. In Character Studio, pick a decoration part and tick Visor. What you draw for that part is the outline of the screen, and your faces show inside it. A custom body made from your Protogen starts with the visor you have.
+
+  ## Night Watch
+
+  Turn on Night Watch before you go to sleep, and your sensors stay awake.
+
+  - A soft ping tells you when someone runs within 3 tiles of you, or says your name out loud. Then you can wake up at once.
+  - It never says who or where. It misses anyone who walks, sneaks or is cloaked, and there are 30 seconds between pings.
+  - A bed heals you no faster than when you are awake.
+  - Your visor pulses slowly, so others can see that you are listening. It doesn't work in cuffs or when something else put you to sleep.
+
+  ## Paired Friend
+
+  Right-click someone and choose Ask to pair. If they agree, you feel how they are while you are on the same ship or ground and within 40 tiles.
+
+  - A heart shows if they are well, hurt or down. When they go down, an arrow shows which way they are.
+  - When that happens your visor glitches, and you are slow for 3 seconds.
+  - Anyone who examines you sees a small heartbeat on your visor. Your friend sees that it beats for them.
+  - An EMP on either of you breaks the link for 2 minutes. You can't feel a cloaked friend.
+  - You can have one paired friend, and there are 15 minutes between pairings. Either of you can end it by right-clicking yourself.
+
+  ## Ramsticks
+
+  An autolathe prints ramstick snacks from a sheet each of steel, glass and plastic. Only a Protogen can eat them.
+
+  - The rainbow one makes your visor shimmer, the happy hum adds a chime when you talk, and the crackling one makes your visor flicker. Each lasts 3 minutes.
+  - The third one within 10 minutes gives you beeping hiccups for a minute.
+  - Anyone else who bites one hurts their teeth.

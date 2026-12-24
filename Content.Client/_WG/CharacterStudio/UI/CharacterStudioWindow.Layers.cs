@@ -146,7 +146,7 @@ public sealed partial class CharacterStudioWindow
         {
             if (!StudioBody.CanMerge(body, _pick.Id))
             {
-                reason = Loc.GetString("wg-character-studio-reason-merge-part");
+                reason = Loc.GetString(part.Visor ? "wg-visor-studio-reason-merge" : "wg-character-studio-reason-merge-part"); // WOLFGATE(RaceProtogen): a visor stays a part
             }
             else
             {
@@ -280,6 +280,10 @@ public sealed partial class CharacterStudioWindow
 
             if (part.Mount.Length > 0)
                 chips.Add(Loc.GetString("wg-character-studio-chip-mount"));
+
+            // WOLFGATE(RaceProtogen)
+            if (part.Visor)
+                chips.Add(Loc.GetString("wg-visor-studio-chip"));
 
             if (part.Depth[Facing] != BodyRigDepth.Body)
                 chips.Add(Loc.GetString($"wg-character-studio-chip-{part.Depth[Facing].ToString().ToLowerInvariant()}"));

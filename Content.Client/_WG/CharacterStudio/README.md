@@ -29,6 +29,8 @@ body** to turn the species artwork into editable parts. Hair, facial hair and un
   (as drawn, the skin's, the eyes' or a custom one, so that art drawn in gray can be shared and colored), its gear mount, and under Advanced where it draws; a marking's placement, frames and **Opacity**, which fades all of it at once as one
   step. A part has the same Opacity, which also fades the frames that draw it again, so a species marking added as
   decoration can be made see-through.
+- **Visor**, on a decoration part of a character whose species has one, makes the part's art the outline of the visor's screen.
+  **Edit faces and screen** opens the visor editor beside the studio. See the RaceProtogen module.
 - **Animations**, at the top of the inspector, holds the frames the game plays while the character walks or talks, and the poses
   it strikes on request, and the loops of parts. Press **New loop** with a part picked to have that part move by itself, and
   choose under **Plays** when it does. Press **Make frames** for the walk or the talk or **New pose** for a pose, which gets a name, what comes after its

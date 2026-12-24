@@ -314,6 +314,7 @@ namespace Content.Shared.Preferences
             CyborgDescription = other.CyborgDescription; // WOLFGATE(Cyborgs)
             LegStance = other.LegStance; // WOLFGATE(LegStyle)
             Density = other.Density; // WOLFGATE(CharacterSize)
+            Visor = other.Visor; // WOLFGATE(RaceProtogen)
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
@@ -371,6 +372,7 @@ namespace Content.Shared.Preferences
             CyborgDescription = other.CyborgDescription; // WOLFGATE(Cyborgs)
             LegStance = other.LegStance; // WOLFGATE(LegStyle)
             Density = other.Density; // WOLFGATE(CharacterSize)
+            Visor = other.Visor; // WOLFGATE(RaceProtogen)
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
@@ -737,6 +739,7 @@ namespace Content.Shared.Preferences
             if (CyborgDescription != other.CyborgDescription) return false; // WOLFGATE(Cyborgs)
             if (LegStance != other.LegStance) return false; // WOLFGATE(LegStyle)
             if (Density != other.Density) return false; // WOLFGATE(CharacterSize)
+            if (Visor != other.Visor) return false; // WOLFGATE(RaceProtogen)
             if (Biotype != other.Biotype) return false; // WOLFGATE(Biotype)
             if (!AugmentsEqual(other)) return false; // WOLFGATE(Augments)
             if (ChatFont != other.ChatFont) return false; // WOLFGATE(ChatFont)
@@ -961,6 +964,7 @@ namespace Content.Shared.Preferences
             EnsureBodyRigValid(); // WOLFGATE(BodyRig)
             EnsureMarkingGlowValid(); // WOLFGATE(MarkingGlow)
             Density = Content.Shared._WG.CharacterSize.WGBodyDensity.Validate(Density); // WOLFGATE(CharacterSize): keep the density within its limits
+            Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.Validate(Visor, Species, prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(RaceProtogen): a visor stays within its limits, and only a species with one keeps it
             EnsureCyborgDescriptionValid(); // WOLFGATE(Cyborgs)
             EnsureValidEmoteVoices(prototypeManager); // WOLFGATE(EmoteVoices)
             MessageSound = MessageSoundRules.Sanitize(MessageSound, prototypeManager); // WOLFGATE(EmoteVoices): an unknown message sound becomes the species' own
@@ -1139,6 +1143,7 @@ namespace Content.Shared.Preferences
             hashCode.Add(BodyRigUnderwear); // WOLFGATE(BodyRig)
             hashCode.Add(HiddenUnderwear); // WOLFGATE(Underwear): include initial visibility
             hashCode.Add(MarkingGlow.Count); // WOLFGATE(MarkingGlow)
+            hashCode.Add(Visor); // WOLFGATE(RaceProtogen)
             hashCode.Add(CyborgDescription); // WOLFGATE(Cyborgs)
             hashCode.Add((int) LegStance); // WOLFGATE(LegStyle)
             hashCode.Add((int) Biotype); // WOLFGATE(Biotype)

@@ -175,6 +175,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.MismatchedParts = sourceHumanoid.MismatchedParts; // WOLFGATE(Species): copies keep drawing mismatched hair
         targetHumanoid.CustomMarkings = new(sourceHumanoid.CustomMarkings); // WOLFGATE(CustomMarkings): copies wear the same custom markings
         targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
+        targetHumanoid.Visor = sourceHumanoid.Visor; // WOLFGATE(RaceProtogen): copies wear the same visor
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
         targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
         targetHumanoid.BodyRigUnderwear = sourceHumanoid.BodyRigUnderwear; // WOLFGATE(BodyRig): and show the same underwear on it
@@ -492,6 +493,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
+        humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the visor the player made
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
         profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): start each garment as the wearer chose
 

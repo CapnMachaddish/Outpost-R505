@@ -835,6 +835,11 @@ public static class BodyRigRules
         if (CountMounts(rig) > Math.Min(MaxMountsCap, limits.MaxMounts))
             return "wg-body-rig-error-mounts";
 
+        // WOLFGATE(RaceProtogen) START: one visor, on a decoration
+        if (Content.Shared._WG.RaceProtogen.Visor.WGVisorParts.Fault(rig, out fault) is { } misplacedVisor)
+            return misplacedVisor;
+        // WOLFGATE END
+
         if (limits.Fair && !limits.Loose)
         {
             var misused = Misused(rig);
