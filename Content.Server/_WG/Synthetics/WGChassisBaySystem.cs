@@ -164,6 +164,9 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         _movement.RefreshMovementSpeedModifiers(ent);
         _audio.PlayPvs(BaySound, ent);
         _popup.PopupEntity(Loc.GetString(open ? "wg-chassis-bay-opened" : "wg-chassis-bay-closed"), ent);
+
+        var ev = new WGChassisBayToggledEvent(open);
+        RaiseLocalEvent(ent, ref ev);
     }
 
     /// <summary>
@@ -451,6 +454,11 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
             if (_containers.TryGetContainer(partId, SharedBodySystem.GetOrganContainerId(organ.SlotId), out var container) &&
                 container.ContainedEntities.Count > 0)
                 continue;
+
+            var attempt = new WGChassisSeatAttemptEvent(partId);
+            RaiseLocalEvent(item, ref attempt);
+            if (attempt.Refusal is { } refusal)
+                return refusal;
 
             part = partId;
             slot = organ.SlotId;

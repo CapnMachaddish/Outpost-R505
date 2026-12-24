@@ -1,0 +1,17 @@
+# The light and hum of a Synth's coil above half full. WGEnergyCoilSystem attaches it to the body and takes it off again.
+- type: entity
+  id: WGSynthCoilGlow
+  name: charged coil
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: PointLight
+    radius: 1.8
+    energy: 1.4
+    color: "#6fd6ff"
+    castShadows: false
+  - type: AmbientSound
+    volume: -8
+    range: 4
+    sound:
+      path: /Audio/Ambience/Objects/emf_buzz.ogg

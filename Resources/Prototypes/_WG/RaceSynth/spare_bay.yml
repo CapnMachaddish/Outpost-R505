@@ -1,0 +1,73 @@
+# The spare bay (WGSpareBaySystem): a cradle takes the place of the red brick in a Synth's spare slot and holds one cyborg
+# module. `modules` is an allow list. Left out on purpose, besides every weapon, faction and xenoborg module: the RCD and
+# construction modules, which make hull material out of nothing, and the modules that hold nothing but a gripper or a jetpack.
+
+- type: entity
+  id: WGSynthSpareCradle
+  parent: BaseSynthOrgan
+  name: spare bay cradle
+  suffix: Synth
+  description: A mount for one cyborg module, made to fit a Synth's spare slot. The module's tools fold out of the Synth's forearms.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: mcontroller
+  - type: Organ
+    slotId: appendix
+  - type: ItemSlots
+    slots:
+      wg_spare_module:
+        name: wg-spare-cradle-slot
+        ejectOnUse: true
+        swap: false
+        whitelistFailPopup: wg-spare-refuse-not-module
+        whitelist:
+          components:
+          - BorgModule
+  - type: ContainerContainer
+    containers:
+      wg_spare_module: !type:ContainerSlot
+  - type: StaticPrice
+    price: 20
+  - type: WGSpareCradle
+    modules:
+    # engineering and general
+    - BorgModuleCable
+    - BorgModuleGPS
+    - BorgModuleRadiationDetection
+    - BorgModuleTool
+    - BorgModuleAdvancedTool
+    # cargo
+    - BorgModuleMining
+    - BorgModuleAdvancedMining
+    # janitorial
+    - BorgModuleLightReplacer
+    - BorgModuleCleaning
+    - BorgModuleAdvancedCleaning
+    # medical
+    - BorgModuleDiagnosis
+    - BorgModuleTreatment
+    - BorgModuleDefibrillator
+    - BorgModuleAdvancedTreatment
+    - BorgModuleAdvancedParamedic
+    - BorgModuleSurgery
+    - BorgModuleAdvancedSurgery
+    # science
+    - BorgModuleArtifact
+    - BorgModuleAnomaly
+    # service
+    - BorgModuleService
+    - BorgModuleMusique
+    - BorgModuleGardening
+    - BorgModuleHarvesting
+    - BorgModuleClowning
+    - WGBorgModulePhotography
+
+- type: latheRecipe
+  parent: BaseRoboticsRecipe
+  id: WGSynthSpareCradle
+  result: WGSynthSpareCradle
+  materials:
+    Steel: 250
+    Glass: 100
+    Plastic: 250

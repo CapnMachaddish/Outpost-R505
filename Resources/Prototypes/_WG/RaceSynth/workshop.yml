@@ -1,0 +1,19 @@
+# Hands for a Synth. No lathe prints these: only a Synth's converter does (WGConverterSystem), at an IPC limb's price.
+- type: latheRecipe
+  abstract: true
+  id: WGBaseSynthHandRecipe
+  completetime: 5
+  materials:
+    Steel: 250
+    Plastic: 100
+    Glass: 250
+
+- type: latheRecipe
+  parent: WGBaseSynthHandRecipe
+  id: WGSynthHandLeft
+  result: LeftHandSynth
+
+- type: latheRecipe
+  parent: WGBaseSynthHandRecipe
+  id: WGSynthHandRight
+  result: RightHandSynth

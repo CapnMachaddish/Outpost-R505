@@ -1,0 +1,79 @@
+#nullable enable
+using System.Collections.Generic;
+using System.Linq;
+using Content.Client._WG.Synthetics;
+using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Tests._WG.CombatConsole;
+using Content.IntegrationTests.Tests._WG.EngineCompat;
+using Content.Shared._WG.RaceSynth;
+using Content.Shared._WG.RaceSynth.EnergyCoil;
+using Content.Shared._WG.RaceSynth.SpareBay;
+using Content.Shared._WG.RaceSynth.Workshop;
+using Content.Shared._WG.Synthetics;
+using Robust.Shared.GameObjects;
+using Robust.UnitTesting.Pool;
+
+namespace Content.IntegrationTests.Tests._WG.RaceSynth;
+
+/// <summary>The chassis panel's FITTINGS tab: there for a Synth only, and its buttons send what they say.</summary>
+[TestFixture]
+public sealed class FittingsTabTest : GameTest
+{
+    public override PoolSettings PoolSettings => PsDisconnected;
+
+    [Test]
+    public async Task TabTest()
+    {
+        WGChassisPanelWindow? window = null;
+        var sent = new List<BoundUserInterfaceMessage>();
+        await Client.WaitPost(() =>
+        {
+            window = new WGChassisPanelWindow();
+            window.OnFitting += sent.Add;
+            window.OpenCentered();
+            window.Update(new WGChassisPanelState());
+            Assert.That(window.HasFittings, Is.False, "a chassis with no Synth parts has the tab.");
+            window.Update(State());
+            Assert.That(window.HasFittings, Is.True);
+            window.CurrentTab = 2;
+        });
+        await RunTicksSync(3);
+
+        await Client.WaitAssertion(() =>
+        {
+            var panel = window!;
+            Assert.That(panel.CurrentTab, Is.EqualTo(2));
+            WGButtonTestInput.Click(panel.SpareFoldControl);
+            WGButtonTestInput.Click(panel.CoilToCellControl);
+            WGButtonTestInput.Click(panel.PrintControls.Single());
+            Assert.That(sent, Has.Count.EqualTo(3));
+            Assert.That((sent[0] as WGSpareToolsMessage)?.Out, Is.True);
+            Assert.That(sent[1], Is.InstanceOf<WGCoilToCellMessage>());
+            Assert.That((sent[2] as WGConverterPrintMessage)?.Recipe, Is.EqualTo("Wrench"));
+
+            // An empty chest still draws, and offers nothing.
+            panel.Update(new WGChassisPanelState { Synth = new WGSynthPanelState() });
+            Assert.That(panel.SpareFoldControl.Disabled, Is.True);
+            Assert.That(panel.CoilToCellControl.Disabled, Is.True);
+            Assert.That(panel.PrintControls, Is.Empty);
+        });
+
+        await Client.WaitPost(() => window!.Teardown());
+    }
+
+    private static WGChassisPanelState State()
+    {
+        var synth = new WGSynthPanelState
+        {
+            Spare = new WGSpareBayEntry { Module = "tool cyborg module", Tools = { "wrench", "crowbar" }, DrawRate = 1f },
+            Coil = new WGCoilEntry { Charge = 12000f, MaxCharge = 20000f, Hot = true },
+            Converter = new WGConverterEntry { MaxStock = 3000, MaxPatterns = 12, PrintCharge = 40f },
+        };
+        synth.Converter.Stock.Add(new WGConverterMaterial { Name = "steel", Amount = 700 });
+        synth.Converter.Patterns.Add(new WGConverterPattern
+        {
+            Recipe = "Wrench", Name = "wrench", Seconds = 4f, CanPrint = true, Cost = { new WGConverterMaterial { Name = "steel", Amount = 200 } },
+        });
+        return new WGChassisPanelState { Synth = synth };
+    }
+}

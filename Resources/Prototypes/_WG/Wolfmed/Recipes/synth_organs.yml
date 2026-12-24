@@ -13,6 +13,7 @@
   - WGOrganSynthLiver
   - WGOrganSynthKidneys
   - WGOrganRadCollector # Synthetics: the chassis radiation collector (_WG/Synthetics/rad_collector.yml)
+  - WGSynthSpareCradle # RaceSynth: takes the brick's place in the spare slot (_WG/RaceSynth/spare_bay.yml)
 
 - type: latheRecipe
   parent: BaseIPCOrganRecipe

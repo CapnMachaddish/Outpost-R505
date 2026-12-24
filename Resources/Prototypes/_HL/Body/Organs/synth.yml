@@ -164,6 +164,70 @@
     state: stomach
   - type: Organ
     slotId: stomach
+  # WOLFGATE(RaceSynth) START: breaks scrap down and prints simple things. A recipe not listed here can't be learned.
+  - type: WGConverter
+    accepts:
+      Steel: Steel
+      Glass: Glass
+      Plastic: Plastic
+      RawIron: Steel
+      RawQuartz: Glass
+    recipes:
+    # tools
+    - Wirecutter
+    - Screwdriver
+    - Wrench
+    - CrowbarGreen
+    - Welder
+    - Multitool
+    - NetworkConfigurator
+    - HandHeldMassScanner
+    - HandheldGPSBasic
+    - HandheldStationMap
+    - TRayScanner
+    - GasAnalyzer
+    - SprayPainter
+    - FireExtinguisher
+    # cable, cells and machine parts
+    - CableStack
+    - CableMVStack
+    - CableHVStack
+    - PowerCellSmall
+    - CapacitorStockPart
+    - MatterBinStockPart
+    - MicroManipulatorStockPart
+    # lights
+    - LightTube
+    - LedLightTube
+    - SodiumLightTube
+    - ExteriorLightTube
+    - LightBulb
+    - LedLightBulb
+    - DimLightBulb
+    - WarmLightBulb
+    - GlowstickRed
+    - Flare
+    - FlashlightLantern
+    # cleaning and the table
+    - MopItem
+    - Bucket
+    - WetFloorSign
+    - SprayBottle
+    - LightReplacer
+    - DrinkMug
+    - DrinkMugMetal
+    - DrinkGlass
+    - FoodPlate
+    - FoodPlateTin
+    # a spare hand
+    - WGSynthHandLeft
+    - WGSynthHandRight
+    samples:
+      Crowbar: CrowbarGreen
+      CrowbarRed: CrowbarGreen
+      CrowbarOrange: CrowbarGreen
+      CrowbarYellow: CrowbarGreen
+  # WOLFGATE END
   - type: SolutionContainerManager
     solutions:
       stomach:
@@ -216,7 +280,10 @@
   parent: [BaseSynthOrgan, WGWolfmedOrganKidneys]
   name: energy coil
   suffix: Synth
-  description: "A Synth energy coil. It doesn't seem to do anything interesting yet."
+  # WOLFGATE(RaceSynth) START: the coil is a second tank for charge
+  # description: "A Synth energy coil. It doesn't seem to do anything interesting yet."
+  description: "A Synth's second tank. Filled at an APC, it runs dead machines and charges cells by touch. Empty while it is out of a Synth."
+  # WOLFGATE END
   components:
   # WOLFGATE(Wolfmed): a destroyed synth organ leaves mechanical damage; a chassis part takes no internal bleeding, so the organic wound left nothing
   - type: WolfmedOrgan
@@ -226,6 +293,7 @@
     scale: 1.1, 1.1
   - type: Organ
     slotId: kidneys
+  - type: WGEnergyCoil # WOLFGATE(RaceSynth)
   - type: Metabolizer
     maxReagents: 5
     metabolizerTypes: [ Synth ]

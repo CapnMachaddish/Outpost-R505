@@ -251,6 +251,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         SyncParts(state.Parts);
         SyncOrgans(state.Organs);
         SyncDoll(state.Parts);
+        UpdateFittings(state.Synth);
 
         UpdateControlTips(state);
         OpenBayButton.Text = Loc.GetString(state.BayOpen ? "wg-chassis-ui-bay-close" : "wg-chassis-ui-bay-open");
