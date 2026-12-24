@@ -159,7 +159,12 @@ public abstract partial class SharedFlashSystem : EntitySystem
             return;
 
         // don't paralyze, slowdown or convert to rev if the target is immune to flashes
-        if (!_statusEffectsSystem.TryAddStatusEffect<FlashedComponent>(target, FlashedKey, flashDuration, true))
+        // WOLFGATE(Species) START: some eyes take longer to get over a flash
+        // if (!_statusEffectsSystem.TryAddStatusEffect<FlashedComponent>(target, FlashedKey, flashDuration, true))
+        var wgBlind = new Content.Shared._WG.Species.WGFlashDurationEvent(flashDuration);
+        RaiseLocalEvent(target, ref wgBlind);
+        if (!_statusEffectsSystem.TryAddStatusEffect<FlashedComponent>(target, FlashedKey, wgBlind.Duration, true))
+        // WOLFGATE END
             return;
 
         if (stunDuration != null)

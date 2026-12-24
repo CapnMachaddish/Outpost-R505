@@ -42,15 +42,21 @@
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: NightVision # Gen 3 wide-quadtube
+  # WOLFGATE(RaceTajaran) START: a cat's own eyes instead of the third generation goggles' green lenses
+  # One lens far wider than the screen keeps the edges clear. It amplifies the dark no more than the goggles do.
+  - type: NightVision
     relayOverlay: false
     goggleEffect: true
-    viewCircleRadius: 450
-    viewCircleCount: 4
-    viewCircleSpacing: 280
+    viewCircleRadius: 100000
+    viewCircleCount: 1
     action: ActionToggleNightVision
-    phosphorColor: "#00FF00"
+    phosphorColor: "#AFB7BF" # as bright as the old #00FF00
     lightingColor: "#FFFFFF32"
+  - type: WGEyeShine # the price: they shine in someone else's light, and a flash blinds them for longer
+  - type: WGCaravanScratcher # scratches signs in walls and reads them
+  - type: WGTeaHost # makes a guest of whoever drinks caravan tea from its hand
+  - type: WGDustBath # rolls in snow, sand or ash; it leaves how the fur keeps warmth alone
+  # WOLFGATE END
   - type: MeleeWeapon
     soundHit:
       collection: Punch

@@ -34,6 +34,7 @@ Tea, coffee and cocoa are brewed in a kettle on the hob, and a cup brewed with c
 - **Aloe tea**, from aloe: **mending**, as bruises, cuts and burns slowly heal.
 - **Lingzhi tea**, from lingzhi mushrooms: **steeled**, so blows take less out of you.
 - **Shore sage tea**, from shore sage gathered on the worlds: **breathing easy**, as breathlessness eases and the lungs mend.
+- **Caravan tea**, a Tajaran brew: a little **steady at the helm**, half as strong as black tea. Dry nettles, ambrosia, a healing herb or shore sage in the oven, and drop one bundle in a boiling kettle with 85 units of water. Leave it on the hob until the herbs have steeped. Then take the kettle off and pour in 25 units of milk and 2 of salt, in either order. That makes four cups, and nothing in it hurts a Tajaran.
 
 Decaf, Yorkshire and other novelty pouches brew their own drinks, which taste lovely but do nothing more. Tea and coffee from a dispenser or a vending machine will do for a quick drink, but only a kettle brew does you good.
 

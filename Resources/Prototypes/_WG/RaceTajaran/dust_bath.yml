@@ -1,0 +1,55 @@
+# Rolling in snow, sand or ash (WGDustBathSystem). Only the tiles a world is made of: floors laid by hand don't count.
+- type: entity
+  id: WGActionDustBath
+  name: Roll in the dust
+  description: Drop and roll in snow, sand or ash. It dries your fur and rubs fresh blood off it, but not off your clothes. Snow also cools you down if you are running hot. It takes 8 seconds, and you can do it every 5 minutes.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+    iconColor: "#E6D3A8"
+    event: !type:WGDustBathActionEvent
+
+- type: wgDustGround
+  id: WGDustSnow
+  name: wg-dust-bath-snow
+  mark: "#8FA3B380"
+  cools: true
+  tiles:
+  - FloorSnow
+  - FloorSnowDug
+  - WGFloorThrasciasSnowCalm
+  - WGFloorThrasciasSnowRough
+  - WGFloorThrasciasSnowDug
+  - WGFloorVerdaSnowRough
+  - WGCavernFloorSnowdrift
+
+- type: wgDustGround
+  id: WGDustSand
+  name: wg-dust-bath-sand
+  mark: "#5E482A70"
+  tiles:
+  - FloorDesert
+  - FloorDesertPlanet
+  - FloorLowDesert
+  - FloorAsteroidSandPlanet
+  - FloorAsteroidSandUnvariantizedPlanet
+  - WGFloorMerakDuneSand
+  - WGFloorMerakGoldSand
+  - WGFloorMerakPaleSand
+  - WGFloorMerakDarkSand
+  - WGFloorMerakRedDesertSand
+  - WGFloorVerdaShoreSand
+  - WGCavernFloorSand
+
+- type: wgDustGround
+  id: WGDustAsh
+  name: wg-dust-bath-ash
+  mark: "#1E1C1C80"
+  tiles:
+  - WGFloorFervidusAshDust
+  - WGFloorFervidusAshDirt
+  - WGFloorVerdaScarAshDirt
+  - WGCavernFloorAsh

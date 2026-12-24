@@ -1,0 +1,13 @@
+# Gold instead of silver for a Tajaran's night vision and eye shine. It is as bright as the silver, costs nothing and changes nothing else.
+- type: trait
+  id: WGGoldenNightEyes
+  name: trait-wg-golden-night-eyes-name
+  description: trait-wg-golden-night-eyes-desc
+  category: Quirks
+  conditions:
+  - !type:IsSpeciesCondition
+    species: Tajaran
+  components:
+  - type: WGEyeShineTint
+    picture: "#C8B684"
+    shine: "#FFD257"
