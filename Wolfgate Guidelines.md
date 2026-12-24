@@ -151,6 +151,11 @@ Need a generic or simple icon, like a close button, a gear, a lock, an arrow or 
 - Where you need a texture or a `SpriteSpecifier` (a prototype field, a `TextureRect`), use the rendered PNGs: `WGFontAwesome.Sprite("gear")` in C#, `/Textures/_WG/FontAwesome/Solid/gear.svg.192dpi.png` in YAML. If yours isn't rendered yet, add its name to `TEXTURES` in `Tools/_WG/FontAwesome/font_awesome.py` and run the steps at the top of that file.
 - Don't add another copy of Font Awesome, whether as a font, SVGs or an RSI.
 
+### Art and look
+
+[Art Direction](Docs/_WG/ArtDirection/README.md) says what Wolfgate should look like: old cassette-futurist equipment with
+new technology fitted on top. Read it before you draw a sprite, map a ship or design a window.
+
 ## 6. Things that will bite you
 
 - Never edit `RobustToolbox`. Engine changes get talked about first.

@@ -153,6 +153,12 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
 - A button whose action can't be undone is a `WGWarnButton` with a short label and the consequence in `Warning`,
   not a `ConfirmButton` with long `ConfirmationText` ("Buttons that can't be undone" in `Wolfgate Guidelines.md`).
 
+## Art direction
+
+Read `Docs/_WG/ArtDirection/README.md` before designing a window, a sprite, a ship or a map. It holds Aphelion's Global Art
+and Style Guidance: old-era cassette futurism as the base, new-era cyberpunk fitted on top. Windows take their colours,
+fonts and textures from the active `WolfgateSkin`, never from hex values of their own, and work in both skins.
+
 ## Engine traps
 
 - Don't edit `RobustToolbox` from a content branch. It is the Lupine submodule (`Docs/_WG/Engine`): engine changes are
