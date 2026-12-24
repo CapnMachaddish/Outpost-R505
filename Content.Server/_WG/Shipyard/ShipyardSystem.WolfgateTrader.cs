@@ -542,7 +542,8 @@ public sealed partial class ShipyardSystem
 
         if (!TryComp<ShuttleDeedComponent>(idCard, out var deed)
             || deed.ShuttleUid is not { } uid
-            || TerminatingOrDeleted(uid))
+            || TerminatingOrDeleted(uid)
+            || _wgHullRetire.IsRetiring(uid))
         {
             return false;
         }

@@ -91,6 +91,18 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
+    /// <summary>Whether a hull was sold and is waiting to be taken apart, so it can't be sold again.</summary>
+    public bool IsRetiring(EntityUid grid)
+    {
+        foreach (var hull in _hulls)
+        {
+            if (hull.Grid == grid)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Parks the hull, and deletes it once any copy of it is done.</summary>
     public void Retire(EntityUid grid)
     {

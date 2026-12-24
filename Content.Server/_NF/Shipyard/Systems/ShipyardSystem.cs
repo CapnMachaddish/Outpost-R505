@@ -199,6 +199,14 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         bill = 0;
         _wgStasis.Wake(shuttleUid); // WOLFGATE(ColdStorage): the organics check, appraisal and clean-up need the hull awake
 
+        // WOLFGATE(Shipyard) START: a sold hull waits some ticks to be taken apart, and isn't sold twice
+        if (_wgHullRetire.IsRetiring(shuttleUid))
+        {
+            result.Error = ShipyardSaleError.InvalidShip;
+            return result;
+        }
+        // WOLFGATE END
+
         // WOLFGATE(Companies) START: company hangar ships belong to the company and can't be sold
         if (HasComp<Content.Server._WG.Companies.WGCompanyHangarShipComponent>(shuttleUid))
         {
