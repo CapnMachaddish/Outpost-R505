@@ -67,6 +67,7 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
     private const float LandingReach = 1.8f;
 
     private static readonly ProtoId<AlertPrototype> Alert = "WGPerched";
+    private static readonly ProtoId<AlertPrototype> ArmedAlert = "WGPerchedArmed";
     private static readonly SoundSpecifier FallSound = new SoundPathSpecifier("/Audio/Effects/thudswoosh.ogg");
 
     private static readonly SpriteSpecifier DownIcon =
@@ -164,6 +165,7 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
         perched.Spot = spot;
         perched.Raise = height;
         perched.From = from;
+        perched.FromSafe = from is { } start && IsSafeAt(start);
         Dirty(sitter, perched);
 
         var taken = EnsureComp<WGPerchTakenComponent>(spot);
@@ -172,8 +174,14 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
             OpenToShots(sitter, (spot, taken), height);
         Dirty(spot, taken);
 
-        _alerts.ShowAlert(sitter, Alert);
+        _alerts.ShowAlert(sitter, AlertFor(sitter));
         return true;
+    }
+
+    /// <summary>The alert that says what this sitter can't do up there.</summary>
+    private ProtoId<AlertPrototype> AlertFor(EntityUid sitter)
+    {
+        return CompOrNull<WGPercherComponent>(sitter)?.Guns == WGPerchGuns.OneHanded ? ArmedAlert : Alert;
     }
 
     /// <summary>The sitter is above the furniture, so it doesn't shield them, and a shot at where they are drawn hits.</summary>
@@ -207,6 +215,10 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
 
         var spot = perched.Spot;
         var from = perched.From;
+        // A floor that has become a hazard since is no way down.
+        if (perched.FromSafe && from is { } start && !IsSafeAt(start))
+            from = null;
+
         RemComp<WGPerchedComponent>(sitter);
         if (TerminatingOrDeleted(sitter))
             return true;
@@ -233,6 +245,7 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
         if (!TerminatingOrDeleted(ent))
         {
             _alerts.ClearAlert(ent, Alert);
+            _alerts.ClearAlert(ent, ArmedAlert);
             _fixtures.DestroyFixture(ent, AimFixture);
         }
 
@@ -293,6 +306,11 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
         }
 
         return true;
+    }
+
+    private bool IsSafeAt(EntityCoordinates where)
+    {
+        return where.IsValid(EntityManager) && _turf.TryGetTileRef(where, out var tile) && IsSafeFloor(tile.Value);
     }
 
     private bool CanLand(EntityUid sitter, EntityUid spot, EntityCoordinates where)
@@ -374,7 +392,7 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
 
         foreach (var sitter in _saved)
         {
-            Leave(sitter);
+            Leave(sitter, WGPerchEnd.Saved);
         }
     }
 

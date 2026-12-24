@@ -58,6 +58,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: rocklarge1
@@ -232,6 +233,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: rock1_darkpack
@@ -494,6 +496,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: snowrock_1
@@ -520,6 +523,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: WGPerchSpot
   - type: Sprite
     sprite: _WG/DecorImport/Objects/Decoration/Flora/flora_rocks.rsi
     state: volcano_1

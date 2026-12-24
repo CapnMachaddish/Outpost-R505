@@ -22,6 +22,9 @@ public enum WGPerchEnd : byte
 
     /// <summary>The sitter is somewhere else already, such as in someone's arms.</summary>
     Gone,
+
+    /// <summary>The perch is about to be saved, and a taken one isn't.</summary>
+    Saved,
 }
 
 /// <summary>Raised on whoever sat on a perch, once they are off it.</summary>

@@ -55,6 +55,10 @@ public sealed partial class WGPerchedComponent : Component
     [ViewVariables]
     public EntityCoordinates? From;
 
+    /// <summary>Whether <see cref="From"/> was a safe floor then. Someone who climbed up out of water goes back into it.</summary>
+    [ViewVariables]
+    public bool FromSafe;
+
     /// <summary>What the client added to the sprite's offset this frame.</summary>
     [ViewVariables]
     public Vector2 AppliedRaise;

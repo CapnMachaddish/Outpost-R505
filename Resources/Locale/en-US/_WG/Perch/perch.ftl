@@ -1,10 +1,11 @@
-wg-perch-alert-name = Sitting up
+wg-perch-alert-name = Sitting Up
 wg-perch-alert-desc = You can't walk, fight or throw from up here, and shots still hit you. Click, or press a movement key, to get down.
+wg-perch-alert-armed-desc = You can't walk, swing or throw from up here, but you can fire a one-handed gun. Shots still hit you. Click, or press a movement key, to get down.
 wg-perch-tipped = You lose your perch!
 wg-perch-shake = { CAPITALIZE(THE($user)) } shakes { THE($spot) }!
-wg-perch-verb-shake = Shake them off
+wg-perch-verb-shake = Shake Them Off
 wg-perch-verb-shake-message = Shake it for two seconds to tip off whoever sits on top.
-wg-perch-verb-down = Hop down
+wg-perch-verb-down = Hop Down
 wg-perch-refuse-busy = You can't get up there right now.
 wg-perch-refuse-taken = Someone is up there already.
 wg-perch-refuse-open = It has to be closed to sit on.

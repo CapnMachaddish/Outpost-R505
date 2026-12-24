@@ -30,7 +30,8 @@ What happens up there:
 - Anyone can shake the furniture for two seconds to tip the sitter off. So do opening it, a shove that lands, being pulled, a stun, a
   knockdown, and going down or dying. If either of the two is moved, the perch is over.
 - A sitter lands where it came up from. A perch is no way past a barricade: only if that place is blocked does it land on
-  another free tile beside it, never on lava, a chasm, water or an edge (`IsSafeFloor`).
+  another free tile beside it, never on lava, a chasm, water or an edge (`IsSafeFloor`). A place that was safe and has
+  become a hazard since doesn't count either.
 - What a taken perch lets past is put back when the sitter leaves, and before the ship is saved.
 
 `WGPerchSystem` and `WGPerchRestoreSystem` on the client add the raise to the sprite's offset after animations and take it

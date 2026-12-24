@@ -6,3 +6,12 @@
   - /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
   name: wg-perch-alert-name
   description: wg-perch-alert-desc
+
+# The same for a race that can fire a one-handed gun from up there.
+- type: alert
+  id: WGPerchedArmed
+  clickEvent: !type:WGPerchHopDownAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+  name: wg-perch-alert-name
+  description: wg-perch-alert-armed-desc

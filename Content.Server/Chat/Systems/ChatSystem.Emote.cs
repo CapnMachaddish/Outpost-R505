@@ -182,6 +182,9 @@ public partial class ChatSystem
         bool validEmote = false; // DeltaV - Multiple emotes for the same trigger
         foreach (var emote in emotes)
         {
+            if (!WgMayEmote(uid, emote)) // WOLFGATE(RaceHarpy): a voice that just made a learned sound rests first
+                continue;
+
             InvokeEmoteEvent(uid, emote);
             validEmote = true; // DeltaV
         }

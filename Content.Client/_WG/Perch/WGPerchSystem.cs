@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._WG.PixelShift;
 using Content.Shared._WG.Perch;
+using Content.Shared._WG.PixelShift;
 using Robust.Client.GameObjects;
 
 namespace Content.Client._WG.Perch;
@@ -55,9 +56,12 @@ public sealed partial class WGPerchSystem : SharedWGPerchSystem
         if (raise == Vector2.Zero || !TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
-        // Someone who leaves between two frames may still have a pixel shift on top.
-        var written = ent.Comp.WrittenOffset + _pixelShift.CurrentShift(ent, sprite);
-        if (Vector2.DistanceSquared(sprite.Offset, written) < WriteTolerance * WriteTolerance)
+        // Someone who leaves between two frames may still have a pixel shift on top. It comes off first, or it would no
+        // longer know the offset it wrote and stay in the sprite.
+        if (TryComp<WGPixelShiftComponent>(ent, out var shift))
+            _pixelShift.Remove((ent, shift));
+
+        if (Vector2.DistanceSquared(sprite.Offset, ent.Comp.WrittenOffset) < WriteTolerance * WriteTolerance)
             _sprite.SetOffset((ent, sprite), sprite.Offset - raise);
     }
 }

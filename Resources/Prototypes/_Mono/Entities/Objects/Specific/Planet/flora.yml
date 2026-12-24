@@ -411,6 +411,7 @@
   parent: BaseRock
   id: FloraBoulderCrocus
   components:
+  - type: WGPerchSpot # WOLFGATE(RaceHarpy): a boulder a bird can land on
   - type: Sprite
     sprite: _Mono/Objects/Flora/flora_rocks_crocus.rsi
     layers:
