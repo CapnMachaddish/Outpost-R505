@@ -14583,3 +14583,12 @@ Entries:
   id: 100880
   time: '2026-12-24T13:31:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1329
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        Leaving cryo with bioaugments no longer drains your whole stem cell
+        reserve and kills you.
+  id: 100881
+  time: '2026-12-24T15:04:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1326
