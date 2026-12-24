@@ -286,6 +286,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Damage/WolfmedTreatmentOverlay.cs`](../../../Content.Shared/_WG/Wolfmed/Damage/WolfmedTreatmentOverlay.cs)
 - [`Content.Shared/_WG/Wolfmed/Damage/WolfmedWoundOverlay.cs`](../../../Content.Shared/_WG/Wolfmed/Damage/WolfmedWoundOverlay.cs)
 - [`Content.Shared/_WG/Wolfmed/DoAfter/WolfmedFractureDoAfterSystem.cs`](../../../Content.Shared/_WG/Wolfmed/DoAfter/WolfmedFractureDoAfterSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Emp/SharedCuffableSystem.Shorted.cs`](../../../Content.Shared/_WG/Wolfmed/Emp/SharedCuffableSystem.Shorted.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/MendFractures.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/MendFractures.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/StaminaDamageCondition.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/StaminaDamageCondition.cs)
 - [`Content.Shared/_WG/Wolfmed/EntityEffects/SuppressPain.cs`](../../../Content.Shared/_WG/Wolfmed/EntityEffects/SuppressPain.cs)
@@ -1326,6 +1327,7 @@ Skipped ("dirty-disposed").
   - M1a: P22, once a second; see TickInterval.
   - a medical pod holds internal bleeds too
   - Wolfgate's TryModifyBloodLevel takes (EntityUid, amount, component?); the tuple
+- [`Content.Server/_Shitmed/Cybernetics/CyberneticsSystem.cs`](../../_Shitmed/Cybernetics/CyberneticsSystem.cs): clients predict cuffing hands that are off
 - [`Content.Server/_Shitmed/DelayedDeath/DelayedDeathSystem.cs`](../../_Shitmed/DelayedDeath/DelayedDeathSystem.cs)
   - BRAIN
   - BRAIN: a missing heart is cardiac arrest on a wound host, not a countdown to death.
@@ -1758,11 +1760,17 @@ Skipped ("dirty-disposed").
   - playtest 5, a body that died asleep stayed stunned and knocked down once revived.
 - [`Content.Shared/Body/Part/BodyPartComponent.cs`](../../../Content.Shared/Body/Part/BodyPartComponent.cs): HOOK 21 - P3-4 Option B needs AfterAutoHandleStateEvent on detached parts.
 - [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs)
+  - only the end of an EMP brings a shorted limb back; its own shock damage did so at once
   - playtest 2, a wound host with no working leg drags itself on its arms.
   - playtest 2
 - [`Content.Shared/Body/Systems/SharedInternalsSystem.cs`](../../../Content.Shared/Body/Systems/SharedInternalsSystem.cs)
   - the alert is the one unguarded path
   - a dead, critical or unconscious body can't reach for its own valve
+- [`Content.Shared/Cuffs/SharedCuffableSystem.cs`](../../../Content.Shared/Cuffs/SharedCuffableSystem.cs)
+  - cuffs come off when a hand that an EMP switched off is lost
+  - cuffs stay on hands that an EMP switched off
+  - the server decides; a client may hear of the hand before it hears of the EMP
+  - cuffs hold the hands again once an EMP is over
 - [`Content.Shared/Damage/Components/DamageableComponent.cs`](../../../Content.Shared/Damage/Components/DamageableComponent.cs): one shared default instead of a list and a dictionary on every damageable entity.
 - [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../../Content.Shared/Damage/Systems/DamageableSystem.cs)
   - Wolfmed routing seam event (DamageDealtEvent).
