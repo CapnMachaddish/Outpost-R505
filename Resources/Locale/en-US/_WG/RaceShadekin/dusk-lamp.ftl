@@ -1,0 +1,12 @@
+ent-WGDuskTubeBlank = empty dusk tube
+    .desc = A light tube with a dry wick of glass inside. Used in hand, it takes 10u of a Shadekin's black blood.
+ent-WGDuskBulbBlank = empty dusk bulb
+    .desc = A small light bulb with a dry wick of glass inside. Used in hand, it takes 10u of a Shadekin's black blood.
+ent-WGDuskTube = dusk tube
+    .desc = A violet light tube for a normal fixture. It lights 5 tiles, and to a Shadekin it is a dim corner.
+ent-WGDuskBulb = dusk bulb
+    .desc = A violet light bulb for a small fixture. It lights 5 tiles, and to a Shadekin it is a dim corner.
+wg-dusk-lamp-filled = Your blood catches in the glass and starts to glow.
+wg-dusk-lamp-wrong-blood = It only takes black blood, like a Shadekin's.
+wg-dusk-lamp-low-blood = You have too little blood to spare.
+wg-dusk-lamp-not-held = You have to hold it in your hand.

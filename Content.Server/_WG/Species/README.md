@@ -244,7 +244,6 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Content.Server/_HL/Traits/Physical/ShadekinRegenerationSystem.cs`](../../_HL/Traits/Physical/ShadekinRegenerationSystem.cs)
   - ported from HardLight (Shadekin traits)
   - partial, for the wound mend
-  - open wounds outlast the damage, and the regen mends them as Platelet Factories does
 - [`Content.Server/_Impstation/Thaven/ThavenMoodsEui.cs`](../../_Impstation/Thaven/ThavenMoodsEui.cs): ported from HardLight
 - [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): ported from HardLight
 - [`Content.Server/_Mono/Temperature/Systems/TemperatureStatusEffectsSystem.cs`](../../_Mono/Temperature/Systems/TemperatureStatusEffectsSystem.cs): an effect's own probability and conditions count, for an occasional popup

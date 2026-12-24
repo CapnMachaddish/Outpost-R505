@@ -1,4 +1,5 @@
 // WOLFGATE(Species): Shadekin traits, ported from HardLight
+using Content.Shared._NF.Cloning; // WOLFGATE(RaceShadekin)
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.Prototypes;
@@ -10,7 +11,7 @@ namespace Content.Shared._HL.Traits.Physical;
 /// Grants shadekins passive healing of specific damage types while in complete darkness (LightExposure == 0).
 /// </summary>
 [RegisterComponent, AutoGenerateComponentPause]
-public sealed partial class ShadekinRegenerationComponent : Component
+public sealed partial class ShadekinRegenerationComponent : Component, ITransferredByCloning // WOLFGATE(RaceShadekin): a clone keeps the stronger healing of the trait
 {
     /// <summary>
     /// Amount healed per second for each configured damage type.

@@ -176,7 +176,7 @@ public sealed partial class TraitsTab : BoxContainer
         var groups = new Dictionary<string, List<TraitPrototype>>();
         foreach (var trait in _prototype.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)))
         {
-            if (!WGAdultLists.Listed(trait, _entities))
+            if (trait.Retired || !WGAdultLists.Listed(trait, _entities))
                 continue;
 
             var categoryId = trait.Category ?? TraitCategoryPrototype.Default;
@@ -242,7 +242,7 @@ public sealed partial class TraitsTab : BoxContainer
         {
             foreach (var other in trait.MutuallyExclusiveTraits)
             {
-                if (other == trait.ID || !_prototype.HasIndex(other))
+                if (other == trait.ID || trait.Retired || !_prototype.TryIndex(other, out var otherTrait) || otherTrait.Retired)
                     continue;
 
                 AddConflict(trait.ID, other);

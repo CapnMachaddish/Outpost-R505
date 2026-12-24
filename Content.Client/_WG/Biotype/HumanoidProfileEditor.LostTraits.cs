@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Client._WG.Biotype.UI;
 using Content.Shared._WG.Biotype;
 using Content.Shared.Traits;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI;
@@ -17,6 +18,7 @@ public sealed partial class HumanoidProfileEditor
     private string _lostTraitName = string.Empty;
     private readonly HashSet<(int Slot, string Name)> _toldLostTraits = new();
     private WGLostTraitWindow? _lostTraitWindow;
+    private BaseWindow? _noticeBeforeLostTraits;
 
     private void InitializeLostTraits()
     {
@@ -58,8 +60,17 @@ public sealed partial class HumanoidProfileEditor
 
     private void ShowLostTraits()
     {
-        if (_lostTraits.Count == 0 || Profile == null || !VisibleInTree)
+        if (_lostTraits.Count == 0 || Profile == null || !VisibleInTree || _noticeBeforeLostTraits is { IsOpen: true })
             return;
+
+        // Another notice about lost traits is up: this one comes when it is closed.
+        _noticeBeforeLostTraits = UserInterfaceManager.WindowRoot.Children.OfType<BaseWindow>()
+            .FirstOrDefault(window => window.Name == WGLostTraitWindow.NoticeName && window != _lostTraitWindow);
+        if (_noticeBeforeLostTraits != null)
+        {
+            _noticeBeforeLostTraits.OnClose += AfterOtherLostTraitNotice;
+            return;
+        }
 
         var lost = _lostTraits.ToList();
         _lostTraits.Clear();
@@ -68,5 +79,14 @@ public sealed partial class HumanoidProfileEditor
 
         _lostTraitWindow ??= new WGLostTraitWindow();
         _lostTraitWindow.ShowFor(Profile, lost, _prototypeManager);
+    }
+
+    private void AfterOtherLostTraitNotice()
+    {
+        if (_noticeBeforeLostTraits is { } other)
+            other.OnClose -= AfterOtherLostTraitNotice;
+
+        _noticeBeforeLostTraits = null;
+        ShowLostTraits();
     }
 }

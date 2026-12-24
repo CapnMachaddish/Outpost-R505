@@ -144,7 +144,7 @@ public sealed class TraitsUiTest
             Assert.That(naniteTip?.Text, Does.Contain("You must not be"),
                 "The popup should explain the species restriction.");
 
-            var shadekin = entries.First(entry => entry.Trait.ID == "ShadekinRegeneration");
+            var shadekin = entries.First(entry => entry.Trait.ID == "ExtremeShadekinRegeneration");
             Assert.That(shadekin.Visible, Is.True, "A whitelist-blocked trait should still be listed.");
             Assert.That(shadekin.FindControl<CheckBox>("TraitCheckbox")!.Disabled, Is.True,
                 "A whitelist-blocked trait should be disabled.");

@@ -1,3 +1,4 @@
+using Content.Shared._WG.RaceShadekin.SnuffLamp; // WOLFGATE(RaceShadekin)
 using Content.Shared.Audio;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -292,7 +293,7 @@ public abstract partial class SharedPoweredLightSystem : EntitySystem
         switch (lightBulb.State)
         {
             case LightBulbState.Normal:
-                if (powerReceiver.Powered && light.On)
+                if (powerReceiver.Powered && light.On && !HasComp<WGSnuffedLampComponent>(uid)) // WOLFGATE(RaceShadekin): a snuffed lamp is held dark
                 {
                     SetLight(uid, true, lightBulb.Color, light, lightBulb.LightRadius, lightBulb.LightEnergy, lightBulb.LightSoftness);
                     _appearance.SetData(uid, PoweredLightVisuals.BulbState, PoweredLightState.On, appearance);
