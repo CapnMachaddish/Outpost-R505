@@ -98,7 +98,7 @@ public sealed partial class WGRoundSetupWindow
         ? JobName(job.Id) : Text("job-station", ("job", JobName(job.Id)), ("station", job.StationName));
 
     /// <summary>Shows advertised slots and remembers the visitor's requested role.</summary>
-    private bool BuildBrowseRoles(BoxContainer content, WGRoundSetupLobby lobby, bool available)
+    private bool BuildBrowseRoles(BoxContainer content, WGRoundSetupLobby lobby, bool available, string noRoles)
     {
         content.AddChild(Heading("roles"));
         foreach (var role in lobby.Roles)
@@ -106,7 +106,7 @@ public sealed partial class WGRoundSetupWindow
         var choices = lobby.Roles.Where(role => role.CanSelect).ToArray();
         if (choices.Length == 0)
         {
-            content.AddChild(Description("no-roles"));
+            content.AddChild(Description(noRoles));
             _browsedRoles.Remove(lobby.Id);
             return false;
         }

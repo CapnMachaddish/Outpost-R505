@@ -91,7 +91,9 @@ CUSTOM ITEMS, under the worn grid, lists the items in view that their owner name
 
 ## Non-modular edits
 
-- [`Content.Client/Examine/ExamineSystem.cs`](../../../Content.Client/Examine/ExamineSystem.cs): the eye lags a fast ship, which put things the examiner carries off screen
+- [`Content.Client/Examine/ExamineSystem.cs`](../../../Content.Client/Examine/ExamineSystem.cs)
+  - the eye lags a fast ship, which put things the examiner carries off screen
+  - a late answer reopened a tooltip the player had already clicked away
 - [`Content.Server/_White/Examine/ExaminableCharacterSystem.cs`](../../_White/Examine/ExaminableCharacterSystem.cs): the ID card replaces the worn-item lines and their copy in chat, at any range
 
 <!-- WOLFGATE-GENERATED END -->

@@ -785,7 +785,7 @@ public sealed partial class ChatSystem : SharedChatSystem
             // Wrapped message is the result wrapped in an "x says y" string
             string result, wrappedMessage;
             var wgNamed = wgOwnVoice; // WOLFGATE(ChatPortraits): no headshot on a whisper from someone unknown
-            if (data.Range <= WhisperClearRange)
+            if (data.Range <= WhisperClearRange || data.Observer) // WOLFGATE(Ghost): a ghost that hears all heard fragments from 2 to 5 m, and every word from further
             {
                 // Scenario 1: the listener can clearly understand the message
                 result = perceivedMessage;

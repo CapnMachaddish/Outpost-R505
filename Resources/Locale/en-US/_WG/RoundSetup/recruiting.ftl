@@ -6,6 +6,7 @@ wg-round-setup-formed-description = A crew formed mid-round around characters al
 wg-round-setup-formed-create = Form a crew
 wg-round-setup-formed-create-help = You're already in the round, so the crew forms around your current character. Add openings on the Crew page, then invite players or post for crew.
 wg-round-setup-formed-no-ship = This crew has no ship to spawn on yet.
+wg-round-setup-formed-no-ship-lobby = This crew formed during the round and has no ship yet, so you can't spawn with it from the lobby. Ask its leader to pick a ship under Your ship, or join the round first and then join the crew with that character.
 
 wg-round-setup-live-join-help = You join with the character you're playing now. Your ID, job and gear stay as they are; you get the crew radio (:k) and crew ship access.
 wg-round-setup-live-unavailable = Characters already in the round can only join Formed crews and launched Ship crews.

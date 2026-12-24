@@ -87,6 +87,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - engine 291 ignores the sprite-wide GetScreenTexture/RaiseShaderEvent; they are per post-shader now
 - [`Content.Client/Store/Ui/StoreBoundUserInterface.cs`](../../Content.Client/Store/Ui/StoreBoundUserInterface.cs): was never injected, so searching a store threw
 - [`Content.Client/UserInterface/Controls/ListContainer.cs`](../../Content.Client/UserInterface/Controls/ListContainer.cs): rejoin the group, engine v291 drops it when a button leaves the tree
+- [`Content.Client/UserInterface/Systems/Actions/ActionUIController.cs`](../../Content.Client/UserInterface/Systems/Actions/ActionUIController.cs): a click that isn't a drag uses the action, as on the hotbar
 - [`Content.Client/UserInterface/Systems/Admin/AdminUIController.cs`](../../Content.Client/UserInterface/Systems/Admin/AdminUIController.cs): a HUD layout swap rebuilds the button visible
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): an unlimited check warns when the eye lags a long teleport
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs`](../../Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs): Replay seeks and filter changes rebuild the output from scratch.

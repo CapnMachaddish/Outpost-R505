@@ -93,6 +93,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostOrbitWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostPlanetPoiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostPlanetPoiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/GhostRoleRemovalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostRoleRemovalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Ghost/GhostWhisperTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/GhostWhisperTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ghost/PdaActivationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ghost/PdaActivationTest.cs)
 
 ### Localization
@@ -111,6 +112,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
   - the orbit window requests its targets when it opens
 - [`Content.Client/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml.cs`](../../../Content.Client/UserInterface/Systems/Ghost/Widgets/GhostGui.xaml.cs): orbit menu replaces GhostTargetWindow
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests read the orbit list right after changing the world
+- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): a ghost that hears all heard fragments from 2 to 5 m, and every word from further
 - [`Content.Server/Ghost/GhostSystem.cs`](../../Ghost/GhostSystem.cs): the player's client saves the choice for their next ghost
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs)
   - a role already being removed never unregisters again, and its entry broke the count once its body was gone

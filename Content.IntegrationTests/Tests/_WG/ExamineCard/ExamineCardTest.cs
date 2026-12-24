@@ -270,6 +270,18 @@ public sealed class ExamineCardTest
         Assert.That(cards.Shown, Is.EqualTo(1), "the tooltip took the card");
         Assert.That(cards.LastShown?.NsfwText, Is.Null, "no adult content consent, so no adult description");
 
+        // Clicked away before the server answers, it stays away.
+        await client.WaitAssertion(() =>
+        {
+            var examine = client.System<Client.Examine.ExamineSystem>();
+            examine.DoExamine(client.EntMan.GetEntity(net));
+            var popup = (Robust.Client.UserInterface.Controls.Popup) examine.TooltipBox!.Parent!.Parent!;
+            popup.Close();
+            Assert.That(popup.Visible, Is.False);
+        });
+        await pair.RunTicksSync(10);
+        Assert.That(cards.Shown, Is.EqualTo(1), "a late answer reopened a closed tooltip.");
+
         await pair.CleanReturnAsync();
     }
 

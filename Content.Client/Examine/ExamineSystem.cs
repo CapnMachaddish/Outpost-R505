@@ -156,6 +156,11 @@ namespace Content.Client.Examine
             if (ev.Id != 0 && ev.Id != _idCounter)
                 return;
 
+            // WOLFGATE(ExamineCard) START: a late answer reopened a tooltip the player had already clicked away
+            if (ev.Id != 0 && _examineTooltipOpen is { Visible: false })
+                return;
+            // WOLFGATE END
+
             // Tooltips coming in from the server generally prioritize
             // opening at the old tooltip rather than the cursor/another entity,
             // since there's probably one open already if it's coming in from the server.

@@ -186,13 +186,15 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
                         (!lobby.Started || lobby.AllowLateJoin);
         // Members of the crew's company join as their rank, so openings aren't theirs to pick.
         var joinsAsRank = lobby.CanJoinAsRank && lobby.CompanyId != null && lobby.CompanyId == state.OwnCompany && lobby.Scenario != WGRoundScenario.FactionShip;
-        var hasRoles = BuildBrowseRoles(content, lobby, available && !joinsAsRank);
+        // From the lobby a player spawns on the crew's ship, which a crew formed in the round may not have.
+        var noRoles = state.CanJoin && WGRoundSetupPolicy.IsFormed(lobby.Scenario) && lobby.CurrentShip == null ? "formed-no-ship-lobby" : "no-roles";
+        var hasRoles = BuildBrowseRoles(content, lobby, available && !joinsAsRank, noRoles);
         available &= hasRoles || joinsAsRank;
         if (available && live)
             content.AddChild(Description("live-join-help"));
         var disabledReason = !state.CanJoin && !live ? state.CanJoinLive ? "live-unavailable" : "disabled-join" : state.OwnLobby != null ? "disabled-own-crew" :
             lobby.MemberCount >= WGRoundSetupPolicy.MaximumMembers ? "disabled-full" :
-            lobby.Started && !lobby.AllowLateJoin ? "latejoin-closed" : "no-roles";
+            lobby.Started && !lobby.AllowLateJoin ? "latejoin-closed" : noRoles;
         if (available && NeedsJoinWarning(lobby))
             content.AddChild(JoinWarning());
         var companyMember = lobby.CompanyId != null && lobby.CompanyId == state.OwnCompany;

@@ -39,6 +39,7 @@ is left in it stays for the others. Going to cryo reopens the job as before.
 
 - [`Content.IntegrationTests/Tests/_WG/StationRoles/WGClockOutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/StationRoles/WGClockOutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/StationRoles/WGStationSalaryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/StationRoles/WGStationSalaryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/StationRoles/WGTsfEnlistedRanksTest.cs`](../../../Content.IntegrationTests/Tests/_WG/StationRoles/WGTsfEnlistedRanksTest.cs)
 
 ### Prototypes
 
@@ -72,6 +73,7 @@ is left in it stays for the others. Going to cryo reopens the job as before.
 - [`Resources/Prototypes/_Mono/Loadouts/MMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MMC/universal_groups.yml): more choice, from the mercenary lists
 - [`Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/rank_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/rank_groups.yml): a second E-8 choice
 - [`Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/ranks_tsfmc_ftl.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/ranks_tsfmc_ftl.yml): a second E-8 choice for fireteam leaders
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/ranks_tsfmc_marine.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/Specifics/Ranks/ranks_tsfmc_marine.yml): engineers pick from this ladder too, so their hours count
 - [`Resources/Prototypes/_Mono/Outpost/caelestinus.yml`](../../../Resources/Prototypes/_Mono/Outpost/caelestinus.yml): a few mercenaries may start on Caelestinus
 - [`Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml): open again, as the TSF contractor is
 - [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/civilian.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/civilian.yml): open again at Helios

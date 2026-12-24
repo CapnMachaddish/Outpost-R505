@@ -50,8 +50,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobSecurityOfficer
+      !type:WGCombinedRoleTimeRequirement # WOLFGATE(StationRoles): engineers pick from this ladder too, so their hours count
+      roles: [ JobSecurityOfficer, JobTsfEngineer ]
       time: 36000 # 10hr
 
 - type: loadoutEffectGroup
@@ -59,8 +59,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobSecurityOfficer
+      !type:WGCombinedRoleTimeRequirement # WOLFGATE(StationRoles): engineers pick from this ladder too, so their hours count
+      roles: [ JobSecurityOfficer, JobTsfEngineer ]
       time: 108000 # 30hr
 
 - type: loadoutEffectGroup
@@ -68,8 +68,8 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobSecurityOfficer
+      !type:WGCombinedRoleTimeRequirement # WOLFGATE(StationRoles): engineers pick from this ladder too, so their hours count
+      roles: [ JobSecurityOfficer, JobTsfEngineer ]
       time: 180000 # 50hr
 
 - type: loadoutEffectGroup
@@ -77,6 +77,6 @@
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
-      !type:RoleTimeRequirement
-      role: JobSecurityOfficer
+      !type:WGCombinedRoleTimeRequirement # WOLFGATE(StationRoles): engineers pick from this ladder too, so their hours count
+      roles: [ JobSecurityOfficer, JobTsfEngineer ]
       time: 270000 # 75hr
