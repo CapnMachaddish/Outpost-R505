@@ -6,3 +6,15 @@
   components:
   - type: Speech
     speechVerb: Felinid
+  # WOLFGATE(RaceFelinid) START: perches, mouseholes, catnaps and pushing things off tables
+  - type: WGPercher
+  - type: WGPerchClimber
+  - type: WGMouser
+    prey:
+    - MobMouse
+    - MobMouse1
+    - MobMouse2
+    - MobCockroach
+  - type: WGCatnap
+  - type: WGKnockOff
+  # WOLFGATE END

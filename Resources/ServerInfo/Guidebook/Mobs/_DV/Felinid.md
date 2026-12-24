@@ -31,3 +31,32 @@
 
   This species lands softer when dropping from high altitudes. (In layman's terms, they have a higher distance where falling does not hurt or stun them.)
 
+  ## Up High
+
+  Right-click a locker, a closet or a vending machine and choose Climb on top. It takes 2 seconds and both hands empty.
+
+  - You can talk, eat, look around and nap up there. You can't walk, shoot, swing, shove or throw, and you are no harder to hit.
+  - A movement key gets you down, where you came up.
+  - Anyone can shake you off in 2 seconds. Opening the locker does it too, and so does a shove that lands.
+
+  ## Waiting at a Mousehole
+
+  Right-click an air vent, a disposal unit or the edge of a cavern mouth and choose Wait for a mouse. You need an empty hand.
+
+  - Sit still for 20 to 60 seconds. When your ears twitch, you have 2 seconds to click the alert.
+  - You get a live mouse or cockroach. Eat it, cook it, or right-click someone with it in your hand to leave it at their feet.
+  - It sells for nothing and can't be butchered or ground. No ghost is offered to play it.
+  - You wait 10 minutes after a catch, and longer while it lives. The spot is empty for 15 minutes.
+
+  ## Catnaps
+
+  Use Catnap by a lit hearth, in a duffel bag or on top of a locker. Right-click someone who sits to ask for their lap.
+
+  - After a minute by a hearth, in a bag or in a lap you start to feel comfortable, and so does the owner of the lap. It stops at the same limit as a hearth, after about 5 minutes.
+  - You are asleep: you can't see or talk, and any touch wakes you. A movement key does as well. You can't nap off a knockdown.
+  - The owner of the lap has to agree each time, and can end it by clicking the alert, touching you or standing up.
+
+  ## Knocking Things Off Tables
+
+  Right-click a small item on a table and choose Knock it off. It lands on the floor beside the table, and chat tells everyone near that it was you. Open cups, glasses and beakers spill everything in them, and glass breaks. Closed ones land whole. You can do it every 3 seconds.
+

@@ -315,6 +315,10 @@ public sealed partial class CargoSystem
     /// <returns>true if <paramref name="entity"/> is a valid item for the bounty entry, otherwise false</returns>
     public bool IsValidBountyEntry(EntityUid entity, CargoBountyItemEntry entry)
     {
+        // WOLFGATE(RaceFelinid): what a Felinid catches at a vent is worth nothing
+        if (HasComp<Content.Server._WG.RaceFelinid.Mousehole.WGFelinidCatchComponent>(entity))
+            return false;
+
         if (!_whitelist.IsValid(entry.Whitelist, entity))
             return false;
 
