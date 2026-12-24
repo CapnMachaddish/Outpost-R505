@@ -432,7 +432,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         if (_avoidEnts.Count == 0)
             return new(null, false);
 
-        var shipPos = ctx.ShipPos.Position;
+        // WOLFGATE(Shuttles): the circle sits on the middle of the hull, not on a grid origin that can lie well off it
+        // var shipPos = ctx.ShipPos.Position;
+        var shipPos = WgHullCentre(ctx.ShipUid, ctx.ShipGrid);
         var shipVel = ctx.ShipBody.LinearVelocity;
         // we have to take radius so that if we rotate it doesn't clip us into the obstacle
         var shipRadius = ctx.ShipGrid.LocalAABB.Size.Length() / 2f + config.EvasionBuffer;

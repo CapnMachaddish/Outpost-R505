@@ -30,7 +30,7 @@ public sealed partial class ShipSteeringSystem
         }
 
         var ownBox = ship.Comp.LocalAABB;
-        var centre = Vector2.Transform(ownBox.Center, _transform.GetWorldMatrix(ship.Owner));
+        var centre = WgHullCentre(ship.Owner, ship.Comp);
         var local = Vector2.Transform(centre, _transform.GetInvWorldMatrix(target));
         // Within the hull's bounds already, such as a station's bay: there is no side to stop at, so fly to the point.
         if (targetComp.LocalAABB.Contains(local))
