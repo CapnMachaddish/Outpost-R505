@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Farming;
+using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Temperature.Systems;
 using Content.Shared._WG.Cooking;
@@ -308,13 +309,13 @@ public sealed partial class WGMealSystem : EntitySystem
                 case WGMealTrait.Cooling:
                     if (TryComp<TemperatureComponent>(uid, out var temp))
                     {
-                        var target = 310.15f; // normal body temperature
+                        var target = NormalTemperature(uid);
                         var cold = temp.CurrentTemperature < target - 2f;
                         var hot = temp.CurrentTemperature > target + 2f;
                         if (trait == WGMealTrait.Warming && cold)
-                            _temperature.ForceChangeTemperature(uid, temp.CurrentTemperature + 0.6f * s, temp);
+                            _temperature.ForceChangeTemperature(uid, MathF.Min(target, temp.CurrentTemperature + 0.6f * s), temp);
                         else if (trait == WGMealTrait.Cooling && hot)
-                            _temperature.ForceChangeTemperature(uid, temp.CurrentTemperature - 0.6f * s, temp);
+                            _temperature.ForceChangeTemperature(uid, MathF.Max(target, temp.CurrentTemperature - 0.6f * s), temp);
                     }
                     break;
                 default:
@@ -322,6 +323,12 @@ public sealed partial class WGMealSystem : EntitySystem
                     break;
             }
         }
+    }
+
+    /// <summary>The temperature a body keeps itself at, which a warming or cooling meal brings it back to. An Avali's is below freezing.</summary>
+    public float NormalTemperature(EntityUid uid)
+    {
+        return TryComp<ThermalRegulatorComponent>(uid, out var regulator) ? regulator.NormalBodyTemperature : 310.15f;
     }
 
     private void OnRefreshSpeed(Entity<WGWellFedComponent> ent, ref RefreshMovementSpeedModifiersEvent args)

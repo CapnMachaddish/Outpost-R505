@@ -163,6 +163,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml)
   - synths and IPCs understand each other
   - without its slot the tongue came out and never went back in
+  - the description now says that it charges the battery
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml)
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcArm must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcHand must stay FIRST

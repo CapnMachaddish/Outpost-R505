@@ -12,17 +12,8 @@
 
   <!-- WOLFGATE: wording -->Felionoids can run [color=lightgreen]25%[/color] faster than humans [color=yellow]when not wearing shoes[/color], and [color=lightgreen]5%[/color] faster when wearing shoes.
 
-  Felionoids are also more vulnerable to damage:
-  - They fall into a critical state at [color=red]85[/color] points of damage.
-  - They die at [color=red]170[/color] points of damage.
-
-  ## Weapon Knockback
-  Felionoids will find that large caliber weapons will push them around. They receive [color=yellow]Stun Damage[/color] for every shot fired from a large caliber weapon.
-  
-  In general, the weapons that will give you knockback are [color=yellow]Rifles, Sniper Rifles, Shotguns, LMGs, HMGs, and Grenade Launchers.[/color]
-
-  <!-- WOLFGATE: typo -->Look out especially on Rocket launchers, since they are recoilless, you will actually get [color=red]pulled forward with the rocket[/color] for a short distance.
-  - The safest weapons to use that will give you no knockback are [color=green]Pistols and SMGs[/color].
-  - No slips can help mitigate some of the knockback from firing weapons, but not all of it!
-  - Also keep in mind that any stamina resistance you have DOES work to reduce the stamina damage from these weapons.
-
+  <!-- WOLFGATE(Species): what the species can do -->They also share a few habits with cats:
+<!-- WOLFGATE(Species): hairballs -->  - They can cough up a hairball to clear some of the chemicals from their blood.
+<!-- WOLFGATE(Species): eating mice -->  - They can eat mice and rats they have picked up. It feeds them and readies another hairball.
+<!-- WOLFGATE(Species): silent bare feet -->  - They walk silently while barefoot.
+<!-- WOLFGATE(Species): diet -->  - They can eat raw meat, but Theobromine (Chocolate, Tea, Coffee) and Allicin (Onion, Garlic) poison them.

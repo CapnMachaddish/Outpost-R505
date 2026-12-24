@@ -18,6 +18,6 @@
     <GuideEntityEmbed Entity="WallWeb" Caption=""/>
   </Box>
 
-  Arachnids can create Websilk at the cost of getting more hungry. They (and only they) can craft bundles of websilk into various items from clothing and shields to entire walls.
+  Arachnids can create Websilk at the cost of getting more hungry. They can craft bundles of websilk into various items from clothing and shields to entire walls. Anyone with the Bionic Spinneret trait can do the same.
 
 

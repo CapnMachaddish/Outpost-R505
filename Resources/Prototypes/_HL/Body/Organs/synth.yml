@@ -155,7 +155,7 @@
   parent: [BaseSynthOrgan, WGWolfmedOrganStomach]
   name: synth stomach
   suffix: Synth
-  description: "A Synth stomach. It can convert minerals to nutriment and nutriment to nanites."
+  description: "A Synth stomach. It turns nutriment into battery charge." # WOLFGATE(Synthetics): the description now says that it charges the battery
   components:
   # WOLFGATE(Wolfmed): a destroyed synth organ leaves mechanical damage; a chassis part takes no internal bleeding, so the organic wound left nothing
   - type: WolfmedOrgan

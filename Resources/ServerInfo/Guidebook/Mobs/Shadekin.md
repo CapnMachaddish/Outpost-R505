@@ -6,20 +6,19 @@
   Forced to live in realspace due to their condition, Shadekins are curious creatures of a realm called the Dark. Sadly, due to their BlackEye condition, they are forced to live and adapt with us.
   
   - Receive [color=#ffa500]20% more heat damage[/color] and [color=#1e90ff]25% less cold damage[/color] and [color=#1e90ff]85% less cellular damage[/color].
-  - Receive [color=#ffa500]150% more bloodloss damage[/color] and [color=#ffa500]30% more radiation damage[/color] and [color=#1e90ff]25% less shock damage[/color].
+  - Receive [color=#ffa500]25% more bloodloss damage[/color] and [color=#ffa500]30% more radiation damage[/color] and [color=#1e90ff]25% less shock damage[/color].
   - They do not breathe and thus require no air.
-  - Flash stun time is doubled.
   - Deal [color=red]5[/color] slashing damage with claws.
 
   [color=yellow]Light Exposure: Dark[/color]
-  - Passive Regeneration is buffed.
   - Nightvision.
+  - The dark heals wounds only with the Dark Healing or Extreme Dark Healing trait.
 
   [color=yellow]Light Exposure: Low[/color]
   - No Buffs/Nerfs.
 
   [color=yellow]Light Exposure: Annoying[/color]
-  - Passive Regeneration is disabled.
+  - No Buffs/Nerfs.
 
   [color=yellow]Light Exposure: High[/color]
   - Heavy Slowdown.

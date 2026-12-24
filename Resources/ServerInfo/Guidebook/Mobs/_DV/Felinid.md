@@ -20,14 +20,12 @@
   - Uses their claws to do Slashing damage and Piercing damage.
   - Can walk completely silently, but only while barefooted.
 <!-- WOLFGATE(Augments): the species avoids floor traps by nature -->  - Mines, mousetraps and other floor traps don't go off under them, and they don't slip on wet floors. This works in any footwear. Xenonid eggs and resin traps still work on them. They can't buy the sole sensors augment.
-  - Immunity to the OwOnavirus disease.
 
   ## Drawbacks
 
   - Takes 10% more Blunt and Slash damage.
   - Are easily shoved, pushed and carried around by every other morphotype due to their small size.
   - They are weaker and struggle to carry and pull things due to their small size. They are unable to carry an Oni.
-  - They have slightly less stamina than Humans.
 
   ## Soft Paws
 

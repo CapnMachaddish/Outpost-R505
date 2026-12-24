@@ -8,6 +8,13 @@
     <GuideEntityEmbed Entity="WGMobCanine" Caption="Canine"/>
   </Box>
 
+  ## Living as One
+
+  - Chocolate, tea, coffee, onion and garlic poison you. Raw meat is safe.
+  - You see in dog colours, so red and green look alike. You can turn this off in the accessibility options.
+  - Your fur slows down heat loss, so you last longer in the cold.
+  - You take 10% more Heat damage.
+
   ## Pack and Duty
 
   Canines and Vulpkanin have the same build and the same language, and most get along, but they are two peoples. A Canine is brought up to choose: a crew, a ship, a handful of people who are theirs. Once chosen, those people are fed first, watched over while they sleep and looked for when they go missing. A Canine without anyone to look after is thought of as unlucky, not free.

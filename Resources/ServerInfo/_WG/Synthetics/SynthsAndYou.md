@@ -16,7 +16,7 @@ You do not need surgery for most of it. You need a few tools, a free pair of han
 
 A synthetic is anyone with the **Synthetic** biotype, which a player picks in the character creator for any species, plus every IPC and Synth. It looks like whatever species it is. Underneath it is a chassis: hydraulic fluid instead of blood, a power cell, a coolant pump, and a positronic core or CCU where the brain would be.
 
-No medicine, topical, reagent or injection does anything to a chassis. A synth never bleeds out, never suffocates and never gets infected. It leaks, overheats, shorts and runs flat instead.
+Medicine does nothing to a chassis, whether it is a topical, a pill or an injection. The Synth species is the one exception: it digests what it swallows, and swallowed **nanites** repair it. More than about 10 units is an overdose. A synth never bleeds out, never suffocates and never gets infected. It leaks, overheats, shorts and runs flat instead.
 
 Painkillers do nothing either. A synth's "pain" is sensor load: damage readings piling up in its diagnostics, which a reboot clears (see the end of this page). It is not a reason to reach for a pen.
 

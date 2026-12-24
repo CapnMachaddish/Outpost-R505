@@ -18,6 +18,8 @@
 
   They use their claws for unarmed attacks, dealing [color=#ec3a3a]Slashing[/color] damage.
 
+  They can eat raw meat, but [color=#ec3a3a]get poisoned by Theobromine (Chocolate, Tea, Coffee) and Allicin (Onion, Garlic)[/color].
+
   Tajara burn through energy quickly. They [color=#ec3a3a]have a smaller stamina pool and recover it more slowly[/color], and they [color=#ec3a3a]get hungry about 16% faster[/color].
 
   Thanks to their innate agility, they [color=#1e90ff]take reduced damage from impacts or falls[/color], and their soft feet allow them to [color=#1e90ff]walk shoeless without making noise[/color].

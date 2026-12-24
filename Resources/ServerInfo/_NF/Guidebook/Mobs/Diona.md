@@ -7,7 +7,7 @@
   They can wear shoes and are not slowed by Kudzu.
   They get hungry and thirsty slower.
   Being so sturdy, they can withstand the shock from FTL jumps without falling to the ground.
-  Their "blood" is tree sap and can't be metabolised from Iron.
+  Their "blood" is tree sap and can't be metabolised from Iron. E-Z Nutrient restores it, and it regenerates while they stand in bright light.
   Being plants, Weed Killer poisons them, while Robust Harvest heals them (but not without risk when overused!)
 
   They take [color=#1e90ff]30% less Blunt damage, 20% less Slash damage, and 10% less Piercing damage[/color];

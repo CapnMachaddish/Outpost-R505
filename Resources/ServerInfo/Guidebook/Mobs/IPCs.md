@@ -1,6 +1,6 @@
   # I.P.C.
   <GuideEntityEmbed Entity="MobIPCDummy" Caption="I.P.C."/>
-  An IPC (short for Integrated Positronic Chassis) is a type of sentient robot and is considered an [color=yellow]independent individual[/color], meaning [color=red]they are not guided by any laws of robotics[/color]. IPCs cannot be hacked by Emags because they do not have to follow any predefined directives in their system. [color=red]IPCs are silicon-based beings, so doctors do not have the skills to repair them.[/color]
+  An IPC (short for Integrated Positronic Chassis) is a type of sentient robot and is considered an [color=yellow]independent individual[/color], meaning [color=red]they are not guided by any laws of robotics[/color]. IPCs cannot be hacked by Emags because they do not have to follow any predefined directives in their system. [color=red]IPCs are silicon-based beings, so medicine does nothing for them.[/color] They are repaired with tools, and any medic can learn how from [Synths and You](WGSynthsAndYou).
 
   <Box>
     <GuideEntityEmbed Entity="PositronicBrain" Caption="Positronic Brain"/>
@@ -29,6 +29,16 @@
   IPCs do **not** use external radios because they already have one built in. They only need to get an encryption key from a radio. By clicking on an IPC with a [color=yellow]wire cutter[/color], you can remove their keys.
   You can find new keys around the station or remove one from a sector radio using a [color=yellow]screwdriver[/color].
 
+  Shortband ([color=#CC6633]:d[/color]) is built in. It needs no key and stays when your keys are cut out, but it only reaches radios nearby.
+
+  ## Your Chassis
+  The [color=yellow]Chassis panel[/color] action shows all your parts and components, with the controls for them. It works even while you are downed. [Synths and You](WGSynthsAndYou) explains the rest of it.
+
+  - [color=yellow]Low power:[/color] with an empty or missing power cell you stay awake, but you crawl and only one arm works. Right-click yourself to route power to the other arm. A charged cell puts everything back to normal.
+  - [color=yellow]Loose limbs:[/color] your limbs come off more easily than flesh ones, but they never rot. Click a limb on your body to put it back. It stays slow and clumsy until its joint is repaired with a cable coil.
+  - [color=yellow]Isolating a limb:[/color] the panel can cut the servos and sensors in an arm, hand, leg or foot. The limb stops hurting and stops working until you restore it. Damage to it still counts.
+  - [color=yellow]Overclocking:[/color] you move about a quarter faster, but you drain power several times as fast and heat up. Keep it on and you throw sparks and short out your limbs. It won't start on low power.
+
   ## Repairing
   <Box HorizontalAlignment="Stretch">
     <GuideEntityEmbed Entity="WelderIndustrialAdvanced" Caption="Welder"/>
@@ -36,14 +46,18 @@
   </Box>
   <Box HorizontalAlignment="Stretch">
     <GuideEntityEmbed Entity="CableApcStack" Caption="Cables (any type)"/>
-    Cables can be used to repair [color=yellow]Burns[/color] and [color=yellow]Radiation[/color].
+    Cables can be used to repair [color=yellow]electrical burns[/color].
+  </Box>
+  <Box HorizontalAlignment="Stretch">
+    <GuideEntityEmbed Entity="WGOrganRadCollector" Caption="Radiation Collector"/>
+    [color=yellow]Radiation[/color] fills a collector in the torso. When it is full, open the chassis bay, pull it out and let it vent for about a minute.
   </Box>
   <Box HorizontalAlignment="Stretch">
     <GuideEntityEmbed Entity="SheetGlass" Caption="Glass Sheets (any type)"/>
     Glass Sheets can be used to repair [color=yellow]Blindness[/color].
   </Box>
   <Box HorizontalAlignment="Stretch">
-    In the event an IPC dies, after being fully repaired, it should be restarted using the [color=yellow]"Restart"[/color] button (located by right-clicking).
+    In the event an IPC dies, after being fully repaired, it should be restarted using the [color=yellow]"Reboot"[/color] button (located by right-clicking).
 
     [color=red]NEVER ELECTROCUTE AN IPC with a defibrillator or in any other way while it is dead, as this will cause the battery to discharge energy rays outward![/color]
   </Box>

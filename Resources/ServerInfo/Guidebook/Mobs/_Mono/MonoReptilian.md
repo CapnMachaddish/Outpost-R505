@@ -24,7 +24,7 @@
   - Stage 1 - [color=#FFA500]11 slash damage.[/color] [color=#FFDEAD]Gun spread is increased by 10%, Handheld weapon damage is decreased by 5%[/color]
   - Stage 2 - [color=#FFA500]13 slash damage, 2 piercing damage.[/color] [color=#FFDEAD]Gun spread is increased by 25%, Handheld weapon damage is decreased by 13%.[/color] Starting from this stage, you are capable of wideswinging with your claws
   - Stage 3 - [color=#FFA500]15 slash damage, 5 piercing damage.[/color] [color=#FFDEAD]Gun spread is increased by 45%, Handheld weapon damage is decreased by 25%[/color]
-  - Stage 4 - [color=#FFA500]18 slash damage, 12 piercing damage.[/color] [color=#FFDEAD]You are not capable of using all guns but bows anymore, Handheld weapon damage is decreased by 50%.[/color]
+<!-- WOLFGATE(Species): huge claws widen gun spread -->  - Stage 4 - [color=#FFA500]18 slash damage, 12 piercing damage.[/color] [color=#FFDEAD]Gun spread is increased by 65%, Handheld weapon damage is decreased by 50%.[/color]
 
   ### Cutting Claws
 
@@ -44,12 +44,12 @@
   ## Temperature
 
   Due to being cold-blooded, they are not capable of generating enough heat to sustain themselves in the [color=#4169E1]20C[/color] environment.
-  Temperatures lower than [color=#4169E1]22C[/color] are extremely dangerous for them! They will start getting [color=#FF0000]drowsy and start periodically falling unconscious[/color].
-  However, they receive small regeneration and speed boost if they manage to sustain body temperature higher than [color=#FFA500]47C[/color].
+<!-- WOLFGATE(Species): what each body temperature does -->  When their body drops below [color=#4169E1]25C[/color], they slow down. Colder still, they get woozy and their speech suffers. Below [color=#4169E1]12C[/color] they get [color=#FF0000]drowsy and start periodically falling unconscious[/color], and below [color=#4169E1]-33C[/color] the cold wounds them.
+<!-- WOLFGATE(Species): where the boost starts -->  However, they receive small regeneration and speed boost if they manage to sustain body temperature higher than [color=#FFA500]49C[/color].
 
   ### Heating up
 
-  - Welders, emergency flares and campfires are now capable of heating up humanoids, including Reptilians.
+<!-- WOLFGATE(Species): a campfire is too cool for the boost -->  - A lit welder or emergency flare in hand warms a Reptilian. In room air, even two at once aren't enough for the boost. A campfire keeps off the cold, but stops at about [color=#FFA500]38C[/color].
   <Box>
     <GuideEntityEmbed Entity="Welder" Caption=""/>
     <GuideEntityEmbed Entity="Flare" Caption=""/>

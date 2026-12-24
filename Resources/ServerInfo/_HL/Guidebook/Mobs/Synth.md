@@ -19,6 +19,8 @@
   - To refill a Synth faster, use a [color=yellow]hydraulic fluid pack[/color], an IV or the autodoc.
   - They receive [color=#8147ff]40% more Shock damage[/color], [color=#B9BF93]25% less Blunt damage[/color], [color=#B9BF93]10% less Slash damage[/color], [color=#ffa500]5% more Piercing damage[/color], [color=#B9BF93]15% less Heat damage[/color], [color=#1e90ff]40% less Cold damage[/color], and [color=#B9BF93]20% less Radiation damage[/color].
   - Attacks do a Synth [color=#B9BF93]no Poison damage[/color], but poison it [color=red]swallows[/color] still hurts. It is [color=#C8FF75]not immune to Cellular damage[/color].
+  - Vacuum [color=red]hurts[/color] a Synth. They don't need air, but low pressure deals Blunt damage without a pressure suit.
+  - They have a built-in radio on the [color=#1fb0ff]Trinary[/color] channel, which only Synths have.
   - EMPs are [color=red]dangerous[/color] but not lethal, capable of [color=yellow]completely depleting their internal battery[/color], and they also cause temporary movement impairment and blindness.
 
   <Box>

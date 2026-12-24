@@ -4,7 +4,7 @@
     <GuideEntityEmbed Entity="MobDwarf" Caption=""/>
   </Box>
 
-  An industrious species, dwarves are similar to humans in most respect, but tolerate alcohol better and are healed by it.
+  An industrious species, dwarves are similar to humans in most respect, but tolerate alcohol better and are healed by it. They suffocate twice as fast.
 
   <Box>
     <GuideEntityEmbed Entity="WallRockChromiteDiamond" Caption=""/>

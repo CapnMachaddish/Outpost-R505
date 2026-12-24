@@ -861,9 +861,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/Shaders/displacement.yml`](../../Resources/Prototypes/Shaders/displacement.yml): wizden#38042, displacement without the stencil test, which hid displaced layers in UI sprite views
 - [`Resources/Prototypes/Tiles/floors.yml`](../../Resources/Prototypes/Tiles/floors.yml): ships have ordinary plating, where brass floors could not be laid
 - [`Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.md`](../../Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.md): typo
-- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md)
-  - wording
-  - typo
+- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md): wording
 - [`Resources/ServerInfo/Rules.txt`](../../Resources/ServerInfo/Rules.txt): Monolith renamed to Wolfgate in the intro and section headings (#19), erotic roleplay rule removed; the file is unused (server.rules_file is MonolithRuleset).
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/autumn.yml`](../../Resources/SharedMaps/_Mono/Shuttles/Civilian/autumn.yml): Mapped directional fans on the two outer side airlocks, which vented the bridge to space.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml`](../../Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml)

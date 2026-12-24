@@ -10,17 +10,15 @@
 
   ## Racial Features
 
-  - Receive [color=#ffa500]40% more fire damage[/color] and [color=#1e90ff]40% less cold damage[/color].
+  - Receive [color=#ffa500]50% more fire damage[/color] and [color=#1e90ff]50% less cold damage[/color].
   - Can stand in temperatures of up to [color=#1e90ff]-50c before taking cold damage[/color].
   - Deal [color=red]6.25[/color] slashing damage with claws.
   - Can fly in Zero-G.
-  - Slightly faster.
   - [color=#ffbc48]Nanite Technology![/color] Can encase themselves in a [color=#ffbc48]Nanite Shell[/color] for up to a minute. It holds their bleeding and slowly mends wounds, but they can't move in it and it does not soften a hit.
-  - 2x Hunger rate, stay fed!
-  - Can only eat meat-related food items (including organs) and pills.
+  - Get hungry about two thirds faster than a human, stay fed!
+  - Can eat raw meat and organs, on top of everything a human eats.
   - Heal airloss from Ammonia and Amoxla but..
   - ..Saline, Dex and Dex+ is lethal to you. Remember to remind doctors about it!
-  - Fall into crit at 90 and dead at 180.
 
   ## Feathers
   <Box>

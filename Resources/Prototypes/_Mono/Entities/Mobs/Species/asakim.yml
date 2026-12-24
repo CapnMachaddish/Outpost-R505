@@ -17,7 +17,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.7
     baseSprintSpeed : 4.65
-    weightlessAcceleration: 1.5 # Slightly more manueverable in space.
+    # Slightly more manueverable in space.
+    baseWeightlessAcceleration: 1.5 # WOLFGATE(Species): the value without base is overwritten at spawn
   - type: ClothingSlowResistance
     modifier: 0.2 # Slowed down by clothing less.
   - type: Fixtures

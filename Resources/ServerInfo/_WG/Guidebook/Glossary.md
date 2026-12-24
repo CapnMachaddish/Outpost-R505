@@ -93,7 +93,7 @@ Words and short forms you will meet on this server. On other pages, the first ti
 - **Sepsis**: Infection spread through the whole body. Septic shock knocks the patient unconscious; spaceacillin treats it.
 - **Shipyard console**: The console that buys and sells ships with your ID card inserted. Selling a docked, empty ship returns roughly 75% of its value.
 - **Ship deed**: Proof that you own a ship. Flying, selling or breaking a ship without its deed is hull theft under the Common Writ.
-- **Shortband**: The short-range traffic radio channel, built into every headset and reaching about 750 m.
+- **Shortband**: The short-range traffic radio channel, built into every headset and reaching about 1500 m.
 - **Shuttle console**: A ship's helm. Swipe your ID to unlock it; it shows the radar and handles docking.
 - **SSD**: A player who has disconnected and left their character asleep. Drag them into a cryopod so they are not robbed and can come back later.
 - **Suit sensors**: Report your condition to crew monitors, set to off, binary, vitals or coordinates.

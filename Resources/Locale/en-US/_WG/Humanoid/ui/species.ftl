@@ -2,28 +2,28 @@
 wg-creator-species-tab = Species
 wg-creator-species-heading = Pick a species
 
-# One line per species, key facts only. Everything here is drawn from the species' own damage
+# One line per species, key facts only, under its prototype ID in lower case. Everything here is drawn from the species' own damage
 # modifiers, organs and components, so keep it in step with those if they change.
-species-summary-human = The baseline. No resistances, no weaknesses.
+species-summary-human = The baseline. No resistances, no weaknesses. Quick hands.
 species-summary-arachnid = Spins websilk and crafts with it. Two extra pockets. Suffocates faster.
-species-summary-avali = Ammonia raptor. Shrugs off cold, burns fast. Meat only, and eats double.
+species-summary-avali = Ammonia raptor. Shrugs off cold, burns fast. Gets hungry faster.
 species-summary-wgcanine = Keeps a pack: howls across a ship, stands guard, drags friends home. You pick the snout.
 species-summary-chitinid = Chitin shell. Shrugs off radiation, hates cold. Needles will not go through.
 species-summary-diona = Plant. Tough against blows, catches fire easily. Splits into nymphs.
-species-summary-dwarf = Sees ore through rock. Human durability otherwise.
+species-summary-dwarf = Sees ore through rock. Healed by alcohol. Suffocates faster.
 species-summary-felinid = Small and weak. Takes more slash and blunt damage. Silent on bare feet. Claws.
 species-summary-felionoid = Silent on bare paws. Human durability.
 species-summary-feroxi = Tough build, cuts hurt more. Never needs to drink.
 species-summary-goblin = Small and poison hardy. Rummages bins. Sets off every mousetrap.
 species-summary-harpy = Sings. Flies where there is altitude. Takes more brute.
 species-summary-ipc = Machine. No air, no food, runs on a power cell. Shock does double.
-species-summary-moth = Eats cloth, not food. Flies. Burns easily.
+species-summary-moth = Eats cloth as well as food. Flies. Burns easily.
 species-summary-oni = Hits hard in melee, poor with guns. Takes less brute.
 species-summary-reptilian = Cold blooded. Handles heat, suffers in cold. Claws.
 species-summary-resomi = Tiny and fragile. Built for deep cold, overheats easily. Fits in a duffelbag.
-species-summary-rodentia = Small and squishy. Crawls under tables. Sets off every mousetrap.
-species-summary-shadekin = Does not breathe. Stronger in the dark, bleeds badly. Claws.
-species-summary-skrell = Handles heat and cold. Brittle under blows. Drinks twice as much.
+species-summary-rodentia = Small and squishy. Hides under tables. Sets off every mousetrap.
+species-summary-shadekin = Does not breathe. Sees in the dark, slowed by bright light. Bleeds badly. Claws.
+species-summary-skrell = Handles heat and cold. Brittle under blows. Gets thirsty fast.
 species-summary-slimeperson = Squishy. Shrugs off blows, splits under blades. Hates cold. Holds items inside.
 species-summary-synth = Android. No air or food, runs on a battery. Shock hurts. No cloning.
 species-summary-tajaran = Furred and built for cold. Fragile. Silent on bare paws.

@@ -105,6 +105,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Species/SpeciesSettingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/SpeciesSettingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/WaggingTailLayersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/WaggingTailLayersTest.cs)
 
 ### Prototypes
@@ -450,7 +451,9 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Locale/en-US/_Starlight/markings/shadekin.ftl`](../../../Resources/Locale/en-US/_Starlight/markings/shadekin.ftl): ported from HardLight
 - [`Resources/Locale/en-US/_Starlight/markings/vulpkanin.ftl`](../../../Resources/Locale/en-US/_Starlight/markings/vulpkanin.ftl): ported from HardLight
 - [`Resources/Locale/en-US/_Starlight/reagents/biological.ftl`](../../../Resources/Locale/en-US/_Starlight/reagents/biological.ftl): ported from HardLight
-- [`Resources/Locale/en-US/_Starlight/species/shadekin.ftl`](../../../Resources/Locale/en-US/_Starlight/species/shadekin.ftl): ported from HardLight
+- [`Resources/Locale/en-US/_Starlight/species/shadekin.ftl`](../../../Resources/Locale/en-US/_Starlight/species/shadekin.ftl)
+  - ported from HardLight
+  - the dark heals nothing without a trait
 - [`Resources/Locale/en-US/_Starlight/species/species.ftl`](../../../Resources/Locale/en-US/_Starlight/species/species.ftl): ported from HardLight
 - [`Resources/Locale/en-US/Floof/markings/reptilian.ftl`](../../../Resources/Locale/en-US/Floof/markings/reptilian.ftl): ported from HardLight
 - [`Resources/Locale/en-US/markings/anthro.ftl`](../../../Resources/Locale/en-US/markings/anthro.ftl): ported from HardLight
@@ -465,6 +468,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_CD/Entities/Mobs/Customization/Markings/synthetic.yml`](../../../Resources/Prototypes/_CD/Entities/Mobs/Customization/Markings/synthetic.yml): ported from HardLight
 - [`Resources/Prototypes/_DEN/SoundsCollections/Shadowkin/laughs.yml`](../../../Resources/Prototypes/_DEN/SoundsCollections/Shadowkin/laughs.yml): ported from HardLight
 - [`Resources/Prototypes/_DEN/SoundsCollections/Shadowkin/screams.yml`](../../../Resources/Prototypes/_DEN/SoundsCollections/Shadowkin/screams.yml): ported from HardLight
+- [`Resources/Prototypes/_DV/Actions/types.yml`](../../../Resources/Prototypes/_DV/Actions/types.yml): it only works from on top of one
 - [`Resources/Prototypes/_DV/Body/Prototypes/avali.yml`](../../../Resources/Prototypes/_DV/Body/Prototypes/avali.yml): ported from HardLight
 - [`Resources/Prototypes/_DV/Body/Prototypes/shadekin.yml`](../../../Resources/Prototypes/_DV/Body/Prototypes/shadekin.yml): ported from HardLight
 - [`Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/kitsune.yml): ported from HardLight
@@ -472,11 +476,13 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - ported from HardLight
   - Wolfgate species in the list
 - [`Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/vulpkanin.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Customization/Markings/vulpkanin.yml)
+- [`Resources/Prototypes/_DV/Entities/Mobs/Species/chitinid.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/chitinid.yml): the language is written for them
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml)
   - was 0.2; Feroxi never get thirsty, so they never dry out either
   - no drain, a Kelotane overdose included, makes a Feroxi thirsty
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml)
   - placed under the wings (RArmExtension); unplaced, it drew over them
+  - the value without base is overwritten at spawn
   - moved above Hair, as on the in-game harpy
   - horns draw over hair in the character editor
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml): HardLight balance, squeeze instead of walking under tables
@@ -567,6 +573,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml): ported from HardLight
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/_Goobstation/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Species/tajaran.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots
@@ -649,12 +656,14 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_Impstation/tags.yml`](../../../Resources/Prototypes/_Impstation/tags.yml): ported from HardLight
 - [`Resources/Prototypes/_Moffstation/Entities/Mobs/Customization/Markings/tattoos.yml`](../../../Resources/Prototypes/_Moffstation/Entities/Mobs/Customization/Markings/tattoos.yml): eye markings get their own points (was Head)
 - [`Resources/Prototypes/_Moffstation/Entities/Mobs/Species/resomi.yml`](../../../Resources/Prototypes/_Moffstation/Entities/Mobs/Species/resomi.yml)
+  - the value without base is overwritten at spawn
   - hands and feet over the limbs as on a human, so markings drawn there (protogen lights) show
   - moved from above the limbs
 - [`Resources/Prototypes/_Moffstation/Species/resomi.yml`](../../../Resources/Prototypes/_Moffstation/Species/resomi.yml)
   - tails are optional so players can go without one
   - was 6, more marking slots
   - was 4, more marking slots
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml): the value without base is overwritten at spawn
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml): a lit flare's server light counts toward shadekin light exposure
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml): Encoded Audio for organics
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml): Avali auto-injector (amoxla and tranexamic acid)
@@ -669,6 +678,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_NF/Body/Organs/avali.yml`](../../../Resources/Prototypes/_NF/Body/Organs/avali.yml): ported from HardLight
 - [`Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml`](../../../Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml): both, so raw meat still feeds one and scraps do not poison it
 - [`Resources/Prototypes/_NF/Entities/Mobs/Customization/Markings/human_hair.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Customization/Markings/human_hair.yml): ported from HardLight
+- [`Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml): the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/_NF/Loadouts/loadout_effects.yml`](../../../Resources/Prototypes/_NF/Loadouts/loadout_effects.yml): the six species the earlier port missed
 - [`Resources/Prototypes/_NF/Loadouts/species_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/species_loadout_groups.yml)
   - one more for the Avali auto-injector
@@ -727,9 +737,12 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml)
   - BurnBodyBehavior here has no popupMessage field.
   - HardLight's GalacticCommon is TauCetiBasic here
-- [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml): HardLight's GalacticCommon is TauCetiBasic here
+- [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml)
+  - HardLight's GalacticCommon is TauCetiBasic here
+  - the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/shadekin.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/shadekin.yml)
   - HardLight's GalacticCommon is TauCetiBasic here
+  - the shared list has it, and this one replaces that list
   - ShadekinSystem turns this on in the dark
 - [`Resources/Prototypes/_StarLight/fonts.yml`](../../../Resources/Prototypes/_StarLight/fonts.yml): ported from HardLight
 - [`Resources/Prototypes/_StarLight/Language/Animals/carptongue.yml`](../../../Resources/Prototypes/_StarLight/Language/Animals/carptongue.yml): icon and obfuscation font fields dropped
@@ -764,9 +777,12 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml): ported from HardLight
+- [`Resources/Prototypes/Entities/Mobs/Species/arachnid.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/arachnid.yml): webs don't slow a spider
+- [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): the value without base is overwritten at spawn
 - [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml)
   - Purr
   - the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
+- [`Resources/Prototypes/Entities/Mobs/Species/slime.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/slime.yml): the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml`](../../../Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml)
   - ported from HardLight
   - Wolfgate species in the list
@@ -777,6 +793,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml): Avali auto-injector, like the Vox tank
 - [`Resources/Prototypes/Loadouts/Miscellaneous/survival.yml`](../../../Resources/Prototypes/Loadouts/Miscellaneous/survival.yml): ported from HardLight/Starlight
 - [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Customization/Markings/moth.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Customization/Markings/moth.yml): the snow art is greyscale, so players can tint it
+- [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml): the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/Nyanotrasen/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Species/felinid.yml)
   - tails are optional so players can go without one
   - was 4, more marking slots
@@ -842,7 +859,22 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - tails are optional so players can go without one
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)
 - [`Resources/Prototypes/Voice/speech_emotes.yml`](../../../Resources/Prototypes/Voice/speech_emotes.yml): was the default scream action icon; this is the open-mouthed face
-- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md): ported from HardLight
+- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md)
+  - ported from HardLight
+  - what the species can do
+  - hairballs
+  - eating mice
+  - silent bare feet
+  - diet
+- [`Resources/ServerInfo/Guidebook/Mobs/_DV/Feroxi.md`](../../../Resources/ServerInfo/Guidebook/Mobs/_DV/Feroxi.md)
+  - what their stomach takes
+  - they breathe underwater
+  - they never get thirsty
+- [`Resources/ServerInfo/Guidebook/Mobs/_Mono/MonoReptilian.md`](../../../Resources/ServerInfo/Guidebook/Mobs/_Mono/MonoReptilian.md)
+  - huge claws widen gun spread
+  - what each body temperature does
+  - where the boost starts
+  - a campfire is too cool for the boost
 - [`Resources/Textures/_Bubber/`](../../../Resources/Textures/_Bubber/): Bubberstation species and marking sprites, ported in
 - [`Resources/Textures/_CD/Mobs/`](../../../Resources/Textures/_CD/Mobs/): Cosmatic Drift mob sprites, ported in
 - [`Resources/Textures/_DV/Mobs/Customization/kitsune/`](../../../Resources/Textures/_DV/Mobs/Customization/kitsune/): Kitsune marking sprites, ported in

@@ -29,6 +29,8 @@
     <GuideEntityEmbed Entity="MobOni" Caption="Oni"/>
     <GuideEntityEmbed Entity="MobChitinid" Caption="Chitinid"/>
     <GuideEntityEmbed Entity="MobFeroxi" Caption="Feroxi"/>
+    <GuideEntityEmbed Entity="MobRodentia" Caption="Rodentia"/>
+    <GuideEntityEmbed Entity="RMCMobSkrell" Caption="Skrell"/>
   </Box>
 
   # Monolith specific species
@@ -40,5 +42,19 @@
   <Box>
     <GuideEntityEmbed Entity="MobTajaran" Caption="Tajaran"/>
     <GuideEntityEmbed Entity="MobYowie" Caption="Yowie"/>
+  </Box>
+
+  # Wolfgate specific species
+  <Box>
+    <GuideEntityEmbed Entity="WGMobCanine" Caption="Canine"/>
+    <GuideEntityEmbed Entity="MobFelionoid" Caption="Felionoid"/>
+  </Box>
+
+  # More species
+  <Box>
+    <GuideEntityEmbed Entity="MobAvali" Caption="Avali"/>
+    <GuideEntityEmbed Entity="MobShadekin" Caption="Shadekin"/>
+    <GuideEntityEmbed Entity="MobSynth" Caption="Synth"/>
+    <GuideEntityEmbed Entity="MobThaven" Caption="Thaven"/>
   </Box>
 

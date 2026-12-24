@@ -30,6 +30,7 @@ channels. The shortband key left the loadout menu, but still exists for intercom
   - someone whose own body holds the keys always sees their channels
   - a keyless radio still lists its built-in channels
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): synthetics have shortband
+- [`Resources/Prototypes/_NF/Entities/Objects/Devices/encryption_keys.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Devices/encryption_keys.yml): the channel's own range
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): shortband is built into every headset
 - [`Resources/Prototypes/_NF/radio_channels.yml`](../../../Resources/Prototypes/_NF/radio_channels.yml): needs no telecom server; maxRange still limits it
 - [`Resources/Prototypes/Entities/Clothing/Ears/headsets.yml`](../../../Resources/Prototypes/Entities/Clothing/Ears/headsets.yml): every headset has shortband

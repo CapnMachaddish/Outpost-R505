@@ -394,8 +394,6 @@
   - LightweightDrunk
   - LiquorLifeline
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
-  speciesBlacklist:
-  - Dwarf
   biotypeBlacklist:
   - Synthetic
   blacklist:

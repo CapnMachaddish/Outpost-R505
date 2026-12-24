@@ -22,12 +22,12 @@
 
   ## Body and Health
 
-  Slimepeople have slight accelerated regeneration compared to other humanoids. They're also capable of hardening their fists, and as such have stronger punches,
-  although they punch a little slower.
+  Slimepeople have slight accelerated regeneration compared to other humanoids. They have no bones to break, and their core sits in the torso,
+  so they survive losing their head.
 
   Their slime "blood" can not be regenerated from Iron. Slime Blood is technically a source of
   moderately filling food for other species, although drinking the blood of your coworkers is usually frowned upon.
-  They suffocate 80% slower, but take pressure damage 9% faster. This makes them by far the species most capable to survive in hard vacuum. For a while.
+  They suffocate 80% slower, but take pressure damage about 15% faster. This makes them by far the species most capable to survive in hard vacuum. For a while.
 
   They take [color=#1e90ff]80% less Cellular damage, 40% less Blunt damage and 20% less Poison damage[/color], but [color=#ffa500]50% more Cold damage, 20% more Slash damage and 20% more Piercing damage[/color].
 

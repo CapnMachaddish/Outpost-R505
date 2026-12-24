@@ -2,7 +2,7 @@
   parent: [EncryptionKey, RecyclableItemDeviceTiny]
   id: EncryptionKeyTraffic
   name: shortband encryption key
-  description: An encryption key for the shortband channel. Limited to a 750 meters range.
+  description: An encryption key for the shortband channel. Limited to a 1500 meter range. # WOLFGATE(BuiltInRadio): the channel's own range
   components:
   - type: EncryptionKey
     channels:

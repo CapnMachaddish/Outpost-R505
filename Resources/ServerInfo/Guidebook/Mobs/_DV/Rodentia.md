@@ -20,7 +20,7 @@
   ## Special
 
   - Can Rummage in disposal chutes, which can dig up trash.
-  - Can "sneak" underneath tables, but not doors.
+  - Can hide underneath tables, but not doors. Climb onto the table first, then turn on sneak mode. You can't climb while sneaking.
 
   ## Drawbacks
 
