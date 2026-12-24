@@ -14746,3 +14746,46 @@ Entries:
   id: 100888
   time: '2026-12-24T18:19:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1405
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Oni learn two of three schools of fighting with empty hands, and three
+        kata. Pick them as traits, and change stance with the attack mode key.
+    - type: Add
+      message: Oni can sit still to gather breath and spend it on their feats.
+    - type: Add
+      message: >-
+        Oni can charge with their horns and catch a heavy attack between their
+        palms.
+    - type: Add
+      message: >-
+        Oni can craft a kanabo and a war bow that nobody else can use in both
+        hands.
+    - type: Add
+      message: >-
+        An Oni's guard covers one person close behind them, and an Oni can plant
+        their feet to steady a long gun, their own or a friend's.
+    - type: Add
+      message: >-
+        Up to three people can hang on to an Oni through a crash, a jump or a
+        venting room.
+    - type: Add
+      message: >-
+        Oni can throw a friend who agrees to it, tear out a dead airlock's door
+        as a shield, and hold two drifting ships together to hand people across.
+    - type: Add
+      message: >-
+        Oni can settle things in a ring without wounds, and the loser owes a
+        ride, a drink or a title. Anyone can call an Oni.
+    - type: Add
+      message: Oni can share a sake gourd, arm wrestle and call a feast.
+    - type: Tweak
+      message: >-
+        An Oni's bare punch does 11 damage, up from 5.5, and their bare guard
+        costs less.
+    - type: Tweak
+      message: A machine gun in both hands slows Oni half as much as before.
+  id: 100889
+  time: '2026-12-24T18:59:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1392
