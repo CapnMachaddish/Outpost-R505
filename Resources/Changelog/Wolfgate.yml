@@ -14800,3 +14800,22 @@ Entries:
   id: 100890
   time: '2026-12-24T20:17:52.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1384
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Lifting something bloody or wet with a fulton no longer blacks out the
+        screens of everyone nearby.
+    - type: Fix
+      message: Things lifted by a fulton can be seen flying off again.
+    - type: Fix
+      message: >-
+        A single object the game can't draw no longer leaves your screen black
+        until you restart.
+    - type: Fix
+      message: Crates with square brackets on their paper label can be examined.
+    - type: Fix
+      message: Names and job titles on ID cards show square brackets as typed.
+  id: 100891
+  time: '2026-12-24T20:26:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1394
