@@ -325,7 +325,7 @@ public sealed partial class CargoSystem
         if (entry.Blacklist != null && _whitelist.IsValid(entry.Blacklist, entity))
             return false;
 
-        return true;
+        return !HasComp<Content.Server._WG.RaceDiona.WGBorneFruitComponent>(entity); // WOLFGATE(RaceDiona): fruit a Diona bore is worth nothing
     }
 
     public bool IsBountyComplete(HashSet<EntityUid> entities, IEnumerable<CargoBountyItemEntry> entries, out HashSet<EntityUid> bountyEntities)

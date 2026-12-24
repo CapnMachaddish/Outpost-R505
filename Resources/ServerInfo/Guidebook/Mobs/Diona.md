@@ -30,7 +30,8 @@
   with the player taking control of the Brain Nymph.
   It can talk but has no hands or inventory, and can't do much.
 
-  After 10 minutes, a Nymph can reform into a whole Diona. This will be a new randomised body with a random name,
-  and there will be little to no evidence beyond their word about who they were before.
+  After 10 minutes, a Nymph can reform into a whole Diona. On its own it becomes a new randomised body with a random name,
+  and there will be little to no evidence beyond their word about who they were before. With its other two Nymphs beside it,
+  it comes back with its own name and look.
 
 

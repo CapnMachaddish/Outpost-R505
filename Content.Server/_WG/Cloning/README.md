@@ -5,6 +5,9 @@ record; a clone made from that record later keeps the character's speech voice, 
 genital template, and its custom body (`BodyRig`) unless that is blocked by then, even if the body is gone. The body is in the record and is fitted before the traits are. Stations and ships with a cloning pod have a genetic database and
 a linked body scanner console mapped in.
 
+`GeneticCloningSystem.Grow.cs` holds the making of a record and the growing of a body from it, without the scanner and the pod.
+`RaceDiona` uses it to bring a Diona back from its nymphs.
+
 Entry points: `WGCloneTemplateSystem` (capture at scan, apply at clone) and `WGCloneTemplate` (the stored data), used
 by `GeneticCloningSystem`.
 
@@ -15,12 +18,18 @@ by `GeneticCloningSystem`.
 
 ### Server
 
+- [`Content.Server/_WG/Cloning/GeneticCloningSystem.Grow.cs`](GeneticCloningSystem.Grow.cs)
 - [`Content.Server/_WG/Cloning/WGCloneTemplate.cs`](WGCloneTemplate.cs)
 - [`Content.Server/_WG/Cloning/WGCloneTemplateSystem.cs`](WGCloneTemplateSystem.cs)
+- [`Content.Server/_WG/Cloning/WGGrownBodyComponent.cs`](WGGrownBodyComponent.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Cloning/GeneticCloningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cloning/GeneticCloningTest.cs)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Cloning/cloning.ftl`](../../../Resources/Locale/en-US/_WG/Cloning/cloning.ftl)
 
 ## Non-modular edits
 
@@ -37,8 +46,9 @@ by `GeneticCloningSystem`.
   - a scan would store the zombie appearance and name
   - the scanner sets the fail chance
   - cellular damage at scan time decides the fail chance, as the old console did at clone time
-  - the traits below replace limbs of the body the clone ends up with
-  - replaces CloningEvent, which needs the source body
+  - the record is made in GeneticCloningSystem.Grow.cs
+  - the body is made in GeneticCloningSystem.Grow.cs
+  - in GeneticCloningSystem.Grow.cs
   - the fields CloneAppearance copies, plus the custom species name
 - [`Content.Server/_Mono/Cloning/GeneticDatabaseSystem.cs`](../../_Mono/Cloning/GeneticDatabaseSystem.cs)
   - shared across databases, so a stale UI id can't match another database's record

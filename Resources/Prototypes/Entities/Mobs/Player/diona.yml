@@ -11,6 +11,40 @@
       damageRecovery:
         types:
           Asphyxiation: -1.0
+    # WOLFGATE(RaceDiona) START: what only a Diona can do
+    - type: WGGestalt
+    - type: WGTakeRoot
+      soil:
+      - FloorDirt
+      - FloorGrass
+      - FloorGrassDark
+      - FloorGrassJungle
+      - FloorGrassLight
+      - FloorPlanetDirt
+      - FloorPlanetGrass
+      - WGCavernFloorCaveSoil
+    - type: WGFruitBearer
+      crops:
+      - apple
+      - berries
+      - cabbage
+      - carrots
+      - cherry
+      - corn
+      - cucumber
+      - eggplant
+      - grape
+      - lemon
+      - lime
+      - onion
+      - orange
+      - pea
+      - pear
+      - potato
+      - pumpkin
+      - tomato
+      - watermelon
+    # WOLFGATE END
 
 # Reformed Diona
 - type: entity

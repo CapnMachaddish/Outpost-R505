@@ -1,0 +1,21 @@
+# Take root, and pull free again (WGTakeRootSystem). Cuffs and stuns must not keep anyone in the ground.
+- type: entity
+  id: WGActionTakeRoot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon:
+      sprite: Structures/Hydroponics/misc.rsi
+      state: soil
+    event: !type:WGTakeRootActionEvent
+
+- type: alert
+  id: WGRooted
+  clickEvent: !type:WGPullFreeAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+  name: wg-diona-root-alert-name
+  description: wg-diona-root-alert-desc

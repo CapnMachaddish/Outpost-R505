@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server._WG.BankLedger;
+using Content.Server._WG.RaceDiona;
 using Content.Server.Popups;
 using Content.Server.Stack;
 using Content.Shared._Mono.Traits.Physical;
@@ -108,6 +109,10 @@ public sealed partial class WGOrderBoardSystem : EntitySystem
 
     private bool Takes(WGFarmOrderPrototype order, EntityUid item)
     {
+        // Fruit a Diona bore is worth nothing.
+        if (HasComp<WGBorneFruitComponent>(item))
+            return false;
+
         var id = MetaData(item).EntityPrototype?.ID;
         if (order.ExcludeTags.Count > 0 && _tags.HasAnyTag(item, order.ExcludeTags))
             return false;

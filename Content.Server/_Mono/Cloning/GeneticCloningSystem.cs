@@ -101,9 +101,6 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         if (!CanRecord(body, out var mindId, out failReason))
             return null;
 
-        var humanoid = Comp<HumanoidAppearanceComponent>(body);
-        var physics = Comp<PhysicsComponent>(body);
-
         // fail chance would go here. Removed.
 
         // WOLFGATE(Cloning) START: cellular damage at scan time decides the fail chance, as the old console did at clone time
@@ -115,27 +112,8 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         }
         // WOLFGATE END
 
-        var record = new GeneticRecord
-        {
-            Mind = mindId,
-            Name = MetaData(body).EntityName,
-            Species = humanoid.Species,
-            Appearance = _serialization.CreateCopy(humanoid, notNullableOverride: true),
-            Mass = physics.FixturesMass,
-            HasBankAccount = HasComp<BankAccountComponent>(body),
-            ScannedAt = _timing.CurTime, //not sure if this is needed anymore
-            FailChance = failChance, // WOLFGATE(Cloning)
-            WgTemplate = _wgCloneTemplate.Capture(body), // WOLFGATE(Cloning)
-        };
-
-        foreach (var comp in AllComps(body))
-        {
-            if (comp is ITransferredByCloning)
-                record.TransferredComponents.Add(_serialization.CreateCopy(comp, notNullableOverride: true));
-        }
-
         failReason = null;
-        return record;
+        return Snapshot(body, mindId, failChance); // WOLFGATE(Cloning): the record is made in GeneticCloningSystem.Grow.cs
     }
 
     public bool IsBeingCloned(MindComponent mind)
@@ -168,6 +146,15 @@ public sealed partial class GeneticCloningSystem : EntitySystem
 
         if (IsBeingCloned(mind))
             return false;
+
+        // WOLFGATE(RaceDiona) START: a Diona that gathered its nymphs has a body, wherever its player is now
+        if (HasLivingBody(record.Mind, gathered: true))
+        {
+            if (clonePod.ConnectedConsole is { } wgConsole)
+                _chatSystem.TrySendInGameICMessage(wgConsole, Loc.GetString("wg-clone-refuse-gathered"), InGameICChatType.Speak, false);
+            return false;
+        }
+        // WOLFGATE END
 
         if (mind.UserId == null || !_playerManager.TryGetSessionById(mind.UserId.Value, out var client))
             return false;
@@ -207,39 +194,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
             }
         }
 
-        var mob = Spawn(speciesPrototype.Prototype, _transformSystem.GetMapCoordinates(uid));
-        ApplyAppearance(mob, record.Appearance);
-        _wgCloneTemplate.ApplyBody(mob, record.WgTemplate); // WOLFGATE(Cloning): the traits below replace limbs of the body the clone ends up with
-
-        if (record.HasBankAccount)
-            EnsureComp<BankAccountComponent>(mob);
-
-        foreach (var comp in record.TransferredComponents)
-        {
-            var copy = _serialization.CreateCopy(comp, notNullableOverride: true);
-            AddComp(mob, copy, overwrite: true);
-        }
-
-        // Apparently traits are exploded at spawn and come from the profile not the character, add them again for real
-        if (TryComp<AppliedTraitsComponent>(mob, out var traits))
-        {
-            foreach (var traitId in traits.Traits)
-            {
-                // WOLFGATE(Traits) START: a second damage buff joins the first, as at spawn
-                // if (_prototype.TryIndex(traitId, out var trait))
-                //     EntityManager.AddComponents(mob, trait.Components, removeExisting: false);
-                if (!_prototype.TryIndex(traitId, out var trait))
-                    continue;
-
-                EntityManager.AddComponents(mob, trait.Components, removeExisting: false);
-                _wgDamageBuffs.Merge(mob, trait.Components);
-                // WOLFGATE END
-            }
-        }
-
-        _wgCloneTemplate.Apply(mob, record.WgTemplate); // WOLFGATE(Cloning): replaces CloningEvent, which needs the source body
-
-        _metaSystem.SetEntityName(mob, record.Name);
+        var mob = Grow(record, speciesPrototype, _transformSystem.GetMapCoordinates(uid)); // WOLFGATE(Cloning): the body is made in GeneticCloningSystem.Grow.cs
 
         var cloneMindReturn = AddComp<BeingClonedComponent>(mob);
         cloneMindReturn.Mind = mind;
@@ -250,15 +205,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
 
         AddComp<ActiveCloningPodComponent>(uid);
 
-        // Why isnt this a component on the mind
-        if (_jobs.MindTryGetJob(mindEnt, out var prototype))
-        {
-            foreach (var special in prototype.Special)
-            {
-                if (special is AddComponentSpecial)
-                    special.AfterEquip(mob);
-            }
-        }
+        AddJobComponents(mob, mindEnt); // WOLFGATE(Cloning): in GeneticCloningSystem.Grow.cs
 
         return true;
     }

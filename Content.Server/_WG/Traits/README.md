@@ -119,7 +119,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
   - the notice goes with the editor
   - a saved trait that is retired, or that the character's conditions no longer allow, is dropped
   - says why a trait the saved character still had is gone
-- [`Content.Server/_Mono/Cloning/GeneticCloningSystem.cs`](../../_Mono/Cloning/GeneticCloningSystem.cs): a second damage buff joins the first, as at spawn
+- [`Content.Server/_Mono/Cloning/GeneticCloningSystem.cs`](../../_Mono/Cloning/GeneticCloningSystem.cs)
 - [`Content.Server/_Mono/Traits/Physical/PlateletFactoriesSystem.cs`](../../_Mono/Traits/Physical/PlateletFactoriesSystem.cs): each group's heal goes to the damage present; split over every type it truncated to 0.
 - [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../Administration/Systems/AdminVerbSystem.cs)
   - the transfer takes it off the old body

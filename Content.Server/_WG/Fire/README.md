@@ -51,6 +51,7 @@ by Udav Okruzhen under CC-BY-SA-3.0. The original states are `generic_underlay`,
 - [`Content.Server/_WG/Fire/FlammableSystem.WGActive.cs`](FlammableSystem.WGActive.cs)
 - [`Content.Server/_WG/Fire/FlammableSystem.WGExposure.cs`](FlammableSystem.WGExposure.cs)
 - [`Content.Server/_WG/Fire/FlammableSystem.WGSweep.cs`](FlammableSystem.WGSweep.cs)
+- [`Content.Server/_WG/Fire/WGFireDamageEvent.cs`](WGFireDamageEvent.cs)
 - [`Content.Server/_WG/Fire/WGGroundFireComponent.cs`](WGGroundFireComponent.cs)
 - [`Content.Server/_WG/Fire/WGGroundFireSystem.cs`](WGGroundFireSystem.cs)
 - [`Content.Server/_WG/Fire/WGNoFireSpreadComponent.cs`](WGNoFireSpreadComponent.cs)

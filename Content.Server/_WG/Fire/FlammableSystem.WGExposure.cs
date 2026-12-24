@@ -47,6 +47,11 @@ public sealed partial class FlammableSystem
     /// <summary>Give small burns more weight on mobs, meeting the normal damage curve at ten stacks.</summary>
     private float WgDamageStacks(EntityUid uid, float stacks)
     {
-        return stacks < 10f && HasComp<MobStateComponent>(uid) ? MathF.Sqrt(10f * stacks) : stacks;
+        if (!HasComp<MobStateComponent>(uid))
+            return stacks;
+
+        var ev = new WGFireDamageEvent(stacks < 10f ? MathF.Sqrt(10f * stacks) : stacks);
+        RaiseLocalEvent(uid, ref ev);
+        return ev.Weight;
     }
 }
