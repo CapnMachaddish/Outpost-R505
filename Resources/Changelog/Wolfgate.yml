@@ -14629,3 +14629,32 @@ Entries:
   id: 100882
   time: '2026-12-24T15:24:28.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1398
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Shields, drives and ammo loaders rebuilt on an encounter ship are locked
+        to that ship.
+    - type: Fix
+      message: The shift-end panel can sell your ship again.
+    - type: Fix
+      message: An AI keeps crew comms when it returns to its core.
+    - type: Fix
+      message: Energy shield emitters recharge after being kept in a deposit box.
+    - type: Fix
+      message: >-
+        Anomaly vessels make no points while their anomaly is asleep on an empty
+        planet site.
+    - type: Tweak
+      message: >-
+        Drydock jobs start with the cranes that have power instead of needing
+        all of them.
+    - type: Fix
+      message: TSFMC-locked APCs can be repaired.
+    - type: Fix
+      message: The Comet's salvage bay door is bolted down and powered.
+    - type: Fix
+      message: One loose firelock each on the Buran and the Executive is bolted down.
+  id: 100883
+  time: '2026-12-24T15:51:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1395
