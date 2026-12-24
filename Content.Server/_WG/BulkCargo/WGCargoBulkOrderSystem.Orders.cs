@@ -204,7 +204,7 @@ public sealed partial class WGCargoBulkOrderSystem
         orders.Add(id);
 
         _admin.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(buyer):buyer} bulk ordered {priced.Crates} crates from {ToPrettyString(vendor):vendor} for {priced.Total} spesos to zone {hold.Zone}");
+            $"{ToPrettyString(buyer):buyer} bulk ordered {priced.Crates} crates from {ToPrettyString(vendor):vendor} for {priced.Total} thalers to zone {hold.Zone}");
 
         return id;
     }

@@ -191,7 +191,7 @@ public sealed partial class WGEncounterTest
         await RunTicks(10);
     }
 
-    /// <summary>Spesos added to a live warrant raise the same board entry's reward in place.</summary>
+    /// <summary>Thalers added to a live warrant raise the same board entry's reward in place.</summary>
     [Test]
     public async Task AddingToTheWarrantUpdatesTheEntryInPlace()
     {

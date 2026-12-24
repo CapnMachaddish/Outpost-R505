@@ -146,7 +146,7 @@
   parent: WGContractChitBase
   id: WGContractNoteDrydock
   name: drydock credit note
-  description: Covers up to 15,000 thalers of drift cleaning, repairs or refits at any drydock that takes credits. Hold it when you pay.
+  description: Covers up to 15,000 thalers of drift cleaning, repairs or refits at any drydock that takes thalers. Hold it when you pay.
   components:
   - type: Sprite
     layers:

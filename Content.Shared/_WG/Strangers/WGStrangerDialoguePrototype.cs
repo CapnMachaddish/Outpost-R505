@@ -55,7 +55,7 @@ public sealed partial class WGStrangerOption
     [DataField]
     public string? Next;
 
-    /// <summary>Spesos the player hands over to take this option, from cash in hand or else the bank.</summary>
+    /// <summary>Thalers the player hands over to take this option, from cash in hand or else the bank.</summary>
     [DataField]
     public int Cost;
 

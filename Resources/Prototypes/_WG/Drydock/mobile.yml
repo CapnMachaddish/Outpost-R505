@@ -1,4 +1,4 @@
-# Mobile drydock: a buildable console and crane pair that pays in stored materials, not credits.
+# Mobile drydock: a buildable console and crane pair that pays in stored materials, not thalers.
 # The crane is a Machine2x2 graph machine on the same four tiles as MachineFrame2x2 (origin, +X, and the two below -Y).
 
 - type: entity

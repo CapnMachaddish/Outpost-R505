@@ -40,7 +40,7 @@ wg-law-unlawful-loading = Unlawful Loading
 wg-law-unlawful-loading-text = Loading neuroware into a synthetic without its consent. Charged together with Assault where it harms them.
 
 wg-law-theft = Theft
-wg-law-theft-text = Taking a person's belongings, credits or cargo without their consent.
+wg-law-theft-text = Taking a person's belongings, thalers or cargo without their consent.
 wg-law-threats = Threats
 wg-law-threats-text = Threatening to kill or harm a person, or to wreck their vessel.
 wg-law-heave-to = Failing to Heave To

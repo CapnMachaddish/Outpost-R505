@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.CavernEncounters;
 
 /// <summary>
-/// Frees a trapped miner when a rock of his collapse is dug out: he thanks his rescuers, leaves them spesos and walks
+/// Frees a trapped miner when a rock of his collapse is dug out: he thanks his rescuers, leaves them thalers and walks
 /// off, as a <see cref="MobCommandSystem"/> move under <see cref="CommandIssuer"/>.
 /// </summary>
 public sealed partial class WGTrappedMinerSystem : EntitySystem

@@ -126,10 +126,10 @@ public sealed partial class WGPlanetWarrantSystem
                     Loc.GetString("wg-planet-warrant-standing-restored", ("world", world)));
 
             _chat.DispatchServerMessage(session, Loc.GetString("wg-planet-warrant-restored-paid", ("world", world), ("amount", amount)));
-            _adminLog.Add(LogType.Action, LogImpact.Medium, $"{session.Name} was paid {amount} spesos for repairing the comms of {world}");
+            _adminLog.Add(LogType.Action, LogImpact.Medium, $"{session.Name} was paid {amount} thalers for repairing the comms of {world}");
         }
 
         if (carry > 0)
-            _adminLog.Add(LogType.Action, LogImpact.Medium, $"{carry} spesos for repairing the comms of {world} could not be paid to anyone");
+            _adminLog.Add(LogType.Action, LogImpact.Medium, $"{carry} thalers for repairing the comms of {world} could not be paid to anyone");
     }
 }

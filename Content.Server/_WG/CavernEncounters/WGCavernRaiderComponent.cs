@@ -13,11 +13,11 @@ public sealed partial class WGCavernRaiderComponent : Component
     [DataField]
     public List<EntProtoId> Loot = new();
 
-    /// <summary>The fewest spesos he drops.</summary>
+    /// <summary>The fewest thalers he drops.</summary>
     [DataField]
     public int CashMin = 20;
 
-    /// <summary>The most spesos he drops.</summary>
+    /// <summary>The most thalers he drops.</summary>
     [DataField]
     public int CashMax = 120;
 

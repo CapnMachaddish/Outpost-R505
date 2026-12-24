@@ -1,4 +1,4 @@
-# Pays for one full repair at a drydock that takes credits, such as Anvilhold. Carried in hand or a pocket when the
+# Pays for one full repair at a drydock that takes thalers, such as Anvilhold. Carried in hand or a pocket when the
 # work starts. Reaver bounties give one to each ship that helped, bound to that ship, one unused at a time.
 # What a cyborg's gripper hand knows the voucher by: its component is server only.
 - type: Tag

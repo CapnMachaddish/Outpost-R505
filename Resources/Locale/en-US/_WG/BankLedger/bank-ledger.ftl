@@ -70,7 +70,7 @@ wg-bank-ledger-admin-owner = { $name } (owner)
 wg-bank-ledger-admin-member = { $name } ({ $rank })
 
 # Staff alert for fast income
-wg-economy-alert = { $character } ({ $player }) took in { $total } credits within { $minutes } min: { $labels }
+wg-economy-alert = { $character } ({ $player }) took in { $total } thalers within { $minutes } min: { $labels }
 wg-economy-alert-label = { $kind } { $amount }
 
 cmd-bankledger-desc = Shows a player's bank ledger and their company.

@@ -110,7 +110,7 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public float MaterialBoost = 0.5f;
 
-    /// <summary>Spesos of materials each extra crate takes.</summary>
+    /// <summary>Thalers of materials each extra crate takes.</summary>
     [DataField]
     public float MaterialCrateValue = 1000f;
 
@@ -170,7 +170,7 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public int FreightCrateStock = 25;
 
-    /// <summary>Spesos of one material a station holds at normal prices.</summary>
+    /// <summary>Thalers of one material a station holds at normal prices.</summary>
     [DataField]
     public float MaterialStockTarget = 10000f;
 
@@ -323,7 +323,7 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public TimeSpan RaidWindow = TimeSpan.FromMinutes(15);
 
-    /// <summary>Spesos split between the ships that break a blockade attempt by traffic.</summary>
+    /// <summary>Thalers split between the ships that break a blockade attempt by traffic.</summary>
     [DataField]
     public int ReliefBounty = 6000;
 

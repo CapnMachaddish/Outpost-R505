@@ -300,14 +300,14 @@ public sealed partial class WGCargoBulkOrderSystem
         {
             _unpaidRefunds[order.BuyerId] = _unpaidRefunds.GetValueOrDefault(order.BuyerId) + refund;
             _admin.Add(LogType.Action, LogImpact.Medium,
-                $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates undelivered; {refund} spesos owed to {order.BuyerName}");
+                $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates undelivered; {refund} thalers owed to {order.BuyerName}");
             _orders.Remove(order.Id);
             return;
         }
 
         _orders.Remove(order.Id);
         _admin.Add(LogType.Action, LogImpact.Medium,
-            $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates refunded ({refund} spesos)");
+            $"Bulk order {order.Id} stopped with {order.Goods.Count - order.Delivered} crates refunded ({refund} thalers)");
     }
 
     /// <summary>Pays refunds whose buyer body was gone or whose bank refused at the time, at most once per interval.</summary>

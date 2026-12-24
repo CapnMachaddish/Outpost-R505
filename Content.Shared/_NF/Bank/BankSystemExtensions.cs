@@ -4,6 +4,8 @@ namespace Content.Shared._NF.Bank;
 
 public static class BankSystemExtensions
 {
+    /// <summary>The sign printed before a thaler amount.</summary>
+    public const string ThalerSign = "\u00DE";
 
     public enum CurrencySymbolLocation
     {
@@ -64,7 +66,7 @@ public static class BankSystemExtensions
 
     public static string ToSpesoString(long amount, CultureInfo? culture = null)
     {
-        return ToCurrencyString(amount, culture, symbolOverride: "$", symbolLocation: CurrencySymbolLocation.Prefix);
+        return ToCurrencyString(amount, culture, symbolOverride: ThalerSign, symbolLocation: CurrencySymbolLocation.Prefix);
     }
 
     public static string ToDoubloonString(long amount, CultureInfo? culture = null)

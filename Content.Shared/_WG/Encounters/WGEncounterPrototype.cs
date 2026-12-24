@@ -457,7 +457,7 @@ public sealed partial class WGEncounterShipTier
 [DataDefinition]
 public sealed partial class WGEncounterExtort
 {
-    /// <summary>Spesos it demands of a ship. Every toll paid is added to the encounter's warrant.</summary>
+    /// <summary>Thalers it demands of a ship. Every toll paid is added to the encounter's warrant.</summary>
     [DataField]
     public int Toll = 10000;
 
@@ -488,7 +488,7 @@ public sealed partial class WGEncounterExtort
 [DataDefinition]
 public sealed partial class WGEncounterAbduct
 {
-    /// <summary>Spesos it asks for a prisoner. Added to the encounter's warrant when someone is taken.</summary>
+    /// <summary>Thalers it asks for a prisoner. Added to the encounter's warrant when someone is taken.</summary>
     [DataField]
     public int Ransom = 15000;
 
@@ -531,7 +531,7 @@ public sealed partial class WGEncounterBounty
     [DataField]
     public WGEncounterBountyTarget Target = WGEncounterBountyTarget.Captain;
 
-    /// <summary>Spesos the warrant starts at; it can grow while the encounter runs.</summary>
+    /// <summary>Thalers the warrant starts at; it can grow while the encounter runs.</summary>
     [DataField]
     public int Spesos;
 
@@ -594,7 +594,7 @@ public sealed partial class WGEncounterReward
     [DataField(required: true)]
     public string Side = string.Empty;
 
-    /// <summary>Spesos shared equally among everyone who helped, paid into their bank accounts.</summary>
+    /// <summary>Thalers shared equally among everyone who helped, paid into their bank accounts.</summary>
     [DataField]
     public int Spesos;
 

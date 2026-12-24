@@ -221,7 +221,7 @@ public sealed partial class WGPrimeSystem : EntitySystem
     }
 
     /// <summary>
-    /// Splits a pool by what each player dealt. The pool is rounded down, with the odd spesos going to whoever dealt most.
+    /// Splits a pool by what each player dealt. The pool is rounded down, with the odd thaler going to whoever dealt most.
     /// </summary>
     public static Dictionary<NetUserId, int> Split(int pool, Dictionary<NetUserId, float> hits)
     {

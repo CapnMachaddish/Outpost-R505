@@ -150,7 +150,7 @@ public sealed partial class WGShipbreakerWarrantSystem : EntitySystem
             carry = 0;
             _chat.DispatchServerMessage(session, Loc.GetString(ent.Comp.PaidMessage, ("name", name), ("amount", amount)));
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{session.Name} was paid {amount} spesos for the shipbreaking warrant on {ToPrettyString(ent):entity}");
+                $"{session.Name} was paid {amount} thalers for the shipbreaking warrant on {ToPrettyString(ent):entity}");
         }
 
         if (carry > 0)
@@ -158,7 +158,7 @@ public sealed partial class WGShipbreakerWarrantSystem : EntitySystem
             if (!ent.Comp.Owed)
             {
                 _adminLog.Add(LogType.Action, LogImpact.Medium,
-                    $"{carry} spesos of the shipbreaking warrant on {ToPrettyString(ent):entity} could not be paid yet");
+                    $"{carry} thalers of the shipbreaking warrant on {ToPrettyString(ent):entity} could not be paid yet");
             }
 
             ent.Comp.Owed = true;

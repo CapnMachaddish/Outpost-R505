@@ -372,7 +372,7 @@ public sealed partial class WGEncounterSystem
         if (!_bounties.AddToBounty(encounter, toll))
             Log.Warning($"Encounter {ToPrettyString(encounter)} has no warrant to add a toll of {toll} to.");
         _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(args.ChooserEntity):player} paid a toll of {toll} spesos to encounter ship {ToPrettyString(ship.Grid):entity}");
+            $"{ToPrettyString(args.ChooserEntity):player} paid a toll of {toll} thalers to encounter ship {ToPrettyString(ship.Grid):entity}");
 
         if (mark is { } paid)
             extort.Spared[paid] = now + ExtortPaidSpare;

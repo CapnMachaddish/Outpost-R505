@@ -19,9 +19,9 @@ The [color=#44cc00]Safety Deposit Box System[/color] allows you to securely stor
     <GuideEntityEmbed Entity="SafetyDepositBoxLarge"/>
   </Box>
   Three box sizes are available, each with different storage capacity:
-  - **Small (4x3)** - $2,000,000
-  - **Medium (6x4)** - $3,500,000
-  - **Large (9x4)** - $5,000,000
+  - **Small (4x3)** - Þ2,000,000
+  - **Medium (6x4)** - Þ3,500,000
+  - **Large (9x4)** - Þ5,000,000
 
 The cost is deducted from your [color=#44cc00]bank account[/color] when you purchase a box.
 

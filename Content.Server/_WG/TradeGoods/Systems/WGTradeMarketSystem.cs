@@ -101,7 +101,7 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         return profile.ContrabandGoods.Contains(good) ? listed : (int) MathF.Round(listed * profile.ChuteTableRate);
     }
 
-    /// <summary>The spesos a cash prototype is worth, from its stack count.</summary>
+    /// <summary>The thalers a cash prototype is worth, from its stack count.</summary>
     private int? CashValue(string cash)
     {
         if (_cashValues.TryGetValue(cash, out var cached))

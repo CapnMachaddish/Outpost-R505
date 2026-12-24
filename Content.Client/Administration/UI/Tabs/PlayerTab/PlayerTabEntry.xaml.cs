@@ -97,6 +97,6 @@ public sealed partial class PlayerTabEntry : PanelContainer
             RoleTypeLabel.FontColorOverride = player.RoleProto.Color;
         BackgroundColorPanel.PanelOverride = styleBoxFlat;
         OverallPlaytimeLabel.Text = player.PlaytimeString;
-        BalanceLabel.Text = BankSystemExtensions.ToCurrencyString(player.Balance); // Frontier
+        BalanceLabel.Text = BankSystemExtensions.ToSpesoString(player.Balance); // Frontier
     }
 }

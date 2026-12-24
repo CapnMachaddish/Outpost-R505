@@ -333,7 +333,7 @@ public sealed partial class MarketSystem
     }
 
     /// <summary>
-    /// An industry works some spesos' worth of materials out of a station's stock, the first listed first, and returns the
+    /// An industry works some thalers' worth of materials out of a station's stock, the first listed first, and returns the
     /// share it found. It isn't a trade, so it moves prices at once.
     /// </summary>
     public float WgDraw(EntityUid grid, List<EntProtoId> materials, float value)

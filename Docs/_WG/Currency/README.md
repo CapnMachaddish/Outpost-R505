@@ -20,9 +20,13 @@ the number itself, not a preformatted string.
 ## Non-modular edits
 
 - [`Content.Client/Store/Ui/StoreMenu.xaml.cs`](../../../Content.Client/Store/Ui/StoreMenu.xaml.cs): plural currency names need an amount
+- [`Content.Server/_Mono/MonoCoins/CurrencyBalanceCommand.cs`](../../../Content.Server/_Mono/MonoCoins/CurrencyBalanceCommand.cs): amounts carry the thaler sign
+- [`Content.Server/_Mono/MonoCoins/CurrencyTransferCommand.cs`](../../../Content.Server/_Mono/MonoCoins/CurrencyTransferCommand.cs): amounts carry the thaler sign
+- [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../../Content.Server/VendingMachines/VendingMachineSystem.cs): amounts carry the thaler sign
 - [`Resources/Locale/en-US/_DV/cartridge-loader/cartridges.ftl`](../../../Resources/Locale/en-US/_DV/cartridge-loader/cartridges.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Goobstation/round-end/round-end-summary-window.ftl`](../../../Resources/Locale/en-US/_Goobstation/round-end/round-end-summary-window.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/cargo/mmc-bounties.ftl`](../../../Resources/Locale/en-US/_Mono/cargo/mmc-bounties.ftl): the currency is thalers
+- [`Resources/Locale/en-US/_Mono/currency/server-currency.ftl`](../../../Resources/Locale/en-US/_Mono/currency/server-currency.ftl): amounts carry the thaler sign
 - [`Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/store/tsfmc-uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/tsfmc-uplink-catalog.ftl): the currency is thalers
 - [`Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl): the currency is thalers

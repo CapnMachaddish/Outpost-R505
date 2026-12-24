@@ -91,37 +91,37 @@ book-text-cargo-outage = Dear User,
 
       Further details are being refined. We appreciate your patience.
 
-      $10 have been retracted from your account for a convenience fee.
+      Þ10 have been retracted from your account for a convenience fee.
 
       This paper will automatically disintegrate after 2 minutes.
 
 
 book-text-cargo-zvezda-tradecrates = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - SUPPLIES : $3000
-      - MED. SUPPLIES : $5000
-      - CHEM. SUPPLIES : $2000
-      - VOL. CHEM. SUPPLIES : $6000
-      - FIS. FUEL : $18000
-      - SCRAP : $3000
-      - COMPONENTS : $5000
-      - AMMO : $10000
-      - WEAPON COMPS : $6000
-      - FERTILIZER : $5000
-      - SHIP COMPS : $6000
+      - SUPPLIES : Þ3000
+      - MED. SUPPLIES : Þ5000
+      - CHEM. SUPPLIES : Þ2000
+      - VOL. CHEM. SUPPLIES : Þ6000
+      - FIS. FUEL : Þ18000
+      - SCRAP : Þ3000
+      - COMPONENTS : Þ5000
+      - AMMO : Þ10000
+      - WEAPON COMPS : Þ6000
+      - FERTILIZER : Þ5000
+      - SHIP COMPS : Þ6000
 
       This paper will automatically disintegrate after 2 minutes.
 
 
 book-text-cargo-depot-tradecrates = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - SUPPLIES : $3000
-      - MED. SUPPLIES : $5000
-      - CHEM. SUPPLIES : $2000
-      - VOL. CHEM. SUPPLIES : $6000
-      - FIS. FUEL : $24000
-      - SCRAP : $3000
-      - COMPONENTS : $8000
+      - SUPPLIES : Þ3000
+      - MED. SUPPLIES : Þ5000
+      - CHEM. SUPPLIES : Þ2000
+      - VOL. CHEM. SUPPLIES : Þ6000
+      - FIS. FUEL : Þ24000
+      - SCRAP : Þ3000
+      - COMPONENTS : Þ8000
 
       This paper will automatically disintegrate after 2 minutes.
 
@@ -129,14 +129,14 @@ book-text-cargo-depot-tradecrates = MANIFEST
 # WOLFGATE(TradeGoods): the alt depot manifest lists the chemical supplies it makes medical supplies from
 book-text-cargo-depot-tradecrates-alt = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - AMMO : $10000
-      - WEAPON PARTS : $8000
-      - LUXURIES : $18000
-      - FERTILIZER : $5000
-      - FIS. FUEL : $24000
-      - SCRAP : $3000
-      - SHIP COMPONENTS : $8000
-      - CHEMICAL SUPPLIES : $2000
+      - AMMO : Þ10000
+      - WEAPON PARTS : Þ8000
+      - LUXURIES : Þ18000
+      - FERTILIZER : Þ5000
+      - FIS. FUEL : Þ24000
+      - SCRAP : Þ3000
+      - SHIP COMPONENTS : Þ8000
+      - CHEMICAL SUPPLIES : Þ2000
 
       This paper will automatically disintegrate after 2 minutes.
 
@@ -144,73 +144,73 @@ book-text-cargo-depot-tradecrates-alt = MANIFEST
 # WOLFGATE(TradeGoods): the CC manifest lists the merged Caelestinus chute table
 book-text-cargo-depot-trademall = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - AMMO : $7000
-      - SUPPLIES : $6000
-      - MED. SUPPLIES : $3000
-      - CHEM. SUPPLIES : $5000
-      - VOL. CHEM. SUPPLIES : $6000
-      - FUS. FUEL : $12000
-      - SCRAP : $4000
-      - COMPONENTS : $4000
-      - SHIP COMPONENTS : $4500
-      - WEAPON PARTS : $8000
-      - EQUIPMENT : $3000
-      - FERTILIZER : $4500
-      - FABRIC : $5000
-      - METALS : $5000
+      - AMMO : Þ7000
+      - SUPPLIES : Þ6000
+      - MED. SUPPLIES : Þ3000
+      - CHEM. SUPPLIES : Þ5000
+      - VOL. CHEM. SUPPLIES : Þ6000
+      - FUS. FUEL : Þ12000
+      - SCRAP : Þ4000
+      - COMPONENTS : Þ4000
+      - SHIP COMPONENTS : Þ4500
+      - WEAPON PARTS : Þ8000
+      - EQUIPMENT : Þ3000
+      - FERTILIZER : Þ4500
+      - FABRIC : Þ5000
+      - METALS : Þ5000
 
       This paper will automatically disintegrate after 2 minutes.
 
 
 book-text-cargo-depot-camelot = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - AMMO : $8000
-      - SUPPLIES : $2500
-      - MED. SUPPLIES : $4500
-      - WEAPON PARTS : $10000
-      - LUXURIES : $14000
-      - EQUIPMENT : $3500
-      - FUS. FUEL : $12000
-      - SHIP COMPONENTS : $6000
-      - FERTILIZER : $7000
-      - FABRIC : $4000
-      - METALS : $3500
+      - AMMO : Þ8000
+      - SUPPLIES : Þ2500
+      - MED. SUPPLIES : Þ4500
+      - WEAPON PARTS : Þ10000
+      - LUXURIES : Þ14000
+      - EQUIPMENT : Þ3500
+      - FUS. FUEL : Þ12000
+      - SHIP COMPONENTS : Þ6000
+      - FERTILIZER : Þ7000
+      - FABRIC : Þ4000
+      - METALS : Þ3500
 
       This paper will automatically disintegrate after 2 minutes.
 
 
 book-text-cargo-depot-halcyon = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - AMMO : $12000
-      - SUPPLIES : $2500
-      - MED. SUPPLIES : $3500
-      - CHEM. SUPPLIES : $4500
-      - VOL. CHEM. SUPPLIES : $8000
-      - WEAPON PARTS : $9000
-      - EQUIPMENT : $3000
-      - FUS. FUEL : $12000
-      - SHIP COMPONENTS : $6000
-      - FERTILIZER : $7000
-      - FABRIC : $2500
-      - METALS : $5000
+      - AMMO : Þ12000
+      - SUPPLIES : Þ2500
+      - MED. SUPPLIES : Þ3500
+      - CHEM. SUPPLIES : Þ4500
+      - VOL. CHEM. SUPPLIES : Þ8000
+      - WEAPON PARTS : Þ9000
+      - EQUIPMENT : Þ3000
+      - FUS. FUEL : Þ12000
+      - SHIP COMPONENTS : Þ6000
+      - FERTILIZER : Þ7000
+      - FABRIC : Þ2500
+      - METALS : Þ5000
 
       This paper will automatically disintegrate after 2 minutes.
 
 
 book-text-cargo-depot-helios = MANIFEST
       AT THIS CHUTE (PER CRATE):
-      - AMMO : $14000
-      - SUPPLIES : $5000
-      - MED. SUPPLIES : $2500
-      - CHEM. SUPPLIES : $6000
-      - VOL. CHEM. SUPPLIES : $6000
-      - WEAPON PARTS : $12000
-      - SCRAP : $6000
-      - EQUIPMENT : $4500
-      - FUS. FUEL : $14000
-      - COMPONENTS : $5000
-      - SHIP COMPONENTS : $6000
-      - FABRIC : $2500
-      - METALS : $4000
+      - AMMO : Þ14000
+      - SUPPLIES : Þ5000
+      - MED. SUPPLIES : Þ2500
+      - CHEM. SUPPLIES : Þ6000
+      - VOL. CHEM. SUPPLIES : Þ6000
+      - WEAPON PARTS : Þ12000
+      - SCRAP : Þ6000
+      - EQUIPMENT : Þ4500
+      - FUS. FUEL : Þ14000
+      - COMPONENTS : Þ5000
+      - SHIP COMPONENTS : Þ6000
+      - FABRIC : Þ2500
+      - METALS : Þ4000
 
       This paper will automatically disintegrate after 2 minutes.

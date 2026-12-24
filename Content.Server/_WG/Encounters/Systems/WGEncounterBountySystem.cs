@@ -88,7 +88,7 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
     }
 
     /// <summary>
-    /// Adds spesos to the prize on a live encounter's warrant and updates its board entry. False if it has no open
+    /// Adds thalers to the prize on a live encounter's warrant and updates its board entry. False if it has no open
     /// warrant or the amount is not positive.
     /// </summary>
     public bool AddToBounty(EntityUid encounter, int spesos)
@@ -444,13 +444,13 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
             _chat.DispatchServerMessage(session, Loc.GetString("wg-encounter-bounty-paid",
                 ("title", bounty.Title), ("name", bounty.Name), ("amount", amount)));
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{session.Name} was paid {amount} spesos for warrant {contract} ({bounty.Title}) on encounter {encounter.Prototype} ({ToPrettyString(uid):entity})");
+                $"{session.Name} was paid {amount} thalers for warrant {contract} ({bounty.Title}) on encounter {encounter.Prototype} ({ToPrettyString(uid):entity})");
         }
 
         if (carry > 0)
         {
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{carry} spesos of warrant {contract} ({bounty.Title}) on encounter {encounter.Prototype} ({ToPrettyString(uid):entity}) could not be paid to anyone");
+                $"{carry} thalers of warrant {contract} ({bounty.Title}) on encounter {encounter.Prototype} ({ToPrettyString(uid):entity}) could not be paid to anyone");
         }
     }
 }

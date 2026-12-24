@@ -227,7 +227,7 @@ public sealed partial class BountyContractSystem : SharedBountyContractSystem
             _chat.DispatchGlobalAnnouncement(msg, sender, false, colorOverride: color);
         }
 
-        _adminLog.Add(LogType.BountyContractCreated, $"{ToPrettyString(actor):actor} posted a {category} bounty with ID {contractId} in the {collection} collection for ${reward}: {description ?? ""}");
+        _adminLog.Add(LogType.BountyContractCreated, $"{ToPrettyString(actor):actor} posted a {category} bounty with ID {contractId} in the {collection} collection for {BankSystemExtensions.ToSpesoString(reward)}: {description ?? ""}");
 
         return contract;
     }

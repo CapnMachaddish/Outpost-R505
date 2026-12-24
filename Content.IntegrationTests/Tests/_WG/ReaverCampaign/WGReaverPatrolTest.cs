@@ -161,7 +161,7 @@ public sealed class WGReaverPatrolTest : WGReaverTestBase
 
             company.CompanyName = "None";
             var before = Balance();
-            Assert.That(rewards.PayBounty(patrol, main, "a test", null, extra), Is.EqualTo(1), "Spesos still go to anyone.");
+            Assert.That(rewards.PayBounty(patrol, main, "a test", null, extra), Is.EqualTo(1), "Thalers still go to anyone.");
             Assert.That(Balance() - before, Is.EqualTo(PatrolBounty));
             Assert.That(Credits("FederationMilitaryCredit1"), Is.EqualTo(7));
             Assert.That(Credits("Doubloon1"), Is.EqualTo(9));

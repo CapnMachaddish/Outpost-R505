@@ -116,19 +116,19 @@ public sealed partial class WGAdsCampaignPrototype : IPrototype
     [DataField]
     public List<float> TierThresholds = new() { 10f, 25f, 45f, 70f, 95f };
 
-    /// <summary>Spesos for breaking a node, by tier; each sentinel alive adds half.</summary>
+    /// <summary>Thalers for breaking a node, by tier; each sentinel alive adds half.</summary>
     [DataField]
     public List<int> NodeBounty = new() { 50000, 75000, 100000, 130000, 170000, 220000 };
 
-    /// <summary>Spesos for destroying a sweep or a sentinel.</summary>
+    /// <summary>Thalers for destroying a sweep or a sentinel.</summary>
     [DataField]
     public int SweepBounty = 18000;
 
-    /// <summary>Spesos for destroying an interdictor or a picket.</summary>
+    /// <summary>Thalers for destroying an interdictor or a picket.</summary>
     [DataField]
     public int InterdictorBounty = 30000;
 
-    /// <summary>Spesos for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.</summary>
+    /// <summary>Thalers for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.</summary>
     [DataField]
     public List<int> RetakeBounty = new() { 10000, 12000, 14000, 17000, 20000, 25000 };
 
@@ -184,7 +184,7 @@ public sealed partial class WGAdsCampaignPrototype : IPrototype
     [DataField]
     public TimeSpan DreadnoughtDelay = TimeSpan.FromMinutes(10);
 
-    /// <summary>Spesos for destroying the dreadnought, which finishes the ADS for the round.</summary>
+    /// <summary>Thalers for destroying the dreadnought, which finishes the ADS for the round.</summary>
     [DataField]
     public int DreadnoughtBounty = 400000;
 

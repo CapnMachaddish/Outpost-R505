@@ -31,7 +31,7 @@
   # Each ship that helps also gets a free repair at the Anvilhold Drydock, bound to it, one unused at a time.
   strongholdVoucher: WGDrydockRepairVoucher
   patrolVoucher: WGDrydockRepairVoucher
-  # Spesos for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
+  # Thalers for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
   retakeBounty: [ 16000, 20000, 24000, 28000, 32000, 40000 ]
   # Reinforcements dock to a stronghold hub one by one: the interval a hub stands before the next sets out, the level
   # cap by tier (0..5), and the convoy for each level from 1.
@@ -118,7 +118,7 @@
   # Each ship that helps also gets a free repair at the Anvilhold Drydock, bound to it, one unused at a time.
   strongholdVoucher: WGDrydockRepairVoucher
   patrolVoucher: WGDrydockRepairVoucher
-  # Spesos for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
+  # Thalers for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
   retakeBounty: [ 20000, 24000, 28000, 34000, 40000, 50000 ]
   # Reinforcements dock to a stronghold hub one by one: the interval a hub stands before the next sets out, the level
   # cap by tier (0..5), and the convoy for each level from 1.
@@ -208,7 +208,7 @@
   # Each ship that helps also gets a free repair at the Anvilhold Drydock, bound to it, one unused at a time.
   strongholdVoucher: WGDrydockRepairVoucher
   patrolVoucher: WGDrydockRepairVoucher
-  # Spesos for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
+  # Thalers for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.
   retakeBounty: [ 24000, 30000, 36000, 44000, 52000, 60000 ]
   # Reinforcements dock to a stronghold hub one by one: the interval a hub stands before the next sets out, the level
   # cap by tier (0..5), and the convoy for each level from 1.

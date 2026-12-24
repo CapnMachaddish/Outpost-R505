@@ -3,9 +3,9 @@ safety-deposit-console-title = Safety Deposit Box Console
 safety-deposit-console-header = Safety Deposit Box Management
 safety-deposit-console-purchase-section = Purchase New Box
 safety-deposit-console-bank-payment-note = Cost will be deducted from your bank and savings accounts.
-safety-deposit-console-purchase-small = Small (4x3, no large items) - ${$cost}
-safety-deposit-console-purchase-medium = Medium (6x4) - ${$cost}
-safety-deposit-console-purchase-large = Large (9x4) - ${$cost}
+safety-deposit-console-purchase-small = Small (4x3, no large items) - { wg-currency-sign }{$cost}
+safety-deposit-console-purchase-medium = Medium (6x4) - { wg-currency-sign }{$cost}
+safety-deposit-console-purchase-large = Large (9x4) - { wg-currency-sign }{$cost}
 safety-deposit-console-deposit-section = Deposit Box
 safety-deposit-console-box-in-slot = Box {$id} in slot
 safety-deposit-console-no-box-in-slot = No box in slot
@@ -27,7 +27,7 @@ safety-deposit-console-box-large = large safety deposit box
 
 # Purchase confirmation
 safety-deposit-console-confirm-title = Confirm Purchase
-safety-deposit-console-confirm-text = Buy a [bold]{$box}[/bold] for [color=#ff6600]${$cost}[/color]? The cost is taken from your bank and savings straight away.
+safety-deposit-console-confirm-text = Buy a [bold]{$box}[/bold] for [color=#ff6600]{ wg-currency-sign }{$cost}[/color]? The cost is taken from your bank and savings straight away.
 safety-deposit-console-confirm-buy = Buy
 safety-deposit-console-confirm-cancel = Cancel
 
@@ -39,7 +39,7 @@ safety-deposit-console-boxSlot = Box Slot
 safety-deposit-console-error-invalid-box-size = Error: Invalid box size.
 safety-deposit-console-error-no-character-data = Error: Could not load character data.
 safety-deposit-console-error-no-bank-account = Error: No bank account found.
-safety-deposit-console-error-insufficient-funds = Insufficient funds. You need ${$cost}, but only have ${$bank} in bank and ${$savings} in savings.
+safety-deposit-console-error-insufficient-funds = Insufficient funds. You need { wg-currency-sign }{$cost}, but only have { wg-currency-sign }{$bank} in bank and { wg-currency-sign }{$savings} in savings.
 safety-deposit-console-error-transaction-failed = Transaction failed.
 safety-deposit-console-error-save-item = Couldn't save {THE($item)}. Nothing was deposited. Remove it and try again.
 safety-deposit-console-purchase-success = Safety deposit box purchased! Box ID: {$id}...

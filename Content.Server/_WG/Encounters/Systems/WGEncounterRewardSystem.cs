@@ -632,7 +632,7 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
     }
 
     /// <summary>
-    /// Pays spesos to the living players aboard some ships, an equal share to each crewed ship and then to each player
+    /// Pays thalers to the living players aboard some ships, an equal share to each crewed ship and then to each player
     /// aboard it, within the hourly cap; returns how many were paid. <paramref name="name"/> is what the payment says it
     /// is for and <paramref name="subject"/> names the same in the admin log.
     /// </summary>
@@ -682,7 +682,7 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
             {
                 _chat.DispatchServerMessage(session, Loc.GetString("wg-encounter-reward-capped", ("name", name), ("cap", cap)));
                 _adminLog.Add(LogType.Action, LogImpact.Medium,
-                    $"{session.Name} hit the payout cap: {paid} of {share} spesos for {deed} {subject}");
+                    $"{session.Name} hit the payout cap: {paid} of {share} thalers for {deed} {subject}");
             }
 
             // A deposit that fails, with no bank account or deposits off, pays nothing and keeps the allowance.
@@ -715,7 +715,7 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
             _chat.DispatchServerMessage(session, Loc.GetString(credits > 0 ? "wg-encounter-reward-paid-credits" : "wg-encounter-reward-paid",
                 ("name", name), ("amount", paid), ("credits", credits)));
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{session.Name} was paid {paid} spesos and {credits} faction credits for {deed} {subject}");
+                $"{session.Name} was paid {paid} thalers and {credits} faction credits for {deed} {subject}");
         }
 
         return received;

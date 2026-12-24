@@ -832,7 +832,7 @@ public sealed partial class WGEncounterSystem
         abduct.Ransoms++;
         abduct.Collected += ransom;
         _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(payer):player} paid a ransom of {ransom} spesos to encounter ship {ToPrettyString(ship.Grid):entity}");
+            $"{ToPrettyString(payer):player} paid a ransom of {ransom} thalers to encounter ship {ToPrettyString(ship.Grid):entity}");
         if (handover)
         {
             AbductBeginHandover(ship, abduct);

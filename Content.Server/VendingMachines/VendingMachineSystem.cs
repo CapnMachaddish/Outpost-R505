@@ -48,6 +48,7 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared._NF.Bank; // WOLFGATE(Currency)
 using Content.Shared._NF.Bank.Components; // Frontier
 using Content.Shared.Cargo;
 using Content.Shared.Damage;
@@ -521,7 +522,8 @@ namespace Content.Server.VendingMachines
                     Dirty(uid, component);
 
                     _adminLogger.Add(LogType.Action, LogImpact.Low,
-                        $"{ToPrettyString(sender):user} bought from [vendingMachine:{ToPrettyString(uid!)}, product:{proto.Name}, cost:{totalPrice},  with ${cashSlotBalance} in the cash slot and ${bankBalance} in the bank.");
+                        // WOLFGATE(Currency): amounts carry the thaler sign
+                        $"{ToPrettyString(sender):user} bought from [vendingMachine:{ToPrettyString(uid!)}, product:{proto.Name}, cost:{totalPrice},  with {BankSystemExtensions.ToSpesoString(cashSlotBalance)} in the cash slot and {BankSystemExtensions.ToSpesoString(bankBalance)} in the bank.");
                     WgShipCommandRecord(uid, sender, proto, totalPrice); // WOLFGATE(ShipCommand): logged as service use aboard a commanded ship, a bargain held for the item
                     WgTradeRecordBuy(uid, sender, itemId); // WOLFGATE(TradeGoods): the crate counts against its buyer's luxury cap
                 }

@@ -10,7 +10,7 @@
 - **Newbie ships are not for sinking.** You can hail, board, rob or disable a ship tagged **(L)**. You can't destroy it or kill its crew unless they fight back.
 -- [Demands and piracy](MonolithRuleConflictThreeFairPlay) still apply on top of this.
 
-- **No big handouts.** Don't give a newbie more than [color=#b8860b]**20,000 spesos**[/color] in cash or gear per round.
+- **No big handouts.** Don't give a newbie more than [color=#b8860b]**20,000 thalers**[/color] in cash or gear per round.
 -- No gifting ships, top-tier weapons or contraband.
 
 - **Don't bait newbies.** No tricking them into breaking rules or wrecking things, no teaching them wrong as a joke, no telling them a rule isn't real.
