@@ -22,6 +22,7 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
     [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private ModSuitSystem _suits = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Whether to apply size-dependent movement modifiers.</summary>
     public bool MovementEnabled => _cfg.GetCVar(CharacterSizeCVars.Movement);
@@ -37,6 +38,7 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
         Subs.CVar(_cfg, CharacterSizeCVars.Handling, RefreshPullers);
         SubscribeLocalEvent<BodyRigShapeComponent, VentEnterAttemptEvent>(OnVent);
         SubscribeLocalEvent<BodyRigShapeComponent, CEZFallingDamageCalculateEvent>(OnFall);
+        SubscribeLocalEvent<WGShoulderRideComponent, VentEnterAttemptEvent>(OnRideVent);
     }
 
     private void RefreshMotion(bool enabled)

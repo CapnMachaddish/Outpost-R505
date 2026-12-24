@@ -82,6 +82,7 @@ wg-size-ride-cancel = Cancel ride offer
 wg-size-ride-accept = Accept ride
 wg-size-ride-offer = Offer a ride
 wg-size-ride-invite = { $carrier } offered you a ride. Open their context menu and select Accept ride within 15 seconds.
+wg-size-ride-climb-in = You can't climb in with someone on your shoulders.
 wg-size-ride-sent = Ride offered. Stay close for up to 15 seconds.
 wg-body-rig-stat-stomach = Stomach capacity
 wg-body-rig-stat-stomach-value = { $number }%

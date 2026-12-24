@@ -885,6 +885,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 range,
                 ignore,
                 false)
+                .Where(hit => !EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().AreRiding(ignore, hit.HitEntity)) // WOLFGATE(CharacterSize): a swing starts inside whoever rides on the fighter
                 .ToList();
 
             if (res.Count != 0)

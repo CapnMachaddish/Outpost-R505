@@ -32,6 +32,7 @@
     key: state
     base: state_
   - type: Climbable
+  - type: WGHopOver # WOLFGATE(RaceResomi): low enough to flutter over
   - type: Bonkable
     bonkDamage:
       types:

@@ -44,6 +44,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             rayCastResults = rayCastResults.Where(hit => !jump.IgnoredEntities.Contains(hit.HitEntity));
         // WOLFGATE END
 
+        rayCastResults = EntityManager.System<Content.Shared._WG.RaceResomi.ShoulderSeat.WGShoulderPerchRulesSystem>().SiftBeam(rayCastResults, shooter, args.Target); // WOLFGATE(RaceResomi): a beam starts inside whoever rides on its shooter
         var target = args.Target;
         // If you are in a container, use the raycast result
         // Otherwise:

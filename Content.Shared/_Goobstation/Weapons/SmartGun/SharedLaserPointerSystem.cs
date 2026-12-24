@@ -150,6 +150,7 @@ public abstract partial class SharedLaserPointerSystem : EntitySystem
 
         var ray = new CollisionRay(pos, normalized, comp.CollisionMask);
         var hit = _physics.IntersectRay(xform.MapID, ray, rayLength, xform.ParentUid, false)
+            .Where(x => !EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().AreRiding(xform.ParentUid, x.HitEntity)) // WOLFGATE(CharacterSize): the line starts inside whoever rides on the shooter
             .OrderBy(x => x.Distance)
             .FirstOrNull(x =>
                 x.HitEntity == targetedEntity || lying ||

@@ -3,3 +3,29 @@
   name: Urist McChicken
   parent: BaseMobResomi
   id: MobResomi
+  components:
+  # WOLFGATE(RaceResomi) START: a seat on a friend's shoulder, a flutter hop, lungs that warn of bad air, fussing over friends and an alarm call
+  - type: WGShoulderPerch
+    blockedHeadwear:
+      components:
+      - PressureProtection
+  - type: WGFlutterHop
+    sound:
+      collection: WGBirdTakeoff
+    bulky:
+      components:
+      - WGSuitTankStorage
+      tags:
+      - Hardsuit
+      - SuitEVA
+  - type: WGCanary
+    sealedHeadgear:
+      components:
+      - PressureProtection
+  - type: WGFusser
+  - type: WGAlarmCall
+    sound:
+      collection: ResomiScrees
+      params:
+        volume: 4
+  # WOLFGATE END

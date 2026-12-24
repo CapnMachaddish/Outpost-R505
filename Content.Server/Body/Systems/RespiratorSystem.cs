@@ -159,6 +159,14 @@ public sealed partial class RespiratorSystem : EntitySystem
 
         var actualGas = ev.Gas.RemoveVolume(Atmospherics.BreathVolume);
 
+        // WOLFGATE(RaceResomi) START: what was really drawn in, for whoever can taste it
+        if (organs.Count > 0)
+        {
+            var wgBreath = new Content.Server._WG.RaceResomi.Canary.WGBreathDrawnEvent(actualGas);
+            RaiseLocalEvent(uid, ref wgBreath);
+        }
+        // WOLFGATE END
+
         var lungRatio = 1.0f / organs.Count;
         var gas = organs.Count == 1 ? actualGas : actualGas.RemoveRatio(lungRatio);
         foreach (var (organUid, lung, _) in organs)

@@ -42,6 +42,10 @@ public sealed partial class HitscanJumpSystem : EntitySystem
 
         ent.Comp.IgnoredEntities.Add(args.Shooter.Value);
         ent.Comp.IgnoredEntities.Add(args.HitEntities.First());
+        // WOLFGATE(RaceResomi) START: a beam doesn't jump between a rider and a carrier, who are on one spot
+        EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().AddRidePartner(args.Shooter.Value, ent.Comp.IgnoredEntities);
+        EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().AddRidePartner(args.HitEntities.First(), ent.Comp.IgnoredEntities);
+        // WOLFGATE END
         var fromCoords = Transform(args.HitEntities.First()).Coordinates;
 
         if (!GetClosestTarget(fromCoords, ent.Comp.Range, ent.Comp.IgnoredEntities, out _, out var delta))

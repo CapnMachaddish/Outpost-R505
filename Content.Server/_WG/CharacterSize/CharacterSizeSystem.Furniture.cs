@@ -25,6 +25,12 @@ public sealed partial class CharacterSizeSystem
 
     private void OnStore(Entity<HumanoidAppearanceComponent> ent, ref RMCInsertIntoEntityStorageAttemptEvent args)
     {
+        if (_setDown == (ent.Owner, _timing.CurTick))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         // The dead go in whatever their size.
         if (args.Cancelled || _mobs.IsDead(ent) || !_cfg.GetCVar(CharacterSizeCVars.Clearance)
             || !HasComp<ResistLockerComponent>(args.Container)

@@ -30,6 +30,13 @@ Under the handling setting, a character at least 25% taller and 50% heavier can 
 The passenger accepts within 15 seconds. SharedBuckleSystem attaches one passenger until either
 player ends the ride or falls. Movement slows by 15%. WGBorgRescueClientSystem draws the passenger
 piggyback, or on the carrier's shoulders at a height ratio of at least 1.5.
+A rider can ask for other ratios, or refuse a carrier, through `WGRideSupportEvent`: a Resomi (module `RaceResomi`) goes by weight
+alone and sits on one shoulder. Lying down by choice ends a ride. If either is knocked down, stunned or put out, `WGRideFellEvent`
+tells the rider.
+
+A carrier can't climb into a locker, a pod, a disposal unit or a mech by themselves with someone up there
+(`SharedCharacterSizeSystem.MayPutIn`, asked wherever a user is known). Others can put them in, and the rider is set down where
+the carrier last stood. The two share one spot, so beams and swings leave out the other one (`AreRiding`).
 
 WGEnclosureSystem checks enclosed decks and planetary roof tiles for the clearance setting.
 Above 120% standing height, ordinary bed recovery and balance change with stature, and indoor lockers
@@ -112,7 +119,9 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Shared/_WG/CharacterSize/SharedBuckleSystem.Size.cs`](../../../Content.Shared/_WG/CharacterSize/SharedBuckleSystem.Size.cs)
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Clearance.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Clearance.cs)
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs)
+- [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Rides.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.Rides.cs)
 - [`Content.Shared/_WG/CharacterSize/WGBodyDensity.cs`](../../../Content.Shared/_WG/CharacterSize/WGBodyDensity.cs)
+- [`Content.Shared/_WG/CharacterSize/WGRideEvents.cs`](../../../Content.Shared/_WG/CharacterSize/WGRideEvents.cs)
 - [`Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs`](../../../Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs)
 
 ### Client
@@ -175,19 +184,30 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - two rescuers share the load
   - a one-handed carry leaves a hand free, but there is room for one patient
   - set the patient down when a helper steps away
+- [`Content.Server/_NF/CryoSleep/CryoSleepSystem.cs`](../../_NF/CryoSleep/CryoSleepSystem.cs)
+  - not by choice with someone on your shoulders
+  - whoever is put in goes without the one on their shoulders
 - [`Content.Server/_Onyx/Wounds/WoundBleedingSystem.cs`](../../_Onyx/Wounds/WoundBleedingSystem.cs): a large body bleeds faster from each wound
 - [`Content.Server/Bed/BedSystem.cs`](../../Bed/BedSystem.cs): cramped indoor beds give tall occupants less rest
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs): the density goes with the markings, as an entry other builds skip
+- [`Content.Server/Mech/Systems/MechSystem.cs`](../../Mech/Systems/MechSystem.cs): not with someone on your shoulders
+- [`Content.Server/Medical/CryoPodSystem.cs`](../../Medical/CryoPodSystem.cs): not by choice with someone on your shoulders
+- [`Content.Server/Medical/MedicalScannerSystem.cs`](../../Medical/MedicalScannerSystem.cs): not by choice with someone on your shoulders
 - [`Content.Server/Movement/Systems/PullController.cs`](../../Movement/Systems/PullController.cs): scale object positioning within the controller's existing acceleration limits
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.Impact.cs`](../../Shuttles/Systems/ShuttleSystem.Impact.cs)
   - scale the jolt for each unrestrained passenger
   - cap the adjusted jolt
   - apply the same response below the knockdown threshold
+- [`Content.Shared/_Goobstation/Weapons/SmartGun/SharedLaserPointerSystem.cs`](../../../Content.Shared/_Goobstation/Weapons/SmartGun/SharedLaserPointerSystem.cs): the line starts inside whoever rides on the shooter
 - [`Content.Shared/Buckle/SharedBuckleSystem.Buckle.cs`](../../../Content.Shared/Buckle/SharedBuckleSystem.Buckle.cs): check the destination before releasing the occupied seat
 - [`Content.Shared/Climbing/Systems/ClimbSystem.cs`](../../../Content.Shared/Climbing/Systems/ClimbSystem.cs): scale the climb without changing the obstacle
+- [`Content.Shared/Containers/DragInsertContainerSystem.cs`](../../../Content.Shared/Containers/DragInsertContainerSystem.cs): not by choice with someone on your shoulders
 - [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs)
   - cap exertion after stamina modifiers
   - exertion must leave a reserve even when a trait amplifies the cost
+- [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../../Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs)
+  - a ride can start meanwhile
+  - not by choice with someone on your shoulders
 - [`Content.Shared/Humanoid/HumanoidCharacterAppearance.cs`](../../../Content.Shared/Humanoid/HumanoidCharacterAppearance.cs)
   - custom rigs replace the standard layers
   - constrain the final frame of the validated marking set
@@ -206,6 +226,8 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - keep the density within its limits
 - [`Content.Shared/Slippery/SlipperySystem.cs`](../../../Content.Shared/Slippery/SlipperySystem.cs): adjust the launch without changing the surface or knockdown duration
 - [`Content.Shared/Standing/StandingStateSystem.cs`](../../../Content.Shared/Standing/StandingStateSystem.cs): use the same size response for footsteps and body falls
+- [`Content.Shared/Storage/EntitySystems/SharedEntityStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedEntityStorageSystem.cs): nobody shuts themselves in with someone on their shoulders
+- [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs): a swing starts inside whoever rides on the fighter
 - [`Resources/Prototypes/Entities/Structures/Furniture/chairs.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/chairs.yml): limit the load on wooden chairs
 
 <!-- WOLFGATE-GENERATED END -->

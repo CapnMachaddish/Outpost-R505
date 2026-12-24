@@ -39,6 +39,7 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
         var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
         // WOLFGATE(ShipShields): shield fixtures are resolved against the visible perimeter
         rayCastResults = rayCastResults.Where(hit => !HasComp<WGShipShieldVisualsComponent>(hit.HitEntity));
+        rayCastResults = EntityManager.System<Content.Shared._WG.RaceResomi.ShoulderSeat.WGShoulderPerchRulesSystem>().SiftBeam(rayCastResults, shooter, args.Target); // WOLFGATE(RaceResomi): a beam starts inside whoever rides on its shooter
         var hitDistances = new Dictionary<EntityUid, float>(); // WOLFGATE(ShipShields)
         var hitCount = 0;
         var latestDistance = ent.Comp.MaxDistance;
