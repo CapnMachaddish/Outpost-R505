@@ -121,7 +121,7 @@ public sealed partial class WGBioAugmentSystem
     private void OnSpines(Entity<WGBioHostComponent> ent, ref WGBioSpinesEvent args)
     {
         var stage = ActiveStage(ent, Spines);
-        if (args.Handled || stage == 0)
+        if (args.Handled || stage == 0 || _containers.IsEntityInContainer(ent.Owner))
             return;
 
         if (_swarm.Covered(ent))
@@ -231,7 +231,7 @@ public sealed partial class WGBioAugmentSystem
     private void OnAcid(Entity<WGBioHostComponent> ent, ref WGBioAcidEvent args)
     {
         var stage = ActiveStage(ent, "WGCorrosiveSecretion");
-        if (args.Handled || stage == 0 || !Spend(ent, args, 2, "Acid"))
+        if (args.Handled || stage == 0 || _containers.IsEntityInContainer(ent.Owner) || !Spend(ent, args, 2, "Acid"))
             return;
 
         var pool = Spawn("WGBioPool", _transform.ToMapCoordinates(args.Target));
@@ -588,7 +588,7 @@ public sealed partial class WGBioAugmentSystem
     private void OnBoil(Entity<WGBioHostComponent> ent, ref WGBioBoilEvent args)
     {
         var stage = ActiveStage(ent, "WGBloodBoil");
-        if (args.Handled || stage == 0 || !Spend(ent, args, 4, "Boil"))
+        if (args.Handled || stage == 0 || _containers.IsEntityInContainer(ent.Owner) || !Spend(ent, args, 4, "Boil"))
             return;
 
         var center = _transform.ToMapCoordinates(args.Target);

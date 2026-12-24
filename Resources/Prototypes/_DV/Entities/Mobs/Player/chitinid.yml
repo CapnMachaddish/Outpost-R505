@@ -4,8 +4,9 @@
   parent: BaseMobChitinid  
   id: MobChitinid
   components:
-  # WOLFGATE(RaceChitinid) START: taking radiation from others, moulting and knocking out messages
+  # WOLFGATE(RaceChitinid) START: taking radiation from others, moulting, knocking out messages and digging in
   - type: WGTakeGlow
   - type: WGMoult
   - type: WGShellKnock
+  - type: WGBurrowDigger
   # WOLFGATE END
