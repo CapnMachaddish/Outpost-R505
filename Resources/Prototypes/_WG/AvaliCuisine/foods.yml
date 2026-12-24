@@ -10,6 +10,14 @@
   - type: Item
     size: Small
 
+# A finished dish. Avali like it chilled.
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodAvaliDish
+  abstract: true
+  components:
+  - type: WGServedCold
+
 - type: entity
   parent: WGFoodAvaliBase
   id: WGFoodPiruDough
@@ -149,7 +157,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodBakedKiri
   components:
   - type: Sprite
@@ -169,7 +177,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodBakedMuli
   components:
   - type: Sprite
@@ -191,7 +199,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodSpicedJerky
   components:
   - type: Sprite
@@ -215,7 +223,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodSirisaiWrap
   components:
   - type: Sprite
@@ -242,7 +250,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodSweetPiruNoodles
   components:
   - type: Sprite
@@ -273,7 +281,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodKiriCurry
   components:
   - type: Sprite
@@ -306,7 +314,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodSirisaiFlatbread
   components:
   - type: Sprite
@@ -339,7 +347,7 @@
     slice: WGFoodSirisaiFlatbreadSlice
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodSirisaiFlatbreadSlice
   components:
   - type: Sprite
@@ -369,7 +377,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodBluefeatherCrisp
   components:
   - type: Sprite
@@ -390,7 +398,7 @@
           Quantity: 2
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodBluefeatherCrispsAndDip
   components:
   - type: Sprite
@@ -413,7 +421,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodStewedMuli
   components:
   - type: Sprite
@@ -447,7 +455,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodStuffedMuliPod
   components:
   - type: Sprite
@@ -477,7 +485,7 @@
           Quantity: 4
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodCaramelJellyToast
   components:
   - type: Sprite
@@ -499,7 +507,7 @@
           Quantity: 6
 
 - type: entity
-  parent: WGFoodAvaliBase
+  parent: WGFoodAvaliDish
   id: WGFoodKiriJellypuff
   components:
   - type: Sprite

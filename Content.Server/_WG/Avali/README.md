@@ -43,6 +43,7 @@ Resomi preen and shed feathers too (#1407), reusing the Avali feather tinted to 
 ### Server
 
 - [`Content.Server/_WG/Avali/Feathers/PreenableSystem.cs`](Feathers/PreenableSystem.cs)
+- [`Content.Server/_WG/Avali/Feathers/WGFeatherPreenedEvent.cs`](Feathers/WGFeatherPreenedEvent.cs)
 
 ### Shared
 

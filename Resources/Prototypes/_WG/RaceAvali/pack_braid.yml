@@ -1,0 +1,95 @@
+# Someone holds a pack braid out to you.
+- type: alert
+  id: WGPackBraidPlace
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png
+  name: wg-pack-braid-alert-name
+  description: wg-pack-braid-alert-desc
+
+# Someone wants to weave your feather into a braid.
+- type: alert
+  id: WGPackBraidFeather
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png
+  name: wg-pack-braid-feather-alert-name
+  description: wg-pack-braid-feather-alert-desc
+
+# Built from the feather art, one feather for each strand. WGPackBraidSystem colors and shows them.
+- type: entity
+  parent: BaseItem
+  id: WGPackBraid
+  components:
+  - type: Appearance
+  - type: Sprite
+    sprite: _WG/Avali/feather.rsi
+    layers:
+    - state: feather
+      offset: -0.125, 0.125
+      visible: false
+      map: [ "enum.WGPackBraidLayers.First" ]
+    - state: feather
+      offset: -0.03125, 0.0625
+      visible: false
+      map: [ "enum.WGPackBraidLayers.Second" ]
+    - state: feather
+      offset: 0.0625, 0
+      visible: false
+      map: [ "enum.WGPackBraidLayers.Third" ]
+    - state: feather
+      offset: 0.15625, -0.0625
+      visible: false
+      map: [ "enum.WGPackBraidLayers.Fourth" ]
+  - type: Flammable
+    fireSpread: true
+    alwaysCombustible: true
+    damage:
+      types:
+        Heat: 1
+  - type: FireVisuals
+    sprite: Effects/fire.rsi
+    normalState: fire
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Item
+    size: Tiny
+  - type: Clothing
+    sprite: _WG/Avali/feather.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-HELMET
+        map: [ "neck-strand-0" ]
+      - state: equipped-HELMET
+        offset: 0, -0.0625
+        map: [ "neck-strand-1" ]
+      - state: equipped-HELMET
+        offset: 0, -0.125
+        map: [ "neck-strand-2" ]
+      - state: equipped-HELMET
+        offset: 0, -0.1875
+        map: [ "neck-strand-3" ]
+      head:
+      - state: equipped-HELMET
+        map: [ "head-strand-0" ]
+      - state: equipped-HELMET
+        offset: 0, -0.0625
+        map: [ "head-strand-1" ]
+      - state: equipped-HELMET
+        offset: 0, -0.125
+        map: [ "head-strand-2" ]
+      - state: equipped-HELMET
+        offset: 0, -0.1875
+        map: [ "head-strand-3" ]
+    slots:
+    - neck
+    - head
+  - type: WGPackBraid

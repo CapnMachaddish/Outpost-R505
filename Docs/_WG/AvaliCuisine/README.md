@@ -19,6 +19,9 @@ NovaSector made shakiri by fermenting kiri in a barrel. Wolfgate has no fermenti
 with enzyme instead, the way SS14 makes other fruit wines. The cocktails are shaken as usual. `WGCaramel` is a small
 addition: upstream SS14 has caramel, Wolfgate does not, and caramel jelly toast needs it, so heating sugar makes it.
 
+Finished dishes (`WGFoodAvaliDish`) can be served chilled, which suits an Avali's blood. That part is in the RaceAvali
+module.
+
 ## The pantry vendor
 
 Until the food overhaul gives these proper spawns, `WGVendingMachineAvaliPantry` sells the whole larder: seeds,

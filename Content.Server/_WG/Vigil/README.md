@@ -34,6 +34,10 @@ anyone hidden (`WGCloakSystem`) or phased never show. While nobody keeps a vigil
 - [`Content.Client/_WG/Vigil/WGVigilRippleOverlay.cs`](../../../Content.Client/_WG/Vigil/WGVigilRippleOverlay.cs)
 - [`Content.Client/_WG/Vigil/WGVigilRippleSystem.cs`](../../../Content.Client/_WG/Vigil/WGVigilRippleSystem.cs)
 
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/Vigil/VigilTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vigil/VigilTest.cs)
+
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Vigil/vigil.ftl`](../../../Resources/Locale/en-US/_WG/Vigil/vigil.ftl)

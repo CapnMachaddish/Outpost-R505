@@ -356,7 +356,7 @@ public sealed partial class WGMealSystem : EntitySystem
     }
 
     /// <summary>Whether the item sits in a fridge or freezer of some kind.</summary>
-    private bool InFridge(EntityUid uid)
+    public bool InFridge(EntityUid uid)
     {
         if (!_containers.TryGetContainingContainer(uid, out var container))
             return false;

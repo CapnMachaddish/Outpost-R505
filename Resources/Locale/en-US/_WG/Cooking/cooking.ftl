@@ -135,6 +135,7 @@ wg-meal-trait-hearty = full for longer
 wg-meal-trait-fresh = mending
 wg-meal-trait-warming = warm through
 wg-meal-trait-cooling = cooled
+wg-meal-trait-chilled = chilled through
 wg-meal-trait-fortifying = fortified
 wg-meal-trait-brawny = brawny
 wg-meal-trait-steady = steady at the helm

@@ -47,6 +47,7 @@ public sealed partial class WGVigilSystem : EntitySystem
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StandingStateSystem _standing = default!;
@@ -349,6 +350,9 @@ public sealed partial class WGVigilSystem : EntitySystem
     /// <summary>A gunshot or a blast ends every vigil kept by ear in reach of it, and leaves the listener deaf for a moment.</summary>
     private void Bang(MapCoordinates where, float reach)
     {
+        if (!CarriesSound(where))
+            return;
+
         _hearing.Clear();
         foreach (var uid in _keeping)
         {
@@ -356,7 +360,7 @@ public sealed partial class WGVigilSystem : EntitySystem
                 continue;
 
             var here = _transform.GetMapCoordinates(uid);
-            if (here.MapId == where.MapId && (here.Position - where.Position).Length() <= vigil.Range + reach)
+            if (here.MapId == where.MapId && (here.Position - where.Position).Length() <= vigil.Range + reach && CarriesSound(uid))
                 _hearing.Add(uid);
         }
 
@@ -396,4 +400,18 @@ public sealed partial class WGVigilSystem : EntitySystem
     }
 
     private bool CarriesSound(EntityUid uid) => _atmosphere.GetContainingMixture(uid) is { } air && air.Pressure >= ThinAir;
+
+    private bool CarriesSound(MapCoordinates where)
+    {
+        EntityUid? grid = null;
+        var tile = Vector2i.Zero;
+        if (_maps.TryFindGridAt(where, out var found, out var mapGrid))
+        {
+            grid = found;
+            tile = _maps.WorldToTile(found, mapGrid, where.Position);
+        }
+
+        EntityUid? map = _maps.GetMapOrInvalid(where.MapId);
+        return _atmosphere.GetTileMixture(grid, map, tile) is { } air && air.Pressure >= ThinAir;
+    }
 }

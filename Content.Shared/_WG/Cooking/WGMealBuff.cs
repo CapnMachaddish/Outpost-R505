@@ -48,6 +48,9 @@ public enum WGMealTrait : byte
 
     /// <summary>Breathlessness eases and the lungs slowly mend.</summary>
     BreatheEasy,
+
+    /// <summary>A body used to the cold runs colder than usual (<c>WGServedColdSystem</c>).</summary>
+    Chilled,
 }
 
 /// <summary>A soup's or a drink's meal buff, given as it is drunk.</summary>

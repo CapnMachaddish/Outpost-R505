@@ -13,6 +13,7 @@
         sprite: _Starlight/Interface/Actions/actions_avali.rsi
         state: heal
       event: !type:PrepareStasisActionEvent
+    - type: WGSharedShellAction # WOLFGATE(RaceAvali): asks whoever is carried to share the shell
 
 - type: entity
   id: ActionStasisExit

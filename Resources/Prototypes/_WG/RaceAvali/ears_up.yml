@@ -1,0 +1,10 @@
+- type: entity
+  id: WGActionAvaliEarsUp
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    iconOn: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    iconColor: "#9FD8F0"
+    event: !type:WGVigilActionEvent
