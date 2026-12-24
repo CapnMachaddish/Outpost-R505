@@ -25,9 +25,9 @@ wg-dragline-reel-stopped = You stop reeling.
 wg-dragline-home = You are back at the hull.
 wg-dragline-stuck = The line won't come in any further.
 
-wg-dragline-verb-clip = Clip to your dragline
+wg-dragline-verb-clip = Clip to Your Dragline
 wg-dragline-verb-clip-message = Takes four seconds beside them. Someone awake has to agree first.
-wg-dragline-verb-unclip = Unclip from your dragline
+wg-dragline-verb-unclip = Unclip from Your Dragline
 wg-dragline-asked-already = { CAPITALIZE(THE($target)) } has a question to answer already. Try again in a moment.
 wg-dragline-ask-self = You hold out the end of your line to { THE($target) } and wait for a nod.
 wg-dragline-ask-target = { CAPITALIZE(THE($spinner)) } wants to clip you to a line of silk. Click the alert to agree.
@@ -44,5 +44,5 @@ wg-dragline-clipped-target = You are clipped to a line of silk. You can untie it
 wg-dragline-load-parted = Your line no longer holds its load.
 wg-dragline-load-home = { CAPITALIZE(THE($target)) } is back at the hull. You unclip your line.
 
-wg-dragline-alert-name = A line is held out to you
+wg-dragline-alert-name = A Line Is Held Out to You
 wg-dragline-alert-desc = Click to be clipped to an Arachnid's line and pulled to their hull. Leave it to say no. You can untie it from yourself later.

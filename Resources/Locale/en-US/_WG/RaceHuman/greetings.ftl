@@ -1,10 +1,10 @@
 wg-greeting-verb = Greet: { $greeting }
 wg-greeting-verb-category = Greet
-wg-greeting-verb-theirs = Their way: { $greeting }
-wg-greeting-verb-own = Your way: { $greeting }
+wg-greeting-verb-theirs = Their Way: { $greeting }
+wg-greeting-verb-own = Your Way: { $greeting }
 wg-greeting-too-soon = You and { THE($target) } greeted each other a moment ago.
 wg-greeting-far = { CAPITALIZE(THE($target)) } is too far away to greet.
-wg-greeting-alert-name = Return the greeting
+wg-greeting-alert-name = Return the Greeting
 wg-greeting-alert-desc = Click to greet them back the same way. You can also leave it.
 
 wg-greeting-human = shake hands

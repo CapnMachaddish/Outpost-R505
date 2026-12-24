@@ -31,7 +31,7 @@
 
   ## A Lamp of Your Own
 
-  Right-click a lamp, a lantern or a flashlight and open **Your own lamp** to pick a color. The lamp shines in that color and carries your name for the rest of the round. You can change the color whenever you like, but you can't pick another lamp for 20 minutes.
+  Right-click a lamp, a lantern or a flashlight and open **Your Own Lamp** to pick a color. The lamp shines in that color and carries your name for the rest of the round. You can change the color whenever you like, but you can't pick another lamp for 20 minutes.
 
   Set it down, switch it on and take a seat within 2.5 tiles of it. You and anyone who sits there with you slowly gain comfort, as people do by a hearth and up to the same limit. Anyone can carry your lamp off, switch it off or break it. You can't pick one that someone else has on them. Once you are dead or have left, anyone can right-click the lamp and clear your name from it.
 

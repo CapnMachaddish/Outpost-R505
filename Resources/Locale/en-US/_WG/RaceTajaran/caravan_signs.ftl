@@ -1,12 +1,12 @@
 # Caravan signs (WGCaravanSignSystem).
-wg-caravan-sign-category = Scratch a sign
-wg-caravan-sign-safe-water = Safe water
+wg-caravan-sign-category = Scratch a Sign
+wg-caravan-sign-safe-water = Safe Water
 wg-caravan-sign-danger = Danger
-wg-caravan-sign-good-trade = Good trade
-wg-caravan-sign-sleep-here = Sleep here
-wg-caravan-sign-keep-away = Keep away
-wg-caravan-sign-sign = Leave your clan name: {$clan}
-wg-caravan-sign-unsign = Leave no clan name
+wg-caravan-sign-good-trade = Good Trade
+wg-caravan-sign-sleep-here = Sleep Here
+wg-caravan-sign-keep-away = Keep Away
+wg-caravan-sign-sign = Leave Your Clan Name: {$clan}
+wg-caravan-sign-unsign = Leave No Clan Name
 wg-caravan-sign-concealed = No clan name while your face is covered
 wg-caravan-sign-concealed-why = You are hiding who you are, so the signs you leave carry no name.
 wg-caravan-sign-signed-on = Your signs carry your clan name from now on.
@@ -17,7 +17,7 @@ wg-caravan-sign-full = There are too many signs around here already.
 wg-caravan-sign-full-ship = There are too many signs on this ship already.
 wg-caravan-sign-own-ship = You have two signs on this ship already.
 wg-caravan-sign-faded = Your oldest sign has faded.
-wg-caravan-sign-remove = Take off the scratches
+wg-caravan-sign-remove = Take Off the Scratches
 wg-caravan-sign-gone = The scratches are gone.
 wg-caravan-sign-scratches = [color=#cfc8b8]Something has been scratched here with claws.[/color]
 wg-caravan-sign-meaning = It is a caravan sign. It says: [color=#e8d9a8]{$sign}[/color].

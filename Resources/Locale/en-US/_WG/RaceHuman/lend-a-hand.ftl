@@ -1,6 +1,6 @@
-wg-lend-a-hand-verb = Lend a hand
+wg-lend-a-hand-verb = Lend a Hand
 wg-lend-a-hand-verb-desc = Hold things steady so their next job goes faster. Needs an empty hand, and moving stops it.
-wg-lend-a-hand-alert-name = Someone offers a hand
+wg-lend-a-hand-alert-name = Someone Offers a Hand
 wg-lend-a-hand-alert-desc = Click to accept. They hold things steady for your next job, which makes it faster. Leave it to say no.
 
 wg-lend-a-hand-offer-self = You offer to lend { THE($worker) } a hand.

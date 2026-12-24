@@ -5,7 +5,7 @@ wg-protogen-visor-sad = Sad
 wg-protogen-visor-worried = Worried
 wg-protogen-visor-angry = Angry
 wg-protogen-visor-blank = Blank
-wg-protogen-visor-own = Your own colors
+wg-protogen-visor-own = Your Own Colors
 wg-protogen-visor-soon = Your visor is still changing. Wait a moment.
 
 # Read by whoever examines a Protogen up close.

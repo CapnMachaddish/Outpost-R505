@@ -25,7 +25,7 @@
 
   ## Take the Glow
 
-  Right-click someone with radiation sickness and pick Take the glow. You hold on to them for 10 seconds with an empty hand and draw up to 15 points of radiation damage into yourself.
+  Right-click someone with radiation sickness and pick Take the Glow. You hold on to them for 10 seconds with an empty hand and draw up to 15 points of radiation damage into yourself.
 
   - Someone awake has to accept first. Someone unconscious is not asked.
   - You take every point yourself, and your shell doesn't help. Your body then clears it at half a point a second.

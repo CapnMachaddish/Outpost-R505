@@ -1,7 +1,7 @@
-wg-dark-hand-verb = Offer a hand in the dark
+wg-dark-hand-verb = Offer a Hand in the Dark
 wg-dark-hand-verb-desc = Lead them through the dark. While they hold your hand they see a little of what you see. You both need a free hand and no weapon drawn.
-wg-dark-hand-verb-let-go = Let go of their hand
-wg-dark-hand-alert-name = A hand in the dark
+wg-dark-hand-verb-let-go = Let Go of Their Hand
+wg-dark-hand-alert-name = A Hand in the Dark
 wg-dark-hand-alert-desc = A Shadekin offers to lead you. Click to take the hand and see a little in the dark. Walking off by yourself lets go.
 wg-dark-hand-offer-self = You hold out a hand to {THE($guest)}.
 wg-dark-hand-offer-guest = {CAPITALIZE(THE($leader))} holds out a hand to lead you through the dark. Click the icon to take it.

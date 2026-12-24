@@ -93,7 +93,7 @@ wg-character-studio-brush-size = { $size } px
 wg-character-studio-brush-smaller = Smaller brush (-)
 wg-character-studio-brush-larger = Larger brush (=)
 wg-character-studio-brush-tooltip = Set the pencil, eraser and glow brush width in pixels with - and =. Fill is unaffected.
-wg-character-studio-merge = Merge down
+wg-character-studio-merge = Merge Down
 wg-character-studio-merge-tooltip = Draw the selected layer onto the one under it.
 wg-character-studio-merge-marking-tooltip = Draw this marking onto { $name } and take it off the list. Saved copies stay in your library.
 wg-character-studio-merge-part-tooltip = Draw this part onto { $name }, the part it's attached to. It then wears that part's clothing.

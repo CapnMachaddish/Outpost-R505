@@ -35,7 +35,7 @@
   - While they are full you mumble and can't eat or drink, and anyone who looks closely sees them bulge.
   - Weapons, ammunition, medicine, tools, radios, bags, ID cards, cash and living things don't go in.
   - A hard blow, a shove that succeeds, cuffs, going down or being put into anything makes you spit everything out.
-  - Search the cheeks in the strip window takes someone 3 seconds and finds everything.
+  - Search the Cheeks in the strip window takes someone 3 seconds and finds everything.
 
   ## A Nest
 

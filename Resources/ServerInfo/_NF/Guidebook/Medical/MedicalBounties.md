@@ -14,7 +14,7 @@ These life-saving emergency pods can be found on [color=#88b0d1]ship wreckage[/c
 
 These pods tend to be anchored to their ship, but they are **heavy**. If needed, the occupant can be ejected and brought into safety quickly. Remember, they're still vulnerable to barotrauma.
 
-<!-- WOLFGATE(MedicalPods): the recall button -->Not a medic? Right-click a closed pod with a patient in it and choose **Recall pod**. After 30 seconds it lifts off and lands in the medbay on Caelestinus Central, beside the body retrieval units. When a medic opens it there, 15% of the patient's bounty is paid into your account. The medic's bounty isn't reduced. Only a medic can open a pod that has landed there, and each patient pays a finder once.
+<!-- WOLFGATE(MedicalPods): the recall button -->Not a medic? Right-click a closed pod with a patient in it and choose **Recall Pod**. After 30 seconds it lifts off and lands in the medbay on Caelestinus Central, beside the body retrieval units. When a medic opens it there, 15% of the patient's bounty is paid into your account. The medic's bounty isn't reduced. Only a medic can open a pod that has landed there, and each patient pays a finder once.
 
 ## Recovering Bounties
 

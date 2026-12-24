@@ -57,4 +57,4 @@
 
   Hold steel and use **Scratch a Token** to scratch a favour you owe into one sheet, in up to 60 letters. The token shows your name, the favour and the day. Give it to whoever you owe. Nothing forces you to pay.
 
-  When the favour is done, take the token back, hold it, uncover your mouth and choose **Bite in half** from the right-click menu. You can give three tokens a round until you settle one, and lost or stored ones count too. A token keeps in a safety deposit box, and the same character can still settle it in a later round.
+  When the favour is done, take the token back, hold it, uncover your mouth and choose **Bite in Half** from the right-click menu. You can give three tokens a round until you settle one, and lost or stored ones count too. A token keeps in a safety deposit box, and the same character can still settle it in a later round.

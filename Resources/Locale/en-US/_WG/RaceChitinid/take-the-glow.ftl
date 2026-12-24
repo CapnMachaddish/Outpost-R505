@@ -1,6 +1,6 @@
-wg-chitinid-glow-verb = Take the glow
+wg-chitinid-glow-verb = Take the Glow
 wg-chitinid-glow-verb-desc = Hold on for 10 seconds and draw up to 15 points of radiation damage into yourself. Needs an empty hand, and moving stops it.
-wg-chitinid-glow-alert-name = Someone offers to take your radiation
+wg-chitinid-glow-alert-name = Someone Offers to Take Your Radiation
 wg-chitinid-glow-alert-desc = Click to accept. They hold on to you for 10 seconds and draw up to 15 points of radiation damage into their own body. Leave it to say no.
 
 wg-chitinid-glow-offer-self = You offer to take the glow out of { THE($patient) }.

@@ -1,4 +1,4 @@
-wg-canine-mouth-alert-name = Mouth full
+wg-canine-mouth-alert-name = Mouth Full
 wg-canine-mouth-alert-desc = There is something between your teeth. You mumble, and you can't eat or put on a mask or hat. Click to let go.
 wg-canine-mouth-equip = Not with a full mouth.
 

@@ -6,7 +6,7 @@ wg-ghost-orbit-summary = {$players} playing · {$ssd} SSD · {$dead} dead · {$g
 
 wg-ghost-orbit-view-faction = By faction
 wg-ghost-orbit-view-place = By place
-wg-ghost-orbit-view-status = By status
+wg-ghost-orbit-view-status = By Status
 
 wg-ghost-orbit-section-places = Stations & Sites
 wg-ghost-orbit-faction-independent = Independent

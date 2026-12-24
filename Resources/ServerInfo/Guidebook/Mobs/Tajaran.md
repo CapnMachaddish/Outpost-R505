@@ -40,7 +40,7 @@
 
   ## Caravan Signs
 
-  Right-click a wall, a rock or a shut door next to you and open **Scratch a sign**. There are five: safe water, danger, good trade, sleep here and keep away. Each takes 4 seconds. You can have five at a time, and a sixth fades your oldest.
+  Right-click a wall, a rock or a shut door next to you and open **Scratch a Sign**. There are five: safe water, danger, good trade, sleep here and keep away. Each takes 4 seconds. You can have five at a time, and a sixth fades your oldest.
 
   Everyone sees the scratches, and every sign looks the same. You, other Tajarans and anyone who has learned to speak a Tajaran language can read them up close, but a translator can't: what the sign says, how long ago it was left, and the maker's clan name if they chose to leave it. The last word of your name is your clan name. Signs are unsigned until you turn that on in the same menu, and while your face is covered.
 
@@ -54,6 +54,6 @@
 
   ## Snow and Sand Bath
 
-  Use **Roll in the dust** on a planet's snow, sand or ash. You drop and roll for 8 seconds. Your fur comes out dry, and fresh blood comes off it, but not off your clothes. In snow you also cool down if you were running hot, but never below your normal temperature.
+  Use **Roll in the Dust** on a planet's snow, sand or ash. You drop and roll for 8 seconds. Your fur comes out dry, and fresh blood comes off it, but not off your clothes. In snow you also cool down if you were running hot, but never below your normal temperature.
 
   It is no wash. Dried blood, acid, anything else mixed into the blood, your scent and any prints or DNA stay. The ground shows where you rolled, and you look dusted for a minute. You can't do it in a pressure suit, and you have to wait 5 minutes between baths.

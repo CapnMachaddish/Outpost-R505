@@ -1,4 +1,4 @@
-wg-goblin-dig-verb = Dig to the bottom
+wg-goblin-dig-verb = Dig to the Bottom
 wg-goblin-dig-verb-message = Climb in head first for 15 seconds. You can't see from in there, and everyone near hears you.
 wg-goblin-dig-start = You climb into {THE($bin)} head first. It is dark in here.
 wg-goblin-dig-start-others = {CAPITALIZE(THE($user))} climbs into {THE($bin)} head first.

@@ -150,7 +150,7 @@
 
   ## Glow You Can Read
 
-  Right-click yourself and open **Glow mood** to choose how your lights pulse:
+  Right-click yourself and open **Glow Mood** to choose how your lights pulse:
 
   - **Calm** swells and fades slowly.
   - **Playful** runs in quick little pulses.

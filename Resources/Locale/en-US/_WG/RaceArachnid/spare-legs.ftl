@@ -13,5 +13,5 @@ wg-spare-legs-hurt = You are too badly hurt to get up. It isn't only your legs.
 wg-spare-legs-hands = You need one hand to hold yourself steady. Put something down first.
 wg-spare-legs-one-hand = You need the other hand to hold yourself steady.
 
-wg-spare-legs-alert-name = On your spare legs
+wg-spare-legs-alert-name = On Your Spare Legs
 wg-spare-legs-alert-desc = Your back limbs carry you at 40% speed, less when hurt or burdened. One hand keeps you steady, so you can hold one item and no two-handed weapon. Anything that knocks you down ends it.

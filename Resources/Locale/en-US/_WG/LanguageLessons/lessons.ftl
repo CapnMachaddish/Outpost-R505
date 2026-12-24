@@ -1,8 +1,8 @@
-wg-lesson-verb = Ask to learn { $language }
+wg-lesson-verb = Ask to Learn { $language }
 wg-lesson-tutor-verb-category = Teach a Language
 wg-lesson-tutor-verb-desc = Takes about { $minutes } minutes together, both seated. You can stop and pick it up later. They will understand it for the rest of the round, but not speak it. One language a round for each pupil.
 wg-lesson-verb-desc = Takes { $lessons } short lessons spread over the shift. You will understand it for the rest of the round, but not speak it. One language a round.
-wg-lesson-alert-name = Language lesson
+wg-lesson-alert-name = Language Lesson
 wg-lesson-alert-desc = Click to agree to a short language lesson. You both stand still and close together until it ends. Leave it to say no.
 
 wg-lesson-request-self = You ask { THE($other) } for a lesson.

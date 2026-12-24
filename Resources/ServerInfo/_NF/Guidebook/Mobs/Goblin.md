@@ -30,7 +30,7 @@
 
   ## Good Enough
 
-  Right-click a piece of rubbish and choose **Rig a tool** to make a wirecutter, a screwdriver, a wrench or a crowbar. It takes three pieces of rubbish within reach and 6 seconds.
+  Right-click a piece of rubbish and choose **Rig a Tool** to make a wirecutter, a screwdriver, a wrench or a crowbar. It takes three pieces of rubbish within reach and 6 seconds.
 
   - Rigged tools work at about half speed. They fall to bits after 5 uses, or 10 minutes after you made them. Nobody pays for one.
   - The rubbish has to be empty, and broken glass doesn't count. You can't do it in cuffs.
@@ -58,7 +58,7 @@
 
   ## Digging to the Bottom
 
-  Right-click a toilet or a disposal unit and choose **Dig to the bottom**. You climb in head first for 15 seconds, and find something that was thrown out by mistake: cable, an empty power cell, a tool, a few coins, a toy or something odd.
+  Right-click a toilet or a disposal unit and choose **Dig to the Bottom**. You climb in head first for 15 seconds, and find something that was thrown out by mistake: cable, an empty power cell, a tool, a few coins, a toy or something odd.
 
   - You can't see while you are in there, and everyone within 8 tiles hears you.
   - Each bin has one find a round, for whoever gets there first. Bins that somebody built or moved have none, and neither do those of a ship that somebody owns or once owned.

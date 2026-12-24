@@ -33,7 +33,7 @@
 
   ## Up High
 
-  Right-click a locker, a closet or a vending machine and choose Climb on top. It takes 2 seconds and both hands empty.
+  Right-click a locker, a closet or a vending machine and choose Climb on Top. It takes 2 seconds and both hands empty.
 
   - You can talk, eat, look around and nap up there. You can't walk, shoot, swing, shove or throw, and you are no harder to hit.
   - A movement key gets you down, where you came up.
@@ -41,7 +41,7 @@
 
   ## Waiting at a Mousehole
 
-  Right-click an air vent, a disposal unit or the edge of a cavern mouth and choose Wait for a mouse. You need an empty hand.
+  Right-click an air vent, a disposal unit or the edge of a cavern mouth and choose Wait for a Mouse. You need an empty hand.
 
   - Sit still for 20 to 60 seconds. When your ears twitch, you have 2 seconds to click the alert.
   - You get a live mouse or cockroach. Eat it, cook it, or right-click someone with it in your hand to leave it at their feet.
@@ -58,5 +58,5 @@
 
   ## Knocking Things Off Tables
 
-  Right-click a small item on a table and choose Knock it off. It lands on the floor beside the table, and chat tells everyone near that it was you. Open cups, glasses and beakers spill everything in them, and glass breaks. Closed ones land whole. You can do it every 3 seconds.
+  Right-click a small item on a table and choose Knock It Off. It lands on the floor beside the table, and chat tells everyone near that it was you. Open cups, glasses and beakers spill everything in them, and glass breaks. Closed ones land whole. You can do it every 3 seconds.
 

@@ -3,7 +3,7 @@ wg-ship-ai-job-description = Be the AI in your crew's ship. Fly it, fire its gun
 wg-ship-ai-job-supervisors = the ship's owner. On your own ship, nobody
 
 wg-ship-ai-sell-verb = Sell Ship
-wg-ship-ai-sell-title = Sell your ship
+wg-ship-ai-sell-title = Sell Your Ship
 wg-ship-ai-sell-offer = { $station } pays { $price } for { $ship }, after tax.
 wg-ship-ai-sell-help = Your core is part of the ship, so this ends your round as its AI. The money goes to your character's account.
 wg-ship-ai-sell-button = Sell

@@ -3,7 +3,7 @@ wg-goblin-scrap-not-rubbish = That isn't rubbish.
 wg-goblin-scrap-not-empty = There is still something in {THE($item)}. Empty it first.
 
 # Rigged tools
-wg-rigged-verb-category = Rig a tool
+wg-rigged-verb-category = Rig a Tool
 wg-rigged-verb-message = Takes {$count} pieces of rubbish within reach and 6 seconds. It breaks after a few uses, or in 10 minutes.
 wg-rigged-too-little = You need more rubbish within reach.
 wg-rigged-start = You bend and fold the rubbish into shape.
@@ -21,7 +21,7 @@ wg-rigged-examine-pieces = It is made of {$pieces}.
 wg-rigged-noresale = It is made of rubbish. Nobody will pay for it.
 
 # Lashed tools
-wg-lashed-verb = Lash {THE($held)} to it
+wg-lashed-verb = Lash {THE($held)} to It
 wg-lashed-verb-message = Ties two plain tools into one with a piece of rubbish. Anyone can take it apart again.
 wg-lashed-start = You start tying the two together.
 wg-lashed-done = One {$tool}. It will hold.
@@ -51,7 +51,7 @@ wg-lashed-back-prying = bar
 wg-lashed-back-screwing = driver
 
 # Taking either apart
-wg-kitbash-verb-apart = Take apart
+wg-kitbash-verb-apart = Take Apart
 wg-kitbash-stuck = Something won't leave your hand.
 
 # Quirks

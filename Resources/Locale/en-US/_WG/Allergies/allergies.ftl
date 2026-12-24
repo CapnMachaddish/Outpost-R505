@@ -12,13 +12,13 @@ trait-wg-allergy-dairy-name = Dairy
 trait-wg-allergy-dairy-desc = Milk, cream and butter set off a reaction.
 trait-wg-allergy-egg-name = Egg
 trait-wg-allergy-egg-desc = Raw egg, cooked egg and eggnog set off a reaction.
-trait-wg-allergy-wheat-name = Wheat flour
+trait-wg-allergy-wheat-name = Wheat Flour
 trait-wg-allergy-wheat-desc = Anything with flour still in it sets off a reaction.
 trait-wg-allergy-soy-name = Soy
 trait-wg-allergy-soy-desc = Soy milk and soy sauce set off a reaction.
 trait-wg-allergy-chocolate-name = Theobromine
 trait-wg-allergy-chocolate-desc = Chocolate, coffee and tea set off a reaction.
-trait-wg-allergy-garlic-name = Onion and garlic
+trait-wg-allergy-garlic-name = Onion and Garlic
 trait-wg-allergy-garlic-desc = Onion, garlic and what is cooked with them set off a reaction.
 trait-wg-allergy-chilli-name = Chilli
 trait-wg-allergy-chilli-desc = Chilli and hot sauce set off a reaction.
@@ -30,7 +30,7 @@ trait-wg-allergy-nicotine-name = Nicotine
 trait-wg-allergy-nicotine-desc = Smoking, or a nicotine patch, sets off a reaction.
 trait-wg-allergy-bicaridine-name = Bicaridine
 trait-wg-allergy-bicaridine-desc = The usual medicine for wounds sets off a reaction.
-trait-wg-allergy-kelotane-name = Kelotane and dermaline
+trait-wg-allergy-kelotane-name = Kelotane and Dermaline
 trait-wg-allergy-kelotane-desc = The usual medicines for burns set off a reaction.
 trait-wg-allergy-dylovene-name = Dylovene
 trait-wg-allergy-dylovene-desc = The usual antitoxin sets off a reaction.
@@ -62,7 +62,7 @@ wg-allergy-itch-3 = Your eyes are watering.
 wg-allergy-examine-hives = [color=#e08080]{ CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } covered in red hives.[/color]
 wg-allergy-examine-airway = [color=crimson]{ CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } covered in hives, and { POSS-ADJ($target) } face and throat are badly swollen.[/color]
 
-wg-analyzer-allergy-title = Allergic reaction
+wg-analyzer-allergy-title = Allergic Reaction
 wg-analyzer-allergy-hives = Hives: something in the blood is an allergen.
 wg-analyzer-allergy-sick = Hives and vomiting: something in the blood is an allergen.
 wg-analyzer-allergy-airway = AIRWAY SWELLING: the patient will suffocate. Give epinephrine to open the airway.

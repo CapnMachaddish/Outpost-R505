@@ -3,7 +3,7 @@ ent-WGActionMoult = Moult
 ent-WGEmptyChitinidShell = empty Chitinid shell
     .desc = The old shell of a Chitinid, split down the back. There is nobody in it, and it looks ready to fall apart at a touch.
 
-wg-chitinid-soft-alert-name = Soft shell
+wg-chitinid-soft-alert-name = Soft Shell
 wg-chitinid-soft-alert-desc = Your new shell hasn't hardened. Blows, cuts and stabs hurt 15% more than they hurt a Human, and syringes go in.
 
 wg-chitinid-moult-early = Your shell isn't ready to come off. Try again in { $minutes } { $minutes ->

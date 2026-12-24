@@ -1,6 +1,6 @@
 # Finding food under the ground (WGTruffleSystem).
-wg-truffle-verb-ignore = Ignore smells underground
-wg-truffle-verb-notice = Notice smells underground
+wg-truffle-verb-ignore = Ignore Smells Underground
+wg-truffle-verb-notice = Notice Smells Underground
 wg-truffle-ignoring = You stop minding what lies underground.
 wg-truffle-noticing = You pay attention to what lies underground again.
 wg-truffle-near = Something under the ground smells good. It lies that way.

@@ -45,7 +45,7 @@ You'll be told when it's done. [color=#E05A4F]Don't wander off:[/color] left too
 ## Minding the Hearth
 Put something in the pan or slide it into the oven and the hearth's window opens, so you can watch it come along. You can open it again whenever you like: alt-click the hearth and choose **Tend the hearth**.
 
-- Everything on the heat has a marker creeping along its bar. It moves through the cooking, into the green once it's done, and on toward the smoke if it's left. **Take out** hands it to you.
+- Everything on the heat has a marker creeping along its bar. It moves through the cooking, into the green once it's done, and on toward the smoke if it's left. **Take Out** hands it to you.
 - **Flip the pan**: while something is still frying, take up the pan yourself. Watch the underside turn golden, click to toss it, then slide the pan under it to catch it as it comes down. Toss too soon and it's pale; leave it and it catches.
 - **Tend the oven**: while something is still baking, mind the heat yourself. Hold the mouse button to feed the fire and let go to ease it off, and keep the needle inside the gold band as it wanders. Your bake colours on its rack as you hold it there, and darkens if you let it run too hot.
 - Flip well or tend well and everything still cooking comes along faster, and comes out a grade finer than what went into it, as fine as gold. How much faster goes by the job: a long bake or a slow roast gains a good deal, and something that fries in a moment gains only a little. Let the pan sit and the heat settle between rounds.

@@ -14,7 +14,7 @@ wg-owed-token-examine = It reads: [color=white]{ $maker } owes the one who holds
 wg-owed-token-examine-open = It is whole. The debt is open.
 wg-owed-token-examine-settled = It is bitten in half. The debt is settled.
 
-wg-owed-token-bite-verb = Bite in half
+wg-owed-token-bite-verb = Bite in Half
 wg-owed-token-bite-message = Do this once you have paid the favour. The debt is settled for good.
 wg-owed-token-not-held = Hold the token first.
 wg-owed-token-mask = Something covers your mouth.

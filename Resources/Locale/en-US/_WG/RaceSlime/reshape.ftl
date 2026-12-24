@@ -3,10 +3,10 @@ wg-slime-reshape-title = Reshape Yourself
 wg-slime-reshape-cost = Each change takes 15 seconds of standing still and some hunger. Everyone near sees it. You arrive as yourself again next round.
 wg-slime-reshape-hair = Hair
 wg-slime-reshape-search = Search
-wg-slime-reshape-hair-button = Pull into this style
+wg-slime-reshape-hair-button = Pull into This Style
 wg-slime-reshape-height = Height
 wg-slime-reshape-height-value = { $percent }% of your own height
-wg-slime-reshape-height-button = Stretch or settle
+wg-slime-reshape-height-button = Stretch or Settle
 
 wg-slime-reshape-room = You need more room than this.
 wg-slime-reshape-hungry = You're too hungry to spare anything.

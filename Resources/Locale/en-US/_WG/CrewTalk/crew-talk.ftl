@@ -1,4 +1,4 @@
-wg-round-setup-message-host = Message host
+wg-round-setup-message-host = Message Host
 wg-round-setup-message-host-help = Ask the host something before you join. Only the two of you see it, and it is logged for admins.
 wg-round-setup-messages = Messages
 wg-round-setup-message-open = { $name }
@@ -10,7 +10,7 @@ wg-crew-talk-you = You
 wg-crew-talk-line = [color={ $color }][bold]{ $name }[/bold][/color]: { $message }
 wg-crew-talk-placeholder = Write a message, up to 200 characters
 wg-crew-talk-send = Send
-wg-crew-talk-stop = Stop messages
+wg-crew-talk-stop = Stop Messages
 wg-crew-talk-stop-warning = This player can't write to you about this crew again.
 wg-crew-talk-stopped = You stopped this player's messages.
 

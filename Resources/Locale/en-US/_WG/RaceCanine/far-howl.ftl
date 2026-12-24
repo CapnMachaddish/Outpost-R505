@@ -5,5 +5,5 @@ wg-canine-howl-ready = { CAPITALIZE(THE($user)) } { CONJUGATE-BASIC($user, "thro
 wg-canine-howl-heard = You hear a long howl { $where }.
 wg-canine-howl-heard-kin = { CAPITALIZE($name) } howls { $where }.
 wg-canine-howl-answered = { CAPITALIZE($name) } answers { $where }.
-wg-canine-howl-alert-name = A howl
+wg-canine-howl-alert-name = A Howl
 wg-canine-howl-alert-desc = One of your kind is howling. Click to howl back and let them know where you are.

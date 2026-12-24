@@ -81,7 +81,7 @@ wg-mhelp-discord-opened = Ticket #{ $ticket } opened by { $character } ({ $topic
 wg-mhelp-discord-line = #{ $ticket } { $sender }: { $message }
 wg-mhelp-discord-closed = Ticket #{ $ticket } closed: { $reason }
 
-wg-mhelp-guide-suggestions = Guidebook pages that might help
+wg-mhelp-guide-suggestions = Guidebook Pages That Might Help
 wg-mhelp-guide-link = Link a Guidebook Page
 wg-mhelp-canned = Canned Answers
 wg-mhelp-canned-insert = Insert

@@ -25,8 +25,8 @@ wg-pack-braid-offer-friend = {CAPITALIZE(THE($user))} offers you a place in a pa
 wg-pack-braid-gone = The braid is too far away now.
 wg-pack-braid-placed = {CAPITALIZE(THE($friend))} is woven into the braid.
 
-wg-pack-braid-alert-name = A place in the braid
+wg-pack-braid-alert-name = A Place in the Braid
 wg-pack-braid-alert-desc = Someone wants you in their pack braid. It will carry your name and your DNA. Click to accept.
 
-wg-pack-braid-feather-alert-name = Your feather in a braid
+wg-pack-braid-feather-alert-name = Your Feather in a Braid
 wg-pack-braid-feather-alert-desc = Someone wants to weave your feather into a pack braid. It will carry your name and your DNA. Click to agree.

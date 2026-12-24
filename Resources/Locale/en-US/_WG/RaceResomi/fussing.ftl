@@ -1,4 +1,4 @@
-wg-resomi-fuss-verb = Fuss over them
+wg-resomi-fuss-verb = Fuss Over Them
 wg-resomi-fuss-verb-message = Brush them clean and pick out a small splinter. Takes 8 seconds. They can step away.
 wg-resomi-fuss-start = You start to fuss over { $target }.
 wg-resomi-fuss-start-target = { $bird } starts to fuss over you. Step away if you don't want that.

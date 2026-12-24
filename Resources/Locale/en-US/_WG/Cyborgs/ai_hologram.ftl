@@ -1,17 +1,17 @@
 ent-WGActionAiHologram = Change Hologram
     .desc = Pick the figure holopads show for you.
 
-ent-WGAiHologramStandard = Standard figure
+ent-WGAiHologramStandard = Standard Figure
     .desc = An AI's hologram.
-ent-WGAiHologramClassic = Classic figure
+ent-WGAiHologramClassic = Classic Figure
     .desc = An AI's hologram.
-ent-WGAiHologramScanline = Figure with scan lines
+ent-WGAiHologramScanline = Figure with Scan Lines
     .desc = An AI's hologram.
-ent-WGAiHologramFace = Floating face
+ent-WGAiHologramFace = Floating Face
     .desc = An AI's hologram.
-ent-WGAiHologramQueen = Alien queen
+ent-WGAiHologramQueen = Alien Queen
     .desc = An AI's hologram.
 ent-WGAiHologramHorror = Horror
     .desc = An AI's hologram.
-ent-WGAiHologramCarp = Space carp
+ent-WGAiHologramCarp = Space Carp
     .desc = An AI's hologram.

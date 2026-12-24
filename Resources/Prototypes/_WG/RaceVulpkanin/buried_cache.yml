@@ -15,7 +15,7 @@
 # Sniff the ground (WGGroundNoseSystem): what is buried close by.
 - type: entity
   id: WGActionSniffGround
-  name: Sniff the ground
+  name: Sniff the Ground
   description: Stop and put your nose to planet ground. You find anything buried within a few steps.
   categories: [ HideSpawnMenu ]
   components:

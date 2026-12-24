@@ -1,4 +1,4 @@
-wg-resomi-seat-verb = Ask for a ride
+wg-resomi-seat-verb = Ask for a Ride
 wg-resomi-seat-verb-message = Ask to sit on their shoulder. They have to agree.
 wg-resomi-seat-ask-self = You ask { $carrier } for a seat on their shoulder.
 wg-resomi-seat-ask = { $rider } asks to sit on your shoulder. Click the alert to say yes.

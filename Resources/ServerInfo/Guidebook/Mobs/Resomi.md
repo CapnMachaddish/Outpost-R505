@@ -52,7 +52,7 @@
 
   ## Fussing
 
-  Right-click someone and choose Fuss over them. Stand still together for 8 seconds, and they can step away at any time.
+  Right-click someone and choose Fuss Over Them. Stand still together for 8 seconds, and they can step away at any time.
 
   - Blood, mud and soot come off their clothes, and one small splinter comes out of a shallow wound. Bullets stay in.
   - It takes no evidence away, and it leaves your DNA on them.

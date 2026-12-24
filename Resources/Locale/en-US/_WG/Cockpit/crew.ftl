@@ -1,6 +1,6 @@
 wg-cockpit-crew = CREW MONITOR
 wg-cockpit-crew-short = CRW
-wg-cockpit-crew-title = Crew monitor
+wg-cockpit-crew-title = Crew Monitor
 wg-cockpit-crew-empty = Nobody in range has their coordinates on.
 wg-cockpit-crew-name = { $name }, { $job }
 wg-cockpit-crew-dead = Dead

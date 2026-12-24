@@ -456,7 +456,7 @@ wg-moyo-light-verb-3 = glimmers
 
 # The mood of the lights (WGMoyoMoodGlowSystem): the menu, what the Moyo is told and what a close look says. A look says
 # what the pulse seems to mean, as anyone who knows Moyo would read it.
-wg-moyo-mood-menu = Glow mood
+wg-moyo-mood-menu = Glow Mood
 wg-moyo-mood-steady = Steady
 wg-moyo-mood-calm = Calm
 wg-moyo-mood-playful = Playful

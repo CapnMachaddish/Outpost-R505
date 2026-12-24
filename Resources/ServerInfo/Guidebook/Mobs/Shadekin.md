@@ -47,7 +47,7 @@
 
   ## A Hand in the Dark
 
-  Where it is Dark, right-click someone near you and choose [bold]Offer a hand in the dark[/bold]. If they take it, they see a little of what you see and you lead the way.
+  Where it is Dark, right-click someone near you and choose [bold]Offer a Hand in the Dark[/bold]. If they take it, they see a little of what you see and you lead the way.
 
   - You both need a free hand. You walk, and they are pulled along. If they walk off by themselves, your hands part.
   - Being hit, shoved or drawing a weapon ends it. So does Annoying light, or brighter.

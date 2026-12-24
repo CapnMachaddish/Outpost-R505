@@ -11,8 +11,8 @@ wg-cockpit-engines-short = ENG
 wg-engines-title = ENGINES
 wg-engines-none = This console has no engines to switch.
 wg-engines-summary = { $running } of { $total } running, { $power } kW
-wg-engines-all-on = All on
-wg-engines-all-off = All off
+wg-engines-all-on = All On
+wg-engines-all-off = All Off
 
 ## Banks, named for the way they push the ship
 wg-engines-bank-forward = FORWARD
@@ -31,8 +31,8 @@ wg-engines-count-stopped = { $count } stopped
 wg-engines-count-off = { $count } off
 
 ## One engine
-wg-engines-turn-on = Turn on
-wg-engines-turn-off = Turn off
+wg-engines-turn-on = Turn On
+wg-engines-turn-off = Turn Off
 wg-engines-state-running = Running
 wg-engines-state-off = Off
 wg-engines-state-no-power = No power

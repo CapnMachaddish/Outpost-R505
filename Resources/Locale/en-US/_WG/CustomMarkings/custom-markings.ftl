@@ -153,7 +153,7 @@ wg-custom-marking-facing-north = Back
 wg-custom-marking-facing-east = Facing right
 wg-custom-marking-facing-west = Facing left
 
-wg-custom-marking-editor-sides = Set each view
+wg-custom-marking-editor-sides = Set Each View
 wg-custom-marking-editor-sides-tooltip = Give the front, back, right and left views different placements. Ears can be below the hair from the front and above it from the sides, for example.
 wg-custom-marking-editor-sides-short = Different in some views
 wg-custom-marking-placement-behind = Behind the body

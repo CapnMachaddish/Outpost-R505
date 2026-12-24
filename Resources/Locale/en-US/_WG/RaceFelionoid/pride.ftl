@@ -1,7 +1,7 @@
 ent-WGMeatPerson = strip of flesh (person)
     .desc = Raw flesh, clawed off the body of a dead person. There is no mistaking it for animal meat.
 
-wg-felionoid-claw-verb = Claw open
+wg-felionoid-claw-verb = Claw Open
 wg-felionoid-claw-verb-animal = Tear a fresh kill open with your claws. Takes twice as long as a knife and gives the same cuts.
 wg-felionoid-claw-verb-person = Tear two strips of flesh off someone who died in the last 5 minutes. They keep everything they have, and can still be revived. Admins can see who did it.
 wg-felionoid-claw-start = You start to claw { THE($target) } open.

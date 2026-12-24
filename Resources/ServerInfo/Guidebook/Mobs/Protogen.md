@@ -21,7 +21,7 @@
   - It goes dark while you sleep or are knocked out. A mask or helmet over your face hides it.
   - The color shows on the two Protogen visors. With any other face, people read your mood when they examine you.
 
-  You can also make your own visor. Open the Visor tab in the character creator and tick Make my own visor.
+  You can also make your own visor. Open the Visor tab in the character creator and tick Make My Own Visor.
 
   - Pick an outline, then set its width, height, tilt, curve and how far it wraps around your head.
   - Set the color, shine, scanlines and pixel size of the screen, and if it blinks or moves.
@@ -40,7 +40,7 @@
 
   ## Paired Friend
 
-  Right-click someone and choose Ask to pair. If they agree, you feel how they are while you are on the same ship or ground and within 40 tiles.
+  Right-click someone and choose Ask to Pair. If they agree, you feel how they are while you are on the same ship or ground and within 40 tiles.
 
   - A heart shows if they are well, hurt or down. When they go down, an arrow shows which way they are.
   - When that happens your visor glitches, and you are slow for 3 seconds.

@@ -52,7 +52,7 @@
 
   ## Hold My Fin
 
-  Right-click someone who swims in deep water next to you and choose **Offer your fin**. If they accept, you tow them. They stay afloat without tiring, even if they are exhausted or pass out. You swim 25% slower and spend twice the stamina.
+  Right-click someone who swims in deep water next to you and choose **Offer Your Fin**. If they accept, you tow them. They stay afloat without tiring, even if they are exhausted or pass out. You swim 25% slower and spend twice the stamina.
 
   Dive or surface as usual, and they come along. To go down they have to be awake and have air they can breathe, such as a tank with the right gas. Either of you can let go by clicking the alert, and they can also just move. A hit on either of you breaks the hold, and so does shallow water.
 

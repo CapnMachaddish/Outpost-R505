@@ -21,7 +21,7 @@
 
   ## Lend a Hand
 
-  Right-click someone near you and choose [bold]Lend a hand[/bold]. If they agree, their next job takes 25% less time, or
+  Right-click someone near you and choose [bold]Lend a Hand[/bold]. If they agree, their next job takes 25% less time, or
   35% less if they are another race.
 
   - You need an empty hand. You can't do anything else until the job is done.

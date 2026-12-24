@@ -24,7 +24,7 @@
 
 - type: entity
   id: WGActionServoSurge
-  name: Servo surge
+  name: Servo Surge
   description: Fire the surge pump to run half as fast again for six seconds. It costs a tenth of a full power cell and heats your core.
   components:
   - type: InstantAction

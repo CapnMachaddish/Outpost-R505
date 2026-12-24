@@ -1,11 +1,11 @@
-wg-fin-tow-offer-alert-name = Hold my fin
+wg-fin-tow-offer-alert-name = Hold My Fin
 wg-fin-tow-offer-alert-desc = Someone offers to tow you through the water. Click to take hold. You keep afloat without tiring, and can let go at any time by moving or clicking the alert.
-wg-fin-tow-hold-alert-name = Under tow
+wg-fin-tow-hold-alert-name = Under Tow
 wg-fin-tow-hold-alert-desc = One of you is towing the other. Click to let go. Below the surface, the one in tow breathes their own air.
 
-wg-fin-tow-verb = Offer your fin
+wg-fin-tow-verb = Offer Your Fin
 wg-fin-tow-verb-message = They can hold on and be towed. You swim slower and tire faster meanwhile.
-wg-fin-tow-verb-end = Let go
+wg-fin-tow-verb-end = Let Go
 
 wg-fin-tow-offer-self = You offer { THE($target) } your fin.
 wg-fin-tow-offer = { CAPITALIZE(THE($user)) } offers you { POSS-ADJ($user) } fin to hold on to.

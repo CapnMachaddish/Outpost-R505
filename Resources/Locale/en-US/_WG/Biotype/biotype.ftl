@@ -7,7 +7,7 @@ wg-biotype-tooltip = Organic is a body of flesh and blood: it breathes, bleeds a
 wg-biotype-default = Species Default
 wg-biotype-trait-blocked = You must not be: {$biotypes}
 
-wg-biotype-lost-trait-title = Trait removed
+wg-biotype-lost-trait-title = Trait Removed
 wg-biotype-lost-trait-ok = OK
 wg-biotype-lost-trait-gone = {$character} no longer has the {$trait} trait.
 wg-biotype-lost-trait-uncloneable = Synthetic characters can't be cloned anyway, so the trait gave them points for nothing. It is now for organic characters only.
