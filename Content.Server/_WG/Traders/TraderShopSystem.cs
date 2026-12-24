@@ -151,7 +151,7 @@ public sealed partial class TraderShopSystem : EntitySystem
     private void AnswerQuote(Entity<TraderShopComponent> ent, EntityUid customer, TraderShopQuoteMessage ask)
     {
         var total = TryPriceBasket(ent, ask.Items, out _, out var basePrice)
-            ? _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice)
+            ? _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice, out _, ask.Items.Keys)
             : -1;
         _ui.ServerSendUiMessage(ent.Owner, TraderUiKey.Shop, new TraderShopQuoteResultMessage(total, ask.Ask), customer);
     }
@@ -170,7 +170,7 @@ public sealed partial class TraderShopSystem : EntitySystem
             return false;
 
         // The basket is quoted as one purchase so a chit's cap holds across lines; each line gets its share.
-        var whole = _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice, out var rule);
+        var whole = _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, basePrice, out var rule, wanted.Keys);
         var sold = new List<TraderShopLine>(lines.Count);
         var lineTotals = new List<int>(lines.Count);
         var listed = 0;
@@ -232,7 +232,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         var receipt = PrintReceipt(trader, customer, sold, lineTotals, total, tendered, change);
         Package(ent, trader, goods, receipt);
 
-        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", handed)), basePrice, total, rule);
+        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", handed)), basePrice, total, rule, wanted.Keys);
         _trader.SayAndShow(trader, Loc.GetString("trader-shop-thanks"));
         return true;
     }
@@ -480,7 +480,7 @@ public sealed partial class TraderShopSystem : EntitySystem
 
         var catalogue = new List<TraderShopEntry>();
         foreach (var entry in GetStock(ent))
-            catalogue.Add(new TraderShopEntry(entry.Item, _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, entry.Price), ent.Comp.Limited?.GetValueOrDefault(entry.Item) ?? -1));
+            catalogue.Add(new TraderShopEntry(entry.Item, _shipServices.Quote(ent.Owner, customer, WGShipServiceKind.Counter, entry.Price, out _, [entry.Item]), ent.Comp.Limited?.GetValueOrDefault(entry.Item) ?? -1));
 
         _ui.SetUiState(ent.Owner, TraderUiKey.Shop,
             new TraderShopState(catalogue, cash, idName, balance));

@@ -1,0 +1,166 @@
+# Tools a goblin rigs out of three pieces of rubbish (WGKitbashSystem). Just over half as fast as the real thing, and good
+# for five uses. They are no weapons, carry no tags, and nobody pays for them.
+- type: entity
+  parent: BaseItem
+  id: WGBaseRiggedTool
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      wg-rigged-scraps: !type:Container
+        ents: []
+  - type: WGRiggedTool
+  - type: WGToolQuirk
+  - type: WGNoResale
+    examine: wg-rigged-noresale
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/wirecutter_drop.ogg
+
+- type: entity
+  parent: WGBaseRiggedTool
+  id: WGRiggedWirecutter
+  name: tin lid cutter
+  description: Two halves of a tin lid on a rivet. It cuts most of what you squeeze it at.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Objects/Consumable/Food/Tins/beans.rsi
+      state: trash
+      scale: 0.6, 0.6
+      offset: -0.12, -0.16
+    - sprite: Objects/Tools/wirecutters.rsi
+      state: cutters
+      color: "#8F7A58"
+    - sprite: Objects/Tools/wirecutters.rsi
+      state: cutters-cutty-thingy
+      color: "#C9B08C"
+  - type: Item
+    sprite: Objects/Tools/wirecutters.rsi
+    storedRotation: -90
+  - type: Tool
+    qualities:
+    - Cutting
+    speedModifier: 0.55
+    useSound:
+      path: /Audio/Items/wirecutter.ogg
+  - type: ToolTileCompatible
+
+- type: entity
+  parent: WGBaseRiggedTool
+  id: WGRiggedScrewdriver
+  name: bent can screwdriver
+  description: A can, flattened, folded and bent until one end fits a screw.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Objects/Consumable/Food/Tins/meat.rsi
+      state: trash
+      scale: 0.6, 0.6
+      offset: -0.14, -0.14
+    - sprite: Objects/Tools/screwdriver.rsi
+      state: screwdriver
+      color: "#8F7A58"
+    - sprite: Objects/Tools/screwdriver.rsi
+      state: screwdriver-screwybits
+      color: "#C9B08C"
+  - type: Item
+    sprite: Objects/Tools/screwdriver.rsi
+    storedRotation: -90
+  - type: Tool
+    qualities:
+    - Screwing
+    speedModifier: 0.55
+    useSound:
+      collection: Screwdriver
+
+- type: entity
+  parent: WGBaseRiggedTool
+  id: WGRiggedWrench
+  name: bottleneck wrench
+  description: The neck of a bottle, padded with packets until it grips a bolt.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Objects/Consumable/TrashDrinks/broken_bottle.rsi
+      state: icon
+      scale: 0.7, 0.7
+      offset: -0.1, -0.12
+    - sprite: _NF/Objects/Tools/wrench.rsi
+      state: icon
+      color: "#A88F68"
+  - type: Item
+    sprite: _NF/Objects/Tools/wrench.rsi
+  - type: Tool
+    qualities:
+    - Anchoring
+    speedModifier: 0.55
+    useSound:
+      path: /Audio/Items/ratchet.ogg
+
+- type: entity
+  parent: WGBaseRiggedTool
+  id: WGRiggedCrowbar
+  name: rolled tin crowbar
+  description: Tins rolled flat around each other. It will pry a door or a floor tile, if you lean on it gently.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Objects/Consumable/Food/snacks.rsi
+      state: chips-trash
+      scale: 0.6, 0.6
+      offset: -0.1, -0.1
+    - sprite: _NF/Objects/Tools/crowbar.rsi
+      state: icon
+      color: "#A88F68"
+  - type: Item
+    sprite: _NF/Objects/Tools/crowbar.rsi
+  - type: Tool
+    qualities:
+    - Prying
+    speedModifier: 0.55
+    useSound:
+      path: /Audio/Items/crowbar.ogg
+  - type: ToolTileCompatible
+  - type: Prying
+    speedModifier: 0.55
+    instaPry: false
+  - type: UseDelay
+    delay: 1
+
+# Two tools tied into one. Both are inside it, and WGLashedToolSystem reads off them what it does. The client draws it out of
+# their two pictures; what is here shows only when it is empty.
+- type: entity
+  parent: BaseItem
+  id: WGLashedTool
+  name: lashed-up tool
+  description: Two tools tied together back to back. Turn it round in your hand to use the other end.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _NF/Objects/Tools/wrench.rsi
+      state: icon
+  - type: Item
+    size: Normal
+  - type: ContainerContainer
+    containers:
+      wg-lashed-first: !type:ContainerSlot {}
+      wg-lashed-second: !type:ContainerSlot {}
+      wg-lashed-binding: !type:Container
+        ents: []
+  - type: WGLashedTool
+  - type: WGToolQuirk
+  - type: Tool
+  - type: ToolTileCompatible
+  - type: Prying
+    enabled: false
+  - type: UseDelay
+    delay: 1
+  - type: StaticPrice
+    price: 0
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/wrench_drop.ogg

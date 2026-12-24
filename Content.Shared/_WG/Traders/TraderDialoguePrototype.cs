@@ -93,6 +93,9 @@ public enum TraderAction : byte
 
     /// <summary>Ask for a private lead, market contact or off-menu order at the Filthy Grail.</summary>
     Hollow,
+
+    /// <summary>Argue about the price (<c>Content.Server._WG.RaceGoblin.Haggle</c>). Started from a verb, never from a menu.</summary>
+    Haggle,
 }
 
 /// <summary>

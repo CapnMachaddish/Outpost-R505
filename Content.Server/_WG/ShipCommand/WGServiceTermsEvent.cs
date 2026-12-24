@@ -20,8 +20,15 @@ public record struct WGServiceTermsEvent(EntityUid Service, EntityUid Customer, 
 
     /// <summary>What the customer holds that set the price and is spent once they pay, such as a shop chit.</summary>
     public EntityUid? Spent;
+
+    /// <summary>The prototypes of the goods being priced together, or null for a service such as refuelling.</summary>
+    public IReadOnlyCollection<string>? Goods;
 }
 
 /// <summary>Raised after a customer paid off a commanded ship, so whatever lowered the price can be spent.</summary>
 [ByRefEvent]
-public readonly record struct WGServiceChargedEvent(EntityUid Service, EntityUid Customer, WGShipServiceKind Kind, int BasePrice, int Charged);
+public readonly record struct WGServiceChargedEvent(EntityUid Service, EntityUid Customer, WGShipServiceKind Kind, int BasePrice, int Charged)
+{
+    /// <summary>The prototypes of the goods that were bought together, or null for a service such as refuelling.</summary>
+    public IReadOnlyCollection<string>? Goods { get; init; }
+}

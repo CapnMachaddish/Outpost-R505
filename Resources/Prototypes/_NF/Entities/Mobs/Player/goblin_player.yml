@@ -6,3 +6,52 @@
   components:
   - type: Speech
     speechVerb: Goblin
+  # WOLFGATE(RaceGoblin) START: what only a goblin does with rubbish and shopkeepers
+  - type: WGDeepDigger
+  - type: WGKitbasher
+    rigged:
+    - WGRiggedWirecutter
+    - WGRiggedScrewdriver
+    - WGRiggedWrench
+    - WGRiggedCrowbar
+    jobs:
+    - Cutting
+    - Screwing
+    - Anchoring
+    - Prying
+    - Honking
+    blacklist:
+      components:
+      - ActivatableUI
+      - Battery
+      - Contraband
+      - Gun
+      - Handcuff
+      - ItemSlots
+      - ItemToggle
+      - MultipleTool
+      - NetworkConfigurator
+      - PowerCellSlot
+      - SolutionContainerManager
+      - Stack
+      - StealTarget
+      - Storage
+      - Unremoveable
+      - Welder
+  - type: WGHaggler
+    barred:
+    - Ammo
+    - BallisticAmmoProvider
+    - CartridgeAmmo
+    - EnergySword
+    - Flash
+    - GridVehicleMover
+    - Gun
+    - HardpointItem
+    - LandMine
+    - OnUseTimerTrigger
+    - Sharp
+    - Stunbaton
+    - Vehicle
+    - WGMilitaryVehicle
+  # WOLFGATE END

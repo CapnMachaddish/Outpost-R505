@@ -1,0 +1,64 @@
+# What can be odd about a kitbashed tool (WGToolQuirkSystem). One is picked at random for each. All for show.
+- type: wgToolQuirk
+  id: WGQuirkRattles
+  examine: wg-quirk-rattles
+  sound:
+    path: /Audio/Items/Toys/rattle.ogg
+    params:
+      volume: -4
+  chance: 0.7
+
+- type: wgToolQuirk
+  id: WGQuirkSparks
+  examine: wg-quirk-sparks
+  popup: wg-quirk-sparks-popup
+  sound:
+    collection: sparks
+    params:
+      volume: -6
+  effect: EffectSparks
+  chance: 0.5
+
+- type: wgToolQuirk
+  id: WGQuirkSqueaks
+  examine: wg-quirk-squeaks
+  sound:
+    collection: ToySqueak
+    params:
+      volume: -4
+
+- type: wgToolQuirk
+  id: WGQuirkFish
+  examine: wg-quirk-fish
+  popup: wg-quirk-fish-popup
+  chance: 0.4
+
+- type: wgToolQuirk
+  id: WGQuirkCreaks
+  examine: wg-quirk-creaks
+  sound:
+    path: /Audio/_WG/TractorBeam/creak1.ogg
+    params:
+      volume: -8
+  chance: 0.7
+
+- type: wgToolQuirk
+  id: WGQuirkSticky
+  examine: wg-quirk-sticky
+  popup: wg-quirk-sticky-popup
+  chance: 0.4
+
+- type: wgToolQuirk
+  id: WGQuirkWarm
+  examine: wg-quirk-warm
+  popup: wg-quirk-warm-popup
+  chance: 0.3
+
+- type: wgToolQuirk
+  id: WGQuirkCrinkles
+  examine: wg-quirk-crinkles
+  sound:
+    path: /Audio/Items/Toys/toy_rustle.ogg
+    params:
+      volume: -4
+  chance: 0.8

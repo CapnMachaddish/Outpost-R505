@@ -111,6 +111,7 @@ the script back in line first.
 - [`Content.Server/_WG/Cooking/WGMealSystem.Seasoning.cs`](WGMealSystem.Seasoning.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Tending.cs`](WGMealSystem.Tending.cs)
 - [`Content.Server/_WG/Cooking/WGOrganMendSystem.cs`](WGOrganMendSystem.cs)
+- [`Content.Server/_WG/Cooking/WGStewIngredientEvent.cs`](WGStewIngredientEvent.cs)
 
 ### Shared
 

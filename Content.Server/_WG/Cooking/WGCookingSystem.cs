@@ -324,6 +324,12 @@ public sealed partial class WGCookingSystem : EntitySystem
             return;
         }
 
+        if (onHob is { } refusing && TryComp<WGPotComponent>(refusing, out var refusingPot) && RefuseIngredient((refusing, refusingPot), used, args.User))
+        {
+            args.Handled = true;
+            return;
+        }
+
         if (ent.Comp.OvenCapacity <= 0 || !Ovenable(ent, used))
             return;
 
@@ -463,7 +469,10 @@ public sealed partial class WGCookingSystem : EntitySystem
         {
             args.Handled = true;
             Ladle(ent, (args.Used, transfer), args.User);
+            return;
         }
+
+        args.Handled = RefuseIngredient(ent, args.Used, args.User);
     }
 
     /// <summary>Puts an ingredient into a boiling pot or kettle to stew or steep; false if the pot didn't take it.</summary>
@@ -517,12 +526,35 @@ public sealed partial class WGCookingSystem : EntitySystem
     /// <summary>Whether an item is an ingredient of a stew of several, whatever it makes alone.</summary>
     private bool StewsWithOthers(EntityUid item)
     {
+        return StewsWithOthers(item, out _);
+    }
+
+    /// <summary>The same, with what to tell the cook about an ingredient that the pot won't take as it is.</summary>
+    private bool StewsWithOthers(EntityUid item, out string? reason)
+    {
+        reason = null;
         _comboIds ??= _proto.EnumeratePrototypes<WGStewRecipePrototype>()
             .SelectMany(r => r.Combine)
             .SelectMany(i => i.Ids)
             .Select(i => i.Id)
             .ToHashSet();
-        return MetaData(item).EntityPrototype?.ID is { } id && _comboIds.Contains(id) || ComboTags().Any(t => _tags.HasTag(item, t));
+        if (!(MetaData(item).EntityPrototype?.ID is { } id && _comboIds.Contains(id)) && !ComboTags().Any(t => _tags.HasTag(item, t)))
+            return false;
+
+        var ev = new WGStewIngredientEvent(item);
+        RaiseLocalEvent(ref ev);
+        reason = ev.Reason;
+        return !ev.Cancelled;
+    }
+
+    /// <summary>Tells a cook why the pot won't have an ingredient. False if it has no reason to give.</summary>
+    private bool RefuseIngredient(Entity<WGPotComponent> pot, EntityUid item, EntityUid user)
+    {
+        if (pot.Comp.Kettle || StewsWithOthers(item, out var reason) || reason == null)
+            return false;
+
+        _popup.PopupEntity(Loc.GetString(reason, ("item", item)), Shown(pot), user);
+        return true;
     }
 
     /// <summary>Combines stewing ingredients into the biggest multi-ingredient stew they make.</summary>

@@ -28,6 +28,7 @@ public sealed partial class WGRecipeEmbed : BoxContainer, IDocumentTag
 
     private const int HeatTypes = (int) (MicrowaveRecipeType.Oven | MicrowaveRecipeType.Microwave);
 
+    [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
     public WGRecipeEmbed()
@@ -192,7 +193,10 @@ public sealed partial class WGRecipeEmbed : BoxContainer, IDocumentTag
     private string Counted(WGPrepIngredient ingredient)
     {
         string name;
-        if (ingredient.Ids.Count > 0)
+        // A tag with a name of its own says more than the examples beside it.
+        if (ingredient.Tag is { } named && _loc.TryGetString("wg-cook-tag-" + named.Id.ToLowerInvariant(), out var tagName))
+            name = tagName;
+        else if (ingredient.Ids.Count > 0)
             name = ingredient.Ids.Count > 1 ? Loc.GetString("wg-cook-board-any", ("name", EntityName(ingredient.Ids[0]))) : EntityName(ingredient.Ids[0]);
         else
             name = ingredient.Tag is { } tag ? TagName(tag.Id) : Loc.GetString("wg-cook-board-something");
@@ -204,9 +208,9 @@ public sealed partial class WGRecipeEmbed : BoxContainer, IDocumentTag
         return _proto.TryIndex<EntityPrototype>(id, out var proto) ? proto.Name : id;
     }
 
-    private static string TagName(string tag)
+    private string TagName(string tag)
     {
-        return Loc.TryGetString("wg-cook-tag-" + tag.ToLowerInvariant(), out var named) ? named : Loc.GetString("wg-cook-board-something");
+        return _loc.TryGetString("wg-cook-tag-" + tag.ToLowerInvariant(), out var named) ? named : Loc.GetString("wg-cook-board-something");
     }
 
     private WGRecipeCard Card(string result, List<string> lines, int count = 1)

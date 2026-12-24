@@ -1,0 +1,50 @@
+# What a goblin finds at the bottom of a bin (WGDeepDigSystem): one thing, worth less than 200.
+- type: entityTable
+  id: WGGoblinDeepDig
+  table: !type:GroupSelector
+    children:
+    # Bits and pieces
+    - !type:GroupSelector
+      weight: 40
+      children:
+      - id: CableApcStack10
+      - id: CableMVStack10
+      - id: PowerCellSmallPrinted
+      - id: LightBulb
+      - id: Igniter
+      - id: PartRodMetal1
+        amount: 4
+    # A tool
+    - !type:GroupSelector
+      weight: 20
+      children:
+      - id: Screwdriver
+      - id: Wrench
+      - id: Wirecutter
+      - id: Crowbar
+      - id: FlashlightLantern
+      - id: CheapLighter
+    # A few coins
+    - id: SpaceCash10
+      weight: 20
+      amount: !type:RangeNumberSelector
+        range: 1, 5
+    # A toy
+    - !type:GroupSelector
+      weight: 15
+      children:
+      - id: ToyRubberDuck
+      - id: PlushieLizard
+      - id: PlushieCarp
+      - id: ToyMouse
+      - id: d6Dice
+      - id: BikeHorn
+      - id: WhoopieCushion
+    # Something odd
+    - !type:GroupSelector
+      weight: 5
+      children:
+      - id: Skub
+      - id: ToySkeleton
+      - id: ClothingHeadHatChickenhead
+      - id: MysteryFigureBox
