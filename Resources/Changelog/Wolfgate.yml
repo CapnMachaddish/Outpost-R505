@@ -14592,3 +14592,40 @@ Entries:
   id: 100881
   time: '2026-12-24T15:04:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1326
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Live rounds emptied from a revolver no longer vanish.
+    - type: Fix
+      message: Magnet bags skip items that don't fit and pick up the rest.
+    - type: Fix
+      message: Muggers can't pull the core or modules out of a MODsuit.
+    - type: Fix
+      message: >-
+        NPC medics no longer revive Reavers and other NPCs hostile to their
+        crew.
+    - type: Fix
+      message: The Remade can't open folding barricades. They climb or break them.
+    - type: Fix
+      message: Wild xenonids no longer get stuck in front of folding barricades.
+    - type: Fix
+      message: Blueprints for wall lights are drawn on the wall.
+    - type: Fix
+      message: >-
+        Blood and other stains no longer make things brighter on some graphics
+        cards.
+    - type: Fix
+      message: >-
+        Energy shields and holograms are no longer too bright on those graphics
+        cards.
+    - type: Fix
+      message: All heels sound like heels.
+    - type: Fix
+      message: The clown spider in Camelot's kitchen can break out.
+    - type: Tweak
+      message: >-
+        Safety deposit consoles say what a small box takes, and messages about
+        refused items are readable.
+  id: 100882
+  time: '2026-12-24T15:24:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1398
