@@ -14452,3 +14452,29 @@ Entries:
   id: 100875
   time: '2026-12-23T19:55:34.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1343
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        IPCs can change the face on their screen during the round. The screen
+        also shows by itself when they reboot, run low on charge or shut down.
+    - type: Add
+      message: >-
+        IPCs can read a gauge out loud: the air, the radiation, their charge or
+        their worst fault. It is marked in chat as a machine reading.
+    - type: Add
+      message: >-
+        IPCs can put someone beside them through on one of their radio channels
+        for a minute.
+    - type: Add
+      message: >-
+        IPCs keep a list of their last ten repairs. Someone else can give them a
+        full service, which makes overclocking heat them less for 45 minutes.
+    - type: Add
+      message: >-
+        The exosuit fabricator prints limb kits from the seven chassis makers.
+        An IPC can fit one to its arms or legs for the maker's look and one
+        habit with a drawback.
+  id: 100876
+  time: '2026-12-24T07:40:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1352
