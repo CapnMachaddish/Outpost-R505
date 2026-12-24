@@ -12,7 +12,8 @@ the character's profile. Nothing keys on a species or a mob prototype.
   A third overload at 65% damage or higher requires repair below 45%. *Overclock* runs the servos faster
   for charge and heat. *Mute software* leaves running neuroware out of the owner's readout, except an overdose and the
   crash after a program. *Mute battery*, on a synth's panel, turns off the sound of the low battery warning, which only
-  the synth itself sees and hears. A mechanic opens someone else's panel with a multitool.
+  the synth itself sees and hears. A mechanic opens someone else's panel with a multitool. Only the body and the
+  mechanics linked into it may see and work the panel (`WGChassisPanelSystem.MayUse`); a link ends when its window closes.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
   verb. While open, components are pulled and seated by hand - no surgery - and the chassis is slower and its
   components exposed. The owner sees it on their HUD.

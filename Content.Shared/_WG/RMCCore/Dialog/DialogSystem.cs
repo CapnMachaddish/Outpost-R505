@@ -1,4 +1,5 @@
 using System.Text;
+using Content.Shared._WG.WindowAccess;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -8,11 +9,13 @@ public sealed partial class DialogSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private WGWindowAccessSystem _access = default!;
 
     public override void Initialize()
     {
         Subs.BuiEvents<DialogComponent>(DialogUiKey.Key, subs =>
         {
+            subs.Event<BoundUIOpenedEvent>(OnDialogOpened);
             subs.Event<DialogOptionBuiMsg>(OnDialogOption);
             subs.Event<DialogInputBuiMsg>(OnDialogInput);
             subs.Event<DialogConfirmBuiMsg>(OnDialogConfirm);
@@ -20,8 +23,22 @@ public sealed partial class DialogSystem : EntitySystem
         });
     }
 
+    private void OnDialogOpened(Entity<DialogComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        _access.Admit(ent, args.UiKey, args.Actor, IsReader(ent, args.Actor));
+    }
+
+    /// <summary>Whether this dialog is the actor's to answer.</summary>
+    private static bool IsReader(Entity<DialogComponent> ent, EntityUid actor)
+    {
+        return ent.Comp.Reader is not { } reader || reader == actor;
+    }
+
     private void OnDialogOption(Entity<DialogComponent> ent, ref DialogOptionBuiMsg args)
     {
+        if (!IsReader(ent, args.Actor))
+            return;
+
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
 
         var index = args.Index;
@@ -37,6 +54,9 @@ public sealed partial class DialogSystem : EntitySystem
 
     private void OnDialogInput(Entity<DialogComponent> ent, ref DialogInputBuiMsg args)
     {
+        if (!IsReader(ent, args.Actor))
+            return;
+
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
 
         if (ent.Comp.InputEvent == null)
@@ -50,6 +70,9 @@ public sealed partial class DialogSystem : EntitySystem
 
     private void OnDialogConfirm(Entity<DialogComponent> ent, ref DialogConfirmBuiMsg args)
     {
+        if (!IsReader(ent, args.Actor))
+            return;
+
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
 
         if (ent.Comp.ConfirmEvent != null)
@@ -58,7 +81,7 @@ public sealed partial class DialogSystem : EntitySystem
 
     private void OnDialogClosed(Entity<DialogComponent> ent, ref BoundUIClosedEvent args)
     {
-        if (_timing.ApplyingState)
+        if (_timing.ApplyingState || !IsReader(ent, args.Actor))
             return;
 
         RemComp<DialogComponent>(ent);
@@ -67,6 +90,7 @@ public sealed partial class DialogSystem : EntitySystem
     public void OpenOptions(EntityUid target, EntityUid actor, string title, List<DialogOption> options, string message = "", bool enableSearch = true)
     {
         var dialog = EnsureComp<DialogComponent>(target);
+        dialog.Reader = actor;
         dialog.Title = title;
         dialog.Message = new DialogOption(message);
         dialog.DialogType = DialogType.Options;
@@ -85,6 +109,7 @@ public sealed partial class DialogSystem : EntitySystem
     public void OpenInput(EntityUid target, EntityUid actor, string message, DialogInputEvent? ev, bool largeInput = false, int characterLimit = 200, int minCharacterLimit = 0, bool smartCheck = false, bool autoFocus = true)
     {
         var dialog = EnsureComp<DialogComponent>(target);
+        dialog.Reader = actor;
         dialog.DialogType = DialogType.Input;
         dialog.Message = new DialogOption(message, ev);
         dialog.InputEvent = ev;
@@ -107,6 +132,7 @@ public sealed partial class DialogSystem : EntitySystem
     public void OpenConfirmation(EntityUid target, EntityUid actor, string title, string message, object ev)
     {
         var dialog = EnsureComp<DialogComponent>(target);
+        dialog.Reader = actor;
         dialog.DialogType = DialogType.Confirm;
         dialog.Title = title;
         dialog.Message = new DialogOption(message, ev);

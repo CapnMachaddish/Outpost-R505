@@ -49,6 +49,7 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
     [Dependency] private SynthBatteryPowerSystem _synthPower = default!;
     [Dependency] private WolfmedShutdownSystem _shutdown = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private WGChassisPanelSystem _panel = default!;
     [Dependency] private WGSyntheticLimbSystem _limbs = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -196,8 +197,11 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
         data.OrganReach = zeroed;
     }
 
-    private void OnToggleBayMessage(Entity<WGChassisComponent> ent, ref WGChassisToggleBayMessage args) =>
-        TryStartToggle(ent, args.Actor, !ent.Comp.BayOpen);
+    private void OnToggleBayMessage(Entity<WGChassisComponent> ent, ref WGChassisToggleBayMessage args)
+    {
+        if (_panel.MayUse(ent, args.Actor))
+            TryStartToggle(ent, args.Actor, !ent.Comp.BayOpen);
+    }
 
     #endregion
 
@@ -310,7 +314,7 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
 
     private void OnDisconnectMessage(Entity<WGChassisComponent> ent, ref WGChassisDisconnectOrganMessage args)
     {
-        if (TryGetEntity(args.Organ, out var organ))
+        if (_panel.MayUse(ent, args.Actor) && TryGetEntity(args.Organ, out var organ))
             TryStartPull(ent, organ.Value, args.Actor);
     }
 

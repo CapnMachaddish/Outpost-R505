@@ -15,6 +15,7 @@ using Content.Shared.Roles;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi; // Corvax-Next-AiRemoteControl
+using Content.Shared._WG.WindowAccess; // WOLFGATE(WindowAccess)
 using Content.Shared.Tag; // Corvax-Next-AiRemoteControl
 using Content.Shared.Wires;
 using Robust.Server.GameObjects;
@@ -39,6 +40,7 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private TagSystem _tagSystem = default!; // Corvax-Next-AiRemoteControl
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private WGWindowAccessSystem _wgAccess = default!; // WOLFGATE(WindowAccess): checks who opens the laws window
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -116,6 +118,11 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
 
     private void OnBoundUIOpened(EntityUid uid, SiliconLawBoundComponent component, BoundUIOpenedEvent args)
     {
+        // WOLFGATE(WindowAccess) START: the laws go to their own window, which is the silicon's alone
+        if (args.UiKey is not SiliconLawsUiKey.Key || !_wgAccess.Admit(uid, args.UiKey, args.Actor, args.Actor == uid))
+            return;
+        // WOLFGATE END
+
         // WOLFGATE(ShipAi) START: split out, so that an open window follows a change of laws
         WgShowLaws(uid);
     }

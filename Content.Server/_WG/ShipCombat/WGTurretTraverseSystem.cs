@@ -71,7 +71,8 @@ public sealed partial class WGTurretTraverseSystem : EntitySystem
     {
         if (component.ConnectedServer is not { } serverUid ||
             !TryComp<FireControlServerComponent>(serverUid, out var server) ||
-            !server.Consoles.Contains(uid))
+            !server.Consoles.Contains(uid) ||
+            !_fireControl.WGMayWork(uid, args.Actor))
             return;
 
         Aim(server, args.Selected, args.Coordinates);

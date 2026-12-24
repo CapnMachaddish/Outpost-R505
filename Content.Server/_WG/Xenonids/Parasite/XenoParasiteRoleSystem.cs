@@ -60,6 +60,11 @@ public sealed partial class XenoEggRoleSystem : EntitySystem
         if (!SharedChecks(ent, user))
             return;
 
+        // The same eggs XenoEggSystem offers the verb for: grown, and not one a carrier sustains.
+        if (ent.Comp.State != XenoEggState.Grown ||
+            TryComp(ent, out XenoFragileEggComponent? fragile) && fragile.SustainedBy != null)
+            return;
+
         if (_eggSystem.Open(ent, null, out var spawned))
         {
             Dirty(ent);

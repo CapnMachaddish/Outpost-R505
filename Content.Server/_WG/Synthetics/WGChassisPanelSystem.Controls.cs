@@ -103,7 +103,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnIsolateMessage(Entity<WGChassisComponent> ent, ref WGChassisIsolatePartMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         if (TryGetEntity(args.Part, out var part))
@@ -112,7 +112,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnDetachMessage(Entity<WGChassisComponent> ent, ref WGChassisDetachPartMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         if (TryGetEntity(args.Part, out var part))
@@ -121,7 +121,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnRebootMessage(Entity<WGChassisComponent> ent, ref WGChassisRebootMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         TryReboot(ent, args.Actor);
@@ -129,7 +129,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnOverclockMessage(Entity<WGChassisComponent> ent, ref WGChassisOverclockMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         SetOverclock(ent, args.On, args.Actor);
@@ -137,7 +137,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnMuteSoftwareMessage(Entity<WGChassisComponent> ent, ref WGChassisMuteSoftwareMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         SetMuteSoftware(ent, args.On, args.Actor);
@@ -145,7 +145,7 @@ public sealed partial class WGChassisPanelSystem
 
     private void OnMuteBatteryMessage(Entity<WGChassisComponent> ent, ref WGChassisMuteBatteryMessage args)
     {
-        if (!CanSelfControl(ent, args.Actor))
+        if (!CanControl(ent, args.Actor))
             return;
 
         SetMuteBattery(ent, args.On, args.Actor);
@@ -153,12 +153,12 @@ public sealed partial class WGChassisPanelSystem
 
     /// <summary>
     /// A dead or shut-down chassis can't work its own panel, nor one strapped into a mech, whose hands it would free;
-    /// a mechanic's link still can.
+    /// a mechanic linked into it still can. Nobody else can.
     /// </summary>
-    private bool CanSelfControl(EntityUid body, EntityUid user)
+    private bool CanControl(EntityUid body, EntityUid user)
     {
         if (user != body)
-            return true;
+            return MayUse(body, user);
 
         var refusal = _mobState.IsDead(body) ? "wg-chassis-panel-refuse-dead"
             : _shutdown.IsShutDown(body) ? "wg-chassis-panel-refuse-shutdown"

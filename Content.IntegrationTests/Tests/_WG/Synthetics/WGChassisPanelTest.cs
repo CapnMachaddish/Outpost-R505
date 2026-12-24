@@ -317,6 +317,11 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
 
             var mechanic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EventBus.RaiseLocalEvent(body, (object) Detach(mechanic));
+            Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.EqualTo(body),
+                "someone with no link into the panel detached the leg.");
+
+            SEntMan.System<WGChassisPanelSystem>().Link(body, mechanic);
+            SEntMan.EventBus.RaiseLocalEvent(body, (object) Detach(mechanic));
             Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.Null,
                 "a mechanic could not detach a dead chassis's leg.");
         });
