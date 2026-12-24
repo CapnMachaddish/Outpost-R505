@@ -1,6 +1,7 @@
 #nullable enable
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Moyo;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
 using Content.Shared.Inventory;
@@ -223,6 +224,10 @@ public sealed class MoyoFeelTest : WolfmedGameTest
             helmet = SEntMan.SpawnAttachedTo(helmetId, map.GridCoords);
         });
         await Pair.RunSeconds(1.5f);
+        // A body's core is first read from its skin, up to two seconds after it spawns. Heated before that, it starts
+        // in heat stroke and is out cold.
+        var temperature = Server.System<WolfmedBodyTemperatureSystem>();
+        await PoolManager.WaitUntil(Server, () => temperature.GetCore(moyo) != null, 60);
         await Server.WaitAssertion(() =>
         {
             if (stilled)
