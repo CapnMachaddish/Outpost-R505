@@ -14478,3 +14478,47 @@ Entries:
   id: 100876
   time: '2026-12-24T07:40:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1352
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Every living Shadekin slowly heals in the dark, wounds included, without
+        a trait. Lockers and other closed containers don't count.
+    - type: Tweak
+      message: >-
+        Shadekin need real darkness for healing and night vision. One lamp
+        nearby or a flashlight ends it, and open daylight counts as annoying
+        light.
+    - type: Tweak
+      message: >-
+        Extreme Dark Healing costs 3 points instead of 5. Dark Healing is gone,
+        as every Shadekin has it now.
+    - type: Tweak
+      message: >-
+        Shadekin can no longer take Light Sensitivity or Extreme Light
+        Sensitivity, which did nothing to them. Characters that have them keep
+        them until you next open them in the character creator, which tells you
+        if you have to rebalance your trait points.
+    - type: Add
+      message: >-
+        Shadekin can snuff a wall lamp for 45 seconds with charges they gain in
+        the dark. Anyone can touch the lamp to light it again.
+    - type: Add
+      message: >-
+        Shadekin can offer someone a hand in the dark and lead them, lending
+        them some of their sight.
+    - type: Add
+      message: >-
+        Dusk lamps, violet light bulbs made with a Shadekin's blood, are a dim
+        corner to Shadekin wherever they shine.
+    - type: Add
+      message: >-
+        The ClothesMate sells a shade hood, which weakens the light on a
+        Shadekin by two steps but covers their eyes.
+    - type: Add
+      message: >-
+        Sunhats, other wide-brimmed hats and umbrellas weaken the light on a
+        Shadekin by one step.
+  id: 100877
+  time: '2026-12-24T10:26:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1354
