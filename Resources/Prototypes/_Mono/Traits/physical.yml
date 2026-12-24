@@ -112,8 +112,10 @@
   description: trait-thieving-desc
   category: Physical
   cost: 2
-  speciesBlacklist:
-  - Felinid
+  # WOLFGATE(Traits) START: Felinids may take it; nothing on their body gives them the skill
+  # speciesBlacklist:
+  # - Felinid
+  # WOLFGATE END
   components:
   - type: Thieving
     stealthy: false

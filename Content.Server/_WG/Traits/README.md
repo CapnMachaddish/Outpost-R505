@@ -126,6 +126,7 @@ shoves, grabs or medical care.
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml): the Bionic Legs trait is removed.
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml)
   - Wolfmed doesn't use the damage threshold for death, so these did nothing for their points.
+  - Felinids may take it; nothing on their body gives them the skill
   - removed; no-slip legs and a faster sprint for 2 points, cheaper than the same augment.
   - removed; Wolfmed doesn't read the crit threshold or the old bleeding, so these were free points.
   - removed; its slow-on-damage is skipped because every species already has one, so it was free points.

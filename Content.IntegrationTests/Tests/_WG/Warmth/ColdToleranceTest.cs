@@ -19,6 +19,7 @@ public sealed class ColdToleranceTest
     [TestCase("Felinid", "MobFelinid", 1f)]
     [TestCase("Vulpkanin", "MobVulpkanin", 0.6f)]
     [TestCase("WGCanine", "WGMobCanine", 0.6f)]
+    [TestCase("Tajaran", "MobTajaran", 0.6f)]
     public async Task ToleranceSlowsCoolingOnly(string species, string prototype, float fur)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });

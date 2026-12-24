@@ -898,6 +898,17 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         RaiseLocalEvent(gun, ref ev);
 
+        // WOLFGATE(Weapons) START: the holder's own aim counts after the grip and the attachments
+        if (comp.Holder is { } wgHolder)
+        {
+            var wgSpread = new Content.Shared._WG.Weapons.WGHeldGunSpreadEvent((gun, comp), ev.MinAngle, ev.MaxAngle, ev.AngleIncrease);
+            RaiseLocalEvent(wgHolder, ref wgSpread);
+            ev.MinAngle = wgSpread.MinAngle;
+            ev.MaxAngle = wgSpread.MaxAngle;
+            ev.AngleIncrease = wgSpread.AngleIncrease;
+        }
+        // WOLFGATE END
+
         if (comp.SoundGunshotModified != ev.SoundGunshot)
         {
             comp.SoundGunshotModified = ev.SoundGunshot;

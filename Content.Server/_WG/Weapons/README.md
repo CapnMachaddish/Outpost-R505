@@ -26,6 +26,10 @@ builds on it with the unanchorable base, so it has no `Anchorable`, isn't pullab
 stay unanchorable. In the same change asteroid rocks moved to the `StructuralInorganic` damage container
 (AsteroidMining), so they also take the Structural part of ship-collision damage and break up sooner when rammed.
 
+How well someone aims (`PlayerAccuracyModifier`: Oni, grown Reptilian claws) multiplies the spread a gun has in hand, after
+the two-handed grip and the attachments. `WGHeldGunSpreadEvent` asks the holder at that point. With `beforeGrip`, as on
+the Chimera, it multiplies the loose spread first, and the grip then takes off only its usual share.
+
 Entry points: the `GunSystem.Prediction` partials (shared, client and server), `impacts.yml` with the sounds under
 `Resources/Audio/_WG/Weapons`, and `WGContractorMosinLoadout`. `WGGunPredictionTest` covers prediction.
 
@@ -151,6 +155,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
+- [`Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs`](../../../Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs)
 
 ### Client
@@ -168,6 +173,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/CatcherAmmoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/EventGridHardpointTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/GunshotAudioThrottleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HeldGunSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanJumpShooterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/HitscanPointBlankTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/LooseShipGunTest.cs)
@@ -340,6 +346,8 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - cap networked gunshot audio for guns above 5 shots/s
   - links to the shooter's predicted copy, see _WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs
   - LinearSpread and GetRecoilAngle moved to _WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs so the client can predict them
+- [`Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Components/PlayerAccuracyModifierComponent.cs): the multiplier applies to the spread the gun has in hand
+- [`Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs`](../../../Content.Shared/_DV/Weapons/Ranged/Systems/PlayerAccuracyModifierSystem.cs): the multiplier applies to the spread the gun has in hand
 - [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs)
   - moved above the gun refresh, which reads the wield values
   - a gun deleted in someone's hand refreshes on the way out and can't take components
@@ -377,6 +385,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
   - unequipping during deletion must not add attachment components back to a terminating entity
+  - the holder's own aim counts after the grip and the attachments
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs)
   - a cancelled transfer still moved rounds
   - a slot can hold a round that is gone or not yet received; clear it without touching it
@@ -395,6 +404,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): this ballistic sidearm and its children (Hawk-4, Dragoon, registered copy) fire alongside a shield
 - [`Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml`](../../../Resources/Prototypes/_Mono/Catalogs/Fills/Backpacks/npc_loot_NT.yml): armor-piercing rounds were removed
 - [`Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Markers/Spawners/Random/Loot/weapons.yml): armor-piercing rounds were removed from the POI ammo tables
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml): a chimera stays as bad with two-handed guns as it was
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): material bullet impacts
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): the one-handed shotgun fires beside a raised shield, less accurately
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml): a pistol fires beside a shield, whatever its base

@@ -42,7 +42,7 @@ fur and clothes. A body over its normal temperature, or in a cryo pod, cools as 
 Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSystem.IsActive`, the client
 `WGWarmthSystem` (compact readout, overlay) and `WGPlanetTimepieceHudSystem` (planet panel).
 
-Vulpkanin and canine fur (cooling 0.6) now applies on the body through `WGBodyInsulationSystem` (#1114), where upstream
+Vulpkanin, canine and Tajaran fur (cooling 0.6) applies on the body through `WGBodyInsulationSystem` (#1114), where upstream
 `TemperatureSystem` reads `TemperatureProtection` only from worn clothing; heating, other mobs and cryo pods are
 unchanged.
 
@@ -108,6 +108,9 @@ unchanged.
 - [`Content.Server/_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs`](../../_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs): a hug never warms either body enough to show an overheating alert
 - [`Content.Shared/Temperature/TemperatureEvents.cs`](../../../Content.Shared/Temperature/TemperatureEvents.cs): partial, for SlowCooling
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/vulpkanin.yml): fur at 0.1 kept vulpkanin out of cryo-med range; 0.6 still gets them through a blizzard
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml)
+  - half of what a human takes; 0.65 was more than six times a human's
+  - fur as warm as a vulpkanin's
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): TemperatureProtection on a body is only read on Vulpkanin and Canines, who have it already
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml): a burning barrel warms whoever stands by it
 - [`Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml`](../../../Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml): radiant warmth that holds off a blizzard, toward body temperature rather than past it
