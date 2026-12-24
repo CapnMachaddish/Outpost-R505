@@ -14888,3 +14888,34 @@ Entries:
   id: 100893
   time: '2026-12-24T21:05:51.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1393
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Crew monitors no longer lose people whose suits were linked to a server
+        on an empty base.
+    - type: Fix
+      message: The lobby tells you when a crew can't be joined because it has no ship.
+    - type: Fix
+      message: >-
+        An examine window you close stays closed when the server is slow to
+        answer.
+    - type: Tweak
+      message: Clicking an ability in the actions window uses it.
+    - type: Fix
+      message: >-
+        The PDA no longer moves across the screen when you reopen it with
+        Contracts running.
+    - type: Fix
+      message: >-
+        Mentor Help suggests guidebook pages that fit your question, and no
+        longer offers lore pages.
+    - type: Fix
+      message: TSF engineer hours count toward the enlisted ranks.
+    - type: Fix
+      message: >-
+        Ghosts that hear everything hear whispers in full from a few metres
+        away.
+  id: 100894
+  time: '2026-12-24T21:14:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1397
