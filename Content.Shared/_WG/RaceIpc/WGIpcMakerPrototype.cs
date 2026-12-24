@@ -1,3 +1,4 @@
+using Content.Shared._WG.Augments;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
@@ -21,6 +22,14 @@ public sealed partial class WGIpcMakerPrototype : IPrototype
 
     [DataField(required: true)]
     public WGIpcHabit Habit;
+
+    /// <summary>What the limbs look like on a body whose limbs aren't chassis markings, drawn to that body's own shape.</summary>
+    [DataField(required: true)]
+    public ProtoId<WGAugmentStylePrototype> Style;
+
+    /// <summary>Whether the habit only means something on a chassis, so that the kit refuses a body of flesh.</summary>
+    [DataField]
+    public bool ChassisOnly;
 
     /// <summary>The chassis marking for each limb of the pair, hands or feet included. All of them have to be on.</summary>
     [DataField(required: true)]

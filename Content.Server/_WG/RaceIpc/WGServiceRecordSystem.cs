@@ -6,6 +6,7 @@ using Content.Server.GameTicking;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.RaceIpc;
 using Content.Shared._WG.Synthetics;
+using Content.Shared._WG.Wolfmed.Surgery;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
@@ -29,8 +30,9 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.RaceIpc;
 
 /// <summary>
-/// An IPC's logbook: its last repairs, and the full service someone else gives it with a multitool, cable and welding
-/// fuel. The service leaves a tag with their name, and under a fresh one overclocking heats the chassis more slowly.
+/// A machine person's logbook: its last repairs, and the full service someone else gives it with a multitool, cable and
+/// welding fuel. The service leaves a tag with their name. Under a fresh one overclocking heats a chassis more slowly. A
+/// body of flesh has its visor and instruments serviced instead, with its face uncovered, and gives readings more often.
 /// </summary>
 public sealed partial class WGServiceRecordSystem : EntitySystem
 {
@@ -47,6 +49,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private SharedStackSystem _stacks = default!;
     [Dependency] private SharedToolSystem _tools = default!;
+    [Dependency] private WGChassisPanelSystem _panel = default!;
     [Dependency] private WGPlayerAskSystem _ask = default!;
 
     private const string ToolQuality = "Pulsing";
@@ -76,6 +79,10 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
 
     private void OnRepaired(Entity<WGServiceRecordComponent> ent, ref WGChassisRepairedEvent args)
     {
+        // Gauze on the flesh around the machine parts is no repair. A cable coil on the parts is.
+        if (args.Kind == WGChassisRepair.Treated && !_panel.IsSynthetic(ent) && !HasComp<WolfmedServoKitComponent>(args.Subject))
+            return;
+
         Record(ent, args.Kind, Name(args.Subject), args.User);
     }
 
@@ -138,7 +145,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
             ("minutes", (int) Math.Ceiling((tag.Until - _timing.CurTime).TotalMinutes))));
     }
 
-    /// <summary>A hidden face hides the logbook too, since only an IPC has one.</summary>
+    /// <summary>A hidden face hides the logbook too, since few races have one.</summary>
     private bool IsReadable(EntityUid chassis, EntityUid reader)
     {
         return chassis == reader || _headshot.IsFaceVisible(chassis);
@@ -156,8 +163,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
     private void OnGetVerbs(Entity<WGServiceRecordComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
         if (!args.CanInteract || !args.CanAccess || args.User == ent.Owner
-            || args.Using is not { } tool || !_tools.HasQuality(tool, ToolQuality)
-            || CompOrNull<WGChassisComponent>(ent)?.BayOpen != true)
+            || args.Using is not { } tool || !_tools.HasQuality(tool, ToolQuality) || !IsOpen(ent))
             return;
 
         var user = args.User;
@@ -170,7 +176,13 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
         });
     }
 
-    /// <summary>Asks an IPC whether it wants a full service from this mechanic.</summary>
+    /// <summary>Whether a mechanic can get at what is serviced: the open chest, or the bare visor of a body of flesh.</summary>
+    private bool IsOpen(EntityUid body)
+    {
+        return _panel.IsSynthetic(body) ? CompOrNull<WGChassisComponent>(body)?.BayOpen == true : _headshot.IsFaceVisible(body);
+    }
+
+    /// <summary>Asks someone whether they want a full service from this mechanic.</summary>
     public bool TryOffer(Entity<WGServiceRecordComponent> ent, EntityUid user, EntityUid tool)
     {
         if (Refusal(ent, user, tool) is { } reason)
@@ -230,8 +242,8 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
         if (user == ent.Owner)
             return Loc.GetString("wg-ipc-service-refuse-self");
 
-        if (CompOrNull<WGChassisComponent>(ent)?.BayOpen != true)
-            return Loc.GetString("wg-ipc-service-refuse-closed");
+        if (!IsOpen(ent))
+            return Loc.GetString(_panel.IsSynthetic(ent) ? "wg-ipc-service-refuse-closed" : "wg-ipc-service-refuse-covered");
 
         if (TerminatingOrDeleted(tool) || !_tools.HasQuality(tool, ToolQuality))
             return Loc.GetString("wg-ipc-service-refuse-tool");
@@ -246,7 +258,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
 
     private void OnServiceAttempt(Entity<WGServiceRecordComponent> ent, ref DoAfterAttemptEvent<WGFullServiceDoAfterEvent> args)
     {
-        if (CompOrNull<WGChassisComponent>(ent)?.BayOpen != true)
+        if (!IsOpen(ent))
             args.Cancel();
     }
 
@@ -273,7 +285,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
         PutTag(ent, Identity.Name(args.User, EntityManager));
         _audio.PlayPvs(DoneSound, ent);
         _popup.PopupEntity(Loc.GetString("wg-ipc-service-done-user", ("target", Identity.Entity(ent, EntityManager))), ent, args.User);
-        _popup.PopupEntity(Loc.GetString("wg-ipc-service-done-target"), ent, ent, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString(_panel.IsSynthetic(ent) ? "wg-ipc-service-done-target" : "wg-ipc-service-done-visor"), ent, ent, PopupType.Medium);
     }
 
     /// <summary>Enough cable and a welder with enough fuel, in the mechanic's hands, on them, or in a bag or belt they wear.</summary>
@@ -328,6 +340,14 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
     public WGServiceTag? FreshTag(Entity<WGServiceRecordComponent> ent)
     {
         return ent.Comp.Tag is { } tag && _timing.CurTime < tag.Until ? tag : null;
+    }
+
+    /// <summary>What a body's wait between readings is multiplied by now.</summary>
+    public float ReadingWait(EntityUid body)
+    {
+        return TryComp<WGServiceRecordComponent>(body, out var record) && !_panel.IsSynthetic(body) && FreshTag((body, record)) != null
+            ? record.TagReadingWait
+            : 1f;
     }
 
     private void OnTorsoHit(Entity<WGServiceTagPartComponent> ent, ref PartDamageAppliedEvent args)

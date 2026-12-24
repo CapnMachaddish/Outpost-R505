@@ -9,10 +9,14 @@ public sealed class WGMachineReadingWheel : WGAugmentWheel
 {
     private const int IconSize = 24;
 
-    public WGMachineReadingWheel()
+    /// <param name="chassis">Whether the body is a machine's, with a charge and faults of its own.</param>
+    public WGMachineReadingWheel(bool chassis)
     {
         foreach (var gauge in Enum.GetValues<WGReadingGauge>())
         {
+            if (!chassis && gauge is WGReadingGauge.Charge or WGReadingGauge.Fault)
+                continue;
+
             var (icon, name, colour) = Look(gauge);
             var label = WGFontAwesome.Label(icon, IconSize);
             label.FontColorOverride = colour;

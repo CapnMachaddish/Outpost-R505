@@ -8,8 +8,8 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.RaceIpc;
 
 /// <summary>
-/// The working habit of the maker whose limbs a chassis has fitted, and the numbers behind each habit. On every IPC, and
-/// it does nothing until a kit is fitted.
+/// The working habit of the maker whose limbs a machine person has fitted, and the numbers behind each habit. It does
+/// nothing until a kit is fitted.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WGIpcHabitComponent : Component

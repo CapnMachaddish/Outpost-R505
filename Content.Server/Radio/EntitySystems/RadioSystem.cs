@@ -76,7 +76,8 @@ public sealed partial class RadioSystem : EntitySystem
 
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
-        if (TryComp(uid, out ActorComponent? actor))
+        if (TryComp(uid, out ActorComponent? actor)
+            && WgFirstTime(args.OriginalChatMsg, actor.PlayerSession.UserId)) // WOLFGATE(Trinary): not again after their headset
         {
             // Einstein Engines - Languages begin
             var listener = component.Owner;

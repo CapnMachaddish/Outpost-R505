@@ -7,8 +7,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.RaceIpc;
 
 /// <summary>
-/// A chassis that keeps a list of its repairs, and can carry the tag of whoever gave it a full service. Both last as long
-/// as the body does: nothing is saved between rounds.
+/// A body that keeps a list of the repairs to its machine parts, and can carry the tag of whoever gave it a full service.
+/// Both last as long as the body does: nothing is saved between rounds.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGServiceRecordComponent : Component
@@ -43,6 +43,10 @@ public sealed partial class WGServiceRecordComponent : Component
     /// <summary>How long a tag stays fresh.</summary>
     [DataField]
     public TimeSpan TagTime = TimeSpan.FromMinutes(45);
+
+    /// <summary>What the wait between readings is multiplied by under a fresh tag, for a body with no chassis to cool.</summary>
+    [DataField]
+    public float TagReadingWait = 0.5f;
 
     /// <summary>What the heat of overclocking is multiplied by under a fresh tag.</summary>
     [DataField]

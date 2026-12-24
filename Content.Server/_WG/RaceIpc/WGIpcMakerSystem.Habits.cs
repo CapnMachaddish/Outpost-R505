@@ -2,8 +2,8 @@ using System.Numerics;
 using Content.Server._EinsteinEngines.Power.Components;
 using Content.Server._WG.CharacterSize;
 using Content.Server._WG.Synthetics;
-using Content.Server.PowerCell;
 using Content.Shared._EinsteinEngines.Silicon.Components;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._WG.Augments;
 using Content.Shared._WG.RaceIpc;
 using Content.Shared.Actions;
@@ -28,9 +28,9 @@ public sealed partial class WGIpcMakerSystem
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
+    [Dependency] private WGMachinePowerSystem _power = default!;
 
     private void InitializeHabits()
     {
@@ -116,7 +116,7 @@ public sealed partial class WGIpcMakerSystem
         switch (ent.Comp.Active)
         {
             case WGIpcHabit.Lamp when ent.Comp.Lamp != null
-                                      && (_mobState.IsIncapacitated(ent) || !_powerCell.TryUseCharge(ent, ent.Comp.LampDraw * seconds)):
+                                      && (_mobState.IsIncapacitated(ent) || !_power.TryUse(ent, ent.Comp.LampDraw * seconds)):
                 SetLamp(ent, false);
                 break;
             case WGIpcHabit.Touch:
@@ -162,7 +162,7 @@ public sealed partial class WGIpcMakerSystem
             return;
 
         args.Handled = true;
-        if (ent.Comp.Lamp == null && !_powerCell.HasCharge(ent, ent.Comp.LampDraw))
+        if (ent.Comp.Lamp == null && !_power.Has(ent, ent.Comp.LampDraw))
         {
             _ready.Tell(ent, "wg-ipc-maker-lamp-flat");
             return;
@@ -213,11 +213,11 @@ public sealed partial class WGIpcMakerSystem
 
     private void StartThrift(Entity<WGIpcHabitComponent> ent)
     {
-        if (!TryComp<SiliconComponent>(ent, out var silicon) || !TryComp<BatteryDrinkerComponent>(ent, out var drinker))
+        if (GetDraw(ent) is not { } draw || !TryComp<BatteryDrinkerComponent>(ent, out var drinker))
             return;
 
-        ent.Comp.BeforeThrift = (silicon.DrainPerSecond, drinker.DrinkSpeed);
-        silicon.DrainPerSecond *= ent.Comp.ThriftDraw;
+        ent.Comp.BeforeThrift = (draw, drinker.DrinkSpeed);
+        SetDraw(ent, draw * ent.Comp.ThriftDraw);
         drinker.DrinkSpeed *= ent.Comp.ThriftFillTime;
     }
 
@@ -227,11 +227,23 @@ public sealed partial class WGIpcMakerSystem
             return;
 
         ent.Comp.BeforeThrift = null;
-        if (TryComp<SiliconComponent>(ent, out var silicon))
-            silicon.DrainPerSecond = before.Draw;
-
+        SetDraw(ent, before.Draw);
         if (TryComp<BatteryDrinkerComponent>(ent, out var drinker))
             drinker.DrinkSpeed = before.FillTime;
+    }
+
+    /// <summary>The charge a chassis uses a second: an IPC's body and a Synth's each keep their own number.</summary>
+    private float? GetDraw(EntityUid body)
+    {
+        return CompOrNull<SiliconComponent>(body)?.DrainPerSecond ?? CompOrNull<SynthBatteryComponent>(body)?.DrawRate;
+    }
+
+    private void SetDraw(EntityUid body, float draw)
+    {
+        if (TryComp<SiliconComponent>(body, out var silicon))
+            silicon.DrainPerSecond = draw;
+        else if (TryComp<SynthBatteryComponent>(body, out var synth))
+            synth.DrawRate = draw;
     }
 
     private void SetBraced(Entity<WGIpcHabitComponent> ent, bool braced)

@@ -13,6 +13,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
 using Content.Shared.Stacks;
 using Robust.Shared.GameObjects;
 
@@ -126,6 +127,63 @@ public sealed class ServiceRecordTest : WolfmedGameTest
         await Server.WaitAssertion(() => Assert.That(Records.FreshTag(ipc), Is.Null, "the service went on through a closed chest."));
     }
 
+    /// <summary>A Synth is serviced as an IPC is. A Protogen of flesh has no chest to open, and has its visor uncovered instead.</summary>
+    [TestCase("MobSynth")]
+    [TestCase("MobProtogen")]
+    public async Task ServicesTheOthers(string body)
+    {
+        var map = await CreateTestMap();
+        Entity<WGServiceRecordComponent> patient = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            patient = SpawnBody(map, body);
+            patient.Comp!.ServiceTime = TimeSpan.FromSeconds(3);
+            var (mechanic, tool) = SpawnMechanic(map);
+            var inventory = SEntMan.System<InventorySystem>();
+            if (body == "MobSynth")
+            {
+                Assert.That(Records.TryOffer(patient, mechanic, tool), Is.False, "a service through a closed chest.");
+                SetBay(patient, true);
+            }
+            else
+            {
+                var mask = SEntMan.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
+                Assert.That(inventory.TryEquip(patient, mask, "mask", silent: true, force: true), Is.True);
+                Assert.That(Records.TryOffer(patient, mechanic, tool), Is.False, "a service through a gas mask.");
+                Assert.That(inventory.TryUnequip(patient, "mask", silent: true, force: true), Is.True);
+            }
+
+            Assert.That(Records.ReadingWait(patient), Is.EqualTo(1f));
+            Assert.That(Records.TryOffer(patient, mechanic, tool), Is.True);
+            Assert.That(SEntMan.System<WGPlayerAskSystem>().TryAccept(patient.Owner, Alert), Is.True);
+        });
+        await RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Records.FreshTag(patient), Is.Not.Null, "the service left no tag.");
+            Assert.That(Heat(patient), Is.EqualTo(3f).Within(0.01f));
+            Assert.That(Records.ReadingWait(patient), Is.EqualTo(body == "MobSynth" ? 1f : 0.5f));
+        });
+    }
+
+    [Test]
+    public async Task FleshIsntLogged()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var protogen = SpawnBody(map, "MobProtogen");
+            var medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Repair(protogen, medic, WGChassisRepair.Treated, SEntMan.SpawnAttachedTo("Gauze", map.GridCoords));
+            Assert.That(protogen.Comp!.Entries, Is.Empty, "a bandage is listed as a repair.");
+            Repair(protogen, medic, WGChassisRepair.Mended, Part(protogen, BodyPartType.Arm));
+            Assert.That(protogen.Comp!.Entries, Has.Count.EqualTo(1));
+        });
+    }
+
     [Test]
     public async Task OneOfferAtATime()
     {
@@ -171,8 +229,13 @@ public sealed class ServiceRecordTest : WolfmedGameTest
 
     private Entity<WGServiceRecordComponent> SpawnIpc(TestMapData map)
     {
-        var ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
-        return (ipc, SEntMan.GetComponent<WGServiceRecordComponent>(ipc));
+        return SpawnBody(map, "MobIPC");
+    }
+
+    private Entity<WGServiceRecordComponent> SpawnBody(TestMapData map, string body)
+    {
+        var uid = SEntMan.SpawnAttachedTo(body, map.GridCoords);
+        return (uid, SEntMan.GetComponent<WGServiceRecordComponent>(uid));
     }
 
     /// <summary>An IPC with its chest open, and a short service.</summary>

@@ -1,3 +1,4 @@
+using Content.Shared._WG.Biotype;
 using Content.Shared._WG.RaceIpc;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -14,6 +15,7 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedWGBiotypeSystem _biotype = default!;
 
     private WGMachineReadingWheel? _wheel;
 
@@ -37,7 +39,8 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
 
         _wheel?.Close();
 
-        var wheel = new WGMachineReadingWheel();
+        // The biotype is on the body here too. The server checks the gauge again.
+        var wheel = new WGMachineReadingWheel(_biotype.GetBiotype(ent) == WGBiotype.Synthetic);
         wheel.OnPicked += gauge => RaiseNetworkEvent(new WGPickGaugeMessage { Gauge = (WGReadingGauge) gauge });
         wheel.OnClose += () =>
         {

@@ -1,10 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Radio;
 using Content.Server._NF.Radio;
 using Content.Server._WG.PlayerAsk;
 using Content.Server.Chat.Systems;
-using Content.Server.PowerCell;
 using Content.Server.Radio;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._EinsteinEngines.Language.Systems;
@@ -31,8 +31,8 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.RaceIpc;
 
 /// <summary>
-/// Puts someone who agreed through on one of the machine's own channels. Their spoken words go out by the machine's
-/// radio, so its keys, jammers, telecom servers and range count as they do for its own voice, and the name on each line
+/// Puts someone who agreed through on one of the machine's own channels. Their spoken words go out by the radio in the
+/// machine's body or its headset, so its keys, jammers, telecom servers and range count as they do for its own voice, and the name on each line
 /// says who it came through. Replies are whispered by the machine's speaker, which no microphone hears.
 /// </summary>
 public sealed partial class WGPatchThroughSystem : EntitySystem
@@ -43,7 +43,6 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -51,6 +50,7 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGIpcReadySystem _ready = default!;
+    [Dependency] private WGMachinePowerSystem _power = default!;
     [Dependency] private WGPlayerAskSystem _ask = default!;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(0.5);
@@ -69,8 +69,8 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WGPatchThroughComponent, GetVerbsEvent<InnateVerb>>(OnGetVerbs);
         SubscribeLocalEvent<WGPatchThroughComponent, WGAskAcceptedEvent>(OnAccepted);
-        SubscribeLocalEvent<WGPatchThroughComponent, RadioTransformMessageEvent>(OnTransform);
-        SubscribeLocalEvent<WGPatchThroughComponent, RadioReceiveEvent>(OnReceive);
+        SubscribeLocalEvent<WGPatchRadioComponent, RadioTransformMessageEvent>(OnTransform);
+        SubscribeLocalEvent<WGPatchRadioComponent, RadioReceiveEvent>(OnReceive);
         SubscribeLocalEvent<WGPatchThroughComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WGPatchThroughComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGPatchedThroughComponent, EntitySpokeEvent>(OnGuestSpoke);
@@ -83,13 +83,12 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
     private void OnGetVerbs(Entity<WGPatchThroughComponent> ent, ref GetVerbsEvent<InnateVerb> args)
     {
         if (!args.CanInteract || !args.CanAccess || args.Target == args.User
-            || !HasComp<MobStateComponent>(args.Target) || !HasComp<SpeechComponent>(args.Target)
-            || !TryComp<IntrinsicRadioTransmitterComponent>(ent, out var transmitter))
+            || !HasComp<MobStateComponent>(args.Target) || !HasComp<SpeechComponent>(args.Target))
             return;
 
         var guest = args.Target;
         var category = new VerbCategory("wg-ipc-patch-verb-category", null);
-        foreach (var id in transmitter.Channels)
+        foreach (var id in Channels(ent).Select(found => found.Channel).Distinct())
         {
             if (!_prototypes.TryIndex(id, out var channel))
                 continue;
@@ -147,12 +146,12 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
             reason = Loc.GetString("wg-ipc-patch-busy");
         else if (_timing.CurTime < ent.Comp.NextLine)
             reason = Loc.GetString("wg-ipc-patch-soon", ("seconds", (int) Math.Ceiling((ent.Comp.NextLine - _timing.CurTime).TotalSeconds)));
-        else if (!HasChannel(ent, channel))
+        else if (FindRadio(ent, channel) == null)
             reason = Loc.GetString("wg-ipc-patch-no-channel");
         else if (!_blocker.CanSpeak(ent))
             reason = Loc.GetString("wg-ipc-refuse-mute");
-        else if (!_powerCell.HasCharge(ent, ent.Comp.Draw * (float) ent.Comp.Length.TotalSeconds))
-            reason = Loc.GetString("wg-ipc-patch-no-charge");
+        else if (!_power.Has(ent, ent.Comp.Draw * (float) ent.Comp.Length.TotalSeconds))
+            reason = Loc.GetString(_power.RunsOnFood(ent) ? "wg-ipc-patch-hungry" : "wg-ipc-patch-no-charge");
         else if (HasComp<WGPatchedThroughComponent>(guest))
             reason = Loc.GetString("wg-ipc-patch-taken", guestName);
         else if (TryComp<WGPatchWaitComponent>(guest, out var wait) && _timing.CurTime < wait.Until)
@@ -188,27 +187,32 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
 
     private void Open(Entity<WGPatchThroughComponent> ent, EntityUid guest, ProtoId<RadioChannelPrototype> channel)
     {
+        if (FindRadio(ent, channel) is not { } radio)
+            return;
+
         ent.Comp.Line = new WGPatchLine
         {
             Guest = guest,
+            Radio = radio,
             Channel = channel,
             Until = _timing.CurTime + ent.Comp.Length,
             HostAt = Transform(ent).Coordinates,
             GuestAt = Transform(guest).Coordinates,
             Sign = SpawnAttachedTo(ent.Comp.SignPrototype, new EntityCoordinates(ent, Vector2.Zero)),
         };
+        EnsureComp<WGPatchRadioComponent>(radio).Host = ent;
         EnsureComp<WGPatchedThroughComponent>(guest).Host = ent;
 
         _audio.PlayPvs(ent.Comp.Sound, ent);
         var seconds = (int) ent.Comp.Length.TotalSeconds;
         _popup.PopupEntity(Loc.GetString("wg-ipc-patch-open-guest", ("seconds", seconds)), guest, guest, PopupType.Medium);
-        Announce(ent, channel, "wg-ipc-patch-notice-open");
+        Announce(ent, ent.Comp.Line, "wg-ipc-patch-notice-open");
     }
 
     /// <summary>Everyone on the channel is told that someone else is on it, and that what they say is played aloud.</summary>
-    private void Announce(EntityUid host, ProtoId<RadioChannelPrototype> channel, LocId text)
+    private void Announce(EntityUid host, WGPatchLine line, LocId text)
     {
-        _radio.SendRadioMessage(host, Loc.GetString(text), channel, host, language: SharedLanguageSystem.Universal);
+        _radio.SendRadioMessage(host, Loc.GetString(text), line.Channel, line.Radio, language: SharedLanguageSystem.Universal);
     }
 
     /// <summary>Closes the line, tells both why and starts the wait for the next one, for the guest too.</summary>
@@ -220,6 +224,9 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
         ent.Comp.Line = null;
         ent.Comp.NextLine = _timing.CurTime + ent.Comp.Cooldown;
         QueueDel(line.Sign);
+        if (TryComp<WGPatchRadioComponent>(line.Radio, out var radio) && radio.LifeStage <= ComponentLifeStage.Running)
+            RemComp(line.Radio, radio);
+
         if (TryComp<WGPatchedThroughComponent>(line.Guest, out var guest) && guest.LifeStage <= ComponentLifeStage.Running)
             RemComp(line.Guest, guest);
 
@@ -235,8 +242,8 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
 
         _popup.PopupEntity(reason, ent, ent, PopupType.Medium);
         _audio.PlayPvs(ent.Comp.Sound, ent);
-        if (HasChannel(ent, line.Channel))
-            Announce(ent, line.Channel, "wg-ipc-patch-notice-close");
+        if (HasRadio(ent, line))
+            Announce(ent, line, "wg-ipc-patch-notice-close");
     }
 
     public override void Update(float frameTime)
@@ -256,7 +263,7 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
             var host = new Entity<WGPatchThroughComponent>(uid, patch);
             if (FindEnd(host, line) is { } end)
                 _closing.Add((host, end));
-            else if (!_powerCell.TryUseCharge(uid, patch.Draw * (float) Interval.TotalSeconds))
+            else if (!_power.TryUse(uid, patch.Draw * (float) Interval.TotalSeconds))
                 _closing.Add((host, WGPatchEnd.Power));
             else if (_timing.CurTime >= line.NextSign)
                 ShowSign(host, line);
@@ -280,7 +287,7 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
             || !_ready.IsReady(ent) || !_blocker.CanSpeak(ent))
             return WGPatchEnd.Out;
 
-        if (!HasChannel(ent, line.Channel))
+        if (!HasRadio(ent, line))
             return WGPatchEnd.Channel;
 
         if (!InReach(ent, line.Guest)
@@ -298,10 +305,45 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
                && _interaction.InRangeUnobstructed(ent.Owner, guest, ent.Comp.Range);
     }
 
-    /// <summary>Whether the machine can send on a channel with the keys it has now.</summary>
-    private bool HasChannel(EntityUid uid, ProtoId<RadioChannelPrototype> channel)
+    /// <summary>The channels a line can go on now, with the radio each is on: the body's own first, then the headset's.</summary>
+    private IEnumerable<(EntityUid Radio, ProtoId<RadioChannelPrototype> Channel)> Channels(Entity<WGPatchThroughComponent> ent)
     {
-        return TryComp<IntrinsicRadioTransmitterComponent>(uid, out var transmitter) && transmitter.Channels.Contains(channel);
+        if (TryComp<IntrinsicRadioTransmitterComponent>(ent, out var transmitter))
+        {
+            foreach (var channel in transmitter.Channels)
+            {
+                if (!ent.Comp.Private.Contains(channel))
+                    yield return (ent.Owner, channel);
+            }
+        }
+
+        if (!TryComp<WearingHeadsetComponent>(ent, out var worn) || !TryComp<HeadsetComponent>(worn.Headset, out var headset)
+            || !headset.Enabled || !TryComp<EncryptionKeyHolderComponent>(worn.Headset, out var keys))
+            yield break;
+
+        foreach (var channel in keys.Channels)
+        {
+            if (!ent.Comp.Private.Contains(channel))
+                yield return (worn.Headset, channel);
+        }
+    }
+
+    /// <summary>The radio a line on this channel would go out by, or null.</summary>
+    private EntityUid? FindRadio(Entity<WGPatchThroughComponent> ent, ProtoId<RadioChannelPrototype> channel)
+    {
+        foreach (var found in Channels(ent))
+        {
+            if (found.Channel == channel)
+                return found.Radio;
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether the machine still has the radio of its line, with the channel on it.</summary>
+    private bool HasRadio(Entity<WGPatchThroughComponent> ent, WGPatchLine line)
+    {
+        return Channels(ent).Any(found => found.Radio == line.Radio && found.Channel == line.Channel);
     }
 
     private void OnShutdown(Entity<WGPatchThroughComponent> ent, ref ComponentShutdown args)
@@ -339,7 +381,7 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
         _relaying = true;
         try
         {
-            _radio.SendRadioMessage(ent, args.Message, line.Channel, ent.Comp.Host, language: args.Language);
+            _radio.SendRadioMessage(ent, args.Message, line.Channel, line.Radio, language: args.Language);
         }
         finally
         {
@@ -348,27 +390,29 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
     }
 
     /// <summary>The name on a relayed line says who it came through, and the channel is named as it is for the machine.</summary>
-    private void OnTransform(Entity<WGPatchThroughComponent> ent, ref RadioTransformMessageEvent args)
+    private void OnTransform(Entity<WGPatchRadioComponent> ent, ref RadioTransformMessageEvent args)
     {
-        if (ent.Comp.Line is not { } line || args.MessageSource != line.Guest)
+        var host = ent.Comp.Host;
+        if (CompOrNull<WGPatchThroughComponent>(host)?.Line is not { } line || args.MessageSource != line.Guest)
             return;
 
-        args.Name = Loc.GetString("wg-ipc-patch-name", ("guest", args.Name), ("host", VoiceName(ent)));
-        args.WgChannelSource = ent;
+        args.Name = Loc.GetString("wg-ipc-patch-name", ("guest", args.Name), ("host", VoiceName(host)));
+        args.WgChannelSource = host;
     }
 
     /// <summary>
     /// The speaker plays what others say on the channel, for the two at the line. Their own words aren't played back,
     /// whichever radio they came by.
     /// </summary>
-    private void OnReceive(Entity<WGPatchThroughComponent> ent, ref RadioReceiveEvent args)
+    private void OnReceive(Entity<WGPatchRadioComponent> ent, ref RadioReceiveEvent args)
     {
-        if (ent.Comp.Line is not { } line || args.Channel.ID != line.Channel.Id
-            || args.RadioSource == ent.Owner || args.MessageSource == ent.Owner || args.MessageSource == line.Guest
-            || !_blocker.CanSpeak(ent))
+        var host = ent.Comp.Host;
+        if (CompOrNull<WGPatchThroughComponent>(host)?.Line is not { } line || args.Channel.ID != line.Channel.Id
+            || args.RadioSource == ent.Owner || args.MessageSource == host || args.MessageSource == line.Guest
+            || !_blocker.CanSpeak(host))
             return;
 
-        var name = Loc.GetString("speech-name-relay", ("speaker", VoiceName(ent)), ("originalName", VoiceName(args.MessageSource)));
+        var name = Loc.GetString("speech-name-relay", ("speaker", VoiceName(host)), ("originalName", VoiceName(args.MessageSource)));
         var words = args.WgWords.Text == null
             ? new WGStyledText(args.WgRawMessage ?? FormattedMessage.RemoveMarkupPermissive(args.OriginalChatMsg.Message))
             : args.WgWords;
@@ -378,7 +422,7 @@ public sealed partial class WGPatchThroughSystem : EntitySystem
         _relaying = true;
         try
         {
-            _chat.WgPlayLine(ent, name, words, args.Language);
+            _chat.WgPlayLine(host, name, words, args.Language);
         }
         finally
         {

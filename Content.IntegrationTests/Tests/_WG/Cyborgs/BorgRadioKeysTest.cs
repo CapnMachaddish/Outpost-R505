@@ -66,6 +66,12 @@ public sealed class BorgRadioKeysTest
             var builtInReceive = protoReceiver!.Channels.ToHashSet();
             Assert.That(builtInTransmit, Is.Not.Empty);
 
+            // Trinary is built into the key slots, and stays with no key in them.
+            Assert.That(proto.TryComp<EncryptionKeyHolderComponent>(out var protoHolder, entMan.ComponentFactory));
+            Assert.That(protoHolder!.WgBuiltInChannels, Is.Not.Empty);
+            builtInTransmit.UnionWith(protoHolder.WgBuiltInChannels);
+            builtInReceive.UnionWith(protoHolder.WgBuiltInChannels);
+
             var transmitter = entMan.GetComponent<IntrinsicRadioTransmitterComponent>(borg);
             var receiver = entMan.GetComponent<ActiveRadioComponent>(borg);
             var holder = entMan.GetComponent<EncryptionKeyHolderComponent>(borg);

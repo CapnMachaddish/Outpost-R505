@@ -1,9 +1,17 @@
 # What the IPC's chassis can do that a synthetic biotype alone can't.
 - type: entity
   id: WGIpcBody
+  parent: WGMachineBody
   abstract: true
   components:
   - type: WGLiveScreen
+
+# What an IPC, a Synth and a Protogen can all do.
+- type: entity
+  id: WGMachineBody
+  parent: WGTrinaryBody
+  abstract: true
+  components:
   - type: WGMachineReading
   - type: WGPatchThrough
   - type: WGServiceRecord

@@ -7,16 +7,22 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._NF.Radio;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.RaceIpc;
+using Content.Server._WG.Synthetics;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio;
 using Content.Server.Radio.EntitySystems;
+using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._Mono.Radio;
 using Content.Shared.Chat;
+using Content.Shared.Inventory;
 using Content.Shared.Mind;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Players;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Speech.Muting;
+using Content.Shared.Verbs;
 using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -253,9 +259,110 @@ public sealed class PatchThroughPlaybackTest : PatchThroughTestBase
     }
 }
 
-/// <summary>An IPC, someone beside it and a third with a radio far off.</summary>
+/// <summary>
+/// A Synth and a Protogen of flesh do the same by the headset they wear, and keep Trinary to the machines.
+/// </summary>
+[TestFixture("MobSynth")]
+[TestFixture("MobProtogen")]
+[TestOf(typeof(WGPatchThroughSystem))]
+public sealed class PatchThroughHeadsetTest(string host) : PatchThroughTestBase
+{
+    protected override string Host => host;
+
+    public override PoolSettings PoolSettings => PsDisconnected;
+
+    [Test]
+    public async Task RelaysByTheHeadset()
+    {
+        await SpawnThree();
+        var before = 0f;
+        await Server.WaitPost(() =>
+        {
+            // A Synth's own draw would hide a line that costs nothing.
+            if (SEntMan.TryGetComponent(_ipc, out SynthBatteryComponent? own))
+                own.DrawRate = 0f;
+
+            before = Power();
+        });
+        await OpenLine();
+        await Server.WaitAssertion(() =>
+        {
+            Say("we need a tow");
+            Assert.That(Probe.Heard, Has.Count.EqualTo(1));
+            Assert.That(Probe.Heard[0], Does.Contain("need a tow").And.Contain("(through "));
+
+            Probe.Spoken.Clear();
+            SEntMan.System<RadioSystem>().SendRadioMessage(_other, "on our way", Shortband, _other);
+            Assert.That(Probe.Spoken, Is.Empty, "a played reply counts as speech.");
+        });
+        await RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_ipc.Comp!.Line, Is.Not.Null, "the line closed early.");
+            Assert.That(Power(), Is.LessThan(before - 0.15f), "the line is free.");
+
+            Assert.That(SEntMan.System<InventorySystem>().TryUnequip(_ipc, "ears", silent: true, force: true), Is.True);
+            Probe.Heard.Clear();
+            Say("still here");
+            Assert.That(Probe.Heard, Is.Empty, "sent by a headset nobody wears.");
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(_ipc.Comp!.Line, Is.Null);
+            _ipc.Comp!.NextLine = TimeSpan.Zero;
+            SEntMan.GetComponent<WGPatchWaitComponent>(_guest).Until = TimeSpan.Zero;
+            Assert.That(SEntMan.System<WGPatchThroughSystem>().TryOffer(_ipc, _guest, Shortband), Is.False, "offered shortband without a radio that has it.");
+        });
+    }
+
+    private float Power()
+    {
+        if (SEntMan.TryGetComponent(_ipc, out HungerComponent? hunger))
+            return SEntMan.System<HungerSystem>().GetHunger(hunger);
+
+        Assert.That(SEntMan.System<WGChassisPanelSystem>().TryGetCell(_ipc, out var cell), Is.True);
+        return cell!.Value.Comp.CurrentCharge;
+    }
+}
+
+/// <summary>Nobody lets an outsider listen in on the machines' own channel.</summary>
+[TestFixture("MobIPC")]
+[TestFixture("MobSynth")]
+[TestFixture("MobProtogen")]
+[TestOf(typeof(WGPatchThroughSystem))]
+public sealed class PatchThroughPrivacyTest(string host) : PatchThroughTestBase
+{
+    protected override string Host => host;
+
+    public override PoolSettings PoolSettings => PsDisconnected;
+
+    [Test]
+    public async Task TrinaryIsNeverOffered()
+    {
+        await SpawnThree();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<IntrinsicRadioTransmitterComponent>(_ipc).Channels.Any(channel => channel.Id == "Trinary"), Is.True,
+                "it isn't on Trinary, so there is nothing to test.");
+
+            var patches = SEntMan.System<WGPatchThroughSystem>();
+            Assert.That(patches.TryOffer(_ipc, _guest, "Trinary"), Is.False);
+            var offered = SEntMan.System<SharedVerbSystem>().GetLocalVerbs(_guest, _ipc, typeof(InnateVerb), force: true);
+            var trinary = SProtoMan.Index<RadioChannelPrototype>("Trinary").LocalizedName;
+            Assert.That(offered.Any(verb => verb.Text == SProtoMan.Index(Shortband).LocalizedName), Is.True, "no lines are offered at all.");
+            Assert.That(offered.Any(verb => verb.Text == trinary), Is.False);
+            Assert.That(patches.TryOffer(_ipc, _guest, Shortband), Is.True);
+        });
+    }
+}
+
+/// <summary>A machine, someone beside it and a third with a radio far off.</summary>
 public abstract class PatchThroughTestBase : WolfmedGameTest
 {
+    /// <summary>Who offers the line. Anyone but an IPC gets a headset.</summary>
+    protected virtual string Host => "MobIPC";
+
     protected const string Alert = "WGIpcPatchOffer";
     protected static readonly ProtoId<RadioChannelPrototype> Shortband = "Traffic";
 
@@ -294,11 +401,21 @@ public abstract class PatchThroughTestBase : WolfmedGameTest
             Probe.Spoken.Clear();
         });
         await RunTicksSync(2);
+
+        // A Synth's first cell is seated on its once-a-second update.
+        if (Host != "MobIPC")
+            await RunSeconds(1.5f);
     }
 
     protected Entity<WGPatchThroughComponent> SpawnIpc(Vector2 offset)
     {
-        var ipc = SEntMan.SpawnAttachedTo("MobIPC", _map.GridCoords.Offset(offset));
+        var ipc = SEntMan.SpawnAttachedTo(Host, _map.GridCoords.Offset(offset));
+        if (Host != "MobIPC")
+        {
+            var headset = SEntMan.SpawnAttachedTo("ClothingHeadsetGrey", _map.GridCoords);
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(ipc, headset, "ears", silent: true, force: true), Is.True);
+        }
+
         return (ipc, SEntMan.GetComponent<WGPatchThroughComponent>(ipc));
     }
 

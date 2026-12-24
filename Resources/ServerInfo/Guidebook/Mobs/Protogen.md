@@ -8,6 +8,8 @@
 
   They are capable of playing digital music innately and suffer less damage from lacking air. They speak Canilunzt, and understand RobotTalk but can't speak it.
 
+  They have a built-in radio on [color=#1fb0ff]Trinary[/color] ([color=#1fb0ff]:\][/color]), the channel all machine people share. They can also give readings, offer someone a line on their radio, keep a service record and, with machine arms or legs, fit limb kits: see [Machine Systems](WGMachineSystems).
+
   Their durable bodies make them take 20% less Blunt damage, 10% less Piercing/Slash damage, but their hybrid electronic nature makes them take 30% more heat, 15% more cold, 50% more shock and 55% more radiation damage.
 
   ## Your Visor

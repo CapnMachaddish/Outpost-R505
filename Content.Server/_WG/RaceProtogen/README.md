@@ -166,7 +166,7 @@ Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `NightW
   - the visor the player made
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): a visor stays within its limits, and only a species with one keeps it
 - [`Resources/Prototypes/_Mono/Body/Organs/protogen.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/protogen.yml): takes ramsticks as well as everything else
-- [`Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml): the visor and the rest of what only a Protogen can do
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml): the visor and the rest of what only a Protogen can do; WGMachineBody is shared with IPCs and Synths
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml): the creator's doll shows its visor
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): ramstick snacks
 

@@ -1,6 +1,6 @@
 # The chassis makers: each kit's habit, and what it costs.
 wg-ipc-maker-bishop = Bishop Cybernetics
-wg-ipc-maker-bishop-desc = Work lights in the wrists. While they're on, you use half as much charge again.
+wg-ipc-maker-bishop-desc = Work lights in the wrists. While they're on, they use half as much charge as a chassis does. A body of flesh gets hungry faster instead.
 wg-ipc-maker-hephaestus = Hephaestus Industries
 wg-ipc-maker-hephaestus-desc = Crates and lockers don't slow you when you drag them. Hand tools take a quarter longer.
 wg-ipc-maker-wardtakahashi = Ward-Takahashi
@@ -17,16 +17,18 @@ wg-ipc-maker-xion-desc = Your feet can grip a hull without magboots. You walk sl
 # Fitting a kit.
 wg-ipc-maker-start = You start fitting the kit. It takes two minutes, so stand still.
 wg-ipc-maker-fitted = The { $maker } kit is on. { $habit }
-wg-ipc-maker-refuse-not-ipc = This kit only fits an IPC's chassis.
+wg-ipc-maker-refuse-not-ipc = This kit is made for IPCs, Synths and Protogens.
+wg-ipc-maker-refuse-flesh = The kit only goes on machine limbs, and yours are flesh.
+wg-ipc-maker-refuse-chassis-only = This maker's kit does nothing for a body of flesh.
 wg-ipc-maker-refuse-custom = The kit doesn't fit a custom body.
 wg-ipc-maker-refuse-missing = You need the whole pair of limbs on you first.
-wg-ipc-maker-refuse-hardware = The kit only goes on plain IPC limbs, without other hardware in them.
+wg-ipc-maker-refuse-hardware = The kit only goes on plain machine limbs, without other hardware in them.
 wg-ipc-maker-refuse-same = You have this kit on already.
 wg-ipc-maker-part-examine = It has a { $maker } kit on it.
-wg-ipc-maker-lamp-flat = Your cell is too low for the lights.
+wg-ipc-maker-lamp-flat = You don't have the power for the lights.
 
 # Zeng-Hu hands.
-wg-ipc-touch-verb = Feel for a pulse and wounds
+wg-ipc-touch-verb = Feel for a Pulse and Wounds
 wg-ipc-touch-verb-desc = Go over them with your hands for 3 seconds, clothes or not. A health analyzer tells you more.
 wg-ipc-touch-start = { CAPITALIZE(THE($user)) } feels you over for wounds.
 wg-ipc-touch-title = [bold]You feel over { THE($target) }.[/bold]

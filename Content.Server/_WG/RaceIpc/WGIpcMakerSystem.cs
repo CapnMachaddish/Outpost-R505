@@ -1,10 +1,13 @@
 using System.Linq;
+using Content.Server._WG.Synthetics;
 using Content.Server.Humanoid;
 using Content.Shared._Goobstation.Autosurgeon;
 using Content.Shared._Shitmed.Body.Events;
 using Content.Shared._Shitmed.Body.Part;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.LegStyle;
 using Content.Shared._WG.RaceIpc;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Prototypes;
 using Content.Shared.Body.Systems;
@@ -21,8 +24,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.RaceIpc;
 
 /// <summary>
-/// Maker kits: an IPC fits one to its own arms or legs, the limbs take the maker's look, and while the whole pair is on
-/// and working the chassis has that maker's habit. Fitting another kit ends the last one's habit and leaves its look.
+/// Maker kits: an IPC, a Synth or a Protogen fits one to its own machine arms or legs, the limbs take the maker's look, and
+/// while the whole pair is on and working the body has that maker's habit. Fitting another kit ends the last one's habit
+/// and leaves its look.
 /// </summary>
 public sealed partial class WGIpcMakerSystem : EntitySystem
 {
@@ -35,10 +39,25 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private WGChassisPanelSystem _panel = default!;
     [Dependency] private WGIpcReadySystem _ready = default!;
+    [Dependency] private WolfmedWoundTraitSystem _traits = default!;
 
-    /// <summary>The body whose own limbs a kit fits.</summary>
-    private static readonly ProtoId<BodyPrototype> IpcBody = "IPC";
+    /// <summary>The bodies whose own limbs a kit fits. The Synthetic biotype gives any species the IPC's.</summary>
+    private static readonly ProtoId<BodyPrototype>[] MachineBodies = { "IPC", "Synth" };
+
+    /// <summary>The plain prosthetics, picked in the character creator or fitted in surgery, that a kit fits too.</summary>
+    private static readonly HashSet<string> PlainLimbs = new()
+    {
+        "WGAugmentLeftArm",
+        "WGAugmentRightArm",
+        "WGAugmentLeftLeg",
+        "WGAugmentRightLeg",
+        "LeftHandCybernetic",
+        "RightHandCybernetic",
+        "LeftFootCybernetic",
+        "RightFootCybernetic",
+    };
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
@@ -52,6 +71,7 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
         SubscribeLocalEvent<WGIpcMakerKitComponent, WGFitMakerKitDoAfterEvent>(OnFitted);
         SubscribeLocalEvent<WGIpcMakerKitComponent, ExaminedEvent>(OnKitExamined);
         SubscribeLocalEvent<WGIpcMakerPartComponent, BodyPartComponentsModifyEvent>(OnPartModify);
+        SubscribeLocalEvent<WGIpcHabitComponent, BodyPartRemovedEvent>(OnPartRemoved);
         SubscribeLocalEvent<WGIpcMakerPartComponent, ExaminedEvent>(OnPartExamined);
         InitializeHabits();
     }
@@ -131,7 +151,7 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
 
         foreach (var (layer, part) in pair)
         {
-            Dress(body, part, layer, maker.Limbs[layer]);
+            Dress(body, part, layer, maker);
             var fitted = EnsureComp<WGIpcMakerPartComponent>(part);
             fitted.Maker = id;
             fitted.FittedAt = _timing.CurTime;
@@ -150,9 +170,15 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
             return "wg-ipc-maker-refuse-custom";
 
         var maker = _prototypes.Index(id);
+        if (maker.ChassisOnly && !_panel.IsSynthetic(body))
+            return "wg-ipc-maker-refuse-chassis-only";
+
         var pair = Pair(body, maker);
         if (pair.Count < maker.Limbs.Count)
             return "wg-ipc-maker-refuse-missing";
+
+        if (pair.Values.Any(part => !_traits.IsMechanical(part)))
+            return "wg-ipc-maker-refuse-flesh";
 
         if (pair.Values.Any(part => !IsPlain(part)))
             return "wg-ipc-maker-refuse-hardware";
@@ -176,11 +202,12 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
         return pair;
     }
 
-    /// <summary>Whether a limb is an IPC's own kind, or a printed one, with no bought hardware for a kit to add to.</summary>
+    /// <summary>Whether a limb is a machine's own kind, or a plain prosthetic, with no bought hardware for a kit to add to.</summary>
     private bool IsPlain(EntityUid part)
     {
         if (MetaData(part).EntityPrototype?.ID is not { } id
-            || !_prototypes.Index(IpcBody).Slots.Values.Any(slot => slot.Part?.Id == id))
+            || !PlainLimbs.Contains(id)
+            && !MachineBodies.Any(body => _prototypes.Index(body).Slots.Values.Any(slot => slot.Part?.Id == id)))
             return false;
 
         var limb = Comp<BodyPartComponent>(part);
@@ -200,20 +227,55 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Swaps the chassis marking on one layer for the maker's, in the colours it had. The limb carries the new look too,
-    /// for when it comes off. Only this body changes: a saved character keeps what its owner picked.
+    /// Gives one limb the maker's look. The limb carries it too, for when it comes off. Only this body changes: a saved
+    /// character keeps what its owner picked.
     /// </summary>
-    private void Dress(EntityUid body, EntityUid part, HumanoidVisualLayers layer, ProtoId<MarkingPrototype> marking)
+    private void Dress(EntityUid body, EntityUid part, HumanoidVisualLayers layer, WGIpcMakerPrototype maker)
     {
+        // An IPC's limbs are markings. Every other body has a drawn limb there, which a prosthetic's art takes the place of.
         var humanoid = Comp<HumanoidAppearanceComponent>(body);
+        if (humanoid.MarkingSet.TryGetCategory(MarkingCategories.Chassis, out var chassis) && chassis.Count > 0)
+            DressChassis((body, humanoid), part, layer, chassis, maker.Limbs[layer]);
+        else
+            DressLimb((body, humanoid), part, layer, maker.Style);
+    }
+
+    /// <summary>Draws the maker's limb over the body's own, cut to its shape, as an augment's style is.</summary>
+    private void DressLimb(Entity<HumanoidAppearanceComponent> body, EntityUid part, HumanoidVisualLayers layer, ProtoId<WGAugmentStylePrototype> style)
+    {
+        var digitigrade = body.Comp.LegStyle is { } legStyle
+                          && _prototypes.TryIndex(legStyle, out var legs)
+                          && legs.Stance == LegStance.Digitigrade;
+        if (WGAugmentRules.Look(_prototypes.Index(style), layer, digitigrade, body.Comp, _prototypes) is not { Id: { } sprite })
+            return;
+
+        // White, so a limb drawn in the skin colour before doesn't tint it.
+        var look = new CustomBaseLayerInfo(sprite, Color.White);
+        body.Comp.CustomBaseLayers[layer] = look;
+        body.Comp.AugmentLayers[layer] = look;
+        Dirty(body);
+
+        var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
+        appearance.Type = layer;
+        appearance.ID = sprite;
+        appearance.Color = Color.White;
+        Dirty(part, appearance);
+    }
+
+    /// <summary>Swaps an IPC's chassis marking on one layer for the maker's, in the colours it had.</summary>
+    private void DressChassis(
+        Entity<HumanoidAppearanceComponent> body,
+        EntityUid part,
+        HumanoidVisualLayers layer,
+        IReadOnlyList<Marking> chassis,
+        ProtoId<MarkingPrototype> marking)
+    {
+        var humanoid = body.Comp;
         var worn = -1;
-        if (humanoid.MarkingSet.TryGetCategory(MarkingCategories.Chassis, out var chassis))
+        for (var i = 0; i < chassis.Count && worn < 0; i++)
         {
-            for (var i = 0; i < chassis.Count && worn < 0; i++)
-            {
-                if (_markings.Markings.TryGetValue(chassis[i].MarkingId, out var prototype) && prototype.BodyPart == layer)
-                    worn = i;
-            }
+            if (_markings.Markings.TryGetValue(chassis[i].MarkingId, out var prototype) && prototype.BodyPart == layer)
+                worn = i;
         }
 
         if (worn >= 0)
@@ -253,6 +315,16 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
             Refresh(args.Body);
     }
 
+    /// <summary>A limb takes its maker's look along when it comes off, so that another one in its place isn't drawn in it.</summary>
+    private void OnPartRemoved(Entity<WGIpcHabitComponent> ent, ref BodyPartRemovedEvent args)
+    {
+        if (!TerminatingOrDeleted(ent)
+            && HasComp<WGIpcMakerPartComponent>(args.Part)
+            && TryComp<BodyPartAppearanceComponent>(args.Part, out var appearance)
+            && TryComp<HumanoidAppearanceComponent>(ent, out var humanoid))
+            _humanoid.WgForgetPartLook((ent, humanoid), appearance.Type, appearance.ID);
+    }
+
     /// <summary>Works out which habit the limbs on a body give, and switches to it.</summary>
     public void Refresh(EntityUid body)
     {
@@ -289,6 +361,9 @@ public sealed partial class WGIpcMakerSystem : EntitySystem
         foreach (var maker in limbs.OrderByDescending(limb => limb.Kit.FittedAt).Select(limb => limb.Kit.Maker).Distinct())
         {
             var prototype = _prototypes.Index(maker);
+            if (prototype.ChassisOnly && !_panel.IsSynthetic(body))
+                continue;
+
             if (prototype.Limbs.Keys.All(layer => layer == follows || limbs.Any(limb => limb.Layer == layer && limb.Kit.Maker == maker)))
                 return prototype.Habit;
         }

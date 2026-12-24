@@ -6,7 +6,10 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.RaceIpc;
 
-/// <summary>A machine that can read one of its gauges out loud. Its owner picks the gauge and never the words.</summary>
+/// <summary>
+/// A machine person that can read one of its gauges out loud. Its owner picks the gauge and never the words. A body of flesh
+/// has only the instruments that look outwards.
+/// </summary>
 [RegisterComponent]
 public sealed partial class WGMachineReadingComponent : Component
 {
@@ -38,6 +41,8 @@ public enum WGReadingGauge : byte
 {
     Air,
     Radiation,
+
+    /// <summary>For a chassis only, as is the next.</summary>
     Charge,
     Fault,
 }

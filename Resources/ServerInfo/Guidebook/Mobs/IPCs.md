@@ -31,6 +31,8 @@
 
   Shortband ([color=#CC6633]:d[/color]) is built in. It needs no key and stays when your keys are cut out, but it only reaches radios nearby.
 
+  So is Trinary ([color=#1fb0ff]:\][/color]), the machines' own channel, which reaches everywhere.
+
   ## Your Chassis
   The [color=yellow]Chassis panel[/color] action shows all your parts and components, with the controls for them. It works even while you are downed. [Synths and You](WGSynthsAndYou) explains the rest of it.
 
@@ -62,28 +64,10 @@
     [color=red]NEVER ELECTROCUTE AN IPC with a defibrillator or in any other way while it is dead, as this will cause the battery to discharge energy rays outward![/color]
   </Box>
 
-  ## Screen, Readings and Radio
+  ## Screen
 
 <!-- WOLFGATE(RaceIpc): what only an IPC can do -->  - [color=yellow]Change Screen:[/color] put another face on your screen from a wheel, once every 3 seconds. Your head needs a screen. While you reboot, run low on charge or shut down, the screen shows that by itself, and you can't turn it off. A dark screen gets lighter for it. A helmet hides it.
-  - [color=yellow]Give a Reading:[/color] stand still for 3 seconds and read one gauge out loud: the air or the radiation where you stand, your charge or your worst fault. The line is marked in chat as a machine reading, and nobody can type one. You can give one every 15 seconds.
-  - [color=yellow]Offer a line:[/color] right-click someone within 2 tiles and pick one of your radio channels. If they accept, what they say aloud goes out on it for a minute, marked as coming through you, and you play the replies. Both of you have to stand still. It costs 5% of a medium cell. Then both of you wait 2 minutes: you before your next line, and they before anyone's. Whispers don't go out, and neither do words that would set off a headset.
 
-  ## Service
+  ## Shared Machine Systems
 
-  Your chassis lists its last ten repairs this shift. Anyone who examines you up close can read the list, unless your face is hidden.
-
-  Someone else can give you a [color=yellow]full service[/color]. They open your chest, right-click you with a multitool in hand and need 5 cable and a welder with some fuel on them. You both stand still for 90 seconds. It leaves a tag with their name, and for 45 minutes overclocking heats you a quarter less. A heavy hit to the torso knocks the tag off.
-
-  ## Chassis Makers
-
-  The chassis you pick in the character creator is only a look. An exosuit fabricator prints limb kits from the seven makers. Use one in your hand and stand still for two minutes to fit it to your own arms or legs. You get the maker's look, and one habit with a price:
-
-  - [color=yellow]Bishop arms:[/color] lights in the wrists. They use half as much charge again while they're on.
-  - [color=yellow]Hephaestus arms:[/color] crates and lockers don't slow you when you drag them. Hand tools take a quarter longer.
-  - [color=yellow]Ward-Takahashi arms:[/color] an arm or a hand that comes off goes back on firmly, as long as the rest of the pair is on you. Putting it on takes twice as long.
-  - [color=yellow]Zeng-Hu arms:[/color] your hands feel a pulse, and wounds under clothes. They don't feel pain or anything else only the patient knows about. They come off more easily.
-  - [color=yellow]Morpheus legs:[/color] you use a fifth less charge. The cell in you takes twice as long to fill, from an APC, a recharging station or anything else. You can still swap it for a full one.
-  - [color=yellow]Shellguard legs:[/color] rushing air and crashes don't throw you. Your steps are loud.
-  - [color=yellow]Xion legs:[/color] your feet can grip a hull without magboots. You walk slowly while they do.
-
-  Only one maker's habit works at a time, and it needs both limbs of the pair, with their hands or feet. The kit doesn't go on limbs with other hardware in them. To lose a habit, fit another kit or a plain printed limb.
+  You can give a reading, offer someone a line on your radio, keep a service record and fit limb kits from the seven chassis makers. Synths and Protogens can too, so all of it is on one page: [Machine Systems](WGMachineSystems).

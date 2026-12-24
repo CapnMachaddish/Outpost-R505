@@ -6,7 +6,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.RaceIpc;
 
-/// <summary>A machine that can put someone beside it through on one of the channels its own radio has.</summary>
+/// <summary>
+/// A machine person that can put someone beside it through on one of its channels: those built into its body, and those of
+/// the headset it wears.
+/// </summary>
 [RegisterComponent]
 public sealed partial class WGPatchThroughComponent : Component
 {
@@ -18,6 +21,13 @@ public sealed partial class WGPatchThroughComponent : Component
 
     [DataField]
     public SoundSpecifier Sound = new SoundPathSpecifier("/Audio/Machines/quickbeep.ogg");
+
+    /// <summary>
+    /// Channels never offered. Everyone on Trinary is a machine who never chose to be on it, so nobody lets an outsider
+    /// listen in on them.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<RadioChannelPrototype>> Private = new() { "Trinary" };
 
     /// <summary>Tiles between the two, for the whole of the line. A whisper is clear that far.</summary>
     [DataField]
@@ -36,7 +46,7 @@ public sealed partial class WGPatchThroughComponent : Component
     [DataField]
     public TimeSpan Cooldown = TimeSpan.FromMinutes(2);
 
-    /// <summary>Charge a second while the line is open: 5% of a medium cell (720) a minute.</summary>
+    /// <summary>Charge a second while the line is open: 5% of a medium cell (720) a minute, or as much of a full stomach.</summary>
     [DataField]
     public float Draw = 0.6f;
 
@@ -57,16 +67,27 @@ public sealed partial class WGPatchThroughComponent : Component
     public TimeSpan NextLine;
 }
 
-/// <summary>An open line: whose words go out, on what, until when, and where the two stand.</summary>
+/// <summary>An open line: whose words go out, by which radio, on what, until when, and where the two stand.</summary>
 public sealed class WGPatchLine
 {
     public EntityUid Guest;
+
+    /// <summary>The machine's own body, or the headset it wears.</summary>
+    public EntityUid Radio;
     public ProtoId<RadioChannelPrototype> Channel;
     public TimeSpan Until;
     public TimeSpan NextSign;
     public EntityCoordinates HostAt;
     public EntityCoordinates GuestAt;
     public EntityUid Sign;
+}
+
+/// <summary>A radio that carries an open line now.</summary>
+[RegisterComponent]
+public sealed partial class WGPatchRadioComponent : Component
+{
+    [ViewVariables]
+    public EntityUid Host;
 }
 
 /// <summary>Someone whose spoken words go out through a machine now.</summary>

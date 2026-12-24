@@ -2,5 +2,5 @@
 - type: entity
   save: false
   name: Urist McBeeper
-  parent: BaseMobSynth
+  parent: [ BaseMobSynth, WGMachineBody ] # WOLFGATE(RaceIpc): readings, lines, the service record and maker kits
   id: MobSynth

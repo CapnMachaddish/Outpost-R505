@@ -143,7 +143,7 @@ public sealed partial class WGEnergyCoilSystem
 
         // Only what the battery really took is counted, and the coil pays at least that much.
         var before = battery.Value.Comp.CurrentCharge;
-        var gained = _battery.ChangeCharge(battery.Value, spent * share, battery.Value.Comp);
+        var gained = _battery.ChangeCharge(battery.Value, _battery.WgFillAmount(battery.Value, spent * share), battery.Value.Comp);
         if (gained <= 0f)
             return;
 

@@ -439,11 +439,13 @@
     - Common
     - Remnants
     - Traffic
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
     - Remnants
     - Traffic
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -521,6 +523,7 @@
     - Supply
     - Engineering
     - Medical
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -529,6 +532,7 @@
     - Supply
     - Engineering
     - Medical
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -616,6 +620,7 @@
     - Medical
     - Nfsd
     - Command
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -626,6 +631,7 @@
     - Medical
     - Nfsd
     - Command
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -710,6 +716,7 @@
     - Engineering
     - Medical
     - Freelance
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -719,6 +726,7 @@
     - Engineering
     - Medical
     - Freelance
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -787,6 +795,7 @@
     - Medical
     - Security
     - Service
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
@@ -797,6 +806,7 @@
     - Medical
     - Security
     - Service
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary
@@ -998,12 +1008,14 @@
     - Traffic
     - Xenoborg
     - Mothership
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: ActiveRadio
     channels:
     - Common
     - Traffic
     - Xenoborg
     - Mothership
+    - Trinary # WOLFGATE(Trinary): the machines' channel
   - type: CollectiveMind
     channels:
     - Binary

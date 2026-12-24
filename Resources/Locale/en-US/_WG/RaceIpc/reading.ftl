@@ -1,8 +1,8 @@
 # The wheel of gauges.
-wg-ipc-reading-gauge-air = Air pressure and temperature here
-wg-ipc-reading-gauge-radiation = Radiation here
-wg-ipc-reading-gauge-charge = Your charge
-wg-ipc-reading-gauge-fault = Your worst fault
+wg-ipc-reading-gauge-air = Air Pressure and Temperature Here
+wg-ipc-reading-gauge-radiation = Radiation Here
+wg-ipc-reading-gauge-charge = Your Charge
+wg-ipc-reading-gauge-fault = Your Worst Fault
 
 wg-ipc-reading-soon = You gave a reading a moment ago. Wait a little.
 

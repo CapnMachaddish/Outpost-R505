@@ -30,6 +30,7 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private WGChassisPanelSystem _panel = default!;
     [Dependency] private WGIpcReadySystem _ready = default!;
+    [Dependency] private WGServiceRecordSystem _service = default!;
 
     /// <summary>What each number is rounded to: coarser than the tool made for the job.</summary>
     private const float PressureStep = 5f;
@@ -67,7 +68,7 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
     /// <summary>Starts a reading, or says why not. One that is broken off costs no wait.</summary>
     public bool TryStart(Entity<WGMachineReadingComponent> ent, WGReadingGauge gauge)
     {
-        if (!Enum.IsDefined(gauge) || Refuses(ent))
+        if (!Enum.IsDefined(gauge) || !HasGauge(ent, gauge) || Refuses(ent))
             return false;
 
         return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ent.Comp.Delay, new WGMachineReadingDoAfterEvent(gauge), ent)
@@ -77,6 +78,12 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
             RequireCanInteract = false,
             MultiplyDelay = false,
         });
+    }
+
+    /// <summary>Whether the body has this gauge. Without a chassis there is no charge and no fault to read.</summary>
+    public bool HasGauge(EntityUid uid, WGReadingGauge gauge)
+    {
+        return gauge is WGReadingGauge.Air or WGReadingGauge.Radiation || _panel.IsSynthetic(uid);
     }
 
     private bool Refuses(Entity<WGMachineReadingComponent> ent)
@@ -103,10 +110,10 @@ public sealed partial class WGMachineReadingSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (Refuses(ent))
+        if (!HasGauge(ent, args.Gauge) || Refuses(ent))
             return;
 
-        ent.Comp.NextReading = _timing.CurTime + ent.Comp.Cooldown;
+        ent.Comp.NextReading = _timing.CurTime + ent.Comp.Cooldown * _service.ReadingWait(ent);
         _audio.PlayPvs(ent.Comp.Sound, ent);
         _chat.WgSayReading(ent, Read(ent, args.Gauge));
     }

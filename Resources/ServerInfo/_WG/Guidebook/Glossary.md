@@ -102,6 +102,7 @@ Words and short forms you will meet on this server. On other pages, the first ti
 - **TC / Telecrystal**: The currency of the Underground black market, spent at its vending machines.
 - **Thaler**: The sector's money: one thaler, two thalers. A forged note is a thaller.
 - **Trade crate**: A crate addressed to a station. It pays more when sold there, and express crates pay a bonus for arriving on time.
+- **Trinary**: The machines' own radio channel, built into IPCs, Synths, Protogens, anyone else with the Synthetic biotype, cyborgs and ship AIs, hostile ones included.
 - **TSF / Trans-Solar Federation**: The United Nations Trans-Solar Federation, the last of Earth's fleet, made up of the Marine Corps and the Navy. Its outpost is the Halcyon and its leader is the Colonel.
 
 ## U

@@ -109,6 +109,9 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
             humanoid.Biotype = effective;
             Dirty(mob, humanoid);
         }
+
+        var settled = new WGBiotypeSettledEvent(mob, effective, species);
+        RaiseLocalEvent(ref settled);
     }
 
     /// <summary>The body prototype the species' own mob is built with.</summary>
