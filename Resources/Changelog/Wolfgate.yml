@@ -14667,3 +14667,20 @@ Entries:
   id: 100884
   time: '2026-12-24T16:27:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1400
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Oni can heave a closed crate or locker onto their shoulder and carry it
+        over railings. It is slow and tiring, and a shove knocks it off.
+    - type: Add
+      message: >-
+        Oni can choose to carry someone of about human size on one arm, which
+        leaves the other hand free.
+    - type: Add
+      message: >-
+        Oni can hold up a fire shutter or an airlock without power so others can
+        run through. It lasts about 40 seconds.
+  id: 100885
+  time: '2026-12-24T16:35:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1357
