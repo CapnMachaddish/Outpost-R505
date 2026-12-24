@@ -14522,3 +14522,31 @@ Entries:
   id: 100877
   time: '2026-12-24T10:26:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1354
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Avali dishes can be chilled in a fridge, in a freezer or on snow. Eaten
+        cold, they keep an Avali's body where its blood recovers for 5 minutes.
+        Everyone else gets brain freeze.
+    - type: Add
+      message: >-
+        Avali can take the person they carry into their nanite shell, which
+        holds that person's bleeding. Someone awake has to accept, and can walk
+        out at any time.
+    - type: Add
+      message: >-
+        Feathers from two to four people can be woven into a pack braid to wear.
+        Everyone in it has to agree and is named on it, and friends without
+        feathers can be given a place.
+    - type: Add
+      message: >-
+        Avali can glide. With the new action on beforehand, a fall or a tired
+        flight becomes a slow slide forward and down. A hit folds their wings.
+    - type: Add
+      message: >-
+        Avali can shut their eyes and listen. Running feet, voices and machines
+        nearby show as ripples, even around a corner.
+  id: 100878
+  time: '2026-12-24T11:14:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1350
