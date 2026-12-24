@@ -1,0 +1,183 @@
+# How the docking umbilicals look and sound. "Adding a look" in Content.Server/_WG/DockingTube/README.md says what each
+# part needs; nothing else in the module names a sprite, a light or a sound.
+- type: wgDockingTubeStyle
+  id: WGDockingTubeStyleStandard
+  floor: WGDockingTubeFloor
+  tearEffect: EffectSparks
+  hatch:
+    layers:
+    - door: true
+      shipColor: true
+      layer:
+        sprite: Structures/Doors/Airlocks/Standard/shuttle-base.rsi
+        state: closed
+    # Amber flashes while it moves and fills.
+    - when: [ Moving, Filling ]
+      layer: &warningLamps
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: emergency_unlit
+        shader: unshaded
+    # Red flashes under strain and while it leaks.
+    - when: [ Strained, Leaking ]
+      layer: &alarmLamps
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: deny_unlit
+        shader: unshaded
+    # Red lamps and sparks until it is welded.
+    - when: [ Torn ]
+      layer:
+        sprite: Structures/Doors/Airlocks/Effects/airlock-effects-shuttle.rsi
+        state: bolted_unlit
+        shader: unshaded
+    - when: [ Torn ]
+      layer:
+        sprite: Effects/sparks.rsi
+        state: sparks
+        shader: unshaded
+    lights:
+    - when: [ Moving, Filling ]
+      color: "#ffb000"
+      radius: 3
+      energy: 1.5
+      blink: 0.8
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 3.5
+      energy: 3
+      blink: 0.5
+    - when: [ Torn ]
+      color: "#ff3020"
+      radius: 2.5
+      energy: 1.2
+  section:
+    layers:
+    - shipColor: true
+      layer: &wallLeft
+        sprite: Structures/Windows/directional.rsi
+        state: reinforced_window
+        rotation: -90
+    - shipColor: true
+      layer: &wallRight
+        sprite: Structures/Windows/directional.rsi
+        state: reinforced_window
+        rotation: 90
+    # Running lights in the ship's colour.
+    - shipColor: true
+      when: [ Moving, Filling, Out ]
+      layer: &lampLeft
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        shader: unshaded
+        rotation: -90
+    - shipColor: true
+      when: [ Moving, Filling, Out ]
+      layer: &lampRight
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        shader: unshaded
+        rotation: 90
+    - when: [ Strained, Leaking ]
+      layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: -90
+    - when: [ Strained, Leaking ]
+      layer:
+        sprite: Structures/Wallmounts/Lighting/strobe_light.rsi
+        state: glow
+        color: "#ff3020"
+        shader: unshaded
+        rotation: 90
+    # Stretched, then torn walls.
+    - when: [ Strained ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_5
+        rotation: -90
+    - when: [ Strained ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_5
+        rotation: 90
+    - when: [ Leaking ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_20
+        rotation: -90
+    - when: [ Leaking ]
+      layer:
+        sprite: Structures/Windows/cracks_directional.rsi
+        state: DamageOverlay_20
+        rotation: 90
+    lights:
+    - when: [ Moving, Filling, Out ]
+      shipColor: true
+      radius: 2.5
+      energy: 2
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 2.5
+      energy: 2.5
+      blink: 0.5
+  port:
+    layers:
+    - door: true
+      shipColor: true
+      layer:
+        sprite: Structures/Doors/Airlocks/Glass/shuttle-base.rsi
+        state: closed
+    - when: [ Moving, Filling ]
+      layer: *warningLamps
+    - when: [ Strained, Leaking ]
+      layer: *alarmLamps
+    lights:
+    - when: [ Moving, Filling ]
+      color: "#ffb000"
+      radius: 3
+      energy: 1.5
+      blink: 0.8
+    - when: [ Out ]
+      shipColor: true
+      radius: 3
+      energy: 2.5
+    - when: [ Strained, Leaking ]
+      color: "#ff3020"
+      radius: 3.5
+      energy: 3
+      blink: 0.5
+  stepSound:
+    path: /Audio/Misc/zip.ogg
+    params:
+      volume: -4
+  moveSound:
+    path: /Audio/Machines/warning_buzzer.ogg
+    params:
+      volume: -8
+      maxDistance: 12
+  denySound:
+    path: /Audio/Machines/airlock_deny.ogg
+  strainSound:
+    collection: WGDockingTubeCreak
+  tearSound:
+    path: /Audio/_WG/Lattice/Wrath/tear_hull.ogg
+    params:
+      volume: 2
+  leakSound:
+    path: /Audio/Ambience/Objects/gas_hiss.ogg
+    params:
+      volume: 2
+      maxDistance: 10
+  alarmSound:
+    path: /Audio/Machines/alarm.ogg
+    params:
+      volume: -4
+      maxDistance: 12
+
+- type: soundCollection
+  id: WGDockingTubeCreak
+  files:
+  - /Audio/_WG/TractorBeam/creak1.ogg
+  - /Audio/_WG/TractorBeam/creak2.ogg
+  - /Audio/_WG/TractorBeam/creak3.ogg

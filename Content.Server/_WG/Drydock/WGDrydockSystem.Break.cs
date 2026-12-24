@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.DockingTube;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.ShipCommand;
 using Content.Server._NF.Station.Components;
@@ -14,6 +15,7 @@ using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.DockingTube;
 using Content.Shared._WG.Drydock;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Access.Systems;
@@ -46,6 +48,8 @@ public sealed partial class WGDrydockSystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedIdCardSystem _idCards = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
+    [Dependency] private WGDockingTubeStyleSystem _dockingTubeStyles = default!;
+    [Dependency] private WGDockingTubeSystem _dockingTubes = default!;
 
     /// <summary>Flatpack that hardware stripped off a hull comes out in.</summary>
     private static readonly EntProtoId SalvagedFlatpack = "WGSalvagedFlatpack";
@@ -137,6 +141,9 @@ public sealed partial class WGDrydockSystem
 
         if (cranes.Count == 0)
             return Deny(console, comp, actor, Loc.GetString("drydock-console-cranes-blocked"));
+
+        // A docking tube's passage is worth nothing, so it goes before the tiles are counted.
+        _dockingTubes.TearAll(ship);
 
         var items = BuildBreakItems(ship, comp);
         if (items.Count == 0)
@@ -574,7 +581,9 @@ public sealed partial class WGDrydockSystem
         var tiles = _map.GetAllTiles(ship, grid);
         while (tiles.MoveNext(out var tile))
         {
-            AddTileYield(ship, grid, tile.Value.GridIndices, pay, total);
+            // A docking tube's passage is torn off before the break, so it is no part of the price.
+            if (!_dockingTubeStyles.IsFloor(tile.Value.Tile))
+                AddTileYield(ship, grid, tile.Value.GridIndices, pay, total);
         }
 
         AddLooseWallMountYield(ship, grid, pay, total);
