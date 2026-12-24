@@ -245,6 +245,11 @@ public abstract partial class SharedPortalSystem : EntitySystem
 
         LogTeleport(portal, subject, Transform(subject).Coordinates, target);
 
+        // WOLFGATE(RaceOni) START: a crate on a shoulder stays behind
+        var leaving = new Content.Shared._WG.RaceOni.ShoulderLoad.WGLeavingThroughPortalEvent();
+        RaiseLocalEvent(subject, ref leaving);
+        // WOLFGATE END
+
         _transform.SetCoordinates(subject, target);
 
         if (!playSound)

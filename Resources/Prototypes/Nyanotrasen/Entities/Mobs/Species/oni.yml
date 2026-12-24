@@ -1,6 +1,6 @@
 - type: entity
   name: Urist McOni
-  parent: BaseMobHuman
+  parent: [ BaseMobHuman, WGOniBody ] # WOLFGATE(RaceOni): carrying crates and people, holding doors
   id: MobOniBase
   abstract: true
   components:

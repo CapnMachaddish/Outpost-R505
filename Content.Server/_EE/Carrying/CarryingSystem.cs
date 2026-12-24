@@ -373,6 +373,7 @@ namespace Content.Server.Carrying
             var massRatioSq = MathF.Pow(massRatio, 2);
             var modifier = 1 - 0.15f / massRatioSq;
             modifier = Math.Max(0.1f, modifier);
+            modifier *= WgOneArmSpeed(carrier, carried); // WOLFGATE(RaceOni): a carry on one arm by choice is slower
 
             var slowdownComp = EnsureComp<CarryingSlowdownComponent>(carrier);
             _slowdown.SetModifier(carrier, modifier, modifier, slowdownComp);

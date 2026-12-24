@@ -92,6 +92,9 @@ public sealed partial class CarryingSystem
             || !TryComp<PhysicsComponent>(carrier, out var actor) || !TryComp<PhysicsComponent>(patient, out var body))
             return required;
 
+        if (WgOnOneArm(carrier, patient))
+            return Math.Min(required, 1);
+
         return CharacterSizeMetrics.CarryHands(required, actor.Mass, body.Mass);
     }
 
