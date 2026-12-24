@@ -14819,3 +14819,12 @@ Entries:
   id: 100891
   time: '2026-12-24T20:26:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1394
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A Ship AI can sell its ship from the helm at Caelestinus Central. The
+        used ship salesman buys it.
+  id: 100892
+  time: '2026-12-24T20:32:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1409
