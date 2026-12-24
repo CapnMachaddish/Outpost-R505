@@ -175,8 +175,8 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
 - **Hologram** (`WGAiHologramSystem`): an AI picks the figure holopads show for it from its Change Hologram action. The
   figures are the `WGAiHologram` entities in `ai_holograms.yml`, from art already in the game.
 - **AI ship cyborgs** (`ai_ship.yml`): each ship with an AI core that players can buy or redeem carries a cyborg its AI
-  can take over from Remote Devices: `WGBorgAiShip`, a generic cyborg, on the Scarab, Vrakritatat, Arkansaw and
-  Skelraak, and `WGBorgAiShipTSF`, a TSF engineer, on the Flyssa and Luda. Its brain slot holds the network device, so
+  can take over from Remote Devices: `WGBorgAiShip`, a generic cyborg, on the Scarab, Vrakritatat, Arkansaw,
+  Skelraak and Horseshoe Crab, and `WGBorgAiShipTSF`, a TSF engineer, on the Flyssa and Luda. Its brain slot holds the network device, so
   no player brain fits until someone takes that out, and it has no ghost role. Its cell doesn't drain until an AI takes
   it. Ship locks treat it like any cyborg: the owner adds its card, or the AI opens the door from its core. The cyborg of an
   AI that [owns its ship](../ShipAi/README.md) opens that ship's doors by itself. Mobs aren't

@@ -34,6 +34,7 @@ public sealed class WGAiShipCyborgTest
         ["WFVrakritatat"] = "WGBorgAiShip",
         ["Arkansaw"] = "WGBorgAiShip",
         ["skelraak"] = "WGBorgAiShip",
+        ["WGHorseshoeCrab"] = "WGBorgAiShip",
         ["Flyssa"] = "WGBorgAiShipTSF",
         ["Luda"] = "WGBorgAiShipTSF",
     };
