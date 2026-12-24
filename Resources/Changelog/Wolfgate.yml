@@ -14702,3 +14702,34 @@ Entries:
   id: 100886
   time: '2026-12-24T17:05:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1373
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Dwarves get 25% more ore from veins they break with a tool in their own
+        hands.
+    - type: Add
+      message: >-
+        Dwarves can knock on natural rock to hear which way the nearest vein out
+        of sight lies.
+    - type: Add
+      message: >-
+        Brewing kegs make stone ale from iron, silver or gold ore and a glass
+        bottle. It does a Dwarf good and makes anyone else spit grit.
+    - type: Add
+      message: >-
+        Dwarves can weld their name into metal things they built, printed or
+        forged in the last five minutes.
+    - type: Add
+      message: >-
+        Dwarves can hammer tankards, nameplates, door knockers and hand tools at
+        a forge.
+    - type: Add
+      message: >-
+        Dwarves can dig their heels in, so that hits and shoves can't break
+        their next building, mining or repair job.
+    - type: Tweak
+      message: Lathes keep a separate batch for each person who queues the same recipe.
+  id: 100887
+  time: '2026-12-24T17:31:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1375
