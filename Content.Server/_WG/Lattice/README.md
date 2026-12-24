@@ -70,7 +70,8 @@ least 6 m from the crew (5 min cooldown, at most 8 alive per ship); every 20 s 2
 `rotDamage` structural damage unless a stabiliser runs; and a `failureChance` roll every `failureInterval` (30 s at the
 edge, down to about 10 s deep in and after five minutes) makes something give out for 8-20 s: power flickering on and
 off ship-wide (`WGCodaFlutterComponent` on each APC), doors slamming, opening or bolting, half the thrusters, half the
-gyroscopes, or every APC breaker. Flickers and doors are the commonest. On the client every scope, helm and mass scanner alike, goes blind in two
+gyroscopes, or every APC breaker. Flickers and doors are the commonest. Once a power fault ends, the ship's power is
+spared for 3 minutes (`PowerFaultGap`). On the client every scope, helm and mass scanner alike, goes blind in two
 wandering wedges and fills with static (`ShuttleNavControl.Lattice.cs`): crawling specks and a rolling interference band,
 denser deeper in, and bursts of snow that white the scope out for a moment, more often far out. Reduced motion slows the
 static and drops the bursts. Relays and stabilisers don't stop hunters or failures.
@@ -181,13 +182,14 @@ scales the gain; the WolfChem exotic sense (Chorus) uses it.
 (the profile's `stationMap`; a plain deck is built in code if it fails), placed so its core sits on the hexagon's
 corner, and its core is swapped for that anchor's own. The core is also a station anchor (`StationAnchor`), so the
 station can't be moved. Its eight hardpoints carry `WGLatticeWardenLance`s, which fire only from an anchor station.
-`WGLatticeSystem.Defence.cs` forgives stray fire. Shield and core hits are counted per ship (forgiven after 60 s); ten
+`WGLatticeSystem.Defence.cs` forgives stray fire. Shield and core hits are counted per ship (forgiven after 60 s); 25
 (`strikeLimit`) from one ship put out a global "under fire" alert and turn every lance on it, shield up or not, while it
-keeps firing (20 s after its last hit). With the shield down the station fights every ship that has fired on it lately,
-however few hits. Either way it fights the nearest such ship within 3 km that still has a living player or NPC aboard (an
-admin ghost is no crew), alerts and calls its drones once, and stops when the ship is quiet or dead. Damage to anything
-on the station itself (`WGLatticeStationPartComponent`, marked every 30 s) or to the core is answered at once (`Provoke`):
-the alert goes out, the drones come, and the lances fire on the attacker for 20 s. A ship carrying a piece of a Monolith
+keeps firing (20 s after its last hit). With the shield down 4 hits (`downStrikeLimit`) are enough, on whatever part of
+the station they land; a ship's hits within a quarter second of each other count once. Either way it fights the nearest
+such ship within 3 km that still has a living player or NPC aboard (an admin ghost is no crew), alerts and calls its
+drones once, and stops when the ship is quiet or dead. Damage to anything on the station itself
+(`WGLatticeStationPartComponent`, marked every 30 s) or to the core is answered at once (`Provoke`) if a person on foot
+did it, or a ship while the shield is up: the alert goes out, the drones come, and the lances fire on the attacker for 20 s. A ship carrying a piece of a Monolith
 (a Scion or Prime, a splinter, a shard rooted in its deck) needs no provoking and no crew: within the profile's
 `scionRange` (1500 m) every lance opens on it at once, the first sight alerts the sector and calls the drones
 (`HuntScions`), and it comes before any other target. Central and anything within 600 m of its circle are never fired on

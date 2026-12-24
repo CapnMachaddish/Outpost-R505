@@ -15,8 +15,9 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Cyborgs;
 
 /// <summary>
-/// Reopens the ghost role of an AI core whose player ghosted, and names a player who takes one after the cyborg
-/// name in their character's loadout, since the Station AI job and its loadout are hidden from the editor.
+/// Reopens the ghost role of an AI core whose player ghosted, unless its owner closed the core, and names a player who
+/// takes one after the cyborg name in their character's loadout, since the Station AI job and its loadout are hidden
+/// from the editor.
 /// </summary>
 public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
 {
@@ -78,14 +79,19 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
 
         var abandoned = new List<EntityUid>();
         var suppressed = new List<EntityUid>();
+        var departed = new List<EntityUid>();
         var query = EntityQueryEnumerator<StationAiHeldComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             // An NPC hull's core offers no role: an empty one stays shut, and one rebuilt by a repair loses its role again.
-            if (xform.GridUid is { } grid && HasComp<WGNoGhostRolesComponent>(grid))
+            // Nor does a core its ship's owner closed.
+            if (xform.GridUid is { } grid && HasComp<WGNoGhostRolesComponent>(grid)
+                || HasComp<WGAiCoreClosedComponent>(xform.ParentUid))
             {
                 if (HasComp<GhostRoleComponent>(uid) && !_mind.TryGetMind(uid, out _, out _))
                     suppressed.Add(uid);
+                if (!_mind.TryGetMind(uid, out _, out _) && !IsInBorg(uid))
+                    departed.Add(uid);
                 continue;
             }
 
@@ -98,6 +104,9 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
 
         foreach (var uid in abandoned)
             Reopen(uid);
+
+        foreach (var uid in departed)
+            ReleaseBorgs(uid);
 
         foreach (var uid in suppressed)
         {
@@ -141,7 +150,22 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
             || !proto.Components.TryGetValue(takeoverName, out var takeover))
             return;
 
-        // A borg the old AI ghosted out of would otherwise hand that player's mind back to the core on shutdown.
+        ReleaseBorgs(uid);
+        EntityManager.AddComponents(uid, new ComponentRegistry
+        {
+            [takeoverName] = takeover,
+            [roleName] = role,
+        });
+
+        Log.Info($"Reopened the ghost role of abandoned AI {ToPrettyString(uid)}");
+    }
+
+    /// <summary>
+    /// Lets go of any borg an AI ghosted out of, which would otherwise hand that player's mind back to the core on
+    /// shutdown.
+    /// </summary>
+    private void ReleaseBorgs(EntityUid uid)
+    {
         var remotes = EntityQueryEnumerator<AiRemoteControllerComponent>();
         while (remotes.MoveNext(out var borg, out var remote))
         {
@@ -152,13 +176,5 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
             remote.LinkedMind = null;
             _radioKeys.RestoreAfterAi(borg);
         }
-
-        EntityManager.AddComponents(uid, new ComponentRegistry
-        {
-            [takeoverName] = takeover,
-            [roleName] = role,
-        });
-
-        Log.Info($"Reopened the ghost role of abandoned AI {ToPrettyString(uid)}");
     }
 }

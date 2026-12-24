@@ -94,6 +94,11 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   alone. Any borg the old AI ghosted out of is released, so it can't hand that player back into the reopened core.
   A core on an NPC encounter hull (`WGNoGhostRolesComponent` on the grid) is never reopened; one rebuilt there by a
   ship repair loses its ghost role as it spawns (`WGNoGhostRolesSystem`), and the check takes off any left over.
+- **Leaving a core** (`WGAiCoreExitSystem`): every ship and faction AI has a Leave Core action, which asks first and then
+  ghosts the player. They can't return to that mind, but once the core is open to ghosts again they can take its ghost
+  role like anyone else, as a new character.
+- **Closing a core** (`WGAiCoreExitSystem`): a ship's owner can right-click an AI core aboard and close it to ghosts
+  (`WGAiCoreClosedComponent`) or open it again. An AI already in a closed core stays until it leaves.
 - **Names**: a player who takes an AI ghost role is named after the Cyborg name in their selected character's
   loadout (character editor, Jobs tab, Cyborg's loadout button), if they set one; otherwise the core keeps its
   themed random name. The Station AI job and its loadout are hidden from the editor, so the cyborg name stands in.
@@ -153,7 +158,6 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   Nobody else sees that light, and photos leave it out.
 - **Hologram** (`WGAiHologramSystem`): an AI picks the figure holopads show for it from its Change Hologram action. The
   figures are the `WGAiHologram` entities in `ai_holograms.yml`, from art already in the game.
-
 - **AI ship cyborgs** (`ai_ship.yml`): each ship with an AI core that players can buy or redeem carries a cyborg its AI
   can take over from Remote Devices: `WGBorgAiShip`, a generic cyborg, on the Scarab, Vrakritatat, Arkansaw and
   Skelraak, and `WGBorgAiShipTSF`, a TSF engineer, on the Flyssa and Luda. Its brain slot holds the network device, so
@@ -164,9 +168,10 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   module's tools out, plus about 25%. Add the ship to `WGAiShipCyborgTest`, which checks its core and its cyborg, and
   that each kind of cyborg appraises at no more than its amount. It doesn't look at the ship's price, so check by hand
   that the amount was added.
-`WGAiCoreTest` covers reopening, the borg exception, the profile name, the borg link, a core destroyed under a
-borg-bound AI, the overwatch view and the chassis company. `WGAiEyeTest` covers the replaced eye, the relay sent
-again, a borg on another planet layer and the holograms, `WGAiConsoleTest` the consoles, whose hulls an AI may break
+
+`WGAiCoreTest` covers reopening, leaving and closing a core, the borg exception, the profile name, the borg link, a core
+destroyed under a borg-bound AI, the overwatch view and the chassis company. `WGAiEyeTest` covers the replaced eye, the relay
+sent again, a borg on another planet layer and the holograms, `WGAiConsoleTest` the consoles, whose hulls an AI may break
 and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms, and `WGAiBankTest` the account.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -183,6 +188,8 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_WG/Cyborgs/StationSpawningSystem.BorgHat.cs`](StationSpawningSystem.BorgHat.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiAlarmsComponent.cs`](WGAiAlarmsComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiAlarmSystem.cs`](WGAiAlarmSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiCoreClosedComponent.cs`](WGAiCoreClosedComponent.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiCoreExitSystem.cs`](WGAiCoreExitSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiCoreGhostRoleSystem.cs`](WGAiCoreGhostRoleSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiDoorOverrideComponent.cs`](WGAiDoorOverrideComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiDoorSystem.cs`](WGAiDoorSystem.cs)
@@ -226,6 +233,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Shared/_WG/Cyborgs/WGBorgRescueSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgRescueSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgSelfInstallDoAfterEvent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgSelfInstallDoAfterEvent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgStackRefillComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgStackRefillComponent.cs)
+- [`Content.Shared/_WG/Cyborgs/WGLeaveAiCoreActionEvent.cs`](../../../Content.Shared/_WG/Cyborgs/WGLeaveAiCoreActionEvent.cs)
 
 ### Client
 
@@ -268,6 +276,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Cyborgs/ai_actions.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_actions.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_ship.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_ship.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_systems.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_systems.yml)
@@ -285,6 +294,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_bank.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_bank.ftl)
+- [`Resources/Locale/en-US/_WG/Cyborgs/ai_core.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_core.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_doors.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_doors.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_hologram.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/ai_systems.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/ai_systems.ftl)
@@ -378,6 +388,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - the AI picks its hologram
   - the ship's consoles and alarms in one menu
   - moves the AI's view to the latest alarm
+  - an AI can leave the round
   - the hologram menu
   - the ship systems menu
   - passes TSF company readers (requisition station, overwatch console)

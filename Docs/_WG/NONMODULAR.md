@@ -167,6 +167,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Server/_Mono/Detection/ThermalSignatureSystem.cs`](../../Content.Server/_Mono/Detection/ThermalSignatureSystem.cs): one bad source must not poison a grid's heat for good
 - [`Content.Server/_Mono/FireControl/FireControlRotateComponent.cs`](../../Content.Server/_Mono/FireControl/FireControlRotateComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Mono/FireControl/FireControlSystem.cs`](../../Content.Server/_Mono/FireControl/FireControlSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Server/_Mono/GridGodModeSystem.cs`](../../Content.Server/_Mono/GridGodModeSystem.cs)
+  - Central's cobwebs and wooden barricades can be cleared away
+  - those are left out of the protection
 - [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs): the steering target can be deleted mid-flight, and Transform() on it threw KeyNotFoundException
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/Events.cs`](../../Content.Server/_Mono/Projectiles/TargetSeeking/Events.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingComponent.cs`](../../Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingComponent.cs): restore the licence header removed by Kill Spdx
@@ -237,6 +240,13 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - Active defaults to true, so every server built broadcast its list before it was ever chosen
   - one active server per server type, since a second map's broadcast overwrote every console's list
   - one active server per server type, from the asking map first
+- [`Content.Server/Doors/Systems/FirelockSystem.cs`](../../Content.Server/Doors/Systems/FirelockSystem.cs)
+  - the alarm a pried firelock still has to answer
+  - the pried firelock's cooldown
+  - answer the alarm the cooldown held off
+  - a new alarm level replaces the one that waited
+  - the alarm is raised once, so one that comes during the cooldown has to wait for its end
+  - an alarm raised while the firelock was pried open closes it once the cooldown ends
 - [`Content.Server/Emp/EmpSystem.cs`](../../Content.Server/Emp/EmpSystem.cs)
   - EMP trigger guard
   - the tick and entities of the EMP trigger guard in HandleEmpTrigger
@@ -452,6 +462,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - the do-afters to update this tick, taken before any runs
   - drifting isn't moving, so it doesn't interrupt work on yourself or something you carry
   - skipped while drifting
+- [`Content.Shared/Doors/Components/FirelockComponent.cs`](../../Content.Shared/Doors/Components/FirelockComponent.cs)
+  - a pried firelock stays open long enough to move cargo through, was 2 s
+  - an alarm raised while the firelock was pried open closes it once the cooldown ends
 - [`Content.Shared/Doors/Systems/SharedDoorSystem.cs`](../../Content.Shared/Doors/Systems/SharedDoorSystem.cs)
   - wait for the emag to finish, or the door opens and bolts after it was demagged
   - a door already shut or welded stays as it is
@@ -678,6 +691,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/smart_storage.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/smart_storage.yml): taking it apart deleted everything inside
+- [`Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml): a two-tile machine that has to face the right way
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/capital_thrusters.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/capital_thrusters.yml): PDV pack, capital thruster 400->600
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_nfsd.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_nfsd.yml): PDV pack, 0.33x of the 150 default; cant be upgraded with parts
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_rogue.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_rogue.yml): PDV pack, 0.33x of the 150 default; cant be upgraded with parts

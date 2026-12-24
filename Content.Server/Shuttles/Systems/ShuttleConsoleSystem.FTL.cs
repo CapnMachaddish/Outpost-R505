@@ -218,6 +218,9 @@ public sealed partial class ShuttleConsoleSystem
                 continue;
             }
 
+            if (WgParkedAtStation(consGrid.Value)) // WOLFGATE(Shuttles): a ship docked at a station isn't in the fight the check is there for
+                continue;
+
             _popup.PopupEntity(Loc.GetString("shuttle-ftl-proximity"), ent.Owner, PopupType.Medium);
             _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/custom_deny.ogg"), ent.Owner);
             UpdateConsoles(shuttleUid.Value);

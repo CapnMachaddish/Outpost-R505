@@ -139,6 +139,7 @@
     - ActionSurvCameraLights
     - ActionAIViewLaws
     - ActionOpenRemoteDevicesMenu # Corvax-Next-AiRemoteControl
+    - WGActionLeaveAiCore # WOLFGATE(Cyborgs): an AI can leave the round
   - type: UserInterface
     interfaces:
       enum.RadarConsoleUiKey.Key:

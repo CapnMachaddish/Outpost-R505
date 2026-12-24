@@ -1,0 +1,12 @@
+- type: entity
+  id: WGActionLeaveAiCore
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    useDelay: 3
+    priority: -10
+    itemIconStyle: BigAction
+    icon: _WG/FontAwesome/Solid/eject.svg.192dpi.png
+    event: !type:WGLeaveAiCoreActionEvent

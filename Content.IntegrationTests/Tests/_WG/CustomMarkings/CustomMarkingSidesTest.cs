@@ -19,7 +19,8 @@ namespace Content.IntegrationTests.Tests._WG.CustomMarkings;
 [TestOf(typeof(CustomMarkingSides))]
 public sealed class CustomMarkingSidesTest
 {
-    private static readonly string Hash = new('6', CustomMarkingRules.HashLength);
+    // A hash no other fixture stores art under: a pooled client keeps what it cut from a hash.
+    private static readonly string Hash = new('7', CustomMarkingRules.HashLength);
 
     [Test]
     public async Task FacingsAreDrawnApart()

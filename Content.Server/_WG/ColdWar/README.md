@@ -12,6 +12,11 @@ The Escalation preset (`WGEscalation`) runs the same cold war for three hours, b
 30 minutes in, with warnings at 10 minutes and 1 minute out. The level goes HOT and the declarators refuse to offer
 a ceasefire for the rest of the round. Only an admin can set it back.
 
+While the level is COLD, no fire can bring down the shields of the Halcyon and the Helios (`WGPeaceShield` on their
+grids): the generator is never worn past half its capacity. A generator that loses power still drops its field. Admins
+switch this for the round with `wgpeaceshields auto|hold|release`. The Hyperwar versions of both bases don't have it.
+`WGPeaceShieldSystem` decides, `ShipShieldsSystem.PeaceShield.cs` applies it and `PeaceShieldTest` covers it.
+
 Entry points: `ManualPortstrikeRuleSystem.WgUseDeclarator`, a partial hooked into Monolith's declarator handler, and
 `WGColdWarComponent` on the `ManualPortstrikeTsfPdv` rule for the cooldown and announcement timings, and
 `WGEscalationRuleSystem` for the timed break. Encounters reads
@@ -25,14 +30,19 @@ the same level through `declaredWar` in `wgStanding` and `requiresWar` on its en
 ### Server
 
 - [`Content.Server/_WG/ColdWar/ManualPortstrikeRuleSystem.ColdWar.cs`](ManualPortstrikeRuleSystem.ColdWar.cs)
+- [`Content.Server/_WG/ColdWar/ShipShieldsSystem.PeaceShield.cs`](ShipShieldsSystem.PeaceShield.cs)
 - [`Content.Server/_WG/ColdWar/WGColdWarComponent.cs`](WGColdWarComponent.cs)
 - [`Content.Server/_WG/ColdWar/WGEscalationRuleComponent.cs`](WGEscalationRuleComponent.cs)
 - [`Content.Server/_WG/ColdWar/WGEscalationRuleSystem.cs`](WGEscalationRuleSystem.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldComponent.cs`](WGPeaceShieldComponent.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldsCommand.cs`](WGPeaceShieldsCommand.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldSystem.cs`](WGPeaceShieldSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ColdWar/ColdWarDeclaratorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/ColdWarDeclaratorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ColdWar/EscalationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/EscalationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ColdWar/PeaceShieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/PeaceShieldTest.cs)
 
 ### Prototypes
 
@@ -70,6 +80,8 @@ the same level through `declaredWar` in `wgStanding` and `requiresWar` on its en
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/faction_war_declarator.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/faction_war_declarator.yml): the declarator also withdraws a declaration and calls a war off
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml): the Vanguard's standing orders page
 - [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml)
+- [`Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml): the shield can't be shot down while the war level is COLD
+- [`Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml): the shield can't be shot down while the war level is COLD
 - [`Resources/Prototypes/_NF/Datasets/tips.yml`](../../../Resources/Prototypes/_NF/Datasets/tips.yml): three cold war tips
 
 <!-- WOLFGATE-GENERATED END -->

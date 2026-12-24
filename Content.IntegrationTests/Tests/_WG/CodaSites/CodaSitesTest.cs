@@ -106,6 +106,8 @@ public sealed class CodaSitesTest
             var protos = server.ResolveDependency<IPrototypeManager>();
             Assert.That(sites.TryPlace(map.MapUid, protos.Index<Content.Shared._WG.CodaSites.WGCodaSitePrototype>("WGCodaSiteEcho"), out echo),
                 Is.True, "The Echo wasn't placed.");
+            Assert.That(entMan.System<Content.Server._WG.Remade.Corruption.WGCorruptionSystem>().IsMainStation(echo), Is.False,
+                "The Echo still counts as Central.");
         });
         // It decays on the next site tick, and its figures settle on the one after.
         await pair.RunSeconds(4f);

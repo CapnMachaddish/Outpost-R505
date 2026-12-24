@@ -105,7 +105,7 @@ public sealed partial class WGLatticeAnchorStationComponent : Component
     [ViewVariables]
     public bool Engaged;
 
-    /// <summary>Until when the station fights back whether or not its shield holds: something hit it directly.</summary>
+    /// <summary>Until when the station is roused by a direct hit, shield up or not.</summary>
     [ViewVariables]
     public TimeSpan ProvokedUntil;
 

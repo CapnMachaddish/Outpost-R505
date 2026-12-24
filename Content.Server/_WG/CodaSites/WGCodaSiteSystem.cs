@@ -227,7 +227,12 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
             music.AmbientMusicPrototype = SilenceMusic;
             Dirty(grid, music);
             if (site.Kind == "Echo")
+            {
                 EnsureComp<WGEchoStationComponent>(grid);
+                // It isn't Central to anything that looks for Central: the Lattice's map, ordnance, the Monolith's sale.
+                // The Lattice can look before the Echo decays, and took this copy for the sector's centre.
+                RemComp<Content.Server.Station.Components.BecomesStationComponent>(grid);
+            }
             else if (site.Kind == "Hospice")
                 PrepareHospice(grid);
             else if (site.Kind == "Lighthouse")

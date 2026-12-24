@@ -254,7 +254,7 @@
             path: /Audio/Weapons/Guns/Gunshots/batrifle.ogg
         - !type:ShrapnelBehavior
           proto: PelletClusterLethal
-          count: 30
+          count: 8
         # WOLFGATE END
   - type: UpgradePowerDraw
     powerDrawMultiplier: 0.75

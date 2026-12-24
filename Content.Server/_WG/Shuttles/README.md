@@ -103,6 +103,10 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 (`ShuttleSystem.GetFtlGroupMass`), so a light drive pod docked to a heavy ship can't jump it on the pod's own mass.
 `FtlGroupMassTest` covers it.
 
+A powered helm within range stops a jump, since that is mostly a chase. Ships docked at a station
+(`ShuttleConsoleSystem.WgParkedAtStation`) don't count, straight on or through another docked ship.
+`WGFtlParkedShipTest` covers it.
+
 A shortband call from a player aboard a player ship whose IFF shows reads `[Ship Name] Speaker` (#521). One marked hook
 in `RadioSystem` calls `RadioSystem.ShipName.cs`, which leaves out NPCs and anyone on a station, a POI or a ship running
 dark.
@@ -129,6 +133,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/_WG/Shuttles/ShipSteeringSystem.Standoff.cs`](ShipSteeringSystem.Standoff.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleAutopilotSystem.NoPath.cs`](ShuttleConsoleAutopilotSystem.NoPath.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlDrive.cs`](ShuttleConsoleSystem.FtlDrive.cs)
+- [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlParked.cs`](ShuttleConsoleSystem.FtlParked.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleSystem.FtlMass.cs`](ShuttleSystem.FtlMass.cs)
 - [`Content.Server/_WG/Shuttles/Systems/CollisionWarningSystem.cs`](Systems/CollisionWarningSystem.cs)
 - [`Content.Server/_WG/Shuttles/Systems/ShipStatusSystem.cs`](Systems/ShipStatusSystem.cs)
@@ -209,6 +214,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/TurnLimitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlDriveWindowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlParkedShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGFtlParkedShipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/WGHeldInputReleaseTest.cs)
 
 ### Unit tests
@@ -301,6 +307,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
   - the no-drive refusal goes only to the sender
   - a jump needs a powered drive; this is the test the helm's FTL page reports
   - from the jumping ship; it was from the other ship to its own helm, so small ships blocked at full range
+  - a ship docked at a station isn't in the fight the check is there for
   - docked grids that jump along count toward the mass
   - takes the jumping group's mass
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)

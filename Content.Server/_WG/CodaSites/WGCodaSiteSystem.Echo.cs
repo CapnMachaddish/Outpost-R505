@@ -104,8 +104,6 @@ public sealed partial class WGCodaSiteSystem
         _meta.SetEntityName(uid, Loc.GetString($"wg-codasite-echo-grid-name-{_random.Next(1, EchoNames + 1)}"));
         // Central can't be damaged; its Echo can. Taking this off lifts the Godmode it gave every fitting aboard.
         RemComp<Content.Shared._Mono.GridGodModeComponent>(uid);
-        // Nor is it Central to anything that looks for Central: the Lattice's map, ordnance, the Monolith's sale.
-        RemComp<Content.Server.Station.Components.BecomesStationComponent>(uid);
         var posts = new List<(EntityCoordinates At, string Machine)>();
         var everything = GridEntities(uid);
 
