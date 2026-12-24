@@ -14658,3 +14658,12 @@ Entries:
   id: 100883
   time: '2026-12-24T15:51:25.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1395
+- author: NEWSUI
+  changes:
+    - type: Add
+      message: >-
+        Added the Horseshoe Crab, a small salvage ship with an AI core. You can
+        start the round as its AI.
+  id: 100884
+  time: '2026-12-24T16:27:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1400
