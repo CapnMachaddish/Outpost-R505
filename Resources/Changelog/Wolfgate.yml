@@ -14928,3 +14928,28 @@ Entries:
   id: 100895
   time: '2026-12-24T22:38:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1417
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Harpies can land on lockers, vending machines and boulders under open
+        sky, rest there, and take off again at once.
+    - type: Add
+      message: >-
+        Harpies can learn up to six harmless sounds by listening to what makes
+        them, and make them for the rest of the round.
+    - type: Add
+      message: >-
+        Harpies can repeat the last thing someone near them said, in that voice.
+        Chat says that they repeat it.
+    - type: Add
+      message: >-
+        Harpies can ride a storm's wind on planets. Hovering costs no stamina,
+        but the wind carries them along.
+    - type: Add
+      message: >-
+        Harpies can sing a lullaby to someone who agrees. It dulls their pain
+        while it lasts and can send them to sleep.
+  id: 100896
+  time: '2026-12-24T22:39:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1363
