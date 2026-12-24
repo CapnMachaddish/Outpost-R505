@@ -12,6 +12,7 @@ using Content.Shared._WG.Liquids;
 using Content.Shared._WG.Warmth;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Alert;
+using Content.Shared.Atmos;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Chat;
 using Content.Shared.Cuffs.Components;
@@ -211,8 +212,26 @@ public sealed partial class WGHeldBreathSystem : EntitySystem
         if (since <= 0f || ent.Comp.Store >= ent.Comp.Capacity)
             return;
 
-        if ((args.Gas ?? _atmos.GetContainingMixture(ent.Owner)) is { } gas && _respirator.CanMetabolizeGas((ent.Owner, null), gas))
+        if ((args.Gas ?? _atmos.GetContainingMixture(ent.Owner)) is { } gas && IsGoodAir(ent, gas))
             ent.Comp.Store = MathF.Min(ent.Comp.Capacity, ent.Comp.Store + since * ent.Comp.RefillRate);
+    }
+
+    private bool IsGoodAir(Entity<WGHeldBreathComponent> ent, GasMixture gas)
+    {
+        if (ent.Comp.IgnoredTraces > 0f)
+        {
+            var least = gas.TotalMoles * ent.Comp.IgnoredTraces;
+            var clean = new GasMixture(gas.Volume) { Temperature = gas.Temperature };
+            for (var i = 0; i < Atmospherics.TotalNumberOfGases; i++)
+            {
+                if (gas.GetMoles(i) >= least)
+                    clean.SetMoles(i, gas.GetMoles(i));
+            }
+
+            gas = clean;
+        }
+
+        return _respirator.CanMetabolizeGas((ent.Owner, null), gas);
     }
 
     private LocId? Refusal(Entity<WGHeldBreathComponent> ent)

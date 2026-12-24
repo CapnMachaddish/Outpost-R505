@@ -1,0 +1,20 @@
+# What a Vox's body can do, on top of BaseMobVox.
+- type: entity
+  id: WGVoxBody
+  abstract: true
+  components:
+  - type: WGHeldBreath
+    action: WGActionShutThroat
+    alert: WGThroatShut
+    capacity: 90
+    refill: Air
+    refillRate: 0.3333
+    ignoredTraces: 0.02 # as much oxygen as the nest alarm calls Vox air
+    runningDrain: 2
+    started: wg-shut-throat-started
+    letGo: wg-shut-throat-let-go
+    ranOut: wg-shut-throat-ran-out
+    tooLittle: wg-shut-throat-too-little
+  - type: WGShutThroat
+  - type: WGHullTapper
+  - type: WGTokenMaker

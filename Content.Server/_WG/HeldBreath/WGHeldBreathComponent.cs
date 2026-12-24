@@ -32,6 +32,13 @@ public sealed partial class WGHeldBreathComponent : Component
     [DataField]
     public float RefillRate = 1f;
 
+    /// <summary>
+    /// A gas that makes up less than this share of the air is left out when the air is judged good or bad, as a room is
+    /// never quite rid of one. Only for <see cref="WGBreathRefill.Air"/>.
+    /// </summary>
+    [DataField]
+    public float IgnoredTraces;
+
     /// <summary>The share of <see cref="Capacity"/> there has to be before the breath can be held. 1 needs a full one.</summary>
     [DataField]
     public float NeededShare = 0.05f;

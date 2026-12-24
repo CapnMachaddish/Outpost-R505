@@ -10,7 +10,7 @@ each race can have its own.
 - **How long.** `capacity` is the longest it lasts in seconds. `runningDrain` uses it up faster at a run, and other systems can
   take some with `Spend`, such as for a fight.
 - **What refills it.** `refill: Air` gains `refillRate` seconds for each second of air that is good for that body, from its
-  lungs' own rules. `neededShare: 1` asks for a full breath first. `refill: Soaking` takes the water off a soaked body
+  lungs' own rules. `ignoredTraces` leaves out gases below that share of the air. `neededShare: 1` asks for a full breath first. `refill: Soaking` takes the water off a soaked body
   (`WGWarmthComponent.Soaked`) and lasts the full time. The body dries as it is used, and is dry when it ends.
 - **What ends it.** The time, the alert, the action if it has no `wait`, and falling asleep, passing out or dying.
 - **`breathes: true`** means the body breathes from what it holds, so a lack of air heals meanwhile. Without it, breathing only stops,

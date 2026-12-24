@@ -72,13 +72,15 @@ public sealed partial class ChatSystem
         var plain = FormattedMessage.RemoveMarkupPermissive(Wrap(WgHeard.Clear));
         // An emote under another name or voice, a disguise or a caller's own, gets no headshot.
         var ownName = name == FormattedMessage.EscapeText(Name(source)) && WgOwnVoice(source);
+        var quiet = WgVoiceIsQuiet(source, language);
         foreach (var (session, data) in GetRecipients(source, VoiceRange))
         {
             var entRange = MessageRangeCheck(session, data, range);
             if (entRange == MessageRangeCheckResult.Disallowed || session.AttachedEntity is not { Valid: true } listener)
                 continue;
 
-            var heard = WgCantHear(listener, source, language) ? WgHeard.Deaf
+            var tooFar = quiet && !data.Observer && data.Range > WhisperClearRange;
+            var heard = tooFar || WgCantHear(listener, source, language) ? WgHeard.Deaf
                 : _language.CanUnderstand(listener, language.ID) ? WgHeard.Clear
                 : WgHeard.Foreign;
             var hidden = entRange == MessageRangeCheckResult.HideChat;
@@ -95,7 +97,7 @@ public sealed partial class ChatSystem
         // A radio or telephone that repeats them takes the colours of the quotes, not of the narration.
         using (WgHoldStyle(source, WgSpokenStyle(styled, spoken)))
         {
-            RaiseLocalEvent(source, new EntitySpokeEvent(source, said, null, false, language), true);
+            RaiseLocalEvent(source, new EntitySpokeEvent(source, said, null, quiet, language), true);
         }
 
         if (!hideLog)
