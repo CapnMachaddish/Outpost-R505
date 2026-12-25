@@ -16,10 +16,12 @@ therefore satisfy one of:
 - it only runs on the server (`Robust.Server`, server-only paths in `Robust.Shared`), or
 - it changes shared code without changing wire format, serialised types or the results the client predicts.
 
-Any shared API Lupine adds is for server content only. `Content.Client` compiles against the fork but runs on the stock
-engine, so a client-side reference to a Lupine-only member fails at load. A patch that needs the client (the client's
-side of the far-distance jitter, for example) needs a forked launcher and engine CDN first; that is a separate
-decision.
+Any shared API Lupine adds is for server content only. `Content.Client` and `Content.Shared` compile against the fork but
+run on the stock engine, so a reference to a Lupine-only member there fails at load. The Test Packaging workflow checks
+this with `Tools/_WG/Engine/OfficialEngineCheck`: it downloads the official client of the pinned version, following the
+manifest's redirects, runs that engine's own assembly check on the packaged client, and names each missing type or
+member. A patch that needs the client (the client's side of the far-distance jitter, for example) needs a forked
+launcher and engine CDN first; that is a separate decision.
 
 ## v299 (2026-12-16)
 
@@ -187,12 +189,20 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 
 ## Files
 
+### Tools
+
+- [`Tools/_WG/Engine/OfficialEngineCheck/OfficialEngineCheck.csproj`](../../../Tools/_WG/Engine/OfficialEngineCheck/OfficialEngineCheck.csproj)
+- [`Tools/_WG/Engine/OfficialEngineCheck/Program.cs`](../../../Tools/_WG/Engine/OfficialEngineCheck/Program.cs)
+
 ### Docs
 
 - [`Docs/_WG/Engine/DOCKET.md`](DOCKET.md)
 
 ## Non-modular edits
 
+- [`.github/workflows/test-packaging.yml`](../../../.github/workflows/test-packaging.yml)
+  - client code too, for the official engine check
+  - fail when the packaged client won't load on the official engine players run
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
 - [`.gitmodules`](../../../.gitmodules): The engine submodule points at the Lupine fork (branch wolfgate/v299) instead of space-wizards.
 - [`BuildChecker/git_helper.py`](../../../BuildChecker/git_helper.py): pick up the Lupine URL in clones made before the submodule moved off space-wizards

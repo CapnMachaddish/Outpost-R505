@@ -12,6 +12,7 @@ on:
       # - '**.yml'
       - '**.props'
       - '**.targets'
+      - '**.xaml' # WOLFGATE(Engine): client code too, for the official engine check
       # WOLFGATE END
       # no docs on which one of these is supposed to work, so
       # why not just do both
@@ -30,6 +31,7 @@ on:
       # - '**.yml'
       - '**.props'
       - '**.targets'
+      - '**.xaml' # WOLFGATE(Engine): client code too, for the official engine check
       # WOLFGATE END
       - 'RobustToolbox'
       - 'RobustToolbox/**'
@@ -76,3 +78,8 @@ jobs:
 
       - name: Package client
         run: dotnet run --project Content.Packaging client --no-wipe-release
+
+      # WOLFGATE(Engine) START: fail when the packaged client won't load on the official engine players run
+      - name: Check the client loads on the official engine
+        run: dotnet run --project Tools/_WG/Engine/OfficialEngineCheck -c Release -- release/SS14.Client.zip RobustToolbox/MSBuild/Robust.Engine.Version.props
+      # WOLFGATE END
