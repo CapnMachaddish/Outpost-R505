@@ -37,7 +37,7 @@ namespace Content.Client.Lobby.UI
             // WOLFGATE(Feedback): bug report and suggestion entry in the lobby
             FeedbackButton.OnPressed += _ => UserInterfaceManager.GetUIController<FeedbackUIController>().ToggleWindow();
 
-            LeaveButton.OnPressed += _ => _consoleHost.ExecuteCommand("disconnect");
+            LeaveButton.OnPressed += _ => IoCManager.Resolve<Content.Client._WG.JoinSteps.LeaveManager>().Disconnect(); // WOLFGATE(JoinSteps): was the disconnect command
             OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
             LoreBookButton.OnPressed += _ => UserInterfaceManager.GetUIController<WGLoreBookUIController>().Toggle(); // WOLFGATE(LoreBook)
             WGCrewManifestButton.OnPressed += _ => IoCManager.Resolve<IEntityManager>().System<Content.Client._WG.LobbyManifest.WGLobbyManifestSystem>().Open(); // WOLFGATE(LobbyManifest)

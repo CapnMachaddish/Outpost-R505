@@ -187,6 +187,7 @@ namespace Content.Client.Entry
             _chatManager.Initialize();
             _clientPreferencesManager.Initialize();
             _clientConsentManager.Initialize(); // WOLFGATE(Genitals): consent system
+            IoCManager.Resolve<_WG.JoinSteps.LeaveManager>().Initialize(); // WOLFGATE(JoinSteps): register the leaving message
             IoCManager.Resolve<_WG.JoinProgress.JoinProgressManager>().Initialize(); // WOLFGATE(JoinProgress): register the download size message
             IoCManager.Resolve<_WG.Reconnect.ReconnectManager>().Initialize(); // WOLFGATE(Reconnect): before the connect screen, which reads its plan
             IoCManager.Resolve<_WG.JoinQueue.JoinQueueManager>().Initialize(); // WOLFGATE(JoinQueue): register the queue message
