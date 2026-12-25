@@ -15135,3 +15135,24 @@ Entries:
   id: 100906
   time: '2026-12-25T13:23:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1432
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Skrell steady people in the Coda, and can sit down and hold the Still
+        Point to halve the Drift everyone near them feels.
+    - type: Add
+      message: >-
+        Skrell can listen to alien artifacts to feel what a sealed part is like,
+        and answer a lock with their mind.
+    - type: Add
+      message: >-
+        Skrell can share a dream. People who sleep near them can walk a garden
+        with them that grows over the round.
+    - type: Add
+      message: >-
+        Skrell gain insights from what they live through in a round and deepen
+        their powers with them.
+  id: 100907
+  time: '2026-12-25T13:24:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1427
