@@ -1,5 +1,6 @@
 using Content.Server._WG.Liquids;
 using Content.Server._WG.PlayerAsk;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Server._WG.RaceSkrell.Mind;
 using Content.Server._WG.RaceVulpkanin;
 using Content.Server.Atmos.Components;
@@ -39,6 +40,7 @@ public sealed partial class WGSkrellSecondSkinSystem : SharedWGSkrellSecondSkinS
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private WGCoatingSystem _coats = default!;
     [Dependency] private WGPlayerAskSystem _ask = default!;
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
     [Dependency] private WGSkrellMindSystem _minds = default!;
 
     private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(1);
@@ -161,8 +163,11 @@ public sealed partial class WGSkrellSecondSkinSystem : SharedWGSkrellSecondSkinS
         _minds.StartWait(ent.Owner, WGSkrellPower.SecondSkin);
         Coat(target, ent.Comp);
         Popup.PopupEntity(Loc.GetString("wg-second-skin-on"), target, target);
-        if (target != ent.Owner)
-            Popup.PopupEntity(Loc.GetString("wg-second-skin-on-friend", ("friend", Identity.Entity(target, EntityManager))), ent, ent);
+        if (target == ent.Owner)
+            return;
+
+        Popup.PopupEntity(Loc.GetString("wg-second-skin-on-friend", ("friend", Identity.Entity(target, EntityManager))), ent, ent);
+        _depth.Gain(ent, WGSkrellInsight.SecondSkin);
     }
 
     /// <summary>Puts a fresh coat on someone. It takes the place of an old one and never adds to it.</summary>

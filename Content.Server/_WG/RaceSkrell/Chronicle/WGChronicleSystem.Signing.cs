@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._WG.PlayerAsk;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Shared._WG.RaceSkrell.Chronicle;
 using Content.Shared.Alert;
 using Content.Shared.Database;
@@ -15,6 +16,8 @@ namespace Content.Server._WG.RaceSkrell.Chronicle;
 
 public sealed partial class WGChronicleSystem
 {
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
+
     private static readonly ProtoId<AlertPrototype> SignAlert = "WGChronicleSign";
     private static readonly TimeSpan SignTime = TimeSpan.FromSeconds(30);
     private const float SignRange = 2f;
@@ -141,7 +144,10 @@ public sealed partial class WGChronicleSystem
             if (!TerminatingOrDeleted(signer))
                 Tell(signer, "wg-chronicle-signed-self");
             if (!TerminatingOrDeleted(keeper))
+            {
                 _popup.PopupEntity(Loc.GetString("wg-chronicle-signed", ("name", name)), keeper, keeper);
+                _depth.Gain(keeper, WGSkrellInsight.Chronicle);
+            }
         }
         catch (Exception e)
         {

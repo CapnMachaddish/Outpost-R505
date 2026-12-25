@@ -90,3 +90,35 @@
   You hear up to five lines they said or heard in the last minute before they went down, and you feel what killed them. You never learn who spoke, only whether the voice was low, high or metallic. Nothing from a radio is left, nothing they were too far away to hear, and no words of a language they didn't know.
 
   The pain is yours for 10 seconds, and it leaves [color=#ffa500]15 Drift[/color] in your own head. Without the head or the brain there is nothing to hear. Only you hear it, so what you tell the others is your word.
+
+  ## The Still Point
+
+  In the Coda, being near you steadies people as three calm crewmates would. You don't have to do anything for that.
+
+  Use **The Still Point** to sit down and hold more of it off. Everyone within 8 tiles, you included, feels half the Drift, and the false voices and shapes come less often. It costs [color=#ffa500]20 water a minute[/color]. You can't fight or use tools meanwhile, and it ends when you move.
+
+  What you keep off others gathers in your own head, [color=#ffa500]3 Drift a minute[/color]. Past 50 you can't hold it until your head has cleared, and sleep clears it faster. It does nothing for the ship's own Drift, the rot in its hull, what hunts out there or the Choir's offer.
+
+  ## Hear the Relic
+
+  Right-click an alien artifact you can touch. Under **Listen to a Sealed Part** you choose one of the parts that could open next. After 20 seconds you feel its nature: kind, cruel, burning, generous, restless or strange. You never learn what exactly it does. It costs [color=#ffa500]40 water[/color].
+
+  Under **Answer a Lock** you choose a part and give its lock what it waits for with your mind alone. It takes 5 seconds and [color=#ffa500]150 water[/color], and you have to wait 10 minutes before the next. It counts for that one lock. If a deep part needs others as well, someone still has to do them by hand in time.
+
+  A part opened this way gives [color=#ffa500]25% less research[/color]. You are the one standing next to it, so listen first. An artifact that can't be opened where it stands stays shut for you too.
+
+  ## The Shared Dream
+
+  Use **The Shared Dream** to fall asleep and open a garden, for [color=#ffa500]60 water[/color]. Up to six people who sleep within 5 tiles of you see an alert and can click it to step in. All of you walk and talk there, make flowers open and sit under the tree. Every player who comes for the first time in a round leaves something that grows, so the garden is fuller each time you open it.
+
+  A small light hangs over everyone who dreams, so others can see it. [color=#ffa500]Your bodies lie where they are, and anyone can get at them[/color]. A hand on the shoulder, any damage, cuffs, being dragged or being carried takes that person back at once. It ends for everyone when you wake. Nobody can step in while they are held or drugged asleep, and no dream holds in the Coda.
+
+  Nothing can be carried in or out, and nobody can be hurt there. Whoever stays for ten minutes wakes rested: stamina comes back 15% faster for 20 minutes, once an hour.
+
+  ## Centuries Deep
+
+  The first time in a round that you live through something worth remembering, you gain an **insight**. A light shows around you when it happens, so others see it too. Join minds with someone, bring a dying person back to their feet, set foot on a planet, see the Coda, hear a relic, dream with a guest: there are 14 kinds in all.
+
+  Every third insight lets you deepen a power. Use **Centuries Deep** to see your insights and choose. A power can reach a quarter further, cost a quarter less water or take in one more person, depending on which it is. Second Skin only gets a shorter wait. You can deepen each power [color=#ffa500]twice at most[/color].
+
+  All of it is gone when the round ends. After 10 hours played as a Skrell you start each round with one deepening, and after 40 hours with two.

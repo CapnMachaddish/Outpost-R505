@@ -41,21 +41,61 @@
         waterPerMinute: 3
         reach: 100
         people: 3
+        deepens: [ Reach, Water, People ]
       SecondSkin:
         action: WGActionSecondSkin
         water: 120
         reach: 1.5
         wait: 300
+        deepens: [ Wait ]
       HoldTheMind:
         action: WGActionHoldTheMind
         waterPerMinute: 60
         reach: 1.5
         wait: 300
+        deepens: [ Water ]
       LastThoughts:
         action: WGActionLastThoughts
         water: 100
         reach: 1.5
+        deepens: [ Water ]
+      StillPoint:
+        action: WGActionStillPoint
+        waterPerMinute: 20
+        reach: 8
+        deepens: [ Reach, Water ]
+      # Both of these are in the right-click menu of an artifact.
+      HearRelic:
+        water: 40
+        deepens: [ Water ]
+      AnswerRelic:
+        water: 150
+        wait: 600
+      SharedDream:
+        action: WGActionSharedDream
+        water: 60
+        reach: 5
+        people: 6
+        deepens: [ Reach, Water, People ]
+  # What it lives through in a round deepens the powers above.
+  - type: WGSkrellDepth
   - type: WGSkrellCircle
   - type: WGSkrellMucus
   - type: WGSkrellHoldMind
   - type: WGSkrellThoughtReader
+  - type: WGSkrellStillPoint
+  - type: WGSkrellRelicEar
+  - type: WGSkrellDreamHost
+    gifts:
+    - WGDreamTree
+    - WGDreamTreeSpire
+    - WGDreamTreeWillow
+    - WGDreamSapling
+    - WGDreamFlowers
+    - WGDreamPinkBush
+    - WGDreamBlueBush
+    - WGDreamFern
+    - WGDreamGroundStones
+  # Being near one is worth three calm crewmates against Drift, with nothing to hold or pay.
+  - type: WGDriftSteadier
+    worth: 3

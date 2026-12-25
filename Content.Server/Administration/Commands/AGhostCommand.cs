@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.RaceSkrell.Dream; // WOLFGATE(RaceSkrell)
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
 using Content.Shared.Ghost;
@@ -90,6 +91,8 @@ public sealed partial class AGhostCommand : LocalizedCommands
             if (oldGhostComponent.CanGhostInteract)
                 return;
         }
+
+        _entities.System<WGSkrellDreamSystem>().EndFor(mind.VisitingEntity); // WOLFGATE(RaceSkrell): out of a shared dream first, as a mind visits one thing at a time
 
         var canReturn = mind.CurrentEntity != null
                         && !_entities.HasComponent<GhostComponent>(mind.CurrentEntity);

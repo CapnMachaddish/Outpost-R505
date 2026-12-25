@@ -275,7 +275,11 @@ public sealed partial class WGLatticeSystem
     {
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is { } mob && HasComp<MobStateComponent>(mob) && Transform(mob).GridUid == grid)
+            if (session.AttachedEntity is not { } attached)
+                continue;
+
+            var mob = BodyOf(attached);
+            if (HasComp<MobStateComponent>(mob) && Transform(mob).GridUid == grid)
                 yield return mob;
         }
     }

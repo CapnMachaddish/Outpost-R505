@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.RaceSkrell.Study;
 using Content.Shared._WG.Wolfmed.Examine;
@@ -21,6 +22,7 @@ namespace Content.Server._WG.RaceSkrell.Study;
 /// </summary>
 public sealed partial class WGStudySystem : EntitySystem
 {
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -138,6 +140,7 @@ public sealed partial class WGStudySystem : EntitySystem
         var message = new FormattedMessage();
         message.AddText(text);
         _examine.SendExamineTooltip(ent, target, message, false, false);
+        _depth.Gain(ent, WGSkrellInsight.Study);
         if (lore is { } entry && TryComp<ActorComponent>(ent, out var actor))
             RaiseNetworkEvent(new WGOpenLoreEvent(entry), actor.PlayerSession.Channel);
     }

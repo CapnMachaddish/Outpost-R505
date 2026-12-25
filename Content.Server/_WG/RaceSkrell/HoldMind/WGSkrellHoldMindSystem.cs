@@ -1,4 +1,5 @@
 using Content.Server._WG.RaceSkrell.Circle;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Server._WG.RaceSkrell.Mind;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Chat.Managers;
@@ -39,6 +40,7 @@ public sealed partial class WGSkrellHoldMindSystem : EntitySystem
     [Dependency] private SharedStutteringSystem _stutter = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGSkrellCircleSystem _circle = default!;
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
     [Dependency] private WGSkrellMindSystem _minds = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
 
@@ -98,6 +100,7 @@ public sealed partial class WGSkrellHoldMindSystem : EntitySystem
         var holding = EnsureComp<WGSkrellHoldingMindComponent>(ent);
         holding.Patient = patient;
         holding.Empty = empty;
+        holding.Dying = !empty && _life.GetBrain(patient) is { } brain && _life.DrainRate(patient, brain) > 0f;
         holding.Until = now + (empty ? ent.Comp.SureTime : ent.Comp.Longest);
         _alerts.ShowAlert(ent, ent.Comp.Alert, cooldown: (now, now + ent.Comp.Longest)); // the same for the dead
         _circle.RefreshVoice(ent);
@@ -169,7 +172,12 @@ public sealed partial class WGSkrellHoldMindSystem : EntitySystem
             _alerts.ClearAlert(ent, gift.Alert);
 
         if (!ent.Comp.Empty)
+        {
             _minds.StartWait(ent.Owner, WGSkrellPower.HoldTheMind);
+            // Only someone who was really going counts, and only once they stand again.
+            if (ent.Comp.Dying && !TerminatingOrDeleted(ent.Comp.Patient) && !_mobState.IsDead(ent.Comp.Patient))
+                _depth.Remember(ent, ent.Comp.Patient);
+        }
 
         _movement.RefreshMovementSpeedModifiers(ent);
         _circle.RefreshVoice(ent);

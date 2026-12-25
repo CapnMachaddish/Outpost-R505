@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._EinsteinEngines.Language;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Server._WG.RaceSkrell.Mind;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Administration.Logs;
@@ -58,6 +59,7 @@ public sealed partial class WGSkrellLastThoughtsSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGDriftMindSystem _drift = default!;
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
     [Dependency] private WGSkrellMindSystem _minds = default!;
     [Dependency] private WolfmedLifeSystem _life = default!;
 
@@ -398,6 +400,7 @@ public sealed partial class WGSkrellLastThoughtsSystem : EntitySystem
         _jitter.DoJitter(ent, ent.Comp.PainTime, true, 6f, 4f);
         _stun.TrySlowdown(ent, ent.Comp.PainTime, true);
         _drift.Add(ent, ent.Comp.Drift, WGDriftFlavour.Unmooring);
+        _depth.Gain(ent, WGSkrellInsight.LastThoughts);
     }
 
     private void Tell(ICommonSession session, string line)

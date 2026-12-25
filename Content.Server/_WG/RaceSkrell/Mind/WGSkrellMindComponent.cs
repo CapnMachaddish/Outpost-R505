@@ -9,6 +9,10 @@ public enum WGSkrellPower : byte
     SecondSkin,
     HoldTheMind,
     LastThoughts,
+    StillPoint,
+    HearRelic,
+    AnswerRelic,
+    SharedDream,
 }
 
 /// <summary>
@@ -60,4 +64,24 @@ public sealed partial class WGSkrellPowerNumbers
     /// <summary>The wait before it can be used again.</summary>
     [DataField]
     public TimeSpan Wait;
+
+    /// <summary>What a Skrell can better about it with what it learns in a round.</summary>
+    [DataField]
+    public List<WGSkrellDeepening> Deepens = new();
+}
+
+/// <summary>A way to deepen a power.</summary>
+public enum WGSkrellDeepening : byte
+{
+    /// <summary>A quarter further.</summary>
+    Reach,
+
+    /// <summary>A quarter less water.</summary>
+    Water,
+
+    /// <summary>One more person.</summary>
+    People,
+
+    /// <summary>A quarter less to wait.</summary>
+    Wait,
 }

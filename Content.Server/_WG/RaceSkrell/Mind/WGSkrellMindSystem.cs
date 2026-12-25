@@ -215,6 +215,39 @@ public sealed partial class WGSkrellMindSystem : EntitySystem
         return GetWater(ent) >= ent.Comp.Reserve;
     }
 
+    /// <summary>Betters one power of this one Skrell. Listening to a relic and answering it count as one.</summary>
+    public void Deepen(Entity<WGSkrellMindComponent?> ent, WGSkrellPower power, WGSkrellDeepening kind)
+    {
+        Change(power);
+        if (power == WGSkrellPower.HearRelic)
+            Change(WGSkrellPower.AnswerRelic);
+
+        return;
+
+        void Change(WGSkrellPower which)
+        {
+            if (GetNumbers(ent, which) is not { } numbers)
+                return;
+
+            switch (kind)
+            {
+                case WGSkrellDeepening.Reach:
+                    numbers.Reach *= 1.25f;
+                    break;
+                case WGSkrellDeepening.Water:
+                    numbers.Water *= 0.75f;
+                    numbers.WaterPerMinute *= 0.75f;
+                    break;
+                case WGSkrellDeepening.People:
+                    numbers.People++;
+                    break;
+                case WGSkrellDeepening.Wait:
+                    numbers.Wait *= 0.75;
+                    break;
+            }
+        }
+    }
+
     /// <summary>Starts the wait before the power can be used again, on the body and on its button.</summary>
     public void StartWait(Entity<WGSkrellMindComponent?> ent, WGSkrellPower power)
     {

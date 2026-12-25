@@ -1,0 +1,98 @@
+# What the sealed parts of an artifact feel like to a Skrell. Every effect stands in exactly one list (HearRelicTest).
+- type: wgRelicNature
+  id: Kind
+  feeling: wg-relic-feeling-kind
+  effects:
+  - XenoArtifactEffectGoodFeeling
+  - XenoArtifactSpeedUp
+  - XenoArtifactChargeBattery
+  - XenoArtifactFoamGood
+  - XenoArtifactHealAll
+  - WGXenoArtifactEffectCreationGasHealium
+  - WGXenoArtifactEffectCreationGasPluoxium
+
+- type: wgRelicNature
+  id: Cruel
+  feeling: wg-relic-feeling-cruel
+  effects:
+  - XenoArtifactColdWave
+  - XenoArtifactRadioactive
+  - XenoArtifactRadioactiveStrong
+  - XenoArtifactAngryCarpSpawn
+  - XenoArtifactHostileFaunaSpawn
+  - XenoArtifactShatterWindows
+  - XenoArtifactFoamDangerous
+  - XenoArtifactAnomalySpawn
+  - XenoArtifactEmp
+  - XenoArtifactEffectCreationGasAmmonia
+  - XenoArtifactEffectCreationGasFrezon
+  - XenoArtifactEffectCreationGasNitrousOxide
+  - XenoArtifactEffectCreationGasCarbonDioxide
+  - NFXenoArtifactEffectSpawnGrimforgedConstruct
+  - WGXenoArtifactEffectCreationGasBZ
+  - WGXenoArtifactEffectCreationGasNitrium
+
+- type: wgRelicNature
+  id: Burning
+  feeling: wg-relic-feeling-burning
+  effects:
+  - XenoArtifactHeatWave
+  - XenoArtifactIgnite
+  - XenoArtifactExplosionScary
+  - XenoArtifactBoom
+  - XenoArtifactEffectCreationGasPlasma
+  - XenoArtifactEffectCreationGasTritium
+
+- type: wgRelicNature
+  id: Generous
+  feeling: wg-relic-feeling-generous
+  effects:
+  - XenoArtifactSolutionStorage
+  - XenoArtifactEffectJunkSpawn
+  - XenoArtifactFloraSpawn
+  - XenoArtifactChemicalPuddle
+  - XenoArtifactRandomInstrumentSpawn
+  - XenoArtifactRareMaterialSpawnSilver
+  - XenoArtifactRareMaterialSpawnPlasma
+  - XenoArtifactRareMaterialSpawnGold
+  - XenoArtifactRareMaterialSpawnUranium
+  - XenoArtifactCashSpawn
+  - XenoArtifactPuddleRare
+  - XenoArtifactMaterialSpawnGlass
+  - XenoArtifactMaterialSpawnSteel
+  - XenoArtifactMaterialSpawnPlastic
+  - XenoArtifactArtifactSpawn
+
+- type: wgRelicNature
+  id: Restless
+  feeling: wg-relic-feeling-restless
+  effects:
+  - XenoArtifactWandering
+  - XenoArtifactEffectLightFlicker
+  - XenoArtifactThrowThingsAround
+  - XenoArtifactMonkeySpawn
+  - XenoArtifactKnock
+  - XenoArtifactMagnet
+  - XenoArtifactMagnetNegative
+  - XenoArtifactFaunaSpawn
+  - XenoArtifactTeleport
+  - XenoArtifactPortal
+  - XenoArtifactShuffle
+
+- type: wgRelicNature
+  id: Strange
+  feeling: wg-relic-feeling-strange
+  effects:
+  - XenoArtifactBecomeLamp
+  - XenoArtifactBecomeRainbowLamp
+  - XenoArtifactDrill
+  - XenoArtifactGhost
+  - XenoArtifactOmnitool
+  - XenoArtifactEffectBadFeeling
+  - XenoArtifactPotassiumWave
+  - XenoArtifactFoamMild
+  - XenoArtifactStealth
+  - XenoArtifactPolyMonkey
+  - XenoArtifactPolyLizard
+  - XenoArtifactPolyLuminous
+

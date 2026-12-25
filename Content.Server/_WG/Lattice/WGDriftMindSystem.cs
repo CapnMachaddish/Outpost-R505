@@ -1,3 +1,4 @@
+using Content.Server._WG.RaceSkrell.Dream;
 using Content.Server._WG.Remade.Conversion;
 using Content.Shared._WG.Lattice;
 using Content.Shared.Alert;
@@ -179,6 +180,17 @@ public sealed partial class WGDriftMindSystem : EntitySystem
     /// <summary>Lets unfed heads fade, and plays hallucinations off them where the Lattice isn't already doing so.</summary>
     private void Fade(float seconds)
     {
+        // Someone who walks a shared dream isn't in their body, and their head clears as any sleeper's does.
+        var dreamers = EntityQueryEnumerator<WGDriftComponent, WGSkrellDreamerComponent>();
+        while (dreamers.MoveNext(out var uid, out var drift, out _))
+        {
+            if (drift.Mind <= 0f)
+                continue;
+
+            Clear(uid, drift, seconds);
+            Sync(uid, drift);
+        }
+
         _proto.TryIndex(FallbackProfile, out var profile);
         var heads = EntityQueryEnumerator<WGDriftComponent, ActorComponent, TransformComponent>();
         while (heads.MoveNext(out var uid, out var drift, out var actor, out var xform))
@@ -186,13 +198,18 @@ public sealed partial class WGDriftMindSystem : EntitySystem
             if (drift.Mind <= 0f)
                 continue;
 
-            if (!_fed.Contains(uid) || !CanDrift(uid))
-                drift.Mind = Math.Max(0f, drift.Mind - Decay * seconds * (HasComp<SleepingComponent>(uid) ? SleepDecay : 1f));
-
+            Clear(uid, drift, seconds);
             Sync(uid, drift);
             if (profile != null && CanDrift(uid) && !HasComp<WGLatticeFieldComponent>(xform.MapUid))
-                _effects.Roll(actor.PlayerSession, uid, drift.Mind, profile);
+                _effects.Roll(actor.PlayerSession, uid, drift.Mind * _effects.CalmShare(uid), profile);
         }
+    }
+
+    /// <summary>Takes what fades in this time out of a head that nothing feeds.</summary>
+    private void Clear(EntityUid uid, WGDriftComponent drift, float seconds)
+    {
+        if (!_fed.Contains(uid) || !CanDrift(uid))
+            drift.Mind = Math.Max(0f, drift.Mind - Decay * seconds * (HasComp<SleepingComponent>(uid) ? SleepDecay : 1f));
     }
 
     /// <summary>

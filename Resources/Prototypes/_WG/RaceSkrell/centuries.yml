@@ -1,0 +1,76 @@
+# Centuries Deep, and the lights others see when a Skrell uses its mind.
+- type: playTimeTracker
+  id: WGSkrellLife
+
+- type: entity
+  id: WGActionCenturiesDeep
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/star.svg.192dpi.png
+    event: !type:WGSkrellDepthActionEvent
+
+- type: entity
+  id: WGSkrellInsightLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#9fd8ff"
+    radius: 2.5
+    energy: 3
+  - type: TimedDespawn
+    lifetime: 2.5
+
+- type: entity
+  id: WGSkrellDeepeningLight
+  parent: WGSkrellInsightLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#b79cff"
+    radius: 5
+    energy: 4
+  - type: TimedDespawn
+    lifetime: 5
+
+# Six sides drawn on the floor round a Skrell who holds the Still Point.
+- type: entity
+  id: WGSkrellStillRing
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/FieldOfDreams/ground.rsi
+    drawdepth: FloorObjects
+    color: "#a8e6ffcc"
+    layers:
+    - state: outline
+      shader: unshaded
+  - type: PointLight
+    color: "#a8e6ff"
+    radius: 4
+    energy: 1.5
+
+# On an artifact for as long as a Skrell listens to it.
+- type: entity
+  id: WGSkrellRelicLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#8fd6c8"
+    radius: 3
+    energy: 3
+  - type: TimedDespawn
+    lifetime: 21
+
+- type: entity
+  id: WGSkrellRelicAnswerLight
+  parent: WGSkrellRelicLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    color: "#ffb36b"
+  - type: TimedDespawn
+    lifetime: 6

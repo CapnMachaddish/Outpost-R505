@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.PlayerAsk;
+using Content.Server._WG.RaceSkrell.Depth;
 using Content.Server._WG.RaceSkrell.HoldMind;
 using Content.Server._WG.RaceSkrell.Mind;
 using Content.Shared._Starlight.CollectiveMind;
@@ -32,6 +33,7 @@ public sealed partial class WGSkrellCircleSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPlayerAskSystem _ask = default!;
+    [Dependency] private WGSkrellDepthSystem _depth = default!;
     [Dependency] private WGSkrellMindSystem _minds = default!;
     [Dependency] private WGSkrellStaggerSystem _stagger = default!;
 
@@ -164,6 +166,10 @@ public sealed partial class WGSkrellCircleSystem : EntitySystem
                     : Loc.GetString("wg-quiet-circle-joined", ("member", Identity.Entity(target, EntityManager))),
                 member, member);
         }
+
+        _depth.Gain(ent, WGSkrellInsight.Circle);
+        if (ent.Comp.Members.Count >= 3)
+            _depth.Gain(ent, WGSkrellInsight.FullCircle);
     }
 
     private void Join(EntityUid uid, EntityUid hub)

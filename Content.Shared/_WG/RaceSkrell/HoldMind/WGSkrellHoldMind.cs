@@ -24,6 +24,10 @@ public sealed partial class WGSkrellHoldingMindComponent : Component
     [ViewVariables]
     public bool Empty;
 
+    /// <summary>Their brain was running out of air when the hold began. Known to the server only.</summary>
+    [ViewVariables]
+    public bool Dying;
+
     /// <summary>The longest this hold can go on.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan Until;

@@ -1,4 +1,5 @@
 // WOLFGATE(Xenoarch) START: wizden's xenoarch rework
+using Content.Shared._WG.RaceSkrell.Relic; // WOLFGATE(RaceSkrell)
 using Content.Shared.EntityTable;
 using Content.Shared.NameIdentifier;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
@@ -411,6 +412,8 @@ public abstract partial class SharedXenoArtifactSystem
             nodeComponent.ResearchValue = (int)Math.Pow(Math.Max(0, nodeComponent.ResearchValue - 700), 0.9);
         // End Frontier: remove value from using artifexium, different value sets
 
+        if (HasComp<WGSkrellOpenedNodeComponent>(node)) // WOLFGATE(RaceSkrell): a part a Skrell's mind helped to open teaches less
+            nodeComponent.ResearchValue = (int) (nodeComponent.ResearchValue * WGSkrellOpenedNodeComponent.ResearchShare);
     }
 
     // Frontier: ensure single use nodes
