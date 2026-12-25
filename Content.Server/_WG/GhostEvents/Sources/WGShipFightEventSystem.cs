@@ -212,7 +212,7 @@ public sealed partial class WGShipFightEventSystem : EntitySystem
         // The line counts no cloaked ship, and no admins' station unless the row is for them.
         var more = others.Skip(1).Count(ship => !_people.Hidden(ship) && (fight.Secret || !_people.AdminPlace(ship)));
         var oneSided = fight.Struck.Count == 1 && fight.Struck.Contains(target);
-        var title = fight.Struck.Any(ship => !_people.Hidden(ship) && IsStronghold(ship)) ? "wg-live-event-stronghold"
+        var title = fight.Struck.Any(ship => !_people.Hidden(ship) && (fight.Secret || !_people.AdminPlace(ship)) && IsStronghold(ship)) ? "wg-live-event-stronghold"
             : oneSided ? "wg-live-event-ship-under-fire"
             : "wg-live-event-ship-fight";
         var name = _people.GridName(target);

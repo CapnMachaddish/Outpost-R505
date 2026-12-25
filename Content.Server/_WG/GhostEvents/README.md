@@ -24,7 +24,8 @@ Ghosts can come back to life, so an event tells only what a ghost would see by o
 - A cloaked ship (`IFFFlags.Hide`) is never a target, and neither it nor whoever is aboard it is counted. Where a line
   needs another ship it is "an unidentified ship", as is one that hides its label.
 - A stealthed body is not counted, named or offered as a target.
-- An event at a point of interest whose warp is for admins (`hideWarp`), or one that names it, is `AdminOnly`.
+- An event at a point of interest whose warp is for admins (`hideWarp`), or one that names it, is `AdminOnly`. So is one
+  with a ship of an encounter that is still hidden (`WGEncounterComponent.Hidden`), until it is revealed.
 - What is hidden never takes a place on the list from what isn't. A source that reports only the first few picks them with
   `WGLivePeopleSystem.Shortlist`, which skips the hidden and counts admins' stations apart.
 

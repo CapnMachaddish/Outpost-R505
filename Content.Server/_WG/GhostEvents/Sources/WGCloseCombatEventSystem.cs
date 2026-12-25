@@ -152,6 +152,11 @@ public sealed partial class WGCloseCombatEventSystem : EntitySystem
     private bool Report(Skirmish skirmish, TimeSpan lasts)
     {
         var seen = skirmish.Fighters.Keys.Where(fighter => !_people.Hidden(fighter)).ToList();
+        // Those aboard a ship or station for admins only are left out while the rest still make a fight.
+        var open = seen.Where(fighter => !_people.AdminPlace(Transform(fighter).GridUid)).ToList();
+        if (open.Count >= 2 && open.Any(fighter => HasComp<ActorComponent>(fighter)))
+            seen = open;
+
         if (seen.Count < 2)
             return false;
 
@@ -161,7 +166,9 @@ public sealed partial class WGCloseCombatEventSystem : EntitySystem
         if (!skirmish.Target.IsValid())
             return false;
 
-        var xform = Transform(skirmish.Target);
+        // Counted in, they make the fight one at their ship or station, and so for admins.
+        var secret = seen.FirstOrDefault(fighter => _people.AdminPlace(Transform(fighter).GridUid));
+        var xform = Transform(secret.IsValid() ? secret : skirmish.Target);
         skirmish.Place = _people.PlaceOf(xform);
 
         // The fight over a boarded ship is the boarding.

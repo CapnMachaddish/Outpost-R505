@@ -508,6 +508,50 @@ public sealed class WGLiveEventSourcesTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A ship of a hidden encounter is for admins, as in the ghost list, until the encounter is revealed.</summary>
+    [Test]
+    public async Task AHiddenEncountersFightIsForAdminsUntilItIsRevealed()
+    {
+        await using var pair = await PoolManager.GetServerClient(Settings);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var sparrow = Ship(pair, map.MapId, new Vector2(100f, 0f), "Sparrow");
+            var hawk = Ship(pair, map.MapId, new Vector2(200f, 0f), "Hawk", deed: false);
+            var crow = Ship(pair, map.MapId, new Vector2(300f, 0f), "Crow");
+            var encounter = entMan.Spawn(null, MapCoordinates.Nullspace);
+            var comp = entMan.AddComponent<WGEncounterComponent>(encounter);
+            comp.Hidden = true;
+            entMan.EnsureComponent<WGEncounterGridComponent>(hawk).Encounter = encounter;
+
+            for (var i = 0; i < 3; i++)
+                Shoot(entMan, sparrow, hawk);
+
+            Sample(pair);
+            Assert.Multiple(() =>
+            {
+                Assert.That(Rows(pair, "wg-live-event-ship-under-fire"), Is.Empty, "A hidden encounter is given away.");
+                Assert.That(Rows(pair, "wg-live-event-ship-under-fire", admin: true).Single().Detail, Does.Contain("Hawk"));
+            });
+
+            // With another ship in the fight there is a row for all, which leaves the hidden one out.
+            Shoot(entMan, sparrow, crow);
+            Sample(pair);
+            Assert.That(Rows(pair, "wg-live-event-ship-under-fire").Single().Detail,
+                Does.Contain("Crow").And.Not.Contain("Hawk").And.Not.Contain("more"));
+
+            comp.Hidden = false;
+            Sample(pair);
+            Assert.That(Rows(pair, "wg-live-event-ship-under-fire").Single().Detail, Does.Contain("Hawk"), "A revealed encounter is still held back.");
+            entMan.DeleteEntity(encounter);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task TheLastOneAliveAboardIsListed()
     {

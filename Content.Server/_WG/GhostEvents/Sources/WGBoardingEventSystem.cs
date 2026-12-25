@@ -32,6 +32,9 @@ public sealed partial class WGBoardingEventSystem : EntitySystem
     private HashSet<EntityUid> _reported = new();
     private HashSet<EntityUid> _oldReported = new();
 
+    /// <summary>Those whose row only admins see, for the other ship it names.</summary>
+    private readonly HashSet<EntityUid> _secret = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -41,10 +44,10 @@ public sealed partial class WGBoardingEventSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _boarders.Clear());
     }
 
-    /// <summary>Whether a ship was listed as boarded at the last look.</summary>
+    /// <summary>Whether a ship was listed as boarded at the last look, for whoever may be told of the ship.</summary>
     public bool IsBoarded(EntityUid ship)
     {
-        return _reported.Contains(ship);
+        return _reported.Contains(ship) && !_secret.Contains(ship);
     }
 
     private void OnAlert(ref WGCrewAlertEvent args)
@@ -74,6 +77,7 @@ public sealed partial class WGBoardingEventSystem : EntitySystem
     {
         (_reported, _oldReported) = (_oldReported, _reported);
         _reported.Clear();
+        _secret.Clear();
         _over.Clear();
         foreach (var (ship, aboard) in _boarders)
         {
@@ -146,6 +150,9 @@ public sealed partial class WGBoardingEventSystem : EntitySystem
 
     private void Report(EntityUid ship, string detail, TimeSpan lasts, EntityUid? other = null)
     {
+        if (!_reported.Contains(ship) && _people.AdminPlace(other) && !_people.AdminPlace(ship))
+            _secret.Add(ship);
+
         if (_reported.Add(ship))
             _people.Report(ship, Key(ship), ship, "wg-live-event-boarding", detail, WGLiveEventUrgency.Urgent, lasts, other);
     }

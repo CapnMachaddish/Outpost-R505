@@ -62,11 +62,22 @@ public sealed partial class WGLivePeopleSystem
         return TryComp<IFFComponent>(grid, out var iff) && (iff.Flags & IFFFlags.Hide) != 0;
     }
 
-    /// <summary>Whether a grid is a point of interest ordinary ghosts have no warp to.</summary>
+    /// <summary>
+    /// Whether a grid is a point of interest ordinary ghosts have no warp to, or a ship of an encounter that is kept off
+    /// the map.
+    /// </summary>
     public bool AdminPlace(EntityUid? grid)
     {
         return TryComp<WGTradeStationComponent>(grid, out var station)
-               && _proto.TryIndex<PointOfInterestPrototype>(station.Id, out var poi) && poi.HideWarp;
+               && _proto.TryIndex<PointOfInterestPrototype>(station.Id, out var poi) && poi.HideWarp
+               || HiddenEncounter(grid);
+    }
+
+    /// <summary>Whether a grid belongs to an encounter that has not shown itself yet.</summary>
+    public bool HiddenEncounter(EntityUid? grid)
+    {
+        return TryComp<WGEncounterGridComponent>(grid, out var marker)
+               && TryComp<WGEncounterComponent>(marker.Encounter, out var encounter) && encounter.Hidden;
     }
 
     /// <summary>Whether a grid is a station, an outpost or another space point of interest.</summary>
