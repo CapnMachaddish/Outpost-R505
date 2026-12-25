@@ -15068,3 +15068,17 @@ Entries:
   id: 100901
   time: '2026-12-25T02:01:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1413
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Binary and Encoded Audio are now one language, the Encoded Audio
+        Language. Cyborgs, AIs, pAIs, bots, IPCs and Synths all speak it, and
+        ^rob still picks it.
+    - type: Add
+      message: >-
+        Protogens and every character with a Synthetic body speak and understand
+        the Encoded Audio Language.
+  id: 100902
+  time: '2026-12-25T02:04:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1414
