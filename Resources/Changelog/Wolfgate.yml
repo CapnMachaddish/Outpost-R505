@@ -15165,3 +15165,10 @@ Entries:
   id: 100908
   time: '2026-12-25T15:06:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1433
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Game updates are a smaller download.
+  id: 100909
+  time: '2026-12-25T17:36:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1435
