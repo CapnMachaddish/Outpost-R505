@@ -771,7 +771,7 @@ public sealed class WGCockpitGunneryTest
     /// anchored ones it may mount, so a weapon added by hand, off a hardpoint or unanchored, was dropped by whichever
     /// refresh came first, and a test that then expected it to fire failed now and then.
     /// </summary>
-    private static void Control(IEntityManager em, EntityUid server, EntityUid weapon)
+    internal static void Control(IEntityManager em, EntityUid server, EntityUid weapon)
     {
         em.RemoveComponent<HardpointAnchorableOnlyComponent>(weapon);
         var xform = em.GetComponent<TransformComponent>(weapon);

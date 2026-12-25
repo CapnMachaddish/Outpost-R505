@@ -254,12 +254,16 @@ public sealed partial class WGEncounterTest
 
         await Server.WaitAssertion(() =>
         {
-            // Pinned, so nobody crosses however the looks fall.
+            // Pinned at their posts, so nobody crosses however the looks fall. One caught off the deck would stand where
+            // the prey is set down, and count as aboard it.
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
             while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group != Hunter().Group)
                     continue;
+
+                if (member.Duty != WGCrewDuties.Pilot && member.Post is { } post)
+                    Server.System<SharedTransformSystem>().SetCoordinates(uid, post);
 
                 Pin(uid);
                 if (member.Role == WGCrewRoles.Marine)
