@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Text;
 using Content.Client._WG.EventStaff;
 using Content.Client._WG.MentorHelp;
+using Content.Client._WG.Reconnect;
 using Content.Client.UserInterface.Systems.Bwoink;
 using Content.Shared._WG.AHelpTickets;
 using Content.Shared._WG.EventStaff;
@@ -24,6 +25,7 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IFileDialogManager _fileDialog = default!;
+    [Dependency] private ReconnectManager _reconnect = default!;
 
     private readonly NetUserId _owner;
 
@@ -167,7 +169,10 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
         layout.AddChild(_chatView = BuildChat());
         _window.Contents.AddChild(layout);
 
-        _chat?.SetSeen(_tickets.OwnStatus?.StaffSeen ?? false);
+        _firstMessage!.TextRope = new Rope.Leaf(_reconnect.AHelpDraft.Form);
+        _chat!.Input.Text = _reconnect.AHelpDraft.Line;
+
+        _chat.SetSeen(_tickets.OwnStatus?.StaffSeen ?? false);
         ShowView();
     }
 
@@ -340,6 +345,9 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
     {
         if (_tickets != null)
             _tickets.OwnStatusChanged -= OnStatus;
+
+        if (_firstMessage != null && _chat != null)
+            _reconnect.AHelpDraft = (Rope.Collapse(_firstMessage.TextRope), _chat.Input.Text);
 
         _window?.Dispose();
         _window = null;

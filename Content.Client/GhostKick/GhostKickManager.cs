@@ -13,6 +13,7 @@ public sealed partial class GhostKickManager
     [Dependency] private IBaseClient _baseClient = default!;
     [Dependency] private IClientNetManager _netManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private _WG.Reconnect.ReconnectManager _reconnect = default!; // WOLFGATE(Reconnect)
 
     public void Initialize()
     {
@@ -34,6 +35,7 @@ public sealed partial class GhostKickManager
     private void RxCallback(MsgGhostKick message)
     {
         _fakeLossEnabled = true;
+        _reconnect.StayOut(); // WOLFGATE(Reconnect): this kick looks like a lost line, so don't rejoin after it
 
         _cfg.SetCVar(CVars.NetFakeLoss, 1);
     }
