@@ -46,7 +46,6 @@ wg-ghost-orbit-interest-tesla = Tesla ball
 wg-ghost-orbit-interest-nuke = Nuclear device
 wg-ghost-orbit-interest-disk = Nuke disk
 wg-ghost-orbit-interest-rift = Dragon rift
-wg-ghost-orbit-interest-anomaly = Anomaly
 
 wg-ghost-orbit-interest-warhead = Warhead
 wg-ghost-orbit-interest-warhead-safe = Warhead, safe

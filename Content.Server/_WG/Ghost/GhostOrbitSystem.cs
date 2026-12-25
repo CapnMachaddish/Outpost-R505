@@ -13,7 +13,6 @@ using Content.Shared._WG.Planets;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
-using Content.Shared.Anomaly.Components;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -234,7 +233,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
         AddInterest<NukeComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-nuke");
         AddInterest<NukeDiskComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-disk");
         AddInterest<DragonRiftComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-rift");
-        AddInterest<AnomalyComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-anomaly");
+        AddLiveEvents(targets, isAdmin);
     }
 
     private void AddInterest<T>(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin, LocId? kind)
@@ -255,6 +254,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 Detail = GameModeDetail(uid) ?? (label != null ? Loc.GetString(label) : meta.EntityPrototype?.Name),
                 Prototype = meta.EntityPrototype?.ID,
                 Followers = CountFollowers(uid, isAdmin),
+                Urgency = InterestUrgency(uid),
             };
             SetPlace(ref target, xform);
             targets.Add(target);

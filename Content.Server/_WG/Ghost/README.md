@@ -19,8 +19,10 @@ warp to, in three views the ghost switches between (the choice lasts the session
 get, admin ghosts included.
 
 Live events are the game loop's own first: warheads (with their arming state), planted nuclear drop beacons, Monolith
-Scions (with their stage) and the Choir's flesh ships. Then singularities, tesla balls, rifts, anomalies and anything with
-`GhostInterestComponent`; a nuke only while armed, and its disk only when it lies loose or someone carries it. For
+Scions (with their stage) and the Choir's flesh ships. Then singularities, tesla balls, rifts and anything with
+`GhostInterestComponent`; a nuke only while armed, and its disk only when it lies loose or someone carries it. Last come
+the events the `GhostEvents` module finds: ship fights, sites with people at them, anomalies, boardings and more. The
+faction and status views show the most urgent first (`GhostOrbitTarget.Urgency`), then the newest (`StartedAt`). For
 ghosts, chat and radio messages also carry a link that orbits their sender.
 
 **Ghost notices**, after SS13's ghost alerts: when something worth watching happens, every ghost gets a chip down the
@@ -35,7 +37,8 @@ and gives each ghost that list without themselves, since a build walks every mob
 
 Entry points: `GhostOrbitWindow` and the client `GhostOrbitSystem` (the menu and the chat links), the server
 `GhostOrbitSystem` (target list and orbit requests) with `GhostOrbitSystem.Grouping.cs` (faction, place and which events
-are live), `GhostOrbitSystem.GameMode.cs` (the game loop's events), `GhostInterestComponent`, and the server and client
+are live), `GhostOrbitSystem.GameMode.cs` (the game loop's events), `GhostOrbitSystem.LiveEvents.cs` (the rows of the
+`GhostEvents` module), `GhostInterestComponent`, and the server and client
 `GhostNoticeSystem` with `GhostNoticeChip`.
 
 **Orbit diagnostics.** To find out why a ghost's orbit ends, the ghost's player runs `cvar wg.ghost.orbit_diagnostics true`
@@ -59,6 +62,7 @@ The lines show in the client console and in the launcher's `logs/client.stdout.l
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.cs`](GhostOrbitSystem.cs)
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.GameMode.cs`](GhostOrbitSystem.GameMode.cs)
 - [`Content.Server/_WG/Ghost/GhostOrbitSystem.Grouping.cs`](GhostOrbitSystem.Grouping.cs)
+- [`Content.Server/_WG/Ghost/GhostOrbitSystem.LiveEvents.cs`](GhostOrbitSystem.LiveEvents.cs)
 - [`Content.Server/_WG/Ghost/WGGhostHearingSystem.cs`](WGGhostHearingSystem.cs)
 
 ### Shared

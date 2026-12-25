@@ -285,11 +285,14 @@ public sealed partial class GhostOrbitWindow : FancyWindow
         };
     }
 
-    /// <summary>A section of one category, sorted by name.</summary>
+    /// <summary>A section of one category, sorted by name; live events the most urgent first, then the newest.</summary>
     private static SectionPlan Fixed(GhostOrbitCategory category, List<GhostOrbitTarget> targets, WolfgateSkin skin, string? key = null)
     {
         return new SectionPlan(key ?? category.ToString().ToLowerInvariant(), CategoryName(category), CategoryColor(category, skin),
-            targets.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList());
+            targets.OrderByDescending(t => t.Urgency)
+                .ThenByDescending(t => t.StartedAt)
+                .ThenBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList());
     }
 
     /// <summary>Players alive first, then critical, SSD and dead; ships after them.</summary>

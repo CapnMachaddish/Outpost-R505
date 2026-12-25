@@ -1,3 +1,4 @@
+using Content.Shared._WG.GhostEvents;
 using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -71,6 +72,12 @@ public record struct GhostOrbitTarget
 
     /// <summary>Sort rank of <see cref="Place"/>: the sector first, then worlds, then transit and the rest.</summary>
     public int PlaceOrder;
+
+    /// <summary>How much a live event asks to be watched. Only the Interest category uses it.</summary>
+    public WGLiveEventUrgency Urgency;
+
+    /// <summary>The server time a live event began, or zero where that isn't known. Only the Interest category uses it.</summary>
+    public TimeSpan StartedAt;
 }
 
 /// <summary>
