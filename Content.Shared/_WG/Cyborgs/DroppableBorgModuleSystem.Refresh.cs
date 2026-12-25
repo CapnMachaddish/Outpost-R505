@@ -103,7 +103,12 @@ public sealed partial class DroppableBorgModuleSystem
 
         foreach (var slot in ent.Comp.Items)
         {
-            if (!filled.Remove(slot.Id) && TrySpawnInContainer(slot.Id, ent, ent.Comp.ContainerId, out var item))
+            if (filled.Remove(slot.Id))
+                continue;
+
+            if (slot.WgEmpty)
+                _placeholder.WgSpawnEmpty(placeholders, items, slot);
+            else if (TrySpawnInContainer(slot.Id, ent, ent.Comp.ContainerId, out var item))
                 _placeholder.SpawnPlaceholder(placeholders, item.Value, slot.Id, slot.Whitelist);
         }
     }

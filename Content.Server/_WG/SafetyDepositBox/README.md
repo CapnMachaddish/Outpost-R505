@@ -59,8 +59,15 @@ carry no markers; check them on an upstream merge:
   `reagentLimits` groups (medicine) past what it spawns with up to a total across the box, and other reagents only up
   to what its prototype spawns with.
   Living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
-  electronics, reactor parts, mech equipment, cyborg modules, vehicle hardpoints) joined the blacklist or the
+  electronics, reactor parts, mech equipment, vehicle hardpoints) joined the blacklist or the
   restricted list.
+- Cyborg modules are `restricted`, and each is classed by name: civilian ones in the `safety-deposit-allowed-borg-modules`
+  allowance, by exact prototype, and weapon, munitions, military and faction ones in the
+  `safety-deposit-refused-borg-modules` group. No other allowance lets a module in, so an unclassed one is refused, and
+  `EveryModuleIsClassedTest` fails until it is in one of the two. A module is stored whole. Its tools have to be ones its
+  prototype lists, and each hand empty or holding the unused item it came with (`IsModuleAsIssued`): taking something out
+  of a hand would leave the module to be topped up later. The reagents in its tools count as the module's own, and what is in
+  its bags is held to the same rules as in any other bag. Stacks, empty hands and spent tools come back as they were stored.
 - `SafetyDepositAllowListSystem.FindRefused`, called by `EjectNestedRefused` on deposit, holds everything in the box,
   however deep, to the blacklist, the allow list and the limits, and hands back what fails. Stored items count first,
   so what goes over a limit comes out of the bags. A hardsuit's helmet is exempt, as it belongs to the suit. Inserting
@@ -87,6 +94,7 @@ carry no markers; check them on an upstream merge:
 - [`Content.Server/_WG/SafetyDepositBox/BankSystem.Refresh.cs`](BankSystem.Refresh.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.cs`](SafetyDepositBoxSystem.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Devices.cs`](SafetyDepositBoxSystem.Devices.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Hands.cs`](SafetyDepositBoxSystem.Hands.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Layout.cs`](SafetyDepositBoxSystem.Layout.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Loading.cs`](SafetyDepositBoxSystem.Loading.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Refused.cs`](SafetyDepositBoxSystem.Refused.cs)
@@ -103,6 +111,7 @@ carry no markers; check them on an upstream merge:
 - [`Content.Shared/_WG/SafetyDepositBox/Components/SafetyDepositStoredComponent.cs`](../../../Content.Shared/_WG/SafetyDepositBox/Components/SafetyDepositStoredComponent.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/Events/SafetyDepositMessages.cs`](../../../Content.Shared/_WG/SafetyDepositBox/Events/SafetyDepositMessages.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.cs)
+- [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositAllowListSystem.Modules.cs)
 - [`Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs`](../../../Content.Shared/_WG/SafetyDepositBox/SafetyDepositStoredSystem.cs)
 
 ### Client
@@ -117,9 +126,12 @@ carry no markers; check them on an upstream merge:
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositAllowListTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositAllowListTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBorgModuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxDamoclesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs)
 
 ### Prototypes

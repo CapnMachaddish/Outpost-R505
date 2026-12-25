@@ -67,5 +67,11 @@ public sealed partial class DroppableBorgItem
     /// </summary>
     [DataField]
     public LocId? WgLabel;
+
+    /// <summary>
+    /// Whether the hand starts empty. The first item is then only what the empty hand looks like.
+    /// </summary>
+    [DataField]
+    public bool WgEmpty;
     // WOLFGATE END
 }

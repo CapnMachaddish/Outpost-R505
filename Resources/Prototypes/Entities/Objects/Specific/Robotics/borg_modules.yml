@@ -399,6 +399,29 @@
       whitelist:
         components:
         - FloorTile
+    - id: BaseFlatpack
+      wgLabel: wg-borg-hand-flatpacks
+      wgEmpty: true
+      whitelist:
+        components:
+        - Flatpack
+    - id: MMI
+      wgLabel: wg-borg-hand-cyborg-parts
+      wgEmpty: true
+      whitelist:
+        components:
+        - BorgBrain
+        - AiRemoteBrain # WGAiChipSystem keeps it from a cyborg an AI drives
+        - Flash # two go in an endoskeleton; a cyborg can't set one off
+        tags:
+        - BorgLArm
+        - BorgRArm
+        - BorgLLeg
+        - BorgRLeg
+        - BorgHead
+        - BorgTorso
+        - BorgIFFTSF
+        - BorgIFFPDV
     # WOLFGATE END
     - id: Beaker
       whitelist:
@@ -560,6 +583,12 @@
       whitelist:
         components:
         - WolfmedFluidPack
+    - id: Implanter
+      wgLabel: wg-borg-hand-implanter
+      wgEmpty: true
+      whitelist:
+        components:
+        - Implanter
   # WOLFGATE END
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: treatment-module }

@@ -10,6 +10,8 @@
     containers:
       borg_brain:
       - AiRemoteBrain
+      borg_module:
+      - WGBorgModuleMunitions # loads the ship's guns, on top of what every generic cyborg starts with
   - type: ItemSlots
     slots:
       cell_slot:

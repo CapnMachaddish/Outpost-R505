@@ -14,19 +14,36 @@ It also covers player AI cores; see **Station AI** below.
   uses no spare slot. Its four droppable hands take loose items (two hands with the same list), anything that stacks, and
   an ID card. The loose list holds power cells, tanks and fuel, flatpacks, vouchers, vehicle keys and heavy vehicle
   licences, cyborg modules, reactor parts, PDA cartridges, ship harpoons, mech equipment, tether installers, vehicle
-  ammo boxes, wheels, repair kits and beacons, and anything that opens in hand (presents, drone data recorders). Coils of rope and power cord are stacks. To let a
+  ammo boxes, wheels, repair kits and beacons, safety deposit boxes and hand labelers, and anything that opens in hand (presents, drone data recorders). Coils of rope and power cord are stacks. To let a
   cyborg do one more job, add the item's component to both loose lists. What is stuck fast, such as a harpoon in a hull,
   has to be pried loose before a gripper takes it. Two-handed gear goes in one hand, so
   `WGBorgMechGearSystem` stops a cyborg swinging or firing mech equipment it carries; gear fitted to a mech still works
   for a cyborg pilot. `wgLabel` on a hand sets what it says it takes while empty.
-- **Construction module**: 11 hands. Six building stacks, the RPED, and grippers for a construction bag, a circuit board,
-  any floor tile and a beaker. The advanced tool module has no RPED.
+- **Construction module**: 13 hands. Six building stacks, the RPED, and grippers for a construction bag, a circuit board,
+  any floor tile, a flatpack, cyborg parts and a beaker. The advanced tool module has no RPED.
+- **Building cyborgs**: the construction module's hand for cyborg parts takes the limbs, flashes and faction chips of an
+  endoskeleton, and then a brain (`BorgBrain`) or an AI's network device (`AiRemoteBrain`). The cable, tool and gripper
+  modules do the rest. `SharedFlashSystem.UseFlash` refuses while a cyborg holds the flash. `WGAiChipSystem` keeps the
+  network device from a cyborg that runs on one itself, in the hand and at the chassis, so an AI can't build itself bodies.
+- **Munitions module** (`munitions_module.yml`): two hands for ship ammunition, so a cyborg can load a ship gun, a launcher or
+  an ammo loader. They take what an ammo loader's magnet takes, and both lists have to stay the same
+  (`MunitionsHandsTakeWhatLoadersDoTest`). Engineering and salvage types start with it, and so does `WGBorgAiShip`. It fits
+  any cyborg and is printed with the basic modules.
+- **Hands that start empty**: `wgEmpty` on a gripper hand leaves out its first item, for what a module shouldn't hand out for
+  free: ship ammunition, flatpacks, implanters and cyborg parts. The item listed is then only the empty hand's picture.
+- **Swapping in a slot**: a cyborg that puts an item into a full slot, such as a magazine into a loaded turret, takes the old
+  one in a gripper hand that fits it, or puts it down (`HandPlaceholderSystem.WgTakeSwapped`, from `ItemSlotsSystem`). It has
+  no bare hand, so the old item used to stay in the slot and the new one fell to the floor.
+- **Taking things out**: what a cyborg ejects from a slot (`ItemSlotsSystem.TryEjectToHands`), takes out of an open storage
+  (`WgTakeStored`, from `SharedStorageSystem`) or removes from a chassis as a module goes in an empty gripper hand that takes
+  it. A safety deposit box bought, withdrawn or reclaimed does too (`SafetyDepositBoxSystem.GiveBox`).
 - **Flight**: the fire extinguisher and jetpack modules carry the GPS module's items and open on the extinguisher or
   jetpack (`wgOpenFirst`). Types that start with a jetpack don't also start with the GPS module.
 - **Fitting itself**: `WGBorgSelfInstallSystem` lets a cyborg put a module or power cell into its own chassis, by using a
   held one on itself or from the item's verb. The panel has to be open, and it takes five seconds that moving or damage
   breaks, so it is no swap to make in a fight. A cell is swapped in one go, because without a cell the cyborg loses its
-  modules and with them the hand holding the new one.
+  modules and with them the hand holding the new one. The module it had out comes out again, and the old cell goes in the hand
+  the new one came from, or another empty one that takes it, else on the floor.
 - **Module selection**: a module opens on its first built-in tool (`BorgSystem.FirstHand`) instead of a gripper hand.
 - **Modules from saved ships** can be older than their prototype. On select, `DroppableBorgModuleSystem.Refresh` gives a
   module its current hands, whitelists and labels, and puts down what was in a hand it lost.
@@ -36,8 +53,8 @@ It also covers player AI cores; see **Station AI** below.
   the chassis for the next one. In a cyborg that has a gripper module, a used card (a deed, access or messages) replaces
   the cyborg's own if that is unused. `BorgSystem.OldItems` swaps built-in items the same way, and first empties an old
   RPED and puts down tiles a player added to an old stack.
-- **Part exchanger**: a cyborg has no free hand to take parts out with, so `WGBorgRpedSystem` gives it a verb that empties
-  the RPED onto the floor.
+- **Part exchanger**: the RPED is `Dumpable`, as the construction bag is, so anyone can empty it onto the floor, a table or a
+  parts silo, with the same wait. A cyborg has no free hand to take parts out with.
 - **Scanners**: the RCD module also carries a gas analyzer, geiger counter and t-ray scanner.
 - **Headlight**: back as a toggle action, lighting the chassis sprite where it has a light layer. A marked edit on
   `BaseBorgChassis`.
@@ -48,7 +65,8 @@ It also covers player AI cores; see **Station AI** below.
 - **Bank**: every chassis has `BankAccount`, which resolves to the player's selected character, so ATMs, pay and
   purchases work. Cash goes in the gripper module's stack hand.
 - **Medical** (`medical.yml`): the treatment module's stacks refill from the cell and it carries the defibrillator,
-  so the defibrillator module is no longer a default. The advanced treatment module has four beaker hands and a
+  so the defibrillator module is no longer a default. It has a hand for an implanter, the only one on any module, which works
+  as in a person's hands. The advanced treatment module has four beaker hands and a
   hand labeler.
 - TSF and PDV engineer and medical cyborgs have four spare module slots instead of two.
 - Every chassis has `Buckle` and `Climbing`, so a cyborg can take a seat and get onto a table.
@@ -83,7 +101,7 @@ It also covers player AI cores; see **Station AI** below.
 cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a cyborg buying a ship with its card,
 `BorgShipAccessTest` a crew door admitting it, and `BorgRadioKeysTest` the lock-gated key slots and channels, and an AI's return. `BorgCardRecordTest` covers the
 record and owner of a built cyborg's card. `BorgSelfServiceTest` covers fitting
-itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, module selection, old modules, the RPED verb, the cartridge slot and the starting modules.
+itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, module selection, old modules, emptying the RPED, loading ship guns, implanters, flatpacks, building a cyborg, the cartridge slot and the starting modules.
 
 - **Hat** (`hats.yml`): the cyborg jobs have a Loadout button with one optional group, `WGBorgHat`, holding the free
   looks-only hats of the shared `ContractorHead` list. `StationSpawningSystem.EquipBorgHat` puts the pick in the
@@ -225,7 +243,6 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_WG/Cyborgs/WGBorgPdaSystem.cs`](WGBorgPdaSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPowerSystem.cs`](WGBorgPowerSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgRadioKeysServerSystem.cs`](WGBorgRadioKeysServerSystem.cs)
-- [`Content.Server/_WG/Cyborgs/WGBorgRpedSystem.cs`](WGBorgRpedSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgSelfInstallSystem.cs`](WGBorgSelfInstallSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgStackRefillSystem.cs`](WGBorgStackRefillSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGOverwatchZoomLimitComponent.cs`](WGOverwatchZoomLimitComponent.cs)
@@ -233,12 +250,14 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 ### Shared
 
 - [`Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs`](../../../Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs)
+- [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Pickup.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Pickup.cs)
 - [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Update.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Update.cs)
 - [`Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs`](../../../Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGBody.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGBody.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs)
+- [`Content.Shared/_WG/Cyborgs/WGAiChipSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiChipSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs)
@@ -275,7 +294,9 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRepairVoucherTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRepairVoucherTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Building.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Building.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Loading.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Loading.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Rigging.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Rigging.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipAccessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs)
@@ -305,6 +326,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Resources/Prototypes/_WG/Cyborgs/id.yml`](../../../Resources/Prototypes/_WG/Cyborgs/id.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/materials.yml`](../../../Resources/Prototypes/_WG/Cyborgs/materials.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/medical.yml`](../../../Resources/Prototypes/_WG/Cyborgs/medical.yml)
+- [`Resources/Prototypes/_WG/Cyborgs/munitions_module.yml`](../../../Resources/Prototypes/_WG/Cyborgs/munitions_module.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/nci_ak220.yml`](../../../Resources/Prototypes/_WG/Cyborgs/nci_ak220.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/pda.yml`](../../../Resources/Prototypes/_WG/Cyborgs/pda.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/viper_borg_job.yml`](../../../Resources/Prototypes/_WG/Cyborgs/viper_borg_job.yml)
@@ -323,6 +345,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/gripper.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/gripper.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/hats.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/hats.ftl)
+- [`Resources/Locale/en-US/_WG/Cyborgs/munitions.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/munitions.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/power.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/power.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/self_install.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/self_install.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl)
@@ -338,6 +361,9 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - named first, so what hears the player arrive in the cyborg can tell that an AI drives it
   - lets this AI reconnect once the borg leaves the grid
   - list linked borgs off the core's grid too
+- [`Content.Server/_NF/Construction/Components/PartExchangerSystem.cs`](../../_NF/Construction/Components/PartExchangerSystem.cs)
+  - a parts silo is a machine that also takes a dump, and one click did both
+  - so it isn't emptied as well
 - [`Content.Server/_Rat/Overwatch/OverwatchSystem.cs`](../../_Rat/Overwatch/OverwatchSystem.cs)
   - an AI watches only whom the console offers, as it can help them through doors
   - a reused component must send its new target to the client
@@ -351,12 +377,14 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs): the winner taking the role already removed it, and removing it again logs a warning
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
+  - only its own device; one let go from a gripper hand shut the cyborg down mid-drop and cost it the hand
   - the charge changes every tick with the headlight on
   - an empty cell raises this on every failed draw
   - a merge leftover switched on every module even without a charged cell
 - [`Content.Server/Silicons/Borgs/BorgSystem.Modules.cs`](../../Silicons/Borgs/BorgSystem.Modules.cs)
   - start on a tool, not on an empty gripper hand
   - a module from an older ship save can hold items it no longer lists
+- [`Content.Server/Silicons/Borgs/BorgSystem.Ui.cs`](../../Silicons/Borgs/BorgSystem.Ui.cs): a cyborg takes its own module out into a gripper hand
 - [`Content.Server/Silicons/StationAi/StationAiSystem.cs`](../../Silicons/StationAi/StationAiSystem.cs): a core whose hologram or eye was deleted no longer breaks every IC message
 - [`Content.Server/Station/Systems/StationSpawningSystem.cs`](../../Station/Systems/StationSpawningSystem.cs): the hat picked in the cyborg's loadout
 - [`Content.Server/Station/Systems/StationSystem.cs`](../../Station/Systems/StationSystem.cs): a client is told which grids share a station
@@ -372,6 +400,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - for the state check below
   - the server's state says what the hand holds, so a client applying one swaps nothing
   - as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
+  - a cyborg an AI drives can't take the device that would give the AI another body
   - two hands can take the same item, and taking it from the other hand crossed their placeholders
 - [`Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleComponent.cs`](../../../Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleComponent.cs)
   - for a module that also has built-in tools
@@ -379,8 +408,14 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs`](../../../Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleSystem.cs)
   - also run for a module saved before it had these items
   - was the body of OnMapInit
+  - kept for the empty hands below
+  - a hand for something the module doesn't hand out
   - a module from an older ship save can lack items or hands, and the loop below threw on it
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.cs): a surgeon who moved or was interrupted isn't trying an invalid surgery
+- [`Content.Shared/Containers/ItemSlot/ItemSlotsSystem.cs`](../../../Content.Shared/Containers/ItemSlot/ItemSlotsSystem.cs)
+  - a cyborg has no bare hand for the old item, which then kept the new one out
+  - a cyborg has no bare hand, so the item goes in a gripper hand that takes it
+- [`Content.Shared/Flash/SharedFlashSystem.cs`](../../../Content.Shared/Flash/SharedFlashSystem.cs): a cyborg's gripper carries flashes to build cyborgs with, not to blind people
 - [`Content.Shared/Mech/EntitySystems/SharedMechSystem.cs`](../../../Content.Shared/Mech/EntitySystems/SharedMechSystem.cs): a cyborg's empty gripper hand counts as freed, but can't be dropped and logged an error
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs)
@@ -396,6 +431,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Shared/Silicons/StationAi/StationAiWhitelistComponent.cs`](../../../Content.Shared/Silicons/StationAi/StationAiWhitelistComponent.cs): a console that works on other ships or moves money
 - [`Content.Shared/Station/Components/StationMemberComponent.cs`](../../../Content.Shared/Station/Components/StationMemberComponent.cs): a client is told which grids share a station
 - [`Content.Shared/Storage/EntitySystems/DumpableSystem.cs`](../../../Content.Shared/Storage/EntitySystems/DumpableSystem.cs): only a carried container needs a hand, so borgs can dump structures and crates
+- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): a cyborg takes an item out with any empty gripper hand that fits it
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): Mapped Viper Group cyborg spawns beside the other Viper spawns.
 - [`Resources/Maps/_Mono/Test/dev_map.yml`](../../../Resources/Maps/_Mono/Test/dev_map.yml): Added a VG cyborg spawn point to the MonoDev test map.
 - [`Resources/Prototypes/_DV/Voice/speech_emotes.yml`](../../../Resources/Prototypes/_DV/Voice/speech_emotes.yml)
@@ -431,6 +467,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml): stamped on the issued card so the PDV shipyard sells to it
 - [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml): stamped on the issued card so the TSFMC shipyard sells to it
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml): 6900 more for the AI cyborg aboard
+- [`Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml): emptied like the construction bag, by anyone
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Robotics/borg_modules.yml)
   - the GPS module's items, so flying takes one module
   - opens on the jetpack

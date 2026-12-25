@@ -46,7 +46,9 @@ public sealed partial class SafetyDepositBoxSystem
 
     private void HandBack(EntityUid player, EntityUid boxEntity, EntityUid item)
     {
-        _hands.PickupOrDrop(player, item);
+        if (!_placeholders.WgTryPickup(player, item))
+            _hands.PickupOrDrop(player, item);
+
         _adminLogger.Add(LogType.Action, LogImpact.Low,
             $"{ToPrettyString(player):actor} got {ToPrettyString(item):entity} back from safety deposit box {ToPrettyString(boxEntity)}");
     }

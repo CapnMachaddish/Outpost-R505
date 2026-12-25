@@ -35,6 +35,8 @@
         - Flatpack
         - ReagentTank # jerry cans
         - NFShipyardVoucher # ship vouchers, for a shipyard console
+        - SafetyDepositBox
+        - HandLabeler # names a safety deposit box
         - VehicleKey # keys from the vehicle shops; the janicart's and other older ones only have the tag
         - WGHeavyVehicleLicence
         tags:
@@ -62,6 +64,8 @@
         - Flatpack
         - ReagentTank
         - NFShipyardVoucher
+        - SafetyDepositBox
+        - HandLabeler
         - VehicleKey
         - WGHeavyVehicleLicence
         tags:

@@ -37,6 +37,7 @@
   # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
   - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -124,6 +125,7 @@
   # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
   - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable

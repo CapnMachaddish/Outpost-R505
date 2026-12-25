@@ -33,4 +33,7 @@
       - CapacitorEconomy2
       - CapacitorEconomy3
       # WOLFGATE END
-  # - type: Dumpable  # Mono
+  # WOLFGATE(Cyborgs) START: emptied like the construction bag, by anyone
+  - type: Dumpable
+    multiplier: 0.15
+  # WOLFGATE END

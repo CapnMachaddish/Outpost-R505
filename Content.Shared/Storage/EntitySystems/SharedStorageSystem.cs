@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._NF.Interaction.Systems; // WOLFGATE(Cyborgs)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -68,6 +69,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
     [Dependency] protected SharedTransformSystem TransformSystem = default!;
     [Dependency] protected SharedUserInterfaceSystem UI = default!;
     [Dependency] protected UseDelaySystem UseDelay = default!;
+    [Dependency] private   HandPlaceholderSystem _wgPlaceholders = default!; // WOLFGATE(Cyborgs)
 
     private EntityQuery<ItemComponent> _itemQuery;
     private EntityQuery<StackComponent> _stackQuery;
@@ -706,6 +708,21 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
             return;
         }
+
+        // WOLFGATE(Cyborgs) START: a cyborg takes an item out with any empty gripper hand that fits it
+        if (_wgPlaceholders.WgTakeStored(player, storage, item, out var wgTaken))
+        {
+            if (!wgTaken)
+                return;
+
+            _adminLog.Add(LogType.Storage, LogImpact.Low,
+                $"{ToPrettyString(player):player} took {ToPrettyString(item):item} out of {ToPrettyString(storage):storage}");
+            if (storage.Comp.StorageRemoveSound != null)
+                Audio.PlayPredicted(storage.Comp.StorageRemoveSound, storage, player, _audioParams);
+
+            return;
+        }
+        // WOLFGATE END
 
         _adminLog.Add(
             LogType.Storage,

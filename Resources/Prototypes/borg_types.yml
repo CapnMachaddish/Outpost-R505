@@ -47,6 +47,7 @@
   defaultModules:
   - BorgModuleTool
   - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -93,6 +94,7 @@
   defaultModules:
   - BorgModuleTool # Mono
   - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleGrapplingGun
   - BorgModuleMining
   - BorgModuleAppraisal

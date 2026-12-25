@@ -312,16 +312,12 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         boxComp.OwnerName = characterName;
         Dirty(boxEntity, boxComp);
 
-        // Try to put it in player's hands
-        if (!_hands.TryPickupAnyHand(player, boxEntity))
-        {
-            _transform.SetLocalRotation(boxEntity, Angle.Zero);
-        }
+        var held = GiveBox(player, boxEntity);
 
         // Mark the box as withdrawn so it shows "In World" in the UI
         await _dbManager.ClearSafetyDepositBoxItems(box.BoxId, _gameTicker.RoundId);
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-console-purchase-success", ("id", box.BoxId.ToString()[..8])));
+        ConsolePopup(player, BoxPopup(Loc.GetString("safety-deposit-console-purchase-success", ("id", box.BoxId.ToString()[..8])), held));
         PlayConfirmSound(console);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -478,7 +474,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             if (!TerminatingOrDeleted(boxEntity))
             {
                 _transform.SetCoordinates(boxEntity, Transform(player).Coordinates);
-                _hands.TryPickupAnyHand(player, boxEntity);
+                GiveBox(player, boxEntity);
             }
 
             ConsolePopup(player, Loc.GetString("safety-deposit-console-error-transaction-failed"));
@@ -646,13 +642,9 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             _label.Label(boxEntity, box.Nickname);
         }
 
-        // Try to put it in player's hands
-        if (!_hands.TryPickupAnyHand(player, boxEntity))
-        {
-            _transform.SetLocalRotation(boxEntity, Angle.Zero);
-        }
+        var held = GiveBox(player, boxEntity);
 
-        ConsolePopup(player, Loc.GetString("safety-deposit-console-reclaim-success"));
+        ConsolePopup(player, BoxPopup(Loc.GetString("safety-deposit-console-reclaim-success"), held));
         PlayConfirmSound(console);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
@@ -750,8 +742,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             }
 
             // The player may have gone while the database worked; the box is theirs either way.
-            var present = !TerminatingOrDeleted(player);
-            if (present)
+            if (!TerminatingOrDeleted(player))
                 coordinates = Transform(player).Coordinates;
 
             if (TerminatingOrDeleted(boxEntity) || !coordinates.IsValid(EntityManager))
@@ -764,13 +755,9 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             foreach (var item in refused)
                 DropRefusedItem(player, boxId, boxEntity, item);
 
-            // Try to put it in player's hands or place it near them
-            if (!present || !_hands.TryPickupAnyHand(player, boxEntity))
-            {
-                _transform.SetLocalRotation(boxEntity, Angle.Zero);
-            }
+            var held = GiveBox(player, boxEntity);
 
-            ConsolePopup(player, WithdrawPopup(refused.Count, failed));
+            ConsolePopup(player, BoxPopup(WithdrawPopup(refused.Count, failed), held));
             PlayConfirmSound(console);
 
             var kept = box.Items.Count - loaded.Count;

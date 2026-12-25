@@ -8,6 +8,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Light;
 using Content.Shared.Popups;
+using Content.Shared.Silicons.Borgs.Components; // WOLFGATE(Cyborgs)
 using Content.Shared.StatusEffect;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -105,6 +106,14 @@ public abstract partial class SharedFlashSystem : EntitySystem
     /// <returns>False if no charges are left or the flash is currently in use.</returns>
     private bool UseFlash(Entity<FlashComponent> ent, EntityUid? user)
     {
+        // WOLFGATE(Cyborgs) START: a cyborg's gripper carries flashes to build cyborgs with, not to blind people
+        if (HasComp<BorgChassisComponent>(Transform(ent.Owner).ParentUid))
+        {
+            _popup.PopupClient(Loc.GetString("wg-borg-flash-no-use"), user);
+            return false;
+        }
+        // WOLFGATE END
+
         if (_useDelay.IsDelayed(ent.Owner))
             return false;
 

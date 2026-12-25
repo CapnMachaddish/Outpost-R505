@@ -10,6 +10,7 @@ using Content.Shared.Exchanger;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems; // WOLFGATE(Cyborgs)
 using Robust.Shared.Containers;
 using Robust.Shared.Utility;
 using Content.Shared.Wires;
@@ -35,7 +36,10 @@ public sealed partial class PartExchangerSystem : EntitySystem
     /// <inheritdoc/>
     public override void Initialize()
     {
-        SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract);
+        // WOLFGATE(Cyborgs) START: a parts silo is a machine that also takes a dump, and one click did both
+        // SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<PartExchangerComponent, AfterInteractEvent>(OnAfterInteract, before: [typeof(DumpableSystem)]);
+        // WOLFGATE END
         SubscribeLocalEvent<PartExchangerComponent, ExchangerDoAfterEvent>(OnDoAfter);
     }
 
@@ -339,6 +343,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
             component.AudioStream = audioStream.Value.Entity;
         }
 
+        args.Handled = true; // WOLFGATE(Cyborgs): so it isn't emptied as well
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, component.ExchangeDuration, new ExchangerDoAfterEvent(), uid, target: args.Target, used: uid)
         {
             BreakOnDamage = true,

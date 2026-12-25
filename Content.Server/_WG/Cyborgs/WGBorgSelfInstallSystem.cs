@@ -1,5 +1,6 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Silicons.Borgs;
+using Content.Shared._NF.Interaction.Systems;
 using Content.Shared._WG.Cyborgs;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
@@ -25,6 +26,7 @@ public sealed partial class WGBorgSelfInstallSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private BorgSystem _borg = default!;
+    [Dependency] private HandPlaceholderSystem _placeholders = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -127,17 +129,40 @@ public sealed partial class WGBorgSelfInstallSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Swaps the cell in one go: without one the cyborg loses its modules, and the hand holding the new cell.</summary>
-    private bool InstallCell(EntityUid borg, EntityUid cell)
+    /// <summary>
+    /// Swaps the cell in one go: without one the cyborg loses its modules, and the hand holding the new cell. So the module
+    /// it had out comes out again, and the old cell goes in the new one's hand or another that takes it, if one is empty.
+    /// </summary>
+    private bool InstallCell(Entity<BorgChassisComponent> borg, EntityUid cell)
     {
+        _hands.IsHolding(borg, cell, out var held);
+        var hand = held?.Name;
+        var module = borg.Comp.SelectedModule;
         if (!TryComp<PowerCellSlotComponent>(borg, out var cellSlot) ||
             !_slots.TryGetSlot(borg, cellSlot.CellSlotId, out var slot) ||
             !_slots.CanInsert(borg, cell, null, slot, swap: true) ||
             !Release(borg, cell))
             return false;
 
-        _slots.TryEject(borg, slot, null, out _);
-        return _slots.TryInsert(borg, slot, cell, null);
+        _slots.TryEject(borg, slot, null, out var old);
+        if (!_slots.TryInsert(borg, slot, cell, null))
+            return false;
+
+        TakeOutAgain(borg, module);
+        if (old is { } spent && _placeholders.WgTryPickup(borg, spent, hand) && _hands.IsHolding(borg, spent, out var taken))
+            _hands.TrySetActiveHand(borg, taken.Name);
+
+        return true;
+    }
+
+    /// <summary>Selects the module the cyborg had out before it lost power, unless the new cell is flat.</summary>
+    private void TakeOutAgain(Entity<BorgChassisComponent> borg, EntityUid? module)
+    {
+        if (module is not { } last || borg.Comp.SelectedModule == last || !TryComp<BorgModuleComponent>(last, out var comp) || !comp.Installed)
+            return;
+
+        _borg.UnselectModule(borg, borg.Comp);
+        _borg.SelectModule(borg, last, borg.Comp);
     }
 
     private bool Installable(EntityUid item)

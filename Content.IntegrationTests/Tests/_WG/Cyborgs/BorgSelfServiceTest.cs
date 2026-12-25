@@ -78,7 +78,10 @@ public sealed partial class BorgSelfServiceTest
     private const string ConsentText = "wg consent save test";
     private const string Cartridge = "NotekeeperCartridge";
 
-    /// <summary>With its panel open and five seconds to spare, a cyborg swaps its own cell and adds a module.</summary>
+    /// <summary>
+    /// With its panel open and five seconds to spare, a cyborg swaps its own cell and adds a module. The old cell ends up in
+    /// the hand the new one came from.
+    /// </summary>
     [Test]
     public async Task InstallsIntoItselfTest()
     {
@@ -93,16 +96,21 @@ public sealed partial class BorgSelfServiceTest
         EntityUid borg = default;
         EntityUid cell = default;
         EntityUid module = default;
+        EntityUid old = default;
+        EntityUid gripper = default;
+        string? hand = null;
 
         await server.WaitAssertion(() =>
         {
             borg = SpawnBorg(entMan, map);
-            Select(entMan, borg, Gripper);
+            old = containers.GetContainer(borg, "cell_slot").ContainedEntities.Single();
+            gripper = Select(entMan, borg, Gripper);
             Assert.That(hands.TryDrop(borg, Held(entMan, borg, Gripped)), "The cyborg could not empty its gripper hand.");
 
             cell = entMan.SpawnAttachedTo(NewCell, map.GridCoords);
             Grip(entMan, borg, cell);
-            Assert.That(hands.IsHolding(borg, cell), "The gripper hand should take a power cell.");
+            Assert.That(hands.IsHolding(borg, cell, out var held), "The gripper hand should take a power cell.");
+            hand = held!.Name;
 
             Assert.That(install.TryStart(borg, cell), Is.False, "The cyborg reached its cell through a shut panel.");
             entMan.System<LockSystem>().Unlock(borg, null);
@@ -115,7 +123,9 @@ public sealed partial class BorgSelfServiceTest
         await server.WaitAssertion(() =>
         {
             Assert.That(containers.GetContainer(borg, "cell_slot").ContainedEntities, Is.EqualTo(new[] { cell }), "The new cell did not replace the old one.");
-            Assert.That(entMan.GetComponent<BorgChassisComponent>(borg).SelectedModule, Is.Not.Null, "The cyborg did not power back up on the new cell.");
+            Assert.That(entMan.GetComponent<BorgChassisComponent>(borg).SelectedModule, Is.EqualTo(gripper), "The cyborg did not take its gripper module out again.");
+            Assert.That(hands.IsHolding(borg, old, out var held) && held.Name == hand, "The old cell is not in the hand the new one came from.");
+            Assert.That(GripperHands(entMan, borg), Is.EqualTo(4), "The cyborg lost a gripper hand.");
 
             // A module in someone else's hands is out of reach; the same one on the floor is not.
             module = entMan.SpawnAttachedTo(Spare, map.GridCoords);
@@ -203,7 +213,7 @@ public sealed partial class BorgSelfServiceTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The gripper module's loose hands take sealed loot, mech gear, harpoons, cartridges, reactor parts, vehicle keys and modules.</summary>
+    /// <summary>The gripper module's loose hands take sealed loot, mech gear, harpoons, cartridges, reactor parts, vehicle keys, deposit boxes and modules.</summary>
     [Test]
     [TestCase(Present)]
     [TestCase("ClothingBackpackDroneLootT1")]
@@ -220,6 +230,10 @@ public sealed partial class BorgSelfServiceTest
     [TestCase("RMCVehicleKey")]
     [TestCase("VehicleKeySecway")]
     [TestCase("WGHeavyVehicleLicence")]
+    [TestCase("SafetyDepositBoxSmall")]
+    [TestCase("SafetyDepositBoxMedium")]
+    [TestCase("SafetyDepositBoxLarge")]
+    [TestCase("HandLabeler")]
     [TestCase(Spare)]
     public async Task GripperTakesTest(string proto)
     {
@@ -400,7 +414,7 @@ public sealed partial class BorgSelfServiceTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A cyborg empties the part exchanger it can't take parts out of by hand.</summary>
+    /// <summary>A cyborg empties the part exchanger it can't take parts out of by hand, and it takes a moment.</summary>
     [Test]
     public async Task EmptiesPartExchangerTest()
     {
@@ -408,19 +422,28 @@ public sealed partial class BorgSelfServiceTest
         var map = await pair.CreateTestMap();
         var server = pair.Server;
         var entMan = server.EntMan;
+        EntityUid borg = default;
+        EntityUid part = default;
+        BaseContainer parts = default!;
 
         await server.WaitAssertion(() =>
         {
-            var borg = SpawnBorg(entMan, map);
+            borg = SpawnBorg(entMan, map);
             Select(entMan, borg, Construction);
 
             var exchanger = Held(entMan, borg, Exchanger);
-            var parts = entMan.GetComponent<StorageComponent>(exchanger).Container;
-            var part = entMan.SpawnAttachedTo(Part, map.GridCoords);
+            parts = entMan.GetComponent<StorageComponent>(exchanger).Container;
+            part = entMan.SpawnAttachedTo(Part, map.GridCoords);
             Assert.That(entMan.System<SharedContainerSystem>().Insert(part, parts));
 
             entMan.System<SharedVerbSystem>().GetLocalVerbs(exchanger, borg, typeof(AlternativeVerb))
                 .Single(v => v.Text == Loc.GetString("dump-verb-name")).Act!();
+            Assert.That(parts.Contains(part), "The part exchanger emptied at once.");
+        });
+        await pair.RunSeconds(3);
+
+        await server.WaitAssertion(() =>
+        {
             Assert.That(parts.ContainedEntities, Is.Empty, "The part exchanger kept its parts.");
             Assert.That(entMan.EntityExists(part));
 
@@ -651,7 +674,7 @@ public sealed partial class BorgSelfServiceTest
             Assert.That(Held(entMan, borg, Tile).IsValid());
             Assert.That(entMan.EntityExists(oldTile), Is.False, "The old tile stack is still in the module.");
             Assert.That(entMan.EntityExists(part) && !containers.IsEntityInContainer(part), "The machine part was not put down.");
-            Assert.That(entMan.System<SharedHandsSystem>().EnumerateHeld(borg).Count(), Is.EqualTo(11));
+            Assert.That(entMan.System<SharedHandsSystem>().EnumerateHeld(borg).Count(), Is.EqualTo(13));
 
             var loose = 0;
             var stacks = entMan.EntityQueryEnumerator<FloorTileComponent, StackComponent>();
@@ -726,7 +749,7 @@ public sealed partial class BorgSelfServiceTest
             });
 
             var borg = SpawnBorg(entMan, map);
-            foreach (var (module, count) in new[] { (Tool, 8), (Gripper, 4), (Construction, 11) })
+            foreach (var (module, count) in new[] { (Tool, 8), (Gripper, 4), (Construction, 13) })
             {
                 Select(entMan, borg, module);
                 Assert.That(entMan.System<SharedHandsSystem>().EnumerateHeld(borg).Count(), Is.EqualTo(count), $"{module} has the wrong number of hands.");

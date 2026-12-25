@@ -20,6 +20,7 @@
   - BorgModuleSurgery # Shitmed Change
   - WGBorgModulePhotography # WOLFGATE(Photography)
   - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
 
 - type: latheRecipePack
   id: BorgModulesDynamic

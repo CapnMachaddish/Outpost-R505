@@ -1,0 +1,65 @@
+# Two hands for ship ammunition, both empty at first. Fits any cyborg. Engineering and salvage cyborgs and the cyborgs AI ships
+# carry start with it.
+- type: entity
+  id: WGBorgModuleMunitions
+  parent: [ BaseBorgModule, BaseProviderBorgModule ]
+  components:
+  - type: Sprite
+    layers:
+    - state: generic
+    - state: icon-bomb
+  - type: StaticPrice
+    price: 0 # so that it adds nothing to what an AI ship's cyborg is worth
+  - type: DroppableBorgModule
+    moduleId: WGMunitions
+    items:
+    # The tags an ammo loader's magnet takes (WGMachineMagnet in ammo_loader.yml): keep the two lists the same.
+    - id: VanykMagazine
+      wgLabel: wg-borg-hand-munitions
+      wgEmpty: true
+      whitelist: &munitions
+        tags:
+        - Magazine20mm
+        - 20mmCartridge
+        - Magazine30mm
+        - 30mmCartridge
+        - Magazine35mm
+        - 35mmCartridge
+        - Magazine57mm
+        - 57mmCartridge
+        - Magazine90mm
+        - 90mmCartridge
+        - 120mmCartridge
+        - Magazine140mm
+        - 140mmCartridge
+        - 220mmCartridge
+        - 255mmCartridge
+        - 150mmShell
+        - R300Shell
+        - CharonSlug
+        - VanykCartridge
+        - VanykCartridgeUnguided
+        - VanykMagazine
+        - MissileCartridge50mm
+        - MissileMagazine50mm
+        - TovekCartridge
+        - Asm220Torpedo
+        - SandboxCruiseMissiles
+        - LightFighterOrdinance
+        - VanquisherMagazine
+        - MissileCartridge250mm
+        - PaladinMagazine
+        - SunnyCartridge
+        - SunnyMagazine
+        - WGHowitzerShell
+    - id: VanykMagazine
+      wgLabel: wg-borg-hand-munitions
+      wgEmpty: true
+      whitelist: *munitions
+  - type: BorgModuleIcon
+    icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/generic_shipgun_box.rsi, state: base }
+
+- type: latheRecipe
+  parent: BaseBorgModuleRecipe
+  id: WGBorgModuleMunitions
+  result: WGBorgModuleMunitions
