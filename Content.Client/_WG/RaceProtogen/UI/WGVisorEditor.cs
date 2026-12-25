@@ -13,8 +13,11 @@ namespace Content.Client._WG.RaceProtogen.UI;
 /// <summary>What gives a visor its outline.</summary>
 public enum WGVisorBase : byte
 {
-    /// <summary>The Protogen's own head, with the outline the editor makes.</summary>
+    /// <summary>The head of the species, with the outline the editor makes.</summary>
     Head,
+
+    /// <summary>Nothing: a head of the species that has no place for one.</summary>
+    Bare,
 
     /// <summary>A part of a custom body, drawn in the character studio.</summary>
     Part,
@@ -24,7 +27,7 @@ public enum WGVisorBase : byte
 }
 
 /// <summary>
-/// The Visor tab of the character creator: the shape of a visor, its screen, and a face for every mood. It works on a
+/// The Visor tab of the character creator, or the Screen tab of an IPC: the shape of a visor, its screen, and a face for every mood. It works on a
 /// <see cref="WGVisorDesign"/> and hands out the line that <see cref="WGVisorCode"/> writes for it.
 /// </summary>
 public sealed partial class WGVisorEditor : BoxContainer
@@ -41,14 +44,23 @@ public sealed partial class WGVisorEditor : BoxContainer
     public event Action? OnOpenStudio;
 
     private const float PreviewTime = 0.12f;
+    private const int StepButtons = 3;
+
+    /// <summary>The least height at which the moods stay in sight while the rest scrolls.</summary>
+    private const float PinnedHeight = 520;
+
     private static readonly Color Changed = Color.FromHex("#7fe0ff");
 
+    private readonly (string, object) _kind;
+    private readonly string _start;
     private readonly List<WGVisorMoodPrototype> _moods;
     private readonly WGVisorView _view;
     private readonly CheckBox _own;
     private readonly WGWarnButton _reset;
     private readonly RichTextLabel _note;
-    private readonly Control _scroll;
+    private readonly Control _top;
+    private readonly Control _scrolled;
+    private readonly Control _cards;
     private readonly Control _shapeCard;
     private readonly Control _drawnCard;
     private readonly Button _openStudio;
@@ -56,6 +68,7 @@ public sealed partial class WGVisorEditor : BoxContainer
     private readonly Label _faceState;
     private readonly OptionButton _copyFrom;
     private readonly Control _pairRow;
+    private Control _motionRow = default!;
     private readonly List<(WGVisorMoodPrototype Mood, ContainerButton Button, Label Icon)> _moodButtons = new();
     private readonly List<Button> _partButtons = new();
     private readonly List<Button> _sideButtons = new();
@@ -73,6 +86,7 @@ public sealed partial class WGVisorEditor : BoxContainer
     private string _code = string.Empty;
     private Color _skin = Color.White;
     private WGVisorBase _base;
+    private WGVisorHeadPrototype? _head;
     private WGVisorBody? _body;
     private WGVisorMoodPrototype _mood;
     private int _part;
@@ -83,50 +97,79 @@ public sealed partial class WGVisorEditor : BoxContainer
     private bool _syncing;
     private float? _previewIn;
 
-    public WGVisorEditor(WGVisorHeadPrototype head)
+    /// <param name="visor">The visor of the character's species.</param>
+    public WGVisorEditor(WGProtogenVisorComponent visor)
     {
         IoCManager.InjectDependencies(this);
+        _kind = WGVisorHeads.Name(visor.Kind);
+        _start = visor.Start;
         Orientation = LayoutOrientation.Vertical;
         SeparationOverride = 8;
         VerticalExpand = true;
 
-        _moods = WGVisorCode.Moods(_prototypes).ToList();
+        // A monitor that is shut down says so itself, whatever its owner made.
+        _moods = WGVisorCode.Moods(_prototypes).Where(mood => visor.Kind != WGVisorKind.Screen || mood.ID != visor.DarkMood).ToList();
         _mood = _moods[0];
-        _view = new WGVisorView(head) { HorizontalAlignment = HAlignment.Center };
-        _own = new CheckBox { Name = "OwnVisor", Text = Loc.GetString("wg-visor-own"), ToolTip = Loc.GetString("wg-visor-own-tooltip"), HorizontalExpand = true };
+        _view = new WGVisorView { HorizontalExpand = true };
+        _own = new CheckBox { Name = "OwnVisor", Text = Loc.GetString("wg-visor-own", _kind), ToolTip = Loc.GetString("wg-visor-own-tooltip", _kind), HorizontalExpand = true };
         _own.OnToggled += args => SwitchOwn(args.Pressed);
-        _note = new RichTextLabel { HorizontalExpand = true };
+        _note = new RichTextLabel { Name = "VisorNote", HorizontalExpand = true };
 
         _reset = new WGWarnButton { Text = Loc.GetString("wg-visor-reset"), Warning = Loc.GetString("wg-visor-reset-warning") };
         _reset.OnConfirmed += _ => Restart();
-        AddChild(Card(Row(_own, _reset), _note, _view, BuildMoods()));
+        _top = Card(Row(_own, _reset), _note, _view, BuildMoods());
 
         _faceTitle = new Label { StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } };
         _faceState = new Label { StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel }, VAlign = Label.VAlignMode.Center, HorizontalExpand = true, ClipText = true };
         _copyFrom = new OptionButton { MinWidth = 140 };
         _pairRow = BuildSides();
         _shapeCard = BuildShape();
-        _openStudio = new Button { Text = Loc.GetString("wg-visor-open-studio"), ToolTip = Loc.GetString("wg-visor-open-studio-tooltip") };
+        _openStudio = new Button { Text = Loc.GetString("wg-visor-open-studio"), ToolTip = Loc.GetString("wg-visor-open-studio-tooltip", _kind) };
         _openStudio.OnPressed += _ => OnOpenStudio?.Invoke();
         _drawnCard = Card(
             Row(Heading("wg-visor-shape"), _openStudio),
-            new RichTextLabel { Text = Loc.GetString("wg-visor-drawn"), HorizontalExpand = true });
-        var body = Column(BuildFace(), _shapeCard, _drawnCard, BuildScreen());
-        body.SeparationOverride = 8;
-        _scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Children = { body } };
-        AddChild(_scroll);
+            new RichTextLabel { Text = Loc.GetString("wg-visor-drawn", _kind), HorizontalExpand = true });
+        var cards = Column(BuildFace(), _shapeCard, _drawnCard, BuildScreen());
+        cards.SeparationOverride = 8;
+        _cards = cards;
+        var scrolled = Column(_top, _cards);
+        scrolled.SeparationOverride = 8;
+        _scrolled = scrolled;
+        AddChild(new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, Children = { _scrolled } });
         Sync();
+    }
+
+    /// <summary>Keeps the moods above what scrolls, or has them scroll along where that would leave no room for the rest.</summary>
+    private void PinMoods()
+    {
+        var pinned = Size.Y >= PinnedHeight;
+        if (pinned == (_top.Parent == this))
+            return;
+
+        _top.Orphan();
+        if (pinned)
+            AddChild(_top);
+        else
+            _scrolled.AddChild(_top);
+        _top.SetPositionFirst();
     }
 
     /// <summary>Shows a character's visor.</summary>
     /// <param name="on">What gives it its outline.</param>
+    /// <param name="head">The head of the species it is on, if that has a place for it.</param>
     /// <param name="body">The custom body it is on, if that is here.</param>
-    public void SetVisor(string code, Color skin, WGVisorBase on, WGVisorBody? body)
+    public void SetVisor(string code, Color skin, WGVisorBase on, WGVisorHeadPrototype? head, WGVisorBody? body)
     {
         _skin = skin;
         _base = on;
+        _head = head;
         _body = body;
-        _note.Text = Loc.GetString(on == WGVisorBase.None ? "wg-visor-note-body" : "wg-visor-note");
+        _note.Text = Loc.GetString(on switch
+        {
+            WGVisorBase.None => "wg-visor-note-body",
+            WGVisorBase.Bare => "wg-visor-note-head",
+            _ => "wg-visor-note",
+        }, _kind);
         // What comes back after a change here is what this already shows.
         if (code != _code)
         {
@@ -150,6 +193,7 @@ public sealed partial class WGVisorEditor : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+        PinMoods();
         if (_previewIn is not { } left)
             return;
 
@@ -161,11 +205,17 @@ public sealed partial class WGVisorEditor : BoxContainer
         OnPreview?.Invoke(Mood);
     }
 
+    /// <summary>What a new one looks like on this species.</summary>
+    private WGVisorDesign Fresh()
+    {
+        return WGVisorCode.Read(_start, _prototypes) ?? new WGVisorDesign();
+    }
+
     private void SwitchOwn(bool on)
     {
         if (on)
         {
-            _design = _kept ?? new WGVisorDesign();
+            _design = _kept ?? Fresh();
         }
         else
         {
@@ -181,7 +231,7 @@ public sealed partial class WGVisorEditor : BoxContainer
         if (_design == null)
             return;
 
-        _design = new WGVisorDesign();
+        _design = Fresh();
         Save();
     }
 
@@ -228,11 +278,12 @@ public sealed partial class WGVisorEditor : BoxContainer
         _syncing = true;
         _own.Pressed = _design != null;
         _reset.Disabled = _design == null;
-        _scroll.Visible = _design != null;
-        _shapeCard.Visible = _base == WGVisorBase.Head;
+        _cards.Visible = _design != null;
+        _shapeCard.Visible = _base is WGVisorBase.Head or WGVisorBase.Bare;
         _drawnCard.Visible = !_shapeCard.Visible;
         _openStudio.Visible = OnOpenStudio != null;
-        _view.Show(_design, _mood, _skin, _body);
+        _view.Visible = _base != WGVisorBase.Bare;
+        _view.Show(_design, _mood, _skin, _head, _body);
         foreach (var (mood, button, icon) in _moodButtons)
         {
             button.Pressed = mood == _mood;
@@ -244,6 +295,8 @@ public sealed partial class WGVisorEditor : BoxContainer
         {
             _faceState.Text = StateOf(design);
             var part = design.FaceOf(_mood, _prototypes).Part(_part);
+            // At rest it moves as the screen does.
+            _motionRow.Visible = _mood != _moods[0];
             _pairRow.Visible = part.Pair && !part.Even;
             _second &= _pairRow.Visible;
             for (var i = 0; i < _partButtons.Count; i++)
@@ -290,7 +343,8 @@ public sealed partial class WGVisorEditor : BoxContainer
 
     private Control BuildMoods()
     {
-        var grid = new GridContainer { Columns = 13, HSeparationOverride = 2, VSeparationOverride = 2, HorizontalAlignment = HAlignment.Center };
+        var grid = Flow(2);
+        grid.Justification = WrapContainer.ItemJustification.Center;
         foreach (var mood in _moods)
         {
             var icon = WGFontAwesome.Label(mood.Icon, 14);
@@ -335,7 +389,7 @@ public sealed partial class WGVisorEditor : BoxContainer
         reset.OnPressed += _ => Edit(design => design.Faces.Remove(_mood.ID));
         _syncs.Add(design => reset.Disabled = !design.Faces.ContainsKey(_mood.ID));
 
-        var parts = Row();
+        var parts = Flow(8);
         for (var i = 0; i < WGVisorFace.PartCount; i++)
         {
             var part = i;
@@ -351,7 +405,7 @@ public sealed partial class WGVisorEditor : BoxContainer
         var glyphs = Column(GlyphButton(string.Empty, new List<string>(), Loc.GetString("wg-visor-glyph-none")));
         foreach (var group in Enum.GetValues<WGVisorGlyphGroup>())
         {
-            var grid = new GridContainer { Columns = 14, HSeparationOverride = 2, VSeparationOverride = 2 };
+            var grid = Flow(2);
             foreach (var glyph in _prototypes.EnumeratePrototypes<WGVisorGlyphPrototype>().Where(glyph => glyph.Group == group).OrderBy(glyph => glyph.Order))
             {
                 grid.AddChild(GlyphButton(glyph.ID, glyph.Rows, Loc.GetString(glyph.Name)));
@@ -360,11 +414,13 @@ public sealed partial class WGVisorEditor : BoxContainer
             glyphs.AddChild(grid);
         }
 
+        _motionRow = BuildMotion();
         return Card(
             Row(_faceTitle, _faceState),
-            Row(FieldLabel("wg-visor-copy-from"), _copyFrom, copy, reset),
+            Flow(8, FieldLabel("wg-visor-copy-from"), _copyFrom, copy, reset),
             parts,
-            Row(
+            Flow(
+                8,
                 PartCheck("wg-visor-pair", part => part.Pair, (part, on) => part.Pair = on),
                 PartCheck("wg-visor-even", part => part.Even, (part, on) => part.Even = on),
                 PartCheck("wg-visor-part-glow", part => part.Glow, (part, on) => part.Glow = on)),
@@ -383,7 +439,71 @@ public sealed partial class WGVisorEditor : BoxContainer
             OwnColor("wg-visor-face-screen",
                 design => design.FaceOf(_mood, _prototypes).Screen,
                 design => design.Screen,
-                color => EditFace(face => face.Screen = color)));
+                color => EditFace(face => face.Screen = color)),
+            _motionRow);
+    }
+
+    /// <summary>The idle animation of the mood shown, for one that has its own.</summary>
+    private Control BuildMotion()
+    {
+        var own = new CheckBox { Name = "OwnMotion", Text = Loc.GetString("wg-visor-face-idle"), ToolTip = Loc.GetString("wg-visor-face-idle-tooltip") };
+        own.OnToggled += args => EditFace(face => face.Motion = args.Pressed ? _design!.MotionOf(_mood, _prototypes) : null);
+        var controls = MotionControls("Face", design => design.MotionOf(_mood, _prototypes), (_, motion) => EditFace(face => face.Motion = motion), true);
+        _syncs.Add(design =>
+        {
+            own.Pressed = design.FaceOf(_mood, _prototypes).Motion != null;
+            controls.Visible = own.Pressed;
+        });
+        return Column(own, controls);
+    }
+
+    /// <summary>What a screen does while nothing happens, how fast and how much of it.</summary>
+    /// <param name="edits">Whether setting it already goes through an edit of its own.</param>
+    private Control MotionControls(string name, Func<WGVisorDesign, WGVisorMotion> get, Action<WGVisorDesign, WGVisorMotion> set, bool edits = false)
+    {
+        var idle = new OptionButton { Name = $"{name}Idle", MinWidth = 160, ToolTip = Loc.GetString("wg-visor-idle-tooltip") };
+        foreach (var kind in Enum.GetValues<WGVisorIdle>())
+        {
+            idle.AddItem(Loc.GetString($"wg-visor-idle-{kind.ToString().ToLowerInvariant()}"), (int) kind);
+        }
+
+        idle.OnItemSelected += args => Set(motion => motion with { Idle = (WGVisorIdle) args.Id });
+        var speed = Steps("wg-visor-speed", motion => motion.Speed, (motion, value) => motion with { Speed = value });
+        var strength = Steps("wg-visor-strength", motion => motion.Strength, (motion, value) => motion with { Strength = value });
+        _syncs.Add(design =>
+        {
+            var motion = get(design);
+            idle.SelectId((int) motion.Idle);
+            speed.Visible = strength.Visible = motion.Idle != WGVisorIdle.None;
+        });
+        return Column(Row(FieldLabel("wg-visor-idle"), idle), speed, strength);
+
+        void Set(Func<WGVisorMotion, WGVisorMotion> change)
+        {
+            if (_syncing || _design == null)
+                return;
+
+            var motion = change(get(_design));
+            if (edits)
+                set(_design, motion);
+            else
+                Edit(design => set(design, motion));
+        }
+
+        Control Steps(string text, Func<WGVisorMotion, int> value, Func<WGVisorMotion, int, WGVisorMotion> put)
+        {
+            var row = Flow(8, FieldLabel(text));
+            for (var i = 1; i <= StepButtons; i++)
+            {
+                var step = i;
+                var button = Choice($"{text}-{i}", () => Set(motion => put(motion, step)));
+                button.Name = $"{name}{text}-{i}";
+                _syncs.Add(design => button.Pressed = value(get(design)) == step);
+                row.AddChild(button);
+            }
+
+            return row;
+        }
     }
 
     private WGVisorPart Part(WGVisorDesign design)
@@ -393,7 +513,7 @@ public sealed partial class WGVisorEditor : BoxContainer
 
     private Control BuildSides()
     {
-        var row = Row();
+        var row = Flow(8);
         foreach (var second in new[] { false, true })
         {
             var button = Choice(second ? "wg-visor-second" : "wg-visor-first", () =>
@@ -424,7 +544,7 @@ public sealed partial class WGVisorEditor : BoxContainer
 
     private Control BuildShape()
     {
-        var outlines = new GridContainer { Columns = 14, HSeparationOverride = 2, VSeparationOverride = 2 };
+        var outlines = Flow(2);
         foreach (var outline in _prototypes.EnumeratePrototypes<WGVisorOutlinePrototype>().OrderBy(outline => outline.Order))
         {
             var button = new WGVisorShapeButton(WGVisorShapeButton.RowsOf(outline), Loc.GetString(outline.Name)) { Name = outline.ID };
@@ -436,14 +556,15 @@ public sealed partial class WGVisorEditor : BoxContainer
         var reset = new Button { Text = Loc.GetString("wg-visor-shape-reset") };
         reset.OnPressed += _ => Edit(design =>
         {
-            design.Outline = WGVisorDesign.DefaultOutline;
-            design.Width = WGVisorDesign.WidthRange.Default;
-            design.Height = WGVisorDesign.HeightRange.Default;
-            design.Side = WGVisorDesign.SideRange.Default;
-            design.Drop = WGVisorDesign.DropRange.Default;
-            design.Tilt = WGVisorDesign.TiltRange.Default;
-            design.Curve = WGVisorDesign.CurveRange.Default;
-            design.Wrap = WGVisorDesign.WrapRange.Default;
+            var fresh = Fresh();
+            design.Outline = fresh.Outline;
+            design.Width = fresh.Width;
+            design.Height = fresh.Height;
+            design.Side = fresh.Side;
+            design.Drop = fresh.Drop;
+            design.Tilt = fresh.Tilt;
+            design.Curve = fresh.Curve;
+            design.Wrap = fresh.Wrap;
         });
 
         return Card(
@@ -460,19 +581,19 @@ public sealed partial class WGVisorEditor : BoxContainer
 
     private Control BuildScreen()
     {
-        var idle = new OptionButton { MinWidth = 160, ToolTip = Loc.GetString("wg-visor-idle-tooltip") };
-        foreach (var kind in Enum.GetValues<WGVisorIdle>())
+        var material = new OptionButton { Name = "Material", MinWidth = 160, ToolTip = Loc.GetString("wg-visor-material-tooltip") };
+        foreach (var kind in Enum.GetValues<WGVisorMaterial>())
         {
-            idle.AddItem(Loc.GetString($"wg-visor-idle-{kind.ToString().ToLowerInvariant()}"), (int) kind);
+            material.AddItem(Loc.GetString($"wg-visor-material-{kind.ToString().ToLowerInvariant()}"), (int) kind);
         }
 
-        idle.OnItemSelected += args => Edit(design => design.Idle = (WGVisorIdle) args.Id);
-        _syncs.Add(design => idle.SelectId((int) design.Idle));
+        material.OnItemSelected += args => Edit(design => design.Material = (WGVisorMaterial) args.Id);
+        _syncs.Add(design => material.SelectId((int) design.Material));
 
         var reset = new Button { Text = Loc.GetString("wg-visor-screen-reset") };
         reset.OnPressed += _ => Edit(design =>
         {
-            var fresh = new WGVisorDesign();
+            var fresh = Fresh();
             design.Screen = fresh.Screen;
             design.Face = fresh.Face;
             design.RimColor = fresh.RimColor;
@@ -483,11 +604,15 @@ public sealed partial class WGVisorEditor : BoxContainer
             design.Pixel = fresh.Pixel;
             design.Blink = fresh.Blink;
             design.Idle = fresh.Idle;
+            design.Speed = fresh.Speed;
+            design.Strength = fresh.Strength;
+            design.Material = fresh.Material;
             design.Glow = fresh.Glow;
         });
 
         return Card(
             Row(Heading("wg-visor-screen"), reset),
+            Row(FieldLabel("wg-visor-material"), material),
             ColorRow("wg-visor-screen-color", design => design.Screen, (design, color) => design.Screen = color),
             ColorRow("wg-visor-face-color", design => design.Face, (design, color) => design.Face = color),
             Check("wg-visor-mood-colors", design => design.MoodColors, (design, on) => design.MoodColors = on),
@@ -496,10 +621,14 @@ public sealed partial class WGVisorEditor : BoxContainer
             SliderRow("wg-visor-shine", WGVisorDesign.ShineRange, design => design.Shine, (design, value) => design.Shine = value),
             SliderRow("wg-visor-scanlines", WGVisorDesign.ScanlineRange, design => design.Scanlines, (design, value) => design.Scanlines = value),
             SliderRow("wg-visor-pixel", WGVisorDesign.PixelRange, design => design.Pixel, (design, value) => design.Pixel = value),
-            Row(
+            Flow(
+                8,
                 Check("wg-visor-blink", design => design.Blink, (design, on) => design.Blink = on),
                 Check("wg-visor-glow", design => design.Glow, (design, on) => design.Glow = on)),
-            Row(FieldLabel("wg-visor-idle"), idle));
+            MotionControls(
+                "Rest",
+                design => new WGVisorMotion(design.Idle, design.Speed, design.Strength),
+                (design, motion) => (design.Idle, design.Speed, design.Strength) = motion));
     }
 
     private Control PartSlider(string text, WGVisorRange range, Func<WGVisorPart, int> get, Action<WGVisorPart, int> set, Func<int, string>? show = null)
@@ -589,7 +718,7 @@ public sealed partial class WGVisorEditor : BoxContainer
             picker.Visible = box.Pressed;
             picker.Color = get(design) ?? fallback(design);
         });
-        return Row(box, picker);
+        return Flow(8, box, picker);
     }
 
     private static Button Choice(string text, Action pick)
@@ -630,6 +759,18 @@ public sealed partial class WGVisorEditor : BoxContainer
         }
 
         return row;
+    }
+
+    /// <summary>A row that goes on below where it runs out of room.</summary>
+    private static WrapContainer Flow(int separation, params Control[] controls)
+    {
+        var flow = new WrapContainer { SeparationOverride = separation, CrossSeparationOverride = Math.Min(separation, 4), HorizontalExpand = true };
+        foreach (var control in controls)
+        {
+            flow.AddChild(control);
+        }
+
+        return flow;
     }
 
     private static BoxContainer Column(params Control[] controls)

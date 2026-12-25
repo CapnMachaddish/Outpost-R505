@@ -65,3 +65,52 @@
   - ScreenRainbowdiag
   - ScreenStatic
   - ScreenBlank
+
+# The same faults on a screen the player made (WGLiveScreen's lowChargeMood, rebootMood and shutdownMood). Without a name and a
+# label they are neither on the wheel nor in the editor.
+- type: wgVisorMood
+  id: WGVisorLowCharge
+  status: true
+  examine: wg-ipc-screen-examine-charge
+  icon: triangle-exclamation
+  order: 20
+  color: "#ff6a4d"
+  face:
+    screen: "#2b1206"
+    parts:
+    - shape: WGVisorGlyphBattery
+      drop: -1
+      color: "#ff6a4d"
+    - shape: WGVisorGlyphDots
+      drop: 4
+      color: "#ff6a4d"
+
+- type: wgVisorMood
+  id: WGVisorReboot
+  status: true
+  examine: wg-ipc-screen-examine-reboot
+  icon: hourglass
+  order: 21
+  color: "#8fd694"
+  face:
+    screen: "#0d1f16"
+    parts:
+    - shape: WGVisorGlyphHourglass
+      drop: -1
+      color: "#8fd694"
+    - shape: WGVisorGlyphDots
+      drop: 5
+      color: "#8fd694"
+
+- type: wgVisorMood
+  id: WGVisorShutdown
+  status: true
+  examine: wg-ipc-screen-examine-shutdown
+  icon: power-off
+  order: 22
+  color: "#5f82e6"
+  face:
+    screen: "#1b3fa8"
+    parts:
+    - shape: WGVisorGlyphPower
+      color: "#f2f4ff"

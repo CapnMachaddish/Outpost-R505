@@ -2,5 +2,6 @@
 - type: entity
   save: false
   name: Urist McBeeper
-  parent: [ BaseMobSynth, WGMachineBody ] # WOLFGATE(RaceIpc): readings, lines, the service record and maker kits
+  # WOLFGATE(RaceIpc): readings, lines, the service record and maker kits
+  parent: [ BaseMobSynth, WGSynthVisorBody, WGMachineBody ] # WOLFGATE(RaceProtogen): a visor its player can make
   id: MobSynth

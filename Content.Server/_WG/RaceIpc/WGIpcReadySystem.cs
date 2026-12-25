@@ -1,5 +1,7 @@
+using Content.Server._WG.RaceProtogen.Visor;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.RaceIpc;
+using Content.Shared._WG.RaceProtogen.Visor;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Cuffs.Components;
@@ -20,6 +22,9 @@ public sealed partial class WGIpcReadySystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private WGProtogenVisorSystem _visors = default!;
+
+    private static readonly EntProtoId MoodAction = "WGActionVisorMood";
 
     public override void Initialize()
     {
@@ -39,6 +44,10 @@ public sealed partial class WGIpcReadySystem : EntitySystem
         RemComp<WGPatchThroughComponent>(args.Mob);
         RemComp<WGServiceRecordComponent>(args.Mob);
         RemComp<WGIpcHabitComponent>(args.Mob);
+
+        // The screen its player made is how it looks, so that stays, with a wheel of moods only.
+        if (TryComp<WGProtogenVisorComponent>(args.Mob, out var visor) && visor.Action == null)
+            _visors.SetAction((args.Mob, visor), MoodAction);
     }
 
     /// <summary>Whether the body can't act now, with a popup that says why.</summary>

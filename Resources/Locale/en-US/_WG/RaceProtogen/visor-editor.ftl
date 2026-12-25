@@ -1,25 +1,71 @@
-# The Visor tab of the character creator.
-wg-visor-tab = Visor
-wg-visor-own = Make My Own Visor
-wg-visor-own-tooltip = It takes the place of your visor marking. Untick it to go back to the marking.
-wg-visor-note = Pick a mood below to see its face and change it. The preview of your character shows the same mood. Masks, helmets and cloaks hide the visor.
-wg-visor-note-body = Your custom body has no visor. In Character Studio, pick the part that is its screen and tick Visor. What you change here is saved until then.
-wg-visor-drawn = Drawn in Character Studio. The art of the visor part, seen from each side, is the outline of the screen.
+# The Visor tab of the character creator. For an IPC it is the Screen tab, and $kind is screen.
+wg-visor-tab = { $kind ->
+    [screen] Screen
+    *[visor] Visor
+}
+wg-visor-own = { $kind ->
+    [screen] Make My Own Screen
+    *[visor] Make My Own Visor
+}
+wg-visor-own-tooltip = { $kind ->
+    [screen] It takes the place of your screen marking. Untick it to go back to the marking.
+    *[visor] It takes the place of your visor marking. Untick it to go back to the marking.
+}
+wg-visor-note = { $kind ->
+    [screen] Pick a mood below to see its face and change it. The preview of your character shows the same mood. A reboot, low charge or a shutdown shows over any of them. Helmets and cloaks hide the screen.
+    *[visor] Pick a mood below to see its face and change it. The preview of your character shows the same mood. Masks, helmets and cloaks hide the visor.
+}
+wg-visor-note-body = { $kind ->
+    [screen] Your custom body has no screen. In Character Studio, pick the part that is its screen and tick Screen. What you change here is saved until then.
+    *[visor] Your custom body has no visor. In Character Studio, pick the part that is its screen and tick Visor. What you change here is saved until then.
+}
+wg-visor-note-head = This head has no screen. Pick a monitor head under Markings, in the chassis category, and your screen shows on it. What you change here is saved until then.
+wg-visor-drawn = { $kind ->
+    [screen] Drawn in Character Studio. The art of the screen part, seen from each side, is its outline.
+    *[visor] Drawn in Character Studio. The art of the visor part, seen from each side, is the outline of the screen.
+}
 wg-visor-open-studio = Open Character Studio
-wg-visor-open-studio-tooltip = Draw, move or resize the part of your custom body that is the visor.
-wg-visor-window = Visor
+wg-visor-open-studio-tooltip = { $kind ->
+    [screen] Draw, move or resize the part of your custom body that is the screen.
+    *[visor] Draw, move or resize the part of your custom body that is the visor.
+}
+wg-visor-window = { $kind ->
+    [screen] Screen
+    *[visor] Visor
+}
 
 # The visor of a custom body, in Character Studio.
-wg-visor-part = Visor
-wg-visor-studio = Visor
-wg-visor-studio-tooltip = This part's art becomes the outline of your visor's screen. Your faces show inside it and nowhere else. A body has one visor.
-wg-visor-studio-reason-kind = Only a decoration can be the visor.
-wg-visor-studio-reason-merge = This part is the visor. Untick Visor to merge it.
+wg-visor-part = { $kind ->
+    [screen] Screen
+    *[visor] Visor
+}
+wg-visor-studio = { $kind ->
+    [screen] Screen
+    *[visor] Visor
+}
+wg-visor-studio-tooltip = { $kind ->
+    [screen] This part's art becomes the outline of your screen. Your faces show inside it and nowhere else. A body has one screen.
+    *[visor] This part's art becomes the outline of your visor's screen. Your faces show inside it and nowhere else. A body has one visor.
+}
+wg-visor-studio-reason-kind = { $kind ->
+    [screen] Only a decoration can be the screen.
+    *[visor] Only a decoration can be the visor.
+}
+wg-visor-studio-reason-merge = { $kind ->
+    [screen] This part is the screen. Untick Screen to merge it.
+    *[visor] This part is the visor. Untick Visor to merge it.
+}
 wg-visor-studio-edit = Edit Faces and Screen
-wg-visor-studio-edit-tooltip = Opens the visor editor beside the studio. The dolls show what you change.
-wg-visor-studio-chip = Visor
-wg-body-rig-error-visors = The body has more than one visor.
-wg-body-rig-error-visor-kind = Only a decoration can be the visor.
+wg-visor-studio-edit-tooltip = { $kind ->
+    [screen] Opens the screen editor beside the studio. The dolls show what you change.
+    *[visor] Opens the visor editor beside the studio. The dolls show what you change.
+}
+wg-visor-studio-chip = { $kind ->
+    [screen] Screen
+    *[visor] Visor
+}
+wg-body-rig-error-visors = The body has more than one visor or screen.
+wg-body-rig-error-visor-kind = Only a decoration can be a visor or a screen.
 wg-visor-reset = Start Over
 wg-visor-reset-warning = This clears the shape, the screen and every face you made.
 wg-visor-percent = { $value }%
@@ -60,6 +106,8 @@ wg-visor-part-drop = Up or Down
 wg-visor-turn = Turn
 wg-visor-part-color = Own Color for This Part
 wg-visor-face-screen = Own Screen Color in This Mood
+wg-visor-face-idle = Own Animation in This Mood
+wg-visor-face-idle-tooltip = Without one, the screen moves as it does at rest.
 
 # The shape card.
 wg-visor-shape = Shape
@@ -75,23 +123,38 @@ wg-visor-curve = Curve
 # The screen card.
 wg-visor-screen = Screen
 wg-visor-screen-reset = Reset Screen
+wg-visor-material = Material
+wg-visor-material-tooltip = What the screen is made of. Shine sets how much of it shows.
+wg-visor-material-glass = Glass
+wg-visor-material-nanites = Nanites
+wg-visor-material-tube = Old Tube
+wg-visor-material-matrix = Lamp Matrix
+wg-visor-material-hologram = Hologram
 wg-visor-screen-color = Screen Color
 wg-visor-face-color = Face Color
 wg-visor-mood-colors = Moods Change the Face Color
 wg-visor-rim-color = Rim Color
 wg-visor-rim = Rim
-wg-visor-shine = Glass Shine
+wg-visor-shine = Shine
 wg-visor-scanlines = Scanlines
 wg-visor-pixel = Pixel Size
 wg-visor-blink = Blinks
 wg-visor-glow = The Whole Screen Glows
-wg-visor-idle = At Rest It
+wg-visor-idle = Animation
 wg-visor-idle-tooltip = Nothing moves or blinks for people who use reduced motion.
 wg-visor-idle-none = Stays Still
 wg-visor-idle-breathe = Dims and Brightens
 wg-visor-idle-bob = Bobs Up and Down
 wg-visor-idle-sway = Sways Left and Right
 wg-visor-idle-scan = Runs a Line Down
+wg-visor-speed = Speed
+wg-visor-speed-1 = Slow
+wg-visor-speed-2 = Normal
+wg-visor-speed-3 = Fast
+wg-visor-strength = Strength
+wg-visor-strength-1 = Slight
+wg-visor-strength-2 = Normal
+wg-visor-strength-3 = Strong
 
 # Outlines.
 wg-visor-outline-classic = Classic
@@ -104,6 +167,8 @@ wg-visor-outline-slit = Slit
 wg-visor-outline-hourglass = Hourglass
 wg-visor-outline-fork = Fork
 wg-visor-outline-brow = Brow
+wg-visor-outline-tube = Rounded Tube
+wg-visor-outline-letterbox = Letterbox
 
 # Glyphs.
 wg-visor-glyph-none = Nothing
@@ -153,3 +218,10 @@ wg-visor-glyph-doze = Z
 wg-visor-glyph-whiskers = Whiskers
 wg-visor-glyph-signal = Signal
 wg-visor-glyph-triangle = Triangle
+wg-visor-glyph-prompt = Prompt
+wg-visor-glyph-cursor = Cursor
+wg-visor-glyph-hourglass = Hourglass
+wg-visor-glyph-battery = Battery
+wg-visor-glyph-power = Power Sign
+wg-visor-glyph-trace = Pulse Trace
+wg-visor-glyph-static = Static

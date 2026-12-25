@@ -1,7 +1,7 @@
 - type: entity
   id: WGActionLiveScreen
   name: Change Screen
-  description: Put another face on your screen. Reboots, low charge and shutdowns show there by themselves, and you can't turn those off.
+  description: Put a picture on your screen, or hold a mood on one you made in the character creator. Reboots, low charge and shutdowns show there by themselves, and you can't turn those off.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction

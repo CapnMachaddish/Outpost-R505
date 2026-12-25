@@ -62,7 +62,7 @@ public sealed partial class WGProtogenVisorSystem
         {
             SetOwnLayer((uid, sprite), key, rsi, sprite.AllLayers.Count());
             _sprite.LayerSetColor((uid, sprite), key, tint);
-            _sprite.LayerSetVisible((uid, sprite), key, true);
+            _sprite.LayerSetVisible((uid, sprite), key, rsi != null);
         }
     }
 }

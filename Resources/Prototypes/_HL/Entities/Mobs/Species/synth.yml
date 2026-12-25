@@ -298,7 +298,7 @@
     - Humanoid # WOLFGATE(Chimera): every other playable species has it; Letoferol only turns Humanoid-tagged mobs
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: [ BaseSpeciesDummy, WGSynthVisorBody ] # WOLFGATE(RaceProtogen): the visor its player made shows in the creator
   id: MobSynthDummy
   name: Synth Dummy
   categories: [ HideSpawnMenu ]

@@ -214,7 +214,7 @@
 - type: entity
   save: false
   name: Urist McPositronic
-  parent: MobHumanDummy
+  parent: [ MobHumanDummy, WGIpcScreenBody ] # WOLFGATE(RaceIpc): the screen its player made shows in the creator
   id: MobIPCDummy
   categories: [ HideSpawnMenu ] # Goobstation
   description: A dummy IPC meant to be used in character setup.

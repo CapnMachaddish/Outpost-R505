@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the shapes of the Protogen visor editor to Resources/Prototypes/_WG/RaceProtogen/visor_shapes.yml.
+"""Writes the shapes of the visor editor to Resources/Prototypes/_WG/RaceProtogen/visor_shapes.yml.
 
 The outlines are half widths from top to bottom. The glyphs are small pixel shapes, drawn here by formula or as the rows
-below. The masks say which pixels are head in the front and right side view; they are read from the Protogen head sprite.
-All of it is original to Wolfgate, but for the outline of the head.
+below. The masks say which pixels are head in the front and right side view; they are read from the sprites of the heads
+that have a visor or a screen. All of it is original to Wolfgate, but for the outlines of the heads.
 
     python Tools/_WG/RaceProtogen/gen_visor.py            # needs Pillow and the textures
     python Tools/_WG/RaceProtogen/gen_visor.py --check    # fails if the file is out of date
@@ -14,8 +14,37 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-HEAD = ROOT / "Resources/Textures/_Mono/Mobs/Species/Protogen/parts.rsi/head_m.png"
+TEXTURES = ROOT / "Resources/Textures"
 OUT = ROOT / "Resources/Prototypes/_WG/RaceProtogen/visor_shapes.yml"
+
+# The heads that can have a visor. Lengths are in half pixels of the body, from 8 pixels left of the sprite's edge and its top:
+# "center" and "half" are where a visor of 100% is in front and half of how large, "side" is how far it runs back along the
+# head, where its middle is and half of how high. "spread" is how far apart the parts of a face are there, 1 being as far as on
+# the Protogen's. "margin" is how far it can stand out, and nothing is drawn under "rows".
+CYBER = "_EinsteinEngines/Mobs/Species/Cybernetics"
+
+
+def monitor(name, middle, *sprites):
+    """An IPC's monitor. The glass of all of them is five pixels wide and high, and only its edge shows from the side."""
+    return name, sprites, dict(center=(15, middle), half=(5, 5), side=(2, middle, 5), spread=(0.8, 0.85), margin=0, rows=(middle + 7) // 2)
+
+
+HEADS = [
+    ("Protogen", ["_Mono/Mobs/Species/Protogen/parts.rsi/head_m"],
+     dict(center=(15, 14), half=(7, 6), side=(14, 15, 7), spread=(1, 1), margin=1, rows=16)),
+    ("Synth", ["_HL/Mobs/Species/Synth/parts.rsi/head", "_HL/Mobs/Customization/Synth/snout.rsi/nose",
+               "_HL/Mobs/Customization/Synth/snout.rsi/chin"],
+     dict(center=(15, 14), half=(8, 4), side=(13, 14, 4), spread=(1, 0.75), margin=0, rows=16)),
+    monitor("Ipc", 15, "_EinsteinEngines/Mobs/Species/IPC/parts.rsi/head_m"),
+    monitor("Bishop", 15, f"{CYBER}/bishop/bishop_monitor.rsi/head", f"{CYBER}/bishop/bishop_monitor.rsi/head-2"),
+    monitor("Hesphiastos", 15, f"{CYBER}/hesphiastos/hesphiastos_monitor.rsi/head-1",
+            f"{CYBER}/hesphiastos/hesphiastos_monitor.rsi/head-2"),
+    monitor("Morpheus", 15, f"{CYBER}/morpheus/morpheus_main.rsi/head"),
+    monitor("Shellguard", 13, f"{CYBER}/shellguard/shellguard_monitor.rsi/head-1",
+            f"{CYBER}/shellguard/shellguard_monitor.rsi/head-2"),
+    monitor("Wardtakahashi", 15, f"{CYBER}/wardtakahashi/wardtakahashi_monitor.rsi/head"),
+    monitor("Xion", 13, f"{CYBER}/xion/xion_monitor.rsi/head-1", f"{CYBER}/xion/xion_monitor.rsi/head-2"),
+]
 
 # Half widths of the visor from top to bottom, and of a gap in the middle.
 OUTLINES = [
@@ -29,6 +58,8 @@ OUTLINES = [
     ("Hourglass", [1, 0.95, 0.75, 0.75, 0.95, 1], None),
     ("Fork", [0.8, 1, 1, 1, 0.95, 0.8], [0, 0, 0, 0, 0.2, 0.4]),
     ("Brow", [0.6, 0.9, 1, 1, 0, 0], None),
+    ("Tube", [0.8, 1, 1, 1, 1, 1, 1, 0.8], None),
+    ("Letterbox", [0, 1, 1, 1, 1, 0], None),
 ]
 
 # Glyphs as rows. Those drawn by formula are added below.
@@ -65,6 +96,12 @@ ROWS = {
     "Doze": ["####", "..#.", ".#..", "####"],
     "Whiskers": ["###", "...", "###"],
     "Signal": ["....#", "..#.#", "#.#.#"],
+    "Prompt": ["#.....", ".#....", "..#...", ".#....", "#..###"],
+    "Hourglass": ["#####", ".###.", "..#..", ".#.#.", "#####"],
+    "Battery": ["#######.", "#.....##", "##....##", "##....##", "#######."],
+    "Power": ["..#..", "#.#.#", "#.#.#", "#...#", ".###."],
+    "Trace": ["..#.....", "..#.....", "##.#.###", "...#....", "...#...."],
+    "Static": ["#.##.#", ".#..#.", "##.#.#", "..#.#.", "#.#..#"],
 }
 
 ORDER = [
@@ -72,7 +109,8 @@ ORDER = [
              "Angled", "Sleepy", "Half", "Squint", "Cross", "Plus", "Heart", "Star", "Spiral"]),
     ("Mouth", ["Smile", "Frown", "Flat", "Open", "Grin", "Fangs", "Cat", "Wobble", "Zigzag", "Dots"]),
     ("Extra", ["Blush", "Drop", "Sparkle", "Bolt", "Exclaim", "Question", "Note", "Brow", "Chevron", "Bars", "Moon",
-               "Doze", "Whiskers", "Signal", "Triangle"]),
+               "Doze", "Whiskers", "Signal", "Triangle", "Prompt", "Cursor", "Hourglass", "Battery", "Power", "Trace",
+               "Static"]),
 ]
 
 
@@ -105,17 +143,20 @@ def glyphs():
         "Flat": plot(6, 1, lambda x, y: True),
         "Open": ellipse(4, 3),
         "Triangle": plot(5, 3, lambda x, y: abs(x) <= (y + 1.3) / 2),
+        "Cursor": plot(3, 5, lambda x, y: True),
     })
     for rows in made.values():
         assert len({len(row) for row in rows}) == 1 and "#" in "".join(rows)
     return made
 
 
-def mask(image, facing):
-    """The head in one facing, as 16 rows of 16 pixels that start 8 from the left."""
+def mask(sheets, facing, count):
+    """The head in one facing, as 16 rows of 16 pixels that start 8 from the left, of which the first count are used."""
     left, top = facing % 2 * 32 + 8, facing // 2 * 32
-    alpha = image.convert("RGBA").getchannel("A")
-    return ["".join("#" if alpha.getpixel((left + x, top + y)) else "." for x in range(16)) for y in range(16)]
+    return [
+        "".join("#" if y < count and any(sheet.getpixel((left + x, top + y)) for sheet in sheets) else "." for x in range(16))
+        for y in range(16)
+    ]
 
 
 def number(value):
@@ -130,15 +171,27 @@ def rows_of(name, rows, indent="  "):
     return [f"{indent}{name}:"] + [f'{indent}- "{row}"' for row in rows]
 
 
-def build(head):
+def alphas(textures, sprites):
     from PIL import Image
 
-    with Image.open(head) as image:
-        front, side = mask(image, 0), mask(image, 2)
+    sheets = []
+    for sprite in sprites:
+        with Image.open(textures / f"{sprite}.png") as image:
+            sheets.append(image.convert("RGBA").getchannel("A"))
+    return sheets
 
+
+def build(textures):
     lines = ["# Written by Tools/_WG/RaceProtogen/gen_visor.py. Change the shapes there.", ""]
-    lines += ["- type: wgVisorHead", "  id: WGVisorHeadProtogen"]
-    lines += rows_of("front", front) + rows_of("side", side) + [""]
+    for name, sprites, place in HEADS:
+        sheets = alphas(textures, sprites)
+        length, middle, half = place["side"]
+        lines += ["- type: wgVisorHead", f"  id: WGVisorHead{name}"]
+        lines += [f"  {key}: {place[key][0]}, {place[key][1]}" for key in ("center", "half", "spread")]
+        lines += [f"  sideMiddle: {middle}", f"  sideHalf: {half}", f"  sideLength: {length}", f"  margin: {place['margin']}"]
+        for key, facing in (("front", 0), ("side", 2)):
+            lines += rows_of(key, mask(sheets, facing, place["rows"]))
+        lines += [""]
     for name, rows, gap in OUTLINES:
         lines += ["- type: wgVisorOutline", f"  id: WGVisorOutline{name}", f"  name: wg-visor-outline-{name.lower()}",
                   f"  order: {[outline[0] for outline in OUTLINES].index(name)}", f"  rows: {listed(rows)}"]
@@ -159,10 +212,10 @@ def build(head):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="only say whether the file is up to date")
-    parser.add_argument("--head", type=pathlib.Path, default=HEAD, help="the head sprite the masks are read from")
+    parser.add_argument("--textures", type=pathlib.Path, default=TEXTURES, help="the folder the head sprites are read from")
     args = parser.parse_args()
 
-    text = build(args.head)
+    text = build(args.textures)
     if args.check:
         if OUT.read_text(encoding="utf-8") != text:
             sys.exit(f"{OUT} is out of date; run {pathlib.Path(__file__).name}")

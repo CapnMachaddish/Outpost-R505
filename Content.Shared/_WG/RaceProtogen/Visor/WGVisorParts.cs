@@ -60,7 +60,8 @@ public static class WGVisorParts
     /// Whether masks or headgear cover the visor of a custom body. What the body draws nowhere covers nothing, and neither
     /// does headgear on a visor that is elsewhere.
     /// </summary>
-    public static bool IsUnderHeadgear(BodyRigData rig, int part, HumanoidAppearanceComponent humanoid)
+    /// <param name="coveredBy">Where something has to be worn to cover it.</param>
+    public static bool IsUnderHeadgear(BodyRigData rig, int part, HumanoidAppearanceComponent humanoid, SlotFlags coveredBy)
     {
         if (!humanoid.HiddenLayers.TryGetValue(HumanoidVisualLayers.Snout, out var slots) || !IsOnFace(rig, part))
             return false;
@@ -71,7 +72,7 @@ public static class WGVisorParts
         if (rig.GetAnchor(BodyRigAnchorSlot.Mask)?.Hidden == true)
             unseen |= SlotFlags.MASK;
 
-        return (slots & ~unseen) != SlotFlags.NONE;
+        return (slots & coveredBy & ~unseen) != SlotFlags.NONE;
     }
 
     /// <summary>Whether a garment in a slot is drawn over the visor, as it is over the limb a part under clothing lies on.</summary>

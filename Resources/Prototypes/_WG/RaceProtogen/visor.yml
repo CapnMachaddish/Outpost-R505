@@ -1,7 +1,7 @@
 - type: entity
   id: WGActionVisorMood
   name: Hold a Mood
-  description: Hold a mood on your visor, or blank it to hide what you feel. Without a blank visor, a laugh, a cry, a scream or a growl shows by itself for a few seconds.
+  description: Hold a mood on your face, or blank it to hide what you feel. Unless it is blank, a laugh, a cry, a scream or a growl shows by itself for a few seconds.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
@@ -13,7 +13,7 @@
     iconColor: "#86d6cc"
     event: !type:WGVisorMoodActionEvent
 
-# The moods a visor can show. One with a name is on the wheel, in this order. One with a label has a face in the visor editor;
+# The moods a visor or a screen can show. One with a name is on the wheel, in this order. One with a label has a face in the visor editor;
 # "face" is the one it starts with there: the eyes, the mouth and two extras.
 - type: wgVisorMood
   id: WGVisorRest

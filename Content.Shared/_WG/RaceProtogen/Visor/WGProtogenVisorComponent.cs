@@ -1,5 +1,7 @@
 using Content.Shared.Actions;
+using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared.Inventory;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -7,14 +9,15 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.RaceProtogen.Visor;
 
 /// <summary>
-/// A visor that shows a feeling. What it shows is kept here and drawn over the visor marking, so the marking itself and
-/// the saved character never change.
+/// A visor or a screen for a face that shows a feeling. What it shows is kept here and drawn over the marking, so the marking
+/// itself and the saved character never change.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class WGProtogenVisorComponent : Component
 {
+    /// <summary>What opens the wheel of moods, or null where something else does.</summary>
     [DataField]
-    public EntProtoId Action = "WGActionVisorMood";
+    public EntProtoId? Action = "WGActionVisorMood";
 
     [ViewVariables]
     public EntityUid? ActionEntity;
@@ -23,9 +26,47 @@ public sealed partial class WGProtogenVisorComponent : Component
     [DataField]
     public Dictionary<ProtoId<MarkingPrototype>, WGVisorArt> Art = new();
 
-    /// <summary>The head that a visor the player made is cut to.</summary>
+    /// <summary>What the player reads it called.</summary>
     [DataField]
-    public ProtoId<WGVisorHeadPrototype> Head = "WGVisorHeadProtogen";
+    public WGVisorKind Kind;
+
+    /// <summary>
+    /// Whether there is none until its player makes one. Without it no mood is held or shown, and the marking stays as it is.
+    /// </summary>
+    [DataField]
+    public bool Optional;
+
+    /// <summary>The markings that one the player made takes the place of, besides those in <see cref="Art"/>.</summary>
+    [DataField]
+    public HashSet<ProtoId<MarkingPrototype>> Replaces = new();
+
+    /// <summary>The head that a visor the player made is cut to, or null for a species whose heads differ.</summary>
+    [DataField]
+    public ProtoId<WGVisorHeadPrototype>? Head;
+
+    /// <summary>Those heads, by the marking each is drawn with. One that isn't here has nothing to show a visor on.</summary>
+    [DataField]
+    public Dictionary<ProtoId<MarkingPrototype>, ProtoId<WGVisorHeadPrototype>> Heads = new();
+
+    /// <summary>The layer it is drawn above. It is hidden with the snout, as what covers a face does that.</summary>
+    [DataField]
+    public HumanoidVisualLayers Layer = HumanoidVisualLayers.Snout;
+
+    /// <summary>Where something has to be worn to cover it.</summary>
+    [DataField]
+    public SlotFlags CoveredBy = SlotFlags.All;
+
+    /// <summary>The markings it is drawn above.</summary>
+    [DataField]
+    public List<MarkingCategories> Above = new() { MarkingCategories.Snout };
+
+    /// <summary>Whether whatever hides a face covers it too, also where its layer is still drawn.</summary>
+    [DataField]
+    public bool HiddenWithFace = true;
+
+    /// <summary>The one a player starts with in the editor, as <see cref="WGVisorCode"/> writes it. Empty for the usual.</summary>
+    [DataField]
+    public string Start = string.Empty;
 
     /// <summary>The face of a visor the player made while no mood is held. It is never sent.</summary>
     [DataField]
@@ -65,6 +106,10 @@ public sealed partial class WGProtogenVisorComponent : Component
     [ViewVariables]
     public TimeSpan ReactionUntil;
 
+    /// <summary>Whether what is worn over the face hides the visor by now, for one that is optional.</summary>
+    [ViewVariables]
+    public bool Hides;
+
     /// <summary>When another mood can be held.</summary>
     [ViewVariables]
     public TimeSpan NextMood;
@@ -72,6 +117,13 @@ public sealed partial class WGProtogenVisorComponent : Component
     /// <summary>When the visor can look different again.</summary>
     [ViewVariables]
     public TimeSpan NextLook;
+}
+
+/// <summary>What a visor is called. A screen is one in an old monitor.</summary>
+public enum WGVisorKind : byte
+{
+    Visor,
+    Screen,
 }
 
 /// <summary>Which sprite of a visor marking is the screen, and how much its dark art has to be lit for a colour to show.</summary>
@@ -108,12 +160,19 @@ public enum WGVisorEffect : byte
 [ByRefEvent]
 public record struct WGVisorLookEvent(WGVisorEffect Effect)
 {
+    /// <summary>What the body reports about itself. It goes over any mood until the cause is gone.</summary>
+    public ProtoId<WGVisorMoodPrototype>? Status;
+
     public void Show(WGVisorEffect effect)
     {
         if (effect > Effect)
             Effect = effect;
     }
 }
+
+/// <summary>Raised on a body that is about to hold a mood, or to let go of one. Anything else on its visor makes room.</summary>
+[ByRefEvent]
+public record struct WGVisorHoldAttemptEvent(bool Cancelled);
 
 /// <summary>Opens the wheel of moods on the owner's client.</summary>
 public sealed partial class WGVisorMoodActionEvent : InstantActionEvent;

@@ -1,3 +1,4 @@
+using Content.Shared._WG.RaceProtogen.Visor;
 using Content.Shared.Actions;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.GameStates;
@@ -19,7 +20,7 @@ public sealed partial class WGLiveScreenComponent : Component
     [ViewVariables]
     public EntityUid? ActionEntity;
 
-    /// <summary>The face its owner put up, or null for the one the character came with.</summary>
+    /// <summary>The picture its owner put up, or null for the one the character came with or the mood their own screen shows.</summary>
     [DataField, AutoNetworkedField]
     public ProtoId<MarkingPrototype>? Face;
 
@@ -35,6 +36,16 @@ public sealed partial class WGLiveScreenComponent : Component
 
     [DataField]
     public ProtoId<MarkingPrototype> ShutdownFace = "ScreenBsod";
+
+    // The same on a screen the player made, or on that of a custom body.
+    [DataField]
+    public ProtoId<WGVisorMoodPrototype> LowChargeMood = "WGVisorLowCharge";
+
+    [DataField]
+    public ProtoId<WGVisorMoodPrototype> RebootMood = "WGVisorReboot";
+
+    [DataField]
+    public ProtoId<WGVisorMoodPrototype> ShutdownMood = "WGVisorShutdown";
 
     /// <summary>Share of a full cell under which the warning shows.</summary>
     [DataField]

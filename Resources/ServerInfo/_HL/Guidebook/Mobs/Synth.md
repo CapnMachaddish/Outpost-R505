@@ -37,6 +37,14 @@
   - Nanites function as the most effective means of treatment for Synth injuries, despite a [color=red]dangerous OD at >10.5 units[/color], and can be [color=yellow]created via chemistry[/color] using an [color=yellow]electrolysis[/color] machine. [color=red]Warning! Nanites are incredibly lethal to organic species and should be handled with extreme caution![/color]
   - Nanite fuel is a different reagent. It powers [color=yellow]nanite applicators[/color], repairs nothing when swallowed and [color=red]poisons whoever drinks it[/color], Synths included.
 
+  ## A Visor of Your Own
+
+  Your face can be a screen that shows how you feel. Open the Visor tab in the character creator and tick Make My Own Visor. Until you do, you keep the look you have.
+
+  - Draw its shape, pick what it is made of, and give each mood its eyes and mouth. It replaces your visor marking.
+  - [color=yellow]Hold a Mood[/color] puts one up, once every 3 seconds. A laugh, a cry, a scream or a growl shows for a few seconds by itself.
+  - It goes dark while you sleep or are knocked out. A mask or helmet over your face hides it.
+
   ## Chassis Fittings
 
   A Synth's chest holds three working parts no other machine person has. They are on the [color=yellow]FITTINGS[/color] tab of the chassis panel, and none of them works in another body.

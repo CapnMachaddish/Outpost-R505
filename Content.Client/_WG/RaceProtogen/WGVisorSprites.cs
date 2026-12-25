@@ -8,13 +8,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.RaceProtogen;
 
-/// <summary>A visor in one mood as two sprites: what is lit like the body, and what glows.</summary>
+/// <summary>A visor in one mood as two sprites: what is lit like the body, and what glows. One with nothing in it is null.</summary>
 /// <param name="detail">Pixels of the sprite for one of the body.</param>
 /// <param name="bytes">The size of its art.</param>
-public sealed class WGVisorSprite(RSI lit, RSI glow, int detail, long bytes)
+public sealed class WGVisorSprite(RSI? lit, RSI? glow, int detail, long bytes)
 {
-    public readonly RSI Lit = lit;
-    public readonly RSI Glow = glow;
+    public readonly RSI? Lit = lit;
+    public readonly RSI? Glow = glow;
     public readonly int Detail = detail;
     public readonly long Bytes = bytes;
 
@@ -31,7 +31,11 @@ public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResource
     /// <summary>The one state of each sprite.</summary>
     public const string State = "visor";
 
-    private const int MaxKept = 128;
+    /// <summary>
+    /// A few moods each for a crowd. One on a head has at most two sheets of 150 KB, so the bytes below are reached first only
+    /// when most of them move.
+    /// </summary>
+    private const int MaxKept = 256;
 
     /// <summary>The most bytes of art kept. Those shown last stay, however large.</summary>
     private const long MaxBytes = 48 * 1024 * 1024;
@@ -55,7 +59,7 @@ public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResource
     }
 
     /// <summary>
-    /// The sprite of a visor in a mood on a Protogen's own head, null for a line that isn't a visor. False when it has to be
+    /// The sprite of a visor in a mood on the head of a species, null for a line that isn't a visor. False when it has to be
     /// made and another one was since the screen was last drawn.
     /// </summary>
     /// <param name="now">Whether it is made all the same.</param>
@@ -114,15 +118,51 @@ public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResource
 
     private WGVisorSprite? Load(WGVisorPicture picture, int detail)
     {
+        RSI? lit = null, glow = null;
         var bytes = 0L;
-        foreach (var sheet in picture.Lit)
+        // A screen that glows as a whole has nothing for the other sprite, and so takes half as much.
+        if (HasPixels(picture.Lit))
         {
-            bytes += sheet.Length * 2;
+            if ((lit = Load(picture.Size, picture.Lit, picture.Delays)) == null)
+                return null;
+
+            bytes += BytesOf(picture.Lit);
         }
 
-        return Load(picture.Size, picture.Lit, picture.Delays) is { } lit && Load(picture.Size, picture.Glow, picture.Delays) is { } glow
-            ? new WGVisorSprite(lit, glow, detail, bytes)
-            : null;
+        if (HasPixels(picture.Glow))
+        {
+            if ((glow = Load(picture.Size, picture.Glow, picture.Delays)) == null)
+                return null;
+
+            bytes += BytesOf(picture.Glow);
+        }
+
+        return new WGVisorSprite(lit, glow, detail, bytes);
+    }
+
+    private static bool HasPixels(List<byte[]> frames)
+    {
+        foreach (var frame in frames)
+        {
+            for (var i = 3; i < frame.Length; i += 4)
+            {
+                if (frame[i] > 0)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static long BytesOf(List<byte[]> frames)
+    {
+        var bytes = 0L;
+        foreach (var frame in frames)
+        {
+            bytes += frame.Length;
+        }
+
+        return bytes;
     }
 
     private RSI? Load(int size, List<byte[]> frames, List<float> delays)
@@ -156,8 +196,11 @@ public sealed class WGVisorSprites(IPrototypeManager prototypes, BodyRigResource
 
             _bytes -= sprite.Bytes;
             // The click map keeps every sprite it was shown.
-            (clicks as ClickMapManager)?.Forget(sprite.Lit);
-            (clicks as ClickMapManager)?.Forget(sprite.Glow);
+            foreach (var rsi in new[] { sprite.Lit, sprite.Glow })
+            {
+                if (rsi != null)
+                    (clicks as ClickMapManager)?.Forget(rsi);
+            }
         }
     }
 }

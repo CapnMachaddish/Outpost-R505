@@ -1,3 +1,4 @@
+using Content.Shared._WG.RaceProtogen.Visor;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Robust.Shared.Prototypes;
@@ -42,6 +43,18 @@ public abstract partial class SharedWGLiveScreenSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>What a screen the player made shows about the chassis, or null for nothing.</summary>
+    protected static ProtoId<WGVisorMoodPrototype>? ShownMood(WGLiveScreenComponent comp)
+    {
+        return comp.Fault switch
+        {
+            WGScreenFault.LowCharge => comp.LowChargeMood,
+            WGScreenFault.Reboot => comp.RebootMood,
+            WGScreenFault.Shutdown => comp.ShutdownMood,
+            _ => (ProtoId<WGVisorMoodPrototype>?) null,
+        };
     }
 
     /// <summary>What goes over the character's own screen now, or null for nothing.</summary>

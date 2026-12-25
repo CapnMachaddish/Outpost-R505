@@ -27,6 +27,28 @@ public enum WGVisorIdle : byte
     Scan,
 }
 
+/// <summary>What the screen is made of. The numbers are saved, so a new one goes to the end.</summary>
+public enum WGVisorMaterial : byte
+{
+    /// <summary>Smooth, with a band of light across it.</summary>
+    Glass,
+
+    /// <summary>A swarm of specks that shift while the face moves.</summary>
+    Nanites,
+
+    /// <summary>An old tube: bright in the middle, dark at the edges.</summary>
+    Tube,
+
+    /// <summary>Rows of small lamps.</summary>
+    Matrix,
+
+    /// <summary>Every other line of light, with what is behind it in between.</summary>
+    Hologram,
+}
+
+/// <summary>What a screen does while nothing happens, how fast and how much of it.</summary>
+public readonly record struct WGVisorMotion(WGVisorIdle Idle, int Speed, int Strength);
+
 /// <summary>
 /// A visor as its player made it: the shape, the screen and the faces. The numbers count half pixels, tenths or percent, and
 /// stay within the ranges here. <see cref="WGVisorCode"/> writes and reads it.
@@ -47,6 +69,11 @@ public sealed class WGVisorDesign
     public static readonly WGVisorRange ScanlineRange = new(0, 10, 2);
     public static readonly WGVisorRange PixelRange = new(1, 3, 1);
     public static readonly WGVisorRange IdleRange = new(0, (int) WGVisorIdle.Scan, 0);
+    public static readonly WGVisorRange MaterialRange = new(0, (int) WGVisorMaterial.Hologram, 0);
+
+    // Slow, normal and fast, and slight, normal and strong.
+    public static readonly WGVisorRange SpeedRange = new(1, 3, 2);
+    public static readonly WGVisorRange StrengthRange = new(1, 3, 2);
 
     /// <summary>The ID of a <see cref="WGVisorOutlinePrototype"/>.</summary>
     public string Outline = DefaultOutline;
@@ -77,6 +104,10 @@ public sealed class WGVisorDesign
 
     public bool Blink = true;
     public WGVisorIdle Idle;
+    public int Speed = SpeedRange.Default;
+    public int Strength = StrengthRange.Default;
+
+    public WGVisorMaterial Material;
 
     /// <summary>Whether the whole screen glows in the dark, not only the face.</summary>
     public bool Glow;
@@ -94,6 +125,12 @@ public sealed class WGVisorDesign
         }
 
         return DefaultFace(mood, prototypes);
+    }
+
+    /// <summary>How the screen moves in a mood: as its face says, else as at rest.</summary>
+    public WGVisorMotion MotionOf(WGVisorMoodPrototype mood, IPrototypeManager prototypes)
+    {
+        return FaceOf(mood, prototypes).Motion ?? new WGVisorMotion(Idle, Speed, Strength);
     }
 
     /// <summary>The face the game brings for a mood.</summary>
@@ -127,6 +164,9 @@ public sealed partial class WGVisorFace
     [DataField]
     public Color? Screen;
 
+    /// <summary>How the screen moves in this mood, or null for as at rest.</summary>
+    public WGVisorMotion? Motion;
+
     /// <summary>A part, or an empty one where the list is short.</summary>
     public WGVisorPart Part(int index)
     {
@@ -139,6 +179,7 @@ public sealed partial class WGVisorFace
         return new WGVisorFace
         {
             Screen = Screen,
+            Motion = Motion,
             Parts = Enumerable.Range(0, PartCount).Select(i => Part(i).Copy()).ToList(),
         };
     }

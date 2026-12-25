@@ -1,3 +1,4 @@
+using System.Numerics;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.RaceProtogen.Visor;
@@ -61,13 +62,41 @@ public enum WGVisorGlyphGroup : byte
 
 /// <summary>
 /// Which pixels are head, so a visor can't leave it: 16 rows of 16 pixels, from 8 pixels left of the sprite's edge. The
-/// left side mirrors the right one. gen_visor.py reads it off the head sprite.
+/// left side mirrors the right one. Lengths are in half pixels of the body, from the same corner. gen_visor.py reads the
+/// pixels off the head sprite and has the rest.
 /// </summary>
 [Prototype("wgVisorHead")]
 public sealed partial class WGVisorHeadPrototype : IPrototype
 {
     [IdDataField]
     public string ID { get; private set; } = default!;
+
+    /// <summary>Where the middle of a visor is in front.</summary>
+    [DataField(required: true)]
+    public Vector2 Center;
+
+    /// <summary>Half the width and half the height of one of 100%.</summary>
+    [DataField(required: true)]
+    public Vector2 Half;
+
+    /// <summary>How far apart the parts of a face are, 1 being as far as on a Protogen's visor.</summary>
+    [DataField]
+    public Vector2 Spread = Vector2.One;
+
+    /// <summary>Where the middle of it is from the side, from the top.</summary>
+    [DataField(required: true)]
+    public float SideMiddle;
+
+    [DataField(required: true)]
+    public float SideHalf;
+
+    /// <summary>How far one of 100% runs back along the head.</summary>
+    [DataField(required: true)]
+    public float SideLength;
+
+    /// <summary>How far it can stand out from the head, 0 or 1.</summary>
+    [DataField]
+    public int Margin;
 
     [DataField(required: true)]
     public List<string> Front = new();

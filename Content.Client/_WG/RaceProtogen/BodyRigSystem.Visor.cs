@@ -107,13 +107,17 @@ public sealed partial class BodyRigSystem
             return (marked, worn[0].Index);
         }
 
-        if (!_sprite.LayerMapTryGet(doll.AsNullable(), WGProtogenVisorSystem.LitLayer, out var layer, false) || !doll.Comp[layer].Visible
-            || !_proto.TryIndex(visor.Head, out var head) || DesignSheet(humanoid.Visor, head) is not { } sheet)
+        // Either layer of it can have nothing to show.
+        if (!_sprite.LayerMapTryGet(doll.AsNullable(), WGProtogenVisorSystem.LitLayer, out var layer, false)
+            || !_sprite.LayerMapTryGet(doll.AsNullable(), WGProtogenVisorSystem.GlowLayer, out var glow, false)
+            || !doll.Comp[layer].Visible && !doll.Comp[glow].Visible
+            || WGVisorHeads.Find(visor, humanoid) is not { } id || !_proto.TryIndex(id, out var head)
+            || DesignSheet(humanoid.Visor, head) is not { } sheet)
             return null;
 
         var part = new BodyRigPart
         {
-            Name = BodyRigRules.CleanName(Loc.GetString("wg-visor-part")),
+            Name = BodyRigRules.CleanName(Loc.GetString("wg-visor-part", WGVisorHeads.Name(visor.Kind))),
             Pixels = sheet,
             Parent = Head,
             Visor = true,
@@ -150,11 +154,11 @@ public sealed partial class BodyRigSystem
 
     private static bool IsVisor(WGProtogenVisorComponent visor, string? marking)
     {
-        return marking != null && visor.Art.ContainsKey(marking);
+        return marking != null && WGVisorHeads.Replaces(visor, marking);
     }
 
     /// <summary>
-    /// The screen a design makes on a Protogen's head as art of a part, on the large canvas. A pixel of the body is drawn
+    /// The screen a design makes on the head of a species as art of a part, on the large canvas. A pixel of the body is drawn
     /// where at least half of it is screen.
     /// </summary>
     private byte[]? DesignSheet(string code, WGVisorHeadPrototype head)

@@ -18,6 +18,9 @@ A Protogen of flesh has no chassis (`IsSynthetic` is false), so for it:
   screen marking the character wears, so no marking changes and nothing can reach a saved character. A reboot, a cell under 20% and
   a shutdown put their own faces over it, also on a screen its owner has hidden with the Markings window. Those three faces aren't
   on the wheel, and the client lightens a dark screen until they can be seen. Headgear that hides the marking hides all of it.
+  A player can make a screen of their own in the creator instead (the visor of `RaceProtogen`, set up in `WGIpcScreenBody`). The wheel
+  then has moods too, the pictures go over that screen, and the three faults have faces of their own there (`screens.yml`). An IPC of
+  flesh keeps that look, with the plain wheel of moods.
 - **Give a reading** (`WGMachineReadingSystem`): 3 seconds standing still, then the speaker reads one gauge out: the air or the
   radiation on the tile, the charge or the worst fault. The wait is 15 seconds. `ChatSystem.WgSayReading` wraps the line with an
   icon tag, which typed text never keeps, so nobody can write one. It is only spoken: there is no paper to rename, copy or stamp,
@@ -147,7 +150,9 @@ Tests: `LiveScreenTest`, `MachineReadingTest`, `PatchThroughTest`, `PatchThrough
   - as above
   - whose crew or company names the channel, the speaker's if null
 - [`Content.Server/Xenoarchaeology/Artifact/XAE/XAEChargeBatterySystem.cs`](../../Xenoarchaeology/Artifact/XAE/XAEChargeBatterySystem.cs): an IPC's Morpheus legs let only part of it into the cell in it
-- [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): the live screen, readings and the rest of what only an IPC can do
+- [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml)
+  - the live screen, readings and the rest of what only an IPC can do
+  - the screen its player made shows in the creator
 - [`Resources/Prototypes/_HL/Entities/Mobs/Player/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Player/synth.yml): readings, lines, the service record and maker kits
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): limb kits from the seven chassis makers
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml): what IPCs, Synths and Protogens share

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.RaceProtogen.Visor;
 
@@ -27,11 +28,14 @@ public sealed class WGVisorSide(int facing, int size)
 
     /// <summary>Whether the face shows on it, and not only the screen.</summary>
     public bool HasFace = true;
+
+    /// <summary>Whether only its edge is seen, which a rim on both ends would fill.</summary>
+    public bool IsThin;
 }
 
 /// <summary>
-/// The outline a visor is drawn in, from every side: the one its design makes on a Protogen's own head, or the one a player
-/// drew as part of a custom body.
+/// The outline a visor is drawn in, from every side: the one its design makes on the head of a species, or the one a player drew
+/// as part of a custom body.
 /// </summary>
 public sealed class WGVisorScreen
 {
@@ -46,9 +50,8 @@ public sealed class WGVisorScreen
     /// <summary>The front of a visor as large as the faces are drawn for, in half pixels from the middle.</summary>
     private const float HalfWidth = 7, HalfHeight = 6;
 
-    // Where that is on the Protogen's head. The sides are drawn facing east and mirrored for west.
-    private const float FrontX = 15, FrontY = 14;
-    private const float Tip = 28, SideY = 15, SideHalfHeight = 7, SideLength = 14;
+    /// <summary>The longest side on which only the edge of a screen is seen.</summary>
+    private const float ThinSide = 4;
 
     /// <summary>Tells outlines apart: equal ones have the same.</summary>
     public readonly string Key;
@@ -58,21 +61,27 @@ public sealed class WGVisorScreen
 
     public readonly List<WGVisorSide> Sides = new();
 
+    /// <summary>How far apart the parts of a face are.</summary>
+    public Vector2 Spread = Vector2.One;
+
     public WGVisorScreen(string key, int size)
     {
         Key = key;
         Size = size;
     }
 
-    /// <summary>The screen of a design on a Protogen's own head. It never leaves the head, and has nothing at the back.</summary>
+    /// <summary>The screen of a design on the head of a species. It never leaves the head, and has nothing at the back.</summary>
     public static WGVisorScreen OnHead(WGVisorDesign design, WGVisorHeadPrototype head, WGVisorOutlinePrototype outline)
     {
-        var screen = new WGVisorScreen(head.ID, HeadSize);
+        var screen = new WGVisorScreen(head.ID, HeadSize) { Spread = head.Spread };
         foreach (var facing in new[] { South, East, West })
         {
             var side = new WGVisorSide(facing, HeadSize);
             if (facing != South)
-                side.Stretch = SideLength * design.Wrap / (HalfWidth * design.Width);
+            {
+                side.Stretch = head.SideLength * design.Wrap / (head.Half.X * design.Width);
+                side.IsThin = head.SideLength <= ThinSide;
+            }
 
             for (var y = 0; y < HeadSize; y++)
             {
@@ -98,29 +107,30 @@ public sealed class WGVisorScreen
 
     private static WGVisorPoint Place(WGVisorDesign design, WGVisorHeadPrototype head, int facing, int x, int y)
     {
-        var width = HalfWidth * design.Width / 100f;
+        var width = head.Half.X * design.Width / 100f;
         var scale = design.Height / 100f;
         float across, down, along, height;
         if (facing == South)
         {
-            across = x + 0.5f - FrontX - design.Side;
-            down = y + 0.5f - FrontY - design.Drop;
+            across = x + 0.5f - head.Center.X - design.Side;
+            down = y + 0.5f - head.Center.Y - design.Drop;
             along = across / width;
-            height = HalfHeight * scale;
+            height = head.Half.Y * scale;
         }
         else
         {
-            // From the side the face starts at the tip of the head and runs back along it. East shows the left half.
+            // From the side the face starts at the tip of the head and runs back along it. East shows the left half, and west
+            // mirrors it.
             var fromLeft = facing == East ? x : HeadSize - 1 - x;
             var side = facing == East ? -1 : 1;
-            var length = SideLength * design.Wrap / 100f;
+            var length = head.SideLength * design.Wrap / 100f;
             var fromEdge = HeadFront(head, y) - fromLeft - 0.5f;
             // Half as far as from the front, or it would leave this side of the head altogether.
             var aside = design.Side / 2f;
-            across = side * (Tip - fromLeft - 0.5f) * width / length - aside;
+            across = side * (Tip(head) - fromLeft - 0.5f) * width / length - aside;
             along = side * fromEdge / length - aside / width;
-            height = SideHalfHeight * scale;
-            down = y + 0.5f - SideY - design.Drop - design.Tilt * (fromEdge / length - 0.5f);
+            height = head.SideHalf * scale;
+            down = y + 0.5f - head.SideMiddle - design.Drop - design.Tilt * (fromEdge / length - 0.5f);
         }
 
         down -= design.Curve * 0.35f * (along * along - 0.33f);
@@ -160,14 +170,15 @@ public sealed class WGVisorScreen
         return MathHelper.Lerp(values[first], values[second], part);
     }
 
-    /// <summary>Whether a pixel is on the head or right beside it.</summary>
+    /// <summary>Whether a pixel is on the head, or right beside it on one that a visor stands out from.</summary>
     private static bool IsOnHead(WGVisorHeadPrototype head, int facing, int x, int y)
     {
         var rows = facing == South ? head.Front : head.Side;
         if (facing == West)
             x = HeadSize - 1 - x;
 
-        return IsHead(rows, x, y) || IsHead(rows, x - 1, y) || IsHead(rows, x + 1, y) || IsHead(rows, x, y - 1) || IsHead(rows, x, y + 1);
+        return IsHead(rows, x, y) || head.Margin > 0
+            && (IsHead(rows, x - 1, y) || IsHead(rows, x + 1, y) || IsHead(rows, x, y - 1) || IsHead(rows, x, y + 1));
     }
 
     private static bool IsHead(List<string> rows, int x, int y)
@@ -180,19 +191,31 @@ public sealed class WGVisorScreen
     {
         var point = (y + 0.5f) / 2f - 0.5f;
         var first = (int) MathF.Floor(point);
-        var one = End(first);
-        var two = End(first + 1);
+        var one = End(head, first);
+        var two = End(head, first + 1);
         if (one <= 0 && two <= 0)
-            return Tip;
+            return Tip(head);
         if (one <= 0 || two <= 0)
             return Math.Max(one, two);
 
         return MathHelper.Lerp(one, two, point - first);
+    }
 
-        int End(int row)
+    /// <summary>Where the head reaches farthest in front, seen from the side.</summary>
+    private static float Tip(WGVisorHeadPrototype head)
+    {
+        var tip = 0;
+        for (var row = 0; row < head.Side.Count; row++)
         {
-            return row >= 0 && row < head.Side.Count ? (head.Side[row].LastIndexOf('#') + 1) * 2 : 0;
+            tip = Math.Max(tip, End(head, row));
         }
+
+        return tip;
+    }
+
+    private static int End(WGVisorHeadPrototype head, int row)
+    {
+        return row >= 0 && row < head.Side.Count ? (head.Side[row].LastIndexOf('#') + 1) * 2 : 0;
     }
 
     /// <summary>

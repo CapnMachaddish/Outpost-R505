@@ -24,26 +24,33 @@ public sealed partial class CharacterStudioWindow
     /// <summary>The body the dolls wear, or null for the species' own.</summary>
     public BodyRigData? DollBody => _localBody;
 
-    private bool SpeciesHasVisor =>
-        _character != null && WGVisorCode.HasVisor(_character.Species, _proto, _entMan.ComponentFactory);
+    /// <summary>The visor of the character's species, or null for one without.</summary>
+    private WGProtogenVisorComponent? SpeciesVisor =>
+        _character == null ? null : WGVisorCode.VisorOf(_character.Species, _proto, _entMan.ComponentFactory);
+
+    /// <summary>What the species calls it, for the strings.</summary>
+    private (string, object) VisorName => WGVisorHeads.Name(SpeciesVisor?.Kind ?? WGVisorKind.Visor);
 
     private Control BuildVisor()
     {
-        _visor = Check("wg-visor-studio", "wg-visor-studio-tooltip", false, on => EditBody(body => WGVisorParts.Set(body, _pick.Id, on)));
-        _visor.Name = "VisorPart";
+        // Its text is set with the part, as it goes by the species.
+        _visor = new CheckBox { Name = "VisorPart" };
+        _visor.OnToggled += args => EditBody(body => WGVisorParts.Set(body, _pick.Id, args.Pressed));
         _editVisor = TextButton("wg-visor-studio-edit",
             () => UserInterfaceManager.GetUIController<CharacterStudioUIController>().EditVisor?.Invoke(this));
-        _editVisor.ToolTip = Loc.GetString("wg-visor-studio-edit-tooltip");
         return Row(_visor, _editVisor);
     }
 
     private void FillVisor(BodyRigPart part)
     {
         // One made by another species still says what the part is for.
-        _visor.Visible = SpeciesHasVisor;
+        var name = VisorName;
+        _visor.Visible = SpeciesVisor != null;
+        _visor.Text = Loc.GetString("wg-visor-studio", name);
         _visor.Pressed = part.Visor;
-        Allow(_visor, Loc.GetString("wg-visor-studio-tooltip"),
-            WGVisorParts.CanBe(part) ? null : Loc.GetString("wg-visor-studio-reason-kind"));
+        _editVisor.ToolTip = Loc.GetString("wg-visor-studio-edit-tooltip", name);
+        Allow(_visor, Loc.GetString("wg-visor-studio-tooltip", name),
+            WGVisorParts.CanBe(part) ? null : Loc.GetString("wg-visor-studio-reason-kind", name));
         _editVisor.Visible = _visor.Visible && part.Visor && !_released
                              && UserInterfaceManager.GetUIController<CharacterStudioUIController>().EditVisor != null;
     }

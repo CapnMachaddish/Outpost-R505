@@ -195,7 +195,8 @@ public sealed partial class BodyRigSystem
     private void AddLooks(BodyRigData rig, HumanoidAppearanceComponent humanoid, Entity<SpriteComponent> doll)
     {
         var looks = FindLooks(humanoid, doll);
-        if (!looks.Exists(look => look.Base))
+        // An IPC has no base parts at all, only markings in their place.
+        if (!looks.Exists(look => look.Base || look.OnLimb))
             return;
 
         var art = ReadLooks(looks);

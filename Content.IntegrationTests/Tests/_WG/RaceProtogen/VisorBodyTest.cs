@@ -363,18 +363,18 @@ public sealed class VisorBodyTest : WolfmedGameTest
             var part = WGVisorParts.Find(rig);
             var doll = Doll("Protogen", string.Empty);
             var humanoid = CEntMan.GetComponent<HumanoidAppearanceComponent>(doll);
-            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid), Is.False);
+            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid, SlotFlags.All), Is.False);
             humanoid.HiddenLayers[HumanoidVisualLayers.Snout] = SlotFlags.HEAD;
-            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid), Is.True);
+            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid, SlotFlags.All), Is.True);
 
             var hidden = rig.Clone();
             hidden.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Head, Hidden = true });
-            Assert.That(WGVisorParts.IsUnderHeadgear(hidden, part, humanoid), Is.False, "a helmet that isn't drawn covers it.");
+            Assert.That(WGVisorParts.IsUnderHeadgear(hidden, part, humanoid, SlotFlags.All), Is.False, "a helmet that isn't drawn covers it.");
             humanoid.HiddenLayers[HumanoidVisualLayers.Snout] |= SlotFlags.MASK;
-            Assert.That(WGVisorParts.IsUnderHeadgear(hidden, part, humanoid), Is.True);
+            Assert.That(WGVisorParts.IsUnderHeadgear(hidden, part, humanoid, SlotFlags.All), Is.True);
 
             rig.Parts[part].Parent = rig.Parts.FindIndex(other => other.Kind == BodyRigKind.Torso);
-            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid), Is.False, "a helmet covers a visor on the chest.");
+            Assert.That(WGVisorParts.IsUnderHeadgear(rig, part, humanoid, SlotFlags.All), Is.False, "a helmet covers a visor on the chest.");
             Assert.That(WGVisorParts.IsUnderGarment(rig, part, "jumpsuit"), Is.True);
             rig.Parts[part].WearAll(BodyRigWear.None);
             Assert.That(WGVisorParts.IsUnderGarment(rig, part, "jumpsuit"), Is.False, "clothing is cut away there.");

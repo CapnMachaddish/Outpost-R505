@@ -10,12 +10,12 @@ public sealed class WGVisorWindow : CustomMarkingWindow
 {
     public readonly WGVisorEditor Editor;
 
-    public WGVisorWindow(WGVisorHeadPrototype head)
+    public WGVisorWindow(WGProtogenVisorComponent visor)
     {
-        Title = Loc.GetString("wg-visor-window");
+        Title = Loc.GetString("wg-visor-window", WGVisorHeads.Name(visor.Kind));
         MinSize = new Vector2(560, 420);
-        SetSize = new Vector2(640, 720);
-        Editor = new WGVisorEditor(head) { Margin = new Thickness(6) };
+        SetSize = new Vector2(640, 640);
+        Editor = new WGVisorEditor(visor) { Margin = new Thickness(6) };
         Contents.AddChild(Editor);
     }
 }

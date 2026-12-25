@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.RaceProtogen.Visor;
 
-/// <summary>One thing a Protogen's visor can say.</summary>
+/// <summary>One thing a visor or a screen can say.</summary>
 [Prototype("wgVisorMood")]
 public sealed partial class WGVisorMoodPrototype : IPrototype
 {
@@ -48,6 +48,10 @@ public sealed partial class WGVisorMoodPrototype : IPrototype
     /// <summary>While it is held, the visor doesn't react to what its owner does.</summary>
     [DataField]
     public bool Hides;
+
+    /// <summary>Whether it reports a fault. It shows also where its owner hid the screen, and they can't hold or change it.</summary>
+    [DataField]
+    public bool Status;
 
     /// <summary>The emotes that bring it up for a moment.</summary>
     [DataField]

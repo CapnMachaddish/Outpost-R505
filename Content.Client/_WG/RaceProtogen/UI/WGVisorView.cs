@@ -77,22 +77,24 @@ public sealed partial class WGVisorView : Control
 
     private const int Gap = 2;
 
-    private readonly WGVisorHeadPrototype _head;
+    private WGVisorHeadPrototype? _head;
     private WGVisorPicture? _picture;
     private WGVisorBody? _body;
     private Color _skin = Color.White;
 
-    public WGVisorView(WGVisorHeadPrototype head)
+    public WGVisorView()
     {
         IoCManager.InjectDependencies(this);
-        _head = head;
-        MinSize = new Vector2((WGVisorScreen.HeadSize + Gap) * Facings.Length, HeadRows) * 5;
+        // It is drawn as large as its width allows, and needs four pixels for each of its own.
+        MinSize = new Vector2((WGVisorScreen.HeadSize + Gap) * Facings.Length * 4, HeadRows * 5);
     }
 
     /// <summary>Shows a visor in a mood, or what is under it without one.</summary>
-    /// <param name="body">The custom body it is on, or null for the Protogen's own head.</param>
-    public void Show(WGVisorDesign? design, WGVisorMoodPrototype mood, Color skin, WGVisorBody? body)
+    /// <param name="head">The head of the species it is on, or null for one that can't have it.</param>
+    /// <param name="body">The custom body it is on instead, or null.</param>
+    public void Show(WGVisorDesign? design, WGVisorMoodPrototype mood, Color skin, WGVisorHeadPrototype? head, WGVisorBody? body)
     {
+        _head = head;
         _skin = skin;
         _body = body;
         var still = _cfg.GetCVar(CCVars.ReducedMotion);
@@ -104,7 +106,7 @@ public sealed partial class WGVisorView : Control
             return;
         }
 
-        _picture = design != null && _prototypes.TryIndex<WGVisorOutlinePrototype>(design.Outline, out var outline)
+        _picture = design != null && _head != null && _prototypes.TryIndex<WGVisorOutlinePrototype>(design.Outline, out var outline)
             ? WGVisorRaster.Draw(design, mood, WGVisorScreen.OnHead(design, _head, outline), _prototypes, still)
             : null;
     }
@@ -112,6 +114,8 @@ public sealed partial class WGVisorView : Control
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
+        if (_head == null && _body == null)
+            return;
 
         // All in half pixels of the body, the finest a visor is drawn in.
         var width = _body == null ? WGVisorScreen.HeadSize : (_body.Own.Span + Around * 2) * 2;
@@ -136,7 +140,7 @@ public sealed partial class WGVisorView : Control
             }
             else
             {
-                DrawHead(handle, origin, pixel, facing);
+                DrawHead(handle, origin, pixel, facing, _head!);
             }
 
             if (_picture == null)
@@ -168,9 +172,9 @@ public sealed partial class WGVisorView : Control
         return 0;
     }
 
-    private void DrawHead(DrawingHandleScreen handle, Vector2 origin, float pixel, int facing)
+    private void DrawHead(DrawingHandleScreen handle, Vector2 origin, float pixel, int facing, WGVisorHeadPrototype head)
     {
-        var rows = facing == WGVisorScreen.South ? _head.Front : _head.Side;
+        var rows = facing == WGVisorScreen.South ? head.Front : head.Side;
         for (var y = 0; y < rows.Count && y * 2 < HeadRows; y++)
         {
             for (var x = 0; x < rows[y].Length; x++)
@@ -222,6 +226,7 @@ public sealed partial class WGVisorView : Control
         return UIBox2.FromDimensions(origin + new Vector2(x, y) * pixel, new Vector2(size * pixel, size * pixel));
     }
 }
+
 /// <summary>A button that shows a glyph or an outline as pixels.</summary>
 public sealed class WGVisorShapeButton : Control
 {

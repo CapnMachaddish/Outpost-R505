@@ -7,7 +7,7 @@ using Content.Shared.Stunnable;
 
 namespace Content.Server._WG.RaceProtogen;
 
-/// <summary>What keeps a Protogen from using what only it can do, with the reason.</summary>
+/// <summary>What keeps a Protogen from using what only it can do, or anyone from changing a visor, with the reason.</summary>
 public sealed partial class WGProtogenReadySystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
@@ -23,10 +23,10 @@ public sealed partial class WGProtogenReadySystem : EntitySystem
         return true;
     }
 
-    /// <summary>A refusal or a notice only the Protogen itself sees.</summary>
-    public void Tell(EntityUid uid, LocId text)
+    /// <summary>A refusal or a notice only the body itself sees.</summary>
+    public void Tell(EntityUid uid, LocId text, params (string, object)[] args)
     {
-        _popup.PopupEntity(Loc.GetString(text), uid, uid);
+        _popup.PopupEntity(Loc.GetString(text, args), uid, uid);
     }
 
     private LocId? Reason(EntityUid uid)
