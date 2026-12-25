@@ -5,7 +5,7 @@ language-Scratch-description = A simplified, written dialect of the Avali and Re
 # Ported from HardLight - the Machine language prototype existed here without
 # display strings; Synth makes it reachable.
 language-Machine-name = Encoded Audio Language
-language-Machine-description = An efficient language of encoded tones developed by synthetics and cyborgs.
+language-Machine-description = An efficient language of encoded tones, spoken by cyborgs, AIs and every synthetic body. Anyone else needs an implant to follow it.
 
 # Ported from HardLight/Starlight without display strings.
 language-Thaveyan-name = Thaveyan

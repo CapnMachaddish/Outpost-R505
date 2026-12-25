@@ -402,10 +402,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   - type: ProtectedFromStepTriggers
   - type: DamageOnInteractProtection
     damageProtection:

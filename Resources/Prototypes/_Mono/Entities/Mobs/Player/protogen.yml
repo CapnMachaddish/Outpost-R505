@@ -8,8 +8,9 @@
     speaks:
     - TauCetiBasic
     - Canilunzt
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language, whatever its limbs are
     understands:
     - TauCetiBasic
     - Canilunzt
-    - RobotTalk
+    - Machine
   - type: RetroMonitorView

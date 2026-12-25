@@ -17,7 +17,8 @@ A mob picked as the other biotype is converted live by `WGBiotypeSystem.Apply` w
 `WGBiotypeOrganic` gives a human body and the organic species bases' components. Each strips the other side's
 components (`remove`, `removeItemSlots`), adds `ensure` entries the mob lacks, replaces or adds `components`, refills
 the bloodstream with the new fluid and rebuilds the body (`SharedBodySystem.WgRebuildBody`). Voice, emotes, languages,
-inventory, sprite and markings are the species' own: a synthetic Vulpkanin looks and sounds like a Vulpkanin. Machine
+inventory, sprite and markings are the species' own: a synthetic Vulpkanin looks and sounds like a Vulpkanin. It also
+speaks the Encoded Audio Language while it is synthetic (Synthetics module, `WGMachineLanguageSystem`). Machine
 emotes the species has no sound for (beep, buzz, chime, ping) use the IPC's (`WGSyntheticEmoteSystem`).
 `WGBiotypeComponent` marks a mob whose profile was applied, and applying the same biotype again does nothing.
 

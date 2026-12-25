@@ -109,10 +109,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
   # Frontier: vending machine modifications
   - type: MarketModifier
     mod: 10

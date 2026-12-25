@@ -748,7 +748,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_StarLight/fonts.yml`](../../../Resources/Prototypes/_StarLight/fonts.yml): ported from HardLight
 - [`Resources/Prototypes/_StarLight/Language/Animals/carptongue.yml`](../../../Resources/Prototypes/_StarLight/Language/Animals/carptongue.yml): icon and obfuscation font fields dropped
 - [`Resources/Prototypes/_StarLight/Language/generic.yml`](../../../Resources/Prototypes/_StarLight/Language/generic.yml)
-  - icon and obfuscation font fields dropped
+  - obfuscation font field dropped
   - ported from HardLight
   - Octatrax is a cipher font, unreadable to listeners who understand it
 - [`Resources/Prototypes/_StarLight/Language/Species/thaveyan.yml`](../../../Resources/Prototypes/_StarLight/Language/Species/thaveyan.yml): icon and obfuscation font fields dropped

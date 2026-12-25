@@ -54,6 +54,13 @@ public static class WGLegacyPrototypeIds
         ["WolfgateTheme"] = "WGTheme",
     };
 
+    /// <summary>language ids stored in LanguageSpeakerComponent, translators and tapes on saved grids.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Languages = new Dictionary<string, string>
+    {
+        // Binary and Encoded Audio became one language.
+        ["RobotTalk"] = "Machine",
+    };
+
     /// <summary>latheRecipe ids stored in research servers, lathes and technology disks on saved grids.</summary>
     public static readonly IReadOnlyDictionary<string, string> LatheRecipes = new Dictionary<string, string>
     {

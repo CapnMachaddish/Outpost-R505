@@ -17,6 +17,11 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
   verb. While open, components are pulled and seated by hand - no surgery - and the chassis is slower and its
   components exposed. The owner sees it on their HUD.
+- **Encoded Audio Language** (`Machine`, `WGMachineLanguageSystem`): the one language of every machine, and the one
+  Binary (`RobotTalk`) was merged into. A body converted to Synthetic learns it after its own languages, so the one it
+  speaks by default stays, and forgets it when converted back. IPCs, Synths, Protogens, cyborgs, AIs, pAIs, bots,
+  brains in a box, PDAs and vending machines have it on their prototype, flesh or not. Old saves are translated by
+  `WGLegacyLanguageSystem` (Prototypes module).
 - **Loose limbs** (`WGSyntheticLimbSystem`): chassis limbs come off more readily than flesh and go back on by
   clicking the limb on the body. A limb put back by hand works, badly, until a cable coil repairs its coupling.
   Each pass tells the one holding the coil how many are left; repair nanites close it too, silently.
@@ -55,6 +60,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.Server/_WG/Synthetics/WGChassisVacuumSystem.cs`](WGChassisVacuumSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGCoolantStarvationSystem.cs`](WGCoolantStarvationSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGLowPowerSystem.cs`](WGLowPowerSystem.cs)
+- [`Content.Server/_WG/Synthetics/WGMachineLanguageSystem.cs`](WGMachineLanguageSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGRadCollectorSystem.cs`](WGRadCollectorSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGServoSurgeSystem.cs`](WGServoSurgeSystem.cs)
 - [`Content.Server/_WG/Synthetics/WGSyntheticLimbSystem.cs`](WGSyntheticLimbSystem.cs)
@@ -96,6 +102,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGMachineLanguageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGMachineLanguageTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGServoSurgeTest.cs)
@@ -159,11 +166,10 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - slow hydraulic regeneration, as the synthetic biotype overlay
   - low-fluid stutter and dizziness from the Downed line, not at 90%
   - room for contaminants; WGChassisFilter flushes everything the pump can't process
-  - synths and IPCs understand each other
   - only contaminants stay in the chemical stream
   - clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+- [`Resources/Prototypes/_EinsteinEngines/Language/genericlanguages.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/genericlanguages.yml): RobotTalk is merged into Machine, the Encoded Audio Language (_StarLight/Language/generic.yml).
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml)
-  - synths and IPCs understand each other
   - without its slot the tongue came out and never went back in
   - the description now says that it charges the battery
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml)
@@ -172,9 +178,9 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcLeg must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcFoot must stay FIRST
 - [`Resources/Prototypes/_HL/Body/Prototypes/synth.yml`](../../../Resources/Prototypes/_HL/Body/Prototypes/synth.yml): soaks up radiation instead of the body
-- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml)
-  - synths and IPCs understand each other
-  - low fluid stutters under the Downed line, as on the IPC, not under 90%
+- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): low fluid stutters under the Downed line, as on the IPC, not under 90%
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Cyborgs/base_borg_chassis.yml): every machine speaks one language
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/protogen.yml): every machine speaks one language, whatever its limbs are
 - [`Resources/Prototypes/_Mono/Reagents/letoferol.yml`](../../../Resources/Prototypes/_Mono/Reagents/letoferol.yml): a synthetic chassis takes it too, shorting out while flesh grows over the frame
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml): a synthetic body's box, in place of the breather ones
@@ -182,6 +188,9 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - a limb put back by hand. Created only by WGSyntheticLimbSystem.
   - the chassis total sits beside the specific finding (dent, breach, short, overheating), so at 0.87
 - [`Resources/Prototypes/_Shitmed/Research/civilianservices.yml`](../../../Resources/Prototypes/_Shitmed/Research/civilianservices.yml): the synthetics' speed part
+- [`Resources/Prototypes/_StarLight/Language/generic.yml`](../../../Resources/Prototypes/_StarLight/Language/generic.yml): kept from RobotTalk, which this language replaces
+- [`Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml): without it a bot's languages do nothing until a player is in it
+- [`Resources/Prototypes/Entities/Objects/Fun/pai.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/pai.yml): without it a pAI's languages do nothing until a player is in it
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): guide for repairing synthetics
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml): the synthetics' speed part

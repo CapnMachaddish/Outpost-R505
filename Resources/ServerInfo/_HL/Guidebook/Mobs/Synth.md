@@ -10,7 +10,7 @@
 
   ## Racial Features
 
-  - They can speak and understand Galactic Common and EAL.
+  - They can speak and understand Andromeda Standard and the [color=#6174ff]Encoded Audio Language[/color], which they share with cyborgs, AIs, IPCs and Protogens.
   - They rely on an internal battery, which can be [color=yellow]replaced via surgery[/color]. Mechanical functions will be [color=yellow]impaired[/color] if it reaches 0% charge.
   - They never go hungry or thirsty. Food is still useful: the nutriment in it [color=yellow]recharges the battery[/color].
   - They do not repair themselves. A welder, a wrench or a cable coil fixes most damage: see [Synths and You](WGSynthsAndYou).

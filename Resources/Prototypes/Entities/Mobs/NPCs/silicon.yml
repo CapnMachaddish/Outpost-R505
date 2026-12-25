@@ -112,13 +112,14 @@
   - type: ProtectedFromStepTriggers
   - type: NoSlip
   - type: Insulated
+  - type: LanguageSpeaker # WOLFGATE(Synthetics): without it a bot's languages do nothing until a player is in it
   - type: LanguageKnowledge # Einstein Engines - Languages # Goob moved to MobRobotic since it is parent for MobSiliconBase
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
 
 - type: entity
   parent: [ MobSiliconBase, BaseVehicle]
