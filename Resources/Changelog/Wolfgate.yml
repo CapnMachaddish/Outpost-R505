@@ -15105,3 +15105,17 @@ Entries:
   id: 100903
   time: '2026-12-25T12:52:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1424
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Cyborgs, IPCs, Synths and anyone with a synthetic body can right-click
+        an empty AI core to move into it and be its AI. Their body stays behind,
+        helpless, until they return to it.
+    - type: Add
+      message: >-
+        Ship owners are asked for leave when someone wants to move into their AI
+        core, and can send them back by right-clicking it.
+  id: 100904
+  time: '2026-12-25T13:20:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1425
