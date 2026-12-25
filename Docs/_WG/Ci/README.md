@@ -13,6 +13,11 @@ Repository tooling run by GitHub Actions; nothing in game.
   repositories. `.github/workflows/wg-modules.yml` runs all three on every pull request.
 - `test_merge.py` merges the pull requests given to a manual publish run onto the checkout before packaging, and
   records the result in `Resources/Symphony/testmerges.json` and the build's version suffix.
+- `Content.Packaging` leaves the game's `.pdb` files out of the client download and puts them in every server package
+  in `release/`, under `ClientSymbols`. Package the server first, then the client with `--no-wipe-release`, as the
+  publish workflow does. A player's log names the methods in a stack trace but has no file or line numbers. The
+  `.pdb` files give the file and line range of a named method, not the line that threw. A dev server's own client
+  download keeps its `.pdb` files.
 - `actions_discord_pr_notify.py` posts a Discord embed when a pull request is opened, reopened, marked ready, merged
   or closed (`.github/workflows/discord-pr-notify.yml`).
 - `.github/workflows/build-test-debug.yml` builds once in its `compile` job and hands the test binaries to nine
@@ -209,6 +214,14 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - send states on the tick thread so none reaches the client a tick late and short its buffer
   - restore for the next test on this pair
 - [`Content.MapRenderer/Program.cs`](../../../Content.MapRenderer/Program.cs): GitHub drops the set-output command; outputs go in a file
+- [`Content.Packaging/ClientPackaging.cs`](../../../Content.Packaging/ClientPackaging.cs)
+  - the client download leaves its debug files out; the server package keeps them
+  - sizes for the log, and the debug files for server packages made before the client
+  - keep the client's debug files in the server package of the same build
+  - a dev server's client keeps its debug files
+  - leave the debug files out of the client download
+  - was the same three names written out
+- [`Content.Packaging/ServerPackaging.cs`](../../../Content.Packaging/ServerPackaging.cs): a hybrid ACZ build packages the client before the server
 - [`Content.Server.Database/Content.Server.Database.csproj`](../../../Content.Server.Database/Content.Server.Database.csproj): lifts the vulnerable 9.0.0 the design tools ask for
 - [`Content.Tests/Content.Tests.csproj`](../../../Content.Tests/Content.Tests.csproj): tests write prototype ids out, and make prototypes and patterns on the spot
 - [`Directory.Packages.props`](../../../Directory.Packages.props): pinned past the known vulnerabilities in what the EF Core design tools pull in
