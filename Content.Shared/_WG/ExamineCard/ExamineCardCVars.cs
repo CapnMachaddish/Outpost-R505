@@ -10,7 +10,7 @@ public sealed class ExamineCardCVars
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.examine_card.enabled", true, CVar.SERVERONLY);
 
-    /// <summary>Whether a character is told in chat when someone examines them.</summary>
+    /// <summary>Whether a character is told in chat when someone examines them. For testing line of sight, so it ships off.</summary>
     public static readonly CVarDef<bool> Notice =
-        CVarDef.Create("wg.examine_card.notice", true, CVar.SERVERONLY);
+        CVarDef.Create("wg.examine_card.notice", false, CVar.SERVERONLY);
 }
