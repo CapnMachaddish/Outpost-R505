@@ -15119,3 +15119,12 @@ Entries:
   id: 100904
   time: '2026-12-25T13:20:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1425
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Freedoom downloads, Doom saves, MAME cabinet saves and Character Studio
+        body exports work again after the emergency client update.
+  id: 100905
+  time: '2026-12-25T13:22:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1431
