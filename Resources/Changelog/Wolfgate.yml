@@ -15082,3 +15082,26 @@ Entries:
   id: 100902
   time: '2026-12-25T02:04:41.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1414
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        IPCs can run programs as Synths do, from the FITTINGS tab of the chassis
+        panel.
+    - type: Add
+      message: >-
+        Protogens can run programs too, from the new Programs action. A Protogen
+        of flesh can run Batch and Two Hands, and gets hungry faster while they
+        run.
+    - type: Add
+      message: Synths, IPCs and Protogens can copy programs to each other over Trinary.
+    - type: Add
+      message: >-
+        IPCs have a spare bay for one cyborg module, an energy coil and a
+        converter, with the same rules as a Synth's. They are on the FITTINGS
+        tab of the chassis panel. The exosuit fabricator prints the parts.
+    - type: Tweak
+      message: A Synth's converter can print IPC hands too.
+  id: 100903
+  time: '2026-12-25T12:52:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1424
