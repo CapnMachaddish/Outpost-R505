@@ -14953,3 +14953,17 @@ Entries:
   id: 100896
   time: '2026-12-24T22:39:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1363
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The ghost menu's Live Events now list ship fights, busy sites and
+        stations, gatherings, boardings, close combat, crashes, reactors about
+        to melt and more, the most urgent first.
+    - type: Tweak
+      message: >-
+        Anomalies in the ghost menu show how close they are to going
+        supercritical.
+  id: 100897
+  time: '2026-12-25T00:31:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1406
