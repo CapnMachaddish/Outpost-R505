@@ -9,7 +9,7 @@ hotfix tag is merged in instead); it is not a diverging engine.
 
 Players connect with the standard SS14 launcher, which installs engines only from space-wizards' build manifest by
 the version string the server reports. Lupine never changes that string (the publish workflow reads it from
-`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `299.2.2`), so clients run the unpatched upstream engine of the
+`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `299.2.3`), so clients run the unpatched upstream engine of the
 same version. Every patch must
 therefore satisfy one of:
 
@@ -45,6 +45,9 @@ changes start-up and event order where nothing orders it. Test pairs now fail on
 Lupine#26 merged v299.2.2 with two later server changes from upstream (#7341, #7342). The server remembers what it sent a
 client for 60 ticks instead of 20, tells a client only about deleted entities it was sent, and clients repeat their
 inputs until they are acked. It shipped with the limits on clients (Lupine#30) on 2026-12-22, without a live test first.
+
+Lupine#31 merged v299.2.3, upstream's security release. Its branch starts at the commit Wolfgate pinned before it, so the
+pinned engine leaves out Lupine#29, which has not been run with Wolfgate.
 
 ## Limits on clients (Lupine#30)
 
@@ -149,6 +152,7 @@ partition, so those halves of the first and fourth patches are gone.
 | `log: write the console and the log file from one thread`, and a follow-up | Logging | The console handler writes and flushes under a lock that every logging thread takes, so a stuck console stopped the game thread for up to 5.3 s. A log call now queues its rendered line and one background thread writes the console and the file. A full queue drops new lines and says so in the log; fatal lines, shutdown and exit wait for the queue, 5 s at most. `log.writer_thread` (on, read at startup). `robust_log_queue_lines`, `robust_log_dropped_lines_total{reason}`, `robust_log_longest_write_seconds`. Lupine#27. |
 | `physics: don't queue a proxy that grid traversal has just replaced` | Physics | A grid moving over a loose body with two fixtures takes it aboard, which replaces its proxies while the contact search is still collecting them. The replaced one was queued and tripped `FindPairs`' collision assert on a worker. It is now skipped, as the new one is queued already. Upstream master has the same loop. Lupine#28. |
 | `upstream v299.2.2, #7341 and #7342`, with two fixes | PVS, input | See the v299 section. Acked and already held entities don't count against upstream's cap on unacked entering entities, and evictions go on the per-client deletion list. Lupine#26. |
+| `upstream v299.2.3` | Upstream release | Upstream's security release. No Lupine patch changed. Lupine#31. |
 | `net: limits on what one client can send and cost` | Network, PVS, serialization | See "Limits on clients". A throw while handling one packet, or gathering one player's view, no longer affects the others in the batch. Lupine#30. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
