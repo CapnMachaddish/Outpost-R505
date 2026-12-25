@@ -15028,3 +15028,27 @@ Entries:
   id: 100899
   time: '2026-12-25T00:58:03.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1416
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A Synth's core runs programs from four blocks of memory. Load them from
+        the FITTINGS tab. You start with Brownout, which cuts your draw to a
+        quarter while you stay still.
+    - type: Add
+      message: >-
+        Program sticks for Synths. Batch repeats a job on the next matching
+        thing beside you, Two Hands runs a job in each hand, and Heat Routing
+        sends overclock heat into a limb. Your library stays with your character
+        between rounds.
+    - type: Add
+      message: Synths can give each other copies of programs over Trinary.
+    - type: Add
+      message: >-
+        Synths, IPCs, Protogens and anyone with a synthetic body can plug into a
+        ship's helm with the owner's leave and work its doors, air, lights and
+        loudspeakers through its cameras. Anyone can pull the cable. IPCs pay in
+        charge, and Protogens come back dazed.
+  id: 100900
+  time: '2026-12-25T01:59:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1412
