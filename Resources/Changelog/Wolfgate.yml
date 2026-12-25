@@ -14967,3 +14967,40 @@ Entries:
   id: 100897
   time: '2026-12-25T00:31:35.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1406
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Munitions cyborg module, with two hands for ship magazines, missiles,
+        torpedoes and shells. Engineering, salvage and AI ship cyborgs start
+        with it.
+    - type: Add
+      message: >-
+        The treatment cyborg module can hold an implanter, and the construction
+        module can hold a flatpack.
+    - type: Add
+      message: >-
+        Cyborgs can build other cyborgs. The construction module has a hand for
+        cyborg parts, brains and the AI network device, which a cyborg driven by
+        an AI can't use.
+    - type: Add
+      message: >-
+        Safety deposit boxes take civilian cyborg modules that hold only what
+        they came with.
+    - type: Fix
+      message: >-
+        Cyborgs can pick up, fill, label and store safety deposit boxes with
+        their gripper hands.
+    - type: Tweak
+      message: >-
+        Emptying an RPED takes a moment, as with a construction bag, and people
+        can do it too.
+    - type: Fix
+      message: >-
+        A cyborg that swaps its own power cell keeps the old one in hand if a
+        hand is free.
+    - type: Fix
+      message: Cyborgs can swap the magazine of a loaded turret.
+  id: 100898
+  time: '2026-12-25T00:47:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1411
