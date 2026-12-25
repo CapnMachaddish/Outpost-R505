@@ -3,7 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.RaceSlime;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
-using Content.Server._HL.Silicons.Synths.Battery;
+using Content.Server._WG.Synthetics;
 using Content.Server.Atmos.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.Synthetics;
@@ -24,6 +24,9 @@ public abstract class SynthGameTest : WolfmedGameTest
     protected TestMapData Map = default!;
     protected EntityUid Synth;
 
+    /// <summary>The mob the tests are run on.</summary>
+    protected virtual string Species => "MobSynth";
+
     protected SharedBodySystem Bodies => SEntMan.System<SharedBodySystem>();
     protected BatterySystem Batteries => SEntMan.System<BatterySystem>();
     protected int HandCount => SEntMan.GetComponent<HandsComponent>(Synth).Count;
@@ -35,7 +38,7 @@ public abstract class SynthGameTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             SlimeTestKit.LayFloor(SEntMan, Map);
-            Synth = Here("MobSynth");
+            Synth = Here(Species);
             // A grid this size has no air of its own.
             SEntMan.RemoveComponent<BarotraumaComponent>(Synth);
         });
@@ -57,7 +60,7 @@ public abstract class SynthGameTest : WolfmedGameTest
 
     protected Entity<BatteryComponent> Cell()
     {
-        Assert.That(SEntMan.System<SynthBatterySystem>().TryGetBattery(Synth, out var cell), Is.True, "the Synth has no cell.");
+        Assert.That(SEntMan.System<WGChassisPanelSystem>().TryGetCell(Synth, out var cell), Is.True, "the body has no cell.");
         return cell!.Value;
     }
 
@@ -65,6 +68,6 @@ public abstract class SynthGameTest : WolfmedGameTest
 
     protected float Charge(EntityUid battery) => SEntMan.GetComponent<BatteryComponent>(battery).CurrentCharge;
 
-    protected void SetBay(bool open) => SEntMan.System<Content.Server._WG.Synthetics.WGChassisBaySystem>()
+    protected void SetBay(bool open) => SEntMan.System<WGChassisBaySystem>()
         .SetBay((Synth, SEntMan.GetComponent<WGChassisComponent>(Synth)), open);
 }

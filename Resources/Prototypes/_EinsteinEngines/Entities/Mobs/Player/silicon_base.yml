@@ -258,7 +258,7 @@
   - type: HumanoidAppearance
     species: IPC
   - type: Body
-    prototype: IPC
+    prototype: WGIpcChassis # WOLFGATE(RaceSynth): the IPC body with a spare bay, an energy coil and a converter
     requiredLegs: 2
   - type: Ensnareable
     sprite: Objects/Misc/ensnare.rsi

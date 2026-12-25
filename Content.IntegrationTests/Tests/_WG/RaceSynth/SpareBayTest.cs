@@ -269,7 +269,7 @@ public sealed class SpareBayTest : SynthGameTest
         });
     }
 
-    /// <summary>A cradle works in a Synth's own torso and goes in no other body.</summary>
+    /// <summary>A Synth's cradle works in a Synth's own torso and goes in no other body.</summary>
     [Test]
     public async Task OnlyASynthHasTheSlotTest()
     {
@@ -281,12 +281,10 @@ public sealed class SpareBayTest : SynthGameTest
             if (appendix.IsValid())
                 Bodies.RemoveOrgan(appendix);
 
-            foreach (var body in new[] { human, Here("MobIPC") })
-            {
-                Bodies.TryCreateOrganSlot(Torso(body), "appendix", out _);
-                Assert.That(Bodies.InsertOrgan(Torso(body), Here("WGSynthSpareCradle"), "appendix"), Is.False, "a cradle fits someone else.");
-                Assert.That(SEntMan.HasComponent<WGSpareBayComponent>(body), Is.False);
-            }
+            Bodies.TryCreateOrganSlot(Torso(human), "appendix", out _);
+            Assert.That(Bodies.InsertOrgan(Torso(human), Here("WGSynthSpareCradle"), "appendix"), Is.False, "a cradle fits someone else.");
+            Assert.That(SEntMan.HasComponent<WGSpareBayComponent>(human), Is.False);
+            Assert.That(Bodies.InsertOrgan(Torso(Here("MobIPC")), Here("WGSynthSpareCradle"), "appendix"), Is.False, "an IPC has a Synth's slot.");
         });
     }
 

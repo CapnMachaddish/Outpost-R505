@@ -218,6 +218,7 @@
   # WOLFGATE END
   # WOLFGATE(HelmLink): can plug into a ship's helm; its own draw goes on, and it pays nothing more
   - type: WGHelmPort
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
   - type: SynthBattery
     organSlot: battery
     startingBattery: PowerCellMedium

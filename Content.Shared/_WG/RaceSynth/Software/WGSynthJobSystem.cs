@@ -12,7 +12,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.RaceSynth.Software;
 
-/// <summary>Tells which timed actions a Synth's programs may repeat or run side by side: tool jobs on structures and machines.</summary>
+/// <summary>Tells which timed actions Batch and Two hands may repeat or run side by side: tool jobs on structures and machines.</summary>
 public sealed partial class WGSynthJobSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;

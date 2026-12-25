@@ -21,6 +21,6 @@ public record struct WGChassisSeatAttemptEvent(EntityUid Part, string? Refusal =
 [ByRefEvent]
 public record struct WGChassisHeatEvent(EntityUid Part, FixedPoint2 Heat);
 
-/// <summary>Raised on a body while the server builds its chassis panel, for what only a Synth's own parts can show.</summary>
+/// <summary>Raised on a body while the server builds its chassis panel, for what is on its FITTINGS tab.</summary>
 [ByRefEvent]
 public readonly record struct WGChassisPanelBuildEvent(WGSynthPanelState Synth);

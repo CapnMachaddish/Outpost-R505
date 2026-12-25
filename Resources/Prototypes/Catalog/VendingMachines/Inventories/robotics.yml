@@ -19,6 +19,6 @@
     Screwdriver: 2
     Crowbar: 2
     WGMedkitSyntheticFilled: 2 # WOLFGATE(Wolfmed): ITEMS: a first aid kit for synthetic crew, beside the robotics tools.
-    WGProgramStickBatch: 2 # WOLFGATE(RaceSynth): a program for a Synth's core
+    WGProgramStickBatch: 2 # WOLFGATE(RaceSynth): a program for machine people
   contrabandInventory:
     FoodBurgerRobot: 1

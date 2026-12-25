@@ -148,7 +148,8 @@ public sealed partial class SiliconChargeSystem : EntitySystem
             drainRate += Math.Clamp(drainRateFinalAddi, drainRate * -0.9f, batteryComp.MaxCharge / 240);
 
             // Drain the battery.
-            _powerCell.TryUseCharge(silicon, drainTime * drainRate); // WOLFGATE(Performance): drainTime replaces frameTime
+            // WOLFGATE(RaceSynth): the programs an IPC runs change the draw
+            _powerCell.TryUseCharge(silicon, drainTime * drainRate * siliconComp.WgDrawShare); // WOLFGATE(Performance): drainTime replaces frameTime
 
             // Figure out the current state of the Silicon.
             var chargePercent = (short) MathF.Round(batteryComp.CurrentCharge / batteryComp.MaxCharge * 10f);

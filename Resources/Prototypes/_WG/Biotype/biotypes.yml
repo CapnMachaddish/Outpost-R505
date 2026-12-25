@@ -249,6 +249,14 @@
   - WeldingHealable
   - WGChassisFilter
   - WGHelmPort
+  # RaceSynth: what the fittings in the old torso put on the body, those that act on the others first
+  - WGSpareToolsOut
+  - WGSpareBay
+  - WGCoilFeeding
+  - WGCoilHot
+  - WGCoilBody
+  - WGConverterPrinting
+  - WGConverterBody
   - KillOnOverheat
   - ZombieImmune
   - SynthBattery

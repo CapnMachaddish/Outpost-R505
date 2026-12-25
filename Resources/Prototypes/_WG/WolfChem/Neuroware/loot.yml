@@ -27,7 +27,7 @@
     - !type:NestedSelector
       weight: 1
       tableId: WGNeurowareStickVice
-    # Programs for a Synth's core (RaceSynth).
+    # Programs for machine people (RaceSynth).
     - !type:NestedSelector
       weight: 2
       tableId: WGProgramStickLoot

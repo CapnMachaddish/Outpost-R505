@@ -623,7 +623,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         button.Label.FontColorOverride = Amber;
     }
 
-    private static void SetEnabled(Button button, bool enabled)
+    internal static void SetEnabled(Button button, bool enabled)
     {
         button.Disabled = !enabled;
         button.Label.FontColorOverride = enabled ? Amber : AmberFaint;

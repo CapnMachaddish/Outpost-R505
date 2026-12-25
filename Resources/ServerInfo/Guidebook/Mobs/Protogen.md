@@ -14,6 +14,15 @@
 
   Their durable bodies make them take 20% less Blunt damage, 10% less Piercing/Slash damage, but their hybrid electronic nature makes them take 30% more heat, 15% more cold, 50% more shock and 55% more radiation damage.
 
+  ## Programs
+
+  The [color=yellow]Programs[/color] action shows the programs in your head. You start with none: read them in from data sticks, or ask a Synth, an IPC or another Protogen for a copy over Trinary.
+
+  - [color=yellow]Batch[/color] repeats a building or mending job on everything beside you that needs it, and [color=yellow]Two Hands[/color] does two such jobs at once.
+  - Each one that runs makes you hungry as fast again. They close when you starve.
+  - With a synthetic body you pay in charge, find them on your chassis panel and can run [color=yellow]Heat Routing[/color] and [color=yellow]Brownout[/color] too.
+  - The [Synth page](Synth) has the rules, under Software.
+
   ## Your Visor
 
   Use Hold a Mood to show calm, happy, sad, worried or angry on your visor. You can change it every 3 seconds.

@@ -1,19 +1,14 @@
-# The spare bay (WGSpareBaySystem): a cradle takes the place of the red brick in a Synth's spare slot and holds one cyborg
-# module. `modules` is an allow list. Left out on purpose, besides every weapon, faction and xenoborg module: the RCD and
-# construction modules, which make hull material out of nothing, and the modules that hold nothing but a gripper or a jetpack.
+# The spare bay (WGSpareBaySystem): a cradle takes the place of the red brick in a Synth's spare slot, or of the
+# blanking plate in an IPC's, and holds one cyborg module. `modules` is an allow list. Left out on purpose, besides every
+# weapon, faction and xenoborg module: the RCD and construction modules, which make hull material out of nothing, and the modules that hold nothing but a gripper or a jetpack.
 
 - type: entity
-  id: WGSynthSpareCradle
-  parent: BaseSynthOrgan
-  name: spare bay cradle
-  suffix: Synth
-  description: A mount for one cyborg module, made to fit a Synth's spare slot. The module's tools fold out of the Synth's forearms.
+  abstract: true
+  id: WGSpareCradleBase
   components:
   - type: Sprite
     sprite: Objects/Misc/module.rsi
     state: mcontroller
-  - type: Organ
-    slotId: appendix
   - type: ItemSlots
     slots:
       wg_spare_module:
@@ -63,6 +58,27 @@
     - BorgModuleClowning
     - WGBorgModulePhotography
 
+- type: entity
+  id: WGSynthSpareCradle
+  parent: [ WGSpareCradleBase, BaseSynthOrgan ]
+  name: spare bay cradle
+  suffix: Synth
+  description: A mount for one cyborg module, made to fit a Synth's spare slot. The module's tools fold out of the Synth's forearms.
+  components:
+  - type: Organ
+    slotId: appendix
+
+# The IPC's, for its own slot. Neither fits the other's chassis.
+- type: entity
+  id: WGIpcSpareCradle
+  parent: [ WGSpareCradleBase, BaseIPCOrgan ]
+  name: chassis module cradle
+  suffix: IPC
+  description: A mount for one cyborg module, made to fit the spare slot of an IPC's chassis. The module's tools fold out of the IPC's forearms.
+  components:
+  - type: Organ
+    slotId: sparebay
+
 - type: latheRecipe
   parent: BaseRoboticsRecipe
   id: WGSynthSpareCradle
@@ -71,3 +87,8 @@
     Steel: 250
     Glass: 100
     Plastic: 250
+
+- type: latheRecipe
+  parent: WGSynthSpareCradle
+  id: WGIpcSpareCradle
+  result: WGIpcSpareCradle

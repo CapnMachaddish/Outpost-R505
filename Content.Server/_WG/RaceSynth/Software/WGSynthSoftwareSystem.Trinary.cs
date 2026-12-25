@@ -28,6 +28,9 @@ public sealed partial class WGSynthSoftwareSystem
             return;
 
         _nextCopyCheck = _timing.CurTime + CopyCheck;
+        UpdateAppetites();
+        UpdateWindows();
+
         var query = EntityQueryEnumerator<WGProgramCopyComponent, WGSynthMemoryComponent>();
         while (query.MoveNext(out var uid, out var copy, out var memory))
         {
@@ -38,11 +41,16 @@ public sealed partial class WGSynthSoftwareSystem
         }
     }
 
-    /// <summary>Whether a Synth can be reached over Trinary now: awake, played, and with the channel in its head.</summary>
+    /// <summary>Whether a body has the channel built in. A copy can't come through a headset.</summary>
+    private bool HasTrinary(EntityUid uid)
+    {
+        return TryComp<ActiveRadioComponent>(uid, out var radio) && radio.Channels.Contains(Trinary);
+    }
+
+    /// <summary>Whether a body can be reached over Trinary now: awake, played, and with the channel in it.</summary>
     private bool OnTrinary(EntityUid uid)
     {
-        return HasComp<ActorComponent>(uid) && !Paused(uid) && !_ready.IsOut(uid)
-               && TryComp<ActiveRadioComponent>(uid, out var radio) && radio.Channels.Contains(Trinary);
+        return HasComp<ActorComponent>(uid) && !Paused(uid) && !_ready.IsOut(uid) && HasTrinary(uid);
     }
 
     /// <summary>The name the others hear on the channel, so a disguised voice stays one.</summary>
@@ -59,14 +67,14 @@ public sealed partial class WGSynthSoftwareSystem
             SetOffer(ent, args.On ? args.Program : null);
     }
 
-    /// <summary>Offers a program to every Synth on Trinary, or takes the offer back, which also stops a copy going out.</summary>
+    /// <summary>Offers a program to everyone on Trinary who runs programs, or takes the offer back, which also stops a copy going out.</summary>
     public bool SetOffer(Entity<WGSynthMemoryComponent> body, string? id)
     {
         if (id == null)
         {
             body.Comp.Offer = null;
             StopSending(body);
-            _panel.PushState(body);
+            Push(body);
             return true;
         }
 
@@ -89,7 +97,7 @@ public sealed partial class WGSynthSoftwareSystem
         body.Comp.Offer = id;
         body.Comp.NextOffer = _timing.CurTime + core.Comp.OfferWait;
         _radio.SendRadioMessage(body, Loc.GetString("wg-software-offer-radio", ("program", NameOf(id))), Trinary, body);
-        _panel.PushState(body);
+        Push(body);
         return true;
     }
 
@@ -99,7 +107,7 @@ public sealed partial class WGSynthSoftwareSystem
             TryRequest(ent, from.Value);
     }
 
-    /// <summary>Asks a Synth for the program it offers. Its yes comes back as <see cref="WGAskAcceptedEvent"/>.</summary>
+    /// <summary>Asks someone for the program they offer. Its yes comes back as <see cref="WGAskAcceptedEvent"/>.</summary>
     public bool TryRequest(Entity<WGSynthMemoryComponent> taker, EntityUid from)
     {
         if (!TryGetCore(taker, out var core) || !CanCopy(taker, core, from, out var program))
@@ -158,10 +166,10 @@ public sealed partial class WGSynthSoftwareSystem
         copy.Taker = taker.PlayerSession.UserId;
         _ready.Tell(ent, "wg-software-copy-start");
         _ready.Tell(args.Asked, "wg-software-copy-start");
-        _panel.PushState(ent);
+        Push(ent);
     }
 
-    /// <summary>Whether both Synths can still be reached, are played by the two who agreed, and the offer stands.</summary>
+    /// <summary>Whether both can still be reached, are played by the two who agreed, and the offer stands.</summary>
     private bool Agreed(Entity<WGSynthMemoryComponent> taker, WGProgramCopyComponent copy)
     {
         return !TerminatingOrDeleted(copy.From) && OnTrinary(taker) && OnTrinary(copy.From)
@@ -189,7 +197,7 @@ public sealed partial class WGSynthSoftwareSystem
         if (!TerminatingOrDeleted(from))
             _ready.Tell(from, reason);
 
-        _panel.PushState(taker);
+        Push(taker);
     }
 
     private void OnStopMessage(Entity<WGSynthMemoryComponent> ent, ref WGProgramStopMessage args)
@@ -220,7 +228,7 @@ public sealed partial class WGSynthSoftwareSystem
         }
     }
 
-    /// <summary>Ends whatever this Synth offers, asks for, sends or takes.</summary>
+    /// <summary>Ends whatever this body offers, asks for, sends or takes.</summary>
     private void StopTrade(Entity<WGSynthMemoryComponent> body)
     {
         body.Comp.Offer = null;

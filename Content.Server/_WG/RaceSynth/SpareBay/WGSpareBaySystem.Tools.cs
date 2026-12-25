@@ -106,7 +106,7 @@ public sealed partial class WGSpareBaySystem
         if (!TryComp(ent, out HandsComponent? hands) || hands.Count == 0)
             return "wg-spare-refuse-no-hands";
 
-        if (!_cells.TryGetBattery(ent, out var cell) || cell.Value.Comp.CurrentCharge < MinCharge)
+        if (!_chassis.TryGetCell(ent, out var cell) || cell.Value.Comp.CurrentCharge < MinCharge)
             return "wg-synth-refuse-low-power";
 
         return null;
@@ -366,7 +366,7 @@ public sealed partial class WGSpareBaySystem
             return;
         }
 
-        if (!_cells.TryGetBattery(ent, out var cell) || cell.Value.Comp.CurrentCharge <= cradle.DrawRate)
+        if (!_chassis.TryGetCell(ent, out var cell) || cell.Value.Comp.CurrentCharge <= cradle.DrawRate)
         {
             Fold(ent, "wg-spare-in-power");
             return;

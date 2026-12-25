@@ -151,7 +151,7 @@
 - type: entity
   id: OrganSynthStomach
   # WOLFGATE(Wolfmed): Wolfmed stomach data, so the organ can be hurt, scanned and treated
-  parent: [BaseSynthOrgan, WGWolfmedOrganStomach]
+  parent: [BaseSynthOrgan, WGWolfmedOrganStomach, WGConverterPart] # WOLFGATE(RaceSynth): breaks scrap down and prints simple things
   name: synth stomach
   suffix: Synth
   description: "A Synth stomach. It turns nutriment into battery charge." # WOLFGATE(Synthetics): the description now says that it charges the battery
@@ -163,70 +163,6 @@
     state: stomach
   - type: Organ
     slotId: stomach
-  # WOLFGATE(RaceSynth) START: breaks scrap down and prints simple things. A recipe not listed here can't be learned.
-  - type: WGConverter
-    accepts:
-      Steel: Steel
-      Glass: Glass
-      Plastic: Plastic
-      RawIron: Steel
-      RawQuartz: Glass
-    recipes:
-    # tools
-    - Wirecutter
-    - Screwdriver
-    - Wrench
-    - CrowbarGreen
-    - Welder
-    - Multitool
-    - NetworkConfigurator
-    - HandHeldMassScanner
-    - HandheldGPSBasic
-    - HandheldStationMap
-    - TRayScanner
-    - GasAnalyzer
-    - SprayPainter
-    - FireExtinguisher
-    # cable, cells and machine parts
-    - CableStack
-    - CableMVStack
-    - CableHVStack
-    - PowerCellSmall
-    - CapacitorStockPart
-    - MatterBinStockPart
-    - MicroManipulatorStockPart
-    # lights
-    - LightTube
-    - LedLightTube
-    - SodiumLightTube
-    - ExteriorLightTube
-    - LightBulb
-    - LedLightBulb
-    - DimLightBulb
-    - WarmLightBulb
-    - GlowstickRed
-    - Flare
-    - FlashlightLantern
-    # cleaning and the table
-    - MopItem
-    - Bucket
-    - WetFloorSign
-    - SprayBottle
-    - LightReplacer
-    - DrinkMug
-    - DrinkMugMetal
-    - DrinkGlass
-    - FoodPlate
-    - FoodPlateTin
-    # a spare hand
-    - WGSynthHandLeft
-    - WGSynthHandRight
-    samples:
-      Crowbar: CrowbarGreen
-      CrowbarRed: CrowbarGreen
-      CrowbarOrange: CrowbarGreen
-      CrowbarYellow: CrowbarGreen
-  # WOLFGATE END
   - type: SolutionContainerManager
     solutions:
       stomach:

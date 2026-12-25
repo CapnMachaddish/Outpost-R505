@@ -21,7 +21,7 @@ public sealed partial class WGBatchComponent : Component
     [DataField]
     public TimeSpan Pause = TimeSpan.FromSeconds(0.25);
 
-    /// <summary>How far the Synth can shift before it counts as moving, in tiles.</summary>
+    /// <summary>How far the body can shift before it counts as moving, in tiles.</summary>
     [DataField]
     public float Shift = 0.3f;
 

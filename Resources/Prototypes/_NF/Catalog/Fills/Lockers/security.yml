@@ -9,7 +9,7 @@
       - id: HandHeldMassScanner
       - id: WeaponGrapplingGun
       - id: BoxZiptie
-      # WOLFGATE(RaceSynth): a program for a Synth's core
+      # WOLFGATE(RaceSynth): a program for machine people
       - id: WGProgramStickHeatRouting
         prob: 0.3
 

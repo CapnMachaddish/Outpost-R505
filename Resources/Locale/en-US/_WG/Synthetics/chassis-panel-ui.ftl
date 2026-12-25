@@ -66,6 +66,9 @@ wg-chassis-slot-tongue = VOCODER
 wg-chassis-slot-appendix = SPARE
 wg-chassis-slot-battery = POWER CELL
 wg-chassis-slot-radcollector = RAD COLLECTOR
+wg-chassis-slot-sparebay = SPARE
+wg-chassis-slot-energycoil = ENERGY COIL
+wg-chassis-slot-converter = CONVERTER
 
 # Hover tips. Sentences, not readout caps.
 wg-chassis-ui-tip-state-ok = Running within rating.

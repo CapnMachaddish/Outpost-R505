@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using Content.Client._WG.RaceSynth;
 using Content.Client._WG.Synthetics;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests._WG.CombatConsole;
@@ -16,7 +17,7 @@ using Robust.UnitTesting.Pool;
 
 namespace Content.IntegrationTests.Tests._WG.RaceSynth;
 
-/// <summary>The chassis panel's FITTINGS tab: there for a Synth only, and its buttons send what they say.</summary>
+/// <summary>The chassis panel's FITTINGS tab and the program window: what they show, and that their buttons send what they say.</summary>
 [TestFixture]
 public sealed class FittingsTabTest : GameTest
 {
@@ -60,12 +61,55 @@ public sealed class FittingsTabTest : GameTest
             Assert.That((sent[0] as WGProgramLoadMessage)?.Program, Is.EqualTo("WGProgramBatch"));
             Assert.That((sent[1] as WGProgramCloseMessage)?.Program, Is.EqualTo("WGProgramBrownout"));
 
-            // An empty chest still draws, and offers nothing.
+            // An empty chest still draws, and offers nothing. Without a core there is no software.
+            Assert.That(panel.HasSoftware, Is.True);
             panel.Update(new WGChassisPanelState { Synth = new WGSynthPanelState() });
             Assert.That(panel.SpareFoldControl.Disabled, Is.True);
             Assert.That(panel.CoilToCellControl.Disabled, Is.True);
             Assert.That(panel.PrintControls, Is.Empty);
             Assert.That(panel.ProgramControls, Is.Empty);
+            Assert.That(panel.HasSoftware, Is.False);
+        });
+
+        await Client.WaitPost(() => window!.Teardown());
+    }
+
+    /// <summary>A Protogen of flesh: a program it can't run says why, and without Trinary there is nothing to offer.</summary>
+    [Test]
+    public async Task ProgramWindowTest()
+    {
+        WGProgramsWindow? window = null;
+        var sent = new List<BoundUserInterfaceMessage>();
+        var software = new WGSoftwareEntry
+        {
+            Blocks = 4,
+            Flesh = true,
+            Programs =
+            {
+                new WGProgramEntry { Id = "WGProgramBatch", Name = "Batch", Blocks = 2, Fits = true },
+                new WGProgramEntry { Id = "WGProgramHeatRouting", Name = "Heat Routing", Blocks = 1, Fits = true, Refusal = "NEEDS A CHASSIS", RefusalTip = "Why" },
+            },
+        };
+        await Client.WaitPost(() =>
+        {
+            window = new WGProgramsWindow();
+            window.Section.OnMessage += sent.Add;
+            window.OpenCentered();
+            window.Update(new WGProgramsState(software));
+        });
+        await RunTicksSync(3);
+
+        await Client.WaitAssertion(() =>
+        {
+            var section = window!.Section;
+            Assert.That(section.ProgramControls.Select(button => button.Disabled), Is.EqualTo(new[] { false, true }));
+            Assert.That(section.OfferControls.Any(button => button.Visible), Is.False);
+            WGButtonTestInput.Click(section.ProgramControls.First());
+            Assert.That((sent.Single() as WGProgramLoadMessage)?.Program, Is.EqualTo("WGProgramBatch"));
+
+            software.Linked = true;
+            window.Update(new WGProgramsState(software));
+            Assert.That(section.OfferControls.All(button => button.Visible), Is.True);
         });
 
         await Client.WaitPost(() => window!.Teardown());

@@ -1,4 +1,4 @@
-using Content.Server._HL.Silicons.Synths.Battery;
+using Content.Server._WG.Synthetics;
 using Content.Server.Cargo.Systems;
 using Content.Server.Cuffs;
 using Content.Server.Power.EntitySystems;
@@ -27,7 +27,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.RaceSynth.SpareBay;
 
 /// <summary>
-/// The spare bay: a cradle in a Synth's spare slot holds one cyborg module, seated and pulled through the open chassis
+/// The spare bay: a cradle in a Synth's or an IPC's spare slot holds one cyborg module, seated and pulled through the open chassis
 /// bay. The tools fold out onto extra hands and always go back to their module (WGSpareBaySystem.Tools).
 /// </summary>
 public sealed partial class WGSpareBaySystem : EntitySystem
@@ -45,7 +45,7 @@ public sealed partial class WGSpareBaySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SynthBatterySystem _cells = default!;
+    [Dependency] private WGChassisPanelSystem _chassis = default!;
     [Dependency] private WGSpareModuleSystem _modules = default!;
     [Dependency] private WGSynthReadySystem _ready = default!;
 
@@ -62,6 +62,7 @@ public sealed partial class WGSpareBaySystem : EntitySystem
         SubscribeLocalEvent<WGSpareCradleComponent, ExaminedEvent>(OnCradleExamined);
         SubscribeLocalEvent<WGSpareToolComponent, PriceCalculationEvent>(OnToolPrice, after: new[] { typeof(BatterySystem) });
 
+        SubscribeLocalEvent<WGSpareBayComponent, ComponentShutdown>(OnBayShutdown);
         SubscribeLocalEvent<WGSpareBayComponent, InteractUsingEvent>(OnBodyInteractUsing, before: new[] { typeof(ItemSlotsSystem) });
         SubscribeLocalEvent<WGSpareBayComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
         SubscribeLocalEvent<WGSpareBayComponent, WGSpareSeatDoAfterEvent>(OnSeatDoAfter);
@@ -85,7 +86,7 @@ public sealed partial class WGSpareBaySystem : EntitySystem
 
     #region Cradle
 
-    /// <summary>A cradle goes in the spare slot of a Synth's own frame and in no other body, whoever fits it and however.</summary>
+    /// <summary>A cradle goes in the spare slot of the frame it was made for and in no other body, whoever fits it and however.</summary>
     private void OnCradleInsertAttempt(Entity<WGSpareCradleComponent> ent, ref ContainerGettingInsertedAttemptEvent args)
     {
         if (HasComp<BodyPartComponent>(args.Container.Owner) &&
@@ -115,8 +116,17 @@ public sealed partial class WGSpareBaySystem : EntitySystem
             return;
 
         Fold(args.OldBody);
-        _actions.RemoveAction(args.OldBody, bay.Action);
         RemComp(args.OldBody, bay);
+    }
+
+    /// <summary>The action goes with the bay, also when a converted body loses it without the cradle being pulled.</summary>
+    private void OnBayShutdown(Entity<WGSpareBayComponent> ent, ref ComponentShutdown args)
+    {
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        _actions.RemoveAction(ent, ent.Comp.Action);
+        ent.Comp.Action = null;
     }
 
     private void OnModuleInserted(Entity<WGSpareCradleComponent> ent, ref EntInsertedIntoContainerMessage args) => RefreshBody(ent);

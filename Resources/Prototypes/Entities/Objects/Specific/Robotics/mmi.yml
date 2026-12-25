@@ -108,6 +108,7 @@
     - type: Organ
       slotId: posbrain
     - type: Brain
+    - type: WGSynthCore # WOLFGATE(RaceSynth): runs programs in an IPC, or in a Protogen with a synthetic body
     - type: BlockMovement
     - type: Examiner
     - type: BorgBrain

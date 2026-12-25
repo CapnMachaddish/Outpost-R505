@@ -6,7 +6,10 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.RaceSynth.Software;
 
-/// <summary>A Synth's CCU: the programs it knows and the ones it runs.</summary>
+/// <summary>
+/// What runs programs in a head: a Synth's CCU, an IPC's positronic brain or a Protogen's brain. Holds the ones it knows and
+/// the ones it runs. It only works in a body with <see cref="WGProgramHostComponent"/>.
+/// </summary>
 [RegisterComponent]
 public sealed partial class WGSynthCoreComponent : Component
 {
@@ -21,11 +24,19 @@ public sealed partial class WGSynthCoreComponent : Component
     [DataField]
     public float ProgramDraw = 0.25f;
 
+    /// <summary>What each running program adds to the hunger of a body of flesh, as a share of it.</summary>
+    [DataField]
+    public float ProgramAppetite = 1f;
+
+    /// <summary>Whether it comes with the starter programs. A brain of flesh doesn't: those need a chassis.</summary>
+    [DataField]
+    public bool HasStarters = true;
+
     /// <summary>How long a copy takes over Trinary.</summary>
     [DataField]
     public TimeSpan CopyTime = TimeSpan.FromMinutes(1);
 
-    /// <summary>How long the other Synth has to answer.</summary>
+    /// <summary>How long the other one has to answer.</summary>
     [DataField]
     public TimeSpan AskTime = TimeSpan.FromSeconds(30);
 
@@ -60,7 +71,11 @@ public sealed partial class WGSynthCoreComponent : Component
     public string Character = string.Empty;
 }
 
-/// <summary>A body with a Synth's core in it.</summary>
+/// <summary>A species whose core can run programs: on the mobs of Synths, IPCs and Protogens, whatever their biotype.</summary>
+[RegisterComponent]
+public sealed partial class WGProgramHostComponent : Component;
+
+/// <summary>A body with a working core in it.</summary>
 [RegisterComponent]
 public sealed partial class WGSynthMemoryComponent : Component
 {
@@ -81,13 +96,36 @@ public sealed partial class WGSynthMemoryComponent : Component
     [ViewVariables]
     public TimeSpan NextOffer;
 
-    /// <summary>What this Synth has asked another for.</summary>
+    /// <summary>What this body has asked another for.</summary>
     [ViewVariables]
     public ProtoId<WGSynthProgramPrototype>? Wanted;
-
 }
 
-/// <summary>A copy of a program on its way to this Synth over Trinary.</summary>
+/// <summary>The action that opens the program window, on a body with a core and no chassis panel to show it.</summary>
+[RegisterComponent]
+public sealed partial class WGProgramActionComponent : Component
+{
+    [DataField]
+    public EntityUid? Action;
+}
+
+/// <summary>A body that has its program window open now.</summary>
+[RegisterComponent, UnsavedComponent]
+public sealed partial class WGProgramWindowComponent : Component;
+
+/// <summary>A body of flesh that runs programs now, and pays for them in hunger.</summary>
+[RegisterComponent, UnsavedComponent]
+public sealed partial class WGProgramAppetiteComponent : Component
+{
+    /// <summary>What is added to its hunger, as a share of it.</summary>
+    [ViewVariables]
+    public float Share;
+
+    [ViewVariables]
+    public TimeSpan NextMeal;
+}
+
+/// <summary>A copy of a program on its way to this body over Trinary.</summary>
 [RegisterComponent]
 public sealed partial class WGProgramCopyComponent : Component
 {
@@ -108,7 +146,7 @@ public sealed partial class WGProgramCopyComponent : Component
     public NetUserId Taker;
 }
 
-/// <summary>A data stick with a program for a Synth's core. Reading it in uses it up and leaves a blank.</summary>
+/// <summary>A data stick with a program on it. Reading it in uses it up and leaves a blank.</summary>
 [RegisterComponent]
 public sealed partial class WGProgramStickComponent : Component
 {

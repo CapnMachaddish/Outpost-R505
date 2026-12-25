@@ -4,19 +4,16 @@ using Content.Server.Radio.EntitySystems;
 using Content.Server._Mono.Persistence;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.Synthetics;
-using Content.Shared._HL.Silicons.Synths.Battery;
-using Content.Shared._WG.RaceSynth;
+using Content.Shared._WG.Biotype;
 using Content.Shared._WG.RaceSynth.Software;
 using Content.Shared._WG.Synthetics;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
-using Content.Shared.Body.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Preferences;
 using Robust.Shared.Player;
@@ -26,18 +23,16 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.RaceSynth.Software;
 
 /// <summary>
-/// The programs on a Synth's core: the library (here), what a running one does (WGSynthProgramsSystem, WGBatchSystem,
-/// WGTwoHandsSystem) and copies over Trinary (.Trinary).
+/// The programs on the core of a Synth, an IPC or a Protogen: the library (here), what a running one costs (.Price) and does
+/// (WGSynthProgramsSystem, WGBatchSystem, WGTwoHandsSystem), its place on the panel (.Panel) and copies over Trinary (.Trinary).
 /// </summary>
 public sealed partial class WGSynthSoftwareSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IServerPreferencesManager _preferences = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PersistentProfileSystem _profiles = default!;
     [Dependency] private RadioSystem _radio = default!;
-    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -56,25 +51,24 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         SubscribeLocalEvent<WGSynthCoreComponent, OrganAddedToBodyEvent>(OnCoreAdded);
         SubscribeLocalEvent<WGSynthCoreComponent, OrganRemovedFromBodyEvent>(OnCoreRemoved);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnSpawnComplete);
+        SubscribeLocalEvent<WGBiotypeAppliedEvent>(OnBiotypeApplied);
 
         SubscribeLocalEvent<WGSynthMemoryComponent, WGChassisRebootedEvent>(OnRebooted);
         SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramLoadDoAfterEvent>(OnLoaded);
         SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramReadDoAfterEvent>(OnRead);
-        SubscribeLocalEvent<WGSynthMemoryComponent, WGChassisPanelBuildEvent>(OnBuildPanel);
 
         SubscribeLocalEvent<WGProgramStickComponent, ExaminedEvent>(OnStickExamined);
         SubscribeLocalEvent<WGProgramStickComponent, UseInHandEvent>(OnStickUsed);
 
-        Subs.BuiEvents<WGSynthMemoryComponent>(WGChassisPanelUiKey.Key, subs =>
-        {
-            subs.Event<WGProgramLoadMessage>(OnLoadMessage);
-            subs.Event<WGProgramCloseMessage>(OnCloseMessage);
-            subs.Event<WGHeatLimbMessage>(OnHeatLimbMessage);
-            subs.Event<WGProgramOfferMessage>(OnOfferMessage);
-            subs.Event<WGProgramTakeMessage>(OnTakeMessage);
-            subs.Event<WGProgramStopMessage>(OnStopMessage);
-        });
+        // From the chassis panel or the program window, whichever the body has. Each asks who sent it.
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramLoadMessage>(OnLoadMessage);
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramCloseMessage>(OnCloseMessage);
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGHeatLimbMessage>(OnHeatLimbMessage);
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramOfferMessage>(OnOfferMessage);
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramTakeMessage>(OnTakeMessage);
+        SubscribeLocalEvent<WGSynthMemoryComponent, WGProgramStopMessage>(OnStopMessage);
 
+        InitializePanel();
         InitializeTrinary();
     }
 
@@ -82,6 +76,9 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
 
     private void OnCoreInit(Entity<WGSynthCoreComponent> ent, ref MapInitEvent args)
     {
+        if (!ent.Comp.HasStarters)
+            return;
+
         foreach (var program in _prototypes.EnumeratePrototypes<WGSynthProgramPrototype>())
         {
             if (program.Starter && !ent.Comp.Library.Contains(program.ID))
@@ -89,11 +86,24 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         }
     }
 
-    /// <summary>The core only works in a Synth's own chassis.</summary>
+    /// <summary>A core only works in the body of a species made for it, not in any other with a synthetic biotype.</summary>
     private void OnCoreAdded(Entity<WGSynthCoreComponent> ent, ref OrganAddedToBodyEvent args)
     {
-        if (_body.GetBodyChildren(args.Body).Any(part => HasComp<WGSynthFrameComponent>(part.Id)))
-            EnsureComp<WGSynthMemoryComponent>(args.Body).Core = ent;
+        if (!HasComp<WGProgramHostComponent>(args.Body))
+            return;
+
+        if (TryComp(args.Body, out WGSynthMemoryComponent? memory))
+        {
+            if (TryGetCore((args.Body, memory), out _))
+                return;
+
+            // The body was rebuilt round the old core, and what that one ran is still on it.
+            Strip((args.Body, memory));
+        }
+
+        memory ??= AddComp<WGSynthMemoryComponent>(args.Body);
+        memory.Core = ent;
+        SetOwnWindow(args.Body, !_panel.IsSynthetic(args.Body));
     }
 
     private void OnCoreRemoved(Entity<WGSynthCoreComponent> ent, ref OrganRemovedFromBodyEvent args)
@@ -104,11 +114,27 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
             return;
         }
 
-        Clear((args.OldBody, memory), ent);
+        CloseAll((args.OldBody, memory), ent);
+        SetOwnWindow(args.OldBody, false);
         RemComp(args.OldBody, memory);
     }
 
-    /// <summary>The core in a Synth.</summary>
+    /// <summary>A converted body has another core or none, and shows its programs in another place.</summary>
+    private void OnBiotypeApplied(ref WGBiotypeAppliedEvent args)
+    {
+        if (TerminatingOrDeleted(args.Mob) || !TryComp(args.Mob, out WGSynthMemoryComponent? memory))
+            return;
+
+        var works = TryGetCore((args.Mob, memory), out _);
+        SetOwnWindow(args.Mob, works && args.Biotype != WGBiotype.Synthetic);
+        if (works)
+            return;
+
+        Strip((args.Mob, memory));
+        RemComp(args.Mob, memory);
+    }
+
+    /// <summary>The core in a body.</summary>
     public bool TryGetCore(Entity<WGSynthMemoryComponent> body, out Entity<WGSynthCoreComponent> core)
     {
         core = default;
@@ -119,7 +145,10 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         return true;
     }
 
-    /// <summary>A core that starts the round with its player gets back what that character has found before.</summary>
+    /// <summary>
+    /// A core that starts the round with its player gets back what that character has found before. The character may be of
+    /// another species now: a program its new body can't run stays in the library, and one without a core keeps them saved.
+    /// </summary>
     private void OnSpawnComplete(PlayerSpawnCompleteEvent args)
     {
         if (!TryComp(args.Mob, out WGSynthMemoryComponent? memory) || !TryGetCore((args.Mob, memory), out var core)
@@ -141,7 +170,7 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         }
     }
 
-    /// <summary>Adds a program to a Synth's library, and to the saved character if the core is that player's own.</summary>
+    /// <summary>Adds a program to a body's library, and to the saved character if the core is that player's own.</summary>
     public bool Learn(Entity<WGSynthMemoryComponent> body, ProtoId<WGSynthProgramPrototype> program)
     {
         if (!TryGetCore(body, out var core) || core.Comp.Library.Contains(program))
@@ -151,7 +180,7 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         if (core.Comp.Player is { } owner && TryComp<ActorComponent>(body, out var actor) && actor.PlayerSession.UserId == owner)
             _profiles.WgAddFlag(owner, core.Comp.Slot, core.Comp.Character, FlagPrefix + program.Id);
 
-        _panel.PushState(body);
+        Push(body);
         return true;
     }
 
@@ -162,11 +191,11 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
     private void OnRebooted(Entity<WGSynthMemoryComponent> ent, ref WGChassisRebootedEvent args)
     {
         if (TryGetCore(ent, out var core))
-            Clear(ent, core);
+            CloseAll(ent, core);
     }
 
     /// <summary>Closes everything and drops what was loading or being copied. The library stays.</summary>
-    private void Clear(Entity<WGSynthMemoryComponent> body, Entity<WGSynthCoreComponent> core)
+    private void CloseAll(Entity<WGSynthMemoryComponent> body, Entity<WGSynthCoreComponent> core)
     {
         StopLoading(body);
         StopTrade(body);
@@ -175,6 +204,17 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
 
         core.Comp.Active.Clear();
         RefreshDraw(body, core);
+    }
+
+    /// <summary>Takes everything off a body whose core is gone without having been pulled.</summary>
+    private void Strip(Entity<WGSynthMemoryComponent> body)
+    {
+        StopLoading(body);
+        StopTrade(body);
+        foreach (var program in _prototypes.EnumeratePrototypes<WGSynthProgramPrototype>())
+            EntityManager.RemoveComponents(body, program.Components);
+
+        SetPrice(body, 1f, 0f);
     }
 
     private void StopLoading(Entity<WGSynthMemoryComponent> body)
@@ -230,7 +270,7 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         if (!started)
             body.Comp.Loading = null;
 
-        _panel.PushState(body);
+        Push(body);
         return started;
     }
 
@@ -238,6 +278,12 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
     {
         if (!core.Comp.Library.Contains(id) || core.Comp.Active.Contains(id) || !_prototypes.TryIndex<WGSynthProgramPrototype>(id, out var program))
             return false;
+
+        if (Refusal(body, program) is { } refusal)
+        {
+            _ready.Tell(body, refusal.Reason);
+            return false;
+        }
 
         if (UsedBlocks(core) + program.Blocks <= core.Comp.Blocks)
             return true;
@@ -252,7 +298,7 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         if (!args.Cancelled && !args.Handled)
             args.Handled = Run(ent, args.Program);
 
-        _panel.PushState(ent);
+        Push(ent);
     }
 
     /// <summary>Puts a known program in memory at once.</summary>
@@ -280,28 +326,8 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
         EntityManager.RemoveComponents(body, program.Components);
         RefreshDraw(body, core);
         _popup.PopupEntity(Loc.GetString("wg-software-closed", ("program", Loc.GetString(program.Name))), body, body);
-        _panel.PushState(body);
+        Push(body);
         return true;
-    }
-
-    /// <summary>Each running program adds to the draw; Brownout then takes most of the whole off while the body is still.</summary>
-    public void RefreshDraw(EntityUid body, Entity<WGSynthCoreComponent> core)
-    {
-        if (!TryComp<SynthBatteryComponent>(body, out var battery))
-            return;
-
-        var share = 1f + core.Comp.ProgramDraw * core.Comp.Active.Count(program => _prototypes.Index(program).Draws);
-        if (TryComp<WGBrownoutComponent>(body, out var brownout) && brownout.Still)
-            share *= brownout.Share;
-
-        battery.WgDrawShare = share;
-    }
-
-    /// <summary>The same for a body whose core isn't at hand.</summary>
-    public void RefreshDraw(EntityUid body)
-    {
-        if (TryComp(body, out WGSynthMemoryComponent? memory) && TryGetCore((body, memory), out var core))
-            RefreshDraw(body, core);
     }
 
     #endregion
@@ -364,51 +390,4 @@ public sealed partial class WGSynthSoftwareSystem : EntitySystem
     #endregion
 
     private string NameOf(ProtoId<WGSynthProgramPrototype> program) => Loc.GetString(_prototypes.Index(program).Name);
-
-    private void OnHeatLimbMessage(Entity<WGSynthMemoryComponent> ent, ref WGHeatLimbMessage args)
-    {
-        if (args.Actor != ent.Owner || !TryComp(ent, out WGHeatRoutingComponent? routing))
-            return;
-
-        _programs.NextLimb((ent, routing));
-        _panel.PushState(ent);
-    }
-
-    private void OnBuildPanel(Entity<WGSynthMemoryComponent> ent, ref WGChassisPanelBuildEvent args)
-    {
-        if (!TryGetCore(ent, out var core))
-            return;
-
-        var used = UsedBlocks(core);
-        var entry = new WGSoftwareEntry
-        {
-            Blocks = core.Comp.Blocks,
-            Used = used,
-            Loading = ent.Comp.Loading is { } loading ? NameOf(loading) : string.Empty,
-            LoadLeft = (float) Math.Max(0, (ent.Comp.LoadEnd - _timing.CurTime).TotalSeconds),
-        };
-
-        if (TryComp(ent, out WGHeatRoutingComponent? routing))
-            entry.HeatLimb = _programs.GetLimb((ent, routing)) is { } limb ? Name(limb) : string.Empty;
-
-        foreach (var id in core.Comp.Library)
-        {
-            if (!_prototypes.TryIndex(id, out var program))
-                continue;
-
-            entry.Programs.Add(new WGProgramEntry
-            {
-                Id = id,
-                Name = Loc.GetString(program.Name),
-                Description = Loc.GetString(program.Description),
-                Blocks = program.Blocks,
-                Running = core.Comp.Active.Contains(id),
-                Fits = used + program.Blocks <= core.Comp.Blocks,
-                Offered = ent.Comp.Offer == id,
-            });
-        }
-
-        FillTrade(ent, core, entry);
-        args.Synth.Software = entry;
-    }
 }

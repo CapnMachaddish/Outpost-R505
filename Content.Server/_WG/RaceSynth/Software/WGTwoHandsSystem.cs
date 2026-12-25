@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._WG.RaceSynth.Software;
 
-/// <summary>Slows both jobs while a Synth running Two hands has one in each hand. What keeps the first going is WGTwoHandsKeepSystem.</summary>
+/// <summary>Slows both jobs while a body running Two hands has one in each hand. What keeps the first going is WGTwoHandsKeepSystem.</summary>
 public sealed partial class WGTwoHandsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;

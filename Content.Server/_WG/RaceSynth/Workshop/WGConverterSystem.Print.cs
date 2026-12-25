@@ -217,7 +217,7 @@ public sealed partial class WGConverterSystem
         if (!HasMaterials(converter, recipe))
             return "wg-converter-refuse-material";
 
-        if (!_cells.TryGetBattery(body, out var battery) || battery.Value.Comp.CurrentCharge <= converter.Comp.PrintCharge)
+        if (!_chassis.TryGetCell(body, out var battery) || battery.Value.Comp.CurrentCharge <= converter.Comp.PrintCharge)
             return "wg-converter-refuse-charge";
 
         cell = battery.Value.Owner;

@@ -74,6 +74,7 @@
   - type: WGHelmPort
     daze: 10
     dazeStamina: 50
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
   - type: Deathgasp # Mono
     prototype: SiliconDeathgasp
     needsCritical: false

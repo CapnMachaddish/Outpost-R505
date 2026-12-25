@@ -1,5 +1,5 @@
 using System.Linq;
-using Content.Server._HL.Silicons.Synths.Battery;
+using Content.Server._WG.Synthetics;
 using Content.Server.Body.Components;
 using Content.Server.Lathe;
 using Content.Server.Materials;
@@ -33,7 +33,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.RaceSynth.Workshop;
 
 /// <summary>
-/// The workshop in a Synth's chest. This file holds the converter in its body, its store and what tips it out; feeding is
+/// The workshop in a Synth's or an IPC's chest. This file holds the converter in its body, its store and what tips it out; feeding is
 /// in .Feed, and learning and printing are in .Print.
 /// </summary>
 public sealed partial class WGConverterSystem : EntitySystem
@@ -52,7 +52,7 @@ public sealed partial class WGConverterSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private StackSystem _stacks = default!;
-    [Dependency] private SynthBatterySystem _cells = default!;
+    [Dependency] private WGChassisPanelSystem _chassis = default!;
     [Dependency] private WGSynthReadySystem _ready = default!;
 
     /// <summary>Units of a material in one sheet.</summary>

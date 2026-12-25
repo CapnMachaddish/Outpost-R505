@@ -14,7 +14,7 @@ using Content.Shared.Stunnable;
 
 namespace Content.Server._WG.RaceSynth;
 
-/// <summary>What keeps a Synth from using the parts in its chest, and says so.</summary>
+/// <summary>What keeps somebody from using the parts in their chest or the programs in their head, and says so.</summary>
 public sealed partial class WGSynthReadySystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
@@ -31,7 +31,7 @@ public sealed partial class WGSynthReadySystem : EntitySystem
         return true;
     }
 
-    /// <summary>A refusal or a notice only the Synth itself sees.</summary>
+    /// <summary>A refusal or a notice only the body's own player sees.</summary>
     public void Tell(EntityUid uid, LocId text, PopupType type = PopupType.Small)
     {
         _popup.PopupEntity(Loc.GetString(text), uid, uid, type);

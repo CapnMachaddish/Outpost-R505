@@ -10,8 +10,8 @@ using static Content.Client._WG.Wolfmed.Autodoc.AutodocStyle;
 namespace Content.Client._WG.Synthetics;
 
 /// <summary>
-/// The FITTINGS tab: the parts only the Synth species has. It is added with the first state that has any, so no other
-/// chassis shows it. Each part builds and fills its own section in its own file.
+/// The FITTINGS tab: the parts only a Synth or an IPC has, and the programs a core runs. It is added with the first state
+/// that has any, so no other chassis shows it. Each part builds and fills its own section in its own file.
 /// </summary>
 public sealed partial class WGChassisPanelWindow
 {
@@ -26,7 +26,7 @@ public sealed partial class WGChassisPanelWindow
     /// <summary>Whether the panel has the tab.</summary>
     public bool HasFittings => _fittingsScroll != null;
 
-    partial void BuildSoftware(BoxContainer host);
+    partial void BuildSoftware(BoxContainer tab);
     partial void BuildSpareBay(BoxContainer host);
     partial void BuildCoil(BoxContainer host);
     partial void BuildConverter(BoxContainer host);
@@ -76,7 +76,7 @@ public sealed partial class WGChassisPanelWindow
     }
 
     /// <summary>A line of readout that wraps nothing and takes the mouse, so it can have a tip.</summary>
-    private static Label FittingLine(BoxContainer host, Color? colour = null, bool bold = false)
+    internal static Label FittingLine(BoxContainer host, Color? colour = null, bool bold = false)
     {
         var line = Text(string.Empty, 11, colour ?? Amber, bold);
         line.HorizontalExpand = true;
@@ -87,7 +87,7 @@ public sealed partial class WGChassisPanelWindow
     }
 
     /// <summary>A row for a section's buttons.</summary>
-    private static BoxContainer FittingRow(BoxContainer host)
+    internal static BoxContainer FittingRow(BoxContainer host)
     {
         var row = new BoxContainer
         {
@@ -101,14 +101,20 @@ public sealed partial class WGChassisPanelWindow
 
     private Button FittingButton(BoxContainer row, string text, string tip, Func<BoundUserInterfaceMessage?> message)
     {
-        var button = FlatButton(Loc.GetString(text));
-        button.MinWidth = 130;
-        button.ToolTip = Wrap(tip);
-        button.OnPressed += _ =>
+        return SectionButton(row, text, tip, () =>
         {
             if (message() is { } sent)
                 OnFitting?.Invoke(sent);
-        };
+        });
+    }
+
+    /// <summary>A flat button with a tip, for a section on any window.</summary>
+    internal static Button SectionButton(BoxContainer row, string text, string tip, Action press)
+    {
+        var button = FlatButton(Loc.GetString(text));
+        button.MinWidth = 130;
+        button.ToolTip = Wrap(tip);
+        button.OnPressed += _ => press();
         row.AddChild(button);
         return button;
     }

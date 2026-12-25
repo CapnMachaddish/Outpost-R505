@@ -204,6 +204,7 @@
   # WOLFGATE(HelmLink): can plug into a ship's helm, paid for out of its cell
   - type: WGHelmPort
     draw: 0.35
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
   # WOLFGATE(Synthetics) START: clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
   # The damage is every part's added up (about 940 at most on a wound host), so 250 is past a quarter of it.
   - type: DamagedSiliconAccent

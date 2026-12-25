@@ -2,7 +2,7 @@ wg-spare-cradle-slot = module
 wg-spare-cradle-examine-empty = It holds no module.
 wg-spare-cradle-examine-module = It holds { INDEFINITE($module) } { $module }.
 
-wg-spare-refuse-frame = This only fits the spare slot of a Synth's own chassis.
+wg-spare-refuse-frame = This only fits the spare slot of the chassis it was made for.
 wg-spare-refuse-not-module = It only takes a cyborg module.
 wg-spare-refuse-module = The cradle doesn't take that kind of module. It is for work tools only.
 wg-spare-refuse-no-tools = That module has no fixed tools to fold out.
@@ -20,7 +20,7 @@ wg-spare-in-power = There is no charge left for your tools. They fold in.
 wg-spare-examine = [color=yellow]{ CAPITALIZE(POSS-ADJ($target)) } forearms are open, with tools folded out: { $tools }.[/color]
 
 wg-spare-ui-heading = SPARE BAY
-wg-spare-ui-no-cradle = NO CRADLE. A SPARE BAY CRADLE FROM THE EXOSUIT FABRICATOR TAKES THE BRICK'S PLACE.
+wg-spare-ui-no-cradle = NO CRADLE. PULL WHAT IS IN THE SPARE SLOT AND SEAT A CRADLE FROM THE EXOSUIT FABRICATOR.
 wg-spare-ui-no-module = CRADLE EMPTY. OPEN THE BAY AND USE A CYBORG MODULE ON YOURSELF.
 wg-spare-ui-module = MODULE: { $module }
 wg-spare-ui-tools = TOOLS: { $tools }

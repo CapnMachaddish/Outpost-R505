@@ -1,4 +1,5 @@
-# Programs for the core of a Synth. What one does is its components, which the body has while it runs (WGSynthSoftwareSystem).
+# Programs for the core of a Synth, an IPC or a Protogen. What one does is its components, which the body has while it runs
+# (WGSynthSoftwareSystem). `chassis` keeps it off a Protogen of flesh, which has no power cell and can't overclock.
 # A saved character keeps the programs it found by these IDs, so renaming one loses it for everyone who has it.
 - type: wgSynthProgram
   id: WGProgramBatch
@@ -20,6 +21,7 @@
   id: WGProgramHeatRouting
   name: wg-program-heat-routing
   description: wg-program-heat-routing-desc
+  chassis: true
   components:
   - type: WGHeatRouting
 
@@ -28,6 +30,7 @@
   name: wg-program-brownout
   description: wg-program-brownout-desc
   draws: false
+  chassis: true
   starter: true
   components:
   - type: WGBrownout
@@ -49,7 +52,22 @@
   - WGHullReattachDoAfterEvent
   - WGApcRepairDoAfterEvent
 
-# Another Synth asks for the program you offer.
+# Opens the programs of a body with no chassis panel to show them.
+- type: entity
+  id: WGActionPrograms
+  name: Programs
+  description: Load, close and share the programs in your head. They make you hungry while they run.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/microchip.svg.192dpi.png
+    iconColor: "#ffb000"
+    event: !type:WGOpenProgramsActionEvent
+
+# Someone asks for the program you offer.
 - type: alert
   id: WGProgramAsk
   clickEvent: !type:WGAskAlertEvent
@@ -58,7 +76,7 @@
   name: wg-software-alert-name
   description: wg-software-alert-desc
 
-# The sticks. Read in once, they become a blank. They are cheap to a trader, as only a Synth has any use for one, and no
+# The sticks. Read in once, they become a blank. They are cheap to a trader, as only machine people have any use for one, and no
 # dearer than what the lathe takes to print one.
 - type: entity
   abstract: true
@@ -74,7 +92,7 @@
   parent: WGProgramStickBase
   id: WGProgramStickBatch
   name: Batch program stick
-  description: A data stick for the core of a Synth. The label says BATCH.
+  description: A data stick with a program for a Synth, an IPC or a Protogen. The label says BATCH.
   components:
   - type: Sprite
     sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
@@ -92,7 +110,7 @@
   parent: WGProgramStickBase
   id: WGProgramStickTwoHands
   name: Two Hands program stick
-  description: A data stick for the core of a Synth. The label says TWO HANDS.
+  description: A data stick with a program for a Synth, an IPC or a Protogen. The label says TWO HANDS.
   components:
   - type: Sprite
     sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
@@ -110,7 +128,7 @@
   parent: WGProgramStickBase
   id: WGProgramStickHeatRouting
   name: Heat Routing program stick
-  description: A data stick for the core of a Synth. The label says HEAT ROUTING.
+  description: A data stick with a program for a Synth, an IPC or a Protogen. The label says HEAT ROUTING.
   components:
   - type: Sprite
     sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi

@@ -1,9 +1,25 @@
 # RaceSynth
 
-What the parts in a Synth's own chest can do. Everything hangs on `WGSynthFrame`, a marker on the prototype of the Synth's
-torso, and on the organs in its slots. Nothing asks for the species or for the synthetic biotype, so an IPC, a converted body
-or anyone who has a Synth organ sewn in gets none of it. The parts show on the FITTINGS tab of the chassis panel
-(`WGChassisPanelWindow.Fittings.cs`), which only a body with that torso has.
+What the parts in the chest of a Synth or an IPC can do, and the programs that a Synth, an IPC or a Protogen runs. The parts hang on
+`WGSynthFrame`, a marker on the prototypes of the torsos, and on the organs in its slots. Nothing asks for the synthetic
+biotype, so a converted body or anyone who has such an organ sewn in gets none of it. The parts show on the FITTINGS tab of the
+chassis panel (`WGChassisPanelWindow.Fittings.cs`), which only a body with that torso or with programs has. Programs hang on
+`WGProgramHost` instead (Software, below).
+
+| Part | Synth: slot, prototype | IPC (`ipc.yml`): slot, prototype |
+|---|---|---|
+| Spare bay | `appendix`, `WGSynthSpareCradle` in place of the red brick | `sparebay`, `WGIpcSpareCradle` in place of `WGIpcBlankingPlate` |
+| Energy coil | `kidneys`, `OrganSynthKidneys` | `energycoil`, `WGOrganIpcEnergyCoil` |
+| Converter | `stomach`, `OrganSynthStomach` | `converter`, `WGOrganIpcConverter`, which is no stomach |
+
+- The slots differ on purpose, so neither species' parts go in the other. Rules and numbers are the same: they are on the shared
+  bases `WGSpareCradleBase` and `WGConverterPart` and on `WGEnergyCoil`. Modules fit either cradle.
+- An IPC mob is built as the body `WGIpcChassis`, with the torso `WGTorsoIpcChassis`. The body `IPC` and `TorsoIPC` stay plain: they are what the Synthetic
+  biotype builds any other species as, and what saved bodies were made of. An IPC that is made organic loses the fittings (`remove` in `biotypes.yml`).
+- An IPC's fittings take no share of a torso hit (no `OrganDamage`), so its core and pump are hit as hard as before.
+- Charge comes from `WGChassisPanelSystem.TryGetCell`: a Synth's battery organ or an IPC's cell slot. An IPC's Morpheus legs halve what the coil puts into its cell too.
+
+The text below says Synth for either.
 
 - **Spare bay** (`SpareBay`, `spare_bay.yml`): `WGSynthSpareCradle` takes the red brick's place in the spare slot and holds one
   cyborg module, seated and pulled by hand through the open bay (4 seconds each on yourself, 2 for someone else). The module's tools
@@ -43,14 +59,26 @@ or anyone who has a Synth organ sewn in gets none of it. The parts show on the F
     Printed stacks never merge with others (`SharedStackSystem.WgKeptApart`), and what is split off one is marked too.
   - The store tips out as sheets when the Synth is gibbed, when the converter is pulled, and on a torso hit with the bay open.
     Patterns stay in the converter for the round and aren't saved.
-- **Software** (`Software`, `software.yml`): the CCU has four blocks of memory and a library of programs (`WGSynthCore`). It works only in a
-  body with a Synth's torso.
+- **Software** (`Software`, `software.yml`): a core has four blocks of memory and a library of programs (`WGSynthCore`: a Synth's CCU, a
+  positronic brain, a Protogen's brain). It works only in a body with `WGProgramHost`, which the mobs of Synths, IPCs and Protogens
+  have whatever their biotype. A Human with a synthetic body has a positronic brain too, but not the marker, so it runs nothing.
   - A `wgSynthProgram` is a name, a size and the components the body has while it runs. A new one needs those, a system for its
     component, and a stick.
-  - Loading takes 5 seconds; `WGChassisRebootedEvent` and pulling the CCU close everything. Each running program but Brownout adds a
-    quarter to the draw (`SynthBattery.WgDrawShare`).
+  - Loading takes 5 seconds; `WGChassisRebootedEvent` and pulling the core close everything. The library stays on the core. So a pulled, repaired and
+    swapped positronic brain takes its programs along, as a CCU does.
+  - What it costs (`.Price`): each running program but Brownout adds a quarter to the draw of a Synth (`SynthBattery.WgDrawShare`) or of an IPC
+    or Protogen with a synthetic body (`Silicon.WgDrawShare`). The share is kept apart from the draw itself, which an IPC's Morpheus
+    legs change. A Protogen of flesh pays in food: each program adds its whole usual hunger again, taken every 10 seconds and at once
+    on loading. They close on one that starves, and don't load on one that doesn't eat.
+  - `chassis: true` keeps a program off flesh: Heat routing and Brownout have nothing to work on there. The library can still hold them, to
+    pass on or for a later body. A Protogen's brain comes without Brownout (`hasStarters`).
+  - Where it shows (`.Panel`): the SOFTWARE section (`WGSoftwareSection`) is on the FITTINGS tab. A body without a chassis panel has the
+    Programs action and a window with the same section and the same messages.
   - The library is saved with the character, as flags in the profile (`WGSynthProgram:<id>`, `PersistentProfileSystem.WgAddFlag`), so no table was added.
-    It is saved only for the player the CCU began the round with, and only to that player's own character slot.
+    It is saved only for the player the core began the round with, and only to that player's own character slot. The flags say nothing of the
+    species: a character that becomes another keeps them, and any of the three gets them back.
+  - A body that is converted in play gets a new core without the old one being pulled. `OnCoreAdded` and `OnBiotypeApplied` take off what the old
+    one ran.
   - **Batch** (`WGBatchSystem`) clicks the next thing of the same kind and condition through `UserInteraction`, so reach, sight, access,
     materials, hands and the admin log are those of a click. 12 jobs, then the player has to click again. Moving, a hit, combat mode, another
     item in hand or another job ends it.
@@ -61,17 +89,18 @@ or anyone who has a Synth organ sewn in gets none of it. The parts show on the F
     is breaking in.
   - **Heat routing** answers `WGChassisHeatEvent`. Heat goes into one limb in one unbroken go; then no limb takes any for 3 minutes (kept on the core, so
     loading the program again doesn't help). That is longer than the chest lasts, so the whole is never more than one limb and one chest. **Brownout** looks once a second whether its body has moved.
-  - **Copies**: an offer is read out on Trinary and listed on every other Synth's panel. Whoever asks for it needs a yes from the
+  - **Copies**: an offer is read out on Trinary and listed for every other body with a core. Whoever asks for it needs a yes from the
     one who offers (`PlayerAsk`), and the copy takes a minute (`WGProgramCopy`). It stops if either is out, unplayed, off the channel or played by someone else.
-- `WGSynthReadySystem` holds what keeps a Synth from using any of this.
+    The channel has to be built into the body (`ActiveRadio`). Without it the section says so, and has no Offer button and no offers.
+- `WGSynthReadySystem` holds what keeps a body from using any of this.
 
 **Adding a part**: give `WGSynthPanelState` a field in a partial file, fill it from `WGChassisPanelBuildEvent` on your own body
 component, and give the window a `Build` and `Update` partial like the others.
 
-Idle, none of this runs: each system's update only walks the components that are there while tools are out, a machine is held or something
-prints.
+Idle, none of this runs: each system's update only walks the components that are there while tools are out, a machine is held, something
+prints, a program runs or a program window is open.
 
-Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`.
+Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`, `SharedSoftwareTest` for programs in an IPC and a Protogen, and `IpcFittingsTest` for the IPC.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -90,6 +119,8 @@ Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`.
 - [`Content.Server/_WG/RaceSynth/Software/WGSynthBuildJobSystem.cs`](Software/WGSynthBuildJobSystem.cs)
 - [`Content.Server/_WG/RaceSynth/Software/WGSynthProgramsSystem.cs`](Software/WGSynthProgramsSystem.cs)
 - [`Content.Server/_WG/RaceSynth/Software/WGSynthSoftwareSystem.cs`](Software/WGSynthSoftwareSystem.cs)
+- [`Content.Server/_WG/RaceSynth/Software/WGSynthSoftwareSystem.Panel.cs`](Software/WGSynthSoftwareSystem.Panel.cs)
+- [`Content.Server/_WG/RaceSynth/Software/WGSynthSoftwareSystem.Price.cs`](Software/WGSynthSoftwareSystem.Price.cs)
 - [`Content.Server/_WG/RaceSynth/Software/WGSynthSoftwareSystem.Trinary.cs`](Software/WGSynthSoftwareSystem.Trinary.cs)
 - [`Content.Server/_WG/RaceSynth/Software/WGTwoHandsSystem.cs`](Software/WGTwoHandsSystem.cs)
 - [`Content.Server/_WG/RaceSynth/SpareBay/BorgSystem.SpareBay.cs`](SpareBay/BorgSystem.SpareBay.cs)
@@ -129,11 +160,17 @@ Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`.
 - [`Content.Client/_WG/RaceSynth/WGChassisPanelWindow.Fittings.cs`](../../../Content.Client/_WG/RaceSynth/WGChassisPanelWindow.Fittings.cs)
 - [`Content.Client/_WG/RaceSynth/WGChassisPanelWindow.Software.cs`](../../../Content.Client/_WG/RaceSynth/WGChassisPanelWindow.Software.cs)
 - [`Content.Client/_WG/RaceSynth/WGChassisPanelWindow.SpareBay.cs`](../../../Content.Client/_WG/RaceSynth/WGChassisPanelWindow.SpareBay.cs)
+- [`Content.Client/_WG/RaceSynth/WGProgramsBoundUserInterface.cs`](../../../Content.Client/_WG/RaceSynth/WGProgramsBoundUserInterface.cs)
+- [`Content.Client/_WG/RaceSynth/WGProgramsWindow.cs`](../../../Content.Client/_WG/RaceSynth/WGProgramsWindow.cs)
+- [`Content.Client/_WG/RaceSynth/WGSoftwareSection.cs`](../../../Content.Client/_WG/RaceSynth/WGSoftwareSection.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/RaceSynth/EnergyCoilTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/EnergyCoilTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSynth/FittingsTabTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/FittingsTabTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSynth/IpcFittingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/IpcFittingsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSynth/SavedSoftwareTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/SavedSoftwareTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSynth/SharedSoftwareTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/SharedSoftwareTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSynth/SoftwareTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/SoftwareTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSynth/SpareBayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/SpareBayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSynth/SynthGameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSynth/SynthGameTest.cs)
@@ -143,6 +180,7 @@ Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`.
 
 - [`Resources/Prototypes/_WG/RaceSynth/actions.yml`](../../../Resources/Prototypes/_WG/RaceSynth/actions.yml)
 - [`Resources/Prototypes/_WG/RaceSynth/energy_coil.yml`](../../../Resources/Prototypes/_WG/RaceSynth/energy_coil.yml)
+- [`Resources/Prototypes/_WG/RaceSynth/ipc.yml`](../../../Resources/Prototypes/_WG/RaceSynth/ipc.yml)
 - [`Resources/Prototypes/_WG/RaceSynth/software.yml`](../../../Resources/Prototypes/_WG/RaceSynth/software.yml)
 - [`Resources/Prototypes/_WG/RaceSynth/spare_bay.yml`](../../../Resources/Prototypes/_WG/RaceSynth/spare_bay.yml)
 - [`Resources/Prototypes/_WG/RaceSynth/workshop.yml`](../../../Resources/Prototypes/_WG/RaceSynth/workshop.yml)
@@ -157,22 +195,30 @@ Tests: `SpareBayTest`, `EnergyCoilTest`, `WorkshopTest`, `SoftwareTest`.
 
 ## Non-modular edits
 
+- [`Content.Server/_EinsteinEngines/Silicon/Charge/Systems/SiliconChargeSystem.cs`](../../_EinsteinEngines/Silicon/Charge/Systems/SiliconChargeSystem.cs): the programs an IPC runs change the draw
 - [`Content.Server/_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs`](../../_HL/Silicons/Synths/Battery/SynthBatteryPowerSystem.cs): running software changes the draw
 - [`Content.Server/Power/EntitySystems/PowerNetSystem.cs`](../../Power/EntitySystems/PowerNetSystem.cs)
   - a Synth runs it on its energy coil
   - a Synth's hand runs a console and doesn't fill its buffer, or it would stay on after
+- [`Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs): the programs an IPC runs raise or lower the draw
 - [`Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs`](../../../Content.Shared/_HL/Silicons/Synths/Battery/SynthBatteryComponent.cs): software on the CCU raises or lowers the draw
 - [`Content.Shared/DoAfter/SharedDoAfterSystem.Update.cs`](../../../Content.Shared/DoAfter/SharedDoAfterSystem.Update.cs): a Synth running Two hands keeps a job going in the other hand
 - [`Content.Shared/Stacks/SharedStackSystem.cs`](../../../Content.Shared/Stacks/SharedStackSystem.cs): what a Synth printed never mixes with what can be sold
+- [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): its core runs programs
+- [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml): the IPC body with a spare bay, an energy coil and a converter
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml)
   - runs programs
-  - breaks scrap down and prints simple things. A recipe not listed here can't be learned.
+  - breaks scrap down and prints simple things
   - the coil is a second tank for charge
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml): the spare bay, energy coil and converter work in this torso only
-- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml): a program for a Synth's core
-- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/security.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/security.yml): a program for a Synth's core
-- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/robotics.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/robotics.yml): a program for a Synth's core
-- [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml): a program for a Synth's core
-- [`Resources/Prototypes/Research/industrial.yml`](../../../Resources/Prototypes/Research/industrial.yml): a program for a Synth's core
+- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): its core runs programs
+- [`Resources/Prototypes/_Mono/Body/Organs/protogen.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/protogen.yml): runs programs, without those that need a chassis to begin with
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml): its core runs programs
+- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml): a program for machine people
+- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/security.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/security.yml): a program for machine people
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/robotics.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/robotics.yml): a program for machine people
+- [`Resources/Prototypes/Entities/Objects/Specific/Robotics/mmi.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Robotics/mmi.yml): runs programs in an IPC, or in a Protogen with a synthetic body
+- [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml): a program for machine people
+- [`Resources/Prototypes/Research/industrial.yml`](../../../Resources/Prototypes/Research/industrial.yml): a program for machine people
 
 <!-- WOLFGATE-GENERATED END -->
