@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Content.Server._WG.RaceSkrell.LastThoughts;
 using Content.Server._WG.RaceSkrell.Mind;
@@ -36,8 +37,22 @@ public sealed class LastThoughtsTest
             speaker = SkrellTestKit.PlaceSafe(entMan, map, "MobHuman", 7, 1);
             server.PlayerMan.SetAttachedEntity(player, victim);
 
+            // The server may still hold a Skrell or a line of a test before this one.
+            var others = new List<EntityUid>();
+            var query = entMan.AllEntityQueryEnumerator<WGSkrellThoughtReaderComponent>();
+            while (query.MoveNext(out var other, out _))
+            {
+                others.Add(other);
+            }
+
+            foreach (var old in others)
+            {
+                entMan.DeleteEntity(old);
+            }
+
+            var held = reader.HeldLines;
             Say(speaker, "nobody listens yet");
-            Assert.That(reader.HeldLines, Is.Zero, "lines are kept with no Skrell about");
+            Assert.That(reader.HeldLines, Is.EqualTo(held), "lines are kept with no Skrell about");
 
             skrell = SkrellTestKit.PlaceSafe(entMan, map, SkrellTestKit.Skrell, 1, 1);
             SkrellTestKit.SetWater(entMan, skrell, 600f);

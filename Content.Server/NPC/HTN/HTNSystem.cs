@@ -39,6 +39,7 @@ public sealed partial class HTNSystem : EntitySystem
     private readonly JobQueue _planQueue = new(0.004);
 
     private readonly HashSet<ICommonSession> _subscribers = new();
+    private readonly List<(EntityUid Uid, HTNComponent Comp)> _wgActive = new(); // WOLFGATE(Numob): the NPCs of this update
 
     // Hierarchical Task Network
     public override void Initialize()
@@ -194,20 +195,25 @@ public sealed partial class HTNSystem : EntitySystem
     public void UpdateNPC(ref int count, int maxUpdates, float frameTime)
     {
         _planQueue.Process();
+        // WOLFGATE(Numob) START: a task can turn something into an NPC, which breaks a running query, so walk a copy.
+        _wgActive.Clear();
         var query = EntityQueryEnumerator<ActiveNPCComponent, HTNComponent>();
-
-        // Move ahead "count" entries in the query.
-        // This is to ensure that if we didn't process all the npcs the first time,
-        // we get to the remaining ones instead of iterating over the beginning again.
-        for (var i = 0; i < count; i++)
+        while (query.MoveNext(out var active, out _, out var htn))
         {
-            query.MoveNext(out _, out _);
+            _wgActive.Add((active, htn));
         }
+        // WOLFGATE END
 
         // the amount of updates we've processed during this iteration.
         var updates = 0;
-        while (query.MoveNext(out var uid, out _, out var comp))
+        // WOLFGATE(Numob) START: start at "count", so that NPCs left over from the last update come first.
+        for (var index = count; index < _wgActive.Count; index++)
         {
+            var (uid, comp) = _wgActive[index];
+            if (comp.Deleted || !HasComp<ActiveNPCComponent>(uid))
+                continue;
+            // WOLFGATE END
+
             // If we're over our max count or it's not MapInit then ignore the NPC.
             if (updates >= maxUpdates)
             {
