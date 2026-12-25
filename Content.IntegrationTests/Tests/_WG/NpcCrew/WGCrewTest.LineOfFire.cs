@@ -275,6 +275,24 @@ public sealed partial class WGCrewTest
         });
     }
 
+    /// <summary>A blast asks about things its own damage has already deleted; that answers no and doesn't throw.</summary>
+    [Test]
+    public async Task SomethingTheBlastDeletedIsNobodysAlly()
+    {
+        var deck = await CreateDeck(new Vector2(500, 3200), 3, true);
+        await Server.WaitAssertion(() =>
+        {
+            var crew = ConvoyCrew(deck, "WGCrewDeckhand", "gone", new Vector2(0.5f, 0.5f));
+            var wall = SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(deck, new Vector2(2.5f, 2.5f)));
+            var protection = Server.System<WGCrewFriendlyFireSystem>();
+            Assert.That(protection.SparedByBlast(crew, wall), Is.True, "Its own ship is spared.");
+
+            SEntMan.DeleteEntity(wall);
+            Assert.That(protection.SparedByBlast(crew, wall), Is.False);
+            Assert.That(protection.Protected(crew, wall), Is.False);
+        });
+    }
+
     [TestPrototypes]
     private const string BlastPrototypes = @"
 - type: entity
