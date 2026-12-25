@@ -1594,7 +1594,6 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the FTL
         if (comp.LinkedShuttle.HasValue)
             return;
-        EntityManager.System<Content.Server._WG.DockingTube.WGDockingTubeSystem>().TearForJump(uid); // WOLFGATE(DockingTube): a jump rips docking tubes off before the ships move, so whoever is in one stays here
         var xform = _xformQuery.GetComponent(entity);
         DoTheDinosaur(xform);
 

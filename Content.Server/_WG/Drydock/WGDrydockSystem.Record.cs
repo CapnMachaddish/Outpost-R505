@@ -116,9 +116,6 @@ public sealed partial class WGDrydockSystem
         if (HasComp<ShuttleDeedComponent>(ship) && !_shipAccess.IsOwner(actor, ship))
             return Deny(console, comp, actor, Loc.GetString("drydock-record-not-owner"));
 
-        if (_dockingTubes.IsOut(ship))
-            return Deny(console, comp, actor, Loc.GetString("drydock-record-tube-out"));
-
         // The unpriced list leaves out what a player changed on purpose, such as new flooring or a gun they unbolted.
         if (BuildFreeRepairItems(ship).Count > 0)
             return Deny(console, comp, actor, Loc.GetString("drydock-record-damaged"));

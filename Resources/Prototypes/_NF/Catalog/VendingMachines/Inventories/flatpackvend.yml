@@ -38,10 +38,6 @@
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
     SpaceHeaterFlatpack: 4294967295 # WOLFGATE(Feedback): heating for ships with cold-blooded crew
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
-    # WOLFGATE(DockingTube) START: the docking umbilicals are off-the-shelf fittings
-    WGFlatpackDockingTube: 4294967295
-    WGFlatpackDockingTubeLong: 4294967295
-    # WOLFGATE END
     # WOLFGATE(Billiards) START: billiards tables are furniture
     WGBilliardsTableFlatpack: 4294967295 # Infinite
     WGBilliardsTableLargeFlatpack: 4294967295 # Infinite

@@ -179,10 +179,6 @@
   - SmallThrusterMachineCircuitboard # Frontier
   - SmallGyroscopeMachineCircuitboard # Frontier
   - WGMobileDrydockCraneMachineCircuitboard # WOLFGATE(Drydock): extra cranes for ships sold with a mobile drydock
-  # WOLFGATE(DockingTube) START: the docking umbilicals can be built by hand
-  - WGDockingTubeMachineCircuitboard
-  - WGDockingTubeLongMachineCircuitboard
-  # WOLFGATE END
   technologyPrerequisites:
   - AdvancedParts
   position: -5, 7
