@@ -15004,3 +15004,27 @@ Entries:
   id: 100898
   time: '2026-12-25T00:47:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1411
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        IPCs with a monitor head can make their own screen in the character
+        creator, with a face for every mood. Change Screen then has moods on its
+        wheel.
+    - type: Add
+      message: Synths can turn on a visor of their own in the character creator.
+    - type: Add
+      message: >-
+        Visors and screens can be made of glass, nanites, an old tube, a lamp
+        matrix or a hologram.
+    - type: Add
+      message: >-
+        The idle animation of a visor has a speed and a strength, and each mood
+        can have its own animation.
+    - type: Fix
+      message: >-
+        Flat mouths and other thin shapes no longer vanish from a visor in some
+        moods.
+  id: 100899
+  time: '2026-12-25T00:58:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1416
