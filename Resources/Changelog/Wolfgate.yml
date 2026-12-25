@@ -15172,3 +15172,10 @@ Entries:
   id: 100909
   time: '2026-12-25T17:36:12.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1435
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: You are no longer told in chat when someone examines you.
+  id: 100910
+  time: '2026-12-25T22:58:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1442
