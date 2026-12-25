@@ -15156,3 +15156,12 @@ Entries:
   id: 100907
   time: '2026-12-25T13:24:44.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1427
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        NPC ships no longer stop fighting when a crewmate takes over from their
+        pilot.
+  id: 100908
+  time: '2026-12-25T15:06:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1433
