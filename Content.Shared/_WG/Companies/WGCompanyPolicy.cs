@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 
 namespace Content.Shared._WG.Companies;
 
@@ -27,6 +28,12 @@ public enum WGCompanyLedgerKind : byte
     Deposit, Withdraw, Wage, Cut, LicenceBuy, LicenceUpkeep, RegistryFee, LaunchFee, AdminAdjust, AdminRefund, Payment, Loadout,
 }
 
+/// <summary>What a staff notice to a company is. Stored as its number, so only add to the end.</summary>
+public enum WGCompanyNoticeKind : byte
+{
+    Warning, Lock,
+}
+
 /// <summary>Limits and validation shared by the company server and window.</summary>
 public static class WGCompanyPolicy
 {
@@ -41,6 +48,16 @@ public static class WGCompanyPolicy
     public const int DefaultCut = 10;
     public const int MaximumWage = 1_000_000;
     public const int LedgerPage = 50;
+
+    /// <summary>Longest staff warning or reason, as the database holds it.</summary>
+    public const int MaximumNoticeLength = 500;
+
+    /// <summary>A staff warning or reason, trimmed; false if it is empty, too long or has control characters.</summary>
+    public static bool TryNormalizeNotice(string? text, out string notice)
+    {
+        notice = (text ?? string.Empty).Trim();
+        return notice.Length is > 0 and <= MaximumNoticeLength && !notice.Any(char.IsControl);
+    }
 
     /// <summary>Logos are square, this many pixels a side.</summary>
     public const int LogoSize = 32;

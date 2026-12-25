@@ -70,6 +70,7 @@ namespace Content.Server.Database
         public DbSet<WolfgateCompanyLedger> WolfgateCompanyLedger { get; set; } = null!;
         public DbSet<WolfgateCompanyLicence> WolfgateCompanyLicence { get; set; } = null!;
         public DbSet<WolfgateCompanyApplication> WolfgateCompanyApplication { get; set; } = null!;
+        public DbSet<WolfgateCompanyNotice> WolfgateCompanyNotice { get; set; } = null!;
         // WOLFGATE END
 
         public DbSet<WolfgateGameScore> WolfgateGameScore { get; set; } = null!; // WOLFGATE(GameHub): best level scores
@@ -651,6 +652,12 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateCompanyApplication>()
                 .HasIndex(a => new { a.CompanyId, a.ProfileId })
                 .IsUnique();
+
+            modelBuilder.Entity<WolfgateCompanyNotice>()
+                .HasOne(n => n.Company)
+                .WithMany()
+                .HasForeignKey(n => n.CompanyId)
+                .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
             // WOLFGATE(BankLedger) START: a character's bank history goes with the character, newest first
@@ -2626,6 +2633,31 @@ namespace Content.Server.Database
         /// <summary>The name this ship launches under, kept between rounds.</summary>
         [Required, MaxLength(64)]
         public string ShipName { get; set; } = string.Empty;
+    }
+
+    /// <summary>A staff warning to a company, or the reason it was locked.</summary>
+    public class WolfgateCompanyNotice
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int CompanyId { get; set; }
+        public WolfgateCompany Company { get; set; } = null!;
+
+        /// <summary>WGCompanyNoticeKind.</summary>
+        public int Kind { get; set; }
+
+        public DateTime Time { get; set; }
+
+        [Required, MaxLength(500)]
+        public string Text { get; set; } = "";
+
+        /// <summary>Who sent it, for staff; never shown to players.</summary>
+        [Required, MaxLength(64)]
+        public string Staff { get; set; } = "";
+
+        /// <summary>When the owner acknowledged it; null until then.</summary>
+        public DateTime? AcknowledgedAt { get; set; }
     }
 
     /// <summary>A character's request to join a company, with the rank they want and why.</summary>

@@ -84,6 +84,8 @@ public sealed partial class WGCompanySystem : EntitySystem
         public readonly List<WolfgateCompanyLedger> Ledger = new();
         public readonly HashSet<int> Invitations = new();
         public readonly Dictionary<int, Applicant> Applications = new();
+        /// <summary>Staff warnings and lock reasons, newest first.</summary>
+        public readonly List<WolfgateCompanyNotice> Notices = new();
     }
 
     private sealed class Rank
@@ -159,6 +161,9 @@ public sealed partial class WGCompanySystem : EntitySystem
     public async Task Reload()
     {
         Loaded = false;
+        // A staff action works on the companies in memory, so it finishes first.
+        while (_staffActions > 0)
+            await Task.Delay(50);
         await Task.WhenAll(_pendingWrites.ToArray());
         _pendingWrites.Clear();
         List<WGStoredCompany> stored;
@@ -219,6 +224,7 @@ public sealed partial class WGCompanySystem : EntitySystem
                 _memberCompany[member.ProfileId] = company.Id;
             }
             company.Ledger.AddRange(entry.Ledger);
+            company.Notices.AddRange(entry.Notices);
             foreach (var licence in entry.Licences)
                 company.Licences.Add(new Licence { Id = licence.Id, Vessel = CurrentVesselId(licence.Vessel), ShipName = licence.ShipName });
             foreach (var application in entry.Applications)
@@ -232,6 +238,7 @@ public sealed partial class WGCompanySystem : EntitySystem
         Loaded = true;
         foreach (var session in _players.Sessions)
             SendState(session);
+        RemindWaiting();
     }
 
     /// <summary>A deleted owner passes the company to the highest-ranked member; an empty company is disbanded.</summary>
@@ -248,7 +255,9 @@ public sealed partial class WGCompanySystem : EntitySystem
         }
         if (company.Members.Count == 0)
         {
-            RemoveCompany(company);
+            // Deleting every character must not wipe a locked company's money and ledger.
+            if (!company.Frozen)
+                RemoveCompany(company);
             return;
         }
         var heir = company.Members.Values.OrderBy(member => RankOrder(company, member) ?? -1).ThenBy(member => member.Profile).First();
@@ -330,7 +339,7 @@ public sealed partial class WGCompanySystem : EntitySystem
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
         if (args.NewStatus == SessionStatus.InGame)
-            Track(RefreshProfileIds(args.Session.UserId));
+            Track(RefreshAndRemind(args.Session));
         else if (args.NewStatus == SessionStatus.Disconnected)
         {
             foreach (var member in _unsavedTime.Where(member => member.User == args.Session.UserId).ToArray())
@@ -341,6 +350,7 @@ public sealed partial class WGCompanySystem : EntitySystem
             _profileIds.Remove(args.Session.UserId);
             _nextRequest.Remove(args.Session.UserId);
             _nextProfileRefresh.Remove(args.Session.UserId);
+            _remindLater.Remove(args.Session.UserId);
         }
     }
 
@@ -527,22 +537,33 @@ public sealed partial class WGCompanySystem : EntitySystem
     {
         if (company.Frozen && !ignoreFrozen || company.Balance + amount < 0)
             return false;
-        CountTransaction(company, kind, amount);
         company.Balance += amount;
-        var entry = new WolfgateCompanyLedger
-        {
-            CompanyId = company.Id, Time = DateTime.UtcNow, Kind = (int) kind, Amount = amount, BalanceAfter = company.Balance,
-            ActorProfileId = actor, ActorName = actorName.Length > 64 ? actorName[..64] : actorName,
-            Note = note.Length > 128 ? note[..128] : note,
-        };
+        var entry = LedgerEntry(company, kind, amount, actor, actorName, note);
+        AddToLedger(company, entry);
+        Track(_db.RecordCompanyTransactionAsync(entry));
+        return true;
+    }
+
+    /// <summary>The row for a change the balance already carries.</summary>
+    private static WolfgateCompanyLedger LedgerEntry(Company company, WGCompanyLedgerKind kind, long amount, int? actor, string actorName,
+        string note) => new()
+    {
+        CompanyId = company.Id, Time = DateTime.UtcNow, Kind = (int) kind, Amount = amount, BalanceAfter = company.Balance,
+        ActorProfileId = actor, ActorName = actorName.Length > 64 ? actorName[..64] : actorName,
+        Note = note.Length > 128 ? note[..128] : note,
+    };
+
+    /// <summary>Puts a row in the cached ledger, the round's figures and the logs.</summary>
+    private void AddToLedger(Company company, WolfgateCompanyLedger entry)
+    {
+        var kind = (WGCompanyLedgerKind) entry.Kind;
+        CountTransaction(company, kind, entry.Amount);
         company.Ledger.Insert(0, entry);
         _economyDump.Company(company.Id, company.Name, entry);
         if (company.Ledger.Count > WGStoredCompany.LedgerCache)
             company.Ledger.RemoveAt(company.Ledger.Count - 1);
-        Track(_db.RecordCompanyTransactionAsync(entry));
         _adminLog.Add(Shared.Database.LogType.Action, Shared.Database.LogImpact.Low,
-            $"Company {company.Name} ({company.Id}) {kind} {amount:+#;-#;0} by {actorName}, balance {company.Balance}{(note.Length > 0 ? $": {note}" : "")}");
-        return true;
+            $"Company {company.Name} ({company.Id}) {kind} {entry.Amount:+#;-#;0} by {entry.ActorName}, balance {entry.BalanceAfter}{(entry.Note.Length > 0 ? $": {entry.Note}" : "")}");
     }
 
     private void RemoveCompany(Company company)
@@ -661,6 +682,7 @@ public sealed partial class WGCompanySystem : EntitySystem
             Applications = (permissions & WGCompanyPermissions.Invite) != 0
                 ? company.Applications.Select(pair => new WGCompanyApplicant(pair.Key, pair.Value.Name, pair.Value.RankId, pair.Value.Message)).ToArray()
                 : Array.Empty<WGCompanyApplicant>(),
+            Notices = ShownNotices(company),
             YourProfile = you.Profile, YourRank = you.Rank, YourPermissions = permissions,
             WithdrawnToday = WithdrawnToday(company, you.User),
             UnpaidSeconds = you.UnpaidSeconds,

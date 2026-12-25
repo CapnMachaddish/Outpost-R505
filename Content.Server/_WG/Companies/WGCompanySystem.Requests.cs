@@ -63,6 +63,11 @@ public sealed partial class WGCompanySystem
         var own = CompanyOf(character.ProfileId);
         var you = own?.Members[character.ProfileId];
         _companies.TryGetValue(msg.CompanyId, out var target);
+        if (LockRefuses(msg.Action, own, target))
+        {
+            SendState(session, "wg-company-error-frozen");
+            return;
+        }
         string? error = "wg-company-error-denied";
         string? success = null;
         Company? touched = own;
@@ -179,6 +184,8 @@ public sealed partial class WGCompanySystem
                 return Join(company, applicantId, applicant.User, applicant.Name, applicant.Slot, profileRef, granted?.Id);
             case WGCompanyAction.RejectApplication when Has(company, you, WGCompanyPermissions.Invite) && msg.Target is { } rejected:
                 return DropApplication(company, rejected) ? null : "wg-company-error-denied";
+            case WGCompanyAction.AcknowledgeNotice when owner && msg.Target is { } noticeId:
+                return AcknowledgeNotice(company, noticeId);
             case WGCompanyAction.SetPrivate when owner:
                 company.Private = msg.Private;
                 Track(_db.SetCompanyPrivateAsync(company.Id, msg.Private));

@@ -4,7 +4,7 @@ namespace Content.Server._WG.Companies;
 
 /// <summary>A company as loaded from the database, with its members and newest ledger rows.</summary>
 public sealed record WGStoredCompany(WolfgateCompany Company, List<WGStoredMember> Members, List<WolfgateCompanyLedger> Ledger,
-    List<WolfgateCompanyLicence> Licences, List<WGStoredApplication> Applications)
+    List<WolfgateCompanyLicence> Licences, List<WGStoredApplication> Applications, List<WolfgateCompanyNotice> Notices)
 {
     /// <summary>How many of a company's newest ledger rows the server keeps in memory.</summary>
     public const int LedgerCache = 200;
