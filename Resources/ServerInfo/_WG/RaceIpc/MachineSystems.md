@@ -16,6 +16,18 @@
   - The line is marked in chat as a machine reading, and nobody can type one.
   - You can give one every 15 seconds.
 
+  ## Moving Into an AI Core
+
+  A machine can leave its body and become the AI of an empty core. Right-click the core, pick [color=yellow]Move Into the Core[/color] and stand still beside it for 10 seconds.
+
+  - Cyborgs can do it too. A Protogen of flesh can't.
+  - You need the hours of play that core asks of a ghost, and the ship owner's leave unless the ship is yours. A faction's core takes only its own people.
+  - You keep your name, money and languages. You follow the core's laws, but have none on your own ship.
+  - Your body [color=red]lies helpless where you left it[/color] and goes on using charge.
+  - [color=yellow]Return to My Body[/color] takes 10 seconds. Your body has to be alive and on the same ship. A cyborg can be further off, as long as the AI can reach it.
+  - If your body is destroyed, you stay in the core. If the core is destroyed, you wake up in your body.
+  - If you ghost from the core, you give up both.
+
   ## Offer a Line
 
   Right-click someone within 2 tiles and pick one of your radio channels, from your built-in radio or the headset you wear. If they accept, what they say aloud goes out on it for a minute, marked as coming through you, and you play the replies.

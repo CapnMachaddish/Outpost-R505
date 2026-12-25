@@ -470,6 +470,7 @@
   parent: [ WGBaseShipAiCore, PlayerStationAiEmpty ]
   suffix: Ghost Role, Vessel
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): a machine person can move in
   - type: ContainerComp
     proto: AiHeldVessel
     container: station_ai_mind_slot
@@ -545,6 +546,8 @@
   parent: PlayerStationAiEmpty
   suffix: Ghost Role, TSFMC
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
+    company: TSF
   - type: ContainerComp
     proto: AiHeldTSFMC
     container: station_ai_mind_slot
@@ -644,6 +647,8 @@
   parent: PlayerStationAiEmpty
   suffix: Ghost Role, PDV
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
+    company: PDV
   - type: ContainerComp
     proto: AiHeldPDV
     container: station_ai_mind_slot
@@ -777,6 +782,8 @@
   parent: PlayerStationAiVessel
   suffix: Ghost Role, Security
   components:
+  - type: WGCoreHost # WOLFGATE(CoreUpload): Cent-Sec keeps its core to itself
+    barred: true
   - type: ContainerComp
     proto: AiHeldSec
 

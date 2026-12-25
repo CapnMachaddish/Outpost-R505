@@ -127,7 +127,8 @@ public sealed partial class SiliconChargeSystem : EntitySystem
 
             // If the silicon ghosted or is SSD while still being powered, skip it.
             if (TryComp<MindContainerComponent>(silicon, out var mindContComp)
-                && !mindContComp.HasMind)
+                && !mindContComp.HasMind
+                && !HasComp<Content.Server._WG.CoreUpload.WGEmptyBodyComponent>(silicon)) // WOLFGATE(CoreUpload): a body whose mind is in an AI core idles on
                 continue;
 
             var drainRate = siliconComp.DrainPerSecond;

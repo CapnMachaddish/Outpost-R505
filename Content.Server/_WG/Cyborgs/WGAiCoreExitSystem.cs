@@ -1,3 +1,4 @@
+using Content.Server._WG.CoreUpload;
 using Content.Server._WG.ShipAccess;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Administration.Logs;
@@ -27,6 +28,7 @@ public sealed partial class WGAiCoreExitSystem : EntitySystem
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WGAiCoreGhostRoleSystem _roles = default!;
+    [Dependency] private WGCoreUploadSystem _uploads = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
 
     public override void Initialize()
@@ -43,6 +45,14 @@ public sealed partial class WGAiCoreExitSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // Someone with a body in reach leaves the core for that, and not the round.
+        if (TryComp(ent, out WGCoreMindComponent? moved) && _uploads.CanReturn((ent, moved)))
+        {
+            _uploads.TryStartReturn((ent, moved));
+            return;
+        }
+
         var ai = ent.Owner;
         var session = actor.PlayerSession;
         _eui.OpenEui(new WolfmedChoiceEui(new WolfmedChoiceEuiState(

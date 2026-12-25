@@ -51,6 +51,10 @@
 
   With leave from a ship's owner, you can buckle into a chair beside the helm, right-click the helm and [color=yellow]plug in[/color] to work the ship's doors, air and lights through its cameras. It takes 0.35 charge a second on top of your own draw, so a standard cell lasts 12 minutes. The Synth page explains the rest.
 
+  ## Moving Into an AI Core
+
+  You can leave your body and become the AI of an empty core: right-click it and pick [color=yellow]Move Into the Core[/color]. Your body stays behind, helpless and using charge. [Machine Systems](WGMachineSystems) explains the rest.
+
   ## Repairing
   <Box HorizontalAlignment="Stretch">
     <GuideEntityEmbed Entity="WelderIndustrialAdvanced" Caption="Welder"/>

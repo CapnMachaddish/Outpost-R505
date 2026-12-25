@@ -241,6 +241,14 @@ public sealed partial class CryoSleepSystem : SharedCryoSleepSystem
             return false;
         }
 
+        // WOLFGATE(CoreUpload) START: a body whose mind is in an AI core isn't put away without it
+        if (HasComp<Content.Server._WG.CoreUpload.WGEmptyBodyComponent>(toInsert))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-core-refuse-cryo"), cryopod, PopupType.SmallCaution);
+            return false;
+        }
+        // WOLFGATE END
+
         // Refuse to accept dead or crit bodies, as well as non-mobs
         if (!TryComp<MobStateComponent>(toInsert, out var mob) || !_mobSystem.IsAlive(toInsert.Value, mob))
         {

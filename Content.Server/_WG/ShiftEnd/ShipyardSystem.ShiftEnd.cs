@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.CoreUpload;
 using Content.Server.Spawners.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.Traders;
@@ -283,7 +284,9 @@ public sealed partial class ShipyardSystem
         return null;
     }
 
-    /// <summary>Everyone under an entity who has a player or a mind; what they carry goes with them.</summary>
+    /// <summary>
+    /// Everyone under an entity who has a player or a mind, or whose mind is in an AI core; what they carry goes with them.
+    /// </summary>
     private void FindAboard(EntityUid uid, List<EntityUid> found)
     {
         var children = Transform(uid).ChildEnumerator;
@@ -292,7 +295,7 @@ public sealed partial class ShipyardSystem
             if (HasComp<GhostComponent>(child))
                 continue;
 
-            if (_player.TryGetSessionByEntity(child, out _) || _mind.TryGetMind(child, out _, out _))
+            if (_player.TryGetSessionByEntity(child, out _) || _mind.TryGetMind(child, out _, out _) || HasComp<WGEmptyBodyComponent>(child))
             {
                 found.Add(child);
                 continue;

@@ -33,6 +33,9 @@
   </Box>
   Once a cyborg chassis has been specialized, it cannot be changed. To change types, a new chassis must be constructed. The brain, power cell, and any modules *(if they are compatible with the new chassis)* can be carried over from the old chassis if desired.
 
+  ## Moving Into an AI Core
+  A cyborg with a mind of its own can right-click an empty AI core and pick [color=#a4885c]Move Into the Core[/color]. After 10 seconds you are that core's AI, and your chassis lies empty where you left it. [color=#a4885c]Return to My Body[/color] takes you back, also from off the ship while the AI can reach your chassis. [Machine Systems](WGMachineSystems) explains the rest.
+
   ## Modules
   <Box>
     <GuideEntityEmbed Entity="BorgModuleTool" Caption="Tool Cyborg Module"/>

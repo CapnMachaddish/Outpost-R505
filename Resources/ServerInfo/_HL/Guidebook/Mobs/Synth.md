@@ -117,3 +117,7 @@
   - What you say aloud also comes from the loudspeaker nearest to where you look. Whisper to talk beside your body.
   - You can't fly or shoot. It works on ships with a registered owner and no AI core, for one of you at a time.
   - Your body [color=red]stays helpless in the chair[/color]. Anyone can pull the cable, which stuns you for 5 seconds. A hit on the helm, an EMP or a power cut throws you out for 10. Come Back takes 3 seconds.
+
+  ### Moving Into an AI Core
+
+  You can leave your body and become the AI of an empty core: right-click it and pick [color=yellow]Move Into the Core[/color]. An AI can fly and shoot, which a plugged-in Synth can't. Your body stays behind, helpless and using charge. [Machine Systems](WGMachineSystems) explains the rest.
