@@ -15052,3 +15052,30 @@ Entries:
   id: 100900
   time: '2026-12-25T01:59:54.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1412
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Skrell can join minds with up to three people who agree. All of them can
+        speak without a sound, whatever languages they know.
+    - type: Add
+      message: >-
+        Skrell can spread a coat of mucus on themselves or a willing friend. It
+        softens blows, puts flames out faster and is hard to grip.
+    - type: Add
+      message: >-
+        Skrell can hold a dying person's mind, so that their brain runs out of
+        air at a fifth of the usual speed.
+    - type: Add
+      message: Skrell can hear the last thoughts of someone who died a short while ago.
+    - type: Tweak
+      message: >-
+        Skrell hold half as much water again and lose it at half the speed.
+        Their new powers are paid for with it.
+    - type: Tweak
+      message: >-
+        Overheating hurts Skrell no more than a human, and they take less extra
+        blunt and slash damage than before.
+  id: 100901
+  time: '2026-12-25T02:01:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1413
