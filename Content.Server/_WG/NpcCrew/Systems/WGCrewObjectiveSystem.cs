@@ -601,6 +601,7 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
         _pilots.SetNavigation(heir, navigation);
         _work.CancelWorker(heir);
         _crew.SetDuty(heir, WGCrewDuties.Pilot);
+        _captains.TakeOver(heir, grid, group, fallen);
         Log.Debug($"{ToPrettyString(heir)} takes over as pilot of {ToPrettyString(grid)}.");
         if (_numob.Tracing)
         {

@@ -7,6 +7,7 @@ using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.ShipTactics;
+using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Encounters;
@@ -100,6 +101,63 @@ public sealed partial class WGEncounterTest
         await RunTicks(10);
     }
 
+    /// <summary>A crewman who takes the helm over from a pilot away from it, or gone, goes on with the fight the ship is in.</summary>
+    [Test]
+    public async Task ARelievedPilotsShipFightsOn([Values] bool gone)
+    {
+        EntityUid encounter = default, prey = default, pilot = default;
+        await Server.WaitAssertion(() =>
+        {
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index(WGTestLoneProto);
+            Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(-31000, -33000), MapData.MapId), out encounter), Is.True);
+        });
+        await RunTicks(120);
+        var one = SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["one"].Grid;
+        await Server.WaitAssertion(() =>
+        {
+            Server.System<WGEncounterSystem>().SetOrders(encounter, "one", new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.Hold } });
+            pilot = PilotOf(one)!.Value;
+            prey = SpawnPrey(Server.System<SharedTransformSystem>().GetWorldPosition(one) + new Vector2(0f, 3000f));
+            Hit(one, prey);
+            Assert.That(SEntMan.GetComponent<WGPilotDutyComponent>(pilot).LoiterCenter?.EntityId, Is.EqualTo(prey), "The first pilot didn't answer the attack.");
+
+            if (gone)
+            {
+                SEntMan.DeleteEntity(pilot);
+                return;
+            }
+
+            // Alive and aboard, but he never goes back to the helm.
+            Server.System<HTNSystem>().SetHTNEnabled((pilot, SEntMan.GetComponent<HTNComponent>(pilot)), false);
+            Server.System<WGPilotDutySystem>().ReleaseHelm(pilot);
+        });
+
+        await WaitUntilServer(() => PilotOf(one) is { } heir && heir != pilot, 600, () => Describe(one));
+        await Server.WaitAssertion(() =>
+        {
+            var duty = SEntMan.GetComponent<WGPilotDutyComponent>(PilotOf(one)!.Value);
+            Assert.That(duty.ResumeOrder ?? duty.Orders, Is.EqualTo(WGPilotOrder.Loiter), "The new pilot holds still under fire.");
+            Assert.That(duty.OrbitKind, Is.EqualTo(WGCrewObjectiveKind.Attack));
+            Assert.That(duty.LoiterCenter?.EntityId, Is.EqualTo(prey), "The new pilot isn't after the attacker.");
+            Server.System<WGEncounterSystem>().End(encounter);
+            SEntMan.DeleteEntity(prey);
+        });
+        await RunTicks(10);
+    }
+
+    /// <summary>The crewman whose duty is to fly a ship.</summary>
+    private EntityUid? PilotOf(EntityUid ship)
+    {
+        var crews = SEntMan.EntityQueryEnumerator<WGPilotDutyComponent, WGCrewComponent, TransformComponent>();
+        while (crews.MoveNext(out var uid, out _, out var crew, out var xform))
+        {
+            if (xform.GridUid == ship && crew.Duty == WGCrewDuties.Pilot)
+                return uid;
+        }
+
+        return null;
+    }
+
     /// <summary>Whether a gunner aboard has measured how far the ship's guns carry.</summary>
     private bool GunsMeasured(EntityUid ship)
     {
@@ -182,7 +240,8 @@ public sealed partial class WGEncounterTest
             foreach (var ship in ships)
                 Hit(ship, near);
         });
-        await WaitUntilServer(() => tactics.PackOf(ships[0]).Count == 3 && tactics.FocusOf(ships[0]) == near, 900);
+        await WaitUntilServer(() => tactics.PackOf(ships[0]).Count == 3 && tactics.FocusOf(ships[0]) == near, 900,
+            () => $"near {near}, exists {SEntMan.EntityExists(near)}\n{string.Join('\n', ships.Select(Describe))}");
         await Server.WaitAssertion(() => Hit(ships[0], far));
         await WaitUntilServer(() => ships.Any(ship => tactics.QuarryOf(ship) == far)
             && SEntMan.EntityQuery<WGPilotDutyComponent>().Any(duty => duty.FocusTarget == far && duty.LoiterCenter?.EntityId == far), 900,

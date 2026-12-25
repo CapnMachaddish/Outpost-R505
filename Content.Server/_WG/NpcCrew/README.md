@@ -134,6 +134,7 @@ hull clearance. Slots move and rotate with the leader, and escorts match its hea
 the slot when resuming an interrupted escort. Connected escorts and their protected ships share incoming hull
 and shield attacks across crew groups and companies. This includes an uncrewed protected freighter and chained
 escorts; temporary evasion and losing a captain or pilot do not break the assignment while other crew survive.
+A crewman who takes the helm over during an attack goes on with the fight (`WGCaptainSystem.TakeOver`).
 Explicit replacement orders, pausing, skipping or cancelling the escort end its membership. Formation ships
 are excluded from gunner targets and protected from crew cannon fire, including shield capacity. Follow Grid remains the simpler
 proximity-following order and does not join this defensive alliance. Weapon locks alone do not trigger hostility.

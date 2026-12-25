@@ -122,33 +122,74 @@ public sealed partial class WGCaptainSystem : EntitySystem
         if (_alerts.InZoneReport && !_alerts.InZoneEngagement)
             return;
 
+        Answer(args.Grid, args.Group);
+    }
+
+    /// <summary>
+    /// Has a crewman who has just become a ship's pilot answer the attack the crew is under. An alert is raised once for
+    /// each attacker, to whoever was the pilot then, so without this the ship would sit still under its new pilot.
+    /// </summary>
+    public void TakeOver(EntityUid pilot, EntityUid grid, string group, List<EntityUid> former)
+    {
+        SavedCourse? left = null;
+        foreach (var old in former)
+        {
+            _evading.Remove(old);
+            if (_courses.Remove(old, out var course))
+                left = course with { Captain = course.Captain == old ? pilot : course.Captain };
+        }
+
+        // Orders given since the attack began stand for the new pilot as they did for the old one, who may be gone by now.
+        if (_overridden.RemoveWhere(entry => entry.Grid == grid && entry.Group == group
+                && (former.Contains(entry.Pilot) || TerminatingOrDeleted(entry.Pilot))) > 0)
+        {
+            _overridden.Add((grid, group, pilot));
+            return;
+        }
+
+        if (left != null)
+        {
+            _courses[pilot] = left;
+            Evade(pilot, left);
+            return;
+        }
+
+        if (_alerts.GetHostileShips(grid, group).Any(ship => !_alerts.IsZoneThreat(grid, group, ship)))
+            Answer(grid, group, pilot);
+    }
+
+    /// <summary>Has the captain, or the pilot of a ship with none, answer an attack; with <paramref name="only"/> just that pilot is moved.</summary>
+    private void Answer(EntityUid grid, string group, EntityUid? only = null)
+    {
         var commanded = false;
         var captains = EntityQueryEnumerator<WGCaptainComponent>();
         while (captains.MoveNext(out var captain, out var component))
         {
-            if (!Eligible(captain, args.Grid, args.Group))
+            if (!Eligible(captain, grid, group))
                 continue;
             commanded = true;
             if (component.HeaveTo)
-                React(captain, ref args);
+                React(captain, grid, group, only);
         }
 
         // With no captain aboard the pilot decides for the ship.
         if (!commanded)
-            React(null, ref args);
+            React(null, grid, group, only);
     }
 
     /// <summary>
     /// Suspends each pilot's course and has them evade the nearest attacker, or hold for a threat aboard. A course
     /// already suspended is kept and only its evasion is re-aimed.
     /// </summary>
-    private void React(EntityUid? commander, ref WGCrewAlertEvent args)
+    private void React(EntityUid? commander, EntityUid grid, string group, EntityUid? only)
     {
         var pilots = EntityQueryEnumerator<WGPilotDutyComponent, WGCrewComponent>();
         while (pilots.MoveNext(out var pilot, out var duty, out var crew))
         {
-            if (crew.Duty != WGCrewDuties.Pilot || !Eligible(pilot, args.Grid, args.Group)
-                || _overridden.Contains((args.Grid, args.Group, pilot)))
+            if (only != null && pilot != only)
+                continue;
+            if (crew.Duty != WGCrewDuties.Pilot || !Eligible(pilot, grid, group)
+                || _overridden.Contains((grid, group, pilot)))
                 continue;
             if (_courses.TryGetValue(pilot, out var suspended))
             {
@@ -162,7 +203,7 @@ public sealed partial class WGCaptainSystem : EntitySystem
             if (_evading.Contains(pilot))
             {
                 // Its orders are the evasion of a course lost earlier; never save those, come back to a halt instead.
-                course = new SavedCourse(captain, args.Grid, args.Group, WGPilotOrder.Hold,
+                course = new SavedCourse(captain, grid, group, WGPilotOrder.Hold,
                     new List<EntityCoordinates>(), null, 0f, null, WGCrewObjectiveKind.Loiter, null,
                     0f, null, null, 0, 0f, null, Angle.Zero);
             }
@@ -173,7 +214,7 @@ public sealed partial class WGCaptainSystem : EntitySystem
                 var waypoints = duty.ResumeOrder != null
                     ? duty.ResumeWaypoints.ToList()
                     : duty.Waypoints.Skip(duty.WaypointIndex).ToList();
-                course = new SavedCourse(captain, args.Grid, args.Group, order,
+                course = new SavedCourse(captain, grid, group, order,
                     waypoints, duty.LoiterCenter, duty.RequestedLoiterRadius, duty.LoiterSpeedOverride, duty.OrbitKind,
                     duty.FollowTarget, duty.FollowRange, duty.DockTarget, duty.EscortOffset, duty.EscortSlot, duty.EscortSpacing,
                     duty.HoldPosition, duty.HoldHeading);
