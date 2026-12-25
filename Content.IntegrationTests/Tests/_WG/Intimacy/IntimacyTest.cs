@@ -391,8 +391,9 @@ public sealed class IntimacyTest
                 if (custom)
                 {
                     Assert.That(Vector2.Distance(sprite.Offset, position), Is.InRange(0.00001f, 0.05001f));
+                    // It sways up to one degree to either side, and may have been swaying when it was first read.
                     Assert.That(System.Math.Abs((sprite.Rotation - rotation).Theta),
-                        Is.InRange(0.00001, Angle.FromDegrees(1).Theta));
+                        Is.InRange(0.00001, Angle.FromDegrees(2).Theta));
                 }
                 else
                 {
