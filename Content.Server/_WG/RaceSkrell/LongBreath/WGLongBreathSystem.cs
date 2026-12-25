@@ -1,5 +1,6 @@
 using Content.Server._EinsteinEngines.Language;
 using Content.Server._WG.HeldBreath;
+using Content.Server._WG.RaceSkrell.Circle;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
@@ -30,6 +31,7 @@ public sealed partial class WGLongBreathSystem : EntitySystem
     [Dependency] private StunSystem _stun = default!;
     [Dependency] private WGHeldBreathSystem _breath = default!;
     [Dependency] private WGLiquidSystem _water = default!;
+    [Dependency] private WGSkrellCircleSystem _circle = default!;
 
     /// <summary>Stamina a swimmer's own held breath takes each second (<c>RespiratorSystem.Swimming</c>).</summary>
     private const float SwimmerEffort = 5f;
@@ -51,10 +53,10 @@ public sealed partial class WGLongBreathSystem : EntitySystem
             breath.Store = breath.Capacity;
     }
 
-    // Sign language needs no breath, be it the selected language or that of this one line.
+    // Sign language needs no breath, be it the selected language or that of this one line, and neither does a word in a quiet circle.
     private void OnSpeakAttempt(Entity<WGLongBreathComponent> ent, ref SpeakAttemptEvent args)
     {
-        if (!_breath.IsHolding(ent) || !(_chat.WgLineLanguage ?? _language.GetLanguage(ent.Owner)).SpeechOverride.RequireSpeech)
+        if (!_breath.IsHolding(ent) || _circle.Thinking == ent.Owner || !(_chat.WgLineLanguage ?? _language.GetLanguage(ent.Owner)).SpeechOverride.RequireSpeech)
             return;
 
         _popup.PopupEntity(Loc.GetString("wg-long-breath-silent"), ent, ent);

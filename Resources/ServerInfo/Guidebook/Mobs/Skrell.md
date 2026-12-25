@@ -9,13 +9,13 @@
 
   ## Racial Features
 
-  - Receive [color=#ffa500]20% more blunt and 15% more slashing damage[/color] while receiving [color=#1e90ff]20% less cold and heat damage[/color].
+  - Receive [color=#ffa500]10% more blunt and 5% more slashing damage[/color] while receiving [color=#1e90ff]20% less cold and heat damage[/color].
   - Due to the wide range of aquatic worlds Skrell reside on, they can handle extreme temperatures.
-  - Skrellian bodies secrete a special mucus to keep their skin moist, granting them [color=#1e90ff]resistance to burns from weapons[/color]. It doesn't help once their body overheats: they cool down slowly, and [color=#ffa500]the heat hurts them far more than it hurts a human[/color].
-  - Have an increased need for water, becoming dehydrated almost three times as fast as other species.
+  - Skrellian bodies secrete a special mucus to keep their skin moist, granting them [color=#1e90ff]resistance to burns from weapons[/color]. It doesn't help once their body overheats, and then the heat hurts them as much as it hurts a human.
+  - Hold [color=#1e90ff]half as much water again[/color] as other species, and lose it [color=#ffa500]a third faster[/color] than a human.
   - Instead of teeth, Skrell have hardened gums. They can eat raw meat safely.
   - Take about [color=#1e90ff]a quarter of the pressure damage[/color] a human does.
-  - In the lore, Skrell are a naturally psionic species who share communal dreamscapes in their sleep. None of this has an effect in play.
+  - Are a naturally psionic species. What they can do with it is further down on this page.
   - Possess limited facial muscles, relying on head-tail movements, vocalization, and various other body movements to express themselves.
   - Are a single-gender species, though they may present as masculine or feminine to better blend in with other species.
 
@@ -52,3 +52,41 @@
   Once the page is written, hold the book and use it on someone to ask them to sign. They see what the page says and click an alert to agree. The name in the book is the one others see them by at that moment. You can ask one person at a time, and if they don't sign you can ask again after 45 seconds. **Read Aloud** says a page out loud in your own voice.
 
   Anyone who picks up the book can read it. If it is lost or burned, you have a new copy with the same pages next round. Staff can read and remove pages.
+
+  ## The Deep Well
+
+  You hold half as much water again as anyone else. After a long drink it takes about an hour and a half until the first thirst warning. Heat hurts you no more than it hurts a human once your body overheats, and you sweat and shiver as they do. You still take [color=#ffa500]10% more blunt and 5% more slashing damage[/color].
+
+  The powers below are paid for with that water. [color=#ffa500]Once the thirst alert shows, none of them works[/color] and any you are holding ends, so drink before you set out. They are also refused while you are cuffed, asleep, drugged, drunk or down.
+
+  ## The Quiet Circle
+
+  Use **The Quiet Circle** on someone you can touch to ask whether they want to join minds. They click an alert to agree. Up to three people can be in your circle, and all of you speak to each other without a sound: start a line with +q. The meaning comes across, so you don't need a language in common.
+
+  It works without air or radio, and nobody else can listen in. Everyone has to be on the same ship or ground as you and within 100 tiles of you. Each person costs [color=#ffa500]30 water, and then 3 a minute[/color].
+
+  Anyone can leave with a click on their alert. Use the action on one of them to let them go, or on yourself to end it. Someone who is cuffed, asleep or drugged drops out, and if that is you, it is over for all. When one of you is knocked out, [color=#ffa500]everyone in the circle is 30% slower for 4 seconds[/color]. Someone who can't speak at all can't speak this way either.
+
+  ## Second Skin
+
+  Use **Second Skin** on yourself or on someone you can touch to spread a thick, clear mucus. It takes 2 seconds on yourself. Someone else has to agree first, and then it takes 4. A coat costs [color=#ffa500]120 water[/color] and lasts 3 minutes, and you can make one every 5 minutes.
+
+  It takes 25% off blunt and slashing damage until it has soaked up 60, and flames on you die about twice as fast. Nobody can drag or lift you by hand while you are on your feet. Anyone can see the wet shine.
+
+  It does nothing against bullets or lasers, and [color=#ffa500]electric shocks hurt 50% more[/color]. Armor, a hardsuit or any suit made for space rubs it off at once, and soap or a shower washes it off. Cuffs still go on, and someone who is down, bound or stunned can be dragged as usual.
+
+  ## Hold the Mind
+
+  Use **Hold the Mind** on someone who is down to lay a hand on their head. While you hold on, their brain runs out of air at a fifth of the usual speed, even in vacuum or with ruined lungs. Start a line with +q and the two of you can speak, even if they are out cold.
+
+  Stay within 1.5 tiles, walk, and keep one hand free. Others can treat or carry them meanwhile. It costs [color=#ffa500]60 water a minute[/color] and lasts up to 5 minutes, and then you have to rest for 5 minutes. A shove makes you let go.
+
+  It heals nothing, starts no heart and does nothing for the dead or for machines. It doesn't add to CPR: the better of the two counts. [color=#ffa500]If they die in your hold[/color], you collapse for 15 seconds and shake and stutter for 5 minutes.
+
+  ## Last Thoughts
+
+  Use **Last Thoughts** on someone who died less than 15 minutes ago to hear what is left in their head. You kneel by them for 15 seconds with a bare hand on their head, so take your gloves off. It costs [color=#ffa500]100 water[/color], and each death can be heard once.
+
+  You hear up to five lines they said or heard in the last minute before they went down, and you feel what killed them. You never learn who spoke, only whether the voice was low, high or metallic. Nothing from a radio is left, nothing they were too far away to hear, and no words of a language they didn't know.
+
+  The pain is yours for 10 seconds, and it leaves [color=#ffa500]15 Drift[/color] in your own head. Without the head or the brain there is nothing to hear. Only you hear it, so what you tell the others is your word.

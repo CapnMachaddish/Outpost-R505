@@ -3,7 +3,11 @@ using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.RaceHuman;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos;
+using Content.Shared.Cuffs;
+using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -55,6 +59,30 @@ public static class SkrellTestKit
         var body = Place(entMan, map, prototype, x, y);
         VacuumProof.Protect(entMan, body);
         return body;
+    }
+
+    /// <summary>How much water someone has left.</summary>
+    public static float Water(IEntityManager entMan, EntityUid uid)
+    {
+        return entMan.GetComponent<ThirstComponent>(uid).CurrentThirst;
+    }
+
+    public static void SetWater(IEntityManager entMan, EntityUid uid, float water)
+    {
+        entMan.System<ThirstSystem>().SetThirst(uid, entMan.GetComponent<ThirstComponent>(uid), water);
+    }
+
+    public static void Cuff(IEntityManager entMan, TestMapData map, EntityUid uid)
+    {
+        // Cuffs only go on from within reach.
+        var where = entMan.GetComponent<TransformComponent>(uid).LocalPosition;
+        var cuffs = entMan.SpawnAttachedTo("Handcuffs", new EntityCoordinates(map.Grid.Owner, where));
+        Assert.That(entMan.System<SharedCuffableSystem>().TryAddNewCuffs(uid, uid, cuffs), Is.True);
+    }
+
+    public static void Uncuff(IEntityManager entMan, EntityUid uid)
+    {
+        entMan.DeleteEntity(entMan.GetComponent<CuffableComponent>(uid).LastAddedCuffs);
     }
 
     public static float Suffocation(IEntityManager entMan, EntityUid uid)

@@ -53,7 +53,8 @@ examining a severed limb, which says how fresh it still is and whether it would 
 Shitmed's surgeries with Wolfmed's steps (tend wounds, weld chassis, rewire); the autodoc pod (queued
 and AUTO-triaged procedures, a voice, a sealed atmosphere, welder repair, a blood reservoir); the synthetic HUD and health bars for
 IPCs; the crawl, call-for-help and dying actions of a downed body; CPR from any species, as chest compressions alone
-where the rescuer or the patient has no lungs (`WolfmedRevivalSystem.GetCprKind`); the Faint of Heart trait, which stops
+where the rescuer or the patient has no lungs (`WolfmedRevivalSystem.GetCprKind`), and `WolfmedBrainHoldEvent` for whatever else slows
+the brain's clock, of which the slowest counts and never on top of CPR, cold or a stimulant; the Faint of Heart trait, which stops
 the heart after 15 seconds down with pain (`WolfmedFaintHeartSystem`). Admins have the `damage` command's body-part
 form (`DamageCommand.Wolfmed.cs`) and the debug crate.
 
@@ -138,6 +139,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Life/MedicalBountySystem.Wolfmed.cs`](Life/MedicalBountySystem.Wolfmed.cs)
 - [`Content.Server/_WG/Wolfmed/Life/WolfmedBodyTemperatureComponent.cs`](Life/WolfmedBodyTemperatureComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Life/WolfmedBodyTemperatureSystem.cs`](Life/WolfmedBodyTemperatureSystem.cs)
+- [`Content.Server/_WG/Wolfmed/Life/WolfmedBrainHoldEvent.cs`](Life/WolfmedBrainHoldEvent.cs)
 - [`Content.Server/_WG/Wolfmed/Life/WolfmedBreathingAlertSystem.cs`](Life/WolfmedBreathingAlertSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Life/WolfmedBreathingSystem.cs`](Life/WolfmedBreathingSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Life/WolfmedBurningChassisSystem.cs`](Life/WolfmedBurningChassisSystem.cs)

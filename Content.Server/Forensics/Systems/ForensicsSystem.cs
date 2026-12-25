@@ -5,6 +5,7 @@ using Content.Server.DoAfter;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Forensics.Components;
 using Content.Server.Popups;
+using Content.Shared._WG.RaceSkrell.SecondSkin; // WOLFGATE(RaceSkrell)
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Chemistry.Components;
@@ -216,7 +217,8 @@ namespace Content.Server.Forensics
         public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target)
         {
             // WOLFGATE(RaceVulpkanin): soap also takes a scent off, and never says whether there was one
-            var scented = _wgScent.HoldsScent(target);
+            // WOLFGATE(RaceSkrell): and a Skrell's mucus, which everyone can see
+            var scented = _wgScent.HoldsScent(target) || HasComp<WGSkrellSecondSkinComponent>(target);
 
             if (!TryComp<ForensicsComponent>(target, out var forensicsComp) && !scented) // WOLFGATE(RaceVulpkanin): was only the first half
             {

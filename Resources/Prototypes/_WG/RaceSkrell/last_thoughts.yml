@@ -1,0 +1,13 @@
+- type: entity
+  id: WGActionLastThoughts
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 12
+    checkCanAccess: false
+    checkCanInteract: false
+    checkConsciousness: false
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/ear-listen.svg.192dpi.png
+    event: !type:WGSkrellLastThoughtsActionEvent

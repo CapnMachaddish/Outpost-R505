@@ -1,0 +1,22 @@
+# Hold the Mind: a hand on a dying person's head.
+- type: entity
+  id: WGActionHoldTheMind
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 12
+    checkCanAccess: false
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/brain.svg.192dpi.png
+    event: !type:WGSkrellHoldMindActionEvent
+
+# Shown to the Skrell with the time left. A click lets go.
+- type: alert
+  id: WGHoldTheMind
+  clickEvent: !type:WGLetMindGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/staff-snake.svg.192dpi.png
+  name: wg-hold-mind-alert-name
+  description: wg-hold-mind-alert-desc

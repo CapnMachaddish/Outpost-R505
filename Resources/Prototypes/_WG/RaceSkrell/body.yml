@@ -31,3 +31,31 @@
       onePupil: true
       alert: WGTutorLesson
   - type: WGChronicleKeeper
+  # What the powers of the mind ask for. Each one adds its own line under powers.
+  - type: WGSkrellMind
+    reserve: 300
+    powers:
+      QuietCircle:
+        action: WGActionQuietCircle
+        water: 30
+        waterPerMinute: 3
+        reach: 100
+        people: 3
+      SecondSkin:
+        action: WGActionSecondSkin
+        water: 120
+        reach: 1.5
+        wait: 300
+      HoldTheMind:
+        action: WGActionHoldTheMind
+        waterPerMinute: 60
+        reach: 1.5
+        wait: 300
+      LastThoughts:
+        action: WGActionLastThoughts
+        water: 100
+        reach: 1.5
+  - type: WGSkrellCircle
+  - type: WGSkrellMucus
+  - type: WGSkrellHoldMind
+  - type: WGSkrellThoughtReader

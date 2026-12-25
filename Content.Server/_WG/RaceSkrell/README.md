@@ -60,7 +60,88 @@ client and rewrite the whole character, and a photo album is one saved entity.
 - A guest, or a character that was never saved, gets no book. A book that outlives its round is blank.
 - Moderators use `chronicle <player>` to list the pages of all of a player's characters and `chronicleremove <page>` to delete one.
 
-Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `ChronicleTest`.
+## The deep well and the price of a power
+
+`RMCMobSkrell` holds 900 water where others hold 600 and loses it at 0.1 a second, half of what it was. Its first thirst warning comes
+at 300, which is also the reserve below which no power works, so the alert tells a player both. Overheating, sweating and
+shivering are a human's.
+
+`WGSkrellMindSystem` is the one place that decides whether a power may be used and takes the water for it. The rules: enough water,
+no cuffs, awake, not drugged or drunk, not down, and the wait is over. `GetCut` is the part of that which holds for anyone whose mind is
+touched, whatever their race.
+
+Every power asks `CannotTouch` (free hand, 1.5 tiles) before it looks at the other person, and someone dead or without a player is asked like
+anyone else and doesn't answer. So a button tells nothing from across a room.
+
+- What each power costs, how far it goes, how many people it takes and how long it rests is in `WGSkrellMind` in `body.yml`, under
+  `powers`. Every body has its own copy, so a later change to one Skrell can write to `WGSkrellPowerNumbers`.
+- A power held open pays with `PayToHold` and ends when that says false.
+- The button of a power is given here too. `StartWait` sets the wait on the body and the button.
+
+## The Quiet Circle
+
+`WGSkrellCircleSystem` keeps the Skrell and up to three others, each with a `WGSkrellLinkedComponent`. One person is in one circle. The
+words are typed in the collective mind channel `WGQuietCircle`, but `ChatSystem.QuietCircle.cs` takes them before that channel's own
+code: it sends to every member on the server, and a circle goes to its own few players only.
+
+- `GetListeners` picks who hears it: the player who agreed, in their own body, awake, and on the Skrell's grid within reach. A ghost, an
+  AI or someone else in that body gets nothing.
+- No speech event is raised, so recorders, parrots, radios and microphones have nothing to pick up. The admin log has the line, the
+  speaker and the players it went to.
+- It is taken out of `ChatSystem` before emote shorthands are, so "lol" stays a word and nobody laughs aloud. The typing indicator shows as
+  it does for every other channel, private ones included.
+- What stops speech stops this (`SpeakAttemptEvent`), such as a mute. A held long breath doesn't. Length and rate limits are the ones
+  of in-character chat.
+- Names are those others see, so a mask keeps working.
+- Why someone can't join is checked after their yes, and only they are told.
+- `OnLinkedShutdown` cleans up both ends however a link goes.
+
+## Second Skin
+
+`WGSkrellSecondSkinComponent` is the coat, with its own numbers, so it doesn't matter who made it. A new coat replaces an old one.
+
+- Damage goes through `DamageModifyEvent`: blunt and slash lose a quarter until 60 has been taken off, unless a projectile did it, and
+  shock grows by half. Pressure and explosions never ask, so they pass as they are.
+- Flames: the coat takes one more `FirestackFade` each second.
+- The grip: `SlipsAway` is false for anyone down, stunned, asleep or cuffed, so the wounded can be dragged and an arrest works with a
+  baton or cuffs. A player's attempt fails with a line, and NPCs are told beforehand.
+- A garment rubs it off if it protects from pressure or takes 10% or more off blunt, slash or piercing damage.
+- `WGScentWashedEvent` is raised by soap and showers. `ForensicsSystem` lets soap start on a coated person without traces.
+- The shine is the `Liquids` module's water finish, which has no effect of its own.
+
+## Hold the Mind
+
+`WolfmedLifeSystem.DrainRate` asks `WolfmedBrainHoldEvent` whether anything slows a brain that is running out of air, and the patient's
+`WGSkrellHeldMindComponent` answers with a fifth. Nothing is written to the clock, so it goes on at its own speed when that component
+goes, for whatever reason.
+
+- The rate is a fifth of the drain without CPR, a cold brain or a stimulant. If those do better without the hold, they count. The hold is
+  never multiplied with them.
+- The slowest answer counts, so two powers that use the event don't add up either. `WolfmedLifeSystem` doesn't tick a body whose clocks are
+  stopped, and then nobody is asked.
+- `WGSkrellHoldingMindComponent` is the Skrell's side and keeps it to a walk. Each side's shutdown ends the other.
+- A shove ends it at the attempt (`DisarmAttemptEvent`), whether or not the Skrell falls.
+- The two hear each other through the quiet circle's channel without being in a circle. The patient can answer while out cold, but not
+  through a mute.
+- It works on anyone who lies down or sits, dying or not. A hand on the dead or on a machine begins the same way and ends after 3 seconds,
+  without the rest. So a click doesn't tell who only plays dead.
+
+## Last Thoughts
+
+`WGSkrellLastThoughtsSystem` holds one list for the whole server: what was said aloud in the last minute, at most 400 lines, each with the
+players near enough to hear it. It takes lines only while someone with `WGSkrellThoughtReaderComponent` is on the server, and they are only in memory.
+
+- When someone goes down out cold, the last five lines they said or heard go on the body as `WGSkrellLastThoughtsComponent`. They die with
+  those, or with the last minute if death comes at once, and what killed them is added. It is removed when they come round or 15 minutes
+  after the death, and emptied once read. Someone who goes down while no Skrell is about leaves nothing.
+- It listens to `EntitySpokeEvent` from living mouths, ahead of the headsets, which clear the channel of a line they send. Radio lines, devices, sign language and every out-of-character channel are left
+  out. A whisper counts within the 2 tiles where it is clear. The deaf and the sleeping hear nothing but themselves.
+- A voice is told as low, high, metallic or just a voice. A disguised one is just a voice. What was said is given as it was said, so a
+  name that someone spoke is in it.
+- What killed them is read from their wounds first, and from Wolfmed's cause if no wound was bad enough.
+- Whether someone is dead shows only after the 15 seconds, so playing dead can't be seen through with a click.
+
+Tests: `DeepWellTest`, `QuietCircleTest`, `SecondSkinTest`, `HoldMindTest`, `LastThoughtsTest`, `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `ChronicleTest`.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -76,9 +157,22 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
 - [`Content.Server/_WG/RaceSkrell/Chronicle/WGChronicleSystem.cs`](Chronicle/WGChronicleSystem.cs)
 - [`Content.Server/_WG/RaceSkrell/Chronicle/WGChronicleSystem.Signing.cs`](Chronicle/WGChronicleSystem.Signing.cs)
 - [`Content.Server/_WG/RaceSkrell/Chronicle/WGChronicleSystem.Writing.cs`](Chronicle/WGChronicleSystem.Writing.cs)
+- [`Content.Server/_WG/RaceSkrell/Circle/ChatSystem.QuietCircle.cs`](Circle/ChatSystem.QuietCircle.cs)
+- [`Content.Server/_WG/RaceSkrell/Circle/WGSkrellCircleComponents.cs`](Circle/WGSkrellCircleComponents.cs)
+- [`Content.Server/_WG/RaceSkrell/Circle/WGSkrellCircleSystem.cs`](Circle/WGSkrellCircleSystem.cs)
+- [`Content.Server/_WG/RaceSkrell/Circle/WGSkrellStaggerSystem.cs`](Circle/WGSkrellStaggerSystem.cs)
+- [`Content.Server/_WG/RaceSkrell/HoldMind/WGSkrellHoldMindComponents.cs`](HoldMind/WGSkrellHoldMindComponents.cs)
+- [`Content.Server/_WG/RaceSkrell/HoldMind/WGSkrellHoldMindSystem.cs`](HoldMind/WGSkrellHoldMindSystem.cs)
+- [`Content.Server/_WG/RaceSkrell/LastThoughts/WGSkrellLastThoughtsComponents.cs`](LastThoughts/WGSkrellLastThoughtsComponents.cs)
+- [`Content.Server/_WG/RaceSkrell/LastThoughts/WGSkrellLastThoughtsSystem.cs`](LastThoughts/WGSkrellLastThoughtsSystem.cs)
 - [`Content.Server/_WG/RaceSkrell/LongBreath/ChatSystem.LongBreath.cs`](LongBreath/ChatSystem.LongBreath.cs)
 - [`Content.Server/_WG/RaceSkrell/LongBreath/WGLongBreathComponent.cs`](LongBreath/WGLongBreathComponent.cs)
 - [`Content.Server/_WG/RaceSkrell/LongBreath/WGLongBreathSystem.cs`](LongBreath/WGLongBreathSystem.cs)
+- [`Content.Server/_WG/RaceSkrell/Mind/WGSkrellMindComponent.cs`](Mind/WGSkrellMindComponent.cs)
+- [`Content.Server/_WG/RaceSkrell/Mind/WGSkrellMindSystem.cs`](Mind/WGSkrellMindSystem.cs)
+- [`Content.Server/_WG/RaceSkrell/SecondSkin/WGCoatingSystem.SecondSkin.cs`](SecondSkin/WGCoatingSystem.SecondSkin.cs)
+- [`Content.Server/_WG/RaceSkrell/SecondSkin/WGSkrellMucusComponent.cs`](SecondSkin/WGSkrellMucusComponent.cs)
+- [`Content.Server/_WG/RaceSkrell/SecondSkin/WGSkrellSecondSkinSystem.cs`](SecondSkin/WGSkrellSecondSkinSystem.cs)
 - [`Content.Server/_WG/RaceSkrell/Study/WGStudySystem.cs`](Study/WGStudySystem.cs)
 
 ### Shared
@@ -86,6 +180,12 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
 - [`Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleKeeperComponent.cs`](../../../Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleKeeperComponent.cs)
 - [`Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleMessages.cs`](../../../Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleMessages.cs)
 - [`Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleRules.cs`](../../../Content.Shared/_WG/RaceSkrell/Chronicle/WGChronicleRules.cs)
+- [`Content.Shared/_WG/RaceSkrell/Circle/SharedWGSkrellStaggerSystem.cs`](../../../Content.Shared/_WG/RaceSkrell/Circle/SharedWGSkrellStaggerSystem.cs)
+- [`Content.Shared/_WG/RaceSkrell/Circle/WGSkrellCircle.cs`](../../../Content.Shared/_WG/RaceSkrell/Circle/WGSkrellCircle.cs)
+- [`Content.Shared/_WG/RaceSkrell/HoldMind/WGSkrellHoldMind.cs`](../../../Content.Shared/_WG/RaceSkrell/HoldMind/WGSkrellHoldMind.cs)
+- [`Content.Shared/_WG/RaceSkrell/LastThoughts/WGSkrellLastThoughts.cs`](../../../Content.Shared/_WG/RaceSkrell/LastThoughts/WGSkrellLastThoughts.cs)
+- [`Content.Shared/_WG/RaceSkrell/SecondSkin/SharedWGSkrellSecondSkinSystem.cs`](../../../Content.Shared/_WG/RaceSkrell/SecondSkin/SharedWGSkrellSecondSkinSystem.cs)
+- [`Content.Shared/_WG/RaceSkrell/SecondSkin/WGSkrellSecondSkin.cs`](../../../Content.Shared/_WG/RaceSkrell/SecondSkin/WGSkrellSecondSkin.cs)
 - [`Content.Shared/_WG/RaceSkrell/Study/WGStudy.cs`](../../../Content.Shared/_WG/RaceSkrell/Study/WGStudy.cs)
 - [`Content.Shared/_WG/RaceSkrell/Study/WolfmedVisualInspectionSystem.Study.cs`](../../../Content.Shared/_WG/RaceSkrell/Study/WolfmedVisualInspectionSystem.Study.cs)
 
@@ -93,12 +193,19 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
 
 - [`Content.Client/_WG/RaceSkrell/Chronicle/WGChronicleBoundUserInterface.cs`](../../../Content.Client/_WG/RaceSkrell/Chronicle/WGChronicleBoundUserInterface.cs)
 - [`Content.Client/_WG/RaceSkrell/Chronicle/WGChronicleWindow.cs`](../../../Content.Client/_WG/RaceSkrell/Chronicle/WGChronicleWindow.cs)
+- [`Content.Client/_WG/RaceSkrell/Circle/WGSkrellStaggerSystem.cs`](../../../Content.Client/_WG/RaceSkrell/Circle/WGSkrellStaggerSystem.cs)
+- [`Content.Client/_WG/RaceSkrell/SecondSkin/WGSkrellSecondSkinSystem.cs`](../../../Content.Client/_WG/RaceSkrell/SecondSkin/WGSkrellSecondSkinSystem.cs)
 - [`Content.Client/_WG/RaceSkrell/Study/WGStudyLoreSystem.cs`](../../../Content.Client/_WG/RaceSkrell/Study/WGStudyLoreSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/RaceSkrell/ChronicleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/ChronicleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSkrell/DeepWellTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/DeepWellTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSkrell/HoldMindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/HoldMindTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSkrell/LastThoughtsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/LastThoughtsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSkrell/LongBreathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/LongBreathTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSkrell/QuietCircleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/QuietCircleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceSkrell/SecondSkinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/SecondSkinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSkrell/SkrellianTongueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/SkrellianTongueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSkrell/SkrellTestKit.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/SkrellTestKit.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceSkrell/StudyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceSkrell/StudyTest.cs)
@@ -108,8 +215,12 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
 
 - [`Resources/Prototypes/_WG/RaceSkrell/body.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/body.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/chronicle.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/chronicle.yml)
+- [`Resources/Prototypes/_WG/RaceSkrell/circle.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/circle.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/gestures.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/gestures.yml)
+- [`Resources/Prototypes/_WG/RaceSkrell/hold_mind.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/hold_mind.yml)
+- [`Resources/Prototypes/_WG/RaceSkrell/last_thoughts.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/last_thoughts.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/long_breath.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/long_breath.yml)
+- [`Resources/Prototypes/_WG/RaceSkrell/second_skin.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/second_skin.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/skrellian.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/skrellian.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/Study/history.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/Study/history.yml)
 - [`Resources/Prototypes/_WG/RaceSkrell/Study/life.yml`](../../../Resources/Prototypes/_WG/RaceSkrell/Study/life.yml)
@@ -122,7 +233,12 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/RaceSkrell/chronicle.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/chronicle.ftl)
+- [`Resources/Locale/en-US/_WG/RaceSkrell/circle.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/circle.ftl)
+- [`Resources/Locale/en-US/_WG/RaceSkrell/hold-mind.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/hold-mind.ftl)
+- [`Resources/Locale/en-US/_WG/RaceSkrell/last-thoughts.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/last-thoughts.ftl)
 - [`Resources/Locale/en-US/_WG/RaceSkrell/long-breath.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/long-breath.ftl)
+- [`Resources/Locale/en-US/_WG/RaceSkrell/mind.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/mind.ftl)
+- [`Resources/Locale/en-US/_WG/RaceSkrell/second-skin.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/second-skin.ftl)
 - [`Resources/Locale/en-US/_WG/RaceSkrell/Study/history.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/Study/history.ftl)
 - [`Resources/Locale/en-US/_WG/RaceSkrell/Study/life.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/Study/life.ftl)
 - [`Resources/Locale/en-US/_WG/RaceSkrell/Study/machines.ftl`](../../../Resources/Locale/en-US/_WG/RaceSkrell/Study/machines.ftl)
@@ -138,10 +254,16 @@ Tests: `LongBreathTest`, `SkrellianTongueTest`, `StudyTest`, `TutorTest`, `Chron
   - the pages of a Skrell's chronicle
   - a character's chronicle goes with the character, one page a round
   - the book a Skrell keeps from round to round
-- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+- [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
+  - goes only to the few in a Skrell's circle, before "lol" becomes a laugh everyone sees
+  - the check knows the language of the line, which was _actionBlocker.CanSpeak(source)
+- [`Content.Server/Forensics/Systems/ForensicsSystem.cs`](../../Forensics/Systems/ForensicsSystem.cs): and a Skrell's mucus, which everyone can see
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml)
   - what only a Skrell can do
   - their own language
+  - was 1.5; overheating hurts them no more than a human
+  - were 250, 500 and 500; they sweat and shiver like a human
+  - was 0.2, with a human's 600 and 450; half as much water again, lost at half the speed
   - was 2.0; an amphibian suffocates no faster than a human
   - the last five are their head-tail gestures
 - [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml): the Skrell's own language

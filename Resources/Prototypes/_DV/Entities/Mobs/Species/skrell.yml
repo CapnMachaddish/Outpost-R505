@@ -32,18 +32,26 @@
         Cold: 0.1
     heatDamage:
       types:
-        Heat: 1.5
+        Heat: 0.3 # WOLFGATE(RaceSkrell): was 1.5; overheating hurts them no more than a human
   - type: ThermalRegulator
     metabolismHeat: 800
     radiatedHeat: 100
-    implicitHeatRegulation: 250
-    sweatHeatRegulation: 500
-    shiveringHeatRegulation: 500
+    # WOLFGATE(RaceSkrell): were 250, 500 and 500; they sweat and shiver like a human
+    implicitHeatRegulation: 500
+    sweatHeatRegulation: 2000
+    shiveringHeatRegulation: 2000
     normalBodyTemperature: 310.15
     thermalRegulationTemperatureThreshold: 2
   - type: Hunger
   - type: Thirst
-    baseDecayRate: 0.2
+    # WOLFGATE(RaceSkrell): was 0.2, with a human's 600 and 450; half as much water again, lost at half the speed
+    baseDecayRate: 0.1
+    thresholds:
+      OverHydrated: 900
+      Okay: 600
+      Thirsty: 300
+      Parched: 150
+      Dead: 0
   - type: Carriable
   - type: Inventory
     speciesId: skrell
