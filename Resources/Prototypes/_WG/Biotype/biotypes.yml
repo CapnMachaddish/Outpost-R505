@@ -144,6 +144,8 @@
       path: /Audio/_EinsteinEngines/Effects/Silicon/startup.ogg
   - type: EmitBuzzWhileDamaged
   - type: WeldingHealable
+  - type: WGHelmPort # HelmLink: what an IPC pays
+    draw: 0.35
   - type: WGChassisFilter
   - type: Temperature
     interactionExchangeCoefficient: 0.002
@@ -246,6 +248,7 @@
   - EmitBuzzWhileDamaged
   - WeldingHealable
   - WGChassisFilter
+  - WGHelmPort
   - KillOnOverheat
   - ZombieImmune
   - SynthBattery

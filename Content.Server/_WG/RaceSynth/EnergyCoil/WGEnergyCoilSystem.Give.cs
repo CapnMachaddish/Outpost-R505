@@ -11,6 +11,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
+using Content.Shared.Power;
 using Content.Shared.Power.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
@@ -28,6 +29,7 @@ public sealed partial class WGEnergyCoilSystem
     {
         SubscribeLocalEvent<WGCoilBodyComponent, WGCoilGiveDoAfterEvent>(OnGiven);
         SubscribeLocalEvent<WGCoilChargedComponent, PriceCalculationEvent>(OnChargedPrice);
+        SubscribeLocalEvent<WGCoilChargedComponent, ChargeChangedEvent>(OnChargedUsed);
         Subs.BuiEvents<WGCoilBodyComponent>(WGChassisPanelUiKey.Key, subs => subs.Event<WGCoilToCellMessage>(OnToCellMessage));
     }
 
@@ -134,7 +136,7 @@ public sealed partial class WGEnergyCoilSystem
             return;
 
         args.Handled = true;
-        if (!TryGetCoil(ent, out var coil) || GiveRefusal(ent, coil, target) != null || !TryFindBattery(target, out var battery))
+        if (_ready.Refuses(ent) || !TryGetCoil(ent, out var coil) || GiveRefusal(ent, coil, target) != null || !TryFindBattery(target, out var battery))
             return;
 
         var weapon = IsWeapon(coil, target, battery.Value);
@@ -155,6 +157,12 @@ public sealed partial class WGEnergyCoilSystem
 
         _audio.PlayPvs(coil.Comp.FillSound, target);
         Report(ent, coil);
+    }
+
+    /// <summary>Charge that was used up is gone from the record too, so what an ordinary charger puts in later counts in full.</summary>
+    private void OnChargedUsed(Entity<WGCoilChargedComponent> ent, ref ChargeChangedEvent args)
+    {
+        ent.Comp.Charge = MathF.Min(ent.Comp.Charge, args.Charge);
     }
 
     /// <summary>Takes the coil's share of the charge off the price, so filling cells by hand is no trade.</summary>

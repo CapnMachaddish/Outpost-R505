@@ -223,7 +223,7 @@ public sealed partial class WGSpareBaySystem : EntitySystem
             return false;
         }
 
-        if (!StartWork(body, user, new WGSpareSeatDoAfterEvent(), module))
+        if (!StartWork(body, user, new WGSpareSeatDoAfterEvent { Cradle = GetNetEntity(body.Comp.Cradle) }, module))
             return false;
 
         _popup.PopupEntity(Loc.GetString("wg-chassis-bay-installing", ("item", module)), body, user);
@@ -256,7 +256,8 @@ public sealed partial class WGSpareBaySystem : EntitySystem
             return false;
         }
 
-        if (!StartWork(body, user, new WGSparePullDoAfterEvent(), null))
+        var ev = new WGSparePullDoAfterEvent { Cradle = GetNetEntity(body.Comp.Cradle), Module = GetNetEntity(module) };
+        if (!StartWork(body, user, ev, null))
             return false;
 
         _popup.PopupEntity(Loc.GetString("wg-chassis-bay-pulling", ("item", module)), body, user);
@@ -288,7 +289,7 @@ public sealed partial class WGSpareBaySystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (SeatRefusal(ent, module) != null || !TryComp(ent.Comp.Cradle, out WGSpareCradleComponent? cradle) ||
+        if (GetNetEntity(ent.Comp.Cradle) != args.Cradle || SeatRefusal(ent, module) != null || !TryComp(ent.Comp.Cradle, out WGSpareCradleComponent? cradle) ||
             !_slots.TryInsert(ent.Comp.Cradle, cradle.SlotId, module, args.User))
             return;
 
@@ -304,7 +305,8 @@ public sealed partial class WGSpareBaySystem : EntitySystem
             return;
 
         args.Handled = true;
-        TryPull(ent, args.User);
+        if (GetNetEntity(ent.Comp.Cradle) == args.Cradle && GetModule(ent.Comp.Cradle) is { } module && GetNetEntity(module) == args.Module)
+            TryPull(ent, args.User);
     }
 
     /// <summary>Takes the module out of an open bay into the user's hand, or onto the floor. The tools go with it.</summary>

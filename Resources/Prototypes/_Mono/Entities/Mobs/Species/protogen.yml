@@ -70,6 +70,10 @@
       Unsexed: UnisexIPC
   - type: TypingIndicator # Mono
     proto: robot
+  # WOLFGATE(HelmLink): can plug into a ship's helm, and comes back dazed
+  - type: WGHelmPort
+    daze: 10
+    dazeStamina: 50
   - type: Deathgasp # Mono
     prototype: SiliconDeathgasp
     needsCritical: false

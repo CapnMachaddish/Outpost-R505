@@ -8,6 +8,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Emp;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Power.Components;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
@@ -96,7 +97,14 @@ public sealed class EnergyCoilTest : SynthGameTest
         {
             Assert.That(Charge(cell), Is.EqualTo(720f).Within(1f));
             Assert.That(Coil.Comp.Charge, Is.EqualTo(280f).Within(1f));
-            Assert.That(SEntMan.System<PricingSystem>().GetPrice(cell), Is.EqualTo(price).Within(1.0), "the charge can be sold.");
+            Assert.That(SEntMan.System<PricingSystem>().GetPrice(cell), Is.EqualTo(price).Within(0.01), "the charge can be sold.");
+
+            // Used up and filled by an ordinary charger, it sells for its charge again.
+            Batteries.SetCharge(cell, 0f);
+            Batteries.SetCharge(cell, 720f);
+            var worth = 720f * SEntMan.GetComponent<BatteryComponent>(cell).PricePerJoule;
+            Assert.That(worth, Is.GreaterThan(1f), "Precondition: a full cell is worth something.");
+            Assert.That(SEntMan.System<PricingSystem>().GetPrice(cell), Is.EqualTo(price + worth).Within(0.01), "an ordinary charge is discounted.");
             Assert.That(Coils.TryStartGive(Body, cell), Is.False, "a full cell takes more.");
         });
     }
@@ -200,6 +208,30 @@ public sealed class EnergyCoilTest : SynthGameTest
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() => Assert.That(Powered(machine), Is.False, "it comes back on by itself."));
+    }
+
+    /// <summary>The hand on the machine stays empty: something picked up into it ends the feeding.</summary>
+    [Test]
+    public async Task FeedingHandStaysEmptyTest()
+    {
+        await StartWith(9000f);
+        EntityUid machine = default;
+        await Server.WaitPost(() => machine = Dead("Airlock"));
+        await RunSeconds(2);
+        await Server.WaitAssertion(() => Assert.That(Coils.TryStartFeed(Body, machine), Is.True));
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Powered(machine), Is.True, "Precondition: it runs with the hand empty.");
+            var hands = SEntMan.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickup(Synth, Here("Wrench"), SEntMan.GetComponent<WGCoilFeedingComponent>(Synth).Hand), Is.True);
+        });
+        await RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<WGCoilFeedingComponent>(Synth), Is.False);
+            Assert.That(Powered(machine), Is.False, "it runs on a hand with a wrench in it.");
+        });
     }
 
     [Test]

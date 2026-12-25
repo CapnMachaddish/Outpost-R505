@@ -1,4 +1,5 @@
-using Content.Shared.Movement.Components;
+using Content.Shared._WG.Synthetics;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Movement.Systems;
 
 namespace Content.Shared._WG.RaceSynth.Workshop;
@@ -10,18 +11,25 @@ public sealed class WGConverterSpeedSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGConverterBodyComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<WGConverterBodyComponent, WolfmedSpeedFloorEvent>(OnFinalSpeed, after: new[] { typeof(WGServoSurgeSpeedSystem) });
     }
 
     private void OnRefreshSpeed(Entity<WGConverterBodyComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        if (ent.Comp.Weight > 0)
-        {
-            var load = MathF.Max(0.1f, 1f - ent.Comp.Weight * ent.Comp.WeightSlow);
-            args.ModifySpeed(load, load);
-        }
+        if (ent.Comp.Weight <= 0)
+            return;
 
-        if (ent.Comp.Printing && TryComp(ent, out MovementSpeedModifierComponent? speed) &&
-            speed.BaseSprintSpeed > speed.BaseWalkSpeed)
-            args.ModifySpeed(1f, speed.BaseWalkSpeed / speed.BaseSprintSpeed);
+        var load = MathF.Max(0.1f, 1f - ent.Comp.Weight * ent.Comp.WeightSlow);
+        args.ModifySpeed(load, load);
+    }
+
+    /// <summary>
+    /// A printing Synth runs no faster than it walks. That is settled after every other modifier, as some clothes slow the walk
+    /// alone.
+    /// </summary>
+    private void OnFinalSpeed(Entity<WGConverterBodyComponent> ent, ref WolfmedSpeedFloorEvent args)
+    {
+        if (ent.Comp.Printing && args.BaseSprint > 0f)
+            args.Sprint = MathF.Min(args.Sprint, args.Walk * args.BaseWalk / args.BaseSprint);
     }
 }

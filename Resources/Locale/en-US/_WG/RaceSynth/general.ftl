@@ -5,6 +5,7 @@ wg-synth-refuse-stunned = You're stunned.
 wg-synth-refuse-cuffed = You can't do that in cuffs.
 wg-synth-refuse-downed = You're hurt too badly to do that.
 wg-synth-refuse-low-power = Your power cell is too low for that.
+wg-synth-refuse-helm = You're plugged into a ship.
 wg-synth-refuse-mech = You can't do that from inside a mech.
 
 # The chassis panel's tab for the parts only a Synth has. Caps, like the rest of the panel.

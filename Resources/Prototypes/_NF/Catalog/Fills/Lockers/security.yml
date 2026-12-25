@@ -9,6 +9,9 @@
       - id: HandHeldMassScanner
       - id: WeaponGrapplingGun
       - id: BoxZiptie
+      # WOLFGATE(RaceSynth): a program for a Synth's core
+      - id: WGProgramStickHeatRouting
+        prob: 0.3
 
 - type: entity
   id: LockerNfsdSilverDetectiveFilled

@@ -52,6 +52,7 @@
     speechSounds: Pai
   - type: BlockMovement
   - type: OrganBrainSynth
+  - type: WGSynthCore # WOLFGATE(RaceSynth): runs programs
   - type: BorgBrain
 
 - type: entity

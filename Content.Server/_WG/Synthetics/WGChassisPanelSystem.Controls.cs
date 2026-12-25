@@ -473,7 +473,7 @@ public sealed partial class WGChassisPanelSystem
         var heat = new WGOverclockHeatEvent(OverclockHeat);
         RaiseLocalEvent(body, ref heat);
         var carriers = _body.WgCarriers(body);
-        foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
+        foreach (var (part, bodyPart) in Heated(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso || carriers.Exists(carrier => carrier.Id == part))
                 _wounds.CreateOrMergeWound(part, OverheatingWound, heat.Heat);
@@ -516,6 +516,23 @@ public sealed partial class WGChassisPanelSystem
         {
             _damageRouting.TryApplyPartDamage(body, torso, new DamageSpecifier(_prototypes.Index(CookDamageType), OverclockCookDamage));
             break;
+        }
+    }
+
+    /// <summary>The body's parts, with the one that software sends the torso's heat into standing in for the torso.</summary>
+    private IEnumerable<(EntityUid Id, BodyPartComponent Component)> Heated(EntityUid body)
+    {
+        foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
+        {
+            if (bodyPart.PartType != BodyPartType.Torso)
+            {
+                yield return (part, bodyPart);
+                continue;
+            }
+
+            var heat = new WGChassisHeatEvent(part, OverclockHeat);
+            RaiseLocalEvent(body, ref heat);
+            yield return (heat.Part, bodyPart);
         }
     }
 

@@ -26,9 +26,11 @@ public sealed partial class WGChassisPanelWindow
     /// <summary>Whether the panel has the tab.</summary>
     public bool HasFittings => _fittingsScroll != null;
 
+    partial void BuildSoftware(BoxContainer host);
     partial void BuildSpareBay(BoxContainer host);
     partial void BuildCoil(BoxContainer host);
     partial void BuildConverter(BoxContainer host);
+    partial void UpdateSoftware(WGSynthPanelState state);
     partial void UpdateSpareBay(WGSynthPanelState state);
     partial void UpdateCoil(WGSynthPanelState state);
     partial void UpdateConverter(WGSynthPanelState state);
@@ -41,6 +43,7 @@ public sealed partial class WGChassisPanelWindow
         if (_fittingsScroll == null)
             AddFittingsTab();
 
+        UpdateSoftware(state);
         UpdateSpareBay(state);
         UpdateCoil(state);
         UpdateConverter(state);
@@ -55,6 +58,7 @@ public sealed partial class WGChassisPanelWindow
             SeparationOverride = 2,
         };
 
+        BuildSoftware(host);
         BuildSpareBay(host);
         BuildCoil(host);
         BuildConverter(host);

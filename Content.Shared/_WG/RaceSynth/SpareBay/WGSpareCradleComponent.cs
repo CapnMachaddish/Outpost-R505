@@ -97,8 +97,21 @@ public sealed partial class WGSpareToolsActionEvent : InstantActionEvent;
 
 /// <summary>Seating a module in an open bay.</summary>
 [Serializable, NetSerializable]
-public sealed partial class WGSpareSeatDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class WGSpareSeatDoAfterEvent : SimpleDoAfterEvent
+{
+    /// <summary>The cradle the work began on. Another one put in meanwhile takes work of its own.</summary>
+    [DataField]
+    public NetEntity Cradle;
+}
 
 /// <summary>Pulling the module out of an open bay.</summary>
 [Serializable, NetSerializable]
-public sealed partial class WGSparePullDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class WGSparePullDoAfterEvent : SimpleDoAfterEvent
+{
+    /// <summary>The cradle and the module the work began on.</summary>
+    [DataField]
+    public NetEntity Cradle;
+
+    [DataField]
+    public NetEntity Module;
+}

@@ -56,7 +56,7 @@ public sealed partial class WGConverterSystem
         if (one <= 0)
             return "wg-converter-refuse-nothing";
 
-        return one > converter.Comp.MaxStock - Total(converter) ? "wg-converter-refuse-no-room" : null;
+        return one > Room(converter) ? "wg-converter-refuse-no-room" : null;
     }
 
     /// <summary>
@@ -73,6 +73,17 @@ public sealed partial class WGConverterSystem
                    .Any(solution => solution.Name != ground && solution.Solution.Comp.Solution.Volume > FixedPoint2.Zero) ||
                _solutions.EnumerateSolutions(manager)
                    .Any(solution => solution.Name != ground && solution.Solution.Volume > FixedPoint2.Zero);
+    }
+
+    /// <summary>What still fits, with what a running print would put back if it were stopped already counted.</summary>
+    private int Room(Entity<WGConverterComponent> converter)
+    {
+        var room = converter.Comp.MaxStock - Total(converter);
+        if (CompOrNull<OrganComponent>(converter)?.Body is { } body && TryComp(body, out WGConverterPrintingComponent? printing) &&
+            _prototypes.TryIndex(printing.Recipe, out var recipe))
+            room -= recipe.Materials.Values.Sum();
+
+        return room;
     }
 
     /// <summary>What is kept of some of an item, by the material it is kept as. Always rounded down.</summary>
@@ -130,7 +141,7 @@ public sealed partial class WGConverterSystem
         var count = 1;
         if (TryComp(item, out StackComponent? stack))
         {
-            var room = converter.Comp.MaxStock - Total(converter);
+            var room = Room(converter);
             var perItem = MathF.Max(1f, made.MaterialComposition.Values.Sum() * converter.Comp.Yield);
             count = Math.Clamp((int) (room / perItem), 1, Math.Max(1, stack.Count));
         }

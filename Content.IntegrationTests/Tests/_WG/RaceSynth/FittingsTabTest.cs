@@ -7,6 +7,7 @@ using Content.IntegrationTests.Tests._WG.CombatConsole;
 using Content.IntegrationTests.Tests._WG.EngineCompat;
 using Content.Shared._WG.RaceSynth;
 using Content.Shared._WG.RaceSynth.EnergyCoil;
+using Content.Shared._WG.RaceSynth.Software;
 using Content.Shared._WG.RaceSynth.SpareBay;
 using Content.Shared._WG.RaceSynth.Workshop;
 using Content.Shared._WG.Synthetics;
@@ -51,11 +52,20 @@ public sealed class FittingsTabTest : GameTest
             Assert.That(sent[1], Is.InstanceOf<WGCoilToCellMessage>());
             Assert.That((sent[2] as WGConverterPrintMessage)?.Recipe, Is.EqualTo("Wrench"));
 
+            // A closed program loads, a running one closes.
+            sent.Clear();
+            foreach (var program in panel.ProgramControls)
+                WGButtonTestInput.Click(program);
+            Assert.That(sent, Has.Count.EqualTo(2));
+            Assert.That((sent[0] as WGProgramLoadMessage)?.Program, Is.EqualTo("WGProgramBatch"));
+            Assert.That((sent[1] as WGProgramCloseMessage)?.Program, Is.EqualTo("WGProgramBrownout"));
+
             // An empty chest still draws, and offers nothing.
             panel.Update(new WGChassisPanelState { Synth = new WGSynthPanelState() });
             Assert.That(panel.SpareFoldControl.Disabled, Is.True);
             Assert.That(panel.CoilToCellControl.Disabled, Is.True);
             Assert.That(panel.PrintControls, Is.Empty);
+            Assert.That(panel.ProgramControls, Is.Empty);
         });
 
         await Client.WaitPost(() => window!.Teardown());
@@ -67,6 +77,16 @@ public sealed class FittingsTabTest : GameTest
         {
             Spare = new WGSpareBayEntry { Module = "tool cyborg module", Tools = { "wrench", "crowbar" }, DrawRate = 1f },
             Coil = new WGCoilEntry { Charge = 12000f, MaxCharge = 20000f, Hot = true },
+            Software = new WGSoftwareEntry
+            {
+                Blocks = 4,
+                Used = 1,
+                Programs =
+                {
+                    new WGProgramEntry { Id = "WGProgramBatch", Name = "Batch", Blocks = 2, Fits = true },
+                    new WGProgramEntry { Id = "WGProgramBrownout", Name = "Brownout", Blocks = 1, Running = true },
+                },
+            },
             Converter = new WGConverterEntry { MaxStock = 3000, MaxPatterns = 12, PrintCharge = 40f },
         };
         synth.Converter.Stock.Add(new WGConverterMaterial { Name = "steel", Amount = 700 });

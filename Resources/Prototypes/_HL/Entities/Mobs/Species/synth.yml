@@ -218,6 +218,8 @@
   #     bloodRefreshAmount: 0.3
   #     hungerCostPerUnit: 0.5
   # WOLFGATE END
+  # WOLFGATE(HelmLink): can plug into a ship's helm; its own draw goes on, and it pays nothing more
+  - type: WGHelmPort
   - type: SynthBattery
     organSlot: battery
     startingBattery: PowerCellMedium

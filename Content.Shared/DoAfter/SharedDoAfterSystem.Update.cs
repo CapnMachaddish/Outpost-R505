@@ -253,7 +253,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                     return true;
 
             // If the user changes which hand is active at all, interrupt the do-after
-            if (args.BreakOnHandChange && hands.ActiveHand?.Name != doAfter.InitialHand)
+            // WOLFGATE(RaceSynth): a Synth running Two hands keeps a job going in the other hand
+            if (args.BreakOnHandChange && hands.ActiveHand?.Name != doAfter.InitialHand && !WgKeepsWorking(doAfter))
                 return true;
         }
 

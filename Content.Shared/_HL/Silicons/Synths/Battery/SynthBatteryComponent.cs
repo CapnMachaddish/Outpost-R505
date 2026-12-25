@@ -62,4 +62,9 @@ public sealed partial class SynthBatteryComponent : Component
 
     [ViewVariables(VVAccess.ReadWrite)]
     public bool StartingBatteryInserted;
+
+    // WOLFGATE(RaceSynth): software on the CCU raises or lowers the draw
+    /// <summary>What the draw is multiplied by for the programs running on the synth's core.</summary>
+    [ViewVariables]
+    public float WgDrawShare = 1f;
 }

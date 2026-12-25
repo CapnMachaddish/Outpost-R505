@@ -68,6 +68,9 @@
       - id: SpeedLoader357_magnumFMJ # Mono
       - id: RadioHandheldNF # Mono
       - id: NfsdTechFabFlatpack
+      # WOLFGATE(RaceSynth): a program for a Synth's core
+      - id: WGProgramStickHeatRouting
+        prob: 0.3
       - id: PhoneInstrumentHigh # Mono
 
 - type: entity

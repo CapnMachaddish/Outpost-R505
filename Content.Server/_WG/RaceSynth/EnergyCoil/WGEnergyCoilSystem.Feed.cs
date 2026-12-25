@@ -114,6 +114,7 @@ public sealed partial class WGEnergyCoilSystem
 
         var feeding = AddComp<WGCoilFeedingComponent>(ent);
         feeding.Machine = target;
+        feeding.Hand = hand.Name;
         feeding.Job = job;
         feeding.NextBill = _timing.CurTime + BillInterval;
 
@@ -190,6 +191,13 @@ public sealed partial class WGEnergyCoilSystem
             !TryGetCoil((ent, body), out var coil) || !TryComp(ent.Comp.Machine, out ApcPowerReceiverComponent? machine))
         {
             StopFeeding(ent);
+            return;
+        }
+
+        // The timed action only minds which hand is active, not that something was picked up into it.
+        if (!_hands.TryGetHand(ent, ent.Comp.Hand, out var hand) || !hand.IsEmpty)
+        {
+            StopFeeding(ent, "wg-coil-feed-hand");
             return;
         }
 

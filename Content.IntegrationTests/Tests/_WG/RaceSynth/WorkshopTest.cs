@@ -4,12 +4,14 @@ using Content.Server._WG.RaceSynth.Workshop;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Shared._WG.RaceSynth.Workshop;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item;
 using Content.Shared.Materials;
 using Content.Shared.Research.Prototypes;
 using Content.Shared.Stacks;
+using Content.Shared.Stunnable;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -124,6 +126,64 @@ public sealed class WorkshopTest : SynthGameTest
                 Assert.That(SEntMan.HasComponent<PhysicalCompositionComponent>(printed), Is.False, "it can be recycled.");
                 Assert.That(Workshop.FeedRefusal(Converter, printed), Is.Not.Null, "it can be fed back.");
             });
+        });
+    }
+
+    /// <summary>A print that is stopped puts its material back, and what was fed meanwhile left the room for it.</summary>
+    [Test]
+    public async Task StoppedPrintFitsBackTest()
+    {
+        await Arrive();
+        await Server.WaitAssertion(() =>
+        {
+            Converter.Comp.Patterns.Add(Wrench);
+            Converter.Comp.Stock[Steel] = Converter.Comp.MaxStock;
+            Assert.That(Workshop.TryPrint(Body, Wrench), Is.True);
+            Assert.That(WGConverterSystem.Total(Converter), Is.LessThan(Converter.Comp.MaxStock));
+            Assert.That(Workshop.FeedRefusal(Converter, Here("SheetSteel1"))?.Id, Is.EqualTo("wg-converter-refuse-no-room"));
+
+            // Knocked out before it is done.
+            SEntMan.System<SharedStunSystem>().TryStun(Synth, TimeSpan.FromSeconds(30), true);
+        });
+        await RunSeconds(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Body.Comp.Printing, Is.False);
+            Assert.That(WGConverterSystem.Total(Converter), Is.EqualTo(Converter.Comp.MaxStock));
+        });
+    }
+
+    /// <summary>A printed extinguisher sprays its water and doesn't pour it out. A printed bucket still pours.</summary>
+    [Test]
+    public async Task PrintedExtinguisherDoesntPourTest()
+    {
+        await Arrive();
+        await Server.WaitAssertion(() =>
+        {
+            var solutions = SEntMan.System<SharedSolutionContainerSystem>();
+            var extinguisher = Here("FireExtinguisher");
+            Workshop.MarkPrinted(extinguisher);
+            Assert.That(solutions.TryGetDrainableSolution(extinguisher, out _, out _), Is.False, "its water can be poured out.");
+            Assert.That(solutions.TryGetSolution(extinguisher, "spray", out _, out var spray), Is.True);
+            Assert.That(spray!.Volume.Float(), Is.EqualTo(100f));
+
+            var bucket = Here("Bucket");
+            Workshop.MarkPrinted(bucket);
+            Assert.That(solutions.TryGetDrainableSolution(bucket, out _, out _), Is.True, "a printed bucket can't be emptied.");
+        });
+    }
+
+    /// <summary>While it prints a Synth runs no faster than it walks, whatever slows the walk alone.</summary>
+    [Test]
+    public async Task PrintingNeverRunsTest()
+    {
+        await Arrive();
+        await Server.WaitAssertion(() =>
+        {
+            Body.Comp.Printing = true;
+            var speed = new WolfmedSpeedFloorEvent(2.5f, 4.5f, 0.8f, 1f);
+            SEntMan.EventBus.RaiseLocalEvent(Synth, ref speed);
+            Assert.That(speed.Sprint * 4.5f, Is.EqualTo(2f).Within(0.01f));
         });
     }
 

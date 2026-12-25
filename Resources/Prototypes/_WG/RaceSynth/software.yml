@@ -1,0 +1,145 @@
+# Programs for the core of a Synth. What one does is its components, which the body has while it runs (WGSynthSoftwareSystem).
+# A saved character keeps the programs it found by these IDs, so renaming one loses it for everyone who has it.
+- type: wgSynthProgram
+  id: WGProgramBatch
+  name: wg-program-batch
+  description: wg-program-batch-desc
+  blocks: 2
+  components:
+  - type: WGBatch
+
+- type: wgSynthProgram
+  id: WGProgramTwoHands
+  name: wg-program-two-hands
+  description: wg-program-two-hands-desc
+  blocks: 2
+  components:
+  - type: WGTwoHands
+
+- type: wgSynthProgram
+  id: WGProgramHeatRouting
+  name: wg-program-heat-routing
+  description: wg-program-heat-routing-desc
+  components:
+  - type: WGHeatRouting
+
+- type: wgSynthProgram
+  id: WGProgramBrownout
+  name: wg-program-brownout
+  description: wg-program-brownout-desc
+  draws: false
+  starter: true
+  components:
+  - type: WGBrownout
+
+# The jobs Batch repeats and Two hands runs side by side, by the class name of the do-after event: building, welding and
+# mending with a tool or a material. WGSynthJobSystem.IsJob also refuses people, doors, weapons, lockers, anything with a lock and
+# loose items, and WGSynthBuildJobSystem refuses taking things apart. Before adding one, check that it is no attack,
+# treatment, theft or way in, and that nothing pays for it or limits it by the use.
+- type: wgSynthJobs
+  id: WGSynthToolJobs
+  events:
+  - ConstructionInteractDoAfterEvent
+  - WeldFinishedEvent
+  - RepairFinishedEvent
+  - TryAnchorCompletedEvent
+  - TrySetNextPipeLayerCompletedEvent
+  - SprayPainterPipeDoAfterEvent
+  - ShipRepairDoAfterEvent
+  - WGHullReattachDoAfterEvent
+  - WGApcRepairDoAfterEvent
+
+# Another Synth asks for the program you offer.
+- type: alert
+  id: WGProgramAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/microchip.svg.192dpi.png
+  name: wg-software-alert-name
+  description: wg-software-alert-desc
+
+# The sticks. Read in once, they become a blank. They are cheap to a trader, as only a Synth has any use for one, and no
+# dearer than what the lathe takes to print one.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: WGProgramStickBase
+  components:
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 60
+
+- type: entity
+  parent: WGProgramStickBase
+  id: WGProgramStickBatch
+  name: Batch program stick
+  description: A data stick for the core of a Synth. The label says BATCH.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#2f7fd6"
+    - state: plug
+    - state: label
+    - state: led
+      shader: unshaded
+  - type: WGProgramStick
+    program: WGProgramBatch
+
+- type: entity
+  parent: WGProgramStickBase
+  id: WGProgramStickTwoHands
+  name: Two Hands program stick
+  description: A data stick for the core of a Synth. The label says TWO HANDS.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#3fae62"
+    - state: plug
+    - state: label
+    - state: led
+      shader: unshaded
+  - type: WGProgramStick
+    program: WGProgramTwoHands
+
+- type: entity
+  parent: WGProgramStickBase
+  id: WGProgramStickHeatRouting
+  name: Heat Routing program stick
+  description: A data stick for the core of a Synth. The label says HEAT ROUTING.
+  components:
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#d6622f"
+    - state: plug
+    - state: label
+    - state: led
+      shader: unshaded
+  - type: WGProgramStick
+    program: WGProgramHeatRouting
+
+# In wrecks and maintenance, by way of the neuroware sticks' table.
+- type: entityTable
+  id: WGProgramStickLoot
+  table: !type:GroupSelector
+    children:
+    - id: WGProgramStickBatch
+      weight: 2
+    - id: WGProgramStickTwoHands
+    - id: WGProgramStickHeatRouting
+      weight: 2
+
+# Research prints Two hands at the exosuit fabricator, beside the cyborg modules.
+- type: latheRecipe
+  parent: BaseGoldBorgModuleRecipe
+  id: WGProgramStickTwoHands
+  result: WGProgramStickTwoHands
+  materials:
+    Plastic: 500
+    Gold: 500

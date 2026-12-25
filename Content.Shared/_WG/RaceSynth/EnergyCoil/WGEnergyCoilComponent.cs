@@ -109,6 +109,10 @@ public sealed partial class WGCoilFeedingComponent : Component
     [ViewVariables]
     public EntityUid Machine;
 
+    /// <summary>The hand on the machine. It has to stay empty.</summary>
+    [ViewVariables]
+    public string Hand = string.Empty;
+
     [ViewVariables]
     public DoAfterId? Job;
 

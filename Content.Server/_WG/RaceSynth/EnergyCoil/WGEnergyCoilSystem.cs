@@ -267,7 +267,7 @@ public sealed partial class WGEnergyCoilSystem : EntitySystem
             return;
 
         args.Handled = true;
-        if (!IsSource(apc) || !TryGetCoil(ent, out var coil))
+        if (_ready.Refuses(ent) || !IsSource(apc) || !TryGetCoil(ent, out var coil))
             return;
 
         var amount = FillAmount(coil, apc);

@@ -1,6 +1,7 @@
 using Content.Server._WG.Wolfmed.Life;
 using Content.Shared._Goobstation.ChronoLegionnaire.Components;
 using Content.Shared._Starlight.Actions.Stasis;
+using Content.Shared._WG.HelmLink;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Administration;
@@ -36,13 +37,19 @@ public sealed partial class WGSynthReadySystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(text), uid, uid, type);
     }
 
+    /// <summary>Whether the body is dead, shut down or asleep.</summary>
+    public bool IsOut(EntityUid uid)
+    {
+        return _shutdown.IsShutDown(uid) || _mobState.IsIncapacitated(uid) || HasComp<SleepingComponent>(uid);
+    }
+
     /// <summary>Why the body can't act now, or null when it can.</summary>
     public LocId? Reason(EntityUid uid)
     {
         if (HasComp<AdminFrozenComponent>(uid) || HasComp<StasisFrozenComponent>(uid) || HasComp<InsideStasisComponent>(uid))
             return "wg-synth-refuse-frozen";
 
-        if (_shutdown.IsShutDown(uid) || _mobState.IsIncapacitated(uid) || HasComp<SleepingComponent>(uid))
+        if (IsOut(uid))
             return "wg-synth-refuse-out";
 
         if (HasComp<StunnedComponent>(uid))
@@ -56,6 +63,9 @@ public sealed partial class WGSynthReadySystem : EntitySystem
 
         if (HasComp<WGLowPowerComponent>(uid))
             return "wg-synth-refuse-low-power";
+
+        if (HasComp<WGHelmLinkComponent>(uid))
+            return "wg-synth-refuse-helm";
 
         if (HasComp<MechPilotComponent>(uid))
             return "wg-synth-refuse-mech";
