@@ -152,8 +152,9 @@ flavour companies are commented out of `_Mono/companies.yml`.
 **Staff control.** `WGCompanySystem.Staff` holds what staff can do to a company, used by the SSymphony panel through
 `/symphony/companies/action` (the [Symphony module](../../Symphony/README.md)). A locked company (`Frozen`, also set by
 `companyfreeze`) moves no money, takes no new members and can't be changed or disbanded. Members can still leave and join
-the round, except that the last one can't leave, which would disband it. A warning is told to online members, reminds the owner when they connect, and stays on the Overview tab until
-the owner acknowledges it. Warnings and lock reasons are rows in `wolfgate_company_notice`. A payout goes from the
+the round, except that the last one can't leave, which would disband it. If all its characters are deleted it is kept, and
+can't be unlocked, until staff deal with its money and delete it. `companyfreeze` gives members no reason. A warning is
+told to online members, reminds the owner when they connect, and stays on the Overview tab until the owner acknowledges it. Warnings and lock reasons are rows in `wolfgate_company_notice`. A payout goes from the
 account to members' banks, online or not, and works on a locked company. The debit, its ledger row and the member's new
 balance are one save (`BankSystem.PayFromCompany`), and staff actions run one at a time. Players see "Staff" in the ledger; the admin
 log has the name.

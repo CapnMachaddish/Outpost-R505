@@ -174,6 +174,13 @@ public abstract partial class ServerDbBase
         return true;
     }
 
+    /// <summary>Whether a company has a member left. Deleting a character removes its row, which the game only notices at the next reload.</summary>
+    public async Task<bool> CompanyHasMembersAsync(int id, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        return await db.DbContext.WolfgateCompanyMember.AnyAsync(m => m.CompanyId == id, cancel);
+    }
+
     /// <summary>Sets the balance alone, after transactions that overlapped.</summary>
     public async Task SetCompanyBalanceAsync(int id, long balance, CancellationToken cancel = default)
     {

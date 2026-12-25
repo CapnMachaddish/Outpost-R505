@@ -85,7 +85,7 @@ public sealed class WGCompanyFreezeCommand : WGCompanyCommand
 {
     public override string Command => "companyfreeze";
 
-    public override void Execute(IConsoleShell shell, string argStr, string[] args)
+    public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (args.Length != 2 || !bool.TryParse(args[1], out var frozen))
         {
@@ -94,9 +94,17 @@ public sealed class WGCompanyFreezeCommand : WGCompanyCommand
         }
         if (!TryFind(shell, args[0], out var id))
             return;
-        Companies.SetFrozen(id, frozen);
+        // Locking it again would replace the reason its members see.
+        if (Companies.IsFrozen(id) != frozen)
+        {
+            var outcome = await Companies.StaffLock(id, frozen, Loc.GetString("wg-company-lock-no-reason"), shell.Player?.Name ?? "Server");
+            if (outcome != WGCompanyStaffOutcome.Done)
+            {
+                shell.WriteError(Loc.GetString(outcome == WGCompanyStaffOutcome.Empty ? "cmd-companyfreeze-empty" : "cmd-companyfreeze-failed", ("id", id)));
+                return;
+            }
+        }
         shell.WriteLine(Loc.GetString("cmd-companyfreeze-done", ("id", id), ("frozen", frozen.ToString())));
-        Log(shell, $"set company {id} frozen to {frozen}");
     }
 }
 

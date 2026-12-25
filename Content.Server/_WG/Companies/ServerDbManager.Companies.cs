@@ -23,6 +23,7 @@ public partial interface IServerDbManager
     Task SaveCompanyApplicationAsync(int companyId, int profileId, int? rankId, string message, CancellationToken cancel = default);
     Task DeleteCompanyApplicationsAsync(int profileId, int? companyId, CancellationToken cancel = default);
     Task<bool> SetCompanyFrozenAsync(int id, bool frozen, WolfgateCompanyNotice? notice, CancellationToken cancel = default);
+    Task<bool> CompanyHasMembersAsync(int id, CancellationToken cancel = default);
     Task SetCompanyBalanceAsync(int id, long balance, CancellationToken cancel = default);
     /// <summary>Saves a payment to a character with the company's debit, in order with the player's other character saves.</summary>
     Task<bool> PayFromCompanyAsync(WolfgateCompanyLedger entry, WGVgPayment payment, int profileId, CancellationToken cancel = default);
@@ -86,6 +87,12 @@ public sealed partial class ServerDbManager
     {
         DbWriteOpsMetric.Inc();
         return RunDbCommand(() => _db.SetCompanyFrozenAsync(id, frozen, notice, cancel));
+    }
+
+    public Task<bool> CompanyHasMembersAsync(int id, CancellationToken cancel = default)
+    {
+        DbReadOpsMetric.Inc();
+        return RunDbCommand(() => _db.CompanyHasMembersAsync(id, cancel));
     }
 
     public Task SetCompanyBalanceAsync(int id, long balance, CancellationToken cancel = default)

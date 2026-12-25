@@ -14,6 +14,97 @@ namespace Content.IntegrationTests.Tests._WG.Companies;
 
 public sealed partial class WGCompanyTest
 {
+    /// <summary>
+    /// A locked company whose characters were all deleted can't be unlocked, since the next reload would disband it with
+    /// its money.
+    /// </summary>
+    [Test]
+    public async Task AnEmptiedCompanyStaysLocked()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        var server = pair.Server;
+        var companies = server.System<WGCompanySystem>();
+        var preferences = server.ResolveDependency<IServerPreferencesManager>();
+        var db = server.ResolveDependency<IServerDbManager>();
+        var founder = (await server.AddDummySessions(1)).Single();
+        var user = founder.UserId;
+        int? id = null;
+        try
+        {
+            await RunUntil(() => companies.Loaded && founder.Status == SessionStatus.InGame && preferences.HavePreferencesLoaded(founder));
+            var slot = 0;
+            await server.WaitPost(() =>
+            {
+                var prefs = preferences.GetPreferences(user);
+                slot = prefs.SelectedCharacterIndex;
+                preferences.SetProfile(user, slot,
+                    ((HumanoidCharacterProfile) prefs.SelectedCharacter).WithName("Dee Founder").WithBankBalance(5000)).Wait();
+            });
+            await Run(() => companies.HandleRequest(new(WGCompanyAction.Create) { Name = "Empty Halls", Tag = "HALL" }, founder));
+            await server.WaitPost(() => id = companies.ListCompanies().Single().Id);
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            await Run(() => companies.HandleRequest(new(WGCompanyAction.Deposit) { CompanyId = id!.Value, Amount = 1000 }, founder));
+            await Run(() => companies.Flush());
+
+            Assert.That(await Staff(() => companies.StaffLock(id!.Value, true, "Under review.", "Test")), Is.EqualTo(WGCompanyStaffOutcome.Done));
+            Assert.That(await Staff(() => companies.StaffLock(id!.Value, false, "", "Test")), Is.EqualTo(WGCompanyStaffOutcome.Done));
+            await Run(() => companies.StaffLock(id!.Value, true, "Under review.", "Test"));
+
+            // Deleted during the round, so the company in memory still lists its member.
+            var stored = await Staff(() => db.GetPlayerPreferencesAsync(user, default));
+            await Run(() => db.SaveCharacterSlotAsync(user, null, slot));
+            await Run(() => db.SaveCharacterSlotAsync(user, stored!.Characters[slot], slot));
+            Assert.That(await Staff(() => companies.StaffLock(id!.Value, false, "", "Test")), Is.EqualTo(WGCompanyStaffOutcome.Empty));
+
+            await Run(() => companies.Reload());
+            Assert.That(await Staff(() => companies.StaffLock(id!.Value, false, "", "Test")), Is.EqualTo(WGCompanyStaffOutcome.Empty));
+            await Run(() => companies.Reload());
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(companies.IsFrozen(id!.Value), Is.True);
+                Assert.That(companies.GetBalance(id!.Value), Is.EqualTo(1000));
+            });
+        }
+        finally
+        {
+            if (id is { } left)
+                await server.WaitPost(() => companies.AdminDisband(left));
+            await Run(() => companies.Flush());
+            await server.RemoveAllDummySessions();
+        }
+        await pair.CleanReturnAsync();
+
+        async Task<T> Staff<T>(Func<Task<T>> start)
+        {
+            Task<T> task = null;
+            await Run(() => task = start());
+            return await task;
+        }
+
+        // Server tasks continue on the server thread, so they only finish while ticks run.
+        async Task Run(Func<Task> start)
+        {
+            Task task = null;
+            await server.WaitPost(() => task = start());
+            await RunUntil(() => task.IsCompleted);
+            await task;
+        }
+
+        async Task RunUntil(Func<bool> condition)
+        {
+            var done = false;
+            for (var i = 0; i < 600 && !done; i++)
+            {
+                await server.WaitPost(() => done = condition());
+                if (done)
+                    break;
+                await pair.RunTicksSync(1);
+                await Task.Delay(5);
+            }
+            Assert.That(done, Is.True, "Timed out.");
+        }
+    }
+
     /// <summary>What the panel can do to a company: warn, lock, pay members online and offline, and delete.</summary>
     [Test]
     public async Task StaffWarnLockPayOutAndDelete()
@@ -62,6 +153,16 @@ public sealed partial class WGCompanyTest
             Assert.That(state.Own!.Notices, Has.Length.EqualTo(1), "Only the owner acknowledges a warning.");
             state = await Request(new(WGCompanyAction.AcknowledgeNotice) { CompanyId = own.Id, Target = notice.Id });
             Assert.That(state.Own!.Notices, Is.Empty);
+
+            // The console command gives no reason, so an older lock's must not show.
+            await Staff(() => companies.StaffLock(own.Id, true, "Settled long ago.", "Test"));
+            await Staff(() => companies.StaffLock(own.Id, false, "", "Test"));
+            await pair.WaitCommand($"companyfreeze {own.Id} true");
+            await WaitFor(() => companies.IsFrozen(own.Id) == true);
+            state = await Request(new(WGCompanyAction.Refresh));
+            Assert.That(state.Own!.Notices.Single().Text, Is.Not.EqualTo("Settled long ago."));
+            await pair.WaitCommand($"companyfreeze {own.Id} false");
+            await WaitFor(() => companies.IsFrozen(own.Id) == false);
 
             // A lock stops money and changes, and says why.
             Assert.That(await Staff(() => companies.StaffLock(own.Id, true, "Under review.", "Test")), Is.EqualTo(WGCompanyStaffOutcome.Done));

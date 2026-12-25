@@ -148,15 +148,15 @@ public sealed partial class WGCompanyTest
                 Assert.That(state.Own.Members, Has.Length.EqualTo(2), "Officers can't kick the owner.");
             });
 
-            await server.WaitPost(() => companies.SetFrozen(own.Id, true));
+            await Run(() => companies.StaffLock(own.Id, true, "Test", "Test"));
             state = await Request(new(WGCompanyAction.Deposit) { CompanyId = own.Id, Amount = 100 });
             Assert.That(state.Own!.Balance, Is.EqualTo(800), "A frozen account takes no deposits.");
             await server.WaitPost(() =>
             {
                 Assert.That(companies.AdminAdjust(own.Id, -5000, "Test", "overdraw"), Is.False);
                 Assert.That(companies.AdminAdjust(own.Id, 200, "Test", "correction"), Is.True);
-                companies.SetFrozen(own.Id, false);
             });
+            await Run(() => companies.StaffLock(own.Id, false, "", "Test"));
 
             state = await Request(new(WGCompanyAction.UpsertRank) { CompanyId = own.Id, RankId = state.Own!.OwnerRank!.Id, Name = "Boss", BaseJob = "Pilot" });
             await Run(() => companies.Reload());

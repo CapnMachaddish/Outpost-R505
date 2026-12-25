@@ -12,7 +12,7 @@ namespace Content.Server._WG.Companies;
 /// <summary>What a staff action on a company came to.</summary>
 public enum WGCompanyStaffOutcome : byte
 {
-    Done, Loading, Missing, Invalid, NotMember, Overdraw, Unpaid, HasBalance,
+    Done, Loading, Missing, Invalid, NotMember, Overdraw, Unpaid, HasBalance, Empty,
 }
 
 /// <summary>One member's share of a staff payout.</summary>
@@ -35,7 +35,8 @@ public sealed partial class WGCompanySystem
 
     /// <summary>
     /// Locks or unlocks a company: while locked no money moves and members can't change, join or disband it. A lock's
-    /// reason is saved with it and shown to its members.
+    /// reason is saved with it and shown to its members. One with nobody left stays locked, because an unlocked one is
+    /// disbanded with its money at the next reload.
     /// </summary>
     public Task<WGCompanyStaffOutcome> StaffLock(int id, bool locked, string reason, string staff) => InTurn(async () =>
     {
@@ -45,6 +46,13 @@ public sealed partial class WGCompanySystem
             return WGCompanyStaffOutcome.Invalid;
         if (!_companies.TryGetValue(id, out var company))
             return WGCompanyStaffOutcome.Missing;
+        if (!locked)
+        {
+            // Behind the writes under way, so someone who just joined counts.
+            await SettleWrites();
+            if (!await _db.CompanyHasMembersAsync(id))
+                return WGCompanyStaffOutcome.Empty;
+        }
         var notice = locked ? Notice(id, WGCompanyNoticeKind.Lock, reason, staff) : null;
         if (!await _db.SetCompanyFrozenAsync(id, locked, notice))
             return WGCompanyStaffOutcome.Missing;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -34,7 +35,7 @@ public sealed partial class SymphonyCompaniesSystem : EntitySystem
     /// <summary>
     /// The answer to each request by its id, kept until the server restarts so none is ever paid twice. Main thread only.
     /// </summary>
-    private readonly Dictionary<string, Task<Answer>> _answers = new();
+    private readonly SymphonyRequestLog<Answer> _answers = new();
 
     private sealed record Answer(HttpStatusCode Status, string? Error, string? Message, long Balance, bool Locked, List<WGCompanyStaffPaid> Paid);
 
@@ -94,11 +95,10 @@ public sealed partial class SymphonyCompaniesSystem : EntitySystem
     /// <summary>Runs a request, or gives the answer it got when the panel sends it again.</summary>
     private Task<Answer> Once(ActionBody body)
     {
-        if (_answers.TryGetValue(body.RequestId!, out var earlier))
-            return earlier;
-        var answer = Run(body);
-        _answers[body.RequestId!] = answer;
-        return answer;
+        // Who sends it doesn't matter: another member of staff may finish the same form.
+        var contents = JsonSerializer.Serialize(new { body.Id, body.Action, body.Reason, body.Payouts, body.Remove, body.Forfeit });
+        return _answers.Once(body.RequestId!, contents, () => Run(body), () => WithState(body.Id, Refuse(HttpStatusCode.Conflict,
+            "request_changed", "This form was sent before with other contents, and that may have gone through. Check the company, then send it again.")));
     }
 
     private async Task<Answer> Run(ActionBody body)
@@ -134,6 +134,7 @@ public sealed partial class SymphonyCompaniesSystem : EntitySystem
             WGCompanyStaffOutcome.NotMember => Refuse(HttpStatusCode.Conflict, "not_member", "Someone in the payout is no longer a member."),
             WGCompanyStaffOutcome.Overdraw => Refuse(HttpStatusCode.Conflict, "overdraw", "The account doesn't hold that much any more."),
             WGCompanyStaffOutcome.HasBalance => Refuse(HttpStatusCode.Conflict, "has_balance", "The account still holds money."),
+            WGCompanyStaffOutcome.Empty => Refuse(HttpStatusCode.Conflict, "empty", "The company has no members left, so it stays locked. Delete it once its money is dealt with."),
             _ => null,
         };
         // A payout that only partly landed is an answer, not a refusal: the panel shows who wasn't paid.
