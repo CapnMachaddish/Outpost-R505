@@ -10,8 +10,8 @@ namespace Content.Client._WG.CharacterStudio.UI;
 // Bodies and parts from elsewhere: the library window, parts kept to add to bodies, and bodies as files.
 public sealed partial class CharacterStudioWindow
 {
-    /// <summary>What ends the name of an exported body or part.</summary>
-    private const string FileExtension = "wgbody";
+    /// <summary>What ends the name of an exported body or part. The engine lets a client save .dat, not .wgbody.</summary>
+    private const string FileExtension = "wgbody.dat";
 
     private StudioLibraryWindow? _browser;
 
@@ -208,7 +208,7 @@ public sealed partial class CharacterStudioWindow
         _busy = true;
         try
         {
-            await using var file = await _dialog.OpenFile(new FileDialogFilters(new FileDialogFilters.Group(FileExtension)));
+            await using var file = await _dialog.OpenFile(new FileDialogFilters(new FileDialogFilters.Group("dat", "wgbody")));
             if (file == null || Disposed || _closed.IsCancellationRequested)
                 return;
 

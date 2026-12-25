@@ -79,6 +79,15 @@ public sealed class WGGameHubTest
             var (received, total) = data.GetProgress(Game);
             Assert.That(received, Is.EqualTo(total));
 
+            // A download saved under its older name is kept.
+            var files = client.ResolveDependency<IResourceManager>().UserData;
+            var folder = new ResPath("/wolfgate_games");
+            files.Rename(folder / "freedoom1.wad.dat", folder / "freedoom1.wad");
+            files.Rename(folder / "freedoom1.wad.dat.txt", folder / "freedoom1.wad.version");
+            data.SetManifest(Game, total, "testversion");
+            Assert.That(data.GetStatus(Game), Is.EqualTo(WGGameDataStatus.Ready), "An older download should still be used");
+            Assert.That(files.Exists(folder / "freedoom1.wad.dat"));
+
             using var file = data.OpenData(Game);
             Assert.That(file.Length, Is.EqualTo(total));
 

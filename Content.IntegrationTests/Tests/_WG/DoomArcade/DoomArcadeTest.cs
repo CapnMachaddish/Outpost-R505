@@ -175,6 +175,13 @@ public sealed class DoomArcadeTest
             next.Doom.LoadGame(0);
             Step(next, 120);
             Assert.That(next.Doom.State, Is.EqualTo(DoomState.Game));
+
+            // The engine refuses to write .dsg, which older saves use.
+            var folder = new ResPath("/wolfgate_games/freedoom1");
+            Assert.That(saves.Exists(folder / "doomsav0.sav"));
+            saves.Rename(folder / "doomsav0.sav", folder / "doomsav0.dsg");
+            using var older = new DoomArcadeSession(WadName, Read(resources, WadPath), null, saves, "-warp", "1", "1");
+            Assert.That(older.Doom.Menu.SaveSlots[0], Does.StartWith("ROUND ONE"), "An older save should still be listed");
         });
 
         await pair.CleanReturnAsync();

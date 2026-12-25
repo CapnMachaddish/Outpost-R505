@@ -48,7 +48,8 @@ body** to turn the species artwork into editable parts. Hair, facial hair and un
   is refused goes to the part at fault. Saving the creator leaves a studio open on the same character as it is.
 - **Browse...** opens the library window: the player's bodies and parts, and those other players share, with a
   picture of each. A part is kept with **Keep part** in its inspector, and added to a body from there. Bodies and
-  parts can also go to a `.wgbody` file in the CharacterStudio folder of the game data, and be imported from one.
+  parts can also go to a `.wgbody.dat` file in the CharacterStudio folder of the game data, and be imported from one.
+  Older `.wgbody` files import too.
 - **Unsaved work** is kept on the player's disk five seconds after an edit (`CharacterStudio/draft-<server>-<account>-<slot>.bin`), and
   offered when the studio opens again after a crash or a lost connection.
 

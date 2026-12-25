@@ -9,7 +9,7 @@ hotfix tag is merged in instead); it is not a diverging engine.
 
 Players connect with the standard SS14 launcher, which installs engines only from space-wizards' build manifest by
 the version string the server reports. Lupine never changes that string (the publish workflow reads it from
-`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `299.2.3`), so clients run the unpatched upstream engine of the
+`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `299.2.4`), so clients run the unpatched upstream engine of the
 same version. Every patch must
 therefore satisfy one of:
 
@@ -49,6 +49,10 @@ inputs until they are acked. It shipped with the limits on clients (Lupine#30) o
 Lupine#31 merged v299.2.3, upstream's security release. Its branch starts at the commit Wolfgate pinned before it, so the
 pinned engine leaves out Lupine#29, which has not been run with Wolfgate.
 
+Lupine#32 merged v299.2.4, a second security release, onto the same line. Its client writes only the file types listed in
+`Robust.Shared/ContentPack/WritableDirProvider.cs` (such as `.dat`, `.sav`, `.png`, `.yml`, `.zip` or no extension) to user
+data, and throws on any other. Test clients keep user data in memory and accept every name, so check a new file's extension
+against that list.
 ## Limits on clients (Lupine#30)
 
 Each has a server setting, which its description in `Robust.Shared/CVars.cs` explains; 0 turns a limit off.
@@ -153,6 +157,7 @@ partition, so those halves of the first and fourth patches are gone.
 | `physics: don't queue a proxy that grid traversal has just replaced` | Physics | A grid moving over a loose body with two fixtures takes it aboard, which replaces its proxies while the contact search is still collecting them. The replaced one was queued and tripped `FindPairs`' collision assert on a worker. It is now skipped, as the new one is queued already. Upstream master has the same loop. Lupine#28. |
 | `upstream v299.2.2, #7341 and #7342`, with two fixes | PVS, input | See the v299 section. Acked and already held entities don't count against upstream's cap on unacked entering entities, and evictions go on the per-client deletion list. Lupine#26. |
 | `upstream v299.2.3` | Upstream release | Upstream's security release. No Lupine patch changed. Lupine#31. |
+| `upstream v299.2.4` | Upstream release | A second security release: a stricter client sandbox and a list of file types a client may save. No Lupine patch changed. Lupine#32. |
 | `net: limits on what one client can send and cost` | Network, PVS, serialization | See "Limits on clients". A throw while handling one packet, or gathering one player's view, no longer affects the others in the batch. Lupine#30. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,

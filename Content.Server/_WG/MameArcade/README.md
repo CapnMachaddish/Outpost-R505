@@ -310,6 +310,7 @@ server checks for sender and rate but never decodes. Bystanders need no ROMs.
 - [`Content.Tests/_WG/MameArcade/Cps2LoaderTest.cs`](../../../Content.Tests/_WG/MameArcade/Cps2LoaderTest.cs)
 - [`Content.Tests/_WG/MameArcade/MameMachineTest.cs`](../../../Content.Tests/_WG/MameArcade/MameMachineTest.cs)
 - [`Content.Tests/_WG/MameArcade/MameNetplayTest.cs`](../../../Content.Tests/_WG/MameArcade/MameNetplayTest.cs)
+- [`Content.Tests/_WG/MameArcade/MameSaveFilesTest.cs`](../../../Content.Tests/_WG/MameArcade/MameSaveFilesTest.cs)
 - [`Content.Tests/_WG/MameArcade/MameStreamCodecTest.cs`](../../../Content.Tests/_WG/MameArcade/MameStreamCodecTest.cs)
 - [`Content.Tests/_WG/MameArcade/MameZipTest.cs`](../../../Content.Tests/_WG/MameArcade/MameZipTest.cs)
 - [`Content.Tests/_WG/MameArcade/NeoGeoLoaderTest.cs`](../../../Content.Tests/_WG/MameArcade/NeoGeoLoaderTest.cs)
