@@ -656,6 +656,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 
 - [`Content.IntegrationTests/Tests/_WG/Performance/GridDeleteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/GridDeleteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/NavMapPlanetLayerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/NavMapPlanetLayerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/ParallelSightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/ParallelSightTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAdminLogCacheCapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAdminLogCacheCapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAngularThrustIdleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAngularThrustIdleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAroundColliderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAroundColliderTest.cs)
@@ -1308,6 +1309,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the other components are looked up only once a second's turn comes
   - most bodies' passive damage is emptied by Wolfmed and does nothing
   - healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
+- [`Content.Shared/Examine/ExamineSystemShared.cs`](../../../Content.Shared/Examine/ExamineSystemShared.cs): open windows are checked on several threads, and two must not update the tree at once
 - [`Content.Shared/Fluids/Components/DrainComponent.cs`](../../../Content.Shared/Fluids/Components/DrainComponent.cs): when a dry auto-drain next searches for puddles
 - [`Content.Shared/Gravity/SharedGravitySystem.cs`](../../../Content.Shared/Gravity/SharedGravitySystem.cs)
   - batched weightlessness refresh
@@ -1352,7 +1354,9 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Shared/Projectiles/ProjectileComponent.cs`](../../../Content.Shared/Projectiles/ProjectileComponent.cs)
   - was AutoGenerateComponentState; WGDeletedRefStateSystem sends the state, since Shooter and Weapon can be deleted first
   - networked by WGDeletedRefStateSystem
-- [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs): camera vision is worked out only on the tick the player's windows are checked
+- [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs)
+  - camera vision is worked out only on the tick the player's windows are checked
+  - also asked while open windows are checked on several threads, and the vision has one set of buffers
 - [`Content.Shared/Sound/SharedEmitSoundSystem.cs`](../../../Content.Shared/Sound/SharedEmitSoundSystem.cs)
   - throws and repeated noises make no sound entity
   - bumps make no sound entity
