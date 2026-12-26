@@ -116,14 +116,13 @@ public sealed partial class BorgSelfServiceTest
     }
 
     /// <summary>
-    /// The munitions hands take exactly what an ammo loader's magnet does. The types that work on ships start with the module,
-    /// and so does the cyborg an AI ship carries; the others don't.
+    /// The munitions hands take exactly what an ammo loader's magnet does. The types that work on ships start with the module;
+    /// the others don't.
     /// </summary>
     [Test]
     public async Task MunitionsHandsTakeWhatLoadersDoTest()
     {
         await using var pair = await PoolManager.GetServerClient();
-        var map = await pair.CreateTestMap();
         var server = pair.Server;
         var entMan = server.EntMan;
 
@@ -140,11 +139,6 @@ public sealed partial class BorgSelfServiceTest
             {
                 Assert.That(protos.Index<BorgTypePrototype>(type).DefaultModules.Any(id => id.Id == Munitions), Is.EqualTo(starts), type);
             }
-
-            var ship = entMan.SpawnAttachedTo("WGBorgAiShip", map.GridCoords);
-            Assert.That(entMan.GetComponent<BorgChassisComponent>(ship).ModuleContainer.ContainedEntities.Count(e => Proto(entMan, e) == Munitions),
-                Is.EqualTo(1), "An AI ship's cyborg can't load its guns.");
-            entMan.DeleteEntity(ship);
         });
 
         await pair.CleanReturnAsync();

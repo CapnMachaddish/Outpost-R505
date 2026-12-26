@@ -184,6 +184,7 @@
     - WGEnergyShieldStatic # WOLFGATE(EnergyShield): the civilian energy shield emitter
     - WGXenonidsStatic # WOLFGATE(Xenonids): the egg stasis case
     - WGRamstickStatic # WOLFGATE(RaceProtogen): ramstick snacks
+    - WGAiLinkStatic # WOLFGATE(Cyborgs): the AI-Cyborg Network Device
   - type: EmagLatheRecipes
     emagStaticPacks:
     - StaticAmmoRecipePack

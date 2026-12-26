@@ -411,7 +411,7 @@
       whitelist:
         components:
         - BorgBrain
-        - AiRemoteBrain # WGAiChipSystem keeps it from a cyborg an AI drives
+        - AiRemoteBrain
         - Flash # two go in an endoskeleton; a cyborg can't set one off
         tags:
         - BorgLArm

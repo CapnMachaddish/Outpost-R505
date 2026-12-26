@@ -77,18 +77,32 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
     /// </summary>
     private void OnSpawnComplete(PlayerSpawnCompleteEvent args)
     {
-        if (!HasComp<BorgChassisComponent>(args.Mob) || _cards.TryGetCard(args.Mob, out _))
-            return;
-
-        _container.EnsureContainer<Container>(args.Mob, WGBorgIdCardSystem.ContainerId);
-        if (!TrySpawnInContainer(IssuedCard, args.Mob, WGBorgIdCardSystem.ContainerId, out var card))
+        if (!TryIssue(args.Mob, out var card))
             return;
 
         if (args.JobId != null && _proto.TryIndex<JobPrototype>(args.JobId, out var job))
-            _access.SetAccessToJob(card.Value, job, extended: false);
+            _access.SetAccessToJob(card, job, extended: false);
 
-        EnsureRecord(args.Mob, card.Value);
-        _idOwner.Stamp(card.Value, args.Mob);
+        EnsureRecord(args.Mob, card);
+        _idOwner.Stamp(card, args.Mob);
+    }
+
+    /// <summary>
+    /// Puts a blank card in the chassis of a cyborg that has none, for its gripper module to take over. It is filed once a
+    /// player takes the cyborg.
+    /// </summary>
+    public bool TryIssue(EntityUid borg, out EntityUid card)
+    {
+        card = default;
+        if (!HasComp<BorgChassisComponent>(borg) || _cards.TryGetCard(borg, out _))
+            return false;
+
+        _container.EnsureContainer<Container>(borg, WGBorgIdCardSystem.ContainerId);
+        if (!TrySpawnInContainer(IssuedCard, borg, WGBorgIdCardSystem.ContainerId, out var issued))
+            return false;
+
+        card = issued.Value;
+        return true;
     }
 
     /// <summary>

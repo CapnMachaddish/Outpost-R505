@@ -37,6 +37,7 @@
         - NFShipyardVoucher # ship vouchers, for a shipyard console
         - SafetyDepositBox
         - HandLabeler # names a safety deposit box
+        - AiRemoteBrain # lets an AI drive the cyborg it is fitted to
         - VehicleKey # keys from the vehicle shops; the janicart's and other older ones only have the tag
         - WGHeavyVehicleLicence
         tags:
@@ -66,6 +67,7 @@
         - NFShipyardVoucher
         - SafetyDepositBox
         - HandLabeler
+        - AiRemoteBrain
         - VehicleKey
         - WGHeavyVehicleLicence
         tags:

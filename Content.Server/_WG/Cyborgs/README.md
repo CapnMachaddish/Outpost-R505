@@ -14,7 +14,7 @@ It also covers player AI cores; see **Station AI** below.
   uses no spare slot. Its four droppable hands take loose items (two hands with the same list), anything that stacks, and
   an ID card. The loose list holds power cells, tanks and fuel, flatpacks, vouchers, vehicle keys and heavy vehicle
   licences, cyborg modules, reactor parts, PDA cartridges, ship harpoons, mech equipment, tether installers, vehicle
-  ammo boxes, wheels, repair kits and beacons, safety deposit boxes and hand labelers, and anything that opens in hand (presents, drone data recorders). Coils of rope and power cord are stacks. To let a
+  ammo boxes, wheels, repair kits and beacons, safety deposit boxes, hand labelers, AI network devices, and anything that opens in hand (presents, drone data recorders). Coils of rope and power cord are stacks. To let a
   cyborg do one more job, add the item's component to both loose lists. What is stuck fast, such as a harpoon in a hull,
   has to be pried loose before a gripper takes it. Two-handed gear goes in one hand, so
   `WGBorgMechGearSystem` stops a cyborg swinging or firing mech equipment it carries; gear fitted to a mech still works
@@ -23,11 +23,12 @@ It also covers player AI cores; see **Station AI** below.
   any floor tile, a flatpack, cyborg parts and a beaker. The advanced tool module has no RPED.
 - **Building cyborgs**: the construction module's hand for cyborg parts takes the limbs, flashes and faction chips of an
   endoskeleton, and then a brain (`BorgBrain`) or an AI's network device (`AiRemoteBrain`). The cable, tool and gripper
-  modules do the rest. `SharedFlashSystem.UseFlash` refuses while a cyborg holds the flash. `WGAiChipSystem` keeps the
-  network device from a cyborg that runs on one itself, in the hand and at the chassis, so an AI can't build itself bodies.
+  modules do the rest. `SharedFlashSystem.UseFlash` refuses while a cyborg holds the flash. The gripper's loose hands take the
+  network device too, so an AI can link more cyborgs with the one it drives; it still drives one at a time. The exosuit
+  fabricator prints the device, the endoskeleton, its limbs and the flashes.
 - **Munitions module** (`munitions_module.yml`): two hands for ship ammunition, so a cyborg can load a ship gun, a launcher or
   an ammo loader. They take what an ammo loader's magnet takes, and both lists have to stay the same
-  (`MunitionsHandsTakeWhatLoadersDoTest`). Engineering and salvage types start with it, and so does `WGBorgAiShip`. It fits
+  (`MunitionsHandsTakeWhatLoadersDoTest`). Engineering and salvage types start with it, and the cyborgs of AI ships get it with any type. It fits
   any cyborg and is printed with the basic modules.
 - **Hands that start empty**: `wgEmpty` on a gripper hand leaves out its first item, for what a module shouldn't hand out for
   free: ship ammunition, flatpacks, implanters and cyborg parts. The item listed is then only the empty hand's picture.
@@ -193,15 +194,19 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
 - **Hologram** (`WGAiHologramSystem`): an AI picks the figure holopads show for it from its Change Hologram action. The
   figures are the `WGAiHologram` entities in `ai_holograms.yml`, from art already in the game.
 - **AI ship cyborgs** (`ai_ship.yml`): each ship with an AI core that players can buy or redeem carries a cyborg its AI
-  can take over from Remote Devices: `WGBorgAiShip`, a generic cyborg, on the Scarab, Vrakritatat, Arkansaw,
-  Skelraak and Horseshoe Crab, and `WGBorgAiShipTSF`, a TSF engineer, on the Flyssa and Luda. Its brain slot holds the network device, so
+  can take over from Remote Devices: `WGBorgAiShip`, with the civilian types, on the Scarab, Vrakritatat, Arkansaw,
+  Skelraak and Horseshoe Crab, and `WGBorgAiShipTSF`, with the TSF ones, on the Flyssa and Luda. The AI picks the type as any
+  cyborg does, from the window that opens each time it takes the cyborg over until it has picked. `WGShipCyborgSystem` puts
+  the ID card in the chassis before that, since the gripper module that carries it comes with the type, and adds the
+  munitions module to every type in a slot of its own. Its brain slot holds the network device, so
   no player brain fits until someone takes that out, and it has no ghost role. Its cell doesn't drain until an AI takes
   it. Ship locks treat it like any cyborg: the owner adds its card, or the AI opens the door from its core. The cyborg of an
   AI that [owns its ship](../ShipAi/README.md) opens that ship's doors by itself. Mobs aren't
   saved in map files, so the maps hold a spawner (`WGSpawnBorgAiShip`, `WGSpawnBorgAiShipTSF`). A new AI ship needs the
-  spawner near its core and the price raised by 2,100 (generic) or 6,900 (TSF): what the cyborg appraises at with every
-  module's tools out, plus about 25%. Add the ship to `WGAiShipCyborgTest`, which checks its core and its cyborg, and
-  that each kind of cyborg appraises at no more than its amount. It doesn't look at the ship's price, so check by hand
+  spawner near its core and the price raised by 2,100 (civilian) or 6,900 (TSF). That covers a generic cyborg, or any TSF
+  type, with every module's tools out. A civilian type's other modules are worth more than that, so they and their tools
+  resell for nothing, in the cyborg or out of it (`WGShipCyborg.priced`, `WGBargainComponent`). Add the ship to `WGAiShipCyborgTest`, which checks its core and its cyborg, and
+  that every type appraises at no more than its amount. It doesn't look at the ship's price, so check by hand
   that the amount was added.
 
 `WGAiCoreTest` covers reopening, leaving and closing a core, the borg exception, the profile name, the borg link, a core
@@ -246,6 +251,9 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_WG/Cyborgs/WGBorgSelfInstallSystem.cs`](WGBorgSelfInstallSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgStackRefillSystem.cs`](WGBorgStackRefillSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGOverwatchZoomLimitComponent.cs`](WGOverwatchZoomLimitComponent.cs)
+- [`Content.Server/_WG/Cyborgs/WGShipCyborgComponent.cs`](WGShipCyborgComponent.cs)
+- [`Content.Server/_WG/Cyborgs/WGShipCyborgSystem.cs`](WGShipCyborgSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGUnpricedBorgModuleComponent.cs`](WGUnpricedBorgModuleComponent.cs)
 
 ### Shared
 
@@ -257,7 +265,6 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGDoors.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGEye.cs)
 - [`Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs`](../../../Content.Shared/_WG/Cyborgs/SharedStationAiSystem.WGReach.cs)
-- [`Content.Shared/_WG/Cyborgs/WGAiChipSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiChipSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiEyeComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiHologramActionEvent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs`](../../../Content.Shared/_WG/Cyborgs/WGAiSystemsUi.cs)
@@ -319,6 +326,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 
 - [`Resources/Prototypes/_WG/Cyborgs/ai_actions.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_actions.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_holograms.yml)
+- [`Resources/Prototypes/_WG/Cyborgs/ai_link_lathe.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_link_lathe.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_ship.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_ship.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/ai_systems.yml`](../../../Resources/Prototypes/_WG/Cyborgs/ai_systems.yml)
 - [`Resources/Prototypes/_WG/Cyborgs/gripper_module.yml`](../../../Resources/Prototypes/_WG/Cyborgs/gripper_module.yml)
@@ -400,7 +408,6 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - for the state check below
   - the server's state says what the hand holds, so a client applying one swaps nothing
   - as for any hand, what is stuck fast stays put, such as a harpoon in a hull before it is pried out
-  - a cyborg an AI drives can't take the device that would give the AI another body
   - two hands can take the same item, and taking it from the other hand crossed their placeholders
 - [`Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleComponent.cs`](../../../Content.Shared/_NF/Silicons/Borgs/DroppableBorgModuleComponent.cs)
   - for a module that also has built-in tools
@@ -474,6 +481,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Resources/Prototypes/_NF/Entities/Structures/atm.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/atm.yml)
   - the TSFMC AI carries the company and access this asks for
   - the PDV AI carries the company and access this asks for
+- [`Resources/Prototypes/_NF/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/lathe.yml): the AI-Cyborg Network Device
 - [`Resources/Prototypes/_NF/Maps/debug.yml`](../../../Resources/Prototypes/_NF/Maps/debug.yml): make VG cyborg selectable on MonoDev
 - [`Resources/Prototypes/borg_types.yml`](../../../Resources/Prototypes/borg_types.yml): the treatment module carries the defibrillator
 - [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml)
@@ -516,6 +524,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - to tell the beakers apart
   - four beakers, two were not enough to mix anything
   - to read the patient without swapping modules
+- [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): the AI-Cyborg Network Device
 - [`Resources/Prototypes/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/Loadouts/role_loadouts.yml): a hat on the chassis
 - [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml)
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)

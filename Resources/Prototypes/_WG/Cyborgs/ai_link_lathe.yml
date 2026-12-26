@@ -1,0 +1,5 @@
+# Printed by the autolathe and the salvage techfab, so that every ship an AI can have carries a machine for it.
+- type: latheRecipePack
+  id: WGAiLinkStatic
+  recipes:
+  - AiRemoteBrain
