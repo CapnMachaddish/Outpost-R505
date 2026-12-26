@@ -14,7 +14,7 @@ its own here:
 - **Calm.** Inside its well the band is no longer the Coda, so Drift stops climbing at that band's ceiling and the
   Coda's hazards (hunters, failures, rot, flesh, the leviathan, the Pyramid) pass a ship by.
 - **Seen.** Radars draw the Coda's static only where the field says the Coda is, so a Rest is a clear disc in it.
-- **Heard.** It sings Compline, a hummed piece that is mostly silence, to anyone inside (a `WGSongSource`, CodaSong
+- **Heard.** It sings Compline, a hummed piece that is mostly silence, or another gentle piece to anyone inside (a `WGSongSource`, CodaSong
   module), as far out as it holds.
 - **No FTL.** Its anchor is set not to mend drives (`mendsFtl: false`, Lattice module), so ships still fly in and out.
 - **The end.** When the Lattice is unstrung it lets go with every other secondary anchor.
@@ -35,7 +35,7 @@ jump the Lattice doesn't stop.
   `riftLight` input recasts the hole's warm colours in the rift's light and keeps its white heat: the way in is the
   colour of its pocket, the way back the violet the hole itself turns out in the deep.
 - **Its sound:** within 300 m it holds one unresolved chord, the Fermata (a `WGSongSource`; the most local source
-  has the listener, so it is heard over the Rest's Compline). As it carries a ship, everyone aboard her and the hulls
+  has the listener, so it is heard over the Rest's own). As it carries a ship, everyone aboard her and the hulls
   docked to her hears the chord resolve (`rift_resolve.ogg`).
 
 **Pockets** (`wgPocket` in `pockets.yml`, `WGPocketPrototype`). A pocket kind names a star system, the same kind of
@@ -153,7 +153,7 @@ it (`<pocket>_stars.png`, which tiles and is even all over so the tiling cannot 
 with their halos and spikes along a drift of lesser ones (`<pocket>_bright.png`, shown once like the nebula). Each
 takes its colours and its crowding from the place: thick and cold behind Vorago, old gold with swollen red stars
 behind Vestigia, almost none behind Noctis. It also has a piece of the Coda's song that fills it and every layer of its
-worlds (`wgPocket.song`, `songTurned`, `songNear`): Vespers behind Vorago, Pallor and Amoena, the Litany behind the
+worlds (`wgPocket.song`, `songTurned`, `songNear`): the pieces of the sites that shelter behind Vorago, Pallor and Amoena, those of the sites to fear behind the
 rest, more turned the worse the place is. A rift's Fermata is still heard over it close to. `EnsurePocket(rest, kind)` opens a
 named kind, for admins and tests.
 

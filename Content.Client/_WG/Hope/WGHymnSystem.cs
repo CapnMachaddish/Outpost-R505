@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._WG.Audio;
 using Content.Client.Audio;
 using Content.Shared._WG.Hope;
 using Content.Shared.CCVar;
@@ -27,6 +28,7 @@ public sealed partial class WGHymnSystem : EntitySystem
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ContentAudioSystem _music = default!;
+    [Dependency] private WGAudioPreloadSystem _preload = default!;
 
     /// <summary>Each hymn swells in over this long from its start, and away over this long before its end.</summary>
     private const float PieceFade = 4f;
@@ -37,6 +39,7 @@ public sealed partial class WGHymnSystem : EntitySystem
     private const float Silent = -80f;
 
     private WGHymnPrototype? _hymn;
+    private WGHymnPrototype? _upcoming;
     private string? _hymnSource;
     private EntityUid? _stream;
     private TimeSpan _started;
@@ -101,13 +104,15 @@ public sealed partial class WGHymnSystem : EntitySystem
         _fade = Math.Clamp(_fade + (keep ? frameTime / 3f : -frameTime / HandOver), 0f, 1f);
         if (_hymn == null)
         {
-            if (want && now >= _next)
-                Start(source!);
+            if (want)
+                Prepare(now, source!);
             return;
         }
 
         if (_fade <= 0f)
         {
+            // The same hymn is sung again if they come back, so walking in and out doesn't decode them all.
+            _upcoming = _hymn;
             Stop();
             if (!want)
                 Release();
@@ -134,24 +139,45 @@ public sealed partial class WGHymnSystem : EntitySystem
         return (listener.Source, listener.Near, listener.Gap);
     }
 
-    private void Start(string source)
+    /// <summary>Picks the next hymn and has it decoded in the background, then starts it once it is due and ready.</summary>
+    private void Prepare(TimeSpan now, string source)
+    {
+        if (_upcoming?.Source != source)
+        {
+            _upcoming = Pick(source);
+            if (_upcoming == null)
+                return;
+
+            _preload.Request(_upcoming.Path);
+        }
+
+        if (now < _next || !_preload.IsReady(_upcoming.Path))
+            return;
+
+        Start(_upcoming, source);
+        _upcoming = null;
+    }
+
+    private WGHymnPrototype? Pick(string source)
     {
         var pool = _proto.EnumeratePrototypes<WGHymnPrototype>().Where(h => h.Source == source).ToList();
         if (pool.Count == 0)
-            return;
+            return null;
 
         var pick = _random.NextFloat(0f, pool.Sum(h => h.Weight));
-        _hymn = pool.First();
         foreach (var hymn in pool)
         {
             pick -= hymn.Weight;
             if (pick <= 0f)
-            {
-                _hymn = hymn;
-                break;
-            }
+                return hymn;
         }
 
+        return pool[^1];
+    }
+
+    private void Start(WGHymnPrototype hymn, string source)
+    {
+        _hymn = hymn;
         _hymnSource = source;
         _started = _timing.CurTime;
         _stream = _audio.PlayGlobal(new SoundPathSpecifier(_hymn.Path), Filter.Local(), false,

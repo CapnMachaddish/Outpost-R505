@@ -46,3 +46,127 @@
   license: "CC-BY-SA-3.0"
   copyright: "Made for Wolfgate by Drift."
   source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["miserere/alto.ogg", "miserere/alto_turned.ogg", "miserere/bass.ogg", "miserere/bass_turned.ogg", "miserere/profondo.ogg", "miserere/profondo_turned.ogg", "miserere/soprano.ogg", "miserere/soprano_turned.ogg", "miserere/tenor.ogg", "miserere/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["miserere-ii/alto.ogg", "miserere-ii/alto_turned.ogg", "miserere-ii/bass.ogg", "miserere-ii/bass_turned.ogg", "miserere-ii/profondo.ogg", "miserere-ii/profondo_turned.ogg", "miserere-ii/soprano.ogg", "miserere-ii/soprano_turned.ogg", "miserere-ii/tenor.ogg", "miserere-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["miserere-iii/alto.ogg", "miserere-iii/alto_turned.ogg", "miserere-iii/bass.ogg", "miserere-iii/bass_turned.ogg", "miserere-iii/profondo.ogg", "miserere-iii/profondo_turned.ogg", "miserere-iii/soprano.ogg", "miserere-iii/soprano_turned.ogg", "miserere-iii/tenor.ogg", "miserere-iii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["exaudi/alto.ogg", "exaudi/alto_turned.ogg", "exaudi/bass.ogg", "exaudi/bass_turned.ogg", "exaudi/profondo.ogg", "exaudi/profondo_turned.ogg", "exaudi/soprano.ogg", "exaudi/soprano_turned.ogg", "exaudi/tenor.ogg", "exaudi/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["stabat-mater/alto.ogg", "stabat-mater/alto_turned.ogg", "stabat-mater/bass.ogg", "stabat-mater/bass_turned.ogg", "stabat-mater/profondo.ogg", "stabat-mater/profondo_turned.ogg", "stabat-mater/soprano.ogg", "stabat-mater/soprano_turned.ogg", "stabat-mater/tenor.ogg", "stabat-mater/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["nunc-dimittis/alto.ogg", "nunc-dimittis/alto_turned.ogg", "nunc-dimittis/bass.ogg", "nunc-dimittis/bass_turned.ogg", "nunc-dimittis/profondo.ogg", "nunc-dimittis/profondo_turned.ogg", "nunc-dimittis/soprano.ogg", "nunc-dimittis/soprano_turned.ogg", "nunc-dimittis/tenor.ogg", "nunc-dimittis/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["recessional/alto.ogg", "recessional/alto_turned.ogg", "recessional/bass.ogg", "recessional/bass_turned.ogg", "recessional/profondo.ogg", "recessional/profondo_turned.ogg", "recessional/soprano.ogg", "recessional/soprano_turned.ogg", "recessional/tenor.ogg", "recessional/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["lacrimosa/alto.ogg", "lacrimosa/alto_turned.ogg", "lacrimosa/bass.ogg", "lacrimosa/bass_turned.ogg", "lacrimosa/profondo.ogg", "lacrimosa/profondo_turned.ogg", "lacrimosa/soprano.ogg", "lacrimosa/soprano_turned.ogg", "lacrimosa/tenor.ogg", "lacrimosa/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["de-profundis/alto.ogg", "de-profundis/alto_turned.ogg", "de-profundis/bass.ogg", "de-profundis/bass_turned.ogg", "de-profundis/profondo.ogg", "de-profundis/profondo_turned.ogg", "de-profundis/soprano.ogg", "de-profundis/soprano_turned.ogg", "de-profundis/tenor.ogg", "de-profundis/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["lamentatio/alto.ogg", "lamentatio/alto_turned.ogg", "lamentatio/bass.ogg", "lamentatio/bass_turned.ogg", "lamentatio/profondo.ogg", "lamentatio/profondo_turned.ogg", "lamentatio/soprano.ogg", "lamentatio/soprano_turned.ogg", "lamentatio/tenor.ogg", "lamentatio/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["libera-me/alto.ogg", "libera-me/alto_turned.ogg", "libera-me/bass.ogg", "libera-me/bass_turned.ogg", "libera-me/profondo.ogg", "libera-me/profondo_turned.ogg", "libera-me/soprano.ogg", "libera-me/soprano_turned.ogg", "libera-me/tenor.ogg", "libera-me/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["lux-aeterna/alto.ogg", "lux-aeterna/alto_turned.ogg", "lux-aeterna/bass.ogg", "lux-aeterna/bass_turned.ogg", "lux-aeterna/profondo.ogg", "lux-aeterna/profondo_turned.ogg", "lux-aeterna/soprano.ogg", "lux-aeterna/soprano_turned.ogg", "lux-aeterna/tenor.ogg", "lux-aeterna/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["miserere-iv/alto.ogg", "miserere-iv/alto_turned.ogg", "miserere-iv/bass.ogg", "miserere-iv/bass_turned.ogg", "miserere-iv/profondo.ogg", "miserere-iv/profondo_turned.ogg", "miserere-iv/soprano.ogg", "miserere-iv/soprano_turned.ogg", "miserere-iv/tenor.ogg", "miserere-iv/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["requiescat/alto.ogg", "requiescat/alto_turned.ogg", "requiescat/bass.ogg", "requiescat/bass_turned.ogg", "requiescat/profondo.ogg", "requiescat/profondo_turned.ogg", "requiescat/soprano.ogg", "requiescat/soprano_turned.ogg", "requiescat/tenor.ogg", "requiescat/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["agnus-dei/alto.ogg", "agnus-dei/alto_turned.ogg", "agnus-dei/bass.ogg", "agnus-dei/bass_turned.ogg", "agnus-dei/profondo.ogg", "agnus-dei/profondo_turned.ogg", "agnus-dei/soprano.ogg", "agnus-dei/soprano_turned.ogg", "agnus-dei/tenor.ogg", "agnus-dei/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["nocturne-ii/alto.ogg", "nocturne-ii/alto_turned.ogg", "nocturne-ii/bass.ogg", "nocturne-ii/bass_turned.ogg", "nocturne-ii/profondo.ogg", "nocturne-ii/profondo_turned.ogg", "nocturne-ii/soprano.ogg", "nocturne-ii/soprano_turned.ogg", "nocturne-ii/tenor.ogg", "nocturne-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["descant-ii/alto.ogg", "descant-ii/alto_turned.ogg", "descant-ii/bass.ogg", "descant-ii/bass_turned.ogg", "descant-ii/profondo.ogg", "descant-ii/profondo_turned.ogg", "descant-ii/soprano.ogg", "descant-ii/soprano_turned.ogg", "descant-ii/tenor.ogg", "descant-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["pilgrim/alto.ogg", "pilgrim/alto_turned.ogg", "pilgrim/bass.ogg", "pilgrim/bass_turned.ogg", "pilgrim/profondo.ogg", "pilgrim/profondo_turned.ogg", "pilgrim/soprano.ogg", "pilgrim/soprano_turned.ogg", "pilgrim/tenor.ogg", "pilgrim/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["chant/alto.ogg", "chant/alto_turned.ogg", "chant/bass.ogg", "chant/bass_turned.ogg", "chant/profondo.ogg", "chant/profondo_turned.ogg", "chant/soprano.ogg", "chant/soprano_turned.ogg", "chant/tenor.ogg", "chant/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["lament-ii/alto.ogg", "lament-ii/alto_turned.ogg", "lament-ii/bass.ogg", "lament-ii/bass_turned.ogg", "lament-ii/profondo.ogg", "lament-ii/profondo_turned.ogg", "lament-ii/soprano.ogg", "lament-ii/soprano_turned.ogg", "lament-ii/tenor.ogg", "lament-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["antiphon/alto.ogg", "antiphon/alto_turned.ogg", "antiphon/bass.ogg", "antiphon/bass_turned.ogg", "antiphon/profondo.ogg", "antiphon/profondo_turned.ogg", "antiphon/soprano.ogg", "antiphon/soprano_turned.ogg", "antiphon/tenor.ogg", "antiphon/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["kyrie-ii/alto.ogg", "kyrie-ii/alto_turned.ogg", "kyrie-ii/bass.ogg", "kyrie-ii/bass_turned.ogg", "kyrie-ii/profondo.ogg", "kyrie-ii/profondo_turned.ogg", "kyrie-ii/soprano.ogg", "kyrie-ii/soprano_turned.ogg", "kyrie-ii/tenor.ogg", "kyrie-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["requiem/alto.ogg", "requiem/alto_turned.ogg", "requiem/bass.ogg", "requiem/bass_turned.ogg", "requiem/profondo.ogg", "requiem/profondo_turned.ogg", "requiem/soprano.ogg", "requiem/soprano_turned.ogg", "requiem/tenor.ogg", "requiem/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["dies-irae-ii/alto.ogg", "dies-irae-ii/alto_turned.ogg", "dies-irae-ii/bass.ogg", "dies-irae-ii/bass_turned.ogg", "dies-irae-ii/profondo.ogg", "dies-irae-ii/profondo_turned.ogg", "dies-irae-ii/soprano.ogg", "dies-irae-ii/soprano_turned.ogg", "dies-irae-ii/tenor.ogg", "dies-irae-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["procession/alto.ogg", "procession/alto_turned.ogg", "procession/bass.ogg", "procession/bass_turned.ogg", "procession/profondo.ogg", "procession/profondo_turned.ogg", "procession/soprano.ogg", "procession/soprano_turned.ogg", "procession/tenor.ogg", "procession/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["storm/alto.ogg", "storm/alto_turned.ogg", "storm/bass.ogg", "storm/bass_turned.ogg", "storm/profondo.ogg", "storm/profondo_turned.ogg", "storm/soprano.ogg", "storm/soprano_turned.ogg", "storm/tenor.ogg", "storm/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["canon-ii/alto.ogg", "canon-ii/alto_turned.ogg", "canon-ii/bass.ogg", "canon-ii/bass_turned.ogg", "canon-ii/profondo.ogg", "canon-ii/profondo_turned.ogg", "canon-ii/soprano.ogg", "canon-ii/soprano_turned.ogg", "canon-ii/tenor.ogg", "canon-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["vespers-iii/alto.ogg", "vespers-iii/alto_turned.ogg", "vespers-iii/bass.ogg", "vespers-iii/bass_turned.ogg", "vespers-iii/profondo.ogg", "vespers-iii/profondo_turned.ogg", "vespers-iii/soprano.ogg", "vespers-iii/soprano_turned.ogg", "vespers-iii/tenor.ogg", "vespers-iii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["litany-iii/alto.ogg", "litany-iii/alto_turned.ogg", "litany-iii/bass.ogg", "litany-iii/bass_turned.ogg", "litany-iii/profondo.ogg", "litany-iii/profondo_turned.ogg", "litany-iii/soprano.ogg", "litany-iii/soprano_turned.ogg", "litany-iii/tenor.ogg", "litany-iii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["compline-ii/alto.ogg", "compline-ii/alto_turned.ogg", "compline-ii/bass.ogg", "compline-ii/bass_turned.ogg", "compline-ii/profondo.ogg", "compline-ii/profondo_turned.ogg", "compline-ii/soprano.ogg", "compline-ii/soprano_turned.ogg", "compline-ii/tenor.ogg", "compline-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+- files: ["fermata-ii/alto.ogg", "fermata-ii/alto_turned.ogg", "fermata-ii/bass.ogg", "fermata-ii/bass_turned.ogg", "fermata-ii/profondo.ogg", "fermata-ii/profondo_turned.ogg", "fermata-ii/soprano.ogg", "fermata-ii/soprano_turned.ogg", "fermata-ii/tenor.ogg", "fermata-ii/tenor_turned.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"

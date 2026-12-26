@@ -255,3 +255,761 @@
     tenor: /Audio/_WG/CodaSong/fermata/tenor_turned.ogg
     bass: /Audio/_WG/CodaSong/fermata/bass_turned.ogg
     profondo: /Audio/_WG/CodaSong/fermata/profondo_turned.ogg
+
+# The pieces that grew out of the dying song: long and quiet, then a steep crescendo. In some it stops
+# dead and leaves the hall ringing; the others fall away from it and go round again.
+
+# A line that only descends, in waves: the men, the women over them, a first great swell, a hush and the end.
+- type: wgCodaSong
+  id: WGCodaSongMiserere
+  seconds: 169.6
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 75
+  stems:
+    soprano: /Audio/_WG/CodaSong/miserere/soprano.ogg
+    alto: /Audio/_WG/CodaSong/miserere/alto.ogg
+    tenor: /Audio/_WG/CodaSong/miserere/tenor.ogg
+    bass: /Audio/_WG/CodaSong/miserere/bass.ogg
+    profondo: /Audio/_WG/CodaSong/miserere/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/miserere/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/miserere/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/miserere/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/miserere/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/miserere/profondo_turned.ogg
+
+# The same line, the women first, in thirds.
+- type: wgCodaSong
+  id: WGCodaSongMiserereSecond
+  seconds: 104.4
+  loops: 2
+  minDrift: 30
+  maxDrift: 80
+  stems:
+    soprano: /Audio/_WG/CodaSong/miserere-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/miserere-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/miserere-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/miserere-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/miserere-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/miserere-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-ii/profondo_turned.ogg
+
+# The same line as a canon, men and women a bar apart.
+- type: wgCodaSong
+  id: WGCodaSongMiserereThird
+  seconds: 108.0
+  loops: 2
+  minDrift: 8
+  maxDrift: 60
+  stems:
+    soprano: /Audio/_WG/CodaSong/miserere-iii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/miserere-iii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-iii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/miserere-iii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-iii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/miserere-iii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/miserere-iii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-iii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/miserere-iii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-iii/profondo_turned.ogg
+
+# In three, and rising: each verse a step higher than the last.
+- type: wgCodaSong
+  id: WGCodaSongExaudi
+  seconds: 105.0
+  loops: 2
+  minDrift: 8
+  maxDrift: 55
+  stems:
+    soprano: /Audio/_WG/CodaSong/exaudi/soprano.ogg
+    alto: /Audio/_WG/CodaSong/exaudi/alto.ogg
+    tenor: /Audio/_WG/CodaSong/exaudi/tenor.ogg
+    bass: /Audio/_WG/CodaSong/exaudi/bass.ogg
+    profondo: /Audio/_WG/CodaSong/exaudi/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/exaudi/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/exaudi/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/exaudi/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/exaudi/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/exaudi/profondo_turned.ogg
+
+# Two women leaning on each other's notes over a falling bass.
+- type: wgCodaSong
+  id: WGCodaSongStabatMater
+  seconds: 103.0
+  loops: 2
+  minDrift: 8
+  maxDrift: 60
+  stems:
+    soprano: /Audio/_WG/CodaSong/stabat-mater/soprano.ogg
+    alto: /Audio/_WG/CodaSong/stabat-mater/alto.ogg
+    tenor: /Audio/_WG/CodaSong/stabat-mater/tenor.ogg
+    bass: /Audio/_WG/CodaSong/stabat-mater/bass.ogg
+    profondo: /Audio/_WG/CodaSong/stabat-mater/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/stabat-mater/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/stabat-mater/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/stabat-mater/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/stabat-mater/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/stabat-mater/profondo_turned.ogg
+
+# Round the circle of fifths, every voice held over into the next chord before it steps down.
+- type: wgCodaSong
+  id: WGCodaSongNuncDimittis
+  seconds: 100.8
+  loops: 2
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 70
+  stems:
+    soprano: /Audio/_WG/CodaSong/nunc-dimittis/soprano.ogg
+    alto: /Audio/_WG/CodaSong/nunc-dimittis/alto.ogg
+    tenor: /Audio/_WG/CodaSong/nunc-dimittis/tenor.ogg
+    bass: /Audio/_WG/CodaSong/nunc-dimittis/bass.ogg
+    profondo: /Audio/_WG/CodaSong/nunc-dimittis/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/nunc-dimittis/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/nunc-dimittis/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/nunc-dimittis/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/nunc-dimittis/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/nunc-dimittis/profondo_turned.ogg
+
+# Everyone at the full, then fewer, until one woman has the tune.
+- type: wgCodaSong
+  id: WGCodaSongRecessional
+  seconds: 102.4
+  loops: 2
+  minDrift: 15
+  maxDrift: 75
+  stems:
+    soprano: /Audio/_WG/CodaSong/recessional/soprano.ogg
+    alto: /Audio/_WG/CodaSong/recessional/alto.ogg
+    tenor: /Audio/_WG/CodaSong/recessional/tenor.ogg
+    bass: /Audio/_WG/CodaSong/recessional/bass.ogg
+    profondo: /Audio/_WG/CodaSong/recessional/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/recessional/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/recessional/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/recessional/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/recessional/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/recessional/profondo_turned.ogg
+
+# A bass sinking by semitones under a line that climbs.
+- type: wgCodaSong
+  id: WGCodaSongLacrimosa
+  seconds: 104.4
+  loops: 2
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 65
+  stems:
+    soprano: /Audio/_WG/CodaSong/lacrimosa/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lacrimosa/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lacrimosa/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lacrimosa/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lacrimosa/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lacrimosa/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lacrimosa/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lacrimosa/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lacrimosa/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lacrimosa/profondo_turned.ogg
+
+# Men alone and very low; the women high over them, once.
+- type: wgCodaSong
+  id: WGCodaSongDeProfundis
+  seconds: 105.2
+  minDrift: 45
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/de-profundis/soprano.ogg
+    alto: /Audio/_WG/CodaSong/de-profundis/alto.ogg
+    tenor: /Audio/_WG/CodaSong/de-profundis/tenor.ogg
+    bass: /Audio/_WG/CodaSong/de-profundis/bass.ogg
+    profondo: /Audio/_WG/CodaSong/de-profundis/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/de-profundis/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/de-profundis/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/de-profundis/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/de-profundis/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/de-profundis/profondo_turned.ogg
+
+# Men and women turn about, over a chord that belongs to another key.
+- type: wgCodaSong
+  id: WGCodaSongLamentatio
+  seconds: 120.0
+  loops: 2
+  minDrift: 45
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/lamentatio/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lamentatio/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lamentatio/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lamentatio/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lamentatio/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lamentatio/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lamentatio/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lamentatio/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lamentatio/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lamentatio/profondo_turned.ogg
+
+# Asked and answered, higher each time, then everyone on one falling line.
+- type: wgCodaSong
+  id: WGCodaSongLiberaMe
+  seconds: 96.6
+  loops: 2
+  minDrift: 50
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/libera-me/soprano.ogg
+    alto: /Audio/_WG/CodaSong/libera-me/alto.ogg
+    tenor: /Audio/_WG/CodaSong/libera-me/tenor.ogg
+    bass: /Audio/_WG/CodaSong/libera-me/bass.ogg
+    profondo: /Audio/_WG/CodaSong/libera-me/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/libera-me/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/libera-me/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/libera-me/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/libera-me/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/libera-me/profondo_turned.ogg
+
+# What a fragment's heart sings.
+- type: wgCodaSong
+  id: WGCodaSongFragmentMiserere
+  seconds: 104.4
+  loops: 2
+  source: fragment
+  stems:
+    soprano: /Audio/_WG/CodaSong/miserere-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/miserere-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/miserere-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/miserere-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/miserere-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/miserere-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-ii/profondo_turned.ogg
+
+# What a fragment's heart sings.
+- type: wgCodaSong
+  id: WGCodaSongFragmentStabatMater
+  seconds: 103.0
+  loops: 2
+  source: fragment
+  stems:
+    soprano: /Audio/_WG/CodaSong/stabat-mater/soprano.ogg
+    alto: /Audio/_WG/CodaSong/stabat-mater/alto.ogg
+    tenor: /Audio/_WG/CodaSong/stabat-mater/tenor.ogg
+    bass: /Audio/_WG/CodaSong/stabat-mater/bass.ogg
+    profondo: /Audio/_WG/CodaSong/stabat-mater/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/stabat-mater/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/stabat-mater/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/stabat-mater/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/stabat-mater/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/stabat-mater/profondo_turned.ogg
+
+# For the sites to fear.
+- type: wgCodaSong
+  id: WGCodaSongSiteDeProfundis
+  seconds: 105.2
+  source: site-fear
+  stems:
+    soprano: /Audio/_WG/CodaSong/de-profundis/soprano.ogg
+    alto: /Audio/_WG/CodaSong/de-profundis/alto.ogg
+    tenor: /Audio/_WG/CodaSong/de-profundis/tenor.ogg
+    bass: /Audio/_WG/CodaSong/de-profundis/bass.ogg
+    profondo: /Audio/_WG/CodaSong/de-profundis/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/de-profundis/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/de-profundis/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/de-profundis/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/de-profundis/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/de-profundis/profondo_turned.ogg
+
+# For the sites to fear.
+- type: wgCodaSong
+  id: WGCodaSongSiteLamentatio
+  seconds: 120.0
+  loops: 2
+  source: site-fear
+  stems:
+    soprano: /Audio/_WG/CodaSong/lamentatio/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lamentatio/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lamentatio/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lamentatio/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lamentatio/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lamentatio/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lamentatio/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lamentatio/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lamentatio/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lamentatio/profondo_turned.ogg
+
+# For the sites that shelter.
+- type: wgCodaSong
+  id: WGCodaSongSiteNuncDimittis
+  seconds: 100.8
+  loops: 2
+  source: site-mercy
+  stems:
+    soprano: /Audio/_WG/CodaSong/nunc-dimittis/soprano.ogg
+    alto: /Audio/_WG/CodaSong/nunc-dimittis/alto.ogg
+    tenor: /Audio/_WG/CodaSong/nunc-dimittis/tenor.ogg
+    bass: /Audio/_WG/CodaSong/nunc-dimittis/bass.ogg
+    profondo: /Audio/_WG/CodaSong/nunc-dimittis/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/nunc-dimittis/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/nunc-dimittis/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/nunc-dimittis/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/nunc-dimittis/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/nunc-dimittis/profondo_turned.ogg
+
+# For the sites that shelter.
+- type: wgCodaSong
+  id: WGCodaSongSiteLuxAeterna
+  seconds: 105.8
+  source: site-mercy
+  stems:
+    soprano: /Audio/_WG/CodaSong/lux-aeterna/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lux-aeterna/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lux-aeterna/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lux-aeterna/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lux-aeterna/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lux-aeterna/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lux-aeterna/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lux-aeterna/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lux-aeterna/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lux-aeterna/profondo_turned.ogg
+
+# For a Rest: Miserere's line in the major, hummed.
+- type: wgCodaSong
+  id: WGCodaSongRestMiserere
+  seconds: 88.4
+  loops: 2
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/miserere-iv/soprano.ogg
+    alto: /Audio/_WG/CodaSong/miserere-iv/alto.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-iv/tenor.ogg
+    bass: /Audio/_WG/CodaSong/miserere-iv/bass.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-iv/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/miserere-iv/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/miserere-iv/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/miserere-iv/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/miserere-iv/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/miserere-iv/profondo_turned.ogg
+
+# For a Rest: two notes, slow and far apart, that warm into a major chord.
+- type: wgCodaSong
+  id: WGCodaSongRestRequiescat
+  seconds: 100.4
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/requiescat/soprano.ogg
+    alto: /Audio/_WG/CodaSong/requiescat/alto.ogg
+    tenor: /Audio/_WG/CodaSong/requiescat/tenor.ogg
+    bass: /Audio/_WG/CodaSong/requiescat/bass.ogg
+    profondo: /Audio/_WG/CodaSong/requiescat/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/requiescat/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/requiescat/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/requiescat/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/requiescat/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/requiescat/profondo_turned.ogg
+
+# For a Rest: the theme come home in the major.
+- type: wgCodaSong
+  id: WGCodaSongRestLuxAeterna
+  seconds: 105.8
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/lux-aeterna/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lux-aeterna/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lux-aeterna/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lux-aeterna/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lux-aeterna/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lux-aeterna/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lux-aeterna/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lux-aeterna/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lux-aeterna/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lux-aeterna/profondo_turned.ogg
+
+# For a Rest: one note that opens into chords and closes again.
+- type: wgCodaSong
+  id: WGCodaSongRestAgnusDei
+  seconds: 97.6
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/agnus-dei/soprano.ogg
+    alto: /Audio/_WG/CodaSong/agnus-dei/alto.ogg
+    tenor: /Audio/_WG/CodaSong/agnus-dei/tenor.ogg
+    bass: /Audio/_WG/CodaSong/agnus-dei/bass.ogg
+    profondo: /Audio/_WG/CodaSong/agnus-dei/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/agnus-dei/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/agnus-dei/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/agnus-dei/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/agnus-dei/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/agnus-dei/profondo_turned.ogg
+
+# Nocturne again: the men have the lullaby first, and it swells once.
+- type: wgCodaSong
+  id: WGCodaSongNocturneSecond
+  seconds: 110.4
+  loops: 2
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 50
+  stems:
+    soprano: /Audio/_WG/CodaSong/nocturne-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/nocturne-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/nocturne-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/nocturne-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/nocturne-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/nocturne-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/nocturne-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/nocturne-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/nocturne-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/nocturne-ii/profondo_turned.ogg
+
+# Descant again: her line climbs higher every time round.
+- type: wgCodaSong
+  id: WGCodaSongDescantSecond
+  seconds: 120.0
+  loops: 2
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 55
+  stems:
+    soprano: /Audio/_WG/CodaSong/descant-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/descant-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/descant-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/descant-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/descant-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/descant-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/descant-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/descant-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/descant-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/descant-ii/profondo_turned.ogg
+
+# A walking bass under a slow tune.
+- type: wgCodaSong
+  id: WGCodaSongPilgrim
+  seconds: 90.7
+  loops: 2
+  minDrift: 35 # the men open it alone, and come in at 35
+  maxDrift: 55
+  stems:
+    soprano: /Audio/_WG/CodaSong/pilgrim/soprano.ogg
+    alto: /Audio/_WG/CodaSong/pilgrim/alto.ogg
+    tenor: /Audio/_WG/CodaSong/pilgrim/tenor.ogg
+    bass: /Audio/_WG/CodaSong/pilgrim/bass.ogg
+    profondo: /Audio/_WG/CodaSong/pilgrim/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/pilgrim/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/pilgrim/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/pilgrim/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/pilgrim/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/pilgrim/profondo_turned.ogg
+
+# Long unison lines that open into harmony.
+- type: wgCodaSong
+  id: WGCodaSongChant
+  seconds: 113.3
+  loops: 2
+  minDrift: 15
+  maxDrift: 65
+  stems:
+    soprano: /Audio/_WG/CodaSong/chant/soprano.ogg
+    alto: /Audio/_WG/CodaSong/chant/alto.ogg
+    tenor: /Audio/_WG/CodaSong/chant/tenor.ogg
+    bass: /Audio/_WG/CodaSong/chant/bass.ogg
+    profondo: /Audio/_WG/CodaSong/chant/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/chant/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/chant/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/chant/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/chant/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/chant/profondo_turned.ogg
+
+# Lament again: her tune, swelling once and leaving her alone.
+- type: wgCodaSong
+  id: WGCodaSongLamentSecond
+  seconds: 97.0
+  loops: 2
+  minDrift: 20
+  maxDrift: 70
+  stems:
+    soprano: /Audio/_WG/CodaSong/lament-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lament-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lament-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lament-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lament-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lament-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lament-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lament-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lament-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lament-ii/profondo_turned.ogg
+
+# Women and men answering each other until they are one choir.
+- type: wgCodaSong
+  id: WGCodaSongAntiphon
+  seconds: 123.0
+  loops: 2
+  minDrift: 20
+  maxDrift: 75
+  stems:
+    soprano: /Audio/_WG/CodaSong/antiphon/soprano.ogg
+    alto: /Audio/_WG/CodaSong/antiphon/alto.ogg
+    tenor: /Audio/_WG/CodaSong/antiphon/tenor.ogg
+    bass: /Audio/_WG/CodaSong/antiphon/bass.ogg
+    profondo: /Audio/_WG/CodaSong/antiphon/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/antiphon/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/antiphon/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/antiphon/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/antiphon/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/antiphon/profondo_turned.ogg
+
+# Kyrie again: three calls, each higher, then everyone.
+- type: wgCodaSong
+  id: WGCodaSongKyrieSecond
+  seconds: 96.7
+  loops: 2
+  minDrift: 30
+  maxDrift: 80
+  stems:
+    soprano: /Audio/_WG/CodaSong/kyrie-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/kyrie-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/kyrie-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/kyrie-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/kyrie-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/kyrie-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/kyrie-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/kyrie-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/kyrie-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/kyrie-ii/profondo_turned.ogg
+
+# Slow and deep, through dark borrowed chords.
+- type: wgCodaSong
+  id: WGCodaSongRequiem
+  seconds: 121.5
+  loops: 2
+  minDrift: 35
+  maxDrift: 85
+  stems:
+    soprano: /Audio/_WG/CodaSong/requiem/soprano.ogg
+    alto: /Audio/_WG/CodaSong/requiem/alto.ogg
+    tenor: /Audio/_WG/CodaSong/requiem/tenor.ogg
+    bass: /Audio/_WG/CodaSong/requiem/bass.ogg
+    profondo: /Audio/_WG/CodaSong/requiem/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/requiem/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/requiem/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/requiem/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/requiem/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/requiem/profondo_turned.ogg
+
+# Dies Irae again, building to a dead stop.
+- type: wgCodaSong
+  id: WGCodaSongDiesIraeSecond
+  seconds: 94.4
+  minDrift: 45
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/dies-irae-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/dies-irae-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/dies-irae-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/dies-irae-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/dies-irae-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/dies-irae-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/dies-irae-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/dies-irae-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/dies-irae-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/dies-irae-ii/profondo_turned.ogg
+
+# The same chords a semitone higher every time round.
+- type: wgCodaSong
+  id: WGCodaSongProcession
+  seconds: 105.6
+  loops: 2
+  minDrift: 50
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/procession/soprano.ogg
+    alto: /Audio/_WG/CodaSong/procession/alto.ogg
+    tenor: /Audio/_WG/CodaSong/procession/tenor.ogg
+    bass: /Audio/_WG/CodaSong/procession/bass.ogg
+    profondo: /Audio/_WG/CodaSong/procession/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/procession/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/procession/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/procession/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/procession/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/procession/profondo_turned.ogg
+
+# A murmur that grows to a roar, and what is left after it.
+- type: wgCodaSong
+  id: WGCodaSongStorm
+  seconds: 100.0
+  loops: 2
+  minDrift: 55
+  maxDrift: 89
+  stems:
+    soprano: /Audio/_WG/CodaSong/storm/soprano.ogg
+    alto: /Audio/_WG/CodaSong/storm/alto.ogg
+    tenor: /Audio/_WG/CodaSong/storm/tenor.ogg
+    bass: /Audio/_WG/CodaSong/storm/bass.ogg
+    profondo: /Audio/_WG/CodaSong/storm/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/storm/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/storm/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/storm/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/storm/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/storm/profondo_turned.ogg
+
+# The finality again: the round, slower, swelling twice. From 90, where its singers have turned back.
+- type: wgCodaSong
+  id: WGCodaSongCanonSecond
+  seconds: 109.2
+  loops: 2
+  minDrift: 90
+  maxDrift: 100
+  stems:
+    soprano: /Audio/_WG/CodaSong/canon-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/canon-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/canon-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/canon-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/canon-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/canon-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/canon-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/canon-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/canon-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/canon-ii/profondo_turned.ogg
+
+# What a fragment's heart sings.
+- type: wgCodaSong
+  id: WGCodaSongFragmentDiesIraeSecond
+  seconds: 94.4
+  source: fragment
+  stems:
+    soprano: /Audio/_WG/CodaSong/dies-irae-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/dies-irae-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/dies-irae-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/dies-irae-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/dies-irae-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/dies-irae-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/dies-irae-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/dies-irae-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/dies-irae-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/dies-irae-ii/profondo_turned.ogg
+
+# What a fragment's heart sings.
+- type: wgCodaSong
+  id: WGCodaSongFragmentLamentSecond
+  seconds: 97.0
+  loops: 2
+  source: fragment
+  stems:
+    soprano: /Audio/_WG/CodaSong/lament-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/lament-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/lament-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/lament-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/lament-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/lament-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/lament-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/lament-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/lament-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/lament-ii/profondo_turned.ogg
+
+# For the sites that shelter: Vespers again, opening out under its descant.
+- type: wgCodaSong
+  id: WGCodaSongVespersThird
+  seconds: 115.2
+  loops: 2
+  source: site-mercy
+  stems:
+    soprano: /Audio/_WG/CodaSong/vespers-iii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/vespers-iii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/vespers-iii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/vespers-iii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/vespers-iii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/vespers-iii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/vespers-iii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/vespers-iii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/vespers-iii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/vespers-iii/profondo_turned.ogg
+
+# For the sites to fear: the litany read until all of them are reading it.
+- type: wgCodaSong
+  id: WGCodaSongLitanyThird
+  seconds: 96.0
+  loops: 2
+  source: site-fear
+  stems:
+    soprano: /Audio/_WG/CodaSong/litany-iii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/litany-iii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/litany-iii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/litany-iii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/litany-iii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/litany-iii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/litany-iii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/litany-iii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/litany-iii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/litany-iii/profondo_turned.ogg
+
+# For a Rest: Compline with its silences sung through.
+- type: wgCodaSong
+  id: WGCodaSongComplineSecond
+  seconds: 84.0
+  loops: 2
+  source: rest
+  stems:
+    soprano: /Audio/_WG/CodaSong/compline-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/compline-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/compline-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/compline-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/compline-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/compline-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/compline-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/compline-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/compline-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/compline-ii/profondo_turned.ogg
+
+# For a rift: the chord that never resolves, moving.
+- type: wgCodaSong
+  id: WGCodaSongFermataSecond
+  seconds: 89.6
+  loops: 2
+  source: rift
+  stems:
+    soprano: /Audio/_WG/CodaSong/fermata-ii/soprano.ogg
+    alto: /Audio/_WG/CodaSong/fermata-ii/alto.ogg
+    tenor: /Audio/_WG/CodaSong/fermata-ii/tenor.ogg
+    bass: /Audio/_WG/CodaSong/fermata-ii/bass.ogg
+    profondo: /Audio/_WG/CodaSong/fermata-ii/profondo.ogg
+  turned:
+    soprano: /Audio/_WG/CodaSong/fermata-ii/soprano_turned.ogg
+    alto: /Audio/_WG/CodaSong/fermata-ii/alto_turned.ogg
+    tenor: /Audio/_WG/CodaSong/fermata-ii/tenor_turned.ogg
+    bass: /Audio/_WG/CodaSong/fermata-ii/bass_turned.ogg
+    profondo: /Audio/_WG/CodaSong/fermata-ii/profondo_turned.ogg

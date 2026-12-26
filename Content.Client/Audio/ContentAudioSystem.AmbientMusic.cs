@@ -123,7 +123,7 @@ public sealed partial class ContentAudioSystem
         if (_initialStationMusicBool)
         {
             _initialStationMusicTimer += frameTime;
-            if (_initialStationMusicTimer > InitialStationMusicTimeToDrop) // WOLFGATE(Ambience): read its own timer, not the replay timer
+            if (_initialStationMusicTimer > InitialStationMusicTimeToDrop && !_wgSwitchPending) // WOLFGATE(Ambience): read its own timer, not the replay timer, and let a queued change go first
             {
                 // WOLFGATE(Ambience) START: only restart when nothing plays, so the first track isn't cut short
                 if (_ambientMusicStream is not { } initialStream || Deleted(initialStream))
@@ -441,11 +441,17 @@ public sealed partial class ContentAudioSystem
             DisableAmbientMusic();
             _isCombatMusicPlaying = false;
             _replayAmbientMusicBool = false;
+            WgReturnAmbientPath(path); // WOLFGATE(Ambience): a track that didn't play is drawn again next time
             return;
         }
         // WOLFGATE END
-        if (!combatMode && WgBandHoldsMusic()) // WOLFGATE(Ambience): a Lattice band's own music holds other ambient music off
+        // WOLFGATE(Ambience) START: a Lattice band's own music holds other ambient music off
+        if (!combatMode && WgBandHoldsMusic())
+        {
+            WgReturnAmbientPath(path);
             return;
+        }
+        // WOLFGATE END
 
         _isCombatMusicPlaying = combatMode;
         // WOLFGATE(Ambience) START: slower crossfade between ambient tracks; a track that finished on its own is already gone
