@@ -15205,3 +15205,18 @@ Entries:
   id: 100912
   time: '2026-12-25T23:06:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1438
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A locked company with no members left can no longer be unlocked and lose
+        its money.
+    - type: Fix
+      message: companyfreeze no longer shows members the reason of an older lock.
+    - type: Fix
+      message: >-
+        A company payout that is changed and sent again is no longer reported as
+        paid when it wasn't.
+  id: 100913
+  time: '2026-12-25T23:13:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1443
