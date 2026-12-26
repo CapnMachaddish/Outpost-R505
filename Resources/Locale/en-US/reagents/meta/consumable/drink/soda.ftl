@@ -2,7 +2,7 @@ reagent-name-cola = Space Cola
 reagent-desc-cola = A sweet, carbonated soft drink.
 
 reagent-name-shirley-temple = Shirley Temple
-reagent-desc-shirley-temple = A favorite amongst younger members of the crew.
+reagent-desc-shirley-temple = A favorite amongst members of the crew.
 
 reagent-name-changeling-sting = Changeling Sting
 reagent-desc-changeling-sting = You take a tiny sip and feel a burning sensation...

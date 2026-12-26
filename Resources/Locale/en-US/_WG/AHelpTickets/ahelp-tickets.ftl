@@ -48,7 +48,7 @@ wg-ahelp-loadout-player = Staff gave you your job loadout again ({ $count } item
 ## Ticket panel
 
 wg-ahelp-tickets-title = Admin Help Tickets
-wg-ahelp-tickets-search-placeholder = Search names, #numbers, or press Enter to search what was said
+wg-ahelp-tickets-search-placeholder = Names or ticket numbers
 wg-ahelp-tickets-filter-mine = Mine
 wg-ahelp-tickets-filter-online = Online
 wg-ahelp-tickets-filter-notes = Has notes
