@@ -15220,3 +15220,16 @@ Entries:
   id: 100913
   time: '2026-12-25T23:13:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1443
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        Added nine new ambient tracks across the inner region, the Cloud
+        Interstitial, the Outer Cloud and the beacon clusters.
+    - type: Add
+      message: More C*%^ Ambience
+    - type: Fix
+      message: Fixed the game freezing for a moment when choir music starts.
+  id: 100914
+  time: '2026-12-26T00:20:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1358
