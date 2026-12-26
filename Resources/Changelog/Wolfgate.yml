@@ -15240,3 +15240,12 @@ Entries:
   id: 100915
   time: '2026-12-26T03:08:25.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1374
+- author: DonkElfLawyer
+  changes:
+    - type: Add
+      message: >-
+        Added reshaded security glasses to marine loadouts, and prescription
+        medical glasses to Corpsman and PDV Jarrah. 
+  id: 100916
+  time: '2026-12-26T03:08:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1316
