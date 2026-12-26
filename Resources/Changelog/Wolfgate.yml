@@ -15334,3 +15334,10 @@ Entries:
   id: 100921
   time: '2026-12-26T18:22:27.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1390
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: Bullets no longer hit people or walls close behind the shooter.
+  id: 100922
+  time: '2026-12-26T19:37:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1459
