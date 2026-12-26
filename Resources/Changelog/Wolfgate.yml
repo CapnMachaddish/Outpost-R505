@@ -15192,3 +15192,16 @@ Entries:
   id: 100911
   time: '2026-12-25T22:59:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1441
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The game rejoins by itself after a lost connection or a server restart.
+        A Stop button on the connect screen cancels it.
+    - type: Tweak
+      message: >-
+        Failed joins and lost connections are explained in plain words, with a
+        short code to give to staff.
+  id: 100912
+  time: '2026-12-25T23:06:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1438
