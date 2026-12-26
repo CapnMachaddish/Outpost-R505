@@ -15258,3 +15258,20 @@ Entries:
   id: 100917
   time: '2026-12-26T05:52:00.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1449
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The AI of a ship picks the type of the cyborg its ship comes with. Every
+        type has the munitions module.
+    - type: Tweak
+      message: >-
+        A cyborg driven by an AI can fit AI-Cyborg Network Devices, so an AI can
+        add more cyborgs to its Remote Devices.
+    - type: Tweak
+      message: The gripper cyborg module can hold AI-Cyborg Network Devices.
+    - type: Add
+      message: Autolathes and salvage techfabs print AI-Cyborg Network Devices.
+  id: 100918
+  time: '2026-12-26T07:42:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1450
