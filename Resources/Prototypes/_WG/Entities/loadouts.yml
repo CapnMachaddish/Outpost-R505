@@ -54,3 +54,11 @@
   price: 0
   equipment:
     jumpsuit: WGClothingUnderTacticalMaid
+
+# Eyes
+
+- type: loadout
+  id: WGLoadoutClothingEyesGlassesTsfmcPrescription
+  price: 0
+  equipment:
+    eyes: WGClothingEyesGlassesTsfmcPrescription
