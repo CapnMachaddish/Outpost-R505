@@ -43,6 +43,7 @@
       - VehicleKey # hoverbike and ATV keys
       # WOLFGATE END
       - WGContractChit # WOLFGATE(Contracts): shop chits, credit notes and loyalty cards go in wallets
+      - WGFactionCurrency # WOLFGATE(Currency): faction money goes in wallets
     blacklist:
       tags:
       - Book
@@ -66,6 +67,8 @@
         whitelist:
           components:
           - Cash
+          tags:
+          - WGFactionCurrency # WOLFGATE(Currency): faction money shows as cash
       closed-coin:
         whitelist:
           components:
