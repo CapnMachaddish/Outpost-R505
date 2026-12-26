@@ -70,7 +70,8 @@ public sealed partial class WGHangingFruitVisualsSystem : EntitySystem
 
         Entity<SpriteComponent?> sprite = (ent.Owner, comp);
         Clear(sprite);
-        if (!_prototypes.TryIndex(ent.Comp.Fruit, out var prototype))
+        // The body can be drawn before the state of this component has come in, when it has no fruit yet.
+        if (ent.Comp.Count <= 0 || !_prototypes.TryIndex(ent.Comp.Fruit, out var prototype))
             return;
 
         var texture = _sprite.Frame0(prototype);
