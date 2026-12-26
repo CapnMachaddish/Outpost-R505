@@ -15341,3 +15341,12 @@ Entries:
   id: 100922
   time: '2026-12-26T19:37:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1459
+- author: mnemosynium
+  changes:
+    - type: Tweak
+      message: >-
+        Wallets can now hold UN Military Credits, data chits, MMC industrial
+        credits, ASF reward grants and telecrystals.
+  id: 100923
+  time: '2026-12-26T20:22:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1463
