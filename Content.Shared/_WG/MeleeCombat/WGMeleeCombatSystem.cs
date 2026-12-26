@@ -3,6 +3,7 @@ using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.RaceOni.Feats;
 using Content.Shared._WG.RaceOni.Tripod;
 using Content.Shared._WG.Wolfmed.Wounds;
@@ -113,6 +114,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     /// <summary>Steps of the stamina bar a fighter's tired speed moves in, so it refreshes now and then, not every tick.</summary>
     public const int WindedSteps = 20;
+
+    /// <summary>Ticks between two looks at the stamina of a body that isn't fighting: a tenth of a second.</summary>
+    private const int IdleTicks = 3;
+
+    /// <summary>How long after its last blow, dodge or guard a body still counts as fighting.</summary>
+    private static readonly TimeSpan RecentExertion = TimeSpan.FromSeconds(5);
 
     private float _holdDrainAccumulator;
 
@@ -331,8 +338,24 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             args.ReloadTimeMul *= mult;
     }
 
+    /// <summary>The last gunner checked for crowding this tick: each shot asks twice, for its spread and its rate.</summary>
+    private (EntityUid Gunner, float Range, GameTick Tick, bool Crowded) _lastCrowded;
+
     /// <summary>Whether an active combat-mode melee fighter holding a melee weapon is crowding <paramref name="gunner"/>.</summary>
     public bool IsCrowdedInMelee(EntityUid gunner, float range)
+    {
+        // A client predicts a tick more than once, from other places.
+        if (_net.IsClient)
+            return FindCrowder(gunner, range);
+
+        var tick = _timing.CurTick;
+        if (_lastCrowded.Gunner != gunner || _lastCrowded.Range != range || _lastCrowded.Tick != tick)
+            _lastCrowded = (gunner, range, tick, FindCrowder(gunner, range));
+
+        return _lastCrowded.Crowded;
+    }
+
+    private bool FindCrowder(EntityUid gunner, float range)
     {
         foreach (var other in _lookup.GetEntitiesInRange<WGMeleeCombatantComponent>(Transform(gunner).Coordinates, range))
         {
@@ -683,11 +706,32 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         Dirty(uid, combatant);
     }
 
+    /// <summary>
+    /// Whether a fighter's tired speed is looked at every tick: always on the client, and for one that is fighting or was
+    /// lately, or whose stamina just changed. The server looks at the rest, which is nearly every body there is, every <see cref="IdleTicks"/>.
+    /// </summary>
+    private bool EveryTick(WGMeleeCombatantComponent combatant, TimeSpan now)
+    {
+        return _net.IsClient
+               || combatant.StaminaChanged
+               || combatant.Guarding
+               || combatant.WindupWeapon != null
+               || now - combatant.LastExertion < RecentExertion;
+    }
+
+    /// <summary>Has a body's tired speed looked at on the next update, as when a stun baton or a drug changes its stamina.</summary>
+    public void StaminaChanged(EntityUid uid)
+    {
+        if (TryComp<WGMeleeCombatantComponent>(uid, out var combatant))
+            combatant.StaminaChanged = true;
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        var tick = _timing.CurTick;
         var drain = false;
         if (_net.IsServer)
         {
@@ -704,8 +748,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         {
             // Set for one swing only; an attack refused after CanSwing never reaches OnSwing to clear it.
             combatant.Releasing = false;
-            UpdateWinded(uid, combatant);
-            ForgetAutoDefendSource(uid, combatant, now);
+            if (EveryTick(combatant, now) || WGTickSpread.Due(uid, tick, IdleTicks))
+            {
+                combatant.StaminaChanged = false;
+                UpdateWinded(uid, combatant);
+                ForgetAutoDefendSource(uid, combatant, now);
+            }
 
             if (!combatant.Guarding && combatant.WindupWeapon == null)
             {

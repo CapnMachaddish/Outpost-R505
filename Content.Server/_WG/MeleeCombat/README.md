@@ -250,7 +250,10 @@ scratch for SS14. No code was ported.
   - a hand shield is raised by the melee guard and covers its front; lowered, it soaks nothing
   - was blocking.IsBlocking
   - a shield held up in its holder's guard takes its raised modifier
-- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs): a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs)
+  - a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+  - every change of stamina comes through here, and a tired fighter slows on the next tick
+- [`Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs): how tired a fighter is goes by the threshold too
 - [`Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs`](../../../Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs): a heavy lands whole; on a wound host the part's share is all the damage, and HeavyDamageMultiplier sets the bonus
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
   - guard, parry and windups decide each swing

@@ -372,8 +372,8 @@ public sealed partial class MobRescueSystem : EntitySystem, IMobJob
             return;
 
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<MobRescueComponent, ActiveNPCComponent, NumobComponent>();
-        while (query.MoveNext(out var uid, out var comp, out _, out var ai))
+        var query = EntityQueryEnumerator<ActiveNPCComponent, MobRescueComponent, NumobComponent>();
+        while (query.MoveNext(out var uid, out _, out var comp, out var ai))
         {
             if (!ai.Live || now < comp.NextCheck)
                 continue;

@@ -61,6 +61,15 @@ namespace Content.Server.Atmos.EntitySystems
             }
 
             var (uid, atmosphere, visuals, grid, xform) = ent;
+
+            // WOLFGATE(Performance) START: most grids have nothing changed, and reading the clock for each adds up
+            if (!atmosphere.ProcessingPaused && atmosphere.InvalidatedCoords.Count == 0 && atmosphere.PossiblyDisconnectedTiles.Count == 0)
+            {
+                atmosphere.CurrentRunInvalidatedTiles.Clear();
+                return true;
+            }
+            // WOLFGATE END
+
             var volume = GetVolumeForTiles(grid);
             TryComp(xform.MapUid, out MapAtmosphereComponent? mapAtmos);
 
@@ -639,11 +648,36 @@ namespace Content.Server.Atmos.EntitySystems
 
             // We set this to true just in case we have to stop processing due to time constraints.
             _simulationPaused = true;
+            var wgSteps = 0; // WOLFGATE(Performance)
 
             for (; _currentRunAtmosphereIndex < _currentRunAtmosphere.Count; _currentRunAtmosphereIndex++)
             {
                 var ent = _currentRunAtmosphere[_currentRunAtmosphereIndex];
                 var (owner, atmosphere, visuals, grid, xform) = ent;
+
+                // WOLFGATE(Performance) START: on most ticks a grid only counts up, so the checks below wait until its step is due
+                if (wgSteps >= WGStepsPerLagCheck)
+                {
+                    wgSteps = 0;
+                    if (_simulationStopwatch.Elapsed.TotalMilliseconds >= AtmosMaxProcessTime)
+                        return;
+                }
+
+                if (atmosphere.LifeStage >= ComponentLifeStage.Stopping || !atmosphere.Simulated)
+                    continue;
+
+                atmosphere.Timer += frameTime;
+
+                // No step is shorter than AtmosTime; a grid nobody is near runs its atmos slower.
+                if (atmosphere.Timer < AtmosTime)
+                    continue;
+
+                var wgStep = WGAtmosStep(owner);
+                if (atmosphere.Timer < wgStep || WGCachedComponentGone(ent))
+                    continue;
+
+                wgSteps++;
+                // WOLFGATE END
 
                 if (xform.MapUid == null
                     || TerminatingOrDeleted(xform.MapUid.Value)
@@ -653,17 +687,19 @@ namespace Content.Server.Atmos.EntitySystems
                     continue;
                 }
 
-                if (atmosphere.LifeStage >= ComponentLifeStage.Stopping || Paused(owner) || !atmosphere.Simulated)
-                    continue;
-
-                atmosphere.Timer += frameTime;
-
-                // WOLFGATE(Performance) START: a grid nobody is near runs its atmos slower
+                // WOLFGATE(Performance) START: the rest is checked above; time spent paused doesn't count
+                // if (atmosphere.LifeStage >= ComponentLifeStage.Stopping || Paused(owner) || !atmosphere.Simulated)
+                //     continue;
+                //
+                // atmosphere.Timer += frameTime;
+                //
                 // if (atmosphere.Timer < AtmosTime)
                 //     continue;
-                var wgStep = WGAtmosStep(owner);
-                if (atmosphere.Timer < wgStep)
+                if (Paused(owner))
+                {
+                    atmosphere.Timer = 0f;
                     continue;
+                }
                 // WOLFGATE END
 
                 // We subtract it so it takes lost time into account.

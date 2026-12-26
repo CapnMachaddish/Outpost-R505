@@ -283,6 +283,7 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
             _damaged.Clear();
             _hurt.Clear();
             _hurtRead.Clear();
+            _srdKnown.Clear();
             ForgetScans();
         });
     }
@@ -329,10 +330,25 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
                && (crew.Post?.EntityId ?? grid) == grid && HasSrd(mob, grid);
     }
 
-    /// <summary>Whether it carries an SRD, or one lies free on the ship: no break is mended without one.</summary>
+    private static readonly TimeSpan SrdMemory = TimeSpan.FromSeconds(3);
+    private readonly Dictionary<EntityUid, (TimeSpan Until, EntityUid Grid, bool Has)> _srdKnown = new();
+
+    /// <summary>
+    /// Whether it carries an SRD, or one lies free on the ship: no break is mended without one. The task board asks for
+    /// every hand each second and the answer takes a search of the ship, so it is kept for <see cref="SrdMemory"/>.
+    /// </summary>
     private bool HasSrd(EntityUid mob, EntityUid grid)
     {
-        return Srd(mob) != null;
+        var now = _timing.CurTime;
+        if (_srdKnown.TryGetValue(mob, out var known) && now < known.Until && known.Grid == grid)
+            return known.Has;
+
+        if (_srdKnown.Count > 512)
+            _srdKnown.Clear();
+
+        var has = Srd(mob) != null;
+        _srdKnown[mob] = (now + SrdMemory, grid, has);
+        return has;
     }
 
     /// <summary>Whether a crewman who <see cref="CouldRepair"/> is free to be handed a standing repair job now.</summary>

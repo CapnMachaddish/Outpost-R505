@@ -111,6 +111,7 @@ namespace Content.Server.NPC.Pathfinding
 
             WgEvictIdleChunks(); // WOLFGATE(Planets): free planet navmesh nobody has been near, before anything walks it
             WgBeginSlices(); // WOLFGATE(Performance): how many chunks this tick may build
+            WgFindGridsInUse(); // WOLFGATE(Performance): grids NPCs or paths need are not put off
             UpdateGrid(options);
             _stopwatch.Restart();
             WgDeferSliced(); // WOLFGATE(Performance): requests waiting for a grid leave the tick's places to the others

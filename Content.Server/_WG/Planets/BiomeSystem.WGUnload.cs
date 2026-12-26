@@ -32,9 +32,6 @@ public sealed partial class BiomeSystem
     /// <summary>How many chunks past the loaded area stay loaded, so its edge doesn't reload at every step back.</summary>
     public const int WgKeepRing = 2;
 
-    /// <summary>How many chunks around a hull's bounds stay loaded: a parked ship keeps its ground.</summary>
-    public const int WgHullRing = 1;
-
     /// <summary>Seconds between looks over one layer for chunks that have fallen idle.</summary>
     public const float WgScanInterval = 1f;
 
@@ -256,14 +253,11 @@ public sealed partial class BiomeSystem
     // A parked ship is no loader. With its ground gone it reads as unsupported and whatever held it lets go.
     private void WgKeepUnderHulls(EntityUid map)
     {
-        var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        if (!WgCollectHulls().TryGetValue(map, out var hulls) || hulls == null)
+            return;
 
-        while (grids.MoveNext(out var uid, out var hull, out var xform))
+        foreach (var bounds in hulls.Bounds)
         {
-            if (uid == map || xform.MapUid != map || WgSkipHull(uid))
-                continue;
-
-            var bounds = _transform.GetWorldMatrix(xform).TransformBox(hull.LocalAABB).Enlarged(WgHullRing * ChunkSize);
             var chunks = new ChunkIndicesEnumerator(bounds, ChunkSize);
 
             while (chunks.MoveNext(out var index))

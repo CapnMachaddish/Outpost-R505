@@ -98,11 +98,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         SubscribeLocalEvent<EvaporationComponent, MapInitEvent>(OnEvaporationMapInit);
 
         InitializeTransfers();
+        WGInitializeEnclosed(); // WOLFGATE(Performance): new floor wakes a puddle that had nowhere to go
     }
 
     // Mono - logic substantially modified
     private void OnPuddleSpread(Entity<PuddleComponent> entity, ref SpreadNeighborsEvent args)
     {
+        _wgEnclosed.Remove(entity.Owner); // WOLFGATE(Performance): awake
+
         // Mono
         if (!_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution))
         {
@@ -116,6 +119,15 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
             return;
         }
+
+        // WOLFGATE(Performance) START: walled in and alone, it split off its overflow and took it back for ever; a wall or door that opens, or floor laid beside it, wakes it
+        if (args.NeighborFreeTiles.Count == 0 && args.Neighbors.Count == 0)
+        {
+            _wgEnclosed.Add(entity.Owner);
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
+            return;
+        }
+        // WOLFGATE END
 
         // Overflow is the source of the overflowing liquid. This contains the excess fluid above overflow limit (20u)
         var overflow = GetOverflowSolution(entity.Owner, entity.Comp);

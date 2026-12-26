@@ -11,6 +11,7 @@ using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Traits.Assorted;
 using Content.Shared.Whitelist;
@@ -68,6 +69,7 @@ public sealed partial class MobAidSystem : EntitySystem
     /// <summary>The last mob whose walk to each ally failed, and when.</summary>
     private readonly Dictionary<EntityUid, (EntityUid Mob, TimeSpan At)> _missed = new();
     private readonly HashSet<Entity<MobStateComponent>> _found = new();
+    private readonly HashSet<Entity<NpcFactionMemberComponent>> _members = new();
     private readonly HashSet<Entity<MobStateComponent>> _fallen = new();
     private readonly List<EntityUid> _died = new();
     private readonly List<EntityUid> _expired = new();
@@ -167,9 +169,8 @@ public sealed partial class MobAidSystem : EntitySystem
         Prune(comp, now);
 
         var best = float.MaxValue;
-        _found.Clear();
         var centre = _ai.SearchCircle(uid, comp.Range, out var radius, out var ship);
-        _lookup.GetEntitiesInRange(centre, radius, _found);
+        FindMobs(centre, radius);
         // The ally the mob is already helping stays its ally on a trip out of range to fetch an item.
         if (kept is { } helped && TryComp<MobStateComponent>(helped, out var keptState))
             _found.Add((helped, keptState));
@@ -281,6 +282,22 @@ public sealed partial class MobAidSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Fills <see cref="_found"/> with the mobs in range from the filed faction members: an ally and a foe shown mercy
+    /// both have a faction, and one shut away in a container is never treated.
+    /// </summary>
+    private void FindMobs(MapCoordinates centre, float radius)
+    {
+        _found.Clear();
+        _members.Clear();
+        _faction.WgGetNearbyMembers(centre, radius, _members);
+        foreach (var member in _members)
+        {
+            if (TryComp<MobStateComponent>(member, out var state))
+                _found.Add((member.Owner, state));
+        }
+    }
+
     /// <summary>Whether another living mob has the ally reserved to treat it now.</summary>
     public bool TreatedByOther(EntityUid mob, EntityUid ally)
     {
@@ -328,8 +345,7 @@ public sealed partial class MobAidSystem : EntitySystem
         var now = _timing.CurTime;
         var own = _transform.GetMapCoordinates(uid);
         var best = float.MaxValue;
-        _found.Clear();
-        _lookup.GetEntitiesInRange(own, comp.ThrowRange, _found);
+        FindMobs(own, comp.ThrowRange);
         foreach (var other in _found)
         {
             if (other.Owner == uid

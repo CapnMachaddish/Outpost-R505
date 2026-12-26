@@ -29,6 +29,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         SubscribeNetworkEvent<RequestBlipsEvent>(OnBlipsRequested);
         SubscribeLocalEvent<RadarBlipComponent, ComponentShutdown>(OnBlipShutdown);
         SubscribeLocalEvent<RadarBlipComponent, ComponentStartup>(WGOnBlipStartup); // WOLFGATE(Performance): new blips join the cached squares before the next sort
+        SubscribeLocalEvent<RadarBlipComponent, AnchorStateChangedEvent>(WGOnBlipAnchored); // WOLFGATE(Performance): a blip bolted down or come loose is filed anew at once
     }
 
     private void OnBlipsRequested(RequestBlipsEvent ev, EntitySessionEventArgs args)
@@ -54,12 +55,17 @@ public sealed partial class RadarBlipSystem : EntitySystem
         else
             _tempSourcesCache.Add(radarUid.Value);
 
-        AssembleBlipsReport((EntityUid)radarUid, _tempSourcesCache, radar);
+        // WOLFGATE(Performance): what is bolted to a ship is looked at twice a second, not for every answer
+        var wgBolted = WGBoltedDue(args.SenderSession, radarUid.Value, ev.WGFresh);
+        AssembleBlipsReport((EntityUid)radarUid, _tempSourcesCache, radar, wgBolted); // WOLFGATE(Performance)
         AssembleHitscanReport((EntityUid)radarUid, _tempSourcesCache, radar);
 
         // Combine the blips and hitscan lines
         var giveEv = new GiveBlipsEvent(_tempPaletteCache, _tempBlipsCache, _tempMissileCache, _tempHitscansCache);
-        WGAddBolted(giveEv, args.SenderSession, ev.WGFresh); // WOLFGATE(Performance): only the bolted blips this player doesn't hold yet
+        // WOLFGATE(Performance) START: only the bolted blips this player doesn't hold yet
+        if (wgBolted)
+            WGAddBolted(giveEv, args.SenderSession, ev.WGFresh);
+        // WOLFGATE END
         RaiseNetworkEvent(giveEv, args.SenderSession);
 
         _tempBlipsCache.Clear();
@@ -80,7 +86,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         // WOLFGATE END
     }
 
-    private void AssembleBlipsReport(EntityUid uid, List<EntityUid> sources, RadarConsoleComponent? component = null)
+    private void AssembleBlipsReport(EntityUid uid, List<EntityUid> sources, RadarConsoleComponent? component = null, bool wgBolted = true) // WOLFGATE(Performance): whether to look at bolted blips
     {
         if (!Resolve(uid, ref component))
             return;
@@ -92,7 +98,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
 
         // WOLFGATE(Performance) START: radars share one walk of the blips per tick and skip the squares out of reach
         // var blipQuery = EntityQueryEnumerator<RadarBlipComponent, TransformComponent, PhysicsComponent>();
-        foreach (var wgBlip in WGBlipsInReach(radarMapId, sources))
+        foreach (var wgBlip in WGBlipsInReach(radarMapId, sources, wgBolted))
         {
             var (_, blip, blipXform, _, _) = wgBlip;
             if (blip.Deleted)
@@ -107,7 +113,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
                 continue; // don't show this blip
 
             // WOLFGATE(Performance) START: what is sent of a blip doesn't depend on who asks, so it is worked out once a tick
-            WGAddBlip(wgBlip);
+            WGAddBlip(wgBlip, wgBolted);
             /*
             var netBlipUid = GetNetEntity(blipUid);
 

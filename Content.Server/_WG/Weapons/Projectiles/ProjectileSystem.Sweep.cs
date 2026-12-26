@@ -48,10 +48,9 @@ public sealed partial class ProjectileSystem
     /// <summary>The tick's length, until its first substep has swept.</summary>
     private float _wgSweepTime;
 
-    private List<Entity<MapGridComponent>> _wgSweepGrids = new();
     private readonly HashSet<EntityUid> _wgMovingGrids = new();
-    /// <summary>This tick's shielded grids with their shields' bounds, which reach well past the hull.</summary>
-    private readonly List<(Entity<MapGridComponent> Grid, MapId Map, Box2 Bounds)> _wgSweepShields = new();
+    /// <summary>This tick's shielded grids with their hulls' bounds and their shields', which reach well past the hull.</summary>
+    private readonly List<(EntityUid Grid, MapId Map, Box2 Bounds, Box2 Hull)> _wgSweepShields = new();
     private readonly List<WgSweepHit> _wgSweepHits = new();
     private readonly List<(EntityUid, ProjectileComponent, PhysicsComponent)> _wgRounds = new();
 
@@ -124,7 +123,11 @@ public sealed partial class ProjectileSystem
         }
 
         if (_wgRounds.Count > 0)
+        {
+            WgForgetSquares();
+            _wgSquareReach = _wgMaxLinVelocity * frameTime * 2f + 8f;
             WgCollectShields();
+        }
 
         foreach (var (uid, projectile, body) in _wgRounds)
         {
@@ -138,11 +141,16 @@ public sealed partial class ProjectileSystem
     private void WgCollectShields()
     {
         _wgSweepShields.Clear();
+        _wgShieldedGrids.Clear();
         var query = EntityQueryEnumerator<ShipShieldComponent, PhysicsComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var shield, out var body, out var xform))
         {
-            if (body.CanCollide && TryComp<MapGridComponent>(shield.Shielded, out var grid))
-                _wgSweepShields.Add((new Entity<MapGridComponent>(shield.Shielded, grid), xform.MapID, _physics.GetWorldAABB(uid, body: body, xform: xform)));
+            if (!body.CanCollide || !TryComp<MapGridComponent>(shield.Shielded, out var grid))
+                continue;
+
+            _wgShieldedGrids.Add(shield.Shielded);
+            _wgSweepShields.Add((shield.Shielded, xform.MapID, _physics.GetWorldAABB(uid, body: body, xform: xform),
+                WgHullBounds((shield.Shielded, grid))));
         }
     }
 
@@ -169,6 +177,7 @@ public sealed partial class ProjectileSystem
         if (TryComp<WGSweepHoldComponent>(uid, out var stale))
         {
             struck = WgLandHeldHit(uid, projectile, body, stale);
+            WgForgetSquares(); // the hit can have broken a grid up
             if (projectile.ProjectileSpent || TerminatingOrDeleted(uid))
                 return;
         }
@@ -207,6 +216,7 @@ public sealed partial class ProjectileSystem
             RaiseLocalEvent(hit.Entity, ref shieldHit);
             if (shieldHit.Handled)
             {
+                WgForgetSquares();
                 if (projectile.ProjectileSpent || TerminatingOrDeleted(uid))
                     return;
 
@@ -287,22 +297,26 @@ public sealed partial class ProjectileSystem
     {
         _wgSweepHits.Clear();
         _wgMovingGrids.Clear();
-        _wgSweepGrids.Clear();
+
+        if (!_wgMap.TryGetMap(from.MapId, out var mapUid))
+            return _wgSweepHits;
 
         // A grid can reach the path from as far as it moves in a tick at the physics speed limit.
+        var map = mapUid.Value;
         var world = velocity + frameVelocity;
         var bounds = Box2.FromTwoPoints(from.Position, from.Position + world * frameTime)
-            .Enlarged(_wgMaxLinVelocity * frameTime);
-        _wgMap.FindGridsIntersecting(from.MapId, bounds, ref _wgSweepGrids);
+            .Enlarged(_wgMaxLinVelocity * frameTime)
+            .ExtendToContain(from.Position + velocity * frameTime); // the frame's own ray, off a parent past the limit
+        WgFindGrids(map, from, bounds);
 
         // A shield stands off its hull, so a round can reach the shield before the hull is in range.
-        foreach (var (grid, map, shieldBounds) in _wgSweepShields)
+        foreach (var shield in _wgSweepShields)
         {
-            if (map == from.MapId && shieldBounds.Intersects(bounds) && !_wgSweepGrids.Contains(grid))
-                _wgSweepGrids.Add(grid);
+            if (shield.Map == from.MapId && shield.Bounds.Intersects(bounds) && !WgFoundGrid(shield.Grid))
+                _wgSweepGrids.Add(new WgSweepGrid(shield.Grid, shield.Hull));
         }
 
-        foreach (var grid in _wgSweepGrids)
+        foreach (var (grid, hull) in _wgSweepGrids)
         {
             if (!_physQuery.TryComp(grid, out var body))
                 continue;
@@ -315,31 +329,77 @@ public sealed partial class ProjectileSystem
             // A spinning grid keeps its hits on the frame's ray too, so its turn cannot hide a wall from both rays.
             var spin = MathF.Abs(body.AngularVelocity) * (from.Position - _transformSystem.GetWorldPosition(grid)).Length();
             if (spin < WgMovingGridSpeed)
-                _wgMovingGrids.Add(grid.Owner);
+                _wgMovingGrids.Add(grid);
 
-            WgCast(uid, from, world - gridVelocity, frameTime, mask, grid.Owner);
+            WgCastAtGrid(uid, map, from, world - gridVelocity, frameTime, mask, grid, hull);
         }
 
-        WgCast(uid, from, velocity, frameTime, mask, null);
+        WgCastInFrame(uid, map, from, velocity, frameTime, mask);
         return _wgSweepHits;
     }
 
-    /// <summary>Casts one ray, keeping hits on <paramref name="grid"/>, or with no grid, hits off every grid swept on its own.</summary>
-    private void WgCast(EntityUid uid, MapCoordinates from, Vector2 velocity, float frameTime, int mask, EntityUid? grid)
+    /// <summary>Whether a grid is among those found for the round being swept.</summary>
+    private bool WgFoundGrid(EntityUid grid)
+    {
+        foreach (var found in _wgSweepGrids)
+        {
+            if (found.Uid == grid)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Casts one ray at a grid, keeping hits on what is on it and on its shield.</summary>
+    private void WgCastAtGrid(EntityUid uid, EntityUid map, MapCoordinates from, Vector2 velocity, float frameTime, int mask,
+        EntityUid grid, Box2 hull)
     {
         var speed = velocity.Length();
         if (speed <= 0f)
             return;
 
-        var direction = velocity / speed;
-        var ray = new CollisionRay(from.Position, direction, mask);
-        foreach (var hit in _physics.IntersectRay(from.MapId, ray, speed * frameTime, uid, false))
-        {
-            var hitGrid = WgSweptGrid(hit.HitEntity);
-            if (grid != null ? hitGrid != grid : hitGrid is { } moving && _wgMovingGrids.Contains(moving))
-                continue;
+        // What is on a grid is in the grid's own trees; its shield is on the map. The grid's tile fixtures are in no tree:
+        // the engine keeps grids out of them, so no ray or round ever meets bare floor.
+        var cast = new WgCast(_wgCastHits, uid, mask, velocity / speed, speed, speed * frameTime);
+        var onMap = grid == map;
+        if (onMap || _wgShieldedGrids.Contains(grid))
+            WgCastTrees(map, from, ref cast);
+        if (!onMap && cast.Box(from.Position).Intersects(hull))
+            WgCastTrees(grid, from, ref cast);
 
-            _wgSweepHits.Add(new WgSweepHit(hit.HitEntity, hit.Distance, direction, hit.Distance / speed));
+        WgSortCast();
+        foreach (var hit in _wgCastHits)
+        {
+            if (WgSweptGrid(hit.Entity) == grid)
+                _wgSweepHits.Add(hit);
         }
+
+        _wgCastHits.Clear();
+    }
+
+    /// <summary>Casts one ray in the round's own frame, keeping hits off every grid that has a ray of its own.</summary>
+    private void WgCastInFrame(EntityUid uid, EntityUid map, MapCoordinates from, Vector2 velocity, float frameTime, int mask)
+    {
+        var speed = velocity.Length();
+        if (speed <= 0f)
+            return;
+
+        var cast = new WgCast(_wgCastHits, uid, mask, velocity / speed, speed, speed * frameTime);
+        WgCastTrees(map, from, ref cast);
+        var box = cast.Box(from.Position);
+        foreach (var (grid, hull) in _wgSweepGrids)
+        {
+            if (grid != map && !_wgMovingGrids.Contains(grid) && box.Intersects(hull))
+                WgCastTrees(grid, from, ref cast);
+        }
+
+        WgSortCast();
+        foreach (var hit in _wgCastHits)
+        {
+            if (WgSweptGrid(hit.Entity) is not { } moving || !_wgMovingGrids.Contains(moving))
+                _wgSweepHits.Add(hit);
+        }
+
+        _wgCastHits.Clear();
     }
 }

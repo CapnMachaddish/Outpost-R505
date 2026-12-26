@@ -1,13 +1,16 @@
 using System.Numerics;
 using Content.Shared._Mono.Radar;
+using Content.Shared._WG.Performance;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Radar;
 
 /// <summary>
 /// Most of what a radar sees is parts bolted to ships, and what is sent of those never changes as the ship moves. Each
 /// player's client holds them by grid, and a grid's parts are sent again only once the radar sees other parts of it, or
-/// one of them changed. What a radar may see is still worked out on every request, so nothing is shared between players.
+/// one of them changed. What a radar may see is worked out for each player, so nothing is shared between them, and
+/// every <see cref="WGRadarCVars.BoltedInterval"/> rather than on every request.
 /// </summary>
 public sealed partial class RadarBlipSystem
 {
@@ -27,6 +30,24 @@ public sealed partial class RadarBlipSystem
     private readonly Stack<WGGridParts> _wgSpareParts = new();
     private WGGridParts? _wgLastParts;
     private ulong _wgStamps;
+
+    /// <summary>When each player was last given the bolted blips, and by which radar.</summary>
+    private readonly Dictionary<ICommonSession, (GameTick At, EntityUid Radar)> _wgLastBolted = new();
+
+    /// <summary>
+    /// Whether an answer looks at the bolted blips: when the client holds none or holds another radar's, and once an
+    /// interval. In between the client keeps drawing those it holds, which move with their grid.
+    /// </summary>
+    private bool WGBoltedDue(ICommonSession session, EntityUid radar, bool fresh)
+    {
+        var now = _wgTiming.CurTick;
+        if (!fresh && _wgSentGrids.ContainsKey(session) && _wgLastBolted.TryGetValue(session, out var last)
+            && last.Radar == radar && now >= last.At && now.Value - last.At.Value < WGBoltedTicks())
+            return false;
+
+        _wgLastBolted[session] = (now, radar);
+        return true;
+    }
 
     /// <summary>
     /// A stamp no blip has had. Consecutive numbers are scrambled (splitmix64), so two different sets of blips don't

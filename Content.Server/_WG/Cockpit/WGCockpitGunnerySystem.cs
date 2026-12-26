@@ -19,6 +19,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Cockpit;
 
@@ -36,6 +37,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private StationAiVisionSystem _aiVision = default!;
+    [Dependency] private IGameTiming _timing = default!;
     private readonly Dictionary<EntityUid, Session> _sessions = new();
     private float _accumulator;
 
@@ -123,16 +125,18 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     }
 
     /// <summary>Rechecks the seat, live helm subscription, reach, access and server ownership for every command.</summary>
-    public bool CanOperate(EntityUid actor, EntityUid console) =>
+    public bool CanOperate(EntityUid actor, EntityUid console) => Operates(actor, console, remembered: false);
+
+    private bool Operates(EntityUid actor, EntityUid console, bool remembered) =>
         _sessions.TryGetValue(actor, out var session) && session.Console == console && session.Controlling &&
-        CanUseHelm(actor, session.Helm) && CanUseConsole(actor, session.Helm, console);
+        CanUseHelm(actor, session.Helm, remembered) && CanUseConsole(actor, session.Helm, console, remembered);
 
     /// <summary>Lets existing gunnery telemetry and NPC handoff recognize authorized cockpit operators.</summary>
     public IEnumerable<EntityUid> GetActors(EntityUid console)
     {
         foreach (var actor in _sessions.Keys)
         {
-            if (CanOperate(actor, console))
+            if (Operates(actor, console, remembered: true))
                 yield return actor;
         }
     }
@@ -162,28 +166,29 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     private bool CanMaintainSession(EntityUid actor, EntityUid helm) =>
         IsSubscribed(actor, helm) && _cockpit.CanEnter(actor, helm);
 
-    private bool CanUseHelm(EntityUid actor, EntityUid helm) =>
+    /// <param name="remembered">Whether a reach worked out in the last second will do. Never for a command.</param>
+    private bool CanUseHelm(EntityUid actor, EntityUid helm, bool remembered = false) =>
         CanMaintainSession(actor, helm) &&
         Transform(helm).Anchored && _power.IsPowered(helm) && HasAccess(actor, helm) &&
-        _blocker.CanInteract(actor, helm) && _blocker.CanComplexInteract(actor) && InReach(actor, helm);
+        _blocker.CanInteract(actor, helm) && _blocker.CanComplexInteract(actor) && InReach(actor, helm, remembered);
 
-    private bool CanUseConsole(EntityUid actor, EntityUid helm, EntityUid console) =>
-        CanAccessConsole(actor, helm, console) &&
+    private bool CanUseConsole(EntityUid actor, EntityUid helm, EntityUid console, bool remembered = false) =>
+        CanAccessConsole(actor, helm, console, remembered) &&
         TryComp<FireControlConsoleComponent>(console, out var control) && _combat.TryGetServer(console, control, out _, out _);
 
-    private bool CanAccessConsole(EntityUid actor, EntityUid helm, EntityUid console)
+    private bool CanAccessConsole(EntityUid actor, EntityUid helm, EntityUid console, bool remembered)
     {
         if (TerminatingOrDeleted(console) || !HasComp<FireControlConsoleComponent>(console) ||
             !TryComp(helm, out TransformComponent? helmTransform) || helmTransform.GridUid is not { } grid ||
             Transform(actor).GridUid != grid || Transform(console).GridUid != grid ||
             !Transform(console).Anchored || !_power.IsPowered(console) ||
             !_ui.HasUi(console, FireControlConsoleUiKey.Key) || !_blocker.CanInteract(actor, console) ||
-            !InReach(actor, console) || !HasAccess(actor, console))
+            !InReach(actor, console, remembered) || !HasAccess(actor, console))
             return false;
         if (TryComp<ActivatableUIComponent>(console, out var activation) &&
             (activation.AdminOnly || activation.InHandsOnly || activation.RequiredItems != null ||
              activation.SingleUser && (activation.CurrentSingleUser is { } user && user != actor ||
-                _sessions.Any(other => other.Key != actor && other.Value.Controlling && other.Value.Console == console && CanUseHelm(other.Key, other.Value.Helm)))))
+                _sessions.Any(other => other.Key != actor && other.Value.Controlling && other.Value.Console == console && CanUseHelm(other.Key, other.Value.Helm, remembered)))))
             return false;
         return true;
     }
@@ -203,7 +208,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     /// Uses body fixtures and line of sight without allowing remote range overrides. An AI reaches what its ship's
     /// cameras cover, as it does for the consoles' own windows.
     /// </summary>
-    private bool InReach(EntityUid actor, EntityUid target)
+    private bool InReach(EntityUid actor, EntityUid target, bool remembered)
     {
         var transform = Transform(target);
         if (HasComp<StationAiHeldComponent>(actor))
@@ -213,9 +218,37 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
                 _aiVision.IsAccessible((ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true);
         }
 
-        return _interaction.IsAccessible(actor, target) &&
-            _interaction.InRangeUnobstructed(actor, target, transform.Coordinates, transform.LocalRotation);
+        // The pilot sits still at a console that doesn't move, so for the window's state the ray between them is cast
+        // again only when one has moved or the last is a second old. A door can close meanwhile, so commands cast theirs.
+        var from = Transform(actor);
+        var now = _timing.CurTime;
+        if (remembered && _reach.TryGetValue((actor, target), out var known) && now < known.Until &&
+            known.ActorParent == from.ParentUid && known.ActorPosition == from.LocalPosition &&
+            known.TargetParent == transform.ParentUid && known.TargetPosition == transform.LocalPosition)
+            return true;
+
+        if (!_interaction.IsAccessible(actor, target) ||
+            !_interaction.InRangeUnobstructed(actor, target, transform.Coordinates, transform.LocalRotation))
+        {
+            _reach.Remove((actor, target));
+            return false;
+        }
+
+        if (_reach.Count > MaxReach)
+            _reach.Clear();
+
+        _reach[(actor, target)] = new Reach(now + ReachMemory, from.ParentUid, from.LocalPosition, transform.ParentUid,
+            transform.LocalPosition);
+        return true;
     }
+
+    /// <summary>Where a pilot and a console in its reach stood when that was last worked out.</summary>
+    private readonly record struct Reach(TimeSpan Until, EntityUid ActorParent, Vector2 ActorPosition, EntityUid TargetParent,
+        Vector2 TargetPosition);
+
+    private static readonly TimeSpan ReachMemory = TimeSpan.FromSeconds(1);
+    private const int MaxReach = 256;
+    private readonly Dictionary<(EntityUid Actor, EntityUid Target), Reach> _reach = new();
 
     private EntityUid? FindConsole(EntityUid actor, EntityUid helm)
     {
@@ -229,7 +262,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
         var query = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var control, out var transform))
         {
-            if (transform.GridUid != grid || !CanAccessConsole(actor, helm, uid))
+            if (transform.GridUid != grid || !CanAccessConsole(actor, helm, uid, remembered: true))
                 continue;
             if (!_combat.TryGetServer(uid, control, out _, out _))
                 _fireControl.WgCockpitDiscoverConsole(uid, control);
@@ -246,14 +279,14 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
 
     private void Refresh(EntityUid actor, Session session)
     {
-        if (!CanUseHelm(actor, session.Helm))
+        if (!CanUseHelm(actor, session.Helm, remembered: true))
         {
             session.Console = null;
             SendState(actor, session, false);
             return;
         }
         var previous = session.Console;
-        if (session.Console is not { } console || !CanUseConsole(actor, session.Helm, console))
+        if (session.Console is not { } console || !CanUseConsole(actor, session.Helm, console, remembered: true))
             session.Console = FindConsole(actor, session.Helm);
         if (session.Console is { } acquired && previous != acquired)
         {

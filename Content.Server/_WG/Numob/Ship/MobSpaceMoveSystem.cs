@@ -25,10 +25,15 @@ public sealed partial class MobSpaceMoveSystem : EntitySystem
     /// <summary>Mobs this system is braking, so their input is cleared once when they have stopped.</summary>
     private readonly HashSet<EntityUid> _braking = new();
 
+    private EntityQuery<InputMoverComponent> _moverQuery;
+    private EntityQuery<TransformComponent> _xformQuery;
+
     public override void Initialize()
     {
         base.Initialize();
 
+        _moverQuery = GetEntityQuery<InputMoverComponent>();
+        _xformQuery = GetEntityQuery<TransformComponent>();
         UpdatesBefore.Add(typeof(NPCSteeringSystem));
         SubscribeLocalEvent<MobEvaGearComponent, ComponentShutdown>(OnShutdown);
     }
@@ -47,8 +52,9 @@ public sealed partial class MobSpaceMoveSystem : EntitySystem
         if (!_ai.Running)
             return;
 
-        var query = EntityQueryEnumerator<MobEvaGearComponent, NPCSteeringComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var eva, out var steering, out var xform))
+        // Few mobs walk at once and most have the gear component, so the query starts from the walkers.
+        var query = EntityQueryEnumerator<NPCSteeringComponent, MobEvaGearComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var steering, out var eva, out var xform))
         {
             if (!eva.FliesStraight)
                 continue;
@@ -90,11 +96,17 @@ public sealed partial class MobSpaceMoveSystem : EntitySystem
     /// </summary>
     private void Brake()
     {
-        var query =
-            EntityQueryEnumerator<MobEvaGearComponent, InputMoverComponent, PhysicsComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var eva, out var mover, out var body, out var xform))
+        var query = EntityQueryEnumerator<MobEvaGearComponent, PhysicsComponent>();
+        while (query.MoveNext(out var uid, out var eva, out var body))
         {
+            // One that lies or stands still, as nearly all do, has nothing to brake and no brake to end.
             var velocity = body.LinearVelocity;
+            if (velocity == Vector2.Zero && !eva.Braking && !_braking.Contains(uid))
+                continue;
+
+            if (!_moverQuery.TryGetComponent(uid, out var mover) || !_xformQuery.TryGetComponent(uid, out var xform))
+                continue;
+
             // A brake once started goes on down to the stop speed, or the rest of the drift carries it off. A deck
             // stops the rest itself, and a pack held on over one never gets it under the stop speed.
             var limit = eva.Braking && xform.GridUid == null ? eva.JetStopSpeed : eva.JetDriftSpeed;

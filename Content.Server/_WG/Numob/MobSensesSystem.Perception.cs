@@ -1,3 +1,4 @@
+using Content.Server._WG.Performance;
 using Robust.Server.GameObjects;
 using Content.Shared.GameTicking;
 using System.Linq;
@@ -29,6 +30,8 @@ public sealed partial class MobSensesSystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private OccluderSystem _occluder = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private WGLightIndexSystem _lightIndex = default!;
 
     private const float StillSpeed = 0.2f;
     private const float GunshotSound = 1.4f;
@@ -49,7 +52,7 @@ public sealed partial class MobSensesSystem
     private static readonly TimeSpan SoundGap = TimeSpan.FromSeconds(0.75);
 
     private readonly HashSet<EntityUid> _noticed = new();
-    private readonly HashSet<Entity<PointLightComponent>> _lights = new();
+    private readonly List<Entity<PointLightComponent>> _lights = new();
     private readonly List<EntityUid> _fading = new();
     private readonly HashSet<Entity<MobSensesComponent>> _hearers = new();
     private readonly HashSet<Entity<MobSensesComponent>> _watchers = new();
@@ -488,13 +491,16 @@ public sealed partial class MobSensesSystem
         if (level >= enough)
             return Math.Min(level, 1f);
 
-        // Lights in the open come from the lookup without walking any container. Carried ones come from the faction
-        // members in range, whose light is cached, as a lookup into every inventory in range costs far more.
+        // Lights in the open come from the filed lights. Carried ones come from the faction members in range, whose
+        // light is cached.
         var own = _transform.GetMapCoordinates(uid, xform);
         _lights.Clear();
-        _lookup.GetEntitiesInRange(own, range, _lights, LookupFlags.Uncontained | LookupFlags.Approximate);
+        _lightIndex.GetLights(own, range, _lights);
         foreach (var light in _lights)
         {
+            if (!Shines(light.Comp) || _containers.IsEntityOrParentInContainer(light))
+                continue;
+
             level += Shine(light, own);
             if (level >= enough)
                 return Math.Min(level, 1f);

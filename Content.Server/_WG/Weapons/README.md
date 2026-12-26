@@ -135,6 +135,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 ### Server
 
 - [`Content.Server/_WG/Weapons/Projectiles/ProjectileSystem.Sweep.cs`](Projectiles/ProjectileSystem.Sweep.cs)
+- [`Content.Server/_WG/Weapons/Projectiles/ProjectileSystem.SweepCast.cs`](Projectiles/ProjectileSystem.SweepCast.cs)
 - [`Content.Server/_WG/Weapons/Projectiles/WGProximityShrapnelComponent.cs`](Projectiles/WGProximityShrapnelComponent.cs)
 - [`Content.Server/_WG/Weapons/Projectiles/WGProximityShrapnelSystem.cs`](Projectiles/WGProximityShrapnelSystem.cs)
 - [`Content.Server/_WG/Weapons/Projectiles/WGSweepHoldComponent.cs`](Projectiles/WGSweepHoldComponent.cs)
@@ -193,6 +194,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunGuideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunGuideTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/WGSweepLookupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGSweepLookupTest.cs)
 
 ### Prototypes
 

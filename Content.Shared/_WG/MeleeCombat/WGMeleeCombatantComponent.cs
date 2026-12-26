@@ -101,6 +101,10 @@ public sealed partial class WGMeleeCombatantComponent : Component
     [ViewVariables]
     public int WindedStep;
 
+    /// <summary>Server-side: the stamina changed since the tired speed was last looked at, whatever changed it.</summary>
+    [ViewVariables]
+    public bool StaminaChanged;
+
     /// <summary>When the fighter last spent stamina on a move; it catches its breath a while after.</summary>
     [DataField, AutoPausedField]
     public TimeSpan LastExertion;

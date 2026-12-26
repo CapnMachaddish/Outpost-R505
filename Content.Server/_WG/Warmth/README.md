@@ -59,6 +59,7 @@ unchanged.
 - [`Content.Server/_WG/Warmth/WGColdToleranceSystem.cs`](WGColdToleranceSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Clothing.cs`](WGWarmthSystem.Clothing.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.cs`](WGWarmthSystem.cs)
+- [`Content.Server/_WG/Warmth/WGWarmthSystem.Fires.cs`](WGWarmthSystem.Fires.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Gauge.cs`](WGWarmthSystem.Gauge.cs)
 
 ### Shared

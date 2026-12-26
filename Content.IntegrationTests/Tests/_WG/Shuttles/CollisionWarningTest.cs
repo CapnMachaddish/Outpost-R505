@@ -437,6 +437,42 @@ public sealed class CollisionWarningTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A ship that loses its only helm stops being warned at the next sweep, not at the next look for helms.</summary>
+    [Test]
+    public async Task LostHelmEndsTheWarning()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entManager = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var physics = server.System<SharedPhysicsSystem>();
+        var warnings = server.System<CollisionWarningSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            entManager.DeleteEntity(map.Grid);
+
+            var ship = MakeGrid(entManager, maps, maps, map.MapId);
+            var obstacle = MakeGrid(entManager, maps, maps, map.MapId);
+            server.System<SharedTransformSystem>().SetWorldPosition(obstacle, new Vector2(100f, 0f));
+            entManager.EnsureComponent<ShuttleComponent>(ship);
+            var helm = entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            physics.SetBodyType(ship, BodyType.Dynamic);
+            physics.SetLinearVelocity(ship, new Vector2(100f, 0f));
+
+            warnings.Sweep();
+            Assert.That(entManager.GetComponent<CollisionWarningComponent>(ship).Threat, Is.EqualTo(obstacle));
+
+            entManager.DeleteEntity(helm);
+            warnings.Sweep(survey: false);
+            Assert.That(entManager.TryGetComponent(ship, out CollisionWarningComponent warning) && warning.Threat != null, Is.False,
+                "A ship without a helm went on being warned.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// A bare four by four grid of plating.
     /// </summary>

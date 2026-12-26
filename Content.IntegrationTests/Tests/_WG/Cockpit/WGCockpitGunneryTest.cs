@@ -112,6 +112,14 @@ public sealed class WGCockpitGunneryTest
             gunPower.Powered = true;
             cockpit.Update(0.3f);
             Assert.That(cockpit.GetConsole(actor), Is.EqualTo(gun), "Gunnery power restoration recovers the existing cockpit intent without a second session request.");
+            Assert.That(cockpit.CanOperate(actor, gun), Is.True);
+            var barrier = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
+            transforms.SetCoordinates(barrier, em.GetComponent<TransformComponent>(barrier),
+                new EntityCoordinates(map.Grid.Owner, new Vector2(2.1f, 0.9f)), unanchor: false);
+            Assert.That(interaction.InRangeUnobstructed(actor, gun), Is.False, "Precondition: the wall stands between the pilot and the console.");
+            Assert.That(cockpit.CanOperate(actor, gun), Is.False, "A reach worked out before the way was shut must not authorize a command.");
+            em.DeleteEntity(barrier);
+            Assert.That(cockpit.CanOperate(actor, gun), Is.True);
             var helmPower = em.GetComponent<ApcPowerReceiverComponent>(helm);
             helmPower.Powered = false;
             var helmLost = new Content.Shared.Power.PowerChangedEvent(false, 0f);

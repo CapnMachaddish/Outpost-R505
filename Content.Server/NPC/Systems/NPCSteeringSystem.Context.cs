@@ -614,6 +614,7 @@ public sealed partial class NPCSteeringSystem
     /// </summary>
     private void CollisionAvoidance(
         EntityUid uid,
+        NPCSteeringComponent steering, // WOLFGATE(Performance): keeps the bodies near
         Angle offsetRot,
         Vector2 worldPos,
         float agentRadius,
@@ -624,8 +625,11 @@ public sealed partial class NPCSteeringSystem
     {
         var objectRadius = 0.25f;
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+        // WOLFGATE(Performance) START: looked up every few ticks, not every one
+        // var ents = _entSetPool.Get();
+        // _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+        var ents = WgBodiesNear(uid, steering, xform, worldPos, detectionRadius, layer, mask);
+        // WOLFGATE END
 
         foreach (var ent in ents)
         {
@@ -678,7 +682,7 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
-        // WOLFGATE(Performance) START: Separation runs next, uses this lookup and returns it to the pool
+        // WOLFGATE(Performance) START: Separation runs next and uses this list
         // _entSetPool.Return(ents);
         _wgSteerNearby = ents;
         // WOLFGATE END
@@ -688,7 +692,7 @@ public sealed partial class NPCSteeringSystem
 
     #region Dynamic Avoidance
 
-    private HashSet<EntityUid>? _wgSteerNearby; // WOLFGATE(Performance): CollisionAvoidance's lookup, on its way to Separation
+    private List<EntityUid>? _wgSteerNearby; // WOLFGATE(Performance): CollisionAvoidance's list, on its way to Separation
 
     /// <summary>
     /// Tries to avoid mobs of the same faction.
@@ -773,7 +777,7 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
-        _entSetPool.Return(ents);
+        // _entSetPool.Return(ents); // WOLFGATE(Performance): the list is reused by the next NPC
     }
 
     #endregion

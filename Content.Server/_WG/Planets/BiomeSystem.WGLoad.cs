@@ -49,8 +49,8 @@ public sealed partial class BiomeSystem
     /// <summary>Per biome: the chunk each of this pass's loaders is in, and how many chunks round it load at once.</summary>
     private readonly Dictionary<BiomeComponent, List<WgLoader>> _wgLoaders = new();
 
-    /// <summary>Per planet network: the bounds of every hull on its layers and in the gaps between them.</summary>
-    private readonly Dictionary<NetEntity, List<Box2>> _wgHullBounds = new();
+    /// <summary>Per map that is a planet layer or a gap between two: its network, and the bounds of every hull on it.</summary>
+    private readonly Dictionary<EntityUid, WgMapHulls?> _wgMapHulls = new();
 
     private readonly Stack<List<WgLoader>> _wgLoaderPool = new();
     private readonly HashSet<Vector2i> _wgNearBlocks = new();
@@ -67,6 +67,9 @@ public sealed partial class BiomeSystem
 
     /// <summary>A loader: its chunk, its position, and how much round it loads at once (whole chunks, and tiles).</summary>
     private readonly record struct WgLoader(Vector2i Chunk, Vector2 Pos, int Ring, float Pad);
+
+    /// <summary>The hulls on one map, a chunk wider all round.</summary>
+    private sealed record WgMapHulls(NetEntity? Network, List<Box2> Bounds);
 
     /// <summary>Notes a player's body as a loader; only the chunk it stands in and the tiles round it load at once.</summary>
     private void WgNoteBodyLoader(BiomeComponent biome, Vector2 worldPos)
@@ -189,16 +192,21 @@ public sealed partial class BiomeSystem
             // A hull's riders load its ground through eyes that follow it a second late, and it lands on what is there.
             // None goes below the ground, so a cavern has no hull to hurry for.
             if (layer.Network is { } network
-                && !(TryComp<CEZMapComponent>(map, out var level) && level.Depth < 0)
-                && WgHullBounds().TryGetValue(network, out var hulls))
+                && !(TryComp<CEZMapComponent>(map, out var level) && level.Depth < 0))
             {
-                foreach (var bounds in hulls)
+                foreach (var hulls in WgCollectHulls().Values)
                 {
-                    var blocks = new ChunkIndicesEnumerator(bounds, WgLoadBlock);
+                    if (hulls == null || hulls.Network != network)
+                        continue;
 
-                    while (blocks.MoveNext(out var index))
+                    foreach (var bounds in hulls.Bounds)
                     {
-                        _wgNearBlocks.Add(index.Value * WgLoadBlock);
+                        var blocks = new ChunkIndicesEnumerator(bounds, WgLoadBlock);
+
+                        while (blocks.MoveNext(out var index))
+                        {
+                            _wgNearBlocks.Add(index.Value * WgLoadBlock);
+                        }
                     }
                 }
             }
@@ -290,44 +298,52 @@ public sealed partial class BiomeSystem
         return nearest;
     }
 
-    /// <summary>The bounds of every hull over each planet, a chunk wider all round, worked out once a pass.</summary>
-    private Dictionary<NetEntity, List<Box2>> WgHullBounds()
+    /// <summary>
+    /// The bounds of every hull over a planet by map, a chunk wider all round; null for a map in space. Loading and every
+    /// layer's unloading share one walk a pass.
+    /// </summary>
+    private Dictionary<EntityUid, WgMapHulls?> WgCollectHulls()
     {
         var tick = _wgTiming.CurTick;
 
         if (_wgHullTick == tick)
-            return _wgHullBounds;
+            return _wgMapHulls;
 
         _wgHullTick = tick;
-
-        foreach (var list in _wgHullBounds.Values)
-        {
-            list.Clear();
-        }
+        _wgMapHulls.Clear();
 
         var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
 
         while (grids.MoveNext(out var uid, out var hull, out var xform))
         {
-            if (xform.MapUid is not { } map || uid == map || WgSkipHull(uid) || WgNetworkOf(map) is not { } network)
+            // Most grids are in space, so which map comes first and each map is looked into once.
+            if (xform.MapUid is not { } map || uid == map)
                 continue;
 
-            var bounds = _transform.GetWorldMatrix(xform).TransformBox(hull.LocalAABB).Enlarged(ChunkSize);
-            _wgHullBounds.GetOrNew(network).Add(bounds);
+            if (!_wgMapHulls.TryGetValue(map, out var hulls))
+                _wgMapHulls[map] = hulls = WgHullsOf(map);
+
+            if (hulls == null || WgSkipHull(uid))
+                continue;
+
+            hulls.Bounds.Add(_transform.GetWorldMatrix(xform).TransformBox(hull.LocalAABB).Enlarged(ChunkSize));
         }
 
-        return _wgHullBounds;
+        return _wgMapHulls;
     }
 
-    /// <summary>The planet network a map belongs to: a layer's own, or that of the layers a gap lies between.</summary>
-    private NetEntity? WgNetworkOf(EntityUid map)
+    /// <summary>
+    /// An empty list of hulls for a planet layer or a gap, with the network it belongs to: a layer's own, or that of the
+    /// layers a gap lies between. Null for any other map.
+    /// </summary>
+    private WgMapHulls? WgHullsOf(EntityUid map)
     {
         if (TryComp<WGPlanetLayerComponent>(map, out var layer))
-            return layer.Network;
+            return new WgMapHulls(layer.Network, new List<Box2>());
 
         if (!TryComp<CEZTransitMapComponent>(map, out var gap))
             return null;
 
-        return TryComp(gap.LowerMap ?? gap.UpperMap, out layer) ? layer.Network : null;
+        return new WgMapHulls(TryComp(gap.LowerMap ?? gap.UpperMap, out layer) ? layer.Network : null, new List<Box2>());
     }
 }

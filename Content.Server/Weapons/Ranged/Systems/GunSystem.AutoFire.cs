@@ -71,11 +71,15 @@ public sealed partial class GunSystem
                 AttemptShoot(uid, uid, burstGun);
         }
 
-        var query = EntityQueryEnumerator<AutoShootGunComponent, GunComponent>();
+        // Every ship gun has the component and nearly all of them are idle, so the gun is read only once one is on.
+        var query = EntityQueryEnumerator<AutoShootGunComponent>();
 
-        while (query.MoveNext(out var uid, out var autoShoot, out var gun))
+        while (query.MoveNext(out var uid, out var autoShoot))
         {
-            if (gun.BurstActivated)
+            if (autoShoot.RemainingTime <= TimeSpan.Zero && !autoShoot.Enabled)
+                continue;
+
+            if (!TryComp(uid, out GunComponent? gun) || gun.BurstActivated)
                 continue;
 
             // WOLFGATE END

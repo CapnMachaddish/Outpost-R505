@@ -39,6 +39,12 @@ public sealed partial class MobEvaGearSystem : EntitySystem
 {
     private const int SearchDepth = 2;
 
+    /// <summary>Ticks between two walks over the mobs for due gear checks.</summary>
+    private const int WalkTicks = 2;
+
+    /// <summary>A mob asleep or dead has its magboots and jetpack checked this many times less often.</summary>
+    private const int AsleepSlowdown = 4;
+
     [Dependency] private EntityStorageSystem _entityStorage = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -74,6 +80,14 @@ public sealed partial class MobEvaGearSystem : EntitySystem
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<MobEvaGearComponent, MobEvaCheckEvent>(OnAirCheck);
+        SubscribeLocalEvent<ActiveNPCComponent, ComponentInit>(OnWake);
+    }
+
+    /// <summary>A mob that wakes has its magboots and jetpack checked on the next walk, not when its asleep check was due.</summary>
+    private void OnWake(Entity<ActiveNPCComponent> ent, ref ComponentInit args)
+    {
+        if (TryComp<MobEvaGearComponent>(ent, out var gear))
+            gear.NextToggle = TimeSpan.Zero;
     }
 
     /// <summary>Switches the mob's jetpack off. A dead mob loses its traits, so this runs as the trait goes.</summary>
@@ -886,21 +900,30 @@ public sealed partial class MobEvaGearSystem : EntitySystem
         if (!_ai.Running)
             return;
 
+        // The gear is checked once a second, so the walk that finds the due mobs is made every other tick, on the one
+        // MobEvaSystem leaves free.
+        if (_timing.CurTick.Value % WalkTicks == 0)
+            return;
+
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<MobEvaGearComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var xform))
+        var query = EntityQueryEnumerator<MobEvaGearComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (now < comp.NextToggle)
+            if (now < comp.NextToggle || !TryComp(uid, out TransformComponent? xform))
                 continue;
 
-            comp.NextToggle = now + TimeSpan.FromSeconds(_ai.Pace(uid, comp.ToggleInterval));
+            // One asleep stands still with nobody near, and a dead one's pack was seen to within a second of its death.
+            var interval = HasComp<ActiveNPCComponent>(uid)
+                ? _ai.Pace(uid, comp.ToggleInterval)
+                : comp.ToggleInterval * AsleepSlowdown;
+            comp.NextToggle = now + TimeSpan.FromSeconds(interval);
             Switch(uid, comp, xform);
         }
 
         // Any numob switches the magboots and jetpack it happens to wear: a capability, not a trait. Fetching the
         // gear stays with MobEvaGearComponent.
-        var worn = EntityQueryEnumerator<NumobComponent, ActiveNPCComponent, TransformComponent>();
-        while (worn.MoveNext(out var uid, out var numob, out _, out var xform))
+        var worn = EntityQueryEnumerator<ActiveNPCComponent, NumobComponent, TransformComponent>();
+        while (worn.MoveNext(out var uid, out _, out var numob, out var xform))
         {
             if (now < numob.NextEvaToggle || HasComp<MobEvaGearComponent>(uid))
                 continue;

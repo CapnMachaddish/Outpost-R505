@@ -19,8 +19,8 @@ public sealed partial class RadarBlipSystem
         WGClearParts();
     }
 
-    /// <summary>Adds a blip to the report being built.</summary>
-    private void WGAddBlip(in WGBlip blip)
+    /// <summary>Adds a blip to the report being built, or passes over a bolted one if the report leaves those out.</summary>
+    private void WGAddBlip(in WGBlip blip, bool bolted)
     {
         var entry = blip.Entry;
         if (entry.SentAt != _wgTiming.CurTick)
@@ -31,7 +31,9 @@ public sealed partial class RadarBlipSystem
 
         if (entry.Bolted)
         {
-            WGNoteBolted(entry);
+            // One bolted down since the last sort waits for the next answer that looks at the bolted ones.
+            if (bolted)
+                WGNoteBolted(entry);
             return;
         }
 

@@ -125,6 +125,12 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     private readonly List<EntityUid> _tickHearts = new();
     private readonly List<EntityUid> _tickLungs = new();
 
+    private EntityQuery<WolfmedBrainComponent> _brainClockQuery;
+    private EntityQuery<BrainComponent> _brainQuery;
+    private EntityQuery<HeartComponent> _heartQuery;
+    private EntityQuery<LungComponent> _lungQuery;
+    private EntityQuery<WolfmedOrganComponent> _organQuery;
+
     // Cached cvars, kept current by Subs.CVar.
     private float _arrestBlood;
     private float _arrestCauseMemorySeconds;
@@ -170,6 +176,11 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _brainClockQuery = GetEntityQuery<WolfmedBrainComponent>();
+        _brainQuery = GetEntityQuery<BrainComponent>();
+        _heartQuery = GetEntityQuery<HeartComponent>();
+        _lungQuery = GetEntityQuery<LungComponent>();
+        _organQuery = GetEntityQuery<WolfmedOrganComponent>();
         Subs.CVar(_cfg, WolfmedCVars.ArrestBlood, value => _arrestBlood = value, true);
         Subs.CVar(_cfg, WolfmedCVars.ArrestCauseMemorySeconds, value => _arrestCauseMemorySeconds = value, true);
         Subs.CVar(_cfg, WolfmedCVars.ArrestCollapseSeconds, value => _arrestCollapseSeconds = value, true);
@@ -484,19 +495,18 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         _tickHasBody = TryComp(body, out BodyComponent? bodyComp);
         if (_tickHasBody)
         {
-            foreach (var (organ, _) in _body.GetBodyOrgans(body, bodyComp))
+            foreach (var (organ, _) in _body.WGKeptOrgans((body, bodyComp!)))
             {
-                if (_tickBrain == null && TryComp(organ, out WolfmedBrainComponent? brain))
+                if (_tickBrain == null && _brainClockQuery.TryComp(organ, out var brain))
                     _tickBrain = (organ, brain);
 
-                if (_tickBrainOrgan == null && HasComp<BrainComponent>(organ) &&
-                    TryComp(organ, out WolfmedOrganComponent? health))
+                if (_tickBrainOrgan == null && _brainQuery.HasComp(organ) && _organQuery.TryComp(organ, out var health))
                     _tickBrainOrgan = (organ, health);
 
-                if (HasComp<HeartComponent>(organ))
+                if (_heartQuery.HasComp(organ))
                     _tickHearts.Add(organ);
 
-                if (HasComp<LungComponent>(organ))
+                if (_lungQuery.HasComp(organ))
                     _tickLungs.Add(organ);
             }
         }
@@ -1053,10 +1063,13 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             return 1f;
 
         var factor = 1f;
-        foreach (var (organ, _) in _body.GetBodyOrgans(body))
+        if (TryComp(body, out BodyComponent? bodyComp))
         {
-            if (TryComp(organ, out WolfmedOrganComponent? health) && health.Band == WolfmedOrganBand.Impaired)
-                factor *= Math.Clamp(health.ImpairedRegenFactor, 0f, 1f);
+            foreach (var (organ, _) in _body.WGKeptOrgans((body, bodyComp)))
+            {
+                if (_organQuery.TryComp(organ, out var health) && health.Band == WolfmedOrganBand.Impaired)
+                    factor *= Math.Clamp(health.ImpairedRegenFactor, 0f, 1f);
+            }
         }
 
         // M5 (plan §3.9): past wolfmed.rad_marrow_stop the marrow makes nothing.

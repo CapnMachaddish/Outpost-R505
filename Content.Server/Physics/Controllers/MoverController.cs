@@ -456,6 +456,14 @@ public sealed partial class MoverController : SharedMoverController
     /// </summary>
     public Vector2 GetDirectionThrust(Vector2 dir, ShuttleComponent shuttle, PhysicsComponent body, TransformComponent xform)
     {
+        // WOLFGATE(Performance) START: what holds for every direction can be looked up once and passed in
+        return dir.Length() == 0f ? Vector2.Zero : GetDirectionThrust(dir, shuttle, body, xform, WgGetThrustFactors(xform.Owner));
+    }
+
+    /// <summary>Shuttle thrust force in a given local direction, with the ship's thrust factors already looked up.</summary>
+    public Vector2 GetDirectionThrust(Vector2 dir, ShuttleComponent shuttle, PhysicsComponent body, TransformComponent xform, in WgThrustFactors factors)
+    {
+        // WOLFGATE END
         if (dir.Length() == 0f)
             return Vector2.Zero;
 
@@ -480,15 +488,15 @@ public sealed partial class MoverController : SharedMoverController
         {
             var velLenSq = localVel.LengthSquared();
             var dirCompVel = localVel * dot / velLenSq;
-            var velRatio = localVel.Length() / (shuttle.BaseMaxLinearVelocity * WgTopSpeedFactor(xform.Owner)); // WOLFGATE(ShipModules): a ship module moves the speed thrust falls off at
+            var velRatio = localVel.Length() / (shuttle.BaseMaxLinearVelocity * factors.TopSpeed); // WOLFGATE(ShipModules): a ship module moves the speed thrust falls off at
             // less effect at lower velocities
             var exponent = velRatio * MathF.Pow(velRatio / (1f + velRatio), 3f);
             var scaledComp = dirCompVel / MathF.Pow(2f, exponent);
             dir = dir - dirCompVel + scaledComp;
         }
 
-        dir *= WgShieldThrustFactor(xform.Owner); // WOLFGATE(ShipShields): a raised shield field cuts linear thrust
-        return dir * shuttle.AccelerationMultiplier * WgAtmosphereManeuvering(xform.Owner); // WOLFGATE(Planets): planet lift and cargo load scale thrust
+        dir *= factors.Thrust; // WOLFGATE(ShipShields): a raised shield field cuts linear thrust
+        return dir * shuttle.AccelerationMultiplier * factors.Maneuvering; // WOLFGATE(Planets): planet lift and cargo load scale thrust
     }
 
     /// <summary>

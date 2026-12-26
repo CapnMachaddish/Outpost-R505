@@ -3,6 +3,7 @@ using Content.Shared.Overlays; // WOLFGATE(Species): Wolfgate already has NightV
 using Content.Shared.NightVision; // WOLFGATE(Species)
 using Content.Shared._WG.Augments; // WOLFGATE(Augments)
 using Content.Server._WG.RaceShadekin; // WOLFGATE(RaceShadekin)
+using Content.Server._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared.Alert;
 using System.Linq;
 using Robust.Server.GameObjects;
@@ -54,6 +55,8 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private SharedNightVisionSystem _nightVision = default!; // WOLFGATE(Species)
     [Dependency] private WGThermalTintsSystem _wgThermalTints = default!; // WOLFGATE(Augments): augment night vision outranks the light check
     [Dependency] private WGShadekinShadeSystem _wgShade = default!; // WOLFGATE(RaceShadekin)
+    [Dependency] private WGLightIndexSystem _wgLightIndex = default!; // WOLFGATE(Performance): finds lights without walking everything in range
+    private readonly List<Entity<PointLightComponent>> _wgLights = new(); // WOLFGATE(Performance): reused by GetLightExposure
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;
     private TimeSpan _updateCooldown = TimeSpan.FromSeconds(1f);
@@ -142,11 +145,14 @@ public sealed partial class ShadekinSystem : EntitySystem
             if (_transform.InRange(Transform(uid).Coordinates, Transform(shadegen.Owner).Coordinates, shadegen.Comp.Range))
                 return illumination;
 
-        var lightQuery = _lookup.GetEntitiesInRange<PointLightComponent>(Transform(uid).Coordinates, 10, LookupFlags.All | LookupFlags.Approximate);
-
         var wgTargetPos = _transform.GetMapCoordinates(uid); // WOLFGATE(Performance): for the range test below
+        // WOLFGATE(Performance) START: the lookup walked every wall, cable and pocket within 10 m for its lights
+        // var lightQuery = _lookup.GetEntitiesInRange<PointLightComponent>(Transform(uid).Coordinates, 10, LookupFlags.All | LookupFlags.Approximate);
+        _wgLights.Clear();
+        _wgLightIndex.GetLights(wgTargetPos, 10, _wgLights);
+        // WOLFGATE END
         var wgDusk = 0f; // WOLFGATE(RaceShadekin): the strongest dusk lamp in reach
-        foreach (var light in lightQuery)
+        foreach (var light in _wgLights) // WOLFGATE(Performance): was lightQuery
         {
             // WOLFGATE(Performance) START: cheap tests first, and no occlusion ray to a light whose radius can't reach
             // InRangeUnOccluded below fails the same lights, after casting its ray; most lights in 10 m are out of reach.

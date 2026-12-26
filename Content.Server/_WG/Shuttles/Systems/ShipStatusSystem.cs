@@ -89,6 +89,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GridSplitEvent>(OnHullSplit);
+        SubscribeLocalEvent<AnchorStateChangedEvent>(OnPartAnchored);
         InitializeHullConstruction();
 
         Subs.BuiEvents<ShuttleConsoleComponent>(ShuttleConsoleUiKey.Key, subs =>
@@ -170,7 +171,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
 
         var detailed = grids.Where(pair => pair.Value.Any(console => _listeners[console].Values.Any(request => !request.HullOnly)))
             .Select(pair => pair.Key).ToHashSet();
-        GatherTiles(grids.Keys.ToHashSet(), detailed, fuel: false);
+        GatherTiles(grids.Keys.ToHashSet(), detailed, fuel: false, relist: false);
 
         foreach (var (grid, consoles) in grids)
         {
@@ -293,6 +294,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
         {
             _gridTiles.Remove(grid);
             _hullStructures.Remove(grid);
+            _gridParts.Remove(grid);
         }
         _staleSweepGrids.Clear();
 
@@ -303,7 +305,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
         }
     }
 
-    private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true)
+    private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true, bool relist = true)
     {
         _hullIntegrity.Clear();
 
@@ -321,7 +323,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
                 _hullStructures[grid] = new Dictionary<Vector2i, (float Capacity, float Remaining)>();
         }
 
-        GatherDamage(grids, detailed);
+        GatherDamage(grids, detailed, relist);
         GatherHullIntegrity(grids);
         if (fuel)
             GatherFuel(grids);
@@ -332,11 +334,12 @@ public sealed partial class ShipStatusSystem : EntitySystem
         }
     }
 
-    /// <summary>Reads each listened grid's own anchored structures, which are direct children of the grid.</summary>
-    private void GatherDamage(HashSet<EntityUid> grids, HashSet<EntityUid> detailed)
+    /// <summary>
+    /// Reads each listened grid's own anchored structures, which are direct children of the grid. The periodic sweep
+    /// goes by the grid's list of parts; anything that asks for an answer now has it listed again.
+    /// </summary>
+    private void GatherDamage(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool relist)
     {
-        var destructibles = GetEntityQuery<DestructibleComponent>();
-        var damageables = GetEntityQuery<DamageableComponent>();
         var xforms = GetEntityQuery<TransformComponent>();
 
         foreach (var grid in grids)
@@ -347,22 +350,17 @@ public sealed partial class ShipStatusSystem : EntitySystem
             var showDamage = detailed.Contains(grid);
             var tiles = _gridTiles[grid];
             var structures = _hullStructures[grid];
-            var children = gridXform.ChildEnumerator;
 
-            while (children.MoveNext(out var uid))
+            foreach (var part in PartsOf(grid, gridXform, relist))
             {
-                if (!destructibles.TryGetComponent(uid, out var destructible)
-                    || !damageables.TryGetComponent(uid, out var damageable)
-                    || !xforms.TryGetComponent(uid, out var xform)
-                    || !xform.Anchored)
-                    continue;
+                var (uid, destructible, damageable, xform, hull) = part;
 
-                if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
-                    continue;
-
-                var hull = IsHullStructure(uid);
                 // Healthy furniture and machinery do not need destruction-threshold or tile lookups.
                 if (!hull && (!showDamage || damageable.TotalDamage <= 0))
+                    continue;
+
+                if (!xform.Anchored || xform.ParentUid != grid || TerminatingOrDeleted(uid)
+                    || EntityManager.IsQueuedForDeletion(uid))
                     continue;
 
                 // A surveyed structure keeps the threshold it was measured against.

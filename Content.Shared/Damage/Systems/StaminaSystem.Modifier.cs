@@ -16,6 +16,7 @@ public sealed partial class StaminaSystem
             return;
 
         stamina.CritThreshold *= comp.Modifier;
+        _wgMeleeCombat.StaminaChanged(uid); // WOLFGATE(MeleeCombat): how tired a fighter is goes by the threshold too
     }
 
     private void OnModifierShutdown(EntityUid uid, StaminaModifierComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
@@ -24,6 +25,7 @@ public sealed partial class StaminaSystem
             return;
 
         stamina.CritThreshold /= comp.Modifier;
+        _wgMeleeCombat.StaminaChanged(uid); // WOLFGATE(MeleeCombat): how tired a fighter is goes by the threshold too
     }
 
     /// <summary>
@@ -47,6 +49,7 @@ public sealed partial class StaminaSystem
         {
             // scale to the new threshold, act as if it was removed then added
             stamina.CritThreshold *= modifier / old;
+            _wgMeleeCombat.StaminaChanged(uid); // WOLFGATE(MeleeCombat): how tired a fighter is goes by the threshold too
         }
     }
 }

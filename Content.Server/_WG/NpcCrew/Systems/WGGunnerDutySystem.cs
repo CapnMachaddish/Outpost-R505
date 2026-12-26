@@ -65,6 +65,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
 
     private static readonly TimeSpan SelectionInterval = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan ReachInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ConsoleReachInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>A target a little past the measured reach still counts, so one on the edge isn't dropped and picked up again.</summary>
     private const float ReachSlack = 1.1f;
@@ -88,6 +89,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         base.Initialize();
         UpdatesBefore.Add(typeof(ShipTargetingSystem));
         SubscribeLocalEvent<WGGunnerDutyComponent, ComponentShutdown>(OnDutyShutdown);
+        SubscribeLocalEvent<FireControllableComponent, AnchorStateChangedEvent>(OnGunAnchored);
     }
 
     /// <summary>A gunner that is deleted mid-duty leaves no selection or console claim behind.</summary>
@@ -303,8 +305,26 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
     private bool HoldsPost(EntityUid uid, WGGunnerDutyComponent duty, HTNComponent htn, EntityUid console, EntityUid grid, TimeSpan now)
     {
         duty.NextPostCheck = now + SelectionInterval;
-        return _npcCombat.CanNpcShoot(uid) && Usable(console, grid, uid) && _interaction.InRangeUnobstructed(uid, console)
+        return _npcCombat.CanNpcShoot(uid) && Usable(console, grid, uid) && ReachesConsole(uid, duty, console, now)
                && (htn.Plan is not { } plan || plan.Tasks.Any(task => task.Operator is WGTakeConsoleOperator { Console: WGCrewConsole.Gunnery }));
+    }
+
+    /// <summary>
+    /// Whether the gunner still reaches its console. While neither has moved the ray between them is cast once in
+    /// <see cref="ConsoleReachInterval"/>, not at every post check.
+    /// </summary>
+    private bool ReachesConsole(EntityUid uid, WGGunnerDutyComponent duty, EntityUid console, TimeSpan now)
+    {
+        var stands = (console, Transform(uid).LocalPosition, Transform(console).LocalPosition);
+        if (now < duty.NextReachCheck && duty.ReachedFrom == stands)
+            return true;
+
+        if (!_interaction.InRangeUnobstructed(uid, console))
+            return false;
+
+        duty.NextReachCheck = now + ConsoleReachInterval;
+        duty.ReachedFrom = stands;
+        return true;
     }
 
     /// <summary>Where the guns are laid on a ship, in its own frame: off it by the gunner's error, and well clear for a warning shot.</summary>
@@ -338,11 +358,9 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         WGGunnerDutyComponent duty, MapCoordinates here, EntityUid primary)
     {
         var guns = new List<(EntityUid Gun, Vector2 At)>();
-        var mounted = EntityQueryEnumerator<FireControllableComponent, TransformComponent>();
-        while (mounted.MoveNext(out var gun, out _, out var xform))
+        foreach (var gun in Mounted(grid))
         {
-            if (xform.GridUid == grid && xform.Anchored)
-                guns.Add((gun, _transform.GetWorldPosition(xform)));
+            guns.Add((gun, _transform.GetWorldPosition(gun)));
         }
 
         var targets = new List<(EntityUid Target, Vector2 At)> { (primary, _transform.GetWorldPosition(primary)) };
@@ -519,10 +537,10 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
     private float GunReach(EntityUid grid)
     {
         var reach = 0f;
-        var guns = EntityQueryEnumerator<FireControllableComponent, GunComponent, TransformComponent>();
-        while (guns.MoveNext(out var uid, out _, out var gun, out var xform))
+        // Its callers keep the answer for ReachInterval, so it can't come from a list a gun is missing from.
+        foreach (var uid in Mounted(grid, fresh: true))
         {
-            if (xform.GridUid != grid || !xform.Anchored || !_guns.TryNextShootPrototype((uid, gun), out var proto))
+            if (!TryComp<GunComponent>(uid, out var gun) || !_guns.TryNextShootPrototype((uid, gun), out var proto))
                 continue;
 
             reach = MathF.Max(reach, RoundReach(gun, proto, out _));

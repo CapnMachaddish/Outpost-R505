@@ -1351,7 +1351,6 @@ Skipped ("dirty-disposed").
   - M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
   - CONSC: blood volume is a consciousness input and the bloodstream raises no event
   - skip the damage pipeline when there is no bloodloss to heal.
-  - was BloodlossHealDamage * bloodPercentage, computed above.
   - nothing to remove when low blood added no drunk or stutter time.
   - GUARD E, wound hosts get their bleeding from WoundBleedingSystem instead.
   - the body or its gear refused the bleed; cautery still works.
