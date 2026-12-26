@@ -15233,3 +15233,10 @@ Entries:
   id: 100914
   time: '2026-12-26T00:20:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1358
+- author: Erol509
+  changes:
+    - type: Fix
+      message: Avali plants render correctly on hydroponics trays.
+  id: 100915
+  time: '2026-12-26T03:08:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1374
