@@ -140,8 +140,16 @@ public sealed class SoftwareTest : SynthGameTest
             Assert.That(DrawShare, Is.EqualTo(0.25f).Within(0.001f));
             SEntMan.System<SharedTransformSystem>().SetCoordinates(Synth, Map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
         });
-        await RunSeconds(1.1f);
-        await Server.WaitAssertion(() => Assert.That(DrawShare, Is.EqualTo(1f).Within(0.001f)));
+
+        // It looks once a second, and cuts the draw again at the look after that. So each tick is watched for the step.
+        var back = false;
+        for (var i = 0; i < 40 && !back; i++)
+        {
+            await RunTicksSync(1);
+            await Server.WaitPost(() => back = MathF.Abs(DrawShare - 1f) < 0.001f);
+        }
+
+        Assert.That(back, Is.True, "a step didn't bring the draw back.");
     }
 
     /// <summary>One click builds every wall in reach, each for its own two sheets.</summary>

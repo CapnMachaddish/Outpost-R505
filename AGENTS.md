@@ -111,6 +111,20 @@ file put back as it was. It prints the marker to add, or an `unmarked` entry wit
 - When porting from another fork, check that the systems and components it depends on exist here. HardLight
   in particular has renames and systems Wolfgate lacks.
 
+## Saving between rounds
+
+Read `Docs/_WG/Persistence/README.md` before a feature saves anything that outlives a round. The short form:
+
+- Whatever has a value for a player has to be part of the panel's round rollback before it is merged: it was paid for, earned,
+  can be sold or spent, or would be asked back from staff.
+- Prefer storage that is already covered: an entry in the character's `augments`, or a flag, item or component through
+  `PersistentProfileSystem`.
+- A new table, or a new column of `profile` or `preference`, fails `RollbackCoverageTest` until it is listed as rolled back
+  or as left alone. Rolled back needs a panel change (SSymphony) as well. If you can't make that change, say so to the owner
+  and don't list it as rolled back.
+- Move money only through the bank and company systems. A transfer needs a ledger row on both sides, else a rollback doubles it.
+- State it in the module README and in the PR, in a line that starts with "Rollback:".
+
 ## Licensing and ports
 
 Wolfgate as a whole is AGPL-3.0. `LEGAL.md` and the README's License section list the parts under MIT, MPL-2.0,
