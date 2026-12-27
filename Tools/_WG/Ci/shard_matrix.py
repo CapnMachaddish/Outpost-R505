@@ -80,7 +80,8 @@ def main() -> int:
     parser.add_argument("--files", metavar="FILE", help="a file listing changed paths, one per line")
     args = parser.parse_args()
 
-    shards = [{"name": s["name"], "where": s["where"], "unit": s["unit"]}
+    # minutes is the plan's estimate, which the workflow compares a shard's real time with. The Shipyard shard has none.
+    shards = [{"name": s["name"], "where": s["where"], "unit": s["unit"], "minutes": s["minutes"]}
               for s in json.loads(PLAN.read_text(encoding="utf-8"))["shards"]]
     if args.files:
         files = [line.strip() for line in Path(args.files).read_text(encoding="utf-8").splitlines() if line.strip()]

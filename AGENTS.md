@@ -198,6 +198,9 @@ fonts and textures from the active `WolfgateSkin`, never from hex values of thei
 
 ## Verifying
 
+`Docs/_WG/DevCycle/README.md` maps the cycle from worktree to merge: what to run for which change, what each workflow
+checks and what a push costs.
+
 - Build the affected projects. Say so plainly if you didn't.
 - A new compiler or analyzer warning in a Wolfgate file fails CI (`Tools/_WG/Ci/build_warnings.py`). Fix it. Record it only
   if the engine made a type obsolete that upstream's own code still needs.
@@ -206,19 +209,33 @@ fonts and textures from the active `WolfgateSkin`, never from hex values of thei
 - Logic: add an NUnit test under `Content.IntegrationTests/Tests/_WG` (or `Content.Tests/_WG` for pure logic
   with no server). Never use `PoolSettings { Destructive =
   true }`; each one permanently costs CI about 1.9 GB and the runner is near its limit.
-- Run tests with `Tools/_WG/Testing/test.ps1` (`-Test <Fixture>` for one fixture in about 30 s, no arguments for the
-  whole suite in about 12 min). It builds once, then runs from `bin/` with server GC and 8 workers; plain
-  `dotnet test` takes 3 times as long. Its README in `Docs/_WG/Testing` has the measurements.
+- Write the test by `Docs/_WG/Testing/WRITING_TESTS.md`: wait for a condition and not for a number of ticks, switch
+  off or pin whatever else acts on the scene, give living mobs a map with air, assert on what the test made, and put
+  presets and prototypes changed in place back in `finally`.
+- Run tests with `Tools/_WG/Testing/test.ps1`: `-Changed` for the tests of the modules the branch touches,
+  `-Test <Fixture>` for one fixture in about 30 s, no arguments for the whole suite. It builds once, then runs from
+  `bin/` with server GC and as many workers as the machine holds; plain `dotnet test` takes 3 times as long. Its
+  README in `Docs/_WG/Testing` has the measurements.
 - Client or Shared changes: start a real client and grep its log for `Sandbox violation`. Integration tests
   don't run the sandbox check.
+- Before every push, run `python Tools/_WG/DevCycle/preflight.py`. It runs the module, marker and line-ending checks
+  on the work as it stands, committed or not, and lists the workflows the push starts.
 - Report failures with their output. Don't call something working unless you ran it.
 
 ## Git and PRs
 
 - Never commit to `main`. Work on a branch and open a PR against `VanguardControl/Wolfgate`. Pass
   `--repo VanguardControl/Wolfgate` to `gh`, so a clone with another fork's remote can't send it elsewhere.
+- Push finished work, in batches. Each push to a ready PR against `main` runs every workflow its paths match, about
+  160 runner-minutes for a C# change, and every open PR shares the organization's 20 runner jobs. Keep a PR a draft
+  while more pushes are coming: the build, tests, linter and packaging start when it is marked ready.
+- Build & Test Debug and Test Packaging run only for a PR whose base is `main`, `staging` or `stable`. A PR stacked
+  on another branch gets the YAML Linter and the other lints, with no tests and no packaging. Retargeting it to
+  `main` starts no run either; push a commit to start one. Tests Ran fails on it until then.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including a `:cl:` changelog for player-facing changes.
-- Read CI results from the PR's checks, not from local re-runs. Several lints and map tests give false results
+- Read CI results from the PR's checks, not from local re-runs. `python Tools/_WG/DevCycle/ci_failures.py <pr>`
+  prints the failed tests and whether `main` fails them the same way. A failure `main` has with the same message is
+  not the PR's: leave the test alone and don't push for another run. Several lints and map tests give false results
   on Windows.
 - The Wolfgate prefix moved from `WF` to `WG`. A branch cut before the move copies
   `Tools/_WG/Prototypes/wg_prefix_rename.py` from `main`, runs it, commits the result and then merges `main`.

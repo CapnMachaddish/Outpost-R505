@@ -10,7 +10,9 @@ Repository tooling run by GitHub Actions; nothing in game.
   in `modules.yml` (Starlight and MPL-2.0); `mpl-2.0.txt` lists the inherited MPL-2.0 files, found from Monolith's
   SPDX headers before its #2749 removed them and the files it added after that. `modules.yml` also lists the
   modules outside `_WG` and the edits that can't hold a marker. `test_modules.py` tests `--pr-check` in throwaway
-  repositories. `.github/workflows/wg-modules.yml` runs all three on every pull request.
+  repositories. `.github/workflows/wg-modules.yml` runs all three on every pull request. `--pr-check` compares the
+  base with `HEAD`; `--head <ref>` checks another commit, which `Tools/_WG/DevCycle/preflight.py` uses to check
+  uncommitted work.
 - `test_merge.py` merges the pull requests given to a manual publish run onto the checkout before packaging, and
   records the result in `Resources/Symphony/testmerges.json` and the build's version suffix.
 - `Content.Packaging` leaves the game's `.pdb` files out of the client download and puts them in every server package
@@ -27,13 +29,27 @@ Repository tooling run by GitHub Actions; nothing in game.
 - `.github/workflows/build-test-debug.yml` builds once in its `compile` job and hands the test binaries to nine
   shards. `shards.py` plans the shards from the NUnit XML of recent runs on main and writes `shards.json`, which the
   workflow reads: test groups (`_WG.<Module>`, else the first namespace or class under `Tests`) are packed to about
-  7 minutes each, with at most a third above the average test count, since memory grows with the tests a host has
-  run. The `rest` shard runs every test no other shard names, so new modules always run. Rerun
-  `python Tools/_WG/Ci/shards.py` and commit `shards.json` when one shard runs well past the others.
+  equal time, with at most a third above the average test count, since memory grows with the tests a host has
+  run. The `rest` shard runs every test no other shard names, so new modules always run, and it grows with every
+  module added. A shard that runs past 1.6 times its planned minutes puts a "Shard plan is stale" warning on the
+  run: rerun `python Tools/_WG/Ci/shards.py` and commit `shards.json`. Do it in a pull request that changes nothing
+  else: a new plan changes which tests share a host, and a test that depends on what ran before it can start
+  failing.
 - The Shipyard tests, which buy and check every vessel, are left out of those shards. `shard_matrix.py` adds them
   as a tenth shard, `shipyard`, to a pull request that changes ship grids, `_WG` or entity prototypes, shipyard
   code, or the test workflow itself; a pull request whose files can't be listed gets it too. It runs from the
-  compile job's binaries. `test_shard_matrix.py` tests the path list, and `wg-modules.yml` runs it.
+  compile job's binaries and has no planned minutes. `test_shard_matrix.py` tests the path list, and
+  `wg-modules.yml` runs it.
+- A push to `main` never cancels the Build & Test Debug run in progress there. The run finishes, and the merges that
+  landed meanwhile share one run after it, so `Tools/_WG/DevCycle/ci_failures.py` has a complete result on `main` to
+  compare a pull request with. It costs roughly 700 to 1,000 more runner-minutes a day than cancelling did.
+- `.github/workflows/test-packaging.yml` packages the server for `win-x64`, the platform the server runs on, then
+  the client, and loads that client on the official engine.
+- `.github/workflows/build-map-renderer.yml` builds the renderer in Debug once and runs that build. The job fails
+  when the renderer does not build or start, or when a render throws.
+- `.github/workflows/wg-tests-ran.yml` runs on every edit of a ready pull request against `main` and fails when the
+  head commit has no Build & Test Debug run. Changing a pull request's base starts no run, so without it a
+  retargeted pull request shows lint results only.
 - `build_warnings.py` fails a pull request whose build gives a Wolfgate file a compiler or analyzer warning it didn't have.
   The ones left over are counted by file and code in `build_warnings.json`. Fix a new warning. The one to record is
   use of a type the engine has made obsolete while upstream's own code still needs it. After clearing old ones, take
@@ -112,8 +128,10 @@ refuses the built-in token; it can exempt the deploy key.
   - render only when the renderer, client drawing code or the engine changes
   - v4.2.2 runs on a Node version GitHub dropped
   - v4.1.0 runs on a Node version GitHub dropped
+  - build Debug once; the run step used to build Debug again after a Release build nothing ran
   - a placeholder job that took a runner and reused the main test workflow's check name
 - [`.github/workflows/build-test-debug.yml`](../../../.github/workflows/build-test-debug.yml)
+  - a run on main finishes, so main always has a recent complete result; merges that land meanwhile share the next run
   - build once and hand the test binaries and the shard plan to the shards
   - v4.2.2 runs on a Node version GitHub dropped
   - v4.1.0 runs on a Node version GitHub dropped
@@ -127,7 +145,7 @@ refuses the built-in token; it can exempt the deploy key.
   - a failed test runs again alone; one that then passes failed by chance and is recorded, not failed
   - one artifact per shard
   - a pull request can't add warnings to Wolfgate files
-  - report failure instead of skipping when a shard fails; a skipped required check counts as passed
+  - report failure instead of skipping when a shard fails or times out; a run a new push cancelled reports nothing
 - [`.github/workflows/changelog.yml`](../../../.github/workflows/changelog.yml)
   - every hour, one commit for all pull requests merged since the newest entry
   - built-in token instead of bot PAT
@@ -198,6 +216,7 @@ refuses the built-in token; it can exempt the deploy key.
   - prototype and map edits don't change packaging; build files do
   - v4.2.2 runs on a Node version GitHub dropped
   - v4.1.0 runs on a Node version GitHub dropped
+  - package win-x64 only, the platform the server runs on; the other three took five minutes a run
 - [`.github/workflows/update-credits.yml`](../../../.github/workflows/update-credits.yml)
   - was Monolith-Station/Monolith
   - the pull request step pushes a branch and opens a pull request with the built-in token
@@ -229,6 +248,7 @@ refuses the built-in token; it can exempt the deploy key.
   - tests for which changes add the Shipyard shard to the test run
   - edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
   - tests for what the main-is-red alert reads from a log and posts
+- [`.github/workflows/wg-tests-ran.yml`](../../../.github/workflows/wg-tests-ran.yml): fails a ready pull request against main whose head commit was never built and tested
 - [`.github/workflows/yaml-linter.yml`](../../../.github/workflows/yaml-linter.yml)
   - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped

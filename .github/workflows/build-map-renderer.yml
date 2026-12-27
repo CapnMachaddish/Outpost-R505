@@ -69,11 +69,15 @@ jobs:
       - name: Install dependencies
         run: dotnet restore
 
+      # WOLFGATE(Ci) START: build Debug once; the run step used to build Debug again after a Release build nothing ran
       - name: Build Project
-        run: dotnet build Content.MapRenderer --configuration Release --no-restore /p:WarningsAsErrors=nullable /m
+        # run: dotnet build Content.MapRenderer --configuration Release --no-restore /p:WarningsAsErrors=nullable /m
+        run: dotnet build Content.MapRenderer --configuration Debug --no-restore /p:WarningsAsErrors=nullable /m
 
       - name: Run Map Renderer
-        run: dotnet run --project Content.MapRenderer Dev
+        # run: dotnet run --project Content.MapRenderer Dev
+        run: dotnet run --project Content.MapRenderer --configuration Debug --no-build Dev
+      # WOLFGATE END
 
   # WOLFGATE(Ci) START: a placeholder job that took a runner and reused the main test workflow's check name
   # ci-success:

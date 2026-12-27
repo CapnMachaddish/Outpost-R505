@@ -64,7 +64,8 @@ class ShardMatrixTest(unittest.TestCase):
         self.assertEqual(with_ships[-1], {"name": "shipyard", "where": "test =~ ShipyardTest", "unit": False})
         self.assertNotIn("shipyard", [s["name"] for s in plain])
         for shard in plain:
-            self.assertEqual(set(shard), {"name", "where", "unit"})
+            self.assertEqual(set(shard), {"name", "where", "unit", "minutes"})
+            self.assertGreater(shard["minutes"], 0)
             self.assertIn("ShipyardTest", shard["where"])
 
 

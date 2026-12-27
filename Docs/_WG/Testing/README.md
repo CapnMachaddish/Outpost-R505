@@ -1,17 +1,24 @@
 # Testing
 
-Local test runner. `Tools/_WG/Testing/test.ps1` builds once, then runs `Content.Tests` and
-`Content.IntegrationTests` straight from `bin/` with `--no-build`, server GC and eight NUnit workers, with
-`EntityTest` in a second process alongside. The whole suite (5,400 integration tests, CI's set without
+Local test runner, and the guide to [writing tests](WRITING_TESTS.md). `Tools/_WG/Testing/test.ps1` builds once, then
+runs `Content.Tests` and `Content.IntegrationTests` straight from `bin/` with `--no-build`, server GC and up to eight
+NUnit workers, with `EntityTest` in a second process alongside. The whole suite (5,400 integration tests, CI's set without
 `ShipyardTest`, plus 2,050 unit tests) takes about 12 minutes on a 12700K with 64 GB, against 38 minutes for a plain
 `dotnet test`. Results go to `test_results/` (git-ignored).
 
 ```powershell
 Tools/_WG/Testing/test.ps1                     # build, then the whole suite
+Tools/_WG/Testing/test.ps1 -Changed            # the tests of the modules this branch touches
+Tools/_WG/Testing/test.ps1 -Changed -List      # only say what that would run
 Tools/_WG/Testing/test.ps1 -Test MyFixture     # one fixture or test by name substring
 Tools/_WG/Testing/test.ps1 -NoBuild -Unit      # Content.Tests only, 15 s
 Tools/_WG/Testing/test.ps1 -Workers 4          # fewer server/client pairs on a smaller machine
 ```
+
+`-Changed` compares the working tree, committed or not, with `origin/main` (or `-Base`). It runs the tests under
+`Tests/_WG/<Module>` and `Content.Tests/_WG/<Module>` of every module with a changed file, and the fixtures any
+changed test file outside `_WG` declares. It names the changed modules that have no tests, and says when changed
+code outside `_WG`, or in the test harness, has no tests it can pick.
 
 Why each piece is there, with the measurements behind it:
 
@@ -24,7 +31,8 @@ Why each piece is there, with the measurements behind it:
   off. Set in the script's environment, so CI's 2-core runners are untouched.
 - **`NUnit.NumberOfTestWorkers=8`**: `Content.IntegrationTests/AssemblyInfo.cs` caps parallelism at 2 for CI. Each
   worker keeps one pair alive (2 to 3 GB and about two busy threads). 8 saturated the 12700K; 12 was no faster and
-  used a third more memory.
+  used a third more memory. Without `-Workers` the script takes one worker per two logical cores and per 4 GB of
+  memory above 16 GB, between 2 and 8: 8 on that machine, 4 on six cores with 32 GB.
 - **`EntityTest` in its own process**: it is `[NonParallelizable]` because its spawn-everything tests need about
   6 GB each, so NUnit runs it alone after everything else, which left 7 workers idle for the last 5 to 10 minutes
   of every run. As a second process it runs beside the rest and finishes in under 5 minutes.
@@ -49,6 +57,10 @@ branchy single-threaded .NET per pair).
 ### Tools
 
 - [`Tools/_WG/Testing/test.ps1`](../../../Tools/_WG/Testing/test.ps1)
+
+### Docs
+
+- [`Docs/_WG/Testing/WRITING_TESTS.md`](WRITING_TESTS.md)
 
 ## Non-modular edits
 

@@ -1,0 +1,42 @@
+# WOLFGATE(Ci): fails a ready pull request against main whose head commit was never built and tested
+name: Tests Ran
+
+# Changing a pull request's base starts no Build & Test Debug run, whether it is retargeted by hand or because its
+# base branch was deleted on merge. Such a pull request shows lint results only until its next push. This runs on
+# every edit of a pull request against main and fails until the head commit has been built.
+on:
+  pull_request:
+    types: [ edited ]
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  checks: read
+
+jobs:
+  ran:
+    name: Tests Ran
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for a Build & Test Debug run on the head commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # compile is the first job of Build & Test Debug. An edit made seconds after a push can come before it
+          # exists, so look for two minutes before failing.
+          for attempt in 1 2 3 4 5 6; do
+            found=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?check_name=compile&per_page=100" \
+              --jq '[.check_runs[] | select(.conclusion != "skipped" and .conclusion != "cancelled")] | length')
+            if [ "$found" -gt 0 ]; then
+              echo "Build & Test Debug ran on $HEAD_SHA."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::The head commit of this pull request was never built or tested. Changing the base starts no run: push a commit, such as a merge of main, to start one."
+          exit 1
