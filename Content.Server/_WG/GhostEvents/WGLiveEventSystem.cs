@@ -9,6 +9,7 @@ namespace Content.Server._WG.GhostEvents;
 /// <summary>
 /// Something a ghost may want to watch: what to orbit (an entity or a grid), a title, a short line under it, and since
 /// when. <paramref name="AdminOnly"/> keeps it from ordinary ghosts. <paramref name="Other"/> is what else the line names.
+/// <paramref name="Author"/> is the account behind a ghost's ping, for staff only. The registry fills in <paramref name="Key"/>.
 /// </summary>
 public readonly record struct WGLiveEvent(
     EntityUid Target,
@@ -17,7 +18,11 @@ public readonly record struct WGLiveEvent(
     WGLiveEventUrgency Urgency,
     TimeSpan Started,
     bool AdminOnly = false,
-    EntityUid? Other = null);
+    WGLiveEventKind Kind = WGLiveEventKind.Other,
+    EntityUid? Other = null,
+    WGLiveEventStakes Stakes = default,
+    string? Author = null,
+    string Key = "");
 
 /// <summary>
 /// What is worth watching now. Any system reports an event under a key of its own, written as kind, colon and the rest
@@ -80,7 +85,7 @@ public sealed partial class WGLiveEventSystem : EntitySystem
         if (_events.TryGetValue(key, out var known) && now < known.Until)
             ev = ev with { Started = known.Event.Started };
 
-        _events[key] = new Entry(ev, now + lasts);
+        _events[key] = new Entry(ev with { Key = key }, now + lasts);
     }
 
     /// <summary>Ends an event at once.</summary>
@@ -119,6 +124,16 @@ public sealed partial class WGLiveEventSystem : EntitySystem
         }
 
         return active;
+    }
+
+    /// <summary>Whether an event is still going on and may be told of now, whatever the caps say.</summary>
+    public bool Shows(string key, bool isAdmin)
+    {
+        return _events.TryGetValue(key, out var entry)
+            && _timing.CurTime < entry.Until
+            && !TerminatingOrDeleted(entry.Event.Target)
+            && (isAdmin || !entry.Event.AdminOnly)
+            && !Hidden(entry.Event);
     }
 
     private bool Hidden(WGLiveEvent ev)

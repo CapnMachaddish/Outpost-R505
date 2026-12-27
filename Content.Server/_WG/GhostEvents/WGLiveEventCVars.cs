@@ -57,4 +57,16 @@ public sealed class WGLiveEventCVars
     /// <summary>The closing speed, in metres a second, from which a collision is a ship crash.</summary>
     public static readonly CVarDef<float> CrashSpeed =
         CVarDef.Create("wg.ghost.events_crash_speed", 15f, CVar.SERVERONLY);
+
+    /// <summary>Seconds a ghost's ping stays listed.</summary>
+    public static readonly CVarDef<float> PingSeconds =
+        CVarDef.Create("wg.ghost.ping_seconds", 90f, CVar.SERVERONLY);
+
+    /// <summary>Seconds a ghost waits between two pings.</summary>
+    public static readonly CVarDef<float> PingCooldown =
+        CVarDef.Create("wg.ghost.ping_cooldown", 30f, CVar.SERVERONLY);
+
+    /// <summary>The most pings up at once, of all ghosts. No more than <see cref="PerKind"/> are ever shown.</summary>
+    public static readonly CVarDef<int> PingMax =
+        CVarDef.Create("wg.ghost.ping_max", 3, CVar.SERVERONLY);
 }

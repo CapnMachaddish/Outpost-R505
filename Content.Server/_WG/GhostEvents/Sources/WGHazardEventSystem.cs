@@ -68,7 +68,7 @@ public sealed partial class WGHazardEventSystem : EntitySystem
             var detail = severity >= 1f
                 ? Loc.GetString("wg-live-event-anomaly-detail-supercritical", ("name", Name(anomaly)))
                 : Loc.GetString("wg-live-event-anomaly-detail", ("name", Name(anomaly)), ("percent", (int) (severity * 100f)));
-            _people.Report(Transform(anomaly).GridUid, $"anomaly:{anomaly.Owner}", anomaly, "wg-live-event-anomaly", detail, urgency, lasts);
+            _people.Report(Transform(anomaly).GridUid, $"anomaly:{anomaly.Owner}", anomaly, "wg-live-event-anomaly", detail, WGLiveEventKind.Uncanny, urgency, lasts);
         }
     }
 
@@ -81,7 +81,7 @@ public sealed partial class WGHazardEventSystem : EntitySystem
             if (reactor.Melted)
             {
                 if (_hot.TryGetValue(uid, out var seen) && now - seen <= MeltdownMemory)
-                    _people.Report(xform.GridUid, $"reactor:{uid}", uid, "wg-live-event-meltdown", place, WGLiveEventUrgency.Urgent, lasts);
+                    _people.Report(xform.GridUid, $"reactor:{uid}", uid, "wg-live-event-meltdown", place, WGLiveEventKind.Hazard, WGLiveEventUrgency.Urgent, lasts);
 
                 continue;
             }
@@ -95,7 +95,7 @@ public sealed partial class WGHazardEventSystem : EntitySystem
             _hot[uid] = now;
             var detail = Loc.GetString("wg-live-event-reactor-detail", ("place", place), ("temperature", (int) reactor.Temperature));
             var urgency = reactor.Temperature >= reactor.ReactorFireTemp ? WGLiveEventUrgency.Urgent : WGLiveEventUrgency.Notable;
-            _people.Report(xform.GridUid, $"reactor:{uid}", uid, "wg-live-event-reactor", detail, urgency, lasts);
+            _people.Report(xform.GridUid, $"reactor:{uid}", uid, "wg-live-event-reactor", detail, WGLiveEventKind.Hazard, urgency, lasts);
         }
     }
 
@@ -110,7 +110,8 @@ public sealed partial class WGHazardEventSystem : EntitySystem
                 continue;
 
             var detail = Loc.GetString("wg-live-event-breach-detail", ("ship", _people.GridName(grid)), ("count", _people.CountAboard(grid)));
-            _people.Report(grid, $"breach:{grid}", grid, "wg-live-event-breach", detail, WGLiveEventUrgency.Notable, BreachLasts);
+            _people.Report(grid, $"breach:{grid}", grid, "wg-live-event-breach", detail, WGLiveEventKind.Hazard, WGLiveEventUrgency.Notable, BreachLasts,
+                stakes: new WGLiveEventStakes(People: _people.CountAboard(grid)));
         }
     }
 
@@ -132,7 +133,8 @@ public sealed partial class WGHazardEventSystem : EntitySystem
         foreach (var (maw, victims) in _caught)
         {
             var detail = Loc.GetString("wg-live-event-sand-maw-detail", ("count", victims.Count), ("name", Identity.Name(victims[0], EntityManager)));
-            _people.Report(null, $"sand-maw:{maw}", maw, "wg-live-event-sand-maw", detail, WGLiveEventUrgency.Urgent, lasts, victims[0]);
+            _people.Report(null, $"sand-maw:{maw}", maw, "wg-live-event-sand-maw", detail, WGLiveEventKind.Casualty, WGLiveEventUrgency.Urgent, lasts, victims[0],
+                new WGLiveEventStakes(Downed: victims.Count));
         }
     }
 }

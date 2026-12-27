@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.PlanetPois;
+using Content.Server._WG.TradeGoods.Components;
+using Content.Server._WG.VgContracts;
 using Content.Shared._WG.GhostEvents;
 using Content.Shared.GameTicking;
 using Robust.Shared.Configuration;
@@ -50,13 +52,13 @@ public sealed partial class WGPlaceEventSystem : EntitySystem
         FindGatherings();
         foreach (var (place, (middle, count)) in _best)
         {
-            if (_combat.FightAt(place))
+            if (_combat.FightAt(place) || AlwaysBusy(place))
                 continue;
 
             var detail = middle.Place is { } at
                 ? Loc.GetString("wg-live-event-gathering-detail-place", ("count", count), ("place", _people.PlaceName(at)))
                 : Loc.GetString("wg-live-event-gathering-detail", ("count", count));
-            Report(middle.Grid, $"gathering:{place}", middle.Uid, "wg-live-event-gathering", detail, args.Lasts);
+            Report(middle.Grid, $"gathering:{place}", middle.Uid, "wg-live-event-gathering", detail, count, args.Lasts);
         }
 
         _counts.Clear();
@@ -68,7 +70,7 @@ public sealed partial class WGPlaceEventSystem : EntitySystem
 
         // The busiest of each; the registry would keep the newest instead.
         var busy = _counts
-            .Where(pair => !_best.ContainsKey(pair.Key) && !_combat.FightAt(pair.Key))
+            .Where(pair => !_best.ContainsKey(pair.Key) && !_combat.FightAt(pair.Key) && !AlwaysBusy(pair.Key))
             .OrderByDescending(pair => pair.Value)
             .ThenBy(pair => pair.Key.Id)
             .ToList();
@@ -91,16 +93,23 @@ public sealed partial class WGPlaceEventSystem : EntitySystem
         }
     }
 
-    private void Report(EntityUid? grid, string key, EntityUid target, LocId title, string detail, TimeSpan lasts)
+    private void Report(EntityUid? grid, string key, EntityUid target, LocId title, string detail, int count, TimeSpan lasts)
     {
         _rows.Add(key);
-        _people.Report(grid, key, target, title, detail, WGLiveEventUrgency.Quiet, lasts);
+        _people.Report(grid, key, target, title, detail, WGLiveEventKind.Crowd, WGLiveEventUrgency.Quiet, lasts,
+            stakes: new WGLiveEventStakes(People: count));
     }
 
     private void ReportPlace(EntityUid? grid, string kind, EntityUid place, LocId title, int count, TimeSpan lasts)
     {
         var detail = Loc.GetString("wg-live-event-place-detail", ("place", _people.PlaceName(place)), ("count", count));
-        Report(grid, $"{kind}:{place}", place, title, detail, lasts);
+        Report(grid, $"{kind}:{place}", place, title, detail, count, lasts);
+    }
+
+    /// <summary>Whether a place is one of Caelestinus Central's grids, where a crowd is no news.</summary>
+    private bool AlwaysBusy(EntityUid place)
+    {
+        return CompOrNull<WGTradeStationComponent>(place)?.Id == WGVgContractSystem.Central;
     }
 
     /// <summary>

@@ -165,6 +165,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
                 .OrderByDescending(card => template?.ChatNumber is { } chat && CompOrNull<NanoChatCardComponent>(card)?.Number == chat)
                 .ThenByDescending(card => template?.Key is { } known && CompOrNull<StationRecordKeyStorageComponent>(card)?.Key is { } held && held.Equals(known))
                 .ThenByDescending(card => CompOrNull<StationRecordKeyStorageComponent>(card)?.Key != null)
+                // Of two alike the oldest is the original.
+                .ThenBy(card => card.Id)
                 .First();
             template = Read(source.Value, template);
         }
@@ -278,6 +280,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         var card = owned
             .OrderByDescending(c => template?.ChatNumber is { } chat && CompOrNull<NanoChatCardComponent>(c)?.Number == chat)
             .ThenByDescending(c => CompOrNull<StationRecordKeyStorageComponent>(c)?.Key != null)
+            .ThenBy(c => c.Id)
             .First();
 
         var coordinates = Transform(user).Coordinates;

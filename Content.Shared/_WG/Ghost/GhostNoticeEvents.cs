@@ -21,4 +21,7 @@ public sealed class GhostNoticeEvent : EntityEventArgs
 
     /// <summary>Seconds the chip stays up.</summary>
     public float Duration = 30f;
+
+    /// <summary>When it was sent, in game time.</summary>
+    public TimeSpan SentAt;
 }

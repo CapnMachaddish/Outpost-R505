@@ -1,5 +1,7 @@
 using System.Linq;
+using Content.Server._WG.Ghost;
 using Content.Server._WG.GhostEvents;
+using Content.Shared._WG.Ghost;
 using Content.Shared._WG.GhostEvents;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
@@ -214,6 +216,50 @@ public sealed class WGLiveEventRegistryTest
             {
                 server.CfgMan.SetCVar(WGLiveEventCVars.Enabled, true);
             }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The rows of the auto-observers are shared for a moment, but what hides meanwhile is left out of the next answer.</summary>
+    [Test]
+    public async Task WhatHidesIsLeftOutOfSharedRows()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var events = server.System<WGLiveEventSystem>();
+        var orbit = server.System<GhostOrbitSystem>();
+        var stealth = entMan.System<SharedStealthSystem>();
+        var map = await pair.CreateTestMap();
+
+        // Whatever another test's rows were shared for is over by then.
+        await pair.RunSeconds(3);
+        await server.WaitAssertion(() =>
+        {
+            var hider = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var seen = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var shown = entMan.SpawnAttachedTo(null, map.GridCoords);
+            entMan.EnsureComponent<GhostInterestComponent>(shown);
+            var now = server.Timing.CurTime;
+            var minute = TimeSpan.FromMinutes(1);
+            events.Report("shared-about:1", Event(hider, "about the hider", now), minute);
+            events.Report("shared-names:1", Event(seen, "names the hider", now) with { Other = hider }, minute);
+            events.Report("shared-seen:1", Event(seen, "seen", now), minute);
+            Assert.That(Keys(), Is.EquivalentTo(new[] { "shared-about:1", "shared-names:1", "shared-seen:1" }));
+
+            entMan.EnsureComponent<StealthComponent>(hider);
+            stealth.SetVisibility(hider, -1f);
+            Assert.That(Keys(), Is.EqualTo(new[] { "shared-seen:1" }), "Shared rows give away somebody who has hidden.");
+
+            // The same goes for what is listed by its component.
+            var interest = orbit.WatchRows(false).Count(row => row.Entity == entMan.GetNetEntity(shown));
+            Assert.That(interest, Is.EqualTo(1));
+            entMan.EnsureComponent<StealthComponent>(shown);
+            stealth.SetVisibility(shown, -1f);
+            Assert.That(orbit.WatchRows(false).Any(row => row.Entity == entMan.GetNetEntity(shown)), Is.False, "It gives away an interest that has hidden.");
+
+            string[] Keys() => orbit.WatchRows(false).Select(row => row.Key).Where(key => key.StartsWith("shared-")).ToArray();
         });
 
         await pair.CleanReturnAsync();

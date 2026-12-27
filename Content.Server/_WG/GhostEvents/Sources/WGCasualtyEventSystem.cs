@@ -109,7 +109,8 @@ public sealed partial class WGCasualtyEventSystem : EntitySystem
             }
 
             var detail = Loc.GetString("wg-live-event-last-alive-detail", ("ship", _people.GridName(ship)), ("count", deaths));
-            _people.Report(ship, key, ship, "wg-live-event-last-alive", detail, WGLiveEventUrgency.Urgent, lasts);
+            _people.Report(ship, key, ship, "wg-live-event-last-alive", detail, WGLiveEventKind.Casualty, WGLiveEventUrgency.Urgent, lasts,
+                stakes: new WGLiveEventStakes(People: 1, Downed: deaths));
         }
     }
 
@@ -182,7 +183,8 @@ public sealed partial class WGCasualtyEventSystem : EntitySystem
 
             var detail = Loc.GetString(dead ? "wg-live-event-operation-detail-dead" : "wg-live-event-operation-detail-critical",
                 ("name", Identity.Name(patient, EntityManager)));
-            _people.Report(Transform(patient).GridUid, OperationKey(patient), patient, "wg-live-event-operation", detail, WGLiveEventUrgency.Notable, lasts);
+            _people.Report(Transform(patient).GridUid, OperationKey(patient), patient, "wg-live-event-operation", detail, WGLiveEventKind.Casualty, WGLiveEventUrgency.Notable,
+                lasts, stakes: new WGLiveEventStakes(People: 1, Downed: 1));
         }
 
         foreach (var patient in _over)

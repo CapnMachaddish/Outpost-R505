@@ -5,6 +5,7 @@ using Content.Shared._WG.Ghost;
 using Content.Shared._WG.Warheads;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Chat;
+using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Robust.Server.Player;
 using Robust.Shared.Network;
@@ -38,6 +39,9 @@ public sealed partial class GhostNoticeSystem : EntitySystem
 
     private const int RecentCount = 32;
 
+    /// <summary>How far back a ghost who opens the menu is told of what they missed.</summary>
+    private static readonly TimeSpan MissedAge = TimeSpan.FromMinutes(10);
+
     private readonly Dictionary<(EntityUid, string), TimeSpan> _lastSent = new();
     private readonly HashSet<EntityUid> _bursting = new();
     private readonly List<GhostNoticeEvent> _recent = new();
@@ -52,6 +56,20 @@ public sealed partial class GhostNoticeSystem : EntitySystem
         SubscribeLocalEvent<XenoParasiteInfectEvent>(OnInfected);
         SubscribeLocalEvent<WGWarheadArmedEvent>(OnWarheadArmed);
         SubscribeLocalEvent<WGLatticeBreachEvent>(OnBreach);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _recent.Clear());
+    }
+
+    /// <summary>The notices of the last few minutes whose source is still there, oldest first.</summary>
+    public List<GhostNoticeEvent> Missed()
+    {
+        var missed = new List<GhostNoticeEvent>();
+        foreach (var notice in _recent)
+        {
+            if (_timing.CurTime - notice.SentAt <= MissedAge && TryGetEntity(notice.Source, out var source) && !TerminatingOrDeleted(source))
+                missed.Add(notice);
+        }
+
+        return missed;
     }
 
     /// <summary>Tells every ghost about <paramref name="source"/>, unless the same notice about it went out just now.</summary>
@@ -71,11 +89,6 @@ public sealed partial class GhostNoticeSystem : EntitySystem
                 ghosts.Add(session.Channel);
         }
 
-        // Nobody saw it, so a repeat inside the window still goes out.
-        if (ghosts.Count == 0)
-            return;
-
-        _lastSent[(source, text)] = now;
         var title = Loc.GetString($"wg-ghost-notice-title-{kind.ToString().ToLowerInvariant()}");
         var color = KindColor(kind);
         var ev = new GhostNoticeEvent
@@ -86,11 +99,20 @@ public sealed partial class GhostNoticeSystem : EntitySystem
             Prototype = MetaData(source).EntityPrototype?.ID,
             Color = color,
             Duration = seconds,
+            SentAt = now,
         };
 
+        // Kept even when no ghost is there to see it, for whoever dies next.
+        _recent.RemoveAll(known => known.Source == ev.Source && known.Text == text);
         _recent.Add(ev);
         if (_recent.Count > RecentCount)
             _recent.RemoveAt(0);
+
+        // Nobody saw it, so a repeat inside the window still goes out.
+        if (ghosts.Count == 0)
+            return;
+
+        _lastSent[(source, text)] = now;
 
         foreach (var channel in ghosts)
             RaiseNetworkEvent(ev, channel);

@@ -16,7 +16,8 @@ Client controls other Wolfgate UI is built from.
   the page when it is at its top or bottom, so the page never gets stuck behind it (the marking pickers use it).
 - Window pop-out: `WindowPopoutUIController` puts a button next to the close button of every in-game window, and
   `WolfgatePopoutButton` moves the window into a `WolfgatePopoutWindow`, its own OS window, so players can put it on
-  another monitor. No window has to opt in; `wg.ui_window_popout` switches it off.
+  another monitor. No window has to opt in; `wg.ui_window_popout` switches it off. A window with a title bar of its own can put
+  a `WolfgatePopoutButton` there that calls `Toggle`, and name its OS window with `IWGPopoutTitle`, as the ghost menu does.
 - Header buttons: the close, help and pop-out textures are 22 px, which filled or overran the header strip's inner
   band. On every FancyWindow and DefaultWindow, `WGWindowHeaderButtons` (called by the pop-out controller as each
   window opens) draws them at 15 px with 2 px clear above and below. A FancyWindow's title row overlays the strip
@@ -62,6 +63,7 @@ Client controls other Wolfgate UI is built from.
 - [`Content.Client/_WG/UserInterface/Wheels/ActionUIController.Wheels.cs`](Wheels/ActionUIController.Wheels.cs)
 - [`Content.Client/_WG/UserInterface/Wheels/WGWheelPlacement.cs`](Wheels/WGWheelPlacement.cs)
 - [`Content.Client/_WG/UserInterface/WindowHeader/WGWindowHeaderButtons.cs`](WindowHeader/WGWindowHeaderButtons.cs)
+- [`Content.Client/_WG/UserInterface/WindowPopout/IWGPopoutTitle.cs`](WindowPopout/IWGPopoutTitle.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WindowPopoutUIController.cs`](WindowPopout/WindowPopoutUIController.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WolfgatePopoutButton.cs`](WindowPopout/WolfgatePopoutButton.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WolfgatePopoutWindow.cs`](WindowPopout/WolfgatePopoutWindow.cs)

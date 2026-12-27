@@ -1332,7 +1332,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
     }
 
     /// <summary>Whether a snapshot entity is gone, or its original drifts in space, is a gun lying loose aboard or sits on debris of the ship.</summary>
-    private bool IsMissing(EntityUid ship, ShipRepairEntitySpecifier spec)
+    public bool IsMissing(EntityUid ship, ShipRepairEntitySpecifier spec)
     {
         if (!TryGetOriginal(spec, out var original))
             return true;

@@ -47,6 +47,7 @@ public sealed partial class WGInterfaceTab : Control
         Control.AddOptionCheckBox(WolfgateCVars.RadarSmartTags, RadarSmartTagsCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarIconsOnly, RadarIconsOnlyCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarHoverReveal, RadarHoverRevealCheckBox);
+        WgAddGhostMenuOptions();
 
         Control.AddOptionDropDown(
             WGSuitSensorCVars.AtSpawn,

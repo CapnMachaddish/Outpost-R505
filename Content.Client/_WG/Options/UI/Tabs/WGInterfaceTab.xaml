@@ -26,6 +26,15 @@
                 <CheckBox Name="RadarSmartTagsCheckBox" Text="{Loc 'ui-options-wg-radar-smart-tags'}" />
                 <CheckBox Name="RadarIconsOnlyCheckBox" Text="{Loc 'ui-options-wg-radar-icons-only'}" />
                 <CheckBox Name="RadarHoverRevealCheckBox" Text="{Loc 'ui-options-wg-radar-hover-reveal'}" />
+                <Label Text="{Loc 'wg-ghost-menu-options-section'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionSlider Name="GhostMenuTextSlider" Title="{Loc 'wg-ghost-menu-text-size'}" />
+                <ui:OptionSlider Name="GhostMenuIconSlider" Title="{Loc 'wg-ghost-menu-icon-size'}" />
+                <ui:OptionSlider Name="GhostMenuSpacingSlider" Title="{Loc 'wg-ghost-menu-spacing'}" />
+                <ui:OptionSlider Name="GhostMenuColumnsSlider" Title="{Loc 'wg-ghost-menu-list-columns'}" ToolTip="{Loc 'wg-ghost-menu-list-columns-note'}" MouseFilter="Pass" />
+                <ui:OptionDropDown Name="GhostMenuAfterWarpDropDown" Title="{Loc 'wg-ghost-menu-after-warp'}" ToolTip="{Loc 'wg-ghost-menu-after-warp-tooltip'}" MouseFilter="Pass" />
+                <CheckBox Name="GhostMenuKeepOpenCheckBox" Text="{Loc 'wg-ghost-menu-keep-open'}" />
+                <ui:OptionDropDown Name="GhostMenuNextDropDown" Title="{Loc 'wg-ghost-menu-next'}" ToolTip="{Loc 'wg-ghost-menu-next-tooltip'}" MouseFilter="Pass" />
+                <ui:OptionDropDown Name="GhostMenuPlanetsDropDown" Title="{Loc 'wg-ghost-menu-planets'}" ToolTip="{Loc 'wg-ghost-menu-planets-tooltip'}" MouseFilter="Pass" />
                 <Label Text="{Loc 'ui-options-wg-medical'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="SuitSensorsDropDown" Title="{Loc 'wg-suit-sensors-option'}" ToolTip="{Loc 'wg-suit-sensors-option-tooltip'}" MouseFilter="Pass" />
                 <CheckBox Name="CritHeartbeatCheckBox" Text="{Loc 'ui-options-wg-crit-heartbeat'}" />
