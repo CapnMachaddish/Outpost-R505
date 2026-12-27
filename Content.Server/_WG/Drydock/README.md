@@ -524,7 +524,9 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml): build cost the drydock prices the reactor's rebuild and salvage from
 - [`Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml): scrap derelicts are salvage, so drydocks may break them up
 - [`Resources/Prototypes/Catalog/Cargo/cargo_engines.yml`](../../../Resources/Prototypes/Catalog/Cargo/cargo_engines.yml): above the ~10k a drydock break pays for the controller, mostly its fissile; was 6000
+- [`Resources/Prototypes/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/Entities/Structures/Power/apc.yml): an APC built by hand or RCD is recorded and rebuilt like the basic APC
 - [`Resources/Prototypes/Entities/Structures/Power/Generation/ame.yml`](../../../Resources/Prototypes/Entities/Structures/Power/Generation/ame.yml): build cost the drydock prices the controller's rebuild and salvage from
+- [`Resources/Prototypes/Entities/Structures/Power/substation.yml`](../../../Resources/Prototypes/Entities/Structures/Power/substation.yml): a wall substation built by hand is recorded and rebuilt like the basic one
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/ame_shielding.yml`](../../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/ame_shielding.yml): build cost the drydock prices the shielding's rebuild and salvage from; no recipe uses it
 - [`Resources/Prototypes/Recipes/Lathes/Packs/science.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/science.yml): extra cranes for ships sold with a mobile drydock
 - [`Resources/Prototypes/Research/industrial.yml`](../../../Resources/Prototypes/Research/industrial.yml): extra cranes for ships sold with a mobile drydock

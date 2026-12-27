@@ -24,6 +24,8 @@ another machine species in, give its mob the component and add it to `WGHelmPort
 
 - The mind never leaves the body. Its eye targets a viewer (`WGHelmEye`), `StationAiOverlay` gives it an AI's camera sight and reach, and
   `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
+- The seat stops the body from moving, and a relayed mover copies that. `WgRelayCanMove` leaves the seat out for the view, which stops only
+  while the body is unconscious, stunned or frozen by an admin.
 - It can click doors, air alarms and APCs (`MayTouch`), and has verbs for bolts and lights. APC windows are read only. No console, turret or
   gunnery is on the list. Bolts need the card to open that door, and a door set to Sealed stays as it is. Each change is in the admin log.
 - What it says aloud comes from the PA speaker nearest to its view. Whispers stay at the body.
@@ -52,6 +54,7 @@ Tests: `HelmLinkTest`.
 ### Shared
 
 - [`Content.Shared/_WG/HelmLink/SharedInteractionSystem.HelmLink.cs`](../../../Content.Shared/_WG/HelmLink/SharedInteractionSystem.HelmLink.cs)
+- [`Content.Shared/_WG/HelmLink/SharedMoverController.HelmLink.cs`](../../../Content.Shared/_WG/HelmLink/SharedMoverController.HelmLink.cs)
 - [`Content.Shared/_WG/HelmLink/SharedWGHelmLinkSystem.cs`](../../../Content.Shared/_WG/HelmLink/SharedWGHelmLinkSystem.cs)
 - [`Content.Shared/_WG/HelmLink/WGHelmLinkComponents.cs`](../../../Content.Shared/_WG/HelmLink/WGHelmLinkComponents.cs)
 
@@ -82,6 +85,7 @@ Tests: `HelmLinkTest`.
 ## Non-modular edits
 
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): a click through a ship's cameras touches nothing
+- [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs): a seat holds the body of someone plugged into a helm, not their view
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): can plug into a ship's helm, paid for out of its cell
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): can plug into a ship's helm; its own draw goes on, and it pays nothing more
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml): can plug into a ship's helm, and comes back dazed

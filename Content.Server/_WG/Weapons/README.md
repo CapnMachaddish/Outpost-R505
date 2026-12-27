@@ -16,6 +16,9 @@ cell-fed Svalinn win a shot back every 4 to 6 seconds once they've been idle for
 wounds (`BurnWound` pain 1.2 a point of severity, in Wolfmed's markers). The standard pulse rifle hits a little harder:
 `RiflePulse`, which the mech pulse gun shares, deals Heat 29.
 
+A ship gun's beam passes through its own ship and everything aboard, as its shells do (`WGOwnHullBeamSystem`). A beam
+reflected off another grid can still hit the ship that fired it.
+
 Ship guns sold or dropped as flatpacks can be unwrenched again: the Rubicon (`WeaponTurretM220`) and the M381 Charon
 reload variant (`WeaponTurretCharonReload`) inherit the anchorable artillery bases (30 s to wrench) instead of
 upstream's unanchorable ones, so a gun unpacked onto a hardpoint isn't stuck there. With those bases both now count
@@ -143,6 +146,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs`](Ranged/Systems/GunSystem.Prediction.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/GunSystem.WGGunshotAudio.cs`](Ranged/Systems/GunSystem.WGGunshotAudio.cs)
 - [`Content.Server/_WG/Weapons/Ranged/Systems/WGLoaderAutoFeedSystem.cs`](Ranged/Systems/WGLoaderAutoFeedSystem.cs)
+- [`Content.Server/_WG/Weapons/Ranged/Systems/WGShipGunBeamSystem.cs`](Ranged/Systems/WGShipGunBeamSystem.cs)
 - [`Content.Server/_WG/Weapons/WGLooseShipGunSystem.cs`](WGLooseShipGunSystem.cs)
 
 ### Shared
@@ -151,10 +155,12 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Events/WGOwnHullBeamEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGOwnHullBeamEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoBox.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/WGOwnHullBeamSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGOwnHullBeamSystem.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
 - [`Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/WGHeldGunSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs`](../../../Content.Shared/_WG/Weapons/WGShipGunFreedDoAfterEvent.cs)
@@ -185,6 +191,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/ShipGunBeamOwnHullTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShipGunBeamOwnHullTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShotBehindShooterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShotBehindShooterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs)
@@ -357,9 +364,12 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - a gun deleted in someone's hand refreshes on the way out and can't take components
 - [`Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs`](../../../Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs): a gun that inherits the exemption can switch it off, as a child can't drop a component
 - [`Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs`](../../../Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs)
+  - a ship gun's beam passes through its own ship
   - the shooter's client draws the split beams too
   - the beam is done once traced; this was leaking an entity per split beam
-- [`Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanMultiRaycastSystem.cs`](../../../Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanMultiRaycastSystem.cs): the client predicts the beam only; damage, stun and reflections stay server-side
+- [`Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanMultiRaycastSystem.cs`](../../../Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanMultiRaycastSystem.cs)
+  - a ship gun's beam passes through its own ship
+  - the client predicts the beam only; damage, stun and reflections stay server-side
 - [`Content.Shared/_RMC14/Random/Xoroshiro64S.cs`](../../../Content.Shared/_RMC14/Random/Xoroshiro64S.cs): Math.Abs(int.MinValue) throws, and folding negatives biased the low half of the range
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../../Content.Shared/Blocking/BlockingSystem.User.cs): a gun can inherit the exemption and have it switched off
 - [`Content.Shared/Projectiles/SharedProjectileSystem.cs`](../../../Content.Shared/Projectiles/SharedProjectileSystem.cs)
@@ -371,6 +381,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs`](../../../Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs): predicted hitscan
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs)
   - a chained beam passes through its shooter and the targets it already hit
+  - a ship gun's beam passes through its own ship
   - the client predicts the beam only; damage, stun and reflections stay server-side
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanBasicVisualsSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanBasicVisualsSystem.cs)
   - predicted hitscan beams

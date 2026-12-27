@@ -16,6 +16,8 @@ using Content.Shared._WG.ShipAccess;
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Administration;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.APC;
 using Content.Shared.Buckle;
 using Content.Shared.Damage;
@@ -26,6 +28,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StationAi;
 using Content.Shared.Stunnable;
@@ -33,6 +36,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Wires;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.UnitTesting.Pool;
@@ -283,6 +287,74 @@ public sealed class HelmLinkTest : WolfmedGameTest
         });
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(SEntMan.EntityExists(eye), Is.False));
+    }
+
+    /// <summary>The movement keys move the view and not the body, which its seat holds.</summary>
+    [Test]
+    public async Task ViewMovesTest()
+    {
+        await StartLinked();
+        var seat = Vector2.Zero;
+        await Server.WaitPost(() => seat = SEntMan.GetComponent<TransformComponent>(Pilot).LocalPosition);
+        Assert.That(await PushView(), Is.GreaterThan(0.5f), "the view doesn't move.");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<ActionBlockerSystem>().CanMove(Pilot), Is.False, "the body can walk.");
+            Assert.That(SEntMan.GetComponent<TransformComponent>(Pilot).LocalPosition, Is.EqualTo(seat), "the body left its seat.");
+        });
+    }
+
+    /// <summary>What stops the mind, and not only the legs, stops the view too.</summary>
+    [Test]
+    public async Task ViewStopsTest([Values("stunned", "asleep", "frozen")] string how)
+    {
+        await StartLinked();
+        await Server.WaitPost(() =>
+        {
+            switch (how)
+            {
+                case "stunned":
+                    SEntMan.System<SharedStunSystem>().TryStun(Pilot, TimeSpan.FromSeconds(10), true);
+                    break;
+                case "asleep":
+                    SEntMan.EnsureComponent<SleepingComponent>(Pilot);
+                    break;
+                case "frozen":
+                    SEntMan.EnsureComponent<AdminFrozenComponent>(Pilot);
+                    break;
+            }
+        });
+        Assert.That(await PushView(), Is.LessThan(0.1f), "the view moves.");
+    }
+
+    /// <summary>Holds a movement key on the view for half a second, and says how far that took it.</summary>
+    private async Task<float> PushView()
+    {
+        EntityUid eye = default;
+        var start = Vector2.Zero;
+        await Server.WaitPost(() =>
+        {
+            eye = Link.Comp.Eye;
+            start = SEntMan.GetComponent<TransformComponent>(eye).LocalPosition;
+        });
+
+        // The first tick hands the body's state to the view, as in play.
+        await RunTicksSync(2);
+        await Server.WaitPost(() => Hold(true));
+        await RunSeconds(0.5f);
+        var moved = 0f;
+        await Server.WaitPost(() =>
+        {
+            if (!SEntMan.EntityExists(eye))
+                return; // the link ended, as it does within a second of falling asleep
+
+            Hold(false);
+            moved = (SEntMan.GetComponent<TransformComponent>(eye).LocalPosition - start).Length();
+        });
+        return moved;
+
+        void Hold(bool held) => SEntMan.System<SharedMoverController>()
+            .SetVelocityDirection((eye, SEntMan.GetComponent<InputMoverComponent>(eye)), Direction.North, 0, held);
     }
 
     /// <summary>It bolts a door its own card opens, and no other. One the owner sealed stays shut.</summary>

@@ -312,6 +312,11 @@
         type: BatteryBoundUserInterface
   - type: ActivatableUI
     key: enum.BatteryUiKey.Key
+  # WOLFGATE(Drydock) START: a wall substation built by hand is recorded and rebuilt like the basic one
+  - type: ShipRepairable
+    repairTime: 5
+    repairCost: 16
+  # WOLFGATE END
 
 # Substations in use
 

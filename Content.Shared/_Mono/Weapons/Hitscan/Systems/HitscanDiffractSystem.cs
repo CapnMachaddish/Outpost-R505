@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._WG.ShipShields; // WOLFGATE(ShipShields)
+using Content.Shared._WG.Weapons.Ranged.Systems; // WOLFGATE(Weapons)
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
@@ -14,6 +15,7 @@ public sealed partial class HitscanDiffractSystem : EntitySystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGOwnHullBeamSystem _ownHull = default!; // WOLFGATE(Weapons)
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public override void Initialize()
@@ -35,7 +37,7 @@ public sealed partial class HitscanDiffractSystem : EntitySystem
         EntityUid? diffractorEntity = null;
         Vector2 hitPoint = default;
 
-        foreach (var result in diffractCheckResults)
+        foreach (var result in _ownHull.SiftBeam(diffractCheckResults, args.Gun, args.Shooter)) // WOLFGATE(Weapons): a ship gun's beam passes through its own ship
         {
             if (!TryComp<HitscanDiffractTargetComponent>(result.HitEntity, out var target))
                 continue;

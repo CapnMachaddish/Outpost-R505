@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._Mono.Weapons.Hitscan.Components; // WOLFGATE(Weapons)
 using Content.Shared._WG.ShipShields; // WOLFGATE(ShipShields)
+using Content.Shared._WG.Weapons.Ranged.Systems; // WOLFGATE(Weapons)
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Components;
@@ -21,6 +22,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private ISharedAdminLogManager _log = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGOwnHullBeamSystem _ownHull = default!; // WOLFGATE(Weapons)
     [Dependency] private INetManager _net = default!; // WOLFGATE(Weapons)
 
     public override void Initialize()
@@ -44,6 +46,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             rayCastResults = rayCastResults.Where(hit => !jump.IgnoredEntities.Contains(hit.HitEntity));
         // WOLFGATE END
 
+        rayCastResults = _ownHull.SiftBeam(rayCastResults, args.Gun, args.Shooter); // WOLFGATE(Weapons): a ship gun's beam passes through its own ship
         rayCastResults = EntityManager.System<Content.Shared._WG.RaceResomi.ShoulderSeat.WGShoulderPerchRulesSystem>().SiftBeam(rayCastResults, shooter, args.Target); // WOLFGATE(RaceResomi): a beam starts inside whoever rides on its shooter
         var target = args.Target;
         // If you are in a container, use the raycast result
