@@ -34,6 +34,9 @@ public sealed class RollbackCoverageTest
         "wolfgate_ahelp_ticket", "wolfgate_body_rig_sharing_ban", "wolfgate_company_notice",
         "wolfgate_player_position",
 
+        // Counts of what weapons did in fights. No row belongs to a player or says who fought.
+        "wolfgate_balance_fight",
+
         // Chosen in the character editor or the options, and worth nothing.
         "antag", "company_members", "consent_freetext_read_receipt", "consent_settings", "consent_toggle", "job",
         "profile_loadout", "profile_loadout_group", "profile_role_loadout", "trait", "wolfgate_nano_chat_number",

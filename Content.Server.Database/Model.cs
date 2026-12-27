@@ -74,6 +74,7 @@ namespace Content.Server.Database
         // WOLFGATE END
 
         public DbSet<WolfgateGameScore> WolfgateGameScore { get; set; } = null!; // WOLFGATE(GameHub): best level scores
+        public DbSet<WolfgateBalanceFight> WolfgateBalanceFight { get; set; } = null!; // WOLFGATE(BalanceStats): what each weapon did in each round
         public DbSet<WolfgateBankLedger> WolfgateBankLedger { get; set; } = null!; // WOLFGATE(BankLedger): each character's bank history
         public DbSet<WolfgateContractStanding> WolfgateContractStanding { get; set; } = null!; // WOLFGATE(Contracts): standing with contractors
         public DbSet<WolfgateContractStory> WolfgateContractStory { get; set; } = null!; // WOLFGATE(Contracts): how far each character is through each story
@@ -658,6 +659,14 @@ namespace Content.Server.Database
                 .WithMany()
                 .HasForeignKey(n => n.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
+            // WOLFGATE END
+
+            // WOLFGATE(BalanceStats) START: read and rewritten by round, pruned by day
+            modelBuilder.Entity<WolfgateBalanceFight>()
+                .HasIndex(f => f.RoundId);
+
+            modelBuilder.Entity<WolfgateBalanceFight>()
+                .HasIndex(f => f.Day);
             // WOLFGATE END
 
             // WOLFGATE(BankLedger) START: a character's bank history goes with the character, newest first
@@ -2516,6 +2525,65 @@ namespace Content.Server.Database
         public string Note { get; set; } = "";
     }
 
+    // WOLFGATE END
+
+    // WOLFGATE(BalanceStats) START: fight statistics by weapon, with nothing in them that names anyone
+    /// <summary>What one weapon did in one round to one kind of target in one kind of armor.</summary>
+    public class WolfgateBalanceFight
+    {
+        [Key]
+        public long Id { get; set; }
+
+        public int RoundId { get; set; }
+
+        /// <summary>The UTC day the round's first fight was on. Rows are deleted by it.</summary>
+        public DateTime Day { get; set; }
+
+        /// <summary>Prototype of the gun, blade, grenade or, for claws and fists, the attacker.</summary>
+        [Required, MaxLength(128)]
+        public string Weapon { get; set; } = "";
+
+        /// <summary>Prototype of the bullet, beam or round, or empty.</summary>
+        [Required, MaxLength(128)]
+        public string Ammo { get; set; } = "";
+
+        /// <summary>"melee", "natural", "gun", "hitscan", "thrown", "explosion", "shipgun" or "other".</summary>
+        [Required, MaxLength(16)]
+        public string Kind { get; set; } = "";
+
+        /// <summary>"player", "npc" or "mob".</summary>
+        [Required, MaxLength(16)]
+        public string TargetKind { get; set; } = "";
+
+        /// <summary>Prototype in the target's outer clothing slot, or empty.</summary>
+        [Required, MaxLength(128)]
+        public string TargetOuter { get; set; } = "";
+
+        /// <summary>Whether that is a hardsuit or a modsuit.</summary>
+        public bool TargetHardsuit { get; set; }
+
+        /// <summary>"player", "npc" or "other", such as a turret, a mine or nobody.</summary>
+        [Required, MaxLength(16)]
+        public string AttackerKind { get; set; } = "";
+
+        /// <summary>Species of a humanoid attacker, "Rare" when too few players of it fought, or empty.</summary>
+        [Required, MaxLength(64)]
+        public string AttackerSpecies { get; set; } = "";
+
+        /// <summary>Whether attacker and target were on the same side.</summary>
+        public bool Friendly { get; set; }
+
+        public int Hits { get; set; }
+
+        /// <summary>Damage dealt after armor.</summary>
+        public double Damage { get; set; }
+
+        /// <summary>Targets this weapon put down.</summary>
+        public int Downs { get; set; }
+
+        /// <summary>Targets this weapon killed.</summary>
+        public int Kills { get; set; }
+    }
     // WOLFGATE END
 
     // WOLFGATE(BankLedger) START: one movement of credits in or out of a character's bank account

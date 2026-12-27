@@ -2024,6 +2024,99 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wolfgate_ahelp_ticket", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateBalanceFight", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("wolfgate_balance_fight_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Ammo")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("ammo");
+
+                    b.Property<string>("AttackerKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("attacker_kind");
+
+                    b.Property<string>("AttackerSpecies")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("attacker_species");
+
+                    b.Property<double>("Damage")
+                        .HasColumnType("double precision")
+                        .HasColumnName("damage");
+
+                    b.Property<DateTime>("Day")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Downs")
+                        .HasColumnType("integer")
+                        .HasColumnName("downs");
+
+                    b.Property<bool>("Friendly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("friendly");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("integer")
+                        .HasColumnName("hits");
+
+                    b.Property<int>("Kills")
+                        .HasColumnType("integer")
+                        .HasColumnName("kills");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<bool>("TargetHardsuit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("target_hardsuit");
+
+                    b.Property<string>("TargetKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("target_kind");
+
+                    b.Property<string>("TargetOuter")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("target_outer");
+
+                    b.Property<string>("Weapon")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("weapon");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_balance_fight");
+
+                    b.HasIndex("Day");
+
+                    b.HasIndex("RoundId");
+
+                    b.ToTable("wolfgate_balance_fight", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateBankLedger", b =>
                 {
                     b.Property<int>("Id")

@@ -1,3 +1,4 @@
+using Content.Server._WG.BalanceStats;
 using Content.Server._WG.BodyRig;
 using Content.Shared._Onyx.Targeting;
 using Content.Shared._Onyx.Wounds;
@@ -24,6 +25,7 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private WolfmedBodySystem _wolfBody = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private WGFightStatsSystem _fights = default!;
 
     /// <summary>Test seam: replaces every blast dismemberment roll with this value.</summary>
     public float? ForcedRoll;
@@ -57,6 +59,7 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
             woundSeverityMultiplier: _multiplier,
             originFlag: DamageableSystem.DamageOriginFlag.Explosion);
 
+        _fights.MarkBlast(entity);
         if (applied)
             TryBlastDismember(entity, damage);
 

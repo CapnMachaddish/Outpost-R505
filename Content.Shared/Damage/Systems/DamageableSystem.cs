@@ -275,8 +275,11 @@ namespace Content.Shared.Damage
             // WOLFGATE(Wolfmed) START: D27, Wolfmed routing applies the damage itself and reports it here.
             // Every other cancelling handler leaves Applied null, so it still returns null.
             if (before.Cancelled)
+            {
+                WGReportHit(uid.Value, before.Applied, origin, tool); // WOLFGATE(BalanceStats): what the hit did to a body with wounds
                 // return null;
                 return before.Applied;
+            }
             // WOLFGATE END
 
             // Shitmed Change Start
@@ -367,6 +370,7 @@ namespace Content.Shared.Damage
             if (delta.DamageDict.Count > 0)
                 DamageChanged(uid.Value, damageable, delta, interruptsDoAfters, origin, canSever); // Shitmed Change
 
+            WGReportHit(uid.Value, delta, origin, tool); // WOLFGATE(BalanceStats): what the hit did
             return delta;
         }
 
