@@ -2,6 +2,7 @@ using Content.Shared.Chat;
 using Content.Shared.Tools;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates; // WOLFGATE(BuiltInRadio)
 using Content.Shared._WG.EngineCompat;
 
 namespace Content.Shared.Radio.Components;
@@ -9,7 +10,7 @@ namespace Content.Shared.Radio.Components;
 /// <summary>
 ///     This component is by entities that can contain encryption keys
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState] // WOLFGATE(BuiltInRadio): a body given a key holder in play has it on the client too
 public sealed partial class EncryptionKeyHolderComponent : Component
 {
     /// <summary>
@@ -45,7 +46,7 @@ public sealed partial class EncryptionKeyHolderComponent : Component
     /// <summary>
     ///     Combined set of radio channels provided by all contained keys.
     /// </summary>
-    [ViewVariables]
+    [ViewVariables, AutoNetworkedField] // WOLFGATE(BuiltInRadio): the chat box lists them
     public HashSet<string> Channels = new();
 
     /// <summary>

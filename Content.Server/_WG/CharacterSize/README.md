@@ -131,6 +131,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CharacterSize/CarriedDeletedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CarriedDeletedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs)
@@ -174,8 +175,10 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs): a large body and attack modes adjust reach
 - [`Content.Server/_EE/Carrying/CarryingSystem.cs`](../../_EE/Carrying/CarryingSystem.cs)
   - volunteer to support a lift
+  - a deleted patient frees its carrier
   - letting go of someone dragged by the other hand left the carried one inside the carrier
   - not whoever the other hand drags
+  - a carrier whose patient was deleted could never carry again
   - a rescuer can leave during the pickup
   - include powered suits and a second rescuer
   - a much larger carrier uses one hand

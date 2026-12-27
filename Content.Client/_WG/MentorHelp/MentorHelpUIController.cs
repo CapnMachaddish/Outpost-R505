@@ -12,11 +12,11 @@ using Content.Client._WG.MentorObserve;
 using Robust.Shared.Prototypes;
 using Content.Shared.Administration;
 using JetBrains.Annotations;
+using Robust.Client.Audio;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Player;
@@ -40,7 +40,7 @@ public sealed partial class MentorHelpUIController : UIController,
 
     private static readonly SoundSpecifier AlertSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
 
-    [UISystemDependency] private SharedAudioSystem? _audio = default!;
+    [UISystemDependency] private AudioSystem? _audio = default!;
 
     private WGClientMentorHelpSystem? _help;
     private WGClientMentorSystem? _mentors;

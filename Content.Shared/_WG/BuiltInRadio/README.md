@@ -20,13 +20,18 @@ channels. The shortband key left the loadout menu, but still exists for intercom
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/BuiltInRadio/BuiltInRadioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BuiltInRadio/BuiltInRadioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BuiltInRadio/SyntheticLoadoutKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BuiltInRadio/SyntheticLoadoutKeysTest.cs)
 
 ## Non-modular edits
 
 - [`Content.IntegrationTests/Tests/EncryptionKeys/RemoveEncryptionKeys.cs`](../../../Content.IntegrationTests/Tests/EncryptionKeys/RemoveEncryptionKeys.cs): built-in shortband counts too
+- [`Content.Server/_Mono/LoadoutEncryptionKeySlottingSystem.cs`](../../../Content.Server/_Mono/LoadoutEncryptionKeySlottingSystem.cs): the key spawner empties the body's key holder, so the loadout's keys go in after it
 - [`Content.Server/Radio/EntitySystems/HeadsetSystem.cs`](../../../Content.Server/Radio/EntitySystems/HeadsetSystem.cs): a headset on a map being edited stays as its prototype has it, whatever is built in
+- [`Content.Shared/Radio/Components/EncryptionKeyHolderComponent.cs`](../../Radio/Components/EncryptionKeyHolderComponent.cs)
+  - a body given a key holder in play has it on the client too
+  - the chat box lists them
 - [`Content.Shared/Radio/EntitySystems/EncryptionKeySystem.cs`](../../Radio/EntitySystems/EncryptionKeySystem.cs)
-  - channels the radio has without a key
+  - channels the radio has without a key, and the list sent to the client
   - someone whose own body holds the keys always sees their channels
   - a keyless radio still lists its built-in channels
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): synthetics have shortband

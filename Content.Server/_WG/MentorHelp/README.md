@@ -207,6 +207,7 @@ tinted with the other buttons.
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpSoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpStaffControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpStaffControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpTicketTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpWindowWorkflowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpWindowWorkflowTest.cs)

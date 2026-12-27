@@ -16,6 +16,7 @@ medical officer's hardsuit's.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
 
 ### Localization
