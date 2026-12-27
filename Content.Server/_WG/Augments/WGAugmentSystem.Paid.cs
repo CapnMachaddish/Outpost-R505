@@ -389,6 +389,12 @@ public sealed partial class WGAugmentSystem
         return task;
     }
 
+    /// <summary>Runs another system's write to a player's profiles in turn with the augments' own. It logs its own failure.</summary>
+    internal Task QueueProfileWrite(NetUserId user, Func<Task> write)
+    {
+        return Queued(user, write);
+    }
+
     private static async Task After(Task previous, Func<Task> write)
     {
         // Every queued write logs its own failure.

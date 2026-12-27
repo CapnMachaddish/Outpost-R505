@@ -739,6 +739,12 @@
     layers:
     - state: service
     - state: icon-musique
+  # WOLFGATE(CyborgModules) START: any type can fit it
+  - type: Tag
+    tags:
+    - BorgModuleService
+    - BorgModuleGeneric
+  # WOLFGATE END
   - type: ItemBorgModule
     moduleId: Music # Frontier
     items:
@@ -812,6 +818,12 @@
     layers:
     - state: service
     - state: icon-clown
+  # WOLFGATE(CyborgModules) START: any type can fit it
+  - type: Tag
+    tags:
+    - BorgModuleService
+    - BorgModuleGeneric
+  # WOLFGATE END
   - type: ItemBorgModule
     moduleId: Clowning # Frontier
     items:

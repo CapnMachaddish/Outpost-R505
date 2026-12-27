@@ -3,6 +3,7 @@ using System.Text;
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CyborgModules;
 using Content.Shared._WG.LegStyle;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Prototypes;
@@ -809,6 +810,10 @@ public static class WGAugmentRules
         foreach (var entry in stored.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var fields = entry.Split(FieldSeparator);
+            // A cyborg module is stored beside the augments but is none of them.
+            if (fields[0] == WGCyborgModuleRules.Entry)
+                continue;
+
             if (!foundOnly || fields.Length > 1 && fields[1] == FoundEntry)
                 unlocks.Add(fields[0]);
         }

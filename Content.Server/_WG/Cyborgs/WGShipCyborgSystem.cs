@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.CyborgModules;
 using Content.Server._WG.ShipCommand;
 using Content.Server.Cargo.Systems;
 using Content.Server.Hands.Systems;
@@ -20,6 +21,7 @@ public sealed partial class WGShipCyborgSystem : EntitySystem
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private WGBorgIdCardServerSystem _cards = default!;
+    [Dependency] private WGCyborgModuleSystem _modules = default!;
 
     public override void Initialize()
     {
@@ -53,24 +55,31 @@ public sealed partial class WGShipCyborgSystem : EntitySystem
             _borg.InsertModule((ent.Owner, chassis), added);
         }
 
-        if (ent.Comp.Priced is not { } priced)
+        if (ent.Comp.Priced is { } priced)
+        {
+            foreach (var module in chassis.ModuleContainer.ContainedEntities)
+            {
+                if (Prototype(module)?.ID is { } id && !priced.Contains(id))
+                    Unprice(module, ent);
+            }
+        }
+
+        // The modules its AI's player bought go in the slots that are left.
+        _modules.FillShipCyborg(ent);
+    }
+
+    /// <summary>Makes a module just put in a cyborg, and the tools it makes, add nothing to what the ship sells for.</summary>
+    public void Unprice(EntityUid module, EntityUid chassis)
+    {
+        var unpriced = EnsureComp<WGUnpricedBorgModuleComponent>(module);
+        TakeOffPrice(module);
+        if (CompOrNull<BorgChassisComponent>(chassis)?.SelectedModule != module)
             return;
 
-        foreach (var module in chassis.ModuleContainer.ContainedEntities)
-        {
-            if (Prototype(module)?.ID is not { } id || priced.Contains(id))
-                continue;
-
-            var unpriced = EnsureComp<WGUnpricedBorgModuleComponent>(module);
-            TakeOffPrice(module);
-            if (chassis.SelectedModule != module)
-                continue;
-
-            unpriced.ToolsDone = true;
-            // Everything in hand came with the module just now.
-            foreach (var held in _hands.EnumerateHeld(ent))
-                TakeOffPrice(held);
-        }
+        unpriced.ToolsDone = true;
+        // Everything in hand came with the module just now.
+        foreach (var held in _hands.EnumerateHeld(chassis))
+            TakeOffPrice(held);
     }
 
     private void OnModuleSelected(Entity<WGUnpricedBorgModuleComponent> ent, ref BorgModuleSelectedEvent args)

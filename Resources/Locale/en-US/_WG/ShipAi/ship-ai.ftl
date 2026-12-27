@@ -1,5 +1,5 @@
 wg-ship-ai-job = Ship AI
-wg-ship-ai-job-description = Be the AI in your crew's ship. Fly it, fire its guns, work its doors and drive its cyborg.
+wg-ship-ai-job-description = Be the AI in your crew's ship. Fly it, fire its guns, work its doors and drive its cyborg. The cyborg starts with the modules you bought on the Cyborg Modules page, in the Augments tab of your character.
 wg-ship-ai-job-supervisors = the ship's owner. On your own ship, nobody
 
 wg-ship-ai-sell-verb = Sell Ship

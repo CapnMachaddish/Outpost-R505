@@ -1,6 +1,7 @@
 using Content.Shared._NF.Interaction.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Silicons.Borgs;
+using Content.Shared._WG.CyborgModules;
 using Content.Shared.Access.Components;
 using Content.Shared.Mind.Components;
 using Content.Shared.Silicons.Borgs.Components;
@@ -19,6 +20,10 @@ public sealed partial class SafetyDepositAllowListSystem
     {
         if (!HasComp<BorgModuleComponent>(item))
             return true;
+
+        // A bought start module has an owner already, who can't bank it as well.
+        if (HasComp<WGCyborgModulePaidComponent>(item))
+            return false;
 
         if (TryComp<ItemBorgModuleComponent>(item, out var tools)
             && _container.TryGetContainer(item, tools.ProvidedContainerId, out var provided))

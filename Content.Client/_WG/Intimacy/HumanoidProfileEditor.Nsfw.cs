@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Numerics;
 using Content.Shared._WG.CCVar;
 using Robust.Client.UserInterface.Controls;
 
@@ -14,6 +16,9 @@ public sealed partial class HumanoidProfileEditor
             TabContainer.CurrentTab = 0;
 
         TabContainer.SetTabVisible(index, adult);
+        if (adult && TabContainer.TabsVisible)
+            ForgetTabHeight();
+
         TabContainer.TabsVisible = !adult;
         CreatorTabStrip.Visible = adult;
         CreatorTabStrip.RemoveAllChildren();
@@ -41,6 +46,26 @@ public sealed partial class HumanoidProfileEditor
 
             button.OnPressed += _ => TabContainer.CurrentTab = page;
             CreatorTabStrip.AddChild(button);
+        }
+    }
+
+    /// <summary>
+    /// Has the native tabs measured with none shown. Once hidden, they keep the room they last took, which would stay
+    /// empty under the strip. A window measures the creator as it opens, before the creator hides them.
+    /// </summary>
+    private void ForgetTabHeight()
+    {
+        var shown = TabContainer.Children.Where(page => TabContainer.GetTabVisible(page)).ToList();
+        foreach (var page in shown)
+        {
+            TabContainer.SetTabVisible(page, false);
+        }
+
+        TabContainer.InvalidateMeasure();
+        TabContainer.Measure(Vector2.Max(TabContainer.Size, new Vector2(500, 500)));
+        foreach (var page in shown)
+        {
+            TabContainer.SetTabVisible(page, true);
         }
     }
 

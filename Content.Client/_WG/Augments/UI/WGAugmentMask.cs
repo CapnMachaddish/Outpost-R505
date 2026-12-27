@@ -12,7 +12,7 @@ namespace Content.Client._WG.Augments.UI;
 /// </summary>
 public sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<(int X, int Y)> Pixels, List<UIBox2> Edges)
 {
-    /// <summary>Masks by RSI path and state; null if the state's image couldn't be read.</summary>
+    /// <summary>Masks by RSI path and state; null if the state's image couldn't be read. Locked: tests run several clients at once.</summary>
     private static readonly Dictionary<(ResPath, string), WGAugmentMask?> Cache = new();
 
     /// <summary>The box around the opaque pixels, in sprite pixels; empty if there are none.</summary>
@@ -25,8 +25,11 @@ public sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<(i
     {
         if (state == null)
             return null;
-        if (Cache.TryGetValue((rsi, state), out var cached))
-            return cached;
+        lock (Cache)
+        {
+            if (Cache.TryGetValue((rsi, state), out var cached))
+                return cached;
+        }
 
         WGAugmentMask? mask = null;
         try
@@ -52,7 +55,11 @@ public sealed record WGAugmentMask(int Width, int Height, bool[] Opaque, List<(i
             Logger.GetSawmill("wg.augments").Warning($"Couldn't read {rsi}/{state}.png for the augment creator: {e.Message}");
         }
 
-        Cache[(rsi, state)] = mask;
+        lock (Cache)
+        {
+            Cache[(rsi, state)] = mask;
+        }
+
         return mask;
     }
 

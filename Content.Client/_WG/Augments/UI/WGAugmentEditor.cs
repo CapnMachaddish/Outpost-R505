@@ -7,6 +7,7 @@ using Content.Client.Humanoid;
 using Content.Shared._NF.Bank;
 using Content.Shared._WG.Augments;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CyborgModules;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
@@ -431,7 +432,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         var due = WGAugmentRules.Due(_profile, _proto) + (quote?.Credits ?? 0);
         var refund = given.Sum(sold => sold.Refund);
         var net = due - refund;
-        var after = _profile.BankBalance - net;
+        // The modules on the tab's other page come out of the same account.
+        var after = _profile.BankBalance - net - WGCyborgModuleRules.Net(_profile, _proto);
         _buying.Text = BankSystemExtensions.ToSpesoString(due);
         _refund.Text = Negative(refund);
         _refundRow.Visible = refund > 0;
