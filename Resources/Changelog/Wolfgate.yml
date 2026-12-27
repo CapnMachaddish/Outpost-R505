@@ -18314,3 +18314,28 @@ Entries:
   id: 110156
   time: '2026-12-27T21:22:03.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1491
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Ship and station AIs see their ship's plans in place of camera static.
+        Machine species plugged into a helm do too.
+    - type: Add
+      message: >-
+        AIs see the state of their ship's machines without a camera and can
+        click them. Cut the AI wire or the power to stop it.
+    - type: Add
+      message: >-
+        Doors, consoles, APCs and other machines show an AI people near them as
+        shapes without a name.
+    - type: Add
+      message: The camera or machine an AI looks through glows.
+    - type: Add
+      message: >-
+        Ship owners can mark a door as private, so the ship's machines don't
+        look into the room behind it.
+    - type: Tweak
+      message: AIs no longer hear sounds made by people no camera shows.
+  id: 110157
+  time: '2026-12-27T21:39:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1496
