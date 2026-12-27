@@ -17915,3 +17915,214 @@ Entries:
   id: 110138
   time: '2026-12-27T04:04:51.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1484
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Corpses of wild animals and puddles left on open planet ground disappear
+        after a while with nobody near.
+  id: 110139
+  time: '2026-12-27T05:38:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1456
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added tidy magnets by the cryotubes on Caelestinus Central. Things left
+        on the floor of the hallway or the dressing rooms for a minute end up on
+        the rack at the east end of the hallway. When the rack is full, the
+        least valuable thing on it goes down the disposal.
+    - type: Add
+      message: >-
+        The tidy magnets on Caelestinus Central destroy empty wrappers, bottles
+        and other real trash with a laser.
+    - type: Add
+      message: >-
+        Added the hull tidy magnet, a ship machine that clears junk off the
+        outside of your ship into one pile. Print the board at a circuit
+        imprinter or buy the flatpack.
+    - type: Add
+      message: >-
+        Added Place Tidy Magnet Here and Remove Tidy Magnet to the right-click
+        menu, and Set Drop-Off and Set Disposal Unit to the station magnet's
+        window. They need the Spawn or Mapping flag.
+  id: 110140
+  time: '2026-12-27T05:38:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1466
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Faction Locks panel. It shows each character's lock and sets or clears
+        it, for players who are offline too. Open it from a ticket, the admin
+        menu or with factionlock.
+    - type: Tweak
+      message: >-
+        The faction lock commands complete player names, character slots and
+        factions.
+  id: 110141
+  time: '2026-12-27T05:42:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1469
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A full heal by staff now also closes an open surgery, empties the
+        stomach, takes out arrows and knives, and switches cybernetics back on
+        after an EMP.
+    - type: Fix
+      message: >-
+        Refill Internals Oxygen, Nitrogen and Plasma fill the tanks of the
+        player you use them on, not your own.
+    - type: Add
+      message: >-
+        New Player Panel with a searchable player list, a live picture, Quick
+        Actions at the side, and Overview, This Round, Record and Tools tabs.
+    - type: Add
+      message: >-
+        The Tools tab lists every staff verb and smite by name. Pin the ones you
+        use to the Quick Actions.
+    - type: Add
+      message: >-
+        Handover notes on a player for other staff, and a timeline of what
+        happened to them. Both last for the round.
+    - type: Tweak
+      message: >-
+        The Player Panel opens for players who disconnected and for empty
+        bodies.
+    - type: Tweak
+      message: >-
+        Right-clicking a player's body or ghost offers Player Panel in the place
+        of View Variables. Inspect in the panel opens View Variables.
+  id: 110142
+  time: '2026-12-27T05:56:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1451
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Traders throw away receipts left at their counter for 2 minutes.
+    - type: Add
+      message: >-
+        Traders also throw away the ID cards of NPCs left at their counter,
+        after a warning. Cards of players, renamed cards and cards that held a
+        ship deed stay.
+    - type: Tweak
+      message: >-
+        An NPC's ID card dropped elsewhere disappears after 10 minutes with
+        nobody near.
+    - type: Fix
+      message: >-
+        Medical callouts, station records and the wanted list show a species'
+        name instead of its internal id.
+    - type: Fix
+      message: The changelog window no longer has a Monolith tab.
+    - type: Fix
+      message: >-
+        Two people using one biomass reclaimer at once no longer causes an
+        error. The second one is told that it is busy.
+    - type: Fix
+      message: >-
+        NPCs no longer miss that their target is reloading or out of ammunition
+        when it was quiet before.
+    - type: Fix
+      message: >-
+        The Harpy's text in the character creator is no longer cut off at small
+        UI scales.
+    - type: Fix
+      message: A sold ship's cyborgs no longer leave their ID cards at the shipyard.
+    - type: Fix
+      message: >-
+        A cyborg that picks up another cyborg's blank ID card no longer puts its
+        own name on it.
+    - type: Fix
+      message: >-
+        The cargo sale console takes your company's cut off the value it shows,
+        and lists the cut.
+  id: 110143
+  time: '2026-12-27T05:56:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1465
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The ghost warp menu is now a dock beside the game. It groups people by
+        ship, shows who owns each ship, and has a wide table that sorts.
+    - type: Add
+      message: >-
+        A Now Watching bar for ghosts, with Next, Previous, a way to the
+        person's ship, and Resume.
+    - type: Add
+      message: >-
+        Search and drop-down filters by faction, status and place in the ghost
+        warp menu, with pins and recent targets.
+    - type: Add
+      message: The ghost warp menu can group people by player company.
+    - type: Tweak
+      message: >-
+        Admins have one entry for each planet in the ghost warp menu, with
+        buttons for its space, orbit and ground, in place of the orbital
+        markers.
+    - type: Add
+      message: >-
+        Choose what the ghost warp menu does after a warp in Options > Wolfgate
+        > Interface.
+    - type: Add
+      message: >-
+        The ghost warp menu can be popped out into its own window, and collapses
+        or expands all its sections at once.
+    - type: Add
+      message: The wide table of the ghost warp menu shows player companies.
+    - type: Add
+      message: >-
+        Admins can right-click people and ships in the ghost warp menu for their
+        context menu.
+    - type: Add
+      message: >-
+        Settings for the text size, icon size, spacing and columns of the ghost
+        warp menu, and for the columns of its wide table.
+    - type: Add
+      message: >-
+        Arrows in the ghost warp menu point at people, ships and places, and
+        hovering over an entry outlines it in your view.
+    - type: Add
+      message: Ghosts can ping something for other ghosts to come and see.
+    - type: Add
+      message: >-
+        An auto-observer for ghosts that goes to what is happening, in the
+        categories you choose.
+    - type: Add
+      message: The ghost warp menu shows the condition of ships.
+    - type: Tweak
+      message: Caelestinus is no longer shown as busy in the ghost warp menu.
+    - type: Add
+      message: >-
+        The ghost warp menu has a tab for places: Caelestinus, faction stations,
+        nodes and anchors, planets and more.
+    - type: Tweak
+      message: >-
+        The nuclear authentication disk no longer shows under Happening Now in
+        the ghost warp menu.
+    - type: Tweak
+      message: Ghosts who open the menu can see the notices of the last ten minutes.
+    - type: Tweak
+      message: Admins can see usernames in the ghost warp menu and search by them.
+  id: 110144
+  time: '2026-12-27T05:56:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1407
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Buy cyborg modules for good on the new Cyborg Modules page of the
+        Augments tab. Your cyborg starts every shift with them once it picks a
+        type. If you start as a ship's AI, they go into the ship's cyborg.
+    - type: Add
+      message: >-
+        Bought cyborg modules can be stolen and sold. They are lost if they
+        aren't in your living cyborg at the end of the shift, or if someone else
+        is in it.
+    - type: Tweak
+      message: The musique and clowning cyborg modules fit every type of cyborg.
+  id: 110145
+  time: '2026-12-27T06:21:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1452
