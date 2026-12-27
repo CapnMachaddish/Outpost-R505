@@ -11,7 +11,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI;
 
-/// <summary>The Visor or Screen tab, which only a character whose species has one gets.</summary>
+/// <summary>The Visor or Screen tab, which only a character whose species and biotype have one gets.</summary>
 public sealed partial class HumanoidProfileEditor
 {
     private BoxContainer? _visorTab;
@@ -28,7 +28,7 @@ public sealed partial class HumanoidProfileEditor
     /// <summary>The custom body shown last, as it is worked out from what it was made of.</summary>
     private (string Hash, Color Skin, Color Eyes, WGVisorBody? Body)? _visorBody;
 
-    /// <summary>Adds or takes away the tab for the character's species, and shows their visor in it.</summary>
+    /// <summary>Adds or takes away the tab for the character's species and biotype, and shows their visor in it.</summary>
     private void UpdateVisor()
     {
         var visor = VisorOf();
@@ -55,6 +55,14 @@ public sealed partial class HumanoidProfileEditor
         ShowVisorTab();
         _showVisorWindow?.Invoke();
         ShowStudioVisor();
+    }
+
+    /// <summary>Has the tab and the preview follow the biotype. A visor made before is kept until the character is saved.</summary>
+    private void SwitchVisor()
+    {
+        UpdateVisor();
+        ReloadProfilePreview();
+        ShowVisorMood();
     }
 
     /// <summary>
@@ -126,10 +134,10 @@ public sealed partial class HumanoidProfileEditor
         return (_visorBody.Value.Body == null ? WGVisorBase.None : WGVisorBase.Part, _visorBody.Value.Body);
     }
 
-    /// <summary>The visor of the character's species, or null for one without.</summary>
+    /// <summary>The visor of the character's body, or null for one without.</summary>
     private WGProtogenVisorComponent? VisorOf()
     {
-        return Profile == null ? null : WGVisorCode.VisorOf(Profile.Species, _prototypeManager, _entManager.ComponentFactory);
+        return Profile == null ? null : WGVisorCode.VisorOf(Profile, _prototypeManager, _entManager.ComponentFactory);
     }
 
     /// <summary>The head the character has now, or null for one that has no place for a visor.</summary>

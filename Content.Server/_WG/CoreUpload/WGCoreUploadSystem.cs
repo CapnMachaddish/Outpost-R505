@@ -20,6 +20,7 @@ using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mind;
+using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
@@ -178,6 +179,8 @@ public sealed partial class WGCoreUploadSystem : EntitySystem
 
         var empty = AddComp<WGEmptyBodyComponent>(body);
         empty.Brain = brain;
+        empty.Hunger = TryComp<HungerComponent>(body, out var hunger) ? _hunger.GetHunger(hunger) : null;
+        empty.Thirst = CompOrNull<ThirstComponent>(body)?.CurrentThirst;
         _mind.TransferTo(mindId, brain, ghostCheckOverride: true, mind: mind);
         empty.ShowedMind = _mind.WgShowExamineInfo(body, false);
         if (!_buckle.IsBuckled(body) && !_standing.IsDown(body))

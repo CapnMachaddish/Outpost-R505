@@ -110,7 +110,8 @@
 
   ### Being the Ship
 
-  - Every machine body can do this: Synths, IPCs, Protogens and anyone with a synthetic body.
+  - Synths, IPCs and Protogens can do this with either biotype, and anyone else with a synthetic body.
+  - A Synth pays nothing more than its usual draw, and any other chassis 0.35 charge a second. A body of flesh comes back dazed: 10 seconds slower and short of breath.
   - Buckle into a chair beside a ship's helm, right-click the helm and [color=yellow]plug in[/color]. It takes 8 seconds. The ship's owner has to give you leave once a shift.
   - You see what the ship's cameras see, and 7 tiles round the helm. Hang more cameras to see more.
   - Click doors your own ID card opens, and right-click them for their bolts. Click air alarms to change the air and APCs to read the power. Right-click lights to switch them.
@@ -121,3 +122,11 @@
   ### Moving Into an AI Core
 
   You can leave your body and become the AI of an empty core: right-click it and pick [color=yellow]Move Into the Core[/color]. An AI can fly and shoot, which a plugged-in Synth can't. Your body stays behind, helpless and using charge. [Machine Systems](WGMachineSystems) explains the rest.
+
+  ## With an Organic Body
+
+  A Synth with the Organic biotype has a body of flesh in place of the chassis. It eats, breathes and is treated with medicine, and it has no chassis panel and no fittings.
+
+  - It can still plug into a ship and move into an AI core. The body it leaves for a core gets no hungrier, but it needs air and can bleed and die.
+  - It keeps its radio, its languages, the visor you made, programs, readings, lines on the radio and the service record. Limb kits go on cybernetic arms or legs.
+  - [Machine Systems](WGMachineSystems) says who has what.

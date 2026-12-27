@@ -101,6 +101,9 @@ public sealed partial class HumanoidProfileEditor
 
         // The other biotype's body has other parts and organs.
         UpdateAugments();
+
+        // A synthetic body can have a visor.
+        SwitchVisor();
     }
 
     /// <summary>The tooltip line naming the biotypes that can't take the trait, or null when it lists none.</summary>

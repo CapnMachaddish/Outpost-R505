@@ -13,10 +13,12 @@ A body with `WGHelmPort`. It is on the mob prototypes and says what the link cos
 | Synth | `BaseMobSynth` | Nothing more than its own draw |
 | IPC | `MobIPC` | 0.35 charge a second on top of its own 0.65 |
 | Protogen | `BaseMobProtogen` | However the link ends: 10 seconds at 70% speed and 50 stamina, never enough to knock it down |
-| Any species with the Synthetic biotype | `WGBiotypeSynthetic` | As an IPC. It replaces the Protogen's cost on a synthetic Protogen |
+| Any other species with the Synthetic biotype | `WGBiotypeSynthetic` | As an IPC. It replaces the Protogen's cost on a synthetic Protogen |
+| Synth, IPC or Protogen with the Organic biotype | `WGHelmPortOfFlesh` | As a Protogen, since it has no cell to pay from |
 
-A body that turns organic loses it. Cyborgs and AIs don't have it: they have their own ways into a ship. To let another machine species in, give
-its mob the component.
+A conversion in play changes the cost with the body, and a body of any other species that turns organic loses the port. A Synth that turns
+back into a machine runs on a cell then, and pays as an IPC. Cyborgs and AIs don't have the port: they have their own ways into a ship. To let
+another machine species in, give its mob the component and add it to `WGHelmPortOfFlesh`.
 
 ## How it works
 

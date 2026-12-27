@@ -5,8 +5,8 @@ Core. It takes 10 seconds beside it. Return to My Body takes 10 more.
 
 ## Who and where
 
-- Cyborgs with a brain, and any body with the Synthetic biotype: IPCs, Synths, Protogens and others. Not a cyborg an AI is out in, a body
-  on loan, or a Protogen of flesh.
+- Cyborgs with a brain, IPCs, Synths and Protogens with either biotype (`WGCoreMover` on their prototypes), and any other species with the
+  Synthetic biotype. Not a cyborg an AI is out in, or a body on loan.
 - A core with `WGCoreHost`: ship cores, and those of the TSFMC and the PDV for their own people (`company`). Hostile cores and the admin
   ship's don't have it, and the Cent-Sec core is `barred`.
 - The rules of the core's ghost role apply: bans from the Station AI and Ship AI jobs, hours of play and whitelist (`.Rules`). A closed core
@@ -19,7 +19,8 @@ Core. It takes 10 seconds beside it. Return to My Body takes 10 more.
 - The mind goes over to the brain waiting in the core, so everything an AI can do works as it is. `WGCoreMind` on the brain keeps what has to
   be put back: name, laws and languages. Its shutdown does that, however the mind left.
 - The brain has its own laws. The owner of the ship has none, as with the ShipAi module.
-- `WGEmptyBody` marks the body: it lies down, idles on its charge, says so when examined, and no AI can take it over. It can't be put into
+- `WGEmptyBody` marks the body: it lies down, says so when examined, and no AI can take it over. A chassis idles on its charge. A body of
+  flesh breathes by itself and is kept as fed as it was left (`KeepFed`), so in normal air it lasts. It can suffocate, bleed and die all the same. It can't be put into
   cryosleep or sold with a ship, and the shift end moves it off a ship like a person.
 - None of the components are saved.
 

@@ -21,6 +21,16 @@
     iconColor: "#ffb000"
     event: !type:WGHelmUnplugActionEvent
 
+# The port in the neck of a machine species stays when its body is flesh. With no cell to pay from, it pays as a Protogen does.
+- type: wgBiotypeExtra
+  id: WGHelmPortOfFlesh
+  biotype: Organic
+  species: [ IPC, Synth, Protogen ]
+  components:
+  - type: WGHelmPort
+    daze: 10
+    dazeStamina: 50
+
 # A machine body asks a ship's owner for leave to plug into its helm.
 - type: alert
   id: WGHelmLeaveAsk

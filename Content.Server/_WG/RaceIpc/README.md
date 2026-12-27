@@ -1,11 +1,12 @@
 # RaceIpc
 
-What an IPC can do that a synthetic biotype alone can't, most of which Synths and Protogens can do too. Every piece is a
-component on an abstract prototype in `body.yml`: `WGMachineBody` for `MobIPC`, `MobSynth` and `MobProtogen`, and `WGIpcBody`
-for what only an IPC has. A synthetic Vulpkanin gets none of it. An IPC or Synth who picks the Organic biotype loses it all
-(`WGIpcReadySystem`, which also holds the common refusals). A Protogen keeps it with either biotype.
+What a machine person can do. Every piece is a component on an abstract prototype in `body.yml`: `WGMachineBody` for `MobIPC`,
+`MobSynth` and `MobProtogen`, who keep it with either biotype, and `WGIpcBody` for the live screen, which only an IPC has. A synthetic body of any
+other species gets the same as `WGMachineBody` from `WGMachineBodyOfAnySpecies` (see the Biotype README), and an organic one nothing.
+An IPC with the Organic biotype has no live screen. `WGIpcReadySystem` gives the moods of a screen its player made a wheel of their own then, and
+holds the common refusals. After a conversion the service record starts anew, as the body is made of other parts.
 
-A Protogen of flesh has no chassis (`IsSynthetic` is false), so for it:
+An IPC, a Synth or a Protogen of flesh has no chassis (`IsSynthetic` is false), so for it:
 
 - `WGMachinePowerSystem` takes food in place of charge, the same share of a full stomach, and stops short of starving it.
 - The gauges are the air and the radiation. Charge and faults are a chassis's.

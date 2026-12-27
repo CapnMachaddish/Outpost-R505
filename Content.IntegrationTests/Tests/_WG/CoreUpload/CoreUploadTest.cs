@@ -12,6 +12,7 @@ using Content.Server._WG.Cyborgs;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.ShipAi;
 using Content.Server._WG.Shipyard;
+using Content.Server.Body.Components;
 using Content.Server.Ghost;
 using Content.Server.Silicons.Laws;
 using Content.Server.Storage.EntitySystems;
@@ -28,6 +29,8 @@ using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
@@ -69,13 +72,17 @@ public sealed class CoreUploadTest : WolfmedGameTest
 
     private EntityCoordinates At(float x, float y = 0f) => _map.GridCoords.Offset(new Vector2(0.5f + x, 0.5f + y));
 
-    private async Task Start(string body, string core = "PlayerStationAiVessel")
+    /// <param name="organic">The species of the body, for one of flesh that breathes the air around it.</param>
+    private async Task Start(string body, string core = "PlayerStationAiVessel", string? organic = null)
     {
         _map = await CreateTestMap();
         await Server.WaitPost(() =>
         {
             SlimeTestKit.LayFloor(SEntMan, _map);
-            _body = SlimeTestKit.PlaceBody(SEntMan, _map, body);
+            _body = organic == null ? SlimeTestKit.PlaceBody(SEntMan, _map, body) : SEntMan.SpawnAttachedTo(body, At(0f));
+            if (organic != null)
+                Convert(organic, WGBiotype.Organic);
+
             SEntMan.System<MetaDataSystem>().SetEntityName(_body, BodyName);
             _brain = WGAiTestHelpers.SpawnAi(SEntMan, At(1f), core);
             _core = SEntMan.GetComponent<TransformComponent>(_brain).ParentUid;
@@ -90,6 +97,11 @@ public sealed class CoreUploadTest : WolfmedGameTest
         await Server.WaitAssertion(() => Assert.That(Uploads.TryStartMove(_body, Host), Is.True, $"refused: {Uploads.Refusal(_body, Host)}"));
         await RunSeconds(11);
         await Server.WaitAssertion(() => Assert.That(Player.AttachedEntity, Is.EqualTo(_brain), "the player isn't in the core."));
+    }
+
+    private void Convert(string species, WGBiotype biotype)
+    {
+        SEntMan.System<SharedWGBiotypeSystem>().Apply(_body, biotype, SProtoMan.Index<SpeciesPrototype>(species));
     }
 
     private string? Refused() => Uploads.Refusal(_body, Host)?.Id;
@@ -134,22 +146,90 @@ public sealed class CoreUploadTest : WolfmedGameTest
         });
     }
 
-    /// <summary>A Protogen counts as a machine only with a synthetic body, and a Human never does.</summary>
+    /// <summary>
+    /// A machine person of flesh goes in and comes back too. Its body breathes on for minutes by itself, no hungrier than it was, and
+    /// suffocates as anyone would once there is no air.
+    /// </summary>
+    [TestCase("MobSynth", "Synth")]
+    [TestCase("MobIPC", "IPC")]
+    [TestCase("MobProtogen", "Protogen")]
+    public async Task FleshInAndOutTest(string prototype, string species)
+    {
+        await Start(prototype, organic: species);
+        await MoveIn();
+        var hungers = SEntMan.System<HungerSystem>();
+        float hunger = 0f, thirst = 0f;
+        await Server.WaitPost(() =>
+        {
+            var empty = SEntMan.GetComponent<WGEmptyBodyComponent>(_body);
+            (hunger, thirst) = (empty.Hunger!.Value, empty.Thirst!.Value);
+
+            // As if hours had gone by.
+            hungers.SetHunger(_body, 0f);
+            SEntMan.System<ThirstSystem>().SetThirst(_body, SEntMan.GetComponent<ThirstComponent>(_body), 0f);
+        });
+        await RunSeconds(120);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(hungers.GetHunger(SEntMan.GetComponent<HungerComponent>(_body)), Is.EqualTo(hunger).Within(1.5f), "the body starves.");
+            Assert.That(SEntMan.GetComponent<ThirstComponent>(_body).CurrentThirst, Is.EqualTo(thirst).Within(1.5f), "the body dries out.");
+            Assert.That(SEntMan.GetComponent<RespiratorComponent>(_body).SuffocationCycles, Is.Zero, "the body doesn't breathe.");
+            Assert.That(SEntMan.System<MobStateSystem>().IsAlive(_body), Is.True);
+            Assert.That(Player.AttachedEntity, Is.EqualTo(_brain));
+            Assert.That(Uploads.TryStartReturn(Mind), Is.True);
+        });
+        await RunSeconds(11);
+        await Server.WaitAssertion(AssertHome);
+    }
+
+    /// <summary>A body of flesh that dies while its mind is away can't be gone back to until it lives again, and is still home when the core is lost.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task FleshDiesMeanwhileTest(bool revived)
+    {
+        await Start("MobSynth", organic: "Synth");
+        await MoveIn();
+        await Server.WaitAssertion(() =>
+        {
+            var states = SEntMan.System<MobStateSystem>();
+            states.ChangeMobState(_body, MobState.Dead);
+            Assert.That(Player.AttachedEntity, Is.EqualTo(_brain), "the mind died with its body.");
+            Assert.That(Mind.Comp.ToldDead, Is.True, "nobody told them.");
+            Assert.That(Uploads.HasLivingBody(_brain), Is.False);
+            Assert.That(Uploads.TryStartReturn(Mind), Is.False, "it went back into a dead body.");
+
+            if (revived)
+            {
+                states.ChangeMobState(_body, MobState.Alive);
+                Assert.That(Uploads.CanReturn(Mind), Is.True);
+                Assert.That(Uploads.TryComeHome(_brain, "wg-core-home"), Is.True);
+            }
+            else
+            {
+                SEntMan.DeleteEntity(_core);
+            }
+
+            Assert.That(Player.AttachedEntity, Is.EqualTo(_body), "the player isn't in the body.");
+            Assert.That(SEntMan.HasComponent<WGEmptyBodyComponent>(_body), Is.False);
+        });
+    }
+
+    /// <summary>The machine species count with either biotype, any other only with a synthetic body.</summary>
     [Test]
     public async Task OnlyMachinesTest()
     {
-        await Start("MobProtogen");
+        await Start("MobHuman");
         await Server.WaitAssertion(() =>
         {
             Assert.That(Uploads.IsMachine(_body), Is.False);
             Assert.That(Refused(), Is.EqualTo("wg-core-refuse-body"));
-
-            var species = Server.ResolveDependency<IPrototypeManager>();
-            SEntMan.System<SharedWGBiotypeSystem>().Apply(_body, WGBiotype.Synthetic, species.Index<SpeciesPrototype>("Protogen"));
+            Convert("Human", WGBiotype.Synthetic);
             Assert.That(Uploads.IsMachine(_body), Is.True);
+            Convert("Human", WGBiotype.Organic);
+            Assert.That(Uploads.IsMachine(_body), Is.False, "a Human made flesh again still counts.");
 
-            var human = SEntMan.SpawnAttachedTo("MobHuman", At(-1f));
-            Assert.That(Uploads.IsMachine(human), Is.False);
+            var protogen = SEntMan.SpawnAttachedTo("MobProtogen", At(-1f));
+            Assert.That(Uploads.IsMachine(protogen), Is.True);
 
             var driven = SEntMan.SpawnAttachedTo(Cyborg, At(-1f));
             Assert.That(Uploads.IsMachine(driven), Is.True);

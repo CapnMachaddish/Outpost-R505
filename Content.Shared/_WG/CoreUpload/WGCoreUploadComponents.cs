@@ -30,6 +30,13 @@ public sealed partial class WGCoreHostComponent : Component
     public EntProtoId ActionId = "WGActionReturnToBody";
 }
 
+/// <summary>
+/// A body whose mind can move into an AI core even when it is flesh. A synthetic body of any species can without it. On the
+/// prototypes of the machine species.
+/// </summary>
+[RegisterComponent]
+public sealed partial class WGCoreMoverComponent : Component;
+
 /// <summary>An AI goes back into the body its mind came from.</summary>
 public sealed partial class WGReturnToBodyActionEvent : InstantActionEvent;
 

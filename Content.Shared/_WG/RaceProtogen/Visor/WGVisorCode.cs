@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Linq;
+using Content.Shared._WG.Biotype;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.RaceProtogen.Visor;
@@ -27,26 +29,35 @@ public static class WGVisorCode
     /// <summary>Marks the entry in a profile's stored markings. It has no '@', so a build without it skips the entry.</summary>
     private const string StoredPrefix = "wg-visor:";
 
-    /// <summary>Whether the body of a species has a visor to shape.</summary>
-    public static bool HasVisor(ProtoId<SpeciesPrototype> species, IPrototypeManager prototypes, IComponentFactory factory)
+    /// <summary>
+    /// The visor of a species' body, or null for one without. An IPC, a Synth and a Protogen have it with either biotype, any other
+    /// species with a synthetic body only.
+    /// </summary>
+    /// <param name="biotype">The character's, Default being the species' own.</param>
+    public static WGProtogenVisorComponent? VisorOf(
+        ProtoId<SpeciesPrototype> species,
+        IPrototypeManager prototypes,
+        IComponentFactory factory,
+        WGBiotype biotype = WGBiotype.Default)
     {
-        return VisorOf(species, prototypes, factory) != null;
+        return WGBiotypeExtras.TryGet<WGProtogenVisorComponent>(species, biotype, prototypes, factory, out var visor) ? visor : null;
     }
 
-    /// <summary>The visor of a species, as its body's prototype has it, or null for one without.</summary>
-    public static WGProtogenVisorComponent? VisorOf(ProtoId<SpeciesPrototype> species, IPrototypeManager prototypes, IComponentFactory factory)
+    /// <summary>The visor of a character's body, or null for one without.</summary>
+    public static WGProtogenVisorComponent? VisorOf(HumanoidCharacterProfile profile, IPrototypeManager prototypes, IComponentFactory factory)
     {
-        return prototypes.TryIndex(species, out var proto)
-            && prototypes.TryIndex(proto.Prototype, out var body)
-            && body.TryComp<WGProtogenVisorComponent>(out var visor, factory)
-                ? visor
-                : null;
+        return VisorOf(profile.Species, prototypes, factory, profile.Biotype);
     }
 
-    /// <summary>The visor a character of this species can have: what was given, made safe, or empty.</summary>
-    public static string Validate(string? code, ProtoId<SpeciesPrototype> species, IPrototypeManager prototypes, IComponentFactory factory)
+    /// <summary>The visor a character of this species and biotype can have: what was given, made safe, or empty.</summary>
+    public static string Validate(
+        string? code,
+        ProtoId<SpeciesPrototype> species,
+        IPrototypeManager prototypes,
+        IComponentFactory factory,
+        WGBiotype biotype = WGBiotype.Default)
     {
-        return string.IsNullOrEmpty(code) || !HasVisor(species, prototypes, factory) ? string.Empty : Clean(code, prototypes);
+        return string.IsNullOrEmpty(code) || VisorOf(species, prototypes, factory, biotype) == null ? string.Empty : Clean(code, prototypes);
     }
 
     /// <summary>What a line says, written anew. Empty when it says nothing.</summary>

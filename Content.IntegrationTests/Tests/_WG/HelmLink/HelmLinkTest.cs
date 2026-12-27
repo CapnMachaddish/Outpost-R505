@@ -96,7 +96,8 @@ public sealed class HelmLinkTest : WolfmedGameTest
     }
 
     /// <summary>A body in a chair at the helm of someone else's ship, both with players.</summary>
-    private async Task StartAtHelm(string prototype)
+    /// <param name="organic">The species of the body, for one that is made flesh first.</param>
+    private async Task StartAtHelm(string prototype, string? organic = null)
     {
         Map = await CreateTestMap();
         await Server.WaitPost(() =>
@@ -104,6 +105,8 @@ public sealed class HelmLinkTest : WolfmedGameTest
             SlimeTestKit.LayFloor(SEntMan, Map);
             Pilot = SlimeTestKit.PlaceBody(SEntMan, Map, prototype);
             _owner = SlimeTestKit.PlaceBody(SEntMan, Map, "MobHuman", -1f);
+            if (organic != null)
+                Convert(Pilot, organic, WGBiotype.Organic);
         });
         await RunSeconds(1.5f);
 
@@ -123,9 +126,14 @@ public sealed class HelmLinkTest : WolfmedGameTest
         await RunSeconds(1);
     }
 
-    private async Task StartLinked(string prototype = Synth)
+    private void Convert(EntityUid body, string species, WGBiotype biotype)
     {
-        await StartAtHelm(prototype);
+        SEntMan.System<SharedWGBiotypeSystem>().Apply(body, biotype, SProtoMan.Index<SpeciesPrototype>(species));
+    }
+
+    private async Task StartLinked(string prototype = Synth, string? organic = null)
+    {
+        await StartAtHelm(prototype, organic);
         await Server.WaitAssertion(() =>
         {
             Assert.That(OffersPlug(), Is.True, "the helm offers no plug.");
@@ -166,11 +174,13 @@ public sealed class HelmLinkTest : WolfmedGameTest
         });
     }
 
-    /// <summary>A Protogen of flesh has no cell to pay from. It comes back slow and winded, and on its feet.</summary>
-    [Test]
-    public async Task ProtogenComesBackDazedTest()
+    /// <summary>A body of flesh has no cell to pay from. It comes back slow and winded, and on its feet.</summary>
+    [TestCase("MobProtogen", null)]
+    [TestCase("MobSynth", "Synth")]
+    [TestCase("MobIPC", "IPC")]
+    public async Task FleshComesBackDazedTest(string prototype, string? organic)
     {
-        await StartLinked("MobProtogen");
+        await StartLinked(prototype, organic);
         await Server.WaitAssertion(() =>
         {
             Links.Unplug(Link, WGHelmEnd.Returned);
@@ -208,6 +218,37 @@ public sealed class HelmLinkTest : WolfmedGameTest
 
             foreach (var kind in species.EnumeratePrototypes<SpeciesPrototype>().Where(kind => kind.Biotype == WGBiotype.Synthetic))
                 Assert.That(SEntMan.HasComponent<WGHelmPortComponent>(Here(kind.Prototype)), Is.True, $"{kind.ID} is a machine without a port.");
+        });
+    }
+
+    /// <summary>The port and its price follow the body each time that changes.</summary>
+    [Test]
+    public async Task ConversionChangesThePriceTest()
+    {
+        Map = await CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var species in new[] { "IPC", "Synth", "Protogen", "Human" })
+            {
+                var body = Here(SProtoMan.Index<SpeciesPrototype>(species).Prototype);
+                foreach (var biotype in new[] { WGBiotype.Synthetic, WGBiotype.Organic, WGBiotype.Synthetic, WGBiotype.Organic })
+                {
+                    Convert(body, species, biotype);
+                    var what = $"{species}, {biotype}";
+                    if (!SEntMan.TryGetComponent(body, out WGHelmPortComponent? port))
+                    {
+                        Assert.That((species, biotype), Is.EqualTo(("Human", WGBiotype.Organic)), $"no port: {what}");
+                        continue;
+                    }
+
+                    Assert.That(species != "Human" || biotype == WGBiotype.Synthetic, Is.True, "a Human of flesh kept the port.");
+                    var flesh = biotype == WGBiotype.Organic;
+                    Assert.That(port.Daze, Is.EqualTo(TimeSpan.FromSeconds(flesh ? 10 : 0)), what);
+                    Assert.That(port.DazeStamina, Is.EqualTo(flesh ? 50f : 0f), what);
+                    if (flesh)
+                        Assert.That(port.Draw, Is.Zero, $"flesh pays in charge: {what}");
+                }
+            }
         });
     }
 

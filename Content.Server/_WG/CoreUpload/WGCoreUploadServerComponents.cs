@@ -76,6 +76,14 @@ public sealed partial class WGEmptyBodyComponent : Component
     /// <summary>Whether this cyborg was linked to the core for as long as its mind is there.</summary>
     [ViewVariables]
     public bool Linked;
+
+    /// <summary>How well fed a body of flesh is kept, null for one that doesn't eat.</summary>
+    [ViewVariables]
+    public float? Hunger;
+
+    /// <summary>The same for drink.</summary>
+    [ViewVariables]
+    public float? Thirst;
 }
 
 /// <summary>Someone who has asked a ship's owner for leave to move into its core.</summary>

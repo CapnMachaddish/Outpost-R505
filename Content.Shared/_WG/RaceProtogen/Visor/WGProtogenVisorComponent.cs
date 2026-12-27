@@ -32,16 +32,18 @@ public sealed partial class WGProtogenVisorComponent : Component
 
     /// <summary>
     /// Whether there is none until its player makes one. Without it no mood is held or shown, and the marking stays as it is.
+    /// Sent with the head and what it is above, as a body can get its visor with the Synthetic biotype (wgBiotypeExtra). The other
+    /// fields a client reads are at their defaults there.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool Optional;
 
-    /// <summary>The markings that one the player made takes the place of, besides those in <see cref="Art"/>.</summary>
+    /// <summary>The markings that one the player made takes the place of, besides those in <see cref="Art"/>. Often none.</summary>
     [DataField]
     public HashSet<ProtoId<MarkingPrototype>> Replaces = new();
 
     /// <summary>The head that a visor the player made is cut to, or null for a species whose heads differ.</summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public ProtoId<WGVisorHeadPrototype>? Head;
 
     /// <summary>Those heads, by the marking each is drawn with. One that isn't here has nothing to show a visor on.</summary>
@@ -57,7 +59,7 @@ public sealed partial class WGProtogenVisorComponent : Component
     public SlotFlags CoveredBy = SlotFlags.All;
 
     /// <summary>The markings it is drawn above.</summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public List<MarkingCategories> Above = new() { MarkingCategories.Snout };
 
     /// <summary>Whether whatever hides a face covers it too, also where its layer is still drawn.</summary>

@@ -968,7 +968,7 @@ namespace Content.Shared.Preferences
             EnsureBodyRigValid(); // WOLFGATE(BodyRig)
             EnsureMarkingGlowValid(); // WOLFGATE(MarkingGlow)
             Density = Content.Shared._WG.CharacterSize.WGBodyDensity.Validate(Density); // WOLFGATE(CharacterSize): keep the density within its limits
-            Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.Validate(Visor, Species, prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(RaceProtogen): a visor stays within its limits, and only a species with one keeps it
+            Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.Validate(Visor, Species, prototypeManager, collection.Resolve<IComponentFactory>(), Biotype); // WOLFGATE(RaceProtogen): a visor stays within its limits, and only a body with one keeps it
             EnsureCyborgDescriptionValid(); // WOLFGATE(Cyborgs)
             EnsureValidEmoteVoices(prototypeManager); // WOLFGATE(EmoteVoices)
             MessageSound = MessageSoundRules.Sanitize(MessageSound, prototypeManager); // WOLFGATE(EmoteVoices): an unknown message sound becomes the species' own

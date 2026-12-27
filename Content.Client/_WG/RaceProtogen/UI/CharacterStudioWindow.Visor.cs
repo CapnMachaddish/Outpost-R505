@@ -24,9 +24,9 @@ public sealed partial class CharacterStudioWindow
     /// <summary>The body the dolls wear, or null for the species' own.</summary>
     public BodyRigData? DollBody => _localBody;
 
-    /// <summary>The visor of the character's species, or null for one without.</summary>
+    /// <summary>The visor of the character's body, or null for one without.</summary>
     private WGProtogenVisorComponent? SpeciesVisor =>
-        _character == null ? null : WGVisorCode.VisorOf(_character.Species, _proto, _entMan.ComponentFactory);
+        _character == null ? null : WGVisorCode.VisorOf(_character, _proto, _entMan.ComponentFactory);
 
     /// <summary>What the species calls it, for the strings.</summary>
     private (string, object) VisorName => WGVisorHeads.Name(SpeciesVisor?.Kind ?? WGVisorKind.Visor);

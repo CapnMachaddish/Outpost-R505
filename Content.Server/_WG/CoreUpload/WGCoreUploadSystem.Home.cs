@@ -13,6 +13,8 @@ using Content.Shared.Examine;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Standing;
@@ -29,9 +31,14 @@ public sealed partial class WGCoreUploadSystem
     /// <summary>The systems that would otherwise deal with the player of a core that goes.</summary>
     private static readonly Type[] BeforeLoss = { typeof(MindSystem), typeof(WGAiCoreLossSystem) };
 
+    /// <summary>How much hunger or thirst is let run up before it is made good, so that it isn't sent every second.</summary>
+    private const float Appetite = 1f;
+
     [Dependency] private AiRemoteControlSystem _remotes = default!;
+    [Dependency] private HungerSystem _hunger = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
+    [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private WGAiCoreLossSystem _coreLoss = default!;
     [Dependency] private WGBorgRadioKeysServerSystem _radioKeys = default!;
 
@@ -77,9 +84,30 @@ public sealed partial class WGCoreUploadSystem
         {
             if (!IsAway(ent))
                 RemComp(ent, ent.Comp);
-            else if (ent.Comp.Body is { } body && !TerminatingOrDeleted(body) && !HasBrain(body, ent.Comp.BodyBrain) && BrainOf(body) != null)
-                GiveUpBody(ent, body);
+            else if (ent.Comp.Body is { } body && !TerminatingOrDeleted(body))
+            {
+                if (!HasBrain(body, ent.Comp.BodyBrain) && BrainOf(body) != null)
+                    GiveUpBody(ent, body);
+                else
+                    KeepFed(body);
+            }
         }
+    }
+
+    /// <summary>
+    /// A body of flesh gets no hungrier or thirstier than its mind left it, as nobody is there to feed it. It breathes, bleeds, heals and
+    /// dies like any other.
+    /// </summary>
+    private void KeepFed(EntityUid body)
+    {
+        if (!TryComp(body, out WGEmptyBodyComponent? empty) || _mobState.IsDead(body))
+            return;
+
+        if (empty.Hunger is { } fed && TryComp<HungerComponent>(body, out var hunger) && _hunger.GetHunger(hunger) < fed - Appetite)
+            _hunger.SetHunger(body, fed, hunger);
+
+        if (empty.Thirst is { } watered && TryComp<ThirstComponent>(body, out var thirst) && thirst.CurrentThirst < watered - Appetite)
+            _thirst.SetThirst(body, thirst, watered);
     }
 
     /// <summary>Whether the mind is still the AI's, in the core or out in a cyborg.</summary>
