@@ -47,6 +47,7 @@ narrowed to its text. Only named checkboxes, sliders and drop-downs have keys, s
 - [`Content.Client/_WG/Options/OptionsSearch.cs`](OptionsSearch.cs)
 - [`Content.Client/_WG/Options/OptionsUIController.Wolfgate.cs`](OptionsUIController.Wolfgate.cs)
 - [`Content.Client/_WG/Options/Ss13KeybindPreset.cs`](Ss13KeybindPreset.cs)
+- [`Content.Client/_WG/Options/UI/Tabs/WGAccessibilityTab.ShipBody.cs`](UI/Tabs/WGAccessibilityTab.ShipBody.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGAccessibilityTab.xaml`](UI/Tabs/WGAccessibilityTab.xaml)
 - [`Content.Client/_WG/Options/UI/Tabs/WGAccessibilityTab.xaml.cs`](UI/Tabs/WGAccessibilityTab.xaml.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGAudioTab.xaml`](UI/Tabs/WGAudioTab.xaml)

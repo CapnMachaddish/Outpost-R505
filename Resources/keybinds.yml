@@ -186,6 +186,17 @@ binds:
   type: State
   key: Equal
 # WOLFGATE END
+# WOLFGATE(ShipBody) START: the wheel of gestures, yes and no, for whoever is a ship
+- function: WGShipBodyWheel
+  type: State
+  key: Insert
+- function: WGShipBodyNod
+  type: State
+  key: PageUp
+- function: WGShipBodyShake
+  type: State
+  key: PageDown
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma

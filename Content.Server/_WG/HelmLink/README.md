@@ -29,6 +29,7 @@ another machine species in, give its mob the component and add it to `WGHelmPort
 - It can click doors, air alarms and APCs (`MayTouch`), and has verbs for bolts and lights. APC windows are read only. No console, turret or
   gunnery is on the list. Bolts need the card to open that door, and a door set to Sealed stays as it is. Each change is in the admin log.
 - What it says aloud comes from the PA speaker nearest to its view. Whispers stay at the body.
+- It can nod and shake with the ship's lamps, and the hull flinches when it is hit (module ShipBody).
 - The ship has to be registered (`WGShipAccess`), so stations and wrecks take nobody. Its owner is asked through `PlayerAsk`; leave is kept on
   the grid for that player until the round ends, the ship changes owner, or the owner pulls the cable. A locked ship also has to list the card.
 - `WGHelmLinkComponent`'s shutdown puts everything back, so any way out is safe. Pulled out: the cable, being unbuckled (5 seconds stunned).

@@ -3,6 +3,7 @@ using Content.Shared._WG.MeleeCombat;
 using Content.Shared._WG.MentorObserve;
 using Content.Shared._WG.PixelShift;
 using Content.Shared._WG.RMCCore.Input;
+using Content.Shared._WG.ShipBody;
 using Content.Shared._WG.TurnInPlace;
 using Content.Shared.Input;
 using Robust.Client.Input;
@@ -78,6 +79,8 @@ public static class Ss13KeybindPreset
         (ContentKeyFunctions.OpenSandboxWindow, Key.B, Key.Alt),
         // Resting takes U, so SS13's cycle-intent key cycles modes. Dodge keeps its stock C (combat-mode only).
         (WGMeleeKeys.WGMeleeCycleMode, Key.Insert, Key.Unknown),
+        // Insert opens the wheel of ship gestures in the stock layout.
+        (WGShipBodyKeys.WGShipBodyWheel, Key.Insert, Key.Shift),
     };
 
     /// <summary>
