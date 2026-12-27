@@ -7,9 +7,9 @@
   name: 'Natisk'
   description: 'A tank with a layer of reinforced walls under its exterior hull, ensuring its able to send out obscene amounts of firepower.'
   price: 80140 # appraised at 35939
-  purchaseable: false # voucher only - T0
+  purchasable: false # voucher only - T0
   category: Medium # 289 tiles
-  group: Shipyard
+  group: Ussp
   access: USSP
   shuttlePath: /SharedMaps/_WG/Community/natisk.yml
   guidebookPage: null
@@ -22,6 +22,7 @@
   id: WGNatisk
   mapName: 'Natisk'
   mapPath: /SharedMaps/_WG/Community/natisk.yml
+  isGrid: true
   minPlayers: 0
   stations:
     WGNatisk:
