@@ -18126,3 +18126,54 @@ Entries:
   id: 110145
   time: '2026-12-27T06:21:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1452
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added the docking umbilical, a hatch that extends a passage from a ship
+        with a docking port at the front. The short one reaches four tiles
+        (12,000), the long one eight (28,000). Both are sold at the flatpack
+        vendors, and their boards print after Shuttlecraft research.
+  id: 110146
+  time: '2026-12-27T07:17:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1426
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added the boarding tube, a docking umbilical that latches onto another
+        ship's hull and cuts a way in. Viper Group can research it, and the
+        Filthy Grail's market sells it.
+    - type: Add
+      message: A boarding tube cuts through two walls in a row, for the time of both.
+    - type: Add
+      message: >-
+        A ship that a boarding tube latches onto gets a klaxon and a warning
+        with the side of the hull. Pry the tube off from inside with a crowbar,
+        shoot it, fly off or jump.
+    - type: Tweak
+      message: >-
+        A docking umbilical says when a power cut stops it, and its warning
+        before a jump gives the time that is left.
+  id: 110147
+  time: '2026-12-27T08:52:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1408
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added the Inspector, which replaces the View Variables window for the
+        verb, Alt+V and the admin menu. It searches all components, says why a
+        value is refused, edits lists, undoes changes and can set a value on
+        many entities at once.
+    - type: Tweak
+      message: >-
+        Changing values from there needs the VarEdit flag. Debug alone can only
+        look.
+    - type: Tweak
+      message: >-
+        Changes made in the Inspector are in the admin log with old and new
+        value.
+  id: 110148
+  time: '2026-12-27T08:52:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1454
