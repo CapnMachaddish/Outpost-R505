@@ -30,6 +30,10 @@ Repository tooling run by GitHub Actions; nothing in game.
   7 minutes each, with at most a third above the average test count, since memory grows with the tests a host has
   run. The `rest` shard runs every test no other shard names, so new modules always run. Rerun
   `python Tools/_WG/Ci/shards.py` and commit `shards.json` when one shard runs well past the others.
+- The Shipyard tests, which buy and check every vessel, are left out of those shards. `shard_matrix.py` adds them
+  as a tenth shard, `shipyard`, to a pull request that changes ship grids, `_WG` or entity prototypes, shipyard
+  code, or the test workflow itself; a pull request whose files can't be listed gets it too. It runs from the
+  compile job's binaries. `test_shard_matrix.py` tests the path list, and `wg-modules.yml` runs it.
 - `build_warnings.py` fails a pull request whose build gives a Wolfgate file a compiler or analyzer warning it didn't have.
   The ones left over are counted by file and code in `build_warnings.json`. Fix a new warning. The one to record is
   use of a type the engine has made obsolete while upstream's own code still needs it. After clearing old ones, take
@@ -68,11 +72,13 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 - [`Tools/_WG/Ci/modules.yml`](../../../Tools/_WG/Ci/modules.yml)
 - [`Tools/_WG/Ci/mpl-2.0.txt`](../../../Tools/_WG/Ci/mpl-2.0.txt)
 - [`Tools/_WG/Ci/publish_github_artifact.py`](../../../Tools/_WG/Ci/publish_github_artifact.py)
+- [`Tools/_WG/Ci/shard_matrix.py`](../../../Tools/_WG/Ci/shard_matrix.py)
 - [`Tools/_WG/Ci/shards.json`](../../../Tools/_WG/Ci/shards.json)
 - [`Tools/_WG/Ci/shards.py`](../../../Tools/_WG/Ci/shards.py)
 - [`Tools/_WG/Ci/test_actions_discord_main_red.py`](../../../Tools/_WG/Ci/test_actions_discord_main_red.py)
 - [`Tools/_WG/Ci/test_merge.py`](../../../Tools/_WG/Ci/test_merge.py)
 - [`Tools/_WG/Ci/test_modules.py`](../../../Tools/_WG/Ci/test_modules.py)
+- [`Tools/_WG/Ci/test_shard_matrix.py`](../../../Tools/_WG/Ci/test_shard_matrix.py)
 - [`Tools/_WG/Ci/validate-schema/action.yml`](../../../Tools/_WG/Ci/validate-schema/action.yml)
 
 ## Non-modular edits
@@ -129,13 +135,6 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - Wolfgate entities, vessels and map prototypes, which sit in module folders
   - Wolfgate ship grids
   - v3 runs on a Node version GitHub dropped
-- [`.github/workflows/nf-shipyard-tests.yml`](../../../.github/workflows/nf-shipyard-tests.yml)
-  - Wolfgate ship grids
-  - Wolfgate vessels and entity prices, which sit in module folders
-  - run when this workflow changes
-  - main CI skips these tests, so shipyard code and test changes run them here
-  - v4.2.2 runs on a Node version GitHub dropped
-  - v4.1.0 runs on a Node version GitHub dropped
 - [`.github/workflows/no-submodule-update.yml`](../../../.github/workflows/no-submodule-update.yml)
   - rerun when labels change so an Engine Update label clears the check
   - deliberate engine bumps carry the Engine Update label
@@ -196,6 +195,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - v4.2.2 runs on a Node version GitHub dropped
   - v3 runs on a Node version GitHub dropped
   - tests for modules.py's pull request check
+  - tests for which changes add the Shipyard shard to the test run
   - edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
   - tests for what the main-is-red alert reads from a log and posts
 - [`.github/workflows/yaml-linter.yml`](../../../.github/workflows/yaml-linter.yml)

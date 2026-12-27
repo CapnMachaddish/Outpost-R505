@@ -76,10 +76,14 @@ jobs:
         retention-days: 7
         compression-level: 0
 
-    # Written by python Tools/_WG/Ci/shards.py from measured test times.
+    # Written by python Tools/_WG/Ci/shards.py from measured test times. shard_matrix.py adds the Shipyard tests as
+    # one more shard to a pull request that changes what they check.
     - name: Read the shard plan
       id: plan
-      run: echo "shards=$(jq -c '[.shards[] | {name, where, unit}]' Tools/_WG/Ci/shards.json)" >> "$GITHUB_OUTPUT"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 Tools/_WG/Ci/shard_matrix.py >> "$GITHUB_OUTPUT"
 
   # Apart from the compile job, so the tests still run when this fails.
   warnings:
@@ -195,7 +199,8 @@ jobs:
         # 10.5 GiB, leaving the rest for about 2.5 GB of native memory and 1.5 GB of runner. The watcher prints memory
         # into this log every minute, which survives a lost runner, and the host logs its memory after every test to
         # test_results/memory.tsv.
-        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
+        # The Shipyard shard runs without the cap, as its own workflow did: it buys every vessel in one host.
+        if ($env:SHARD_WHERE -ne 'test =~ ShipyardTest') { $env:DOTNET_GCHeapHardLimit = '0x2A0000000' }
         $env:WG_TEST_MEMORY_LOG = "$(pwd)/test_results/memory.tsv"
         New-Item -ItemType Directory -Force test_results | Out-Null
         $stop = "$env:RUNNER_TEMP/memory_watch.stop"
