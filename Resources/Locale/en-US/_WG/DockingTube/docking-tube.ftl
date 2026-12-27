@@ -13,6 +13,7 @@ wg-docking-tube-out = The passage is out and holds air. The hatch can be opened.
 wg-docking-tube-out-thin = The passage is out, but its air is too thin to breathe.
 wg-docking-tube-retracting = The passage starts to retract.
 wg-docking-tube-stowed = The passage is in.
+wg-docking-tube-stalled = The housing has lost power. The passage stops until it is back.
 wg-docking-tube-repaired = The passage is welded back in.
 
 wg-docking-tube-blocked = The passage can't extend: {$what} is in the way.
@@ -31,6 +32,7 @@ wg-docking-tube-refuse-jump = The passage can't extend during a jump.
 wg-docking-tube-refuse-protected = Nothing can be extended from this hull.
 wg-docking-tube-refuse-hatch = The hatch isn't shut. Something may be standing in it.
 wg-docking-tube-refuse-leaking = The passage is torn and about to go.
+wg-docking-tube-refuse-grip = The passage has a grip on another ship. Let go first.
 wg-docking-tube-refuse-docked = The passage is docked. Undock it first.
 wg-docking-tube-refuse-inside = The passage can't retract: {$what} is inside.
 wg-docking-tube-refuse-built-on = The passage can't retract: someone built onto it.

@@ -20,6 +20,12 @@ public enum WGDockingTubePiece : byte
 
     /// <summary>The port, which rides at the front.</summary>
     Port,
+
+    /// <summary>What shows on the inside of another ship's wall while a boarding tube cuts through it.</summary>
+    Cut,
+
+    /// <summary>The frame in the hole a boarding tube has cut.</summary>
+    Collar,
 }
 
 /// <summary>What a docking tube is doing, to the style that draws it. All its pieces share one.</summary>
@@ -37,6 +43,9 @@ public enum WGDockingTubeLook : byte
 
     /// <summary>Out.</summary>
     Out,
+
+    /// <summary>Out and cutting into another ship.</summary>
+    Cutting,
 
     /// <summary>Out, with a load on it near or over what it holds.</summary>
     Strained,
@@ -74,6 +83,14 @@ public sealed partial class WGDockingTubeStylePrototype : IPrototype
     /// <summary>The port at the front. Its door layer needs the same states as the hatch's.</summary>
     [DataField(required: true)]
     public WGDockingTubePieceStyle Port = default!;
+
+    /// <summary>The inside of the wall a boarding tube cuts into. Only for a boarding tube.</summary>
+    [DataField]
+    public WGDockingTubePieceStyle? Cut;
+
+    /// <summary>The frame in the hole it leaves. Only for a boarding tube.</summary>
+    [DataField]
+    public WGDockingTubePieceStyle? Collar;
 
     /// <summary>
     /// The passage's floor. No other thing may lay it, as a tile of it always belongs to a tube, and no tool may lift it.
@@ -119,6 +136,22 @@ public sealed partial class WGDockingTubeStylePrototype : IPrototype
     [DataField(required: true)]
     public SoundSpecifier AlarmSound = default!;
 
+    /// <summary>A boarding tube's clamp biting into a hull.</summary>
+    [DataField]
+    public SoundSpecifier? ClampSound;
+
+    /// <summary>Loops at both sides of the wall while it cuts.</summary>
+    [DataField]
+    public SoundSpecifier? CutSound;
+
+    /// <summary>The wall giving way.</summary>
+    [DataField]
+    public SoundSpecifier? BreachSound;
+
+    /// <summary>Loops over the speakers of the ship it cuts into.</summary>
+    [DataField]
+    public SoundSpecifier? KlaxonSound;
+
     /// <summary>The style of one piece.</summary>
     public WGDockingTubePieceStyle GetPiece(WGDockingTubePiece piece)
     {
@@ -127,6 +160,8 @@ public sealed partial class WGDockingTubeStylePrototype : IPrototype
             WGDockingTubePiece.Hatch => Hatch,
             WGDockingTubePiece.Port => Port,
             WGDockingTubePiece.End => End ?? Section,
+            WGDockingTubePiece.Cut => Cut ?? Section,
+            WGDockingTubePiece.Collar => Collar ?? Section,
             _ => Section,
         };
     }

@@ -17,10 +17,10 @@ public sealed partial class WGDockingTubeSystem
 
     private readonly List<EntityUid> _settled = new();
 
-    private sealed class Jump(EntityUid ship)
+    private sealed class Jump
     {
-        /// <summary>The ship whose drive spools up.</summary>
-        public readonly EntityUid Ship = ship;
+        /// <summary>The ships whose drives spool up. The first to go counts.</summary>
+        public readonly HashSet<EntityUid> Ships = new();
 
         /// <summary>It has been asked to come in.</summary>
         public bool Tried;
@@ -41,7 +41,7 @@ public sealed partial class WGDockingTubeSystem
         foreach (var tube in JumpingWith(ship))
         {
             _jumping.Remove(tube);
-            if (tube.Comp.State != WGDockingTubeState.Leaking && this.IsPowered(tube, EntityManager) && IsEmpty(tube))
+            if (tube.Comp.State != WGDockingTubeState.Leaking && tube.Comp.GripGrid != ship && this.IsPowered(tube, EntityManager) && IsEmpty(tube))
                 Stow(tube);
             else
                 TearOff(tube, "wg-docking-tube-torn-jump");
@@ -75,7 +75,10 @@ public sealed partial class WGDockingTubeSystem
 
             foreach (var tube in JumpingWith(ship))
             {
-                _jumping[tube] = new Jump(ship);
+                if (!_jumping.TryGetValue(tube, out var known))
+                    _jumping[tube] = known = new Jump();
+
+                known.Ships.Add(ship);
             }
         }
 
@@ -83,10 +86,19 @@ public sealed partial class WGDockingTubeSystem
         _settled.Clear();
         foreach (var (uid, jump) in _jumping)
         {
-            if (!TryComp<WGDockingTubeComponent>(uid, out var comp) || !_out.Contains(uid) || comp.State == WGDockingTubeState.Leaking
-                || TerminatingOrDeleted(jump.Ship) || !IsSpooling(jump.Ship, out var left))
+            if (!TryComp<WGDockingTubeComponent>(uid, out var comp) || !_out.Contains(uid) || NextJump(uid, jump) is not { } next)
             {
                 _settled.Add(uid);
+                continue;
+            }
+
+            var (ship, left) = next;
+            if (comp.State == WGDockingTubeState.Leaking)
+            {
+                // Torn before this drive began to spool, which may leave less time than was said.
+                _settled.Add(uid);
+                if (_timing.CurTime + left < comp.LeakUntil)
+                    LeakFor((uid, comp), left);
                 continue;
             }
 
@@ -98,10 +110,12 @@ public sealed partial class WGDockingTubeSystem
                 continue;
             }
 
-            if ((!jump.Tried || left > comp.LeakTime) && ComeIn((uid, comp)))
+            // One that holds on to a ship against its will doesn't let go because that ship means to leave.
+            var holds = comp.GripGrid == ship;
+            if (!holds && (!jump.Tried || left > comp.LeakTime) && ComeIn((uid, comp)))
                 continue;
 
-            jump.Tried = true;
+            jump.Tried |= !holds;
             if (left <= comp.LeakTime)
             {
                 _settled.Add(uid);
@@ -130,13 +144,40 @@ public sealed partial class WGDockingTubeSystem
         return true;
     }
 
+    /// <summary>
+    /// The first jump to come that would tear a passage, or null. One that was called off doesn't count, nor one of a ship
+    /// it is no longer joined to.
+    /// </summary>
+    private (EntityUid Ship, TimeSpan Left)? NextJump(EntityUid tube, Jump jump)
+    {
+        (EntityUid Ship, TimeSpan Left)? next = null;
+        foreach (var ship in jump.Ships)
+        {
+            if (TerminatingOrDeleted(ship) || !IsSpooling(ship, out var left) || next is { } first && first.Left <= left)
+                continue;
+
+            if (JumpingWith(ship).Exists(joined => joined.Owner == tube))
+                next = (ship, left > TimeSpan.Zero ? left : TimeSpan.Zero);
+        }
+
+        return next;
+    }
+
+    /// <summary>How long a passage that tears now can leak: its own time, or what is left until a jump takes it.</summary>
+    private TimeSpan LeakTimeLeft(Entity<WGDockingTubeComponent> ent)
+    {
+        return _jumping.TryGetValue(ent, out var jump) && NextJump(ent, jump) is { } next && next.Left < ent.Comp.LeakTime
+            ? next.Left
+            : ent.Comp.LeakTime;
+    }
+
     /// <summary>Casts a passage off and starts taking it in, if it is empty and has power.</summary>
     private bool ComeIn(Entity<WGDockingTubeComponent> ent)
     {
         if (!this.IsPowered(ent, EntityManager) || !IsEmpty(ent))
             return false;
 
-        UndockPort(ent.Comp);
+        CastOff(ent);
         if (RetractRefusal(ent) != null)
             return false;
 

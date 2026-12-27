@@ -38,6 +38,8 @@ time. None of the three has a price, materials or a way to take it apart, and no
   the housing goes. It keeps one passage at one atmosphere at most and lets the rest out into space, so it is no gas tank.
 - **In:** refused while docked, while a person or thing is inside (named), or when there is hull beside or ahead of a tile
   that wasn't there when the tile was laid. It looks again once the hatch has shut, before it takes the air.
+- **Outage:** it stops where it is and says so once, at the hatch and to whoever is at the ship's helm. It goes on when the
+  power is back.
 - **Panel:** the maintenance panel stays shut while the passage is out, and the passage doesn't go out while the panel is
   open, so the housing can't be taken apart behind someone.
 - **Docks:** dock locks, Judges' clamps and raiders' clamps act on the port as on any other. The port opens only when docked,
@@ -56,8 +58,10 @@ time. None of the three has a price, materials or a way to take it apart, and no
 A torn passage casts off, shuts at both ends and leaks for 5 s, with a hiss inside and an alarm at the hatch. Whoever is in it
 can open the hatch (a locked ship's only with access) or the port by hand. Then it goes, and what is left in it is in space.
 If its floor or housing is gone, or the ship leaves in a jump, there is nothing to hold it and it goes at once. Before a jump
-with someone inside it warns, then starts to leak 5 s before the ships go, or straight away when the drive is faster. The
-hatch throws sparks and shows red lamps until it is welded, for 10 s and 15 fuel.
+with someone inside it warns, then starts to leak 5 s before the ships go, or straight away when the drive is faster. Those
+inside are told the seconds that are left until the jump. If both ships spool up, the first jump to come counts, and the other
+one if that is called off; so it is with a boarding tube's grip. The hatch throws sparks and shows red lamps until it is
+welded, for 10 s and 15 fuel.
 
 **Pull.** A ship thrusting away at `a` pulls on the dock with `a` times the product of the two masses over their sum, so one
 acceleration suits every pair. Of 35 of our ships measured, 27 to 673 kg, the strongest direction makes 2.0 to 24 m/s2 (7
@@ -94,9 +98,11 @@ fields in `WGDockingTubeStylePrototype`). The code names no sprite, light or sou
 | `section` | any | a tile of the passage, walls along both sides, open to the north and south |
 | `end` | any, may be left out | the last tile, where the port stands |
 | `port` | one with `door: true` | as the hatch |
+| `cut` | any, boarding tubes only | drawn on the wall it cuts, to be seen from inside: **south** is into the other ship |
+| `collar` | any, boarding tubes only | the frame in the hole: **south** is out of the other ship |
 
-- `when` limits a layer or a light to some looks: `Stowed`, `Moving`, `Filling`, `Out`, `Strained` (a load over 60 % of what
-  it holds), `Leaking` (torn, in its last seconds) and `Torn` (the hatch until it is welded). Without it the layer always
+- `when` limits a layer or a light to some looks: `Stowed`, `Moving`, `Filling`, `Out`, `Cutting` (a boarding tube at
+  work), `Strained` (a load over 60 % of what it holds), `Leaking` (torn, in its last seconds) and `Torn` (the hatch until it is welded). Without it the layer always
   shows. A stretched wall, a torn hatch or a blinking lamp is a layer with a `when`; an animated state blinks by itself.
 - `shipColor: true` multiplies a layer by the ship's radar colour, and tints a light with some of it. Draw those parts in light greys. Dark colours are
   brightened, and whites and greys lean towards `fallbackColor`, which also stands in for ships that hide their colour
@@ -105,10 +111,17 @@ fields in `WGDockingTubeStylePrototype`). The code names no sprite, light or sou
 - A piece has one light at a time, the first in its list that fits; `blink` makes it flash. Space is dark, so the
   passage is only as visible as its lights and `shader: unshaded` layers make it.
 - `floor` is a tile nothing else uses, with `deconstructTools: []`. Every style's floor counts as passage floor.
-- Sounds: `stepSound`, `denySound`, `strainSound`, `tearSound`, and the loops `moveSound`, `leakSound` and `alarmSound`. They have to
+- Sounds: `stepSound`, `denySound`, `strainSound`, `tearSound`, and the loops `moveSound`, `leakSound` and `alarmSound`. A
+  boarding tube adds `clampSound`, `breachSound`, and the loops `cutSound` and `klaxonSound`. They have to
   be mono, or they play at full volume everywhere.
 
 `EveryStyleIsComplete` fails a style that names a sprite, state, sound, effect or floor that doesn't exist.
+
+## Another kind of end
+
+`SetGrip` gives the end of a passage a weld joint of the caller's own in place of a dock. It then counts as docked: it is watched for
+load, tears, and comes in only once the grip is gone. `WGDockingTubeCastOffEvent` on the housing tells the caller to let go. The
+`BoardingTube` module uses this.
 
 ## Saves, drydocks and splits
 
@@ -128,6 +141,7 @@ fields in `WGDockingTubeStylePrototype`). The code names no sprite, light or sou
 
 - [`Content.Server/_WG/DockingTube/DockingSystem.DockingTube.cs`](DockingSystem.DockingTube.cs)
 - [`Content.Server/_WG/DockingTube/WGDockingTubeActiveComponent.cs`](WGDockingTubeActiveComponent.cs)
+- [`Content.Server/_WG/DockingTube/WGDockingTubeCastOffEvent.cs`](WGDockingTubeCastOffEvent.cs)
 - [`Content.Server/_WG/DockingTube/WGDockingTubeComponent.cs`](WGDockingTubeComponent.cs)
 - [`Content.Server/_WG/DockingTube/WGDockingTubePartComponent.cs`](WGDockingTubePartComponent.cs)
 - [`Content.Server/_WG/DockingTube/WGDockingTubeSystem.Air.cs`](WGDockingTubeSystem.Air.cs)

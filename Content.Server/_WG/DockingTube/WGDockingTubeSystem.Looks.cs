@@ -26,7 +26,8 @@ public sealed partial class WGDockingTubeSystem
         {
             WGDockingTubeState.Leaking => WGDockingTubeLook.Leaking,
             WGDockingTubeState.Stowed => comp.Torn ? WGDockingTubeLook.Torn : WGDockingTubeLook.Stowed,
-            WGDockingTubeState.Out => comp.Strained ? WGDockingTubeLook.Strained : WGDockingTubeLook.Out,
+            WGDockingTubeState.Out when comp.Strained => WGDockingTubeLook.Strained,
+            WGDockingTubeState.Out => comp.Cutting ? WGDockingTubeLook.Cutting : WGDockingTubeLook.Out,
             WGDockingTubeState.Filling => WGDockingTubeLook.Filling,
             _ => WGDockingTubeLook.Moving,
         };

@@ -38,6 +38,9 @@ public sealed partial class WGDockingTubeTest
         WGDockingTubePiece.Hatch, WGDockingTubePiece.Section, WGDockingTubePiece.End, WGDockingTubePiece.Port,
     };
 
+    /// <summary>What only a boarding tube's style has.</summary>
+    private static readonly WGDockingTubePiece[] Boarding = { WGDockingTubePiece.Cut, WGDockingTubePiece.Collar };
+
     /// <summary>Every look names sprites, states, sounds, an effect and a floor that exist.</summary>
     [Test]
     public async Task EveryStyleIsComplete()
@@ -56,7 +59,7 @@ public sealed partial class WGDockingTubeTest
             {
                 foreach (var style in styles)
                 {
-                    foreach (var kind in Pieces)
+                    foreach (var kind in Pieces.Concat(Boarding.Where(_ => style.Cut != null && style.Collar != null)))
                     {
                         var piece = style.GetPiece(kind);
                         var where = $"{style.ID}, {kind}";
@@ -84,7 +87,8 @@ public sealed partial class WGDockingTubeTest
                     Assert.That(tiles.TryGetDefinition(style.Floor.Id, out var floor), Is.True, $"{style.ID}: floor");
                     Assert.That(((ContentTileDefinition) floor!).DeconstructTools, Is.Empty, $"{style.ID}: a tool lifts its floor");
                     Assert.That(style.TearEffect == null || protos.HasIndex(style.TearEffect), Is.True, $"{style.ID}: tear effect");
-                    foreach (var sound in new[] { style.StepSound, style.MoveSound, style.DenySound, style.StrainSound, style.TearSound, style.LeakSound, style.AlarmSound })
+                    foreach (var sound in new[] { style.StepSound, style.MoveSound, style.DenySound, style.StrainSound, style.TearSound, style.LeakSound, style.AlarmSound }
+                                 .Concat(new[] { style.ClampSound, style.CutSound, style.BreachSound, style.KlaxonSound }.Where(_ => style.Cut != null)))
                     {
                         var paths = sound switch
                         {

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._WG.DockingTube;
 using Content.Shared.Atmos;
 using Content.Shared.DeviceLinking;
+using Robust.Shared.Physics.Dynamics.Joints;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.DockingTube;
@@ -185,6 +186,21 @@ public sealed partial class WGDockingTubeComponent : Component
     [ViewVariables]
     public bool Settled;
 
+    /// <summary>
+    /// What holds its end to another hull when that isn't a dock, as with a boarding tube's clamp. It counts as docked, and
+    /// tears the same way.
+    /// </summary>
+    [ViewVariables]
+    public WeldJoint? Grip;
+
+    /// <summary>The hull it has a grip on.</summary>
+    [ViewVariables]
+    public EntityUid? GripGrid;
+
+    /// <summary>Whether it is cutting into that hull, for its style.</summary>
+    [ViewVariables]
+    public bool Cutting;
+
     /// <summary>Whether the hatch still has to shut once since the passage tore.</summary>
     [ViewVariables]
     public bool HatchToShut;
@@ -204,6 +220,10 @@ public sealed partial class WGDockingTubeComponent : Component
     /// <summary>Whether a retracting passage's air is back in the housing.</summary>
     [ViewVariables]
     public bool Emptied;
+
+    /// <summary>Whether an outage holds it up and those near have been told.</summary>
+    [ViewVariables]
+    public bool Stalled;
 
     /// <summary>Pushes given so far to what stands on the next tile.</summary>
     [ViewVariables]

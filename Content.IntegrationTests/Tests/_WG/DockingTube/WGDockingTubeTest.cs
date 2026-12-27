@@ -485,7 +485,7 @@ public sealed partial class WGDockingTubeTest
         return (deck.Owner, dock);
     }
 
-    private static EntityCoordinates At(EntityUid grid, Vector2i tile) => new(grid, new Vector2(tile.X + 0.5f, tile.Y + 0.5f));
+    internal static EntityCoordinates At(EntityUid grid, Vector2i tile) => new(grid, new Vector2(tile.X + 0.5f, tile.Y + 0.5f));
 
     private static List<TileRef> Tiles(Robust.UnitTesting.RobustIntegrationTest.ServerIntegrationInstance server, Entity<MapGridComponent> grid)
     {

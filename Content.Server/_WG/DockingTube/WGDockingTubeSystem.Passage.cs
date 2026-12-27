@@ -134,7 +134,7 @@ public sealed partial class WGDockingTubeSystem
     }
 
     /// <summary>Whether someone stands on the ship itself, not outside it or in its passage.</summary>
-    private bool IsAboard(EntityUid user, Entity<WGDockingTubeComponent> ent)
+    public bool IsAboard(EntityUid user, Entity<WGDockingTubeComponent> ent)
     {
         if (!TryGetMount(ent, out var mount) || Transform(user).GridUid != mount.Grid)
             return false;

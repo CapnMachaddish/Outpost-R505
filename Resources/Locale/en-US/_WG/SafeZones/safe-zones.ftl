@@ -3,6 +3,7 @@ wg-safe-zone-deed-fired = You fired inside our safe zone.
 wg-safe-zone-deed-station = Your fire hit {$station}.
 wg-safe-zone-deed-ship = Your fire hit a ship in our safe zone.
 wg-safe-zone-deed-towed = Your fire hit a ship we have under tow.
+wg-safe-zone-deed-boarded = You tried to cut your way into a ship in our safe zone.
 
 # What comes next, said in the warning.
 wg-safe-zone-next-beam = Cease fire. If you're still firing in {$seconds} seconds, we lock your guns and tow you out.
