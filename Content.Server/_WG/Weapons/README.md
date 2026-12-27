@@ -209,6 +209,7 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
 - [`Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml`](../../../Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml)
 - [`Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml`](../../../Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml)
 - [`Resources/Prototypes/_WG/Weapons/ship_guns.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_guns.yml)
+- [`Resources/Prototypes/_WG/Weapons/ship_impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_impacts.yml)
 - [`Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml)
 
 ### Localization
@@ -432,7 +433,9 @@ Bows and crossbows are sold at the PMC liberation station on Caelestinus Central
   - sold and dropped as a flatpack (M381Flatpack), so it must unwrench
   - a spinal gun takes as long to wrench as the other heavy guns, not the cartridge base's 10 s
   - refill from linked ammo loaders after each shot
-- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml): the wide circle is for rounds and things adrift, not for people behind a hull
+- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml)
+  - a blast this small makes no explosion effect or sound, so the hit shows one
+  - the wide circle is for rounds and things adrift, not for people behind a hull
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml): refill from linked ammo loaders after each shot
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml): give judges attachments
 - [`Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml)

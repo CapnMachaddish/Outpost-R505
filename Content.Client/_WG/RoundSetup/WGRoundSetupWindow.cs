@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Roles;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -372,11 +373,13 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
 
         if (member.RankLocked)
         {
-            // Their job is their company rank; a half-typed personal title no longer applies.
-            _personalTitleDirty = false;
-            _body.AddChild(Heading("personal-job"));
-            _body.AddChild(Row(WGRoundSetupCrewRow.JobIcon(member.Job, member.RankId), PlainDescription(Text("company-rank-locked", ("rank", member.Title), ("job", JobName(member.Job))))));
+            BuildRankJob(state, lobby, member);
             BuildJobLoadout(lobby, member);
+            // A rank is its own title, so a half-typed personal one no longer applies.
+            if (lobby.Host == member.UserId && member.Job == WGShipAiRules.Job)
+                BuildPersonalTitle(lobby, member);
+            else
+                _personalTitleDirty = false;
             return;
         }
         if (lobby.Host == member.UserId || member.RoleId == null)

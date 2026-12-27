@@ -200,6 +200,7 @@ tinted with the other buttons.
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorAHelpHandoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorAHelpHandoffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorGuideSuggestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorGuideSuggestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs)

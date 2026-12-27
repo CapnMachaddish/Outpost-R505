@@ -51,7 +51,7 @@ public abstract partial class CESharedZFlightSystem
 
         if (!flyerComp.Active)
         {
-            _popup.PopupClient(Loc.GetString("ce-zflyer-notflying"), ent, ent);
+            _popup.PopupEntity(Loc.GetString("ce-zflyer-notflying"), ent, ent); // WOLFGATE(InnateOrgans): the client has no flight system to show it
             args.Handled = true;
             return;
         }
@@ -80,7 +80,7 @@ public abstract partial class CESharedZFlightSystem
 
         if (!flyerComp.Active)
         {
-            _popup.PopupClient(Loc.GetString("ce-zflyer-notflying"), ent, ent);
+            _popup.PopupEntity(Loc.GetString("ce-zflyer-notflying"), ent, ent); // WOLFGATE(InnateOrgans): the client has no flight system to show it
             args.Handled = true;
             return;
         }

@@ -50,7 +50,8 @@ public sealed partial class WGOrbitFlightSystem : EntitySystem
             return;
 
         args.Cancel();
-        _popup.PopupClient(Loc.GetString("wg-orbit-flight-refused"), uid, uid);
+        // Only the server starts flights, so the client can't predict this.
+        _popup.PopupEntity(Loc.GetString("wg-orbit-flight-refused"), uid, uid);
     }
 
     /// <summary>Server only, and polled: a flyer on a ship that hops into orbit never changes parent itself.</summary>

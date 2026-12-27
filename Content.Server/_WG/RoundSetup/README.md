@@ -191,6 +191,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAi.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiCompany.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiCompany.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAiSale.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAssignment.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipAssignment.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipClaim.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.ShipClaim.cs)

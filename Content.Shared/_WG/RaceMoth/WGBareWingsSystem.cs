@@ -22,6 +22,7 @@ public sealed partial class WGBareWingsSystem : EntitySystem
             return;
 
         args.Cancel();
-        _popup.PopupClient(Loc.GetString("wg-wing-dust-bare"), ent, ent);
+        // Only the server starts flights, so the client can't predict this.
+        _popup.PopupEntity(Loc.GetString("wg-wing-dust-bare"), ent, ent);
     }
 }

@@ -7,7 +7,8 @@ Keeps big ship fights and mass grid events cheap for the server. Settings are th
   The next update damages the epicentre tile and its four neighbours through the same per-tile code as a full
   explosion. These skip the visual, sound, camera shake and admin log, like any other bullet hit. A blast inside a
   standing wall reaches only the neighbours on the sides the wall leaves open, so an autocannon shell bursting on a
-  hull's face can't hurt the room behind it (`MicroExplosionInAWallStaysInIt`).
+  hull's face can't hurt the room behind it (`MicroExplosionInAWallStaysInIt`). The 20x141mm and 25x170mm HE rounds
+  show their burst through the projectile's own `impactEffect` and `soundHit`.
 - Small queued explosions on the same grid merge from up to 3 m apart, until the merged one reaches 150 intensity.
 - Grids that split off with 4 tiles or fewer and nobody aboard are deleted on the next tick.
 - `WGBattleHeatSystem` counts explosions. While 150 or more have gone off within 2 km in the last minute, encounters

@@ -67,7 +67,8 @@ moved money that round: members who played and hours, new members, crews fielded
 and the account's start and end.
 
 **Crews under a company.** A company's members in its crew always play their company rank: job, title and icon. They
-can't pick another job, and a character outside the company picks from the openings as usual. A host who switches to a
+can't pick another job, except to be the ship's AI: as the leader, or in the crew's AI opening. A character outside the
+company picks from the openings as usual. A host who switches to a
 character who can't field the company drops it from the crew.
 
 **Quick join.** `WGCompanyQuickJoin` is one card with every way a member can get into the round: their company's crews,

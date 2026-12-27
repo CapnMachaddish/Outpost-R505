@@ -5,6 +5,7 @@ using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.MappingMode;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.GameTicking;
 using Robust.Server.Player;
@@ -715,7 +716,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
             lobby.Scenario == WGRoundScenario.FactionShip && title.Length != 0)
             return false;
         var member = lobby.Members[user];
-        if (member.Title == title || member.RankLocked)
+        if (member.Title == title || member.RankLocked && member.Job != WGShipAiRules.Job)
             return true;
         member.Title = title;
         UnreadyMember(user, member);

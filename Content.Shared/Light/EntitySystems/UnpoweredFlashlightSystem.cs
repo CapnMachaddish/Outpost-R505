@@ -52,6 +52,11 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
         if (args.Handled)
             return;
 
+        // WOLFGATE(InnateOrgans): the flight toggle switched a Chitinid's light instead
+        // By prototype: an implant and a mech switch their light with an action of their own, not ToggleActionEntity.
+        if (TryPrototype(args.Action, out var action) && action.ID != component.ToggleAction)
+            return;
+
         TryToggleLight((uid, component), args.Performer);
         args.Handled = true;
     }

@@ -45,7 +45,8 @@ public sealed partial class WingedFlightSystem : EntitySystem
             return;
 
         args.Cancel();
-        _popup.PopupClient(Loc.GetString(reason), ent, ent);
+        // Only the server starts flights, so the client can't predict this.
+        _popup.PopupEntity(Loc.GetString(reason), ent, ent);
     }
 
     private void OnEquip(Entity<WGWingedFlyerComponent> ent, ref DidEquipEvent args)
