@@ -14,7 +14,7 @@ public sealed partial class WGTrappedMinerComponent : Component
     [ViewVariables]
     public bool Freed;
 
-    /// <summary>Spesos he leaves for whoever dug him out.</summary>
+    /// <summary>Thalers he leaves for whoever dug him out.</summary>
     [DataField]
     public int Reward = 800;
 

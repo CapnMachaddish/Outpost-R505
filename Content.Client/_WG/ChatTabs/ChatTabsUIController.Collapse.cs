@@ -1,4 +1,4 @@
-using Content.Client.UserInterface.Systems.Chat.Controls;
+using System.Linq;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Robust.Client.Input;
 using Content.Shared._WG.ChatTabs;
@@ -82,10 +82,9 @@ public sealed partial class ChatTabsUIController
     private bool ClearSelectedUnseen()
     {
         var cleared = false;
-        foreach (var channel in ChannelFilterPopup.WgChannels)
+        foreach (var seen in _unseen.Keys.Where(key => SelectedTab.Shows(key.Channel, key.Radio)).ToList())
         {
-            if ((SelectedTab.Channels & channel) != 0)
-                cleared |= _unseen.Remove(channel);
+            cleared |= _unseen.Remove(seen);
         }
 
         return cleared;

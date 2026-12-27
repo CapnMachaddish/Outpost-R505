@@ -5,7 +5,7 @@
 
 [color=#b8860b]**Admin Summary:**[/color]
 - Safe Zones are neutral and protect everyone unless you cause trouble.
-- Do not steal ID's, ships, or supplies off of ships.
+- Do not steal PDAs, ID's, ships, or supplies off of ships.
 - Do not attack ships unless they were in combat no more than 2 minutes prior.
 - Contraband is only actionable if used or if the contraband holder is causing trouble.
 - Troublemakers are handed to CO Security Guards, not factions or groups.
@@ -14,14 +14,14 @@
 - Staff may intervene in cases of abuse or unclear situations.
 
 [color=#d93c3c]Actions within safezones that will result in administrative action:[/color]
--- Stealing ID's and/or ship vouchers
+-- Stealing PDAs, ID's and/or ship vouchers
 -- Stealing ships and/or supplies off of them
 -- Attacking ships that were not in combat within the last 2 minutes
   
 [color=#b8860b]**Actions that will lead to [color=#d93c3c]removal[/color] of your safezone protection:**[/color]
 -- Crimes on the safezone (Trespass, Vandalism of the station)
 -- Being in safezone radius while having an active [color=#d93c3c]command[/color] bounty on yourself.
--- Being in safezone radius as ghost-role antagonist (Cortical borer, Asakim, Chimera, ADM/ADC).
+-- Being in safezone radius as ghost-role antagonist (Cortical borer, Asakim, Chimera, ADM/ADC, Xenonids).
 -- Failure to comply with station head requirements (Overseer for Colossus Central, as an example).
 
 - If you cause trouble in a Safe Zone or it's radius (see above), you [color=#b8860b]forfeit protection[/color] and may be detained. [color=#b8860b]**Detained individuals must be handed over to CC Judges or the Overseer for processing, not to any faction or group.**[/color]

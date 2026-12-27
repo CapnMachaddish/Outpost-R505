@@ -40,6 +40,12 @@ and sent to a client the first time it sees that hash. A character's profile lis
 placement pairs, so a saved character keeps its markings when the library entry is changed or deleted; changing an
 entry updates the character open in the creator.
 
+A marking can have another placement in each facing (`CustomMarkingSides`, Set each view in the studio), such as ears
+under the hair from the front and over it from the sides. Those facings go above the placement's lowest byte in the same
+number, in the profile and in the library, so no column was added and a build that reads the byte alone draws all four as
+the front. Underwear is placed alike on every side. `CustomMarkingRules.Clean` checks the sides of a profile on the
+server and `CustomMarkingSides.Pack` those of a library entry. Facings that share a placement share a layer.
+
 A library entry belongs to one character (its profile slot, `WolfgateCustomMarking.Slot`) or to all of them (null).
 A new marking belongs to the character it was drawn for; the library's All characters toggle shares it or takes it
 back (`CustomMarkingScopeEvent`). The creator offers a character only its own and the shared entries
@@ -150,6 +156,7 @@ nothing uses is kept, 0 to keep it forever).
 - [`Content.Shared/_WG/CustomMarkings/CustomMarkingMessages.cs`](../../../Content.Shared/_WG/CustomMarkings/CustomMarkingMessages.cs)
 - [`Content.Shared/_WG/CustomMarkings/CustomMarkingRules.cs`](../../../Content.Shared/_WG/CustomMarkings/CustomMarkingRules.cs)
 - [`Content.Shared/_WG/CustomMarkings/CustomMarkingSections.cs`](../../../Content.Shared/_WG/CustomMarkings/CustomMarkingSections.cs)
+- [`Content.Shared/_WG/CustomMarkings/CustomMarkingSides.cs`](../../../Content.Shared/_WG/CustomMarkings/CustomMarkingSides.cs)
 - [`Content.Shared/_WG/CustomMarkings/HumanoidAppearanceComponent.CustomMarkings.cs`](../../../Content.Shared/_WG/CustomMarkings/HumanoidAppearanceComponent.CustomMarkings.cs)
 - [`Content.Shared/_WG/CustomMarkings/HumanoidCharacterProfile.CustomMarkings.cs`](../../../Content.Shared/_WG/CustomMarkings/HumanoidCharacterProfile.CustomMarkings.cs)
 - [`Content.Shared/_WG/CustomMarkings/SharedHumanoidAppearanceSystem.CustomMarkings.cs`](../../../Content.Shared/_WG/CustomMarkings/SharedHumanoidAppearanceSystem.CustomMarkings.cs)
@@ -189,6 +196,7 @@ nothing uses is kept, 0 to keep it forever).
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLimbsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingMadeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingMadeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingPingPongTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingPingPongTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingVisualsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingVisualsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingWindowsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingWindowsTest.cs)

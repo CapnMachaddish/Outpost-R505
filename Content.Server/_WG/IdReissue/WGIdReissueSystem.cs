@@ -2,8 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Cyborgs;
 using Content.Server._WG.NanoChat;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.ShipAi;
 using Content.Server._WG.Traders;
 using Content.Server.Administration.Logs;
 using Content.Server.GameTicking;
@@ -16,6 +18,7 @@ using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.NanoChat;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.Traders;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -64,6 +67,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private StationRecordKeyStorageSystem _keys = default!;
     [Dependency] private TraderSystem _trader = default!;
+    [Dependency] private WGBorgIdCardServerSystem _borgCards = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
 
     /// <summary>The inert card left where a voided one was.</summary>
@@ -108,7 +112,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
     /// <summary>A card being destroyed mid-round is remembered as it was last, ColoTalk number and job changes included.</summary>
     private void OnCardTerminating(Entity<IdCardOwnerComponent> ent, ref EntityTerminatingEvent args)
     {
-        if (_gameTicker.RunLevel == GameRunLevel.InRound)
+        if (_gameTicker.RunLevel == GameRunLevel.InRound && !HasComp<WGAiDeedCardComponent>(ent))
             Remember(ent.Comp.UserId, ent.Comp.CharacterName, ent);
     }
 
@@ -137,7 +141,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
         var userId = actor.PlayerSession.UserId;
         var name = Name(user);
-        var owned = CardsOf(userId, name);
+        var owned = CardsOf(user, userId, name);
         if (CarriesOwnCard(user, owned))
         {
             error = Loc.GetString("wg-id-reissue-carrying");
@@ -161,6 +165,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
                 .OrderByDescending(card => template?.ChatNumber is { } chat && CompOrNull<NanoChatCardComponent>(card)?.Number == chat)
                 .ThenByDescending(card => template?.Key is { } known && CompOrNull<StationRecordKeyStorageComponent>(card)?.Key is { } held && held.Equals(known))
                 .ThenByDescending(card => CompOrNull<StationRecordKeyStorageComponent>(card)?.Key != null)
+                // Of two alike the oldest is the original.
+                .ThenBy(card => card.Id)
                 .First();
             template = Read(source.Value, template);
         }
@@ -254,7 +260,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
         var userId = actor.PlayerSession.UserId;
         var name = Name(user);
-        var owned = CardsOf(userId, name);
+        var owned = CardsOf(user, userId, name);
         if (owned.Count == 0)
         {
             // Nothing left to return: reprint, moving the deeds of ships docked where the player stands.
@@ -274,6 +280,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         var card = owned
             .OrderByDescending(c => template?.ChatNumber is { } chat && CompOrNull<NanoChatCardComponent>(c)?.Number == chat)
             .ThenByDescending(c => CompOrNull<StationRecordKeyStorageComponent>(c)?.Key != null)
+            .ThenBy(c => c.Id)
             .First();
 
         var coordinates = Transform(user).Coordinates;
@@ -324,14 +331,17 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         return null;
     }
 
-    /// <summary>Every ID card issued to this character.</summary>
-    private List<EntityUid> CardsOf(NetUserId user, string name)
+    /// <summary>
+    /// Every ID card issued to this character, and a cyborg's own card whatever name or player it was stamped with. The deed
+    /// card from an AI's core isn't an ID anyone lost.
+    /// </summary>
+    private List<EntityUid> CardsOf(EntityUid body, NetUserId user, string name)
     {
         var cards = new List<EntityUid>();
         var query = EntityQueryEnumerator<IdCardOwnerComponent, IdCardComponent>();
         while (query.MoveNext(out var uid, out var owner, out _))
         {
-            if (owner.UserId == user && owner.CharacterName == name && !TerminatingOrDeleted(uid))
+            if ((owner.UserId == user && owner.CharacterName == name || _borgCards.IsOwnCard(body, uid)) && !TerminatingOrDeleted(uid) && !HasComp<WGAiDeedCardComponent>(uid))
                 cards.Add(uid);
         }
 
@@ -361,7 +371,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
     /// <summary>
     /// The character's ships: those whose deed one of their cards holds or went with a card they voided, and those
-    /// registered to their account under this character's name, which covers a card that was destroyed.
+    /// registered to their account under this character's name, which covers a card that was destroyed. A ship its own AI
+    /// bought belongs to whoever has the card from the core or a copy of it, so a reissue never moves that deed.
     /// </summary>
     private HashSet<EntityUid> OwnedShips(NetUserId userId, string name, List<EntityUid> owned)
     {
@@ -375,7 +386,8 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         var registered = EntityQueryEnumerator<ShipOwnershipComponent, ShuttleDeedComponent>();
         while (registered.MoveNext(out var uid, out var ownership, out var deed))
         {
-            if (ownership.OwnerUserId == userId && deed.ShuttleOwner?.Trim() == name.Trim())
+            if (ownership.OwnerUserId == userId && deed.ShuttleOwner?.Trim() == name.Trim() &&
+                CompOrNull<WGAiBoughtShipComponent>(uid)?.Buyer != userId)
                 ships.Add(uid);
         }
 

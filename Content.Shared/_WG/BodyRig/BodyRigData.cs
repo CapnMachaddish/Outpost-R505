@@ -30,6 +30,9 @@ public enum BodyRigAbility : byte
 
     /// <summary>Carries the body: it counts as a leg for standing and speed. Always on for a leg.</summary>
     Moves = 2,
+
+    /// <summary>Is a wing: flight muscles fly the body with it. Any part can be one, decoration too.</summary>
+    Wing = 4,
 }
 
 /// <summary>Which side a part is on; a holding part's side picks the hand it becomes.</summary>
@@ -247,6 +250,14 @@ public sealed class BodyRigPart
     /// <summary>The gear mount the part has (<see cref="GearMounts.WGGearMountPrototype"/>), or nothing.</summary>
     public string Mount = "";
 
+    // WOLFGATE(RaceProtogen) START: a decoration can be the screen of a visor
+    /// <summary>
+    /// Whether its art is the outline of a visor's screen: on a species with a visor, the face is drawn in it. Any other
+    /// shows the art as it is.
+    /// </summary>
+    public bool Visor;
+    // WOLFGATE END
+
     /// <summary>The part this one is attached to, -1 for none. Losing a part hides everything attached to it.</summary>
     public int Parent = -1;
 
@@ -280,6 +291,7 @@ public sealed class BodyRigPart
             Tint = Tint,
             Colour = Colour,
             Mount = Mount,
+            Visor = Visor, // WOLFGATE(RaceProtogen)
             Side = Side,
             Parent = Parent,
             Wears = Wears,

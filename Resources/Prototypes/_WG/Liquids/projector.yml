@@ -2,6 +2,7 @@
   id: WGChemicalProjector
   parent: BaseItem
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     sprite: _WG/Liquids/projector.rsi
     layers:

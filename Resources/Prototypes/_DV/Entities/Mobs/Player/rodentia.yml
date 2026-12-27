@@ -3,3 +3,21 @@
   name: Urist McRat
   parent: BaseMobRodentia
   id: MobRodentia
+  components:
+  # WOLFGATE(RaceRodentia) START: cheek pouches, nests, the alarm squeak and running under tables
+  - type: WGCheeks
+  - type: WGNestBuilder
+  - type: WGAlarmSqueak
+    sound:
+      path: /Audio/Animals/mouse_squeak.ogg
+      params:
+        volume: 6
+        pitch: 1.5
+  - type: WGUnderTable
+    bulky:
+      components:
+      - WGSuitTankStorage
+      tags:
+      - Hardsuit
+      - SuitEVA
+  # WOLFGATE END

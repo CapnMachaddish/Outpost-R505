@@ -19,3 +19,9 @@
   sampleSprite:
     sprite: _WG/GearMounts/band.rsi
     state: equipped-MOUNT
+
+# BodyRigRules.PocketMount names this one: it is an ordinary pocket and counts as a part that holds items.
+- type: wgGearMount
+  id: WGGearMountPocket
+  name: wg-gear-mount-pocket
+  description: wg-gear-mount-pocket-desc

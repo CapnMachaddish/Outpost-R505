@@ -1,0 +1,22 @@
+- type: entity
+  id: WGActionTripod
+  name: Plant Feet
+  description: Plant your feet with a long gun in both hands. Its kick drops a lot, but you can't walk, guard, dodge or swing, and you turn slowly. Use it again to get up. A shove or a heavy blow breaks your stance.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+    iconColor: "#f2c14e"
+    event: !type:WGTripodActionEvent
+
+# An Oni with planted feet offers a shoulder for your gun.
+- type: alert
+  id: WGTripodOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-oni-tripod-alert-name
+  description: wg-oni-tripod-alert-desc

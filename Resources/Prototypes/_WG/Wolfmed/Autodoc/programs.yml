@@ -98,6 +98,8 @@
   - WGSurgeryRepairChassisEyes
   - WGSurgeryRepairChassisPump
   - WGSurgeryRepairSynthPump
+  - WGSurgeryRepairModules
+  - WGSurgeryHealAddedOrgans
 
 - type: autodocProgram
   id: WGWolfmedAutodocProgramCavity

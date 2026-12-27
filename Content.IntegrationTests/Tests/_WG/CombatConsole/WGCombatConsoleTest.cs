@@ -23,6 +23,7 @@ using Content.Shared._WG.Planets;
 using Robust.Shared.Configuration;
 using Content.Shared._WG.Shuttles;
 using Content.Client._Mono.FireControl.UI;
+using Content.IntegrationTests.Tests._WG.Cockpit;
 using Content.Client.Shuttles.UI;
 using Content.Client._WG.Shuttles.UI;
 using Robust.Client.UserInterface;
@@ -80,8 +81,7 @@ public sealed class WGCombatConsoleTest
 
             flareUid = em.SpawnAttachedTo("WeaponTurretFlare", map.GridCoords);
             Assert.That(em.GetComponent<TransformComponent>(flareUid).Anchored, Is.True);
-            em.GetComponent<FireControllableComponent>(flareUid).ControllingServer = serverUid;
-            server.Controlled.Add(flareUid);
+            WGCockpitGunneryTest.Control(em, serverUid, flareUid);
             var snapshot = system.GetState(consoleUid, console);
             Assert.That(snapshot.UnlimitedSupply, Is.True, "Sunny's existing autoloader must remain usable at zero stored rounds.");
 
@@ -242,7 +242,7 @@ public sealed class WGCombatConsoleTest
                         Assert.That(gauge.Width, Is.GreaterThanOrEqualTo(85), "Hull gauges must retain a readable scale.");
                         Assert.That(gauge.Height, Is.GreaterThanOrEqualTo(100));
                     }
-                    foreach (var name in new[] { "GeneralQuartersButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
+                    foreach (var name in new[] { "GeneralQuartersButton", "HornButton", "CollisionAlertButton", "AnnounceButton", "SoundButton", "SoundStopButton" })
                         AssertWithin(alarmPanel.FindControl<Button>(name), announcements);
                     foreach (var button in Descendants(alarmPanel.FindControl<BoxContainer>("CodeContainer")).OfType<Button>())
                         AssertWithin(button, announcements);

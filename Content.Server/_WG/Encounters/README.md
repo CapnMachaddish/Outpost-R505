@@ -11,7 +11,7 @@ round-start encounters once the stations exist, then starts weighted encounters 
 station or on a circuit of several. Open space leaves out the Coda, whose band sets `encounters: false`; an encounter with a
 `latticeBand` goes to its band all the same. It is off until `wg.encounters.enabled` is set. `WGEncounterVoteSystem` has the
 lobby vote for the preset. `WGEncounterZoneSystem` warns player ships of another company off a ship's warning zone
-and has its crew fire on them inside its attack zone, until they leave the warning zone unless they fired back; the hail and the call to arms are made once for a side, by
+and has its crew fire on them inside its attack zone, until they leave the warning zone unless they fired back (with `sparesParked`, a ship lying still is only hailed until it fires); the hail and the call to arms are made once for a side, by
 whichever of its ships speaks first, however many hold the zone, and the radar draws one pair of rings round a side
 (its widest ranges plus the spread of its ships) rather than a ring per hull. Whose side a vessel is on is judged by
 conduct as well as colours: `WGEncounterRewardSystem` answers the crews' friendly-fire query, vouching for a vessel
@@ -57,10 +57,9 @@ its hull, crew and retrofit (seeded, so it looks the same each time), hands it t
 orders aimed at it. A real ship nobody has boarded, docked with or fought, with its whole crew and no alert, goes back
 to simulation after `dematerialize_delay` with every player past `dematerialize_range`. Spawns and despawns are queued
 and run one at a time. A ship spawned from simulation is built over several ticks (`WGEncounterSystem.Build.cs`):
-its hull is loaded onto a paused staging map, map-initialised 250 entities a tick, moved into place, refitted, crewed
-three men a tick and powered up, and only then given the stand-in's orders; it is left out of judging, fights and
-despawning meanwhile. Each build logs its time per stage and its worst tick. The hull load itself is one engine call
-and the largest step left (a few hundred ms on a big hull in DebugOpt). Simulated docking (`DockedTo`, `RedockTo`, `AreDocked`) carries over both ways,
+its hull is loaded on a paused map by `WGGridLoadSystem` (Performance), moved into place, refitted a few milliseconds a
+tick, crewed a man a tick and powered up, and only then given the stand-in's orders; it is left out of judging, fights and
+despawning meanwhile. Each build logs its time per stage and its worst tick. Simulated docking (`DockedTo`, `RedockTo`, `AreDocked`) carries over both ways,
 and a ship spawned on top of another is moved clear. Two simulated ships where one is ordered to attack the other
 fight it out by a roll (`duel_mean_seconds`, weighted by hull worth, crew skill and refit); each round raises
 `WGEncounterSimulatedHitEvent`, which a Reaver stronghold counts as a hit. A simulated extorter roams and picks its mark
@@ -211,6 +210,13 @@ there. A trader whose crew are alerted declines every hail.
 A ship docked to a station (a station member without a deed) is in sanctuary (`DockedAtStation`): hunts, extorters,
 `@player` objectives, the Reaver raids and intercepts and the zones never pick it, and a hunter, extorter, raid or
 patrol already on it lets it go when it berths. A hull boarders stole from the Reavers has none (`.Stolen`).
+
+A new player's ship (`WGNewbieSystem.IsNewbieShip`, "(L)" on radar) is never boarded. Hunters, extorters and abductors
+pass it over, and Reaver boarders and the pirates after a Scion are not sent at it. One that gets the tag before anyone is
+aboard is let go: guards on their way over are called back, and the ship casts off if it has docked and looks for another.
+Once any of the crew has crossed (`Landed`), the tag changes nothing. An extorter threatens only boarding, so it makes no
+demand of a new player's ship either, and takes no toll from one. Guns, zones and `@player` objectives treat it like any
+other ship. An admin's Extort or Board order at one is refused.
 
 Boarders and extorters are stealth ships (`stealth: true`): their IFF label is off for good, so a scope shows an
 unknown contact, and their encounter never comes onto the sector markers unless an admin reveals it. Every hunting
@@ -364,6 +370,8 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NewbieShips.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.ParkedShips.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs)

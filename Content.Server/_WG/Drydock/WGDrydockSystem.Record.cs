@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.ShipRepair;
+using Content.Server._WG.BankLedger;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Drydock;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Cargo.Components;
@@ -114,6 +116,9 @@ public sealed partial class WGDrydockSystem
         if (HasComp<ShuttleDeedComponent>(ship) && !_shipAccess.IsOwner(actor, ship))
             return Deny(console, comp, actor, Loc.GetString("drydock-record-not-owner"));
 
+        if (_dockingTubes.IsOut(ship))
+            return Deny(console, comp, actor, Loc.GetString("drydock-record-tube-out"));
+
         // The unpriced list leaves out what a player changed on purpose, such as new flooring or a gun they unbolted.
         if (BuildFreeRepairItems(ship).Count > 0)
             return Deny(console, comp, actor, Loc.GetString("drydock-record-damaged"));
@@ -146,6 +151,7 @@ public sealed partial class WGDrydockSystem
             return false;
         }
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-drydock"));
         if (!TryCharge(console, comp, actor, price))
             return false;
 

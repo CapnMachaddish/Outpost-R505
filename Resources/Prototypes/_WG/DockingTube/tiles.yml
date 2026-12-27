@@ -1,0 +1,13 @@
+# The passage's floor. It belongs to the tube: no tool lifts it, and it goes when the tube does.
+- type: tile
+  id: WGDockingTubeFloor
+  name: tiles-wg-docking-tube
+  sprite: /Textures/Tiles/steel_maint.png
+  baseTurf: Space
+  isSubfloor: false
+  deconstructTools: []
+  footstepSounds:
+    collection: FootstepPlating
+  heatCapacity: 10000
+  # Light, so a ship hit with it is hurt no more than by a bump.
+  mass: 100

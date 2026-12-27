@@ -164,6 +164,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             ShipXform = shipXform,
             ShipBody = shipBody,
             Shuttle = shuttle,
+            Factors = _mover.WgGetThrustFactors(shipUid.Value), // WOLFGATE(Performance): the same for every direction looked at
             ShipGrid = shipGrid,
             ShipPos = shipPos,
             ShipNorthAngle = shipNorthAngle,
@@ -301,7 +302,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
     {
         // check our brake thrust
         var brakeVec = GetGoodThrustVector((-ctx.ShipNorthAngle).RotateVec(-ctx.ShipBody.LinearVelocity), ctx.Shuttle);
-        var brakeAccelVec = _mover.GetDirectionAccel(brakeVec, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+        var brakeAccelVec = _mover.WgGetDirectionAccel(brakeVec, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
         var brakeAccel = brakeAccelVec.Length() * (ShuttleComponent.BrakeCoefficient + 1f); // + 1 since we can layer brake and normal thrust
 
         var linVelLenSq = ctx.ShipBody.LinearVelocity.LengthSquared();
@@ -432,7 +433,9 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         if (_avoidEnts.Count == 0)
             return new(null, false);
 
-        var shipPos = ctx.ShipPos.Position;
+        // WOLFGATE(Shuttles): the circle sits on the middle of the hull, not on a grid origin that can lie well off it
+        // var shipPos = ctx.ShipPos.Position;
+        var shipPos = WgHullCentre(ctx.ShipUid, ctx.ShipGrid);
         var shipVel = ctx.ShipBody.LinearVelocity;
         // we have to take radius so that if we rotate it doesn't clip us into the obstacle
         var shipRadius = ctx.ShipGrid.LocalAABB.Size.Length() / 2f + config.EvasionBuffer;
@@ -444,7 +447,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         var simTime = brake.BrakeAccel == 0f ? 10f : 2f * ctx.ShipBody.LinearVelocity.Length() / brake.BrakeAccel;
         simTime += config.BaseEvasionTime;
 
-        var forwardAccelVec = _mover.GetDirectionAccel(new Vector2(0f, 1f), ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+        var forwardAccelVec = _mover.WgGetDirectionAccel(new Vector2(0f, 1f), ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
         forwardAccelVec = ctx.ShipNorthAngle.RotateVec(forwardAccelVec);
         var forwardAccelDir = NormalizedOrZero(forwardAccelVec);
         var forwardAccel = forwardAccelVec.Length();
@@ -455,7 +458,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             var angle = Angle.FromDegrees(360f * i / (float)config.EvasionSectorCount);
             var dir = angle.ToVec();
 
-            var dirAccel = _mover.GetWorldDirectionAccel(dir, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+            var dirAccel = _mover.WgGetWorldDirectionAccel(dir, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
             if (dirAccel.LengthSquared() == 0f) {
                 dirAccel = dir * forwardAccel * (Vector2.Dot(dir, forwardAccelDir) + 1) * 0.5f;
             }
@@ -468,7 +471,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
             }
         }
         // set scale to -1 to mark it as the wish-sector
-        var wishDirThrust = _mover.GetWorldDirectionAccel(wishDir, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+        var wishDirThrust = _mover.WgGetWorldDirectionAccel(wishDir, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
         var wishI = _sectors.Count;
         _sectors.Add(new(wishDir, wishDirThrust, -1f));
 
@@ -625,12 +628,12 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         if (brake.LeftoverBrakePath > destDistance)
             return -linVelDir;
 
-        var accelEstVec = _mover.GetWorldDirectionAccel(toDestVec, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+        var accelEstVec = _mover.WgGetWorldDirectionAccel(toDestVec, ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
         var accelEst = accelEstVec.Length();
         // fallback to forward accel
         if (accelEst == 0f)
         {
-            var forwardAccelVec = _mover.GetDirectionAccel(new Vector2(0f, 1f), ctx.Shuttle, ctx.ShipBody, ctx.ShipXform);
+            var forwardAccelVec = _mover.WgGetDirectionAccel(new Vector2(0f, 1f), ctx.Shuttle, ctx.ShipBody, ctx.ShipXform, ctx.Factors); // WOLFGATE(Performance): thrust factors are looked up once a turn
             accelEst = forwardAccelVec.Length();
         }
         // takes target relative to us
@@ -798,6 +801,7 @@ public sealed partial class ShipSteeringSystem : EntitySystem
         public PhysicsComponent ShipBody;
         // TODO: get rid of Shuttle and ShipGrid so this can be reused for non-grid piloting
         public ShuttleComponent Shuttle;
+        public MoverController.WgThrustFactors Factors; // WOLFGATE(Performance): the same for every direction looked at
         public MapGridComponent ShipGrid;
         public MapCoordinates ShipPos;
         public Angle ShipNorthAngle;

@@ -318,6 +318,8 @@ namespace Content.Server.Construction
                     return null;
             }
 
+            _wgLazyParts.Make(uid); // WOLFGATE(LazyParts): parts still left as data move to the new entity too
+
             // Optional resolves.
             Resolve(uid, ref containerManager, false);
 
@@ -423,6 +425,14 @@ namespace Content.Server.Construction
             // new entity should be initialized by this point.
             var afterChangeEv = new AfterConstructionChangeEntityEvent(construction.Graph, construction.Node, previousNode);
             RaiseLocalEvent(newUid, ref afterChangeEv);
+
+            // WOLFGATE(RaceDwarf) START: tells the builder what their step made
+            if (userUid is { } wgBuilder)
+            {
+                var wgAdvanced = new Content.Server._WG.RaceDwarf.WGBuildAdvancedEvent(uid, newUid);
+                RaiseLocalEvent(wgBuilder, ref wgAdvanced);
+            }
+            // WOLFGATE END
 
             return newUid;
         }

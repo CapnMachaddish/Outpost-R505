@@ -48,6 +48,11 @@
   - type: FabricationSilo
     kind: Parts
     maxParts: 500
+  - type: WGMachineMagnet
+  - type: AutomationSlots
+    slots:
+    - !type:AutomatedPartsSilo
+      input: WGAutomationSlotParts
   - type: Sprite
     sprite: _WG/Lathe/parts_silo.rsi
   - type: ContainerContainer

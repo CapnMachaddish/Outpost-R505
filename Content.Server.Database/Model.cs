@@ -70,9 +70,13 @@ namespace Content.Server.Database
         public DbSet<WolfgateCompanyLedger> WolfgateCompanyLedger { get; set; } = null!;
         public DbSet<WolfgateCompanyLicence> WolfgateCompanyLicence { get; set; } = null!;
         public DbSet<WolfgateCompanyApplication> WolfgateCompanyApplication { get; set; } = null!;
+        public DbSet<WolfgateCompanyNotice> WolfgateCompanyNotice { get; set; } = null!;
         // WOLFGATE END
 
         public DbSet<WolfgateGameScore> WolfgateGameScore { get; set; } = null!; // WOLFGATE(GameHub): best level scores
+        public DbSet<WolfgateGhostHide> WolfgateGhostHide { get; set; } = null!; // WOLFGATE(GhostHide): whom players hid from their own ghost
+        public DbSet<WolfgateBalanceFight> WolfgateBalanceFight { get; set; } = null!; // WOLFGATE(BalanceStats): what each weapon did in each round
+        public DbSet<WolfgateBankLedger> WolfgateBankLedger { get; set; } = null!; // WOLFGATE(BankLedger): each character's bank history
         public DbSet<WolfgateContractStanding> WolfgateContractStanding { get; set; } = null!; // WOLFGATE(Contracts): standing with contractors
         public DbSet<WolfgateContractStory> WolfgateContractStory { get; set; } = null!; // WOLFGATE(Contracts): how far each character is through each story
         public DbSet<WolfgatePhoto> WolfgatePhoto { get; set; } = null!; // WOLFGATE(Photography): photo images by hash
@@ -84,7 +88,10 @@ namespace Content.Server.Database
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
+        public DbSet<WolfgatePowderCreation> WolfgatePowderCreation { get; set; } = null!; // WOLFGATE(PowderToy): creations in the shared gallery
+        public DbSet<WolfgatePowderLike> WolfgatePowderLike { get; set; } = null!; // WOLFGATE(PowderToy): each player's +1s
         public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
+        public DbSet<WolfgateChronicleEntry> WolfgateChronicleEntry { get; set; } = null!; // WOLFGATE(RaceSkrell): the pages of a Skrell's chronicle
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
         // WOLFGATE(Mentors) START: the mentor roster and applications to join it
         public DbSet<WolfgateMentor> WolfgateMentor { get; set; } = null!;
@@ -599,6 +606,12 @@ namespace Content.Server.Database
                 .HasForeignKey(r => r.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<WolfgateCompanyRank>()
+                .HasOne(r => r.ParentRank)
+                .WithMany()
+                .HasForeignKey(r => r.ParentRankId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             modelBuilder.Entity<WolfgateCompanyMember>()
                 .HasOne(m => m.Company)
                 .WithMany(c => c.Members)
@@ -641,6 +654,67 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateCompanyApplication>()
                 .HasIndex(a => new { a.CompanyId, a.ProfileId })
                 .IsUnique();
+
+            modelBuilder.Entity<WolfgateCompanyNotice>()
+                .HasOne(n => n.Company)
+                .WithMany()
+                .HasForeignKey(n => n.CompanyId)
+                .OnDelete(DeleteBehavior.Cascade);
+            // WOLFGATE END
+
+            // WOLFGATE(GhostHide) START: a player hides another once
+            modelBuilder.Entity<WolfgateGhostHide>()
+                .HasIndex(h => new { h.PlayerUserId, h.HiddenUserId })
+                .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(BalanceStats) START: read and rewritten by round, pruned by day
+            modelBuilder.Entity<WolfgateBalanceFight>()
+                .HasIndex(f => f.RoundId);
+
+            modelBuilder.Entity<WolfgateBalanceFight>()
+                .HasIndex(f => f.Day);
+            // WOLFGATE END
+
+            // WOLFGATE(BankLedger) START: a character's bank history goes with the character, newest first
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasOne(l => l.Profile)
+                .WithMany()
+                .HasForeignKey(l => l.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateBankLedger>()
+                .HasIndex(l => new { l.ProfileId, l.Time });
+            // WOLFGATE END
+
+            // WOLFGATE(RaceSkrell) START: a character's chronicle goes with the character, one page a round
+            modelBuilder.Entity<WolfgateChronicleEntry>()
+                .HasOne(e => e.Profile)
+                .WithMany()
+                .HasForeignKey(e => e.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateChronicleEntry>()
+                .HasIndex(e => new { e.ProfileId, e.RoundId })
+                .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(PowderToy) START: each creation once, and one +1 from a player, which goes with the creation
+            modelBuilder.Entity<WolfgatePowderCreation>()
+                .HasIndex(c => c.Hash)
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasKey(l => new { l.CreationId, l.UserId });
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasOne(l => l.Creation)
+                .WithMany(c => c.Likes)
+                .HasForeignKey(l => l.CreationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgatePowderLike>()
+                .HasIndex(l => l.UserId);
             // WOLFGATE END
 
             // WOLFGATE(FactionLock) START: a character's faction lock goes with the character
@@ -925,6 +999,9 @@ namespace Content.Server.Database
         [Column("augments")] public string Augments { get; set; } = "";
         [Column("augment_unlocks")] public string AugmentUnlocks { get; set; } = "";
         // WOLFGATE END
+
+        // WOLFGATE(InnateOrgans): the organs picked, as versioned JSON; empty for none.
+        [Column("innate_organs")] public string InnateOrgans { get; set; } = "";
 
         // WOLFGATE(BloodColour): blood and flesh colour as hex, null for the species' own.
         [Column("blood_color")] public string? BloodColor { get; set; }
@@ -2365,7 +2442,7 @@ namespace Content.Server.Database
         public List<WolfgateCompanyMember> Members { get; set; } = null!;
     }
 
-    /// <summary>A rank in a company; lower order is higher rank.</summary>
+    /// <summary>A rank in a company, in a tree under the owner.</summary>
     public class WolfgateCompanyRank
     {
         [Key]
@@ -2374,6 +2451,11 @@ namespace Content.Server.Database
         public int CompanyId { get; set; }
         public WolfgateCompany Company { get; set; } = null!;
 
+        /// <summary>The rank this one answers to, which manages it; null for directly under the owner.</summary>
+        public int? ParentRankId { get; set; }
+        public WolfgateCompanyRank? ParentRank { get; set; }
+
+        /// <summary>Place in the company's list, which runs level by level from the owner; it sorts ranks and gives no authority.</summary>
         public int Order { get; set; }
 
         [Required, MaxLength(32)]
@@ -2450,6 +2532,123 @@ namespace Content.Server.Database
         public string Note { get; set; } = "";
     }
 
+    // WOLFGATE END
+
+    // WOLFGATE(GhostHide) START: whom players hid from their own ghost
+    /// <summary>One player hidden from another player's ghost until staff undo it.</summary>
+    public class WolfgateGhostHide
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>Who hid them.</summary>
+        public Guid PlayerUserId { get; set; }
+
+        public Guid HiddenUserId { get; set; }
+
+        /// <summary>The character of each at the time.</summary>
+        [Required, MaxLength(128)]
+        public string PlayerCharacter { get; set; } = "";
+
+        [Required, MaxLength(128)]
+        public string HiddenCharacter { get; set; } = "";
+
+        /// <summary>What the player wrote for staff, or empty.</summary>
+        [Required, MaxLength(300)]
+        public string Note { get; set; } = "";
+
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>When the player asked staff to undo it, or null.</summary>
+        public DateTime? RequestedAt { get; set; }
+
+        /// <summary>When staff undid it while the player was away. The row goes once the player is told.</summary>
+        public DateTime? UndoneAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(BalanceStats) START: fight statistics by weapon, with nothing in them that names anyone
+    /// <summary>What one weapon did in one round to one kind of target in one kind of armor.</summary>
+    public class WolfgateBalanceFight
+    {
+        [Key]
+        public long Id { get; set; }
+
+        public int RoundId { get; set; }
+
+        /// <summary>The UTC day the round's first fight was on. Rows are deleted by it.</summary>
+        public DateTime Day { get; set; }
+
+        /// <summary>Prototype of the gun, blade, grenade or, for claws and fists, the attacker.</summary>
+        [Required, MaxLength(128)]
+        public string Weapon { get; set; } = "";
+
+        /// <summary>Prototype of the bullet, beam or round, or empty.</summary>
+        [Required, MaxLength(128)]
+        public string Ammo { get; set; } = "";
+
+        /// <summary>"melee", "natural", "gun", "hitscan", "thrown", "explosion", "shipgun" or "other".</summary>
+        [Required, MaxLength(16)]
+        public string Kind { get; set; } = "";
+
+        /// <summary>"player", "npc" or "mob".</summary>
+        [Required, MaxLength(16)]
+        public string TargetKind { get; set; } = "";
+
+        /// <summary>Prototype in the target's outer clothing slot, or empty.</summary>
+        [Required, MaxLength(128)]
+        public string TargetOuter { get; set; } = "";
+
+        /// <summary>Whether that is a hardsuit or a modsuit.</summary>
+        public bool TargetHardsuit { get; set; }
+
+        /// <summary>"player", "npc" or "other", such as a turret, a mine or nobody.</summary>
+        [Required, MaxLength(16)]
+        public string AttackerKind { get; set; } = "";
+
+        /// <summary>Species of a humanoid attacker, "Rare" when too few players of it fought, or empty.</summary>
+        [Required, MaxLength(64)]
+        public string AttackerSpecies { get; set; } = "";
+
+        /// <summary>Whether attacker and target were on the same side.</summary>
+        public bool Friendly { get; set; }
+
+        public int Hits { get; set; }
+
+        /// <summary>Damage dealt after armor.</summary>
+        public double Damage { get; set; }
+
+        /// <summary>Targets this weapon put down.</summary>
+        public int Downs { get; set; }
+
+        /// <summary>Targets this weapon killed.</summary>
+        public int Kills { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(BankLedger) START: one movement of credits in or out of a character's bank account
+    public class WolfgateBankLedger
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public DateTime Time { get; set; }
+
+        /// <summary>WGBankLedgerKind.</summary>
+        public int Kind { get; set; }
+
+        /// <summary>Credits in (positive) or out (negative).</summary>
+        public long Amount { get; set; }
+
+        public long BalanceAfter { get; set; }
+
+        /// <summary>What it was for, such as a ship's or a part's name.</summary>
+        [Required, MaxLength(128)]
+        public string Note { get; set; } = "";
+    }
     // WOLFGATE END
 
     // WOLFGATE(Contracts) START: a character's standing with one contractor of the contract board
@@ -2547,6 +2746,31 @@ namespace Content.Server.Database
         public string ShipName { get; set; } = string.Empty;
     }
 
+    /// <summary>A staff warning to a company, or the reason it was locked.</summary>
+    public class WolfgateCompanyNotice
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int CompanyId { get; set; }
+        public WolfgateCompany Company { get; set; } = null!;
+
+        /// <summary>WGCompanyNoticeKind.</summary>
+        public int Kind { get; set; }
+
+        public DateTime Time { get; set; }
+
+        [Required, MaxLength(500)]
+        public string Text { get; set; } = "";
+
+        /// <summary>Who sent it, for staff; never shown to players.</summary>
+        [Required, MaxLength(64)]
+        public string Staff { get; set; } = "";
+
+        /// <summary>When the owner acknowledged it; null until then.</summary>
+        public DateTime? AcknowledgedAt { get; set; }
+    }
+
     /// <summary>A character's request to join a company, with the rank they want and why.</summary>
     public class WolfgateCompanyApplication
     {
@@ -2566,6 +2790,29 @@ namespace Content.Server.Database
         public string Message { get; set; } = "";
 
         public DateTime CreatedAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(RaceSkrell) START: the book a Skrell keeps from round to round
+    /// <summary>One page of a character's chronicle, written in one round.</summary>
+    public class WolfgateChronicleEntry
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        public int RoundId { get; set; }
+
+        public DateTime Time { get; set; }
+
+        [Required, MaxLength(400)]
+        public string Text { get; set; } = "";
+
+        /// <summary>The names people signed it with, one to a line.</summary>
+        [Required, MaxLength(700)]
+        public string Signatures { get; set; } = "";
     }
     // WOLFGATE END
 
@@ -2717,6 +2964,57 @@ namespace Content.Server.Database
         public Profile Profile { get; set; } = null!;
 
         public int Number { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(PowderToy) START: the shared gallery
+    /// <summary>A Powder Toy creation in the shared gallery.</summary>
+    public class WolfgatePowderCreation
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid AuthorUserId { get; set; }
+
+        /// <summary>The author's username when they shared it.</summary>
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string Title { get; set; } = null!;
+
+        [Required, MaxLength(256)]
+        public string Description { get; set; } = null!;
+
+        /// <summary>SHA-256 of the save, in lowercase hex.</summary>
+        [Required, MaxLength(64)]
+        public string Hash { get; set; } = null!;
+
+        public int Particles { get; set; }
+
+        [Required]
+        public byte[] Save { get; set; } = null!;
+
+        /// <summary>Red, green and blue bytes, deflated.</summary>
+        [Required]
+        public byte[] Thumbnail { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; }
+
+        /// <summary>Removed by a moderator: hidden, never sent and can't be shared again.</summary>
+        public bool Removed { get; set; }
+
+        public List<WolfgatePowderLike> Likes { get; set; } = null!;
+    }
+
+    /// <summary>A player's +1 on a creation.</summary>
+    public class WolfgatePowderLike
+    {
+        public int CreationId { get; set; }
+
+        public WolfgatePowderCreation Creation { get; set; } = null!;
+
+        public Guid UserId { get; set; }
     }
     // WOLFGATE END
 

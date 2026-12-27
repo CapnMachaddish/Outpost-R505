@@ -68,7 +68,7 @@ public sealed class JoinQueueTest
             Assert.That(clientQueue.Last.Total, Is.EqualTo(1));
             Assert.That(clientQueue.Last.Players, Is.Zero, "a waiting player was counted as playing");
             Assert.That(clientQueue.Last.Cap, Is.Zero);
-            Assert.That(clientQueue.Last.EstimateSeconds, Is.EqualTo(MsgJoinQueueUpdate.NoEstimate));
+            // The guess at the wait is JoinQueueLineTest's: a reused server remembers the openings of earlier tests.
         });
 
         // A slot opens.

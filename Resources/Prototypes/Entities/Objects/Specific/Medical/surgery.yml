@@ -456,28 +456,28 @@
     startSound:
       path: /Audio/_Shitmed/Medical/Surgery/saw.ogg
   - type: Hemostat
-    speed: 0.5
+    speed: 0.9
   - type: Scalpel
-    speed: 0.5
+    speed: 0.9
   - type: Drill
-    speed: 0.5
+    speed: 0.9
   - type: BoneSetter
-    speed: 0.5
+    speed: 0.9
   - type: Retractor
-    speed: 0.5
+    speed: 0.9
   - type: Cautery
-    speed: 0.5
+    speed: 0.9
   - type: BoneGel
-    speed: 0.5
+    speed: 0.9
   - type: BoneSaw
-    speed: 0.5
+    speed: 0.9
   - type: Tweezers
-    speed: 0.5
+    speed: 0.9
   - type: Tending
-    speed: 0.5
+    speed: 0.9
   # WOLFGATE(Wolfmed) START: the multitool can do the skin graft step, so charring needs no separate graft (#1701)
   - type: WolfmedSkinGraft
-    speed: 0.5
+    speed: 0.9
   # WOLFGATE END
   - type: StaticPrice # Mono
     price: 200

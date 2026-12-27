@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._WG.Companies;
 using Content.Server._WG.Shipyard;
 using Content.Server.Shuttles.Components;
+using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.RoundSetup;
@@ -37,7 +38,9 @@ public sealed partial class WGRoundSetupSystem
             !lobby.Members.TryGetValue(session.UserId, out var member) || !member.Spawned)
             return false;
         error = "wg-round-setup-assign-ship-deed";
-        if (session.AttachedEntity is not { } body || !_shipCredentials.TryGetWornCard(body, out var card) ||
+        // An AI out in a cyborg left its ship's deed in its core.
+        if (session.AttachedEntity is not { } driven ||
+            !_shipCredentials.TryGetWornCard(CompOrNull<AiRemoteControllerComponent>(driven)?.AiHolder is { } ai && !TerminatingOrDeleted(ai) ? ai : driven, out var card) ||
             !TryComp<ShuttleDeedComponent>(card, out var deed) || deed.ShuttleUid is not { } assigned)
             return false;
         error = "wg-round-setup-assign-ship-gone";

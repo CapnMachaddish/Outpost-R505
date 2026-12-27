@@ -27,6 +27,9 @@ public partial class ShuttleNavControl
     /// <summary>How far short of a contact's hull, in metres, the autopilot stops.</summary>
     private const float WgApproachStandoff = 30f;
 
+    /// <summary>The distances offered for keeping station, in metres from hull to hull.</summary>
+    private static readonly float[] WgStationDistances = { 30f, 100f, 250f, 500f, 1000f };
+
     private WGRadarContextMenu? _wgMenu;
 
     /// <summary>
@@ -67,6 +70,7 @@ public partial class ShuttleNavControl
             // The side to stop on is read when the key is pressed: the ship may have moved round since the menu opened.
             menu.AddKey(Loc.GetString("wg-radar-menu-approach"),
                 canFly ? () => WgFlyTo(WgApproachPoint(contact, WgScannerWorldPosition() ?? from)) : null);
+            menu.AddKey(Loc.GetString("wg-radar-menu-station"), canFly ? () => WgShowStations(menu, net) : null, closes: false);
             menu.AddKey(Loc.GetString("wg-radar-menu-dock-at"), canFly ? () => WgShowDocks(menu, net) : null, closes: false);
             menu.AddKey(Loc.GetString("wg-radar-menu-hail"), canFly ? () => WgSendWaypointMessage(new HailRequestMessage(net)) : null);
             menu.AddKey(Loc.GetString("wg-radar-menu-mark-contact"),
@@ -158,6 +162,17 @@ public partial class ShuttleNavControl
             menu.AddKey(Loc.GetString("wg-radar-menu-recentre"), WgRecentre);
         if (canFly)
             menu.AddKey(Loc.GetString("wg-radar-menu-cancel-autopilot"), () => WgSendWaypointMessage(new WGAutopilotCancelMessage()));
+    }
+
+    /// <summary>Lists the distances the ship can keep off a contact.</summary>
+    private void WgShowStations(WGRadarContextMenu menu, NetEntity grid)
+    {
+        menu.NewPage(Loc.GetString("wg-radar-menu-station-title"));
+        foreach (var distance in WgStationDistances)
+        {
+            menu.AddKey(Loc.GetString("wg-radar-menu-station-option", ("distance", WgDistance(distance))),
+                () => WgSendWaypointMessage(new WGKeepStationRequestMessage(grid, distance)));
+        }
     }
 
     /// <summary>Asks the server which docks on a grid this ship fits, and lists them in the menu when they come.</summary>

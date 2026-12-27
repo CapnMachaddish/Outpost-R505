@@ -138,7 +138,7 @@
       - 0, 0, 3, 2
       - 0, 2, 5, 4
   - type: CrawlUnderObjects
-    actionProto: ActionToggleSneakMode
+    actionProto: WGActionRodentiaSneak # WOLFGATE(RaceRodentia): says what going flat does
     # WOLFGATE(Species) START: HardLight balance, squeeze instead of walking under tables
     sneakSpeedModifier: 0.55
     squeezeRadiusScale: 0.9

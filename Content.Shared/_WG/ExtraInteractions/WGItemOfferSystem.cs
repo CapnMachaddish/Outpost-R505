@@ -157,6 +157,9 @@ public sealed partial class WGItemOfferSystem : EntitySystem
             taker);
         _adminLog.Add(LogType.Action, LogImpact.Low,
             $"{ToPrettyString(taker):user} took {ToPrettyString(item):item} offered by {ToPrettyString(ent.Owner):target}");
+
+        var taken = new WGOfferedItemTakenEvent(taker, item);
+        RaiseLocalEvent(ent, ref taken);
         return true;
     }
 

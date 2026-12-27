@@ -18,7 +18,7 @@ public sealed class EncountersCVars
     public static readonly CVarDef<bool> Vote =
         CVarDef.Create("wg.encounters.vote", true, CVar.SERVERONLY);
 
-    /// <summary>The most spesos encounter rewards pay one player in an hour.</summary>
+    /// <summary>The most thalers encounter rewards pay one player in an hour.</summary>
     public static readonly CVarDef<int> PayoutHourlyCap =
         CVarDef.Create("wg.encounters.payout_hourly_cap", 1000000, CVar.SERVERONLY);
 

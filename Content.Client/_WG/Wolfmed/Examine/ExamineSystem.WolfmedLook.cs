@@ -1,6 +1,7 @@
 using System.Text;
 using Content.Client._WG.Wolfmed.Examine;
 using Content.Client._WG.Wolfmed.Medical;
+using Content.Shared._WG.MarkupTags;
 using Content.Shared._WG.Wolfmed.Examine;
 using Robust.Client.GameObjects;
 using Robust.Client.ResourceManagement;
@@ -162,7 +163,7 @@ public sealed partial class ExamineSystem
             HorizontalExpand = false,
             HorizontalAlignment = Control.HAlignment.Left,
         };
-        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup),
+        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup).DropStrayClosings(),
         [
             typeof(BoldItalicTag),
             typeof(BoldTag),

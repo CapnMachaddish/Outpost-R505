@@ -1,0 +1,16 @@
+- type: alert
+  id: WGLullabyAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_DV/Interface/Actions/harpy_sing.png
+  name: wg-harpy-lullaby-ask-alert-name
+  description: wg-harpy-lullaby-ask-alert-desc
+
+- type: alert
+  id: WGLullabySleep
+  clickEvent: !type:WGLullabySleepAlertEvent
+  icons:
+  - sprite: Clothing/Head/Hats/pyjamasyndicatered.rsi
+    state: icon
+  name: wg-harpy-lullaby-sleep-alert-name
+  description: wg-harpy-lullaby-sleep-alert-desc

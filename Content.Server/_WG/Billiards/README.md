@@ -35,6 +35,9 @@ Entry points: `SharedBilliardsTableSystem` (opening, seats, aiming and shots, pr
 client's `BilliardsTableSystem` (replays shots and draws balls with the `WGBilliardsBalls` shader) and
 `BilliardsWindow`.
 
+A table's art is taller than its footprint, so the client's `BilliardsDrawOrderSystem` draws people behind or beside
+one under it while each frame is drawn. People in front of it or on it, and things on the felt, stay on top.
+
 The server runs each shot to its end when it is taken, to know when the balls stop, and settles the table then.
 Clients replay the shot with the same simulation from the table before it and the cue ball's velocity. A table built
 from several pieces keeps its game on one of them (`GetRoot`), and its window stays open for anyone within `range` of
@@ -99,6 +102,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 
 ### Client
 
+- [`Content.Client/_WG/Billiards/BilliardsDrawOrderSystem.cs`](../../../Content.Client/_WG/Billiards/BilliardsDrawOrderSystem.cs)
 - [`Content.Client/_WG/Billiards/BilliardsTableSystem.cs`](../../../Content.Client/_WG/Billiards/BilliardsTableSystem.cs)
 - [`Content.Client/_WG/Billiards/UI/BilliardsBallRow.cs`](../../../Content.Client/_WG/Billiards/UI/BilliardsBallRow.cs)
 - [`Content.Client/_WG/Billiards/UI/BilliardsBoundUserInterface.cs`](../../../Content.Client/_WG/Billiards/UI/BilliardsBoundUserInterface.cs)
@@ -111,6 +115,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs)
 

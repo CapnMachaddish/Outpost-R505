@@ -28,7 +28,6 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
-using Content.Shared.Traits;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -36,7 +35,7 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._WG.MeridianTraits;
 
 /// <summary>
-/// The Hemophagia trait turns a human into a hemophage: the tumor replaces the heart, the body stops eating and
+/// A tumor for a heart turns a human into a hemophage: the tumor replaces the heart, the body stops eating and
 /// breathing, blood drained from a victim fills the reserve, a dormant tumor makes the body fragile, ordinary food is
 /// thrown up, bloody food kept and plain drinks rejected, each species' blood feeds by its meal, and running out of
 /// blood kills.
@@ -44,7 +43,6 @@ namespace Content.IntegrationTests.Tests._WG.MeridianTraits;
 [TestFixture]
 public sealed class HemophageTest
 {
-    private static readonly ProtoId<TraitPrototype> Trait = "WGHemophagia";
     private static readonly ProtoId<DamageTypePrototype> Blunt = "Blunt";
     private static readonly ProtoId<DamageTypePrototype> Slash = "Slash";
 
@@ -69,7 +67,7 @@ public sealed class HemophageTest
             hemophage = entMan.Spawn("MobHuman", map.MapCoords);
             victim = entMan.Spawn("MobHuman", map.MapCoords);
             control = entMan.Spawn("MobHuman", map.MapCoords);
-            entMan.AddComponents(hemophage, protoMan.Index(Trait).Components, false);
+            HemophageKit.Turn(entMan, hemophage);
         });
 
         await pair.RunSeconds(2);
@@ -243,7 +241,7 @@ public sealed class HemophageTest
             hemophage = entMan.Spawn("MobHuman", map.MapCoords);
             victim = entMan.Spawn("MobHuman", map.MapCoords);
             control = entMan.Spawn("MobHuman", map.MapCoords);
-            entMan.AddComponents(hemophage, protoMan.Index(Trait).Components, false);
+            HemophageKit.Turn(entMan, hemophage);
         });
 
         await pair.RunSeconds(2);
@@ -403,7 +401,7 @@ public sealed class HemophageTest
         {
             hemophage = entMan.Spawn("MobHuman", map.MapCoords);
             medic = entMan.Spawn("MobHuman", map.MapCoords);
-            entMan.AddComponents(hemophage, server.ProtoMan.Index(Trait).Components, false);
+            HemophageKit.Turn(entMan, hemophage);
         });
 
         await pair.RunSeconds(2);

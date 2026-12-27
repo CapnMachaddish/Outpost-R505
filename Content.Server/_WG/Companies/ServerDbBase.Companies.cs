@@ -33,8 +33,10 @@ public abstract partial class ServerDbBase
             .Select(a => new WGStoredApplication(a.CompanyId, a.ProfileId, a.RankId, a.Message, a.Profile.Preference.UserId,
                 a.Profile.CharacterName, a.Profile.Slot))
             .ToListAsync(cancel);
+        var notices = await ctx.WolfgateCompanyNotice.AsNoTracking().OrderByDescending(n => n.Id).ToListAsync(cancel);
         return companies.Select(c => new WGStoredCompany(c, members.Where(m => m.CompanyId == c.Id).ToList(), ledgers[c.Id],
-            licences.Where(l => l.CompanyId == c.Id).ToList(), applications.Where(a => a.CompanyId == c.Id).ToList())).ToList();
+            licences.Where(l => l.CompanyId == c.Id).ToList(), applications.Where(a => a.CompanyId == c.Id).ToList(),
+            notices.Where(n => n.CompanyId == c.Id).ToList())).ToList();
     }
 
     public async Task<Dictionary<int, int>> GetProfileIdsAsync(Guid userId, CancellationToken cancel = default)
@@ -158,6 +160,79 @@ public abstract partial class ServerDbBase
         await ctx.SaveChangesAsync(cancel);
     }
 
+    /// <summary>Locks or unlocks a company and adds the lock's reason, in one save. False when it doesn't exist.</summary>
+    public async Task<bool> SetCompanyFrozenAsync(int id, bool frozen, WolfgateCompanyNotice? notice, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var company = await db.DbContext.WolfgateCompany.SingleOrDefaultAsync(c => c.Id == id, cancel);
+        if (company == null)
+            return false;
+        company.Frozen = frozen;
+        if (notice != null)
+            db.DbContext.WolfgateCompanyNotice.Add(notice);
+        await db.DbContext.SaveChangesAsync(cancel);
+        return true;
+    }
+
+    /// <summary>Whether a company has a member left. Deleting a character removes its row, which the game only notices at the next reload.</summary>
+    public async Task<bool> CompanyHasMembersAsync(int id, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        return await db.DbContext.WolfgateCompanyMember.AnyAsync(m => m.CompanyId == id, cancel);
+    }
+
+    /// <summary>Sets the balance alone, after transactions that overlapped.</summary>
+    public async Task SetCompanyBalanceAsync(int id, long balance, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var company = await db.DbContext.WolfgateCompany.SingleOrDefaultAsync(c => c.Id == id, cancel);
+        if (company == null)
+            return;
+        company.Balance = balance;
+        await db.DbContext.SaveChangesAsync(cancel);
+    }
+
+    /// <summary>
+    /// Saves a payment out of a company, its ledger row and the character's new balance together. False, with nothing
+    /// saved, when the company is gone, the slot holds another character or its balance isn't the expected one.
+    /// </summary>
+    public async Task<bool> PayFromCompanyAsync(WolfgateCompanyLedger entry, WGVgPayment payment, int profileId, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var ctx = db.DbContext;
+        var company = await ctx.WolfgateCompany.SingleOrDefaultAsync(c => c.Id == entry.CompanyId, cancel);
+        var profile = await ctx.Profile.SingleOrDefaultAsync(p => p.Id == profileId && p.Slot == payment.Slot &&
+                                                                  p.Preference.UserId == payment.User.UserId, cancel);
+        if (company == null || profile == null || payment.Expected is { } expected && profile.BankBalance != expected ||
+            payment.Delta > int.MaxValue - profile.BankBalance)
+            return false;
+        profile.BankBalance += payment.Delta;
+        company.Balance = entry.BalanceAfter;
+        ctx.WolfgateCompanyLedger.Add(entry);
+        await ctx.SaveChangesAsync(cancel);
+        payment.Balance = profile.BankBalance;
+        return true;
+    }
+
+    /// <summary>Adds a staff warning or lock reason and returns its id.</summary>
+    public async Task<int> AddCompanyNoticeAsync(WolfgateCompanyNotice notice, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        db.DbContext.WolfgateCompanyNotice.Add(notice);
+        await db.DbContext.SaveChangesAsync(cancel);
+        return notice.Id;
+    }
+
+    public async Task AcknowledgeCompanyNoticeAsync(int id, DateTime time, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var notice = await db.DbContext.WolfgateCompanyNotice.SingleOrDefaultAsync(n => n.Id == id, cancel);
+        if (notice == null)
+            return;
+        notice.AcknowledgedAt = time;
+        await db.DbContext.SaveChangesAsync(cancel);
+    }
+
     /// <summary>Writes a company's logo and art lock.</summary>
     public async Task SetCompanyArtAsync(int id, byte[]? logo, int version, bool locked, CancellationToken cancel = default)
     {
@@ -233,14 +308,20 @@ public abstract partial class ServerDbBase
         return rank.Id;
     }
 
+    /// <summary>Removes a rank and moves the ranks under it up to its own parent, in one save.</summary>
     public async Task DeleteCompanyRankAsync(int rankId, CancellationToken cancel = default)
     {
         await using var db = await GetDb(cancel);
-        var rank = await db.DbContext.WolfgateCompanyRank.SingleOrDefaultAsync(r => r.Id == rankId, cancel);
+        var ctx = db.DbContext;
+        var rank = await ctx.WolfgateCompanyRank.SingleOrDefaultAsync(r => r.Id == rankId, cancel);
         if (rank == null)
             return;
-        db.DbContext.WolfgateCompanyRank.Remove(rank);
-        await db.DbContext.SaveChangesAsync(cancel);
+        foreach (var child in await ctx.WolfgateCompanyRank.Where(r => r.ParentRankId == rankId).ToListAsync(cancel))
+            child.ParentRankId = rank.ParentRankId;
+        // Seen before the removal, which would otherwise clear the children's parent.
+        ctx.ChangeTracker.DetectChanges();
+        ctx.WolfgateCompanyRank.Remove(rank);
+        await ctx.SaveChangesAsync(cancel);
     }
 
     /// <summary>Adds a member. False when the character already belongs to a company or no longer exists.</summary>

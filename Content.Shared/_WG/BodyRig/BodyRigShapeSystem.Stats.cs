@@ -164,7 +164,7 @@ public sealed partial class BodyRigShapeSystem
         var air = Math.Max(1f, metrics.Needs);
         Add("air", Percent(air), Low(air, 1f));
         Add("burden", Percent(metrics.Burden), Low(metrics.Burden, 1f));
-        Add("shove", metrics.Resistance * 100f, High(size, 1f));
+        Add("shove", metrics.Resistance * 100f, High(metrics.Resistance, 0f));
 
         void Add(string id, float number, BodyRigStatTone tone)
         {
@@ -274,6 +274,7 @@ public enum BodyRigStatGroup : byte
     Size,
     Body,
     Limbs,
+    Organs,
 }
 
 /// <summary>What a stat is next to a human's.</summary>

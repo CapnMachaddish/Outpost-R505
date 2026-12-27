@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Options.UI;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Camera;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.CombatFacing;
@@ -39,12 +40,14 @@ public sealed partial class WGInterfaceTab : Control
         WgAddScreentipOptions();
         Control.AddOptionCheckBox(CCVars.OutlineEnabled, OutlineCheckBox);
         Control.AddOptionCheckBox(WGCombatFacingCVars.FaceCursor, CombatFaceCursorCheckBox);
+        Control.AddOptionCheckBox(WGAugmentCVars.UseKeyDeploys, ImplantUseKeyCheckBox);
 
         Control.AddOptionCheckBox(WolfgateCVars.CockpitAutoEnter, CockpitAutoEnterCheckBox);
         Control.AddOptionCheckBox(WGCameraCVars.DefaultNorth, DefaultNorthCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarSmartTags, RadarSmartTagsCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarIconsOnly, RadarIconsOnlyCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarHoverReveal, RadarHoverRevealCheckBox);
+        WgAddGhostMenuOptions();
 
         Control.AddOptionDropDown(
             WGSuitSensorCVars.AtSpawn,

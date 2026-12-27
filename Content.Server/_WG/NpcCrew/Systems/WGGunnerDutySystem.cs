@@ -65,6 +65,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
 
     private static readonly TimeSpan SelectionInterval = TimeSpan.FromSeconds(0.25);
     private static readonly TimeSpan ReachInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ConsoleReachInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>A target a little past the measured reach still counts, so one on the edge isn't dropped and picked up again.</summary>
     private const float ReachSlack = 1.1f;
@@ -88,6 +89,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         base.Initialize();
         UpdatesBefore.Add(typeof(ShipTargetingSystem));
         SubscribeLocalEvent<WGGunnerDutyComponent, ComponentShutdown>(OnDutyShutdown);
+        SubscribeLocalEvent<FireControllableComponent, AnchorStateChangedEvent>(OnGunAnchored);
     }
 
     /// <summary>A gunner that is deleted mid-duty leaves no selection or console claim behind.</summary>
@@ -197,6 +199,9 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         base.Update(frameTime);
         var now = _timing.CurTime;
         _driven.Clear();
+        _defended.Clear();
+        _onMissiles.Clear();
+        WatchMissiles(now);
         var query = EntityQueryEnumerator<WGGunnerDutyComponent, WGCrewComponent, HTNComponent>();
         while (query.MoveNext(out var uid, out var duty, out var crew, out var htn))
         {
@@ -220,6 +225,12 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
                 duty.NextReach = now + ReachInterval;
                 duty.Reach = GunReach(grid);
             }
+            // The guns are aimed on the targeting system's turns, so their lines are only needed then.
+            var aimTurn = WGTickSpread.Due(uid, _timing.CurTick, ShipTargetingSystem.WGAimPeriod);
+            RollAim(duty, crew, now);
+            if (_defended.Add(grid))
+                Defend(uid, grid, crew, duty, aimTurn, now);
+
             // Target selection runs four times a second; the chosen ship is kept in between while it exists.
             var here = _transform.GetMapCoordinates(grid);
             if (!_selections.TryGetValue(uid, out var selection) || now >= selection.Next
@@ -230,16 +241,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
             }
             if (selection.Target is { } hostile && _driven.Add(grid))
             {
-                // A less skilled gunner lays the guns off the target and leads it poorly.
                 var skill = WGCrewSkills.Of(crew);
-                if (_timing.CurTime >= duty.NextAimError)
-                {
-                    duty.NextAimError = _timing.CurTime + TimeSpan.FromSeconds(3);
-                    duty.AimError = skill.GunneryError > 0f
-                        ? _skillRandom.NextAngle().ToVec() * _skillRandom.NextFloat(skill.GunneryError)
-                        : Vector2.Zero;
-                }
-
                 // A ship with guns to spare fires on several attackers at once, each gun on the one nearest it.
                 if (!_batteries.TryGetValue(uid, out var battery) || now >= battery.Next || battery.Groups.Count == 0
                     || battery.Groups[0].Target != hostile)
@@ -248,8 +250,6 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
                     _batteries[uid] = battery;
                 }
 
-                // The guns are aimed on the targeting system's turns, so their lines are only needed then.
-                var aimTurn = WGTickSpread.Due(uid, _timing.CurTick, ShipTargetingSystem.WGAimPeriod);
                 var laid = new EntityCoordinates(hostile, Lay(grid, hostile, duty));
                 if (_targeting.Target(uid, laid) is { } aim)
                 {
@@ -262,7 +262,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
                     {
                         cannons.Clear();
                         if (battery.Groups.Count > 0)
-                            cannons.AddRange(ClearGuns(grid, crew.Group, battery.Groups[0].Guns, hostile, _transform.ToMapCoordinates(laid)));
+                            cannons.AddRange(ClearGuns(grid, crew.Group, battery.Groups[0].Guns.Where(gun => !_onMissiles.Contains(gun)), hostile, _transform.ToMapCoordinates(laid)));
                     }
                     aim.WeaponCheckAccum = 3600f;
                 }
@@ -276,7 +276,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
                             continue;
 
                         var at = _transform.ToMapCoordinates(new EntityCoordinates(other, Lay(grid, other, duty)));
-                        var clear = ClearGuns(grid, crew.Group, guns, other, at);
+                        var clear = ClearGuns(grid, crew.Group, guns.Where(gun => !_onMissiles.Contains(gun)), other, at);
                         if (clear.Count > 0)
                             _targeting.FireWeapons(grid, clear, at, body.LinearVelocity, _physics.GetMapLinearVelocity(other) * skill.Leading, uid);
                     }
@@ -290,12 +290,41 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         }
     }
 
+    /// <summary>A less skilled gunner lays the guns off the target; how far is drawn afresh every few seconds.</summary>
+    private void RollAim(WGGunnerDutyComponent duty, WGCrewComponent crew, TimeSpan now)
+    {
+        if (now < duty.NextAimError)
+            return;
+
+        var error = WGCrewSkills.Of(crew).GunneryError;
+        duty.NextAimError = now + TimeSpan.FromSeconds(3);
+        duty.AimError = error > 0f ? _skillRandom.NextAngle().ToVec() * _skillRandom.NextFloat(error) : Vector2.Zero;
+    }
+
     /// <summary>The costlier checks that a gunner still holds its post, run at the selection pace.</summary>
     private bool HoldsPost(EntityUid uid, WGGunnerDutyComponent duty, HTNComponent htn, EntityUid console, EntityUid grid, TimeSpan now)
     {
         duty.NextPostCheck = now + SelectionInterval;
-        return _npcCombat.CanNpcShoot(uid) && Usable(console, grid, uid) && _interaction.InRangeUnobstructed(uid, console)
+        return _npcCombat.CanNpcShoot(uid) && Usable(console, grid, uid) && ReachesConsole(uid, duty, console, now)
                && (htn.Plan is not { } plan || plan.Tasks.Any(task => task.Operator is WGTakeConsoleOperator { Console: WGCrewConsole.Gunnery }));
+    }
+
+    /// <summary>
+    /// Whether the gunner still reaches its console. While neither has moved the ray between them is cast once in
+    /// <see cref="ConsoleReachInterval"/>, not at every post check.
+    /// </summary>
+    private bool ReachesConsole(EntityUid uid, WGGunnerDutyComponent duty, EntityUid console, TimeSpan now)
+    {
+        var stands = (console, Transform(uid).LocalPosition, Transform(console).LocalPosition);
+        if (now < duty.NextReachCheck && duty.ReachedFrom == stands)
+            return true;
+
+        if (!_interaction.InRangeUnobstructed(uid, console))
+            return false;
+
+        duty.NextReachCheck = now + ConsoleReachInterval;
+        duty.ReachedFrom = stands;
+        return true;
     }
 
     /// <summary>Where the guns are laid on a ship, in its own frame: off it by the gunner's error, and well clear for a warning shot.</summary>
@@ -329,11 +358,9 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
         WGGunnerDutyComponent duty, MapCoordinates here, EntityUid primary)
     {
         var guns = new List<(EntityUid Gun, Vector2 At)>();
-        var mounted = EntityQueryEnumerator<FireControllableComponent, TransformComponent>();
-        while (mounted.MoveNext(out var gun, out _, out var xform))
+        foreach (var gun in Mounted(grid))
         {
-            if (xform.GridUid == grid && xform.Anchored)
-                guns.Add((gun, _transform.GetWorldPosition(xform)));
+            guns.Add((gun, _transform.GetWorldPosition(gun)));
         }
 
         var targets = new List<(EntityUid Target, Vector2 At)> { (primary, _transform.GetWorldPosition(primary)) };
@@ -510,27 +537,13 @@ public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDut
     private float GunReach(EntityUid grid)
     {
         var reach = 0f;
-        var guns = EntityQueryEnumerator<FireControllableComponent, GunComponent, TransformComponent>();
-        while (guns.MoveNext(out var uid, out _, out var gun, out var xform))
+        // Its callers keep the answer for ReachInterval, so it can't come from a list a gun is missing from.
+        foreach (var uid in Mounted(grid, fresh: true))
         {
-            if (xform.GridUid != grid || !xform.Anchored || !_guns.TryNextShootPrototype((uid, gun), out var proto))
+            if (!TryComp<GunComponent>(uid, out var gun) || !_guns.TryNextShootPrototype((uid, gun), out var proto))
                 continue;
 
-            float distance;
-            if (proto.TryComp<HitscanAmmoComponent>(out _, _factory))
-            {
-                distance = proto.TryComp<HitscanBasicRaycastComponent>(out var raycast, _factory)
-                    ? raycast.MaxDistance
-                    : float.MaxValue;
-            }
-            else
-            {
-                distance = _guns.GetBulletPrototype(proto).TryComp<TimedDespawnComponent>(out var despawn, _factory)
-                    ? gun.ProjectileSpeedModified * despawn.Lifetime
-                    : float.MaxValue;
-            }
-
-            reach = MathF.Max(reach, distance);
+            reach = MathF.Max(reach, RoundReach(gun, proto, out _));
         }
 
         return reach > 0f ? reach : float.MaxValue;

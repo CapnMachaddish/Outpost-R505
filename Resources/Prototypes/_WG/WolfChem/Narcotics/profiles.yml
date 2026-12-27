@@ -592,6 +592,48 @@
     banner: wg-neuroware-smoke-premium-banner
     faults: [ wg-neuroware-smoke-premium-fault-1, wg-neuroware-smoke-premium-fault-2 ]
 
+# Blood alcohol supplements the existing drunk timer without adding a second source of drunkenness.
+- type: wgDrugProfile
+  id: WGBarAlcohol
+  family: Alcohol
+  legal: true
+  dependenceGain: 0.004
+  tiers:
+  - min: 2
+    overlay: 0.18
+  - min: 6
+    overlay: 0.36
+    speed: 0.96
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 8
+      identifier: WGBarAlcohol
+  - min: 9
+    overlay: 0.54
+    speed: 0.90
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 15
+      identifier: WGBarAlcohol
+  - min: 12
+    overlay: 0.72
+    speed: 0.84
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 22
+      identifier: WGBarAlcohol
+  crash:
+    after: 30
+    duration: 35
+    perSecondAbove: 0.17
+    maxDuration: 120
+    overlay: 0.24
+    speed: 0.94
+    stamina: 0.5
+
 # Alcohol, for neuroware hosts only: an organic body gets drunk from the ethanol in its blood (WGAlcoholSystem), so no
 # reagent doses this. A level is a unit of ethanol and holds the same 20 s of drunkenness, the tiers sit at the same
 # tipsy, drunk and blind drunk marks (2, 6 and 12 u), and decay is the rate a liver clears it at. The drunk shader comes
@@ -600,7 +642,7 @@
   id: WGAlcohol
   family: Alcohol
   legal: true
-  decay: 0.025
+  decay: 0.012
   drunkPerLevel: 20
   encodeFrom:
     Ethanol: 1
@@ -618,7 +660,7 @@
   id: WGAlcoholVintage
   family: Alcohol
   legal: true
-  decay: 0.025
+  decay: 0.012
   drunkPerLevel: 20
   tiers:
   - min: 1
@@ -633,7 +675,7 @@
   id: WGAlcoholReserve
   family: Alcohol
   legal: true
-  decay: 0.025
+  decay: 0.012
   drunkPerLevel: 20
   tiers:
   - min: 1
@@ -649,7 +691,7 @@
   id: WGAlcoholRotgut
   family: Alcohol
   legal: true
-  decay: 0.025
+  decay: 0.012
   drunkPerLevel: 20
   tiers:
   - min: 1

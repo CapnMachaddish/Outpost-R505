@@ -3,17 +3,21 @@
 // fully when heavy or overdosed, then grades and distorts the image. A kick punches the screen when a phase steps up.
 // Time is frozen under reduced motion, the bend is gentler, and the kick is only a faint tint. Ghost trails are
 // blended into SCREEN_TEXTURE beforehand by the trail pass.
-// Families: 0 stimulant, 1 opioid, 2 psychedelic, 3 empathogen, 4 cannabinoid, 5 combat, anything else none.
+// Each channel carries intensity, heavy phase, overdose phase and kick.
 
 uniform sampler2D SCREEN_TEXTURE;
-uniform highp float family;
-uniform highp float intensity;
-uniform highp float heavy;
-uniform highp float overdose;
-uniform highp float kick;
+uniform highp vec4 stimulant;
+uniform highp vec4 opioid;
+uniform highp vec4 psychedelic;
+uniform highp vec4 empathogen;
+uniform highp vec4 cannabinoid;
+uniform highp vec4 combatDrug;
+uniform highp vec4 nicotine;
+uniform highp vec4 alcohol;
+uniform highp vec4 aphrodisiac;
 uniform highp float crash;
 uniform highp float motion;
-uniform highp float pulseRate;
+uniform highp vec2 pulseRates;
 
 highp vec4 sampleScreen(highp vec2 uv) {
     return zTextureSpec(SCREEN_TEXTURE, clamp(uv, vec2(0.001), vec2(0.999)));
@@ -47,16 +51,15 @@ highp vec2 wgRotate(highp vec2 d, highp float angle) {
     return vec2(d.x * c - d.y * s, d.x * s + d.y * c);
 }
 
-void fragment() {
-    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
+highp vec3 wgLook(highp int f, highp vec4 dose, highp float pulseRate, highp vec2 pixel) {
+    highp vec2 uv = pixel * SCREEN_PIXEL_SIZE.xy;
     highp vec2 centre = vec2(0.5, 0.5);
     highp float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
     highp float t = TIME * motion;
-    highp float i = clamp(intensity, 0.0, 1.0);
-    highp float h = clamp(heavy, 0.0, 1.0);
-    highp float o = clamp(overdose, 0.0, 1.0);
-    highp float k = clamp(kick, 0.0, 1.0);
-    int f = int(family + 0.5);
+    highp float i = dose.x;
+    highp float h = dose.y;
+    highp float o = dose.z;
+    highp float k = dose.w * motion;
 
     // How far the world bends: a little when light, fully when heavy, further in an overdose.
     highp float bend = i * (0.3 + 0.7 * h + 0.8 * o) * mix(0.35, 1.0, motion);
@@ -87,6 +90,12 @@ void fragment() {
     } else if (f == 5) {
         // Combat: a tunnel lens, the edges stretched away from the centre.
         d *= 1.0 + 0.35 * bend * r * r;
+    } else if (f == 7) {
+        d = wgRotate(d, 0.027 * bend * sin(t * 0.85));
+    } else if (f == 8) {
+        // Aphrodisiac: the empathogen's slow waves, a little wider.
+        d.y += sin(d.x * 5.0 + t * 1.2) * 0.020 * bend;
+        d.x += sin(d.y * 4.1 + t * 0.9) * 0.010 * bend;
     }
 
     uv = centre + d / vec2(aspect, 1.0);
@@ -144,12 +153,8 @@ void fragment() {
         flash = vec3(1.0, 0.85, 0.6);
         highp float zoom = 1.0 - (0.3 + 0.7 * h) * i * 0.025 * (0.5 + 0.5 * sin(t * 0.8));
         highp vec2 zoomed = centre + offset * zoom;
-        highp vec4 soft = vec4(0.0);
-        for (int s = 0; s < 8; s++) {
-            soft += sampleScreen(zoomed - offset * float(s) * (0.006 + 0.006 * o) * i);
-        }
-        soft /= 8.0;
-        col = mix(col, soft, 0.35 + 0.65 * h);
+        // The shared world pass combines soft focus with other active effects.
+        col = sampleScreen(zoomed);
         col.rgb = mix(col.rgb, col.rgb * vec3(1.25, 1.0, 0.7) + vec3(0.04, 0.02, 0.0), i * (1.0 - o));
         col.rgb = mix(col.rgb, wgSaturate(col.rgb, 0.1) * vec3(0.7, 0.82, 1.1), o * 0.9);
         highp float closing = smoothstep(0.5 - 0.35 * o, 0.78 - 0.3 * o, dist);
@@ -205,6 +210,10 @@ void fragment() {
         col.rgb = mix(col.rgb, col.rgb * vec3(1.08, 1.04, 0.88) + 0.06, i);
         col.rgb = mix(col.rgb, col.rgb * vec3(0.75, 1.15, 0.7), o * 0.8);
         col.rgb *= 1.0 - smoothstep(0.3 - 0.1 * h, 0.8, dist) * (0.45 * i + 0.3 * o);
+    } else if (f == 7) {
+        flash = vec3(1.0, 0.78, 0.45);
+        col.rgb *= mix(vec3(1.0), vec3(1.10, 1.01, 0.87), i);
+        col.rgb *= 1.0 - smoothstep(0.25, 0.82, dist) * i * 0.32;
     } else if (f == 5) {
         // Combat. Light: the edges drain to red. Heavy: tunnel vision that throbs with the pulse.
         // Overdose: the tunnel shrinks to a point, black and static outside it.
@@ -217,14 +226,56 @@ void fragment() {
         col.rgb *= 1.0 - smoothstep(radius + 0.15, radius + 0.5 - 0.15 * o, dist) * (0.4 + 0.35 * h + 0.25 * o) * i;
         highp float grain = wgHash(uv * 640.0 + vec2(floor(t * 24.0)));
         col.rgb = mix(col.rgb, vec3(grain * 0.6), outer * (0.1 * h + 0.45 * o));
+    } else if (f == 8) {
+        // Aphrodisiac: the empathogen's glow in magenta.
+        flash = vec3(1.0, 0.5, 0.9);
+        highp vec2 shimmer = vec2(sin(uv.y * 40.0 - t * 4.0), 0.0) * 0.005 * o;
+        col = sampleScreen(uv + shimmer);
+        highp vec3 glow = vec3(0.0);
+        for (int s = 0; s < 8; s++) {
+            highp float angle = float(s) * 0.785398;
+            glow += sampleScreen(uv + shimmer + vec2(cos(angle), sin(angle)) * 0.012).rgb;
+        }
+        glow = max(glow / 8.0 - (0.3 - 0.2 * o), 0.0) * 2.5;
+        col.rgb += glow * mix(vec3(1.0, 0.8, 0.95), vec3(1.0, 0.3, 0.8), o) * i * (0.45 + 0.8 * h);
+        col.rgb = mix(col.rgb, col.rgb * vec3(1.15, 0.6, 1.1) + vec3(0.05, 0.02, 0.04), i);
+        col.rgb = mix(col.rgb, col.rgb * vec3(1.4, 0.4, 0.8) + vec3(0.12, 0.04, 0.08), o * 0.8);
     }
 
     // The kick's flash, in the family's colour.
     col.rgb = mix(col.rgb, col.rgb * flash * 1.7, k * mix(0.2, 0.65, motion));
 
-    // Crash: grey and a little darker.
-    highp float c = clamp(crash, 0.0, 1.0);
-    col.rgb = mix(col.rgb, vec3(zGrayscale(col.rgb)), c * 0.8) * (1.0 - 0.25 * c);
+    return col.rgb;
+}
 
-    COLOR = vec4(col.rgb, 1.0);
+void fragment() {
+    highp vec3 total = vec3(0.0);
+    highp float weight = 0.0;
+    // Evaluate only visible families, all against the same source. Blend once, then apply the crash.
+    for (int f = 0; f < 9; f++) {
+        highp vec4 dose = stimulant;
+        if (f == 1) dose = opioid;
+        if (f == 2) dose = psychedelic;
+        if (f == 3) dose = empathogen;
+        if (f == 4) dose = cannabinoid;
+        if (f == 5) dose = combatDrug;
+        if (f == 6) dose = nicotine;
+        if (f == 7) dose = alcohol;
+        if (f == 8) dose = aphrodisiac;
+        if (dose.x >= 0.005) {
+            highp float pulse = f == 5 ? pulseRates.y : pulseRates.x;
+            highp float share = dose.x * (1.0 + 0.25 * dose.z);
+            total += clamp(wgLook(f, dose, pulse, FRAGCOORD.xy), 0.0, 1.0) * share;
+            weight += share;
+        }
+    }
+
+    highp vec3 scene = total / max(weight, 0.001);
+    if (weight < 0.08) {
+        highp vec3 source = sampleScreen(FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy).rgb;
+        scene = mix(source, scene, smoothstep(0.0, 0.08, weight));
+    }
+    highp float grey = clamp(crash, 0.0, 1.0);
+    scene = mix(scene, vec3(zGrayscale(scene)), grey * 0.8) * (1.0 - 0.25 * grey);
+    COLOR = vec4(scene, 1.0);
 }

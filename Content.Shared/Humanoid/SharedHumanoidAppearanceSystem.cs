@@ -168,12 +168,14 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.Age = sourceHumanoid.Age;
         targetHumanoid.Height = sourceHumanoid.Height;
         targetHumanoid.Width = sourceHumanoid.Width;
+        targetHumanoid.Density = sourceHumanoid.Density; // WOLFGATE(CharacterSize): copies weigh the same
         SetSex(target, sourceHumanoid.Sex, false, targetHumanoid);
         targetHumanoid.CustomBaseLayers = new(sourceHumanoid.CustomBaseLayers);
         targetHumanoid.MarkingSet = new(sourceHumanoid.MarkingSet);
         targetHumanoid.MismatchedParts = sourceHumanoid.MismatchedParts; // WOLFGATE(Species): copies keep drawing mismatched hair
         targetHumanoid.CustomMarkings = new(sourceHumanoid.CustomMarkings); // WOLFGATE(CustomMarkings): copies wear the same custom markings
         targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
+        targetHumanoid.Visor = sourceHumanoid.Visor; // WOLFGATE(RaceProtogen): copies wear the same visor
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
         targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
         targetHumanoid.BodyRigUnderwear = sourceHumanoid.BodyRigUnderwear; // WOLFGATE(BodyRig): and show the same underwear on it
@@ -491,6 +493,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
+        humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the visor the player made
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
         profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): start each garment as the wearer chose
 
@@ -503,6 +506,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.Age = profile.Age;
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
+        humanoid.Density = profile.Density; // WOLFGATE(CharacterSize): fitted with the size
 
         // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
         if (profile.Appearance.Height == 1.0f && profile.Appearance.Width == 1.0f)
@@ -520,6 +524,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         _biotype.Apply(uid, profile, humanoid); // WOLFGATE(Biotype): converts the body before the profile-load handlers see it
         ApplyBodyRig(uid, profile); // WOLFGATE(BodyRig): fits the limbs to the custom body before anything goes in them
         ApplyAugments(uid, profile, humanoid); // WOLFGATE(Augments): swaps in the augmented parts and draws their styles
+        ApplyInnateOrgans(uid, profile); // WOLFGATE(InnateOrgans): puts the picked organs in the parts the body ends up with
         RaiseLocalEvent(uid, new ProfileLoadFinishedEvent { Profile = profile }); // Shitmed Change, WOLFGATE(Genitals): pass profile
         Dirty(uid, humanoid);
     }

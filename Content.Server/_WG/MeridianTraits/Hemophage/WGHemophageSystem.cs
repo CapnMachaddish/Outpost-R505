@@ -5,6 +5,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Popups;
 using Content.Server._WG.Activity;
 using Content.Server._WG.BloodChemistry;
+using Content.Server._WG.InnateOrgans;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Body.Systems;
 using Content.Shared._Shitmed.Body.Components;
@@ -34,7 +35,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.MeridianTraits.Hemophage;
 
 /// <summary>
-/// Runs a hemophage: the trait's heart swap, the tumor's hunger by activity and its stages, the reserve past a full
+/// Runs a hemophage: settling in the tumor it was built with, the tumor's hunger by activity and its stages, the reserve past a full
 /// bloodstream, and death when the pool runs dry. Blood intake, abilities, diet and feeding are in the partial files.
 /// </summary>
 public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
@@ -49,7 +50,7 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedBodySystem _body = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private InnateOrganSystem _innate = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
@@ -67,6 +68,8 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WGHemophageTumorComponent, InnateOrganBuiltEvent>(OnTumorBuilt);
+        SubscribeLocalEvent<WGHemophageTumorComponent, InnateOrganWorkingEvent>(OnTumorWorking);
         SubscribeLocalEvent<WGHemophageTumorComponent, OrganAddedToBodyEvent>(OnTumorAdded);
         SubscribeLocalEvent<WGHemophageTumorComponent, OrganRemovedFromBodyEvent>(OnTumorRemoved);
         SubscribeLocalEvent<WGHemophageComponent, ComponentStartup>(OnStartup);
@@ -82,7 +85,7 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdateTraits();
+        UpdateNatives();
         UpdatePendingIngestion();
         UpdateAsks();
 
@@ -480,116 +483,99 @@ public sealed partial class WGHemophageSystem : SharedWGHemophageSystem
 
     #region Lifecycle
 
-    /// <summary>Swaps the heart for a tumor a tick after the trait arrives, once the body has its organs.</summary>
-    private void UpdateTraits()
+    private void OnTumorBuilt(Entity<WGHemophageTumorComponent> ent, ref InnateOrganBuiltEvent args)
     {
-        var query = EntityQueryEnumerator<WGHemophageTraitComponent, BodyComponent>();
-        while (query.MoveNext(out var uid, out var trait, out var body))
+        ent.Comp.Native = true;
+        ent.Comp.Masquerade = args.Pick.Settings.GetValueOrDefault(ent.Comp.Setting) == "Masquerade";
+    }
+
+    /// <summary>A body built with a tumor has lived with it, and shows that a tick later, once it has all its organs.</summary>
+    private void UpdateNatives()
+    {
+        var query = EntityQueryEnumerator<WGHemophageComponent, BodyComponent, BloodstreamComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var body, out var blood))
         {
-            if (trait.Applied)
+            if (!comp.Unsettled)
                 continue;
 
-            trait.Applied = true;
-            ApplyTrait((uid, trait, body));
+            comp.Unsettled = false;
+            Settle((uid, comp, blood), body);
         }
     }
 
-    private void ApplyTrait(Entity<WGHemophageTraitComponent, BodyComponent> ent)
+    /// <summary>Corrupts the organs around a tumor the body was built with, and starts it on its first meal.</summary>
+    private void Settle(Entity<WGHemophageComponent, BloodstreamComponent> ent, BodyComponent body)
     {
-        var (uid, trait, body) = ent;
-        if (!TryComp<BloodstreamComponent>(uid, out var blood) || blood.BloodReagent != trait.RequiredBlood)
+        var uid = ent.Owner;
+        foreach (var tumor in _body.GetBodyOrganEntityComps<WGHemophageTumorComponent>((uid, body)))
         {
-            Log.Warning($"{ToPrettyString(uid)} has no {trait.RequiredBlood} for a hemophage tumor; trait skipped.");
-            return;
+            KeepMetabolism(tumor.Owner, tumor.Comp2.SlotId, body);
+            if (!_body.GetBodyOrgans(uid, body).Any(organ => organ.Component.SlotId == WGTumorCorruptionSystem.TongueSlot))
+                InsertTongue(uid, tumor.Comp1, body);
+
+            foreach (var organ in _body.GetBodyOrgans(uid, body).ToList())
+            {
+                if (organ.Id != tumor.Owner && tumor.Comp1.CorruptSlots.Contains(organ.Component.SlotId))
+                    _corruption.Corrupt(organ.Id, instant: true);
+            }
         }
 
-        if (_body.GetBodyOrganEntityComps<WGHemophageTumorComponent>((uid, body)).Count == 0 && !SwapHeart(ent))
-            return;
-
-        if (!_body.GetBodyOrgans(uid, body).Any(organ => organ.Component.SlotId == WGTumorCorruptionSystem.TongueSlot))
-            InsertTongue(ent);
-
-        foreach (var organ in _body.GetBodyOrgans(uid, body).ToList())
-        {
-            if (TryComp<WGHemophageTumorComponent>(organ.Id, out _))
-                continue;
-
-            if (organ.Component.SlotId is "liver" or "lungs" or "stomach" or WGTumorCorruptionSystem.TongueSlot)
-                _corruption.Corrupt(organ.Id, instant: true);
-        }
-
-        if (TryComp<WGHemophageComponent>(uid, out var hemophage))
-        {
-            var full = (uid, hemophage, blood);
-            hemophage.Reserve = FixedPoint2.Zero;
-            AddBlood(full, blood.BloodMaxVolume * hemophage.StartRatio - TotalBlood(full));
-            UpdateBloodAlert(full);
-        }
+        ent.Comp1.Reserve = FixedPoint2.Zero;
+        AddBlood(ent, ent.Comp2.BloodMaxVolume * ent.Comp1.StartRatio - TotalBlood(ent));
+        UpdateBloodAlert(ent);
 
         if (TryComp<ActorComponent>(uid, out var actor))
             _chat.DispatchServerMessage(actor.PlayerSession, Loc.GetString("wg-hemophage-spawn-text"));
     }
 
-    /// <summary>Gives the head the tongue Meridian's hemophages drink with; Wolfgate bodies grow none of their own.</summary>
-    private void InsertTongue(Entity<WGHemophageTraitComponent, BodyComponent> ent)
+    /// <summary>Has the tumor metabolise as the heart it replaced did, whatever the species.</summary>
+    private void KeepMetabolism(EntityUid tumor, string slot, BodyComponent body)
     {
-        var (uid, trait, body) = ent;
+        if (_innate.Native(body, slot) is not { } heart
+            || !_proto.Index<EntityPrototype>(heart).TryComp<MetabolizerComponent>(out var old, Factory)
+            || old.MetabolizerTypes is not { } types
+            || CompOrNull<MetabolizerComponent>(tumor)?.MetabolizerTypes is not { } tumorTypes)
+            return;
+
+        tumorTypes.Clear();
+        tumorTypes.UnionWith(types);
+    }
+
+    /// <summary>Gives the head the tongue Meridian's hemophages drink with; Wolfgate bodies grow none of their own.</summary>
+    private void InsertTongue(EntityUid uid, WGHemophageTumorComponent tumor, BodyComponent body)
+    {
         if (_body.GetBodyChildrenOfType(uid, BodyPartType.Head, body).FirstOrDefault() is not { Id.Valid: true } head
             || !_body.TryCreateOrganSlot(head.Id, WGTumorCorruptionSystem.TongueSlot, out _, head.Component))
             return;
 
-        var tongue = SpawnAttachedTo(trait.Tongue, Transform(uid).Coordinates);
+        Dirty(head.Id, head.Component); // creating the slot doesn't, and clients would lose the tongue
+        var tongue = SpawnAttachedTo(tumor.Tongue, Transform(uid).Coordinates);
         if (!_body.InsertOrgan(head.Id, tongue, WGTumorCorruptionSystem.TongueSlot, head.Component))
             Del(tongue);
     }
 
-    private bool SwapHeart(Entity<WGHemophageTraitComponent, BodyComponent> ent)
-    {
-        var (uid, trait, body) = ent;
-        var hearts = _body.GetBodyOrganEntityComps<HeartComponent>((uid, body));
-        BodyPartComponent? partComp = null;
-        EntityUid part = default;
-        if (hearts.Count > 0 && _container.TryGetContainingContainer((hearts[0].Owner, null, null), out var container))
-        {
-            part = container.Owner;
-            TryComp(part, out partComp);
-        }
-
-        if (partComp == null)
-        {
-            Log.Warning($"{ToPrettyString(uid)} has no heart for a hemophage tumor; trait skipped.");
-            return false;
-        }
-
-        var old = hearts[0].Owner;
-        var slot = hearts[0].Comp2.SlotId;
-        var metabolizers = CompOrNull<MetabolizerComponent>(old)?.MetabolizerTypes is { } oldTypes ? new HashSet<ProtoId<MetabolizerTypePrototype>>(oldTypes) : null;
-        _body.WgDeleteOrgan(uid, old);
-
-        var tumor = SpawnAttachedTo(trait.Tumor, Transform(uid).Coordinates);
-        if (metabolizers != null && CompOrNull<MetabolizerComponent>(tumor)?.MetabolizerTypes is { } tumorTypes)
-        {
-            tumorTypes.Clear();
-            tumorTypes.UnionWith(metabolizers);
-        }
-
-        if (_body.InsertOrgan(part, tumor, slot, partComp))
-            return true;
-
-        Log.Error($"Could not insert a hemophage tumor into {ToPrettyString(uid)}.");
-        Del(tumor);
-        return false;
-    }
-
     private void OnTumorAdded(Entity<WGHemophageTumorComponent> ent, ref OrganAddedToBodyEvent args)
     {
-        EnsureComp<WGHemophageComponent>(args.Body);
+        var comp = EnsureComp<WGHemophageComponent>(args.Body);
+        comp.Masquerade = ent.Comp.Masquerade;
+        comp.Unsettled |= ent.Comp.Native;
+        ent.Comp.Native = false;
     }
 
     private void OnTumorRemoved(Entity<WGHemophageTumorComponent> ent, ref OrganRemovedFromBodyEvent args)
     {
         if (!TerminatingOrDeleted(args.OldBody))
             RemCompDeferred<WGHemophageComponent>(args.OldBody);
+    }
+
+    /// <summary>A tumor deleted because its owner's picks changed: the body is healthy again.</summary>
+    private void OnTumorWorking(Entity<WGHemophageTumorComponent> ent, ref InnateOrganWorkingEvent args)
+    {
+        if (args.Working || !TerminatingOrDeleted(ent) || TerminatingOrDeleted(args.Body))
+            return;
+
+        RemComp<WGHemophageComponent>(args.Body);
+        _corruption.Cure(args.Body);
     }
 
     private void OnStartup(Entity<WGHemophageComponent> ent, ref ComponentStartup args)

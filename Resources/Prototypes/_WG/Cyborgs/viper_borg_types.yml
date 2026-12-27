@@ -12,7 +12,7 @@
   - WGNCIAK220Module
   - BorgModuleJetpack
   - BorgModuleTool
-  - BorgModuleGPS
+  - WGBorgModuleGripper
   inventoryTemplateId: borgShort
   spriteBodyState: synd_sec
   spriteHasMindState: synd_sec_e
@@ -33,8 +33,9 @@
   defaultModules:
   - BorgModuleMercenary
   - BorgModuleJetpack
-  - BorgModuleGPS
   - BorgModuleTool
+  - WGBorgModuleGripper
+  - WGBorgModuleMunitions
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -67,8 +68,8 @@
   defaultModules:
   - BorgModuleMercenary
   - BorgModuleJetpack
-  - BorgModuleGPS
   - BorgModuleTool
+  - WGBorgModuleGripper
   - BorgModuleTreatment
   - BorgModuleSurgery
   radioChannels:

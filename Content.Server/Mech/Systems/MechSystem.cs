@@ -273,6 +273,9 @@ public sealed partial class MechSystem : SharedMechSystem
         if (args.Cancelled || args.Handled)
             return;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.User, args.User)) // WOLFGATE(CharacterSize): not with someone on your shoulders
+            return;
+
         if (_whitelistSystem.IsWhitelistFail(component.PilotWhitelist, args.User))
         {
             _popup.PopupEntity(Loc.GetString("mech-no-enter", ("item", uid)), args.User);

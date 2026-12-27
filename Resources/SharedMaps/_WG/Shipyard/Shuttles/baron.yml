@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261117-170338-3118dcd-0c9797b9
   time: 11/19/2026 12:57:24
-  entityCount: 181
+  entityCount: 182
 maps: []
 grids:
 - 2
@@ -445,6 +445,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -0.5,-6.5
+  - uid: 225
+    components:
+    - type: Transform
+      parent: 2
+      pos: 0.5,-6.5
 - proto: CableHV
   entities:
   - uid: 81

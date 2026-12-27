@@ -6,7 +6,7 @@ cockpit's aim) keep their clicks. Only an anchored helm or mass scanner has the 
 scanner and handheld scanners don't.
 
 - **A spot:** autopilot to here, save a waypoint here.
-- **A contact:** autopilot alongside (it stops 30 m clear of the hull, on our side), dock at…, hail, save a waypoint
+- **A contact:** autopilot alongside (it stops 30 m clear of the hull, on our side), keep station…, dock at…, hail, save a waypoint
   on it. The heading shows the contact's name as the radar labels it, with range and bearing.
 - **A waypoint:** autopilot to it, delete it.
 - **A world:** list its signals (what a click on a world did before), autopilot into orbit, save a waypoint on it.
@@ -15,8 +15,18 @@ scanner and handheld scanners don't.
   world asks first. Radars without the menu still list a clicked world's signals at once.
 - **Always:** copy coordinates, recentre a panned radar, and at a helm, cancel the autopilot.
 
+Setting a flight mode by hand at the helm (Cruise, Drive or Park) also switches off whatever autopilot is flying the
+ship, and the mode the pilot picked stays (WGAutoDockSystem.YieldToPilot).
+
 Flying, docking, hailing and cancelling need a helm; waypoints need a helm or mass scanner on a grid. Keys a radar can't
 use are greyed out.
+
+**Keep station…** offers 30 m to 1 km, measured hull to hull. The ship flies to that distance and follows when the
+target moves, matching its speed and holding the heading it had when asked, and dodges other hulls on the way. It ends
+when the pilot cancels it, sets another destination or takes the controls, when the helm loses power, when nobody
+alive has been aboard or at the helm for 2 minutes, or when the
+target leaves the map, the 6 km range or the ship's radar (`WGAutoDockSystem.Station.cs`, checked twice a second on helms
+keeping station only).
 
 **Dock at…** asks the server which free docks on the contact the ship can dock with and reach by a clear lane
 (`WGAutoDockOptionsRequestMessage`), and lists them nearest first, with **Any free dock** on top. The ship then flies
@@ -40,7 +50,10 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 - [`Content.Server/_WG/RadarMenu/WGAutoDockComponent.cs`](WGAutoDockComponent.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.cs`](WGAutoDockSystem.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.Orbit.cs`](WGAutoDockSystem.Orbit.cs)
+- [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.Station.cs`](WGAutoDockSystem.Station.cs)
+- [`Content.Server/_WG/RadarMenu/WGAutoDockSystem.Yield.cs`](WGAutoDockSystem.Yield.cs)
 - [`Content.Server/_WG/RadarMenu/WGAutoOrbitComponent.cs`](WGAutoOrbitComponent.cs)
+- [`Content.Server/_WG/RadarMenu/WGKeepStationComponent.cs`](WGKeepStationComponent.cs)
 
 ### Shared
 
@@ -55,6 +68,7 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/RadarMenu/WGAutoDockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RadarMenu/WGAutoDockTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RadarMenu/WGKeepStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RadarMenu/WGKeepStationTest.cs)
 
 ### Localization
 
@@ -62,6 +76,7 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 
 ## Non-modular edits
 
+- [`Content.Server/_NF/Shuttles/Systems/ShuttleSystem.cs`](../../_NF/Shuttles/Systems/ShuttleSystem.cs): autopilot sets the mode each update, so a mode picked by hand switches it off
 - [`Content.Server/Shuttles/Systems/DockingSystem.Shuttle.cs`](../../Shuttles/Systems/DockingSystem.Shuttle.cs): the docking ship itself is no obstacle, so one that flew up to a dock can take it
 
 <!-- WOLFGATE-GENERATED END -->

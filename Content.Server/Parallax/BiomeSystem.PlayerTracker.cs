@@ -31,7 +31,7 @@ public sealed partial class BiomeSystem
             {
                 var worldPos = _transform.GetWorldPosition(xform);
                 WgNoteBodyLoader(biome, worldPos); // WOLFGATE(Planets): a planet layer loads nearest its loaders first
-                AddChunksInRange(biome, worldPos);
+                AddChunksInRange(biome, worldPos, WgBodyLoadArea(pSession.AttachedEntity.Value, xform)); // WOLFGATE(Planets): someone on foot loads what they can see
 
                 foreach (var layer in biome.MarkerLayers)
                 {

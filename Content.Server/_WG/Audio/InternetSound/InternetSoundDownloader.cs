@@ -102,7 +102,9 @@ public static class InternetSoundDownloader
                     DownloadMegabytes(settings.MaxDownloadBytes).ToString());
 
             var lines = download.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var title = lines.FirstOrDefault(l => l.StartsWith(TitlePrefix))?[TitlePrefix.Length..] ?? url;
+            var title = lines.FirstOrDefault(l => l.StartsWith(TitlePrefix)) is { } titleLine
+                ? InternetSoundTitle.Clean(titleLine[TitlePrefix.Length..])
+                : url;
             var source = lines.FirstOrDefault(l => l.StartsWith(PathPrefix))?[PathPrefix.Length..];
 
             if (proxy.RejectedInsecureTransport)
@@ -343,7 +345,7 @@ public static class InternetSoundDownloader
         if (title is "[Private video]" or "[Deleted video]")
             return null;
 
-        return new PlaylistEntry(uri.AbsoluteUri, title, (int) Math.Ceiling(seconds));
+        return new PlaylistEntry(uri.AbsoluteUri, InternetSoundTitle.Clean(title), (int) Math.Ceiling(seconds));
     }
 
     /// <summary>

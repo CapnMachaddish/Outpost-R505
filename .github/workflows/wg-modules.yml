@@ -38,10 +38,22 @@ jobs:
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/Ci/test_modules.py
 
+    # WOLFGATE(Ci): tests for what the test workflow runs again and what it counts as passed
+    - name: Test retry_failed.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_retry_failed.py
+
     # WOLFGATE(ClothingLayer): fails when a clothing sprite was added or changed without regenerating the shapes list
     - name: Check clothing shapes
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/ClothingLayer/shapes.py --check
+
+    # WOLFGATE(Ci): tests for which merged pull requests the changelog run adds, and what an entry holds
+    - name: Test changelog.js
+      if: ${{ !cancelled() }}
+      run: |
+        npm install --prefix Tools/changelog --no-audit --no-fund --no-package-lock --silent
+        node --test Tools/_WG/Ci/test_changelog.js
 
     # WOLFGATE(Numob): fails on any problem the behaviour editor's Problems tab would list
     - name: Check numob behaviour trees
@@ -49,6 +61,11 @@ jobs:
       run: |
         python3 Tools/_WG/Numob/editor/serve.py --check
         node Tools/_WG/Numob/editor/validate.mjs
+
+    # WOLFGATE(Ci): tests for which changes add the Shipyard shard to the test run
+    - name: Test shard_matrix.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_shard_matrix.py
 
     # WOLFGATE(Engine): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
     - name: Check the engine gitlink is on its Lupine branch
@@ -75,3 +92,8 @@ jobs:
       env:
         BASE_REF: ${{ github.base_ref }}
       run: python3 Tools/_WG/Ci/modules.py --pr-check "origin/$BASE_REF"
+
+    # WOLFGATE(Ci): tests for what the main-is-red alert reads from a log and posts
+    - name: Test actions_discord_main_red.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_actions_discord_main_red.py

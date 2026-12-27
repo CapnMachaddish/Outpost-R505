@@ -1,0 +1,20 @@
+# Shows once both walking legs have failed. Being down blocks most actions, so the server checks this one itself.
+- type: entity
+  id: WGActionSpareLegs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    temporary: true
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+    iconColor: "#E8E6F2"
+    event: !type:WGSpareLegsEvent
+
+- type: alert
+  id: WGOnSpareLegs
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+  name: wg-spare-legs-alert-name
+  description: wg-spare-legs-alert-desc

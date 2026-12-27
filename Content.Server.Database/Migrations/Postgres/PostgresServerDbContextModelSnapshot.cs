@@ -1090,6 +1090,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("hidden_underwear");
 
+                    b.Property<string>("InnateOrgans")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("innate_organs");
+
                     b.Property<string>("LaughVoice")
                         .IsRequired()
                         .HasColumnType("text")
@@ -2019,6 +2024,142 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wolfgate_ahelp_ticket", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateBalanceFight", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("wolfgate_balance_fight_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Ammo")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("ammo");
+
+                    b.Property<string>("AttackerKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("attacker_kind");
+
+                    b.Property<string>("AttackerSpecies")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("attacker_species");
+
+                    b.Property<double>("Damage")
+                        .HasColumnType("double precision")
+                        .HasColumnName("damage");
+
+                    b.Property<DateTime>("Day")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Downs")
+                        .HasColumnType("integer")
+                        .HasColumnName("downs");
+
+                    b.Property<bool>("Friendly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("friendly");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("integer")
+                        .HasColumnName("hits");
+
+                    b.Property<int>("Kills")
+                        .HasColumnType("integer")
+                        .HasColumnName("kills");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<bool>("TargetHardsuit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("target_hardsuit");
+
+                    b.Property<string>("TargetKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("target_kind");
+
+                    b.Property<string>("TargetOuter")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("target_outer");
+
+                    b.Property<string>("Weapon")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("weapon");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_balance_fight");
+
+                    b.HasIndex("Day");
+
+                    b.HasIndex("RoundId");
+
+                    b.ToTable("wolfgate_balance_fight", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateBankLedger", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("wolfgate_bank_ledger_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BalanceAfter")
+                        .HasColumnType("bigint")
+                        .HasColumnName("balance_after");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("profile_id");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("time");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_bank_ledger");
+
+                    b.HasIndex("ProfileId", "Time");
+
+                    b.ToTable("wolfgate_bank_ledger", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateBodyRig", b =>
                 {
                     b.Property<string>("Hash")
@@ -2263,6 +2404,48 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasName("PK_wolfgate_character_faction");
 
                     b.ToTable("wolfgate_character_faction", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateChronicleEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("wolfgate_chronicle_entry_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("profile_id");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<string>("Signatures")
+                        .IsRequired()
+                        .HasMaxLength(700)
+                        .HasColumnType("character varying(700)")
+                        .HasColumnName("signatures");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("time");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_chronicle_entry");
+
+                    b.HasIndex("ProfileId", "RoundId")
+                        .IsUnique();
+
+                    b.ToTable("wolfgate_chronicle_entry", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.WolfgateCompany", b =>
@@ -2561,6 +2744,52 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wolfgate_company_member", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateCompanyNotice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("wolfgate_company_notice_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AcknowledgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Staff")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("staff");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("time");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_company_notice");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("IX_wolfgate_company_notice_company_id");
+
+                    b.ToTable("wolfgate_company_notice", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateCompanyRank", b =>
                 {
                     b.Property<int>("Id")
@@ -2598,6 +2827,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("order");
 
+                    b.Property<int?>("ParentRankId")
+                        .HasColumnType("integer")
+                        .HasColumnName("parent_rank_id");
+
                     b.Property<int>("Permissions")
                         .HasColumnType("integer")
                         .HasColumnName("permissions");
@@ -2621,6 +2854,9 @@ namespace Content.Server.Database.Migrations.Postgres
 
                     b.HasIndex("CompanyId")
                         .HasDatabaseName("IX_wolfgate_company_rank_company_id");
+
+                    b.HasIndex("ParentRankId")
+                        .HasDatabaseName("IX_wolfgate_company_rank_parent_rank_id");
 
                     b.ToTable("wolfgate_company_rank", (string)null);
                 });
@@ -2988,6 +3224,62 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsUnique();
 
                     b.ToTable("wolfgate_game_score", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateGhostHide", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("wolfgate_ghost_hide_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("HiddenCharacter")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("hidden_character");
+
+                    b.Property<Guid>("HiddenUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hidden_user_id");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("PlayerCharacter")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("player_character");
+
+                    b.Property<Guid>("PlayerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_user_id");
+
+                    b.Property<DateTime?>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<DateTime?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("undone_at");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_ghost_hide");
+
+                    b.HasIndex("PlayerUserId", "HiddenUserId")
+                        .IsUnique();
+
+                    b.ToTable("wolfgate_ghost_hide", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.WolfgateGuidebookPageStat", b =>
@@ -3841,6 +4133,92 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("wolfgate_player_position", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgatePowderCreation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("wolfgate_powder_creation_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("author_name");
+
+                    b.Property<Guid>("AuthorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<int>("Particles")
+                        .HasColumnType("integer")
+                        .HasColumnName("particles");
+
+                    b.Property<bool>("Removed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("removed");
+
+                    b.Property<byte[]>("Save")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("save");
+
+                    b.Property<byte[]>("Thumbnail")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("thumbnail");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_powder_creation");
+
+                    b.HasIndex("Hash")
+                        .IsUnique();
+
+                    b.ToTable("wolfgate_powder_creation", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePowderLike", b =>
+                {
+                    b.Property<int>("CreationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("creation_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("CreationId", "UserId")
+                        .HasName("PK_wolfgate_powder_like");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("wolfgate_powder_like", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateShipCommandPreset", b =>
                 {
                     b.Property<int>("Id")
@@ -4542,6 +4920,18 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateBankLedger", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_bank_ledger_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateBodyRigEntry", b =>
                 {
                     b.HasOne("Content.Server.Database.WolfgateBodyRig", "Body")
@@ -4574,6 +4964,18 @@ namespace Content.Server.Database.Migrations.Postgres
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_wolfgate_character_faction_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateChronicleEntry", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_chronicle_entry_profile_profile_id");
 
                     b.Navigation("Profile");
                 });
@@ -4644,6 +5046,18 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Navigation("Profile");
                 });
 
+            modelBuilder.Entity("Content.Server.Database.WolfgateCompanyNotice", b =>
+                {
+                    b.HasOne("Content.Server.Database.WolfgateCompany", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_company_notice_wolfgate_company_company_id");
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("Content.Server.Database.WolfgateCompanyRank", b =>
                 {
                     b.HasOne("Content.Server.Database.WolfgateCompany", "Company")
@@ -4653,7 +5067,15 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsRequired()
                         .HasConstraintName("FK_wolfgate_company_rank_wolfgate_company_company_id");
 
+                    b.HasOne("Content.Server.Database.WolfgateCompanyRank", "ParentRank")
+                        .WithMany()
+                        .HasForeignKey("ParentRankId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("FK_wolfgate_company_rank_wolfgate_company_rank_parent_rank_id");
+
                     b.Navigation("Company");
+
+                    b.Navigation("ParentRank");
                 });
 
             modelBuilder.Entity("Content.Server.Database.WolfgateCustomMarking", b =>
@@ -4702,6 +5124,18 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasConstraintName("FK_wolfgate_photo_album_profile_profile_id");
 
                     b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePowderLike", b =>
+                {
+                    b.HasOne("Content.Server.Database.WolfgatePowderCreation", "Creation")
+                        .WithMany("Likes")
+                        .HasForeignKey("CreationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_wolfgate_powder_like_wolfgate_powder_creation_creation_id");
+
+                    b.Navigation("Creation");
                 });
 
             modelBuilder.Entity("PlayerRound", b =>
@@ -4872,6 +5306,11 @@ namespace Content.Server.Database.Migrations.Postgres
             modelBuilder.Entity("Content.Server.Database.WolfgateMentorTicket", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgatePowderCreation", b =>
+                {
+                    b.Navigation("Likes");
                 });
 #pragma warning restore 612, 618
         }

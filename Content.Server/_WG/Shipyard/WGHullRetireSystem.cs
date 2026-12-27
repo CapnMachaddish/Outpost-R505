@@ -91,6 +91,18 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
+    /// <summary>Whether a hull was sold and is waiting to be taken apart, so it can't be sold again.</summary>
+    public bool IsRetiring(EntityUid grid)
+    {
+        foreach (var hull in _hulls)
+        {
+            if (hull.Grid == grid)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Parks the hull, and deletes it once any copy of it is done.</summary>
     public void Retire(EntityUid grid)
     {
@@ -309,6 +321,8 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         copy.Roots = new HashSet<EntityUid> { hull.Grid };
         var maps = new HashSet<MapId> { Transform(hull.Grid).MapID };
         RaiseLocalEvent(new BeforeSerializationEvent(copy.Roots, maps, FileCategory.Grid));
+        var copying = new WGHullCopyEvent(hull.Grid);
+        RaiseLocalEvent(ref copying);
         _shipyard.WGPruneDeadKeys(hull.Grid);
 
         var serializer = new EntitySerializer(_dependencies, CopyOptions());

@@ -25,6 +25,13 @@ public sealed class HeadshotImageEvent(string hash, byte[] png) : EntityEventArg
     public readonly byte[] Png = png;
 }
 
+/// <summary>Server to a client that was shown a headshot: staff removed it, so stop showing it.</summary>
+[Serializable, NetSerializable]
+public sealed class HeadshotRemovedEvent(string hash) : EntityEventArgs
+{
+    public readonly string Hash = hash;
+}
+
 /// <summary>Client to server, from the profile editor: fetch this URL and send back how it will look.</summary>
 [Serializable, NetSerializable]
 public sealed class HeadshotPreviewRequestEvent(string url) : EntityEventArgs

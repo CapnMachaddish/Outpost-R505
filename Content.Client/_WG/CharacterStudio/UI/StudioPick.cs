@@ -45,4 +45,7 @@ public enum StudioMode : byte
 
     /// <summary>Moves the human frame on a large canvas.</summary>
     Frame,
+
+    /// <summary>Picks organs and the parts they go in.</summary>
+    Organs,
 }

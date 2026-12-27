@@ -1,22 +1,21 @@
 using System.Diagnostics;
+using System.Numerics;
 using Content.Server._NF.StationEvents.Components;
 using Content.Server._WG.Performance;
 using Content.Server.Shuttles.Components;
 using Content.Shared.GameTicking.Components;
-using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using GameTick = Robust.Shared.Timing.GameTick;
 
 namespace Content.Server._NF.StationEvents.Events;
 
 /// <summary>
-/// Brings an event's grids in over several ticks: each file is parsed on a worker, its hull loads on a map of its own on
-/// one tick and moves to the sector on the next, and only then does the next grid start.
+/// Brings an event's grids in over several ticks: each hull loads a little a tick on a map of its own, moves to the
+/// sector once it is whole, and only then does the next grid start.
 /// </summary>
 public sealed partial class BluespaceErrorRule
 {
-    [Dependency] private IResourceManager _wgResources = default!;
+    [Dependency] private WGGridLoadSystem _wgGridLoad = default!;
 
     private GameTick _wgLastStep;
 
@@ -38,7 +37,7 @@ public sealed partial class BluespaceErrorRule
 
         var load = EnsureComp<WGBluespaceGridLoadComponent>(uid);
         load.Waiting.Enqueue(new WGBluespaceGridLoadComponent.Planned(group, path, target));
-        load.Reading ??= WGGridFileReader.ReadAsync(_wgResources, path);
+        load.Loading ??= _wgGridLoad.Begin(path);
     }
 
     protected override void ActiveTick(EntityUid uid, BluespaceErrorRuleComponent component, GameRuleComponent gameRule, float frameTime)
@@ -54,35 +53,32 @@ public sealed partial class BluespaceErrorRule
             _wgLastStep = Timing.CurTick;
             WGPlaceGrid(uid, component, load, hull);
         }
-        else if (load.Reading is { IsCompleted: true })
+        else if (load.Loading is { Finished: true })
         {
             _wgLastStep = Timing.CurTick;
             WGLoadGrid(uid, load);
         }
     }
 
-    /// <summary>Loads the first waiting grid, now parsed, on the event's own map. One that can't load is skipped.</summary>
+    /// <summary>Puts the first waiting grid, now loaded, on the event's own map. One that couldn't load is skipped.</summary>
     private void WGLoadGrid(EntityUid uid, WGBluespaceGridLoadComponent load)
     {
         var planned = load.Waiting.Peek();
-        var reading = load.Reading!;
-        load.Reading = null;
+        var loading = load.Loading!;
+        load.Loading = null;
 
         if (load.Map is not { } map || TerminatingOrDeleted(map))
             load.Map = map = _map.CreateMap(out _);
 
-        var start = Stopwatch.GetTimestamp();
-        // Completed by now, so reading it doesn't wait.
-        if (reading.IsCompletedSuccessfully
-            && reading.GetAwaiter().GetResult() is { } data
-            && WGGridFileReader.TryLoad(_loader, data, planned.Path, Comp<MapComponent>(map).MapId, out var grid))
+        load.WorstLoadMs = Math.Max(load.WorstLoadMs, loading.WorstMs);
+        if (loading.Grid is { } hull && _wgGridLoad.Place(loading, new EntityCoordinates(map, Vector2.Zero)))
         {
-            load.Loaded = grid.Value.Owner;
-            load.WorstLoadMs = Math.Max(load.WorstLoadMs, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            load.Loaded = hull;
             return;
         }
 
-        Log.Error($"Error loading gridspawn for {ToPrettyString(uid)} / {planned.Path}: {reading.Exception?.InnerException}");
+        _wgGridLoad.Abort(loading);
+        Log.Error($"Error loading gridspawn for {ToPrettyString(uid)} / {planned.Path}");
         WGNextGrid(uid, load);
     }
 
@@ -117,17 +113,20 @@ public sealed partial class BluespaceErrorRule
         load.Waiting.Dequeue();
         if (load.Waiting.TryPeek(out var next))
         {
-            load.Reading = WGGridFileReader.ReadAsync(_wgResources, next.Path);
+            load.Loading = _wgGridLoad.Begin(next.Path);
             return;
         }
 
-        Log.Info($"Brought in {load.Placed} grids for {ToPrettyString(uid)}: longest load {load.WorstLoadMs:0} ms, longest move {load.WorstMoveMs:0} ms.");
+        Log.Info($"Brought in {load.Placed} grids for {ToPrettyString(uid)}: longest load tick {load.WorstLoadMs:0} ms, longest move {load.WorstMoveMs:0} ms.");
         RemComp(uid, load);
     }
 
-    /// <summary>Deletes the event's map, with any hull left on it.</summary>
+    /// <summary>Deletes the event's map, with any hull left on it, and gives up a load still running.</summary>
     private void WGOnLoadShutdown(Entity<WGBluespaceGridLoadComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.Loading is { } loading)
+            _wgGridLoad.Abort(loading);
+
         if (ent.Comp.Map is { } map && !TerminatingOrDeleted(map))
             QueueDel(map);
     }

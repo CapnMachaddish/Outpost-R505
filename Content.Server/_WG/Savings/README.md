@@ -8,6 +8,9 @@ and out of savings at an ATM, and pays interest on them each round.
   (`WGSavingsTransferMessage`, handled by `WGSavingsSystem`). A move can't take more than the bank or savings hold,
   can't overflow the bank or take savings past `maxBalance`, and money leaving savings is taxed like any bank deposit, with the taxed share going
   straight back to savings. Ironman characters can't use either button.
+- **New characters**: a character starts with a mark in its server-owned flags (`WGStartingMoney`). Until its player has
+  spent 60 minutes in a living body, only what its bank holds above the starting balance can go to savings. Minutes add up
+  over bodies and rounds and are saved every 5, so a restart costs 4 at most.
 - **Interest**: at round end, `WGSavingsSystem.PayRoundInterest` pays each account once, if it spent at least
   `minimumTime` in the round (from its first spawn) and ended it alive, either in a body with a bank account or gone
   to cryo. It earns `rate` of its savings, on at most `balanceCap` of them, and never past `maxBalance`. The numbers
@@ -28,6 +31,8 @@ and out of savings at an ATM, and pays interest on them each round.
 - [`Content.Server/_WG/Savings/BankSystem.Savings.cs`](BankSystem.Savings.cs)
 - [`Content.Server/_WG/Savings/NFAdventureRuleSystem.Savings.cs`](NFAdventureRuleSystem.Savings.cs)
 - [`Content.Server/_WG/Savings/WGSavingsSystem.cs`](WGSavingsSystem.cs)
+- [`Content.Server/_WG/Savings/WGSavingsSystem.StartingMoney.cs`](WGSavingsSystem.StartingMoney.cs)
+- [`Content.Server/_WG/Savings/WGStartingMoney.cs`](WGStartingMoney.cs)
 
 ### Shared
 
@@ -41,6 +46,7 @@ and out of savings at an ATM, and pays interest on them each round.
 ### Unit tests
 
 - [`Content.Tests/_WG/Savings/WGSavingsInterestTest.cs`](../../../Content.Tests/_WG/Savings/WGSavingsInterestTest.cs)
+- [`Content.Tests/_WG/Savings/WGStartingMoneyTest.cs`](../../../Content.Tests/_WG/Savings/WGStartingMoneyTest.cs)
 
 ### Prototypes
 
@@ -55,7 +61,11 @@ and out of savings at an ATM, and pays interest on them each round.
 - [`Content.Client/_NF/Bank/BUI/BankATMMenuBoundUserInterface.cs`](../../../Content.Client/_NF/Bank/BUI/BankATMMenuBoundUserInterface.cs): bank and savings transfers
 - [`Content.Client/_NF/Bank/UI/BankATMMenu.xaml`](../../../Content.Client/_NF/Bank/UI/BankATMMenu.xaml): move money between the bank and savings
 - [`Content.Client/_NF/Bank/UI/BankATMMenu.xaml.cs`](../../../Content.Client/_NF/Bank/UI/BankATMMenu.xaml.cs): the savings transfer row
+- [`Content.IntegrationTests/Tests/Lobby/CharacterCreationTest.cs`](../../../Content.IntegrationTests/Tests/Lobby/CharacterCreationTest.cs): the server marks a new character
 - [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs): spend the bank before savings, which earn interest
 - [`Content.Server/_NF/GameRule/NfAdventureRuleSystem.cs`](../../_NF/GameRule/NfAdventureRuleSystem.cs): money moved to savings is still the player's, not a loss
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
+  - a new character is marked until it has been played
+  - the character a new account starts with is marked too
 
 <!-- WOLFGATE-GENERATED END -->

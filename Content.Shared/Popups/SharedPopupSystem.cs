@@ -217,6 +217,8 @@ namespace Content.Shared.Popups
         ///     but is not life-threatening.
         /// </summary>
         Large,
-        LargeCaution
+        LargeCaution,
+        WGTrance, // WOLFGATE(Intimacy): violet swaying words of a trance
+        WGLull, // WOLFGATE(Intimacy): drooping words of someone going limp
     }
 }

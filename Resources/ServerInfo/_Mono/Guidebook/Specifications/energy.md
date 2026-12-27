@@ -6,8 +6,8 @@
   - RPS may not be accurate due to it being capped by server tick speed (usually 20 or 30 ticks/second).
   - Energy weapons do not interact with the ammunition system.
 
-  ## Specifications (as of 24-Oct-2026)
-  <Table Columns="7">
+  ## Specifications (as of 22-Dec-2026)
+  <Table Columns="6">
     <ColorBox>
       <Box>
         Name
@@ -56,12 +56,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1,800~ meters
+        1800 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        140 m/s
+        180 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -87,23 +87,23 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        777 meters
+        900~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        185 m/s
+        320 m/s
       </Box>
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        Heavy
+        Medium
       </Box>
     </ColorBox>
     <!--Glassing beam-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        Type-241 Lance
+        Curio-8640 "Malice"
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
@@ -118,12 +118,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1680 meters
+        4080 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        70 m/s
+        170 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -149,12 +149,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        924 meters
+        1120~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        140 m/s
+        170 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -180,12 +180,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2500 meters
+        2120~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        250 m/s
+        295 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -206,12 +206,12 @@
     </ColorBox>
     <ColorBox Color="#5a9926">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        20 RPS
+        15 RPS
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        400 meters
+        512 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -237,7 +237,7 @@
     </ColorBox>
     <ColorBox Color="#5a9926">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        0.3 RPS
+        25 RPS
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -289,7 +289,7 @@
     <!--Cerberus-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        TPC Prometheus Laser Cannon
+        TPC Cerberus
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
@@ -304,12 +304,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1800~ meters
+        1800 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        N/A
+        180 m/s
       </Box>
     </ColorBox>
     <ColorBox>

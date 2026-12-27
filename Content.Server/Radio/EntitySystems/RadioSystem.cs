@@ -6,6 +6,7 @@ using Content.Server.Power.Components;
 using Content.Shared.Radio.Components;
 using Content.Shared._Mono.Radio;
 using Content.Shared._WG.ChatFont; // WOLFGATE(ChatFont)
+using Content.Shared._WG.ChatTabs; // WOLFGATE(ChatTabs)
 using Content.Shared._WG.Modsuits.Modules; // WOLFGATE(Modsuits)
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -75,7 +76,9 @@ public sealed partial class RadioSystem : EntitySystem
 
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
-        if (TryComp(uid, out ActorComponent? actor))
+        if (TryComp(uid, out ActorComponent? actor)
+            && !EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>().Hides(actor.PlayerSession.UserId, args.MessageSource) // WOLFGATE(GhostHide): not to a ghost that hid whoever says it
+            && WgFirstTime(args.OriginalChatMsg, actor.PlayerSession.UserId)) // WOLFGATE(Trinary): not again after their headset
         {
             // Einstein Engines - Languages begin
             var listener = component.Owner;
@@ -189,7 +192,7 @@ public sealed partial class RadioSystem : EntitySystem
         //     ("channel", channelText), // Frontier: $"\\[{channel.LocalizedName}\\]"<channelText
         //     ("name", name),
         //     ("message", content));
-        var wrappedMessage = WrapRadioMessage(messageSource, channel, name, content, language, false); // Einstein Engines - Language
+        var wrappedMessage = WrapRadioMessage(messageSource, channel, name, content, language, false, transformEv.WgChannelSource); // Einstein Engines - Language, WOLFGATE(RaceIpc): a patched line keeps the name the channel has for the radio that sends it
 
         // most radios are relayed to chat, so lets parse the chat message beforehand
         // var chat = new ChatMessage(
@@ -211,10 +214,12 @@ public sealed partial class RadioSystem : EntitySystem
         var obfuscated = _language.ObfuscateSpeech(escapeMarkup ? message : content, language);
         obfuscated = escapeMarkup ? _chat.WgRadioSpeech(wgSpeaker, obfuscated, wgVoice) : ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
         // WOLFGATE END
-        var obfuscatedWrapped = WrapRadioMessage(messageSource, channel, name, obfuscated, language, true);
+        var obfuscatedWrapped = WrapRadioMessage(messageSource, channel, name, obfuscated, language, true, transformEv.WgChannelSource); // WOLFGATE(RaceIpc): as above
         var notUdsMsg = new ChatMessage(ChatChannel.Radio, ChatSystem.WgUnstyled(obfuscated), obfuscatedWrapped, NetEntity.Invalid, null); // WOLFGATE(ChatFormatting): as above
         var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message, _chat.WgStyleFor(wgSpeaker, message)); // WOLFGATE(ChatFormatting): the raw words and their styling, for speakers
         // Einstein Engines - Language end
+        WGRadioLines.Mark(EntityManager, msg, channel, wgSpeaker, transformEv.Name); // WOLFGATE(ChatTabs): the channel, for tabs that show only some, and automated speakers, for muting
+        WGRadioLines.Mark(EntityManager, notUdsMsg, channel, wgSpeaker, transformEv.Name); // WOLFGATE(ChatTabs): as above
 
         var transmitFrequency = frequency ?? GetFrequency(messageSource, channel);
 
@@ -308,7 +313,8 @@ public sealed partial class RadioSystem : EntitySystem
         string name,
         string message,
         LanguagePrototype language,
-        bool obfuscated)
+        bool obfuscated,
+        EntityUid? wgChannelSource = null) // WOLFGATE(RaceIpc): whose crew or company names the channel, the speaker's if null
     {
         // TODO: code duplication with ChatSystem.WrapMessage
         var speech = _chat.GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): the verb reads the words, not their tags
@@ -337,7 +343,7 @@ public sealed partial class RadioSystem : EntitySystem
             ("fontType", languageFont ?? chatFont?.Font ?? speech.FontId), // WOLFGATE(ChatFont): the speaker's picked font, under a language's own
             ("fontSize", WGChatFontRules.ScaleSize(language.SpeechOverride.FontSize ?? speech.FontSize, chatFont)), // WOLFGATE(ChatFont): the picked font's size scale
             ("verb", _chat.WgSpeechActionVerb(source) ?? Loc.GetString(_random.Pick(speech.SpeechVerbStrings))), // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
-            ("channel", $"\\[{WGCrewChannelName(source, channel)}\\]"), // WOLFGATE(RoundSetup): show the private crew channel name
+            ("channel", $"\\[{WGCrewChannelName(wgChannelSource ?? source, channel)}\\]"), // WOLFGATE(RoundSetup): show the private crew channel name
             ("name", namestring),
             ("message", message));
     }

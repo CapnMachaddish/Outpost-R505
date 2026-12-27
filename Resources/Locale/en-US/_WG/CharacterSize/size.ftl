@@ -41,6 +41,9 @@ wg-body-rig-stat-locker = Standard lockers
 wg-body-rig-stat-locker-value = Too small
 wg-body-rig-stat-locker-tooltip = Use an oversized locker for this build.
 
+wg-size-density-label = Density:
+wg-size-density-tooltip = How heavy your body is for its size. A dense body weighs more, eats and drinks more, steps louder, climbs slower and falls harder. A light body is the opposite. It does not change your target size, stamina, toughness, reach or speed.
+
 wg-size-examine = Build — { $build }
 wg-size-mass-only = { $mass } kg
 wg-size-measured = { $height } cm, { $mass } kg
@@ -79,6 +82,7 @@ wg-size-ride-cancel = Cancel ride offer
 wg-size-ride-accept = Accept ride
 wg-size-ride-offer = Offer a ride
 wg-size-ride-invite = { $carrier } offered you a ride. Open their context menu and select Accept ride within 15 seconds.
+wg-size-ride-climb-in = You can't climb in with someone on your shoulders.
 wg-size-ride-sent = Ride offered. Stay close for up to 15 seconds.
 wg-body-rig-stat-stomach = Stomach capacity
 wg-body-rig-stat-stomach-value = { $number }%

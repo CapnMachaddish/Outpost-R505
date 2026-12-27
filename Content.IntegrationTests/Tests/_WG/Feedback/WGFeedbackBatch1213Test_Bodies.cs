@@ -114,7 +114,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
                 "The rejuvenated lizard is still drunk."));
     }
 
-    /// <summary>#2138: a xeno can't switch a thruster off; a human can.</summary>
+    /// <summary>#2138: a xeno can't switch a thruster off. Nor can a person by hand: that is done at the helm.</summary>
     [Test]
     public async Task XenoLeavesThrustersAloneTest()
     {
@@ -132,7 +132,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
             Assert.That(comp.Enabled, "A xeno switched the thruster off.");
 
             SEntMan.EventBus.RaiseLocalEvent(thruster, new ActivateInWorldEvent(human, thruster, true));
-            Assert.That(comp.Enabled, Is.False, "A human can't switch the thruster off.");
+            Assert.That(comp.Enabled, "A click switched the thruster off.");
         });
     }
 

@@ -361,11 +361,13 @@ public sealed partial class WGTrenchWarSystem : EntitySystem
         var raised = false;
         for (var party = 0; party < _parties.Count; party++)
         {
+            var focus = _parties[party];
             var held = war.Squads.Count(squad => squad.Side == side && squad.Party == party);
-            if (held >= war.SquadsPerSide)
+            // A squad well along the line may be nearest this party and still leave the trench before it empty.
+            var bare = !war.Squads.Any(squad => squad.Side == side && (squad.Home - focus).Length() < war.Party);
+            if (held >= war.SquadsPerSide && !bare)
                 continue;
 
-            var focus = _parties[party];
             var steps = FreeSteps(ground, war, front, side, focus, war.SquadSize);
             if (steps.Count == 0)
                 continue;
@@ -373,6 +375,11 @@ public sealed partial class WGTrenchWarSystem : EntitySystem
             // A stretch of the line too far off to be anyone's yet: manned when someone comes nearer.
             var home = WorldOf(ground, front, works.FireSteps[steps[0]].Tile);
             if (NearestPlayer(home) >= war.Forget)
+                continue;
+
+            // Nor is it bare when the line itself is that far off, as for players well behind it.
+            bare &= (home - focus).Length() < war.Party;
+            if (held >= war.SquadsPerSide && !bare)
                 continue;
 
             // Far enough off and unseen, the squad is already there, holding its steps: one such squad a think.
@@ -396,7 +403,7 @@ public sealed partial class WGTrenchWarSystem : EntitySystem
 
             // Otherwise it comes up from the rear. The wait between squads paces a party's second and later ones: one
             // with nobody in front of it is served at once.
-            if (held > 0 && now < war.NextReinforce[side])
+            if (held > 0 && !bare && now < war.NextReinforce[side])
                 continue;
 
             if (Muster(ground, war, front, works, focus) is not { } from || Field(ground, front, army, from, true) is not { } leader)

@@ -59,6 +59,8 @@
     - WGSurgeryRepairChassisEyes
     - WGSurgeryRepairChassisPump
     - WGSurgeryRepairSynthPump
+    - WGSurgeryRepairModules
+    - WGSurgeryHealAddedOrgans
 
   # 7. Joints back in their sockets before the bones under them are opened.
   - surgeries:

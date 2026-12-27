@@ -14,6 +14,16 @@ The default All tab shows every channel but the two OOC ones, saved as `*,-OOC,-
 counts nothing unread for it. Tabs saved before that change which were still on every channel (`*`) lose OOC once
 (`wg.chat_tabs_all_ooc_removed`); a player who ticks OOC on a tab again keeps it.
 
+**Radio channels.** A tab that shows radio shows every radio channel, or only the ones ticked in its settings
+(`ChatTabRadioList`), saved as `~` and `~id` entries after the tab's channels, which older builds skip. The server puts the
+channel on each radio line (`ChatMessage.WgRadioChannel`). A channel added later shows on tabs with every channel only.
+
+**Muted speakers.** A radio line that a machine or a service sent by itself (`ChatMessage.WgAnnouncer`, set by
+`WGRadioLines.Mark`: Sector Watch, station events, cryo pods, the exchange) ends in a mute button. Muting hides that
+speaker's lines on every tab, for this player only; the filter popup lists the muted speakers with an Unmute button each,
+and their lines come back. Saved in `wg.chat.muted_speakers`. A line anyone spoke, or one sent under another name than the
+speaker's own, never gets the button, so it can't be used on players and doesn't unmask voices.
+
 The pop-out button at the end of the tab row moves the tabs and the log into their own OS window, for another monitor.
 The input line stays in the game window, because the engine only delivers typed text to the OS window that has focus.
 The floating chat box shrinks to that line; docked chat boxes (separated layout, lobby, the cockpit) show a notice
@@ -50,7 +60,9 @@ when a filter first reveals it.
 
 ### Shared
 
+- [`Content.Shared/_WG/ChatTabs/WGChatTabsCVars.cs`](WGChatTabsCVars.cs)
 - [`Content.Shared/_WG/ChatTabs/WGChatTabsKeys.cs`](WGChatTabsKeys.cs)
+- [`Content.Shared/_WG/ChatTabs/WGRadioLines.cs`](WGRadioLines.cs)
 
 ### Client
 
@@ -63,10 +75,15 @@ when a filter first reveals it.
 - [`Content.Client/_WG/ChatTabs/ChatTabBar.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabBar.cs)
 - [`Content.Client/_WG/ChatTabs/ChatTabChevron.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabChevron.cs)
 - [`Content.Client/_WG/ChatTabs/ChatTabPopup.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabPopup.cs)
+- [`Content.Client/_WG/ChatTabs/ChatTabRadioList.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabRadioList.cs)
 - [`Content.Client/_WG/ChatTabs/ChatTabStrip.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabStrip.cs)
 - [`Content.Client/_WG/ChatTabs/ChatTabsUIController.Collapse.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabsUIController.Collapse.cs)
 - [`Content.Client/_WG/ChatTabs/ChatTabsUIController.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabsUIController.cs)
+- [`Content.Client/_WG/ChatTabs/ChatTabsUIController.Muted.cs`](../../../Content.Client/_WG/ChatTabs/ChatTabsUIController.Muted.cs)
+- [`Content.Client/_WG/ChatTabs/ChatUIController.Mute.cs`](../../../Content.Client/_WG/ChatTabs/ChatUIController.Mute.cs)
 - [`Content.Client/_WG/ChatTabs/ResizableChatBox.Tabs.cs`](../../../Content.Client/_WG/ChatTabs/ResizableChatBox.Tabs.cs)
+- [`Content.Client/_WG/ChatTabs/WGMutedSpeakersPanel.cs`](../../../Content.Client/_WG/ChatTabs/WGMutedSpeakersPanel.cs)
+- [`Content.Client/_WG/ChatTabs/WGMuteSpeakerTag.cs`](../../../Content.Client/_WG/ChatTabs/WGMuteSpeakerTag.cs)
 
 ### Integration tests
 
@@ -84,16 +101,21 @@ when a filter first reveals it.
 
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): collapses the chat window, unbound
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): collapses the chat window
-- [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs)
+- [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): a mute button after an automated speaker's line
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs)
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ChatBox.xaml.cs)
+  - the tab's radio channels and the muted speakers
   - a line whose markup does not parse is shown as text instead of throwing out of a refill
   - a line whose tags fail to lay out is shown as text instead of throwing out of a refill
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs)
   - a collapsed box can't be resized either
   - the input line left behind by a popped-out or collapsed log can't be resized
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../../Content.Server/Chat/Managers/ChatManager.cs): a channel of its own, so players can hide it
+- [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../../Content.Server/Radio/EntitySystems/RadioSystem.cs)
+  - the channel, for tabs that show only some, and automated speakers, for muting
+  - as above
 - [`Content.Shared/Chat/ChatChannel.cs`](../../Chat/ChatChannel.cs): OOC relayed from Discord, filtered apart from the server's own
 - [`Content.Shared/Chat/ChatChannelExtensions.cs`](../../Chat/ChatChannelExtensions.cs)
+- [`Content.Shared/Chat/MsgChatMessage.cs`](../../Chat/MsgChatMessage.cs): what the chat tabs and the muted speakers go by
 
 <!-- WOLFGATE-GENERATED END -->

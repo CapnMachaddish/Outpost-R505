@@ -15,3 +15,8 @@ wg-item-offer-verb-offer = Offer {THE($item)}
 wg-item-offer-verb-stop = Stop offering
 
 wg-show-item-emote = shows {POSS-ADJ($user)} {$item}.
+
+wg-pat-head = You pat {THE($target)} on the head.
+wg-pat-head-others = {CAPITALIZE(THE($user))} pats {THE($target)} on the head.
+wg-pat-hug = You hug {THE($target)}.
+wg-pat-hug-others = {CAPITALIZE(THE($user))} hugs {THE($target)}.

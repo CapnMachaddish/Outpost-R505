@@ -1,0 +1,10 @@
+wg-canine-guard-verb = Stand Guard Here
+wg-canine-guard-verb-message = Stand still for ten seconds, then hear which side a stranger's steps come from, even behind a wall. Bark to warn your pack.
+wg-canine-guard-start = You settle down to guard { THE($target) }.
+wg-canine-guard-far = You have to be closer to what you guard.
+wg-canine-guard-gone = What you were guarding isn't here any more.
+wg-canine-guard-steps = Your ears go up. Footsteps to the { $direction }.
+wg-canine-guard-steps-here = Your ears go up. Footsteps right beside you.
+wg-canine-guard-warning = { CAPITALIZE($name) } barks a warning to the { $direction } of you!
+wg-canine-guard-warning-here = { CAPITALIZE($name) } barks a warning right beside you!
+wg-canine-guard-warned = You bark a warning.

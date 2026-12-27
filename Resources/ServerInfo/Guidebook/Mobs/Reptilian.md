@@ -4,7 +4,7 @@
     <GuideEntityEmbed Entity="MobReptilian" Caption=""/>
   </Box>
 
-  They can ONLY eat fruits and meat, but can eat raw meat and drink blood without any ill effects.
+  They can eat raw meat and drink blood without any ill effects, on top of ordinary food.
   They prefer a somewhat higher temperature range than humans.
   They can drag objects with their tail, keeping both their hands free.
 

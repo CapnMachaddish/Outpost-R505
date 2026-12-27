@@ -57,6 +57,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
         // this queries over literally everything with PhysicsComponent so has to have big interval
         _cleanupInterval = TimeSpan.FromSeconds(600);
         WGSubscribeInterval(WGCleanupCVars.SpaceInterval); // WOLFGATE(Cleanup): the 600 s above as a cvar
+        WGSubscribeWalk(); // WOLFGATE(Cleanup)
 
         _immuneQuery = GetEntityQuery<CleanupImmuneComponent>();
         _fixQuery = GetEntityQuery<FixturesComponent>();

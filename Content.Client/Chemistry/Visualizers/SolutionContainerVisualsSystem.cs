@@ -78,7 +78,7 @@ public sealed partial class SolutionContainerVisualsSystem : VisualizerSystem<So
                 {
                     _prototype.TryIndex<ReagentPrototype>(baseOverride, out var reagentProto);
 
-                    if (reagentProto?.MetamorphicSprite is { } sprite)
+                    if (reagentProto?.MetamorphicSprite is { } sprite && WgShowsGlass(reagentProto)) // WOLFGATE(AdultContent): an adult drink's glass is only drawn for those who may see it
                     {
                         SpriteSystem.LayerSetSprite((uid, args.Sprite), baseLayer, sprite);
                         if (reagentProto.MetamorphicMaxFillLevels > 0)

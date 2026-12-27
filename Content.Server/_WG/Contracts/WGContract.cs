@@ -170,6 +170,9 @@ public sealed class WGContract
     /// <summary>What a clearing contract must destroy, or the device a repair, download or inspection is about.</summary>
     public List<EntityUid> Targets = new();
 
+    /// <summary>Time its crew has spent at the site looking for what is left there.</summary>
+    public TimeSpan Searched;
+
     /// <summary>Download time banked so far, whether it has started, and when the next wave comes.</summary>
     public TimeSpan Progress;
     public bool Started;

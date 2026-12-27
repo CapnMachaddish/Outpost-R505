@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11278
+  entityCount: 11281
 maps:
 - 2838
 grids:
@@ -25855,7 +25855,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 12.5,5.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 3076
     components:
@@ -76304,6 +76304,14 @@ entities:
     - type: Transform
       parent: 1
       pos: -9.5,16.5
+- proto: WGComputerEvidence
+  entities:
+  - uid: 11310
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -14.5,23.5
 - proto: WGComputerMilitaryCounter
   entities:
   - uid: 6481
@@ -77132,6 +77140,36 @@ entities:
     - type: Transform
       parent: 1
       pos: -9.5,27.5
+- proto: WGTidyMagnet
+  entities:
+  - uid: 11401
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,10.5
+    - type: WGTidyMagnet
+      target: 7412
+      settings:
+        rectangle: True
+        north: 2
+        south: 3
+        west: 5
+        east: 6
+        throughWalls: True
+  - uid: 11402
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,6.5
+    - type: WGTidyMagnet
+      target: 7412
+      settings:
+        rectangle: True
+        north: 0
+        south: 2
+        west: 1
+        east: 3
+        throughWalls: True
 - proto: WGTraderAstro
   entities:
   - uid: 10000

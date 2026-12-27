@@ -8,6 +8,9 @@
   name: chop-shop console
   description: A drydock console with its registry uplink cut. It only breaks ships, and pays for what comes off them.
   components:
+  # No AI works here, and there is no wire to let one in.
+  - type: StationAiWhitelist
+    enabled: false
   - type: Sprite
     sprite: _NF/Structures/Machines/computers.rsi
     layers:

@@ -4,6 +4,7 @@ using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server._WG.Synthetics;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._WG.Biotype;
 using Content.Shared.Body.Part;
@@ -89,16 +90,16 @@ public sealed class WGFeedbackBatch1121AugTest
         await server.WaitAssertion(() =>
         {
             var profile = HumanoidCharacterProfile.DefaultWithSpecies(species).WithBiotype(biotype);
-            var nanites = proto.Index<TraitPrototype>("NaniteRepairDrones");
-            var platelets = proto.Index<TraitPrototype>("PlateletFactories");
+            var nanites = proto.Index<WGOrganOptionPrototype>("WGRepairNanites");
+            var platelets = proto.Index<WGOrganOptionPrototype>("WGMendingMarrow");
+            var organs = InnateOrganBody.Of(profile, proto, server.ResolveDependency<IComponentFactory>());
 
-            bool Allowed(TraitPrototype trait) =>
-                !trait.SpeciesBlacklist.Contains(species) && !WGBiotypeGates.TraitBlocked(trait, profile, proto);
+            bool Allowed(WGOrganOptionPrototype option) => InnateOrganRules.Refusal(option, organs) == null;
 
             Assert.Multiple(() =>
             {
-                Assert.That(Allowed(nanites), Is.EqualTo(drones), "Nanite Repair Drones");
-                Assert.That(Allowed(platelets), Is.EqualTo(!drones), "Platelet Factories");
+                Assert.That(Allowed(nanites), Is.EqualTo(drones), "Repair nanites");
+                Assert.That(Allowed(platelets), Is.EqualTo(!drones), "Mending marrow");
             });
         });
 

@@ -90,6 +90,26 @@ public sealed class WGEnergyShieldTest
         return rig;
     }
 
+    /// <summary>An emitter kept in a deposit box carries the time of its last hit on an earlier round's clock.</summary>
+    [Test]
+    public async Task RechargesAfterAnEarlierRound()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var rig = await Raise(pair, "WGEnergyShieldCivilian");
+
+        await server.WaitPost(() =>
+        {
+            rig.Field.Runtime.Charge = 1f;
+            rig.Entities.GetComponent<WGEnergyShieldComponent>(rig.Emitter).RechargeAt = server.Timing.CurTime + TimeSpan.FromHours(3);
+        });
+        await server.WaitRunTicks(60);
+        await server.WaitAssertion(() =>
+            Assert.That(rig.Field.Runtime.Charge, Is.GreaterThan(1f), "The field waits for a time from an earlier round."));
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task StopsShotsAndBeamsButNotBlades()
     {

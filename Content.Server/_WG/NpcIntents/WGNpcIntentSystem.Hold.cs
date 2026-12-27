@@ -1,7 +1,9 @@
 using System.Numerics;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server.Cargo.Systems;
 using Content.Server.Stack;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -187,7 +189,10 @@ public sealed partial class WGNpcIntentSystem
         if (ent.Comp.Phase != WGNpcIntentPhase.Demanding || ent.Comp.Target is not { } payer)
             return false;
 
-        if (!_bank.TryBankWithdraw(payer, amount))
+        bool handedOver;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-hold-up")))
+            handedOver = _bank.TryBankWithdraw(payer, amount);
+        if (!handedOver)
         {
             Say(ent, _proto.Index(ent.Comp.Set).ShortLines, ("amount", amount));
             return false;

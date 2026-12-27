@@ -1,12 +1,24 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
+using Content.Server._Mono.FireControl;
+using Content.Server._WG.NpcCrew;
+using Content.Server._WG.NpcCrew.Systems;
 using Content.Server.GameTicking.Presets;
+using Content.Server.Power.Components;
+using Content.Server.Shuttles.Components;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
+using Content.Shared._Mono.FireControl;
+using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.AdsIncursion;
 using Content.Shared._WG.Encounters;
+using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.SectorControl;
 using Robust.Shared.ContentPack;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -17,6 +29,7 @@ namespace Content.IntegrationTests.Tests._WG.AdsIncursion;
 public sealed class WGAdsContentTest
 {
     private static ProtoId<GamePresetPrototype> WGContestedSectorProto => "WGContestedSector";
+    private static readonly ProtoId<VesselPrototype> WGAdsRazorProto = "WGAdsRazor";
 
     private static bool IsTest(string id)
     {
@@ -103,6 +116,14 @@ public sealed class WGAdsContentTest
                     Assert.That(encounter.Ships[0].Key, Is.EqualTo("lead"), $"{encounterId}: the first ship is the lead");
                 }
 
+                foreach (var encounterId in new[] { campaign.Sweep, campaign.Interdictor })
+                {
+                    var wing = prototypes.Index(encounterId).Ships.Single(ship => ship.Key != "lead");
+                    Assert.That(wing.Objectives.Single().Kind, Is.EqualTo(WGCrewObjectiveKind.Escort), $"{encounterId}: the fighter flies with its lead");
+                    Assert.That(wing.Objectives.Single().Target, Is.EqualTo("lead"), $"{encounterId}");
+                    Assert.That(wing.Vessels, Is.EqualTo(new[] { WGAdsRazorProto }), $"{encounterId}");
+                }
+
                 Assert.That(prototypes.Index(campaign.Sweep).Lifetime, Is.EqualTo(WGEncounterLifetime.Transient), "A sweep jumps out when home.");
                 Assert.That(prototypes.Index(campaign.Node).Lifetime, Is.EqualTo(WGEncounterLifetime.Persistent));
                 Assert.That(prototypes.Index(campaign.Interdictor).Lifetime, Is.EqualTo(WGEncounterLifetime.Persistent));
@@ -110,5 +131,94 @@ public sealed class WGAdsContentTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The Razor fighter, edited by hand from the Razor N: pilot and gunner each stand beside their console, both guns come under fire control, its thrusters have power and the scuttle charge is gone.</summary>
+    [Test]
+    public async Task TheRazorCanFlyAndFight()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid grid = default;
+        await server.WaitAssertion(() =>
+        {
+            var path = server.ResolveDependency<IPrototypeManager>().Index(WGAdsRazorProto).ShuttlePath;
+            Assert.That(entities.System<MapLoaderSystem>().TryLoadGrid(map.MapId, path, out var loaded, offset: new Vector2(500f, 500f)), Is.True);
+            grid = loaded!.Value.Owner;
+
+            var posts = entities.System<WGCrewPlannerSystem>().Plan(grid, 0);
+            var helm = Tile<ShuttleConsoleComponent>(entities, grid);
+            var gunnery = Tile<FireControlConsoleComponent>(entities, grid);
+            Assert.That(Beside(posts, WGCrewPostKind.Helm, helm), Is.True, "The pilot stands beside the helm.");
+            Assert.That(Beside(posts, WGCrewPostKind.Gunnery, gunnery), Is.True, "The gunner stands beside the gunnery console.");
+            Assert.That(posts.Select(post => post.Coordinates.Position).Distinct().Count(), Is.EqualTo(posts.Count), "Nobody shares a tile.");
+            Assert.That(Aboard<HardpointComponent>(entities, grid).All(uid => entities.GetComponent<HardpointComponent>(uid).anchoring != null), Is.True,
+                "Each hardpoint holds its gun.");
+            Assert.That(Aboard<MetaDataComponent>(entities, grid).Any(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == "ScuttleDeviceRazorN"),
+                Is.False, "No scuttle charge.");
+        });
+
+        // The power net updates receivers every half second, and a slow runner can take a few intervals.
+        var ready = false;
+        for (var i = 0; i < 20 && !ready; i++)
+        {
+            await pair.RunTicksSync(20);
+            await server.WaitPost(() => ready = Armed(entities, grid) && Powered(entities, grid));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Armed(entities, grid), Is.True, "Both guns are under fire control.");
+            Assert.That(Powered(entities, grid), Is.True, "Every thruster has power.");
+        });
+
+        // The APCs carry the ship until its substation has ramped up; too small, they run flat a few seconds in.
+        for (var i = 0; i < 30; i++)
+        {
+            await pair.RunTicksSync(15);
+            await server.WaitAssertion(() =>
+                Assert.That(Powered(entities, grid), Is.True, $"The thrusters lost power {(i + 1) * 0.5f} s after they had it."));
+        }
+
+        await server.WaitPost(() => entities.DeleteEntity(grid));
+        await pair.CleanReturnAsync();
+    }
+
+    private static List<EntityUid> Aboard<T>(IEntityManager entities, EntityUid grid) where T : IComponent
+    {
+        var found = new List<EntityUid>();
+        var query = entities.AllEntityQueryEnumerator<T, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid && uid != grid)
+                found.Add(uid);
+        }
+
+        return found;
+    }
+
+    private static Vector2 Tile<T>(IEntityManager entities, EntityUid grid) where T : IComponent
+    {
+        return entities.GetComponent<TransformComponent>(Aboard<T>(entities, grid).Single()).LocalPosition;
+    }
+
+    private static bool Beside(List<WGCrewPost> posts, WGCrewPostKind kind, Vector2 console)
+    {
+        return Vector2.Distance(posts.Single(post => post.Kind == kind).Coordinates.Position, console) < 1.1f;
+    }
+
+    private static bool Armed(IEntityManager entities, EntityUid grid)
+    {
+        var guns = Aboard<FireControllableComponent>(entities, grid);
+        return guns.Count == 2 && guns.All(gun => entities.GetComponent<FireControllableComponent>(gun).ControllingServer != null);
+    }
+
+    private static bool Powered(IEntityManager entities, EntityUid grid)
+    {
+        // Sixteen engines and two gyroscopes, which are thrusters too.
+        var thrusters = Aboard<ThrusterComponent>(entities, grid);
+        return thrusters.Count == 18 && thrusters.All(uid => entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered);
     }
 }

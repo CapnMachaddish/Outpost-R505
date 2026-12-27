@@ -223,6 +223,49 @@ public sealed partial class OrbitEntryTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Deleting the hold map mid-hop, as a round's end does, takes the grids on it and ends the hop without an error.</summary>
+    [Test]
+    public async Task HoldMapDeletedMidHopEndsTheHop()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var orbits = server.System<WGOrbitEntrySystem>();
+
+        var site = await BuildSite(pair);
+        await MoveTo(pair, site.Hull, site.SectorMap, new Vector2(400f, 0f));
+        var tender = await DockTender(pair, site);
+        await Sweep(pair);
+
+        await server.WaitAssertion(() =>
+            Assert.That(orbits.TryEnterOrbit(site.Console, site.Body, out var reason), Is.True, $"Refused: {reason}"));
+
+        await server.WaitRunTicks(pair.SecondsToTicks(WGPlanetHopSystem.StartupTime + 1.5f));
+
+        await server.WaitAssertion(() =>
+        {
+            var hold = entMan.GetComponent<TransformComponent>(site.Hull).MapUid;
+            Assert.That(entMan.HasComponent<WGPlanetHopMapComponent>(hold), Is.True, "Precondition: the hull is on its hold map.");
+            entMan.DeleteEntity(hold);
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(entMan.EntityExists(site.Hull), Is.False, "The hull outlived the map it was on.");
+                Assert.That(entMan.EntityExists(tender), Is.False, "The tender outlived the map it was on.");
+                Assert.That(entMan.Count<WGPlanetHopMapComponent>(), Is.EqualTo(0), "The hold map is still there.");
+                Assert.That(entMan.Count<FtlVisualizerComponent>(), Is.EqualTo(0), "The arrival swirl outlived the hop.");
+            }
+        });
+
+        await Teardown(pair, site);
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Deleting the hull mid-hop leaves no hold map, swirl or mark, and the tender comes out on the target map.</summary>
     [TestCase(1f)]
     [TestCase(7f)]

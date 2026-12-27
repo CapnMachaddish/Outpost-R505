@@ -1,4 +1,4 @@
-# WOLFGATE(Branding) START: Monolith's changelog is kept as history; only admins see its tab
+# WOLFGATE(Branding) START: Monolith's changelog is kept as history; ChangelogManager skips it, so it has no tab
 AdminOnly: true
 # WOLFGATE END
 Entries:

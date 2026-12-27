@@ -80,6 +80,7 @@
       Unsexed: UnisexArachnid
   - type: TypingIndicator
     proto: spider
+  - type: IgnoreSpiderWeb # WOLFGATE(Species): webs don't slow a spider
   - type: LanguageKnowledge # Einstein Engines - Language
     speaks:
     - TauCetiBasic

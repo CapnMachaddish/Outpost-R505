@@ -9,6 +9,7 @@ using Content.Server._Mono.Temperature.Components;
 using Content.Server._Mono.Temperature.Systems;
 using Content.Server._WG.Warmth;
 using Content.Server._WG.Wolfmed.Life;
+using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Temperature.Components;
 using Content.Shared._WG.Warmth;
@@ -198,6 +199,35 @@ public sealed class WarmthTest : WolfmedGameTest
             Assert.That(coatedWorst, Is.GreaterThan(WGBodyFeel.Cold), "A winter coat did not keep the blizzard off.");
             Assert.That(fireWorst, Is.GreaterThan(WGBodyFeel.Cold), "A bonfire did not keep the blizzard off.");
             Assert.That(rescuedWarm, Is.Not.Null.And.LessThanOrEqualTo(60), "A bonfire did not warm a cold body back up.");
+        });
+    }
+
+    /// <summary>A new body with a chilled skin and a warm core gets no cold warning, not even on its first reading.</summary>
+    [Test]
+    public async Task ChilledSkinIsNotAColdCore()
+    {
+        var map = await CreateTestMap();
+        EntityUid body = default;
+        await Server.WaitPost(() =>
+        {
+            body = Spawn(map, 0.5f, 0.5f);
+            SEntMan.RemoveComponent<AtmosExposedComponent>(body);
+            SEntMan.GetComponent<TemperatureComponent>(body).CurrentTemperature = 270f;
+        });
+
+        // The first reading falls on any tick of the first two seconds, and a wrong one lasts a second.
+        for (var tick = 0; tick < 90; tick++)
+        {
+            await RunTicksSync(1);
+            await Server.WaitAssertion(() => Assert.That(WarmthOf(body)?.Strain ?? WGWarmthStrain.None,
+                Is.EqualTo(WGWarmthStrain.None), $"Warned of the cold on tick {tick}, skin {Surface(body):F1} core {Core(body):F1}."));
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(WarmthOf(body), Is.Not.Null, "The body's warmth was never read.");
+            Assert.That(Core(body), Is.GreaterThan(309f), "Precondition: the core is not warm.");
+            Assert.That(Surface(body), Is.LessThan(285f), "Precondition: the skin warmed up too soon.");
         });
     }
 

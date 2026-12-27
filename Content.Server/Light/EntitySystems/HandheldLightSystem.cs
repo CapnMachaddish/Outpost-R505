@@ -29,6 +29,7 @@ namespace Content.Server.Light.EntitySystems
         [Dependency] private SharedAppearanceSystem _appearance = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
         [Dependency] private SharedPointLightSystem _lights = default!;
+        [Dependency] private Content.Shared._WG.LazyActions.SharedWGLazyActionsSystem _wgLazyActions = default!; // WOLFGATE(LazyActions)
 
         // TODO: Ideally you'd be able to subscribe to power stuff to get events at certain percentages.. or something?
         // But for now this will be better anyway.
@@ -70,6 +71,7 @@ namespace Content.Server.Light.EntitySystems
         private void OnGetActions(EntityUid uid, HandheldLightComponent component, GetItemActionsEvent args)
         {
             args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
+            _actions.SetToggled(component.ToggleActionEntity, component.Activated); // WOLFGATE(LazyActions): the action may be new and the light on
         }
 
         private void OnToggleAction(Entity<HandheldLightComponent> ent, ref ToggleActionEvent args)
@@ -93,8 +95,11 @@ namespace Content.Server.Light.EntitySystems
         private void OnMapInit(Entity<HandheldLightComponent> ent, ref MapInitEvent args)
         {
             var component = ent.Comp;
-            _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
-            _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
+            if (!_wgLazyActions.ItemsWait) // WOLFGATE(LazyActions): made when somebody wears or holds it
+                _actionContainer.EnsureAction(ent, ref component.ToggleActionEntity, component.ToggleAction);
+
+            if (!_wgLazyActions.Waits(ent)) // WOLFGATE(LazyActions): made when somebody plays the light itself
+                _actions.AddAction(ent, ref component.SelfToggleActionEntity, component.ToggleAction);
         }
 
         private void OnShutdown(EntityUid uid, HandheldLightComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref

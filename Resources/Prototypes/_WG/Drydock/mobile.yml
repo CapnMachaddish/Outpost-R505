@@ -1,4 +1,4 @@
-# Mobile drydock: a buildable console and crane pair that pays in stored materials, not credits.
+# Mobile drydock: a buildable console and crane pair that pays in stored materials, not thalers.
 # The crane is a Machine2x2 graph machine on the same four tiles as MachineFrame2x2 (origin, +X, and the two below -Y).
 
 - type: entity
@@ -19,6 +19,16 @@
   # Bolts down only on the first hull it is bolted to; see the HullBond README.
   - type: WGHullBond
   - type: WiresPanel
+  # The ship's AI works it too, until someone cuts its wire.
+  - type: Wires
+    boardName: wires-board-name-computer
+    layoutId: ComputerAi
+  - type: UserInterface
+    interfaces:
+      enum.WGDrydockConsoleUiKey.Key:
+        type: WGDrydockConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
   # In the ship's repair snapshot, so an SRD or drydock rebuilds it: the board can't be printed.
   - type: ShipRepairable
     repairTime: 10

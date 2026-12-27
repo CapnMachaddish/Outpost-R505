@@ -56,3 +56,29 @@
   - type: WGDependentNicotine
     gear: CigPackGreen
     hostGear: WGNeurowareStickSmoke
+
+# A drinker is satisfied by being tipsy or more.
+- type: trait
+  id: WGDependentAlcohol
+  name: trait-wg-dependent-alcohol-name
+  description: trait-wg-dependent-alcohol-desc
+  category: Physical
+  cost: -2
+  components:
+  - type: WGDependentAlcohol
+    gear: WGDependenceHipFlask
+    hostGear: WGNeurowareStickBooze
+
+- type: entity
+  parent: [ FlaskBase, DrinkFlaskVisualsOpenable ]
+  id: WGDependenceHipFlask
+  name: hip flask
+  description: A small metal flask of vodka.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: Vodka
+          Quantity: 30

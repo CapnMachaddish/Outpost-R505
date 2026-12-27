@@ -485,6 +485,11 @@ public sealed partial class WoundBleedingSystem : EntitySystem
         var duration = Math.Clamp(core.Severity.Float() * secondsPerSeverity * behavior.ClottingMultiplier,
             minimum,
             maximum);
+        // WOLFGATE(InnateOrgans) START: thin blood takes longer to clot
+        if (TryGetBody(core.HoldingPart, out var wgHost) &&
+            TryComp(wgHost, out Content.Shared._WG.InnateOrgans.WGThinBloodComponent? wgThin))
+            duration *= wgThin.ClotTime;
+        // WOLFGATE END
         wound.Comp.AutomaticClottingStartedAt ??= _timing.CurTime;
         wound.Comp.AutomaticClottingAt = wound.Comp.AutomaticClottingStartedAt + TimeSpan.FromSeconds(duration);
 

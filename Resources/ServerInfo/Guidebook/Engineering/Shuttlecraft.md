@@ -84,7 +84,7 @@
   They must be pointing outward into space to function and will not fire if there's a tile in the way of the nozzle.
   You can rotate thrusters—even anchored ones—using either [color=yellow]**[keybind="RotateObjectClockwise"]**[/color] or [color=yellow]**[keybind="RotateObjectCounterclockwise"]**[/color] to rotate clockwise or counterclockwise.
 
-  Thrusters can be disabled or enabled using [color=yellow]**[keybind="Use"]**[/color] with an empty hand or [color=yellow]**[keybind="ActivateItemInWorld"]**[/color].
+  Thrusters are switched on and off from the **Engines** page of the shuttle console, one at a time, by the direction they push, or all at once.
 
   ## Rotational Control
   Now that you have directional control, you'll need to install a gyroscope to control your rotation.

@@ -342,9 +342,11 @@ public sealed partial class WGLatticeSystem : EntitySystem
         _carriers.Clear();
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is not { } mob
-                || HasComp<GhostComponent>(mob)
-                || !TryGetCarrier(mob, map, out var carrier, out var position))
+            if (session.AttachedEntity is not { } attached || HasComp<GhostComponent>(attached))
+                continue;
+
+            var mob = BodyOf(attached);
+            if (!TryGetCarrier(mob, map, out var carrier, out var position))
                 continue;
 
             if (!_carriers.TryGetValue(carrier, out var entry))
@@ -408,15 +410,24 @@ public sealed partial class WGLatticeSystem : EntitySystem
             {
                 var felt = Feel(mob, carrier, drift, aboard, profile);
 
-                // What they carry in their own head counts as much as where they are.
-                var own = Math.Max(felt, CompOrNull<WGDriftComponent>(mob)?.Mind ?? 0f);
+                // What they carry in their own head counts as much as where they are. Someone who calms them quiets both,
+                // but not what the Choir hears in them.
+                var mind = CompOrNull<WGDriftComponent>(mob)?.Mind ?? 0f;
+                var calm = _effects.CalmShare(mob);
+                var own = Math.Max(calm > 0f ? felt / calm : felt, mind);
 
                 // The Choir are at home out here: nothing they see is wrong to them.
                 if (HasComp<WGChoirMemberComponent>(mob))
                     continue;
 
-                _effects.Roll(session, mob, own, profile);
+                // Someone who dreams sees none of it. An offer from the Choir wakes them, so that they can answer.
+                var dreams = session.AttachedEntity != mob;
+                if (!dreams)
+                    _effects.Roll(session, mob, Math.Max(felt, mind * calm), profile);
+
                 _choir.Consider(session, mob, own);
+                if (dreams && HasComp<WGChoirOfferComponent>(mob))
+                    _dreams.Wake(mob, "wg-shared-dream-woke");
             }
         }
     }

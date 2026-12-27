@@ -1,0 +1,17 @@
+# Crouch with an eye on someone. Used on them again two seconds later, it leaps. The system does its own checks, so that a
+# refusal says why.
+- type: entity
+  id: WGActionStalkLeap
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 30
+    range: 10
+    checkCanAccess: false
+    checkCanInteract: false
+    whitelist:
+      components:
+      - MobState
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/paw.svg.192dpi.png
+    event: !type:WGStalkLeapActionEvent

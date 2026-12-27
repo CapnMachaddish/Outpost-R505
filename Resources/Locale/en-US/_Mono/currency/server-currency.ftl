@@ -1,2 +1,3 @@
 server-currency-loading = Loading account savings..
-server-currency-text = Account savings: ${$balance}
+# WOLFGATE(Currency): amounts carry the thaler sign
+server-currency-text = Account savings: { wg-currency-sign }{$balance}

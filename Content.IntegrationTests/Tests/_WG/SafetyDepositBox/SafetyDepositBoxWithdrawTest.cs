@@ -35,7 +35,7 @@ namespace Content.IntegrationTests.Tests._WG.SafetyDepositBox;
 /// </summary>
 [TestFixture]
 [TestOf(typeof(SafetyDepositBoxSystem))]
-public sealed class SafetyDepositBoxWithdrawTest
+public sealed partial class SafetyDepositBoxWithdrawTest
 {
     private const string ConsoleProto = "SafetyDepositConsole";
     private const string BoxProto = "WGSafetyDepositWithdrawTestBox";
@@ -687,10 +687,10 @@ public sealed class SafetyDepositBoxWithdrawTest
         /// </summary>
         /// <param name="fill">Fills the box in place of inserting <paramref name="protos"/>, which then only counts them.</param>
         public async Task<Guid> DepositBox(string[]? protos = null, Action<EntityUid>? prepare = null,
-            Action<EntityUid, SharedStorageSystem>? fill = null)
+            Action<EntityUid, SharedStorageSystem>? fill = null, string boxProto = BoxProto)
         {
             protos ??= ItemProtos;
-            var boxId = await PrepareBox(protos, prepare, fill);
+            var boxId = await PrepareBox(protos, prepare, fill, boxProto);
             await Send(new SafetyDepositDepositMessage());
 
             var saved = await Db.GetSafetyDepositBox(boxId);
@@ -703,15 +703,15 @@ public sealed class SafetyDepositBoxWithdrawTest
 
         /// <summary>Put a filled, checked-out box in the console without sending the deposit request.</summary>
         public async Task<Guid> PrepareBox(string[] protos, Action<EntityUid>? prepare = null,
-            Action<EntityUid, SharedStorageSystem>? fill = null)
+            Action<EntityUid, SharedStorageSystem>? fill = null, string boxProto = BoxProto)
         {
-            var record = await Db.PurchaseSafetyDepositBox(UserId, Character, "Tester", BoxProto);
+            var record = await Db.PurchaseSafetyDepositBox(UserId, Character, "Tester", boxProto);
             var boxId = record.BoxId;
             await Db.ClearSafetyDepositBoxItems(boxId, Round);
 
             await Pair.Server.WaitAssertion(() =>
             {
-                var box = EntMan.SpawnAttachedTo(BoxProto, Coords);
+                var box = EntMan.SpawnAttachedTo(boxProto, Coords);
                 var comp = EntMan.EnsureComponent<SafetyDepositBoxComponent>(box);
                 comp.BoxId = boxId;
                 comp.OwnerId = UserId;
@@ -724,7 +724,7 @@ public sealed class SafetyDepositBoxWithdrawTest
                     var item = EntMan.SpawnAttachedTo(proto, Coords);
                     prepare?.Invoke(item);
                     Assert.That(storage.Insert(box, item, out _, playSound: false), Is.True,
-                        $"{proto} doesn't go in {BoxProto}; pick an item that does.");
+                        $"{proto} doesn't go in {boxProto}; pick an item that does.");
                 }
 
                 InsertInConsole(box);

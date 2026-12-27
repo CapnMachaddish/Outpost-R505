@@ -272,6 +272,11 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.RotateObjectClockwise);
             AddButton(ContentKeyFunctions.RotateObjectCounterclockwise);
             AddButton(ContentKeyFunctions.FlipObject);
+            // WOLFGATE(VerbHotkeys) START: keys that each run a verb the player names
+            foreach (var key in Content.Shared._WG.VerbHotkeys.WGVerbHotkeyKeys.Slots)
+                AddButton(key);
+            WgAddVerbHotkeyNames();
+            // WOLFGATE END
 
             AddHeader("ui-options-header-ui");
             AddButton(ContentKeyFunctions.FocusChat);

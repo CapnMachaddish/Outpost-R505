@@ -396,7 +396,7 @@ public sealed class CounterplayTest
         var b = new Robust.Shared.Network.NetUserId(Guid.NewGuid());
         var shares = WGPrimeSystem.Split(1_000_001, new Dictionary<Robust.Shared.Network.NetUserId, float> { [a] = 300f, [b] = 100f });
 
-        Assert.That(shares.Values.Sum(), Is.EqualTo(1_000_001), "the split lost or made up spesos.");
+        Assert.That(shares.Values.Sum(), Is.EqualTo(1_000_001), "the split lost or made up thalers.");
         Assert.That(shares[a], Is.GreaterThan(shares[b] * 2), "the player who dealt three times as much didn't get about three times as much.");
         Assert.That(WGPrimeSystem.Split(1000, new Dictionary<Robust.Shared.Network.NetUserId, float>()), Is.Empty);
     }

@@ -321,9 +321,12 @@ namespace Content.Server.Explosion.EntitySystems
                 gridText = "";
 
             // Frontier: Gets species of the implant user
-            var speciesText = $"";
-            if (TryComp<HumanoidAppearanceComponent>(implanted.ImplantedEntity, out var species))
-                speciesText = $" ({species.Species})";
+            // WOLFGATE(MedicalAlerts) START: the species' name, not its prototype id
+            // var speciesText = $"";
+            // if (TryComp<HumanoidAppearanceComponent>(implanted.ImplantedEntity, out var species))
+            //     speciesText = $" ({species.Species})";
+            var speciesText = WGCalloutSpecies(implanted.ImplantedEntity.Value);
+            // WOLFGATE END
 
             var critMessage = Loc.GetString(component.CritMessage, ("user", implanted.ImplantedEntity.Value), ("specie", speciesText), ("grid", gridText), ("position", posText));
             var reviveMessage = Loc.GetString(component.ReviveMessage, ("user", implanted.ImplantedEntity.Value), ("specie", speciesText), ("grid", gridText), ("position", posText)); // Mono

@@ -38,10 +38,12 @@ Beside the input:
   in orange, and red past the limit (`WGChatRemaining`). "Show characters left" in Options makes it always or never;
 - the compose button opens the composer, `WGChatComposeWindow`. It is held down while a composer is open, and pressing it
   again closes the composer, which keeps its draft (`ChatInputBox.WgToggleComposer`);
+- the emoji button opens ColoTalk's emoji picker (`WGEmojiPicker`, NanoChat) and puts the pick in at the cursor. It
+  shows only while the message goes to LOOC or OOC, the game chat that takes emoji (`ChatInputBox.WgUpdateEmojiButton`);
 - the help button opens `WGChatHelpPopup`: the channel prefixes, radio keys, emphasis syntax and the input's keys;
 - the filter button has a tooltip.
 
-The compose, help and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
+The compose, emoji, help and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
 as pieces of one bar with only the ends rounded (`WgStripBox`). The row is lined up in `ChatInputBox.WgEvenRow`: the
 three take the size of the largest of them, and the channel selector and a one-line input take their height.
 Everything beside the input sits at the bottom of the row, so the buttons stay where they are while the input grows
@@ -55,7 +57,8 @@ A message that isn't sent stays where it was typed, and that box flashes red and
 - What the client can tell is caught before anything is sent: over the limit, nothing to send, a channel the body
   can't use, or OOC or LOOC switched off (`ChatUIController.WgCannotSend`).
 - The server tells the sender's client with `WGChatRefusedEvent` (`WGChatRefusalSystem`, `IChatManager.WgRefuse`) when
-  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), and a
+  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), a message
+  with nothing left once its emoji or tags are taken out, and a
   subtle emote's own checks. The client remembers the last message it sent for three seconds
   (`ChatUIController.WgOnRefused`) and puts it back: into the chat box if that is still empty, or into a reopened
   composer set as it was. The event carries no text, so a refusal of something else within those seconds, such as a

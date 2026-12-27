@@ -89,10 +89,10 @@ public sealed class WGChatInputTest
             Assert.That(box.Input.ShownLines, Is.LessThanOrEqualTo(1));
             Assert.That(box.Input.ScrollBarShown, Is.False);
 
-            // The ✎, ? and filter buttons are one strip with no gaps.
+            // The ✎, emoji, ? and filter buttons are one strip with no gaps.
             var strip = box.WgButtons;
             Assert.That(strip.SeparationOverride, Is.Zero);
-            Assert.That(strip.Children.Select(c => c.Name), Is.EqualTo(new[] { "WGChatCompose", "WGChatHelp", "FilterButton" }));
+            Assert.That(strip.Children.Select(c => c.Name), Is.EqualTo(new[] { "WGChatCompose", "WGChatEmoji", "WGChatHelp", "FilterButton" }));
             foreach (var button in strip.Children)
             {
                 Assert.That(button.ToolTip, Is.Not.Null.And.Not.Empty, $"{button.Name} doesn't say what it does.");
@@ -363,7 +363,7 @@ public sealed class WGChatInputTest
             picker.Close();
 
             // The row's buttons all sit at the bottom, where they stay while the input grows.
-            foreach (var name in new[] { "ChannelSelector", "WGChatCompose", "WGChatHelp", "FilterButton" })
+            foreach (var name in new[] { "ChannelSelector", "WGChatCompose", "WGChatEmoji", "WGChatHelp", "FilterButton" })
             {
                 Assert.That(FindControl(box, name).VerticalAlignment, Is.EqualTo(Control.VAlignment.Bottom), $"{name} isn't aligned with the others.");
             }

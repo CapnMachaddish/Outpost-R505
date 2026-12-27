@@ -111,6 +111,20 @@ file put back as it was. It prints the marker to add, or an `unmarked` entry wit
 - When porting from another fork, check that the systems and components it depends on exist here. HardLight
   in particular has renames and systems Wolfgate lacks.
 
+## Saving between rounds
+
+Read `Docs/_WG/Persistence/README.md` before a feature saves anything that outlives a round. The short form:
+
+- Whatever has a value for a player has to be part of the panel's round rollback before it is merged: it was paid for, earned,
+  can be sold or spent, or would be asked back from staff.
+- Prefer storage that is already covered: an entry in the character's `augments`, or a flag, item or component through
+  `PersistentProfileSystem`.
+- A new table, or a new column of `profile` or `preference`, fails `RollbackCoverageTest` until it is listed as rolled back
+  or as left alone. Rolled back needs a panel change (SSymphony) as well. If you can't make that change, say so to the owner
+  and don't list it as rolled back.
+- Move money only through the bank and company systems. A transfer needs a ledger row on both sides, else a rollback doubles it.
+- State it in the module README and in the PR, in a line that starts with "Rollback:".
+
 ## Licensing and ports
 
 Wolfgate as a whole is AGPL-3.0. `LEGAL.md` and the README's License section list the parts under MIT, MPL-2.0,
@@ -139,6 +153,11 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
   a brief `//` only where the intent isn't obvious. No narrative or restating comments.
 - Dependencies: `[Dependency] private X _x = default!;`, without `readonly`, in a `partial` class.
 - Every player-facing string goes through Fluent in `Resources/Locale/en-US/_WG`. No hard-coded text.
+- Title Case for anything a player clicks or reads as a name: verbs and their categories, action and alert names,
+  buttons, tabs, window titles, section headers, option, trait and dropdown names ("Point at Location"). Popups,
+  tooltips, examine lines, placeholders and prompts are sentences, and item names stay lower case. A string used both
+  as a menu entry and inside a sentence gets a `.menu` attribute for the entry. The full rule is "Player-facing text"
+  in `Wolfgate Guidelines.md`.
 - Generic or simple UI icons come from the shared Font Awesome Free set (module `FontAwesome`), not new sprites:
   `WGFontAwesome.Label(name)` for a font glyph, or where a texture is needed the PNGs in
   `Resources/Textures/_WG/FontAwesome/<Style>` (`WGFontAwesome.Sprite`/`Texture`, or
@@ -152,6 +171,12 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
   density.
 - A button whose action can't be undone is a `WGWarnButton` with a short label and the consequence in `Warning`,
   not a `ConfirmButton` with long `ConfirmationText` ("Buttons that can't be undone" in `Wolfgate Guidelines.md`).
+
+## Art direction
+
+Read `Docs/_WG/ArtDirection/README.md` before designing a window, a sprite, a ship or a map. It holds Aphelion's Global Art
+and Style Guidance: old-era cassette futurism as the base, new-era cyberpunk fitted on top. Windows take their colours,
+fonts and textures from the active `WolfgateSkin`, never from hex values of their own, and work in both skins.
 
 ## Engine traps
 
@@ -173,6 +198,9 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
 
 ## Verifying
 
+`Docs/_WG/DevCycle/README.md` maps the cycle from worktree to merge: what to run for which change, what each workflow
+checks and what a push costs.
+
 - Build the affected projects. Say so plainly if you didn't.
 - A new compiler or analyzer warning in a Wolfgate file fails CI (`Tools/_WG/Ci/build_warnings.py`). Fix it. Record it only
   if the engine made a type obsolete that upstream's own code still needs.
@@ -181,19 +209,33 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
 - Logic: add an NUnit test under `Content.IntegrationTests/Tests/_WG` (or `Content.Tests/_WG` for pure logic
   with no server). Never use `PoolSettings { Destructive =
   true }`; each one permanently costs CI about 1.9 GB and the runner is near its limit.
-- Run tests with `Tools/_WG/Testing/test.ps1` (`-Test <Fixture>` for one fixture in about 30 s, no arguments for the
-  whole suite in about 12 min). It builds once, then runs from `bin/` with server GC and 8 workers; plain
-  `dotnet test` takes 3 times as long. Its README in `Docs/_WG/Testing` has the measurements.
+- Write the test by `Docs/_WG/Testing/WRITING_TESTS.md`: wait for a condition and not for a number of ticks, switch
+  off or pin whatever else acts on the scene, give living mobs a map with air, assert on what the test made, and put
+  presets and prototypes changed in place back in `finally`.
+- Run tests with `Tools/_WG/Testing/test.ps1`: `-Changed` for the tests of the modules the branch touches,
+  `-Test <Fixture>` for one fixture in about 30 s, no arguments for the whole suite. It builds once, then runs from
+  `bin/` with server GC and as many workers as the machine holds; plain `dotnet test` takes 3 times as long. Its
+  README in `Docs/_WG/Testing` has the measurements.
 - Client or Shared changes: start a real client and grep its log for `Sandbox violation`. Integration tests
   don't run the sandbox check.
+- Before every push, run `python Tools/_WG/DevCycle/preflight.py`. It runs the module, marker and line-ending checks
+  on the work as it stands, committed or not, and lists the workflows the push starts.
 - Report failures with their output. Don't call something working unless you ran it.
 
 ## Git and PRs
 
 - Never commit to `main`. Work on a branch and open a PR against `VanguardControl/Wolfgate`. Pass
   `--repo VanguardControl/Wolfgate` to `gh`, so a clone with another fork's remote can't send it elsewhere.
+- Push finished work, in batches. Each push to a ready PR against `main` runs every workflow its paths match, about
+  160 runner-minutes for a C# change, and every open PR shares the organization's 20 runner jobs. Keep a PR a draft
+  while more pushes are coming: the build, tests, linter and packaging start when it is marked ready.
+- Build & Test Debug and Test Packaging run only for a PR whose base is `main`, `staging` or `stable`. A PR stacked
+  on another branch gets the YAML Linter and the other lints, with no tests and no packaging. Retargeting it to
+  `main` starts no run either; push a commit to start one. Tests Ran fails on it until then.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including a `:cl:` changelog for player-facing changes.
-- Read CI results from the PR's checks, not from local re-runs. Several lints and map tests give false results
+- Read CI results from the PR's checks, not from local re-runs. `python Tools/_WG/DevCycle/ci_failures.py <pr>`
+  prints the failed tests and whether `main` fails them the same way. A failure `main` has with the same message is
+  not the PR's: leave the test alone and don't push for another run. Several lints and map tests give false results
   on Windows.
 - The Wolfgate prefix moved from `WF` to `WG`. A branch cut before the move copies
   `Tools/_WG/Prototypes/wg_prefix_rename.py` from `main`, runs it, commits the result and then merges `main`.

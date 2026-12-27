@@ -9,11 +9,17 @@ using Content.Server.Afk;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
+using Content.Server.Radio;
 using Content.Server.Voting.Managers;
 using Content.Shared._WG.Companies;
 using Content.Shared.CCVar;
+using Content.Shared.Cargo;
+using Content.Shared.Cargo.BUI;
+using Content.Shared.Cargo.Events;
 using Content.Shared.Mind;
 using Content.Shared.Preferences;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Network;
@@ -199,6 +205,25 @@ public sealed partial class WGCompanyTest
             });
             await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared._WG.Newbie.WGNewbieCVars.Hours, newbieHours));
 
+            // The sale console shows a member the payout after the company's cut, and the cut beside it.
+            await server.WaitAssertion(() =>
+            {
+                var pallet = em.SpawnAttachedTo("CargoPalletSell", map.GridCoords);
+                var palletXform = em.GetComponent<TransformComponent>(pallet);
+                if (!palletXform.Anchored)
+                    em.System<SharedTransformSystem>().AnchorEntity((pallet, palletXform));
+                var console = em.SpawnAttachedTo("ComputerPalletConsole", map.GridCoords);
+                var good = em.SpawnAttachedTo("SheetSteel", map.GridCoords);
+                em.EventBus.RaiseLocalEvent(console, new CargoPalletAppraiseMessage { Actor = workerBody });
+                Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState<CargoPalletConsoleInterfaceState>(console,
+                    CargoPalletConsoleUiKey.Sale, out var quote), Is.True);
+                Assert.That(quote!.WgCompanyCut, Is.GreaterThan(0));
+                Assert.That(quote.WgCompanyCut, Is.EqualTo(companies.CutFor(worker, quote.Appraisal + quote.WgCompanyCut)));
+                em.DeleteEntity(good);
+                em.DeleteEntity(console);
+                em.DeleteEntity(pallet);
+            });
+
             await RequestAs(owner, new(WGCompanyAction.SetCut) { CompanyId = id.Value, Amount = 0 });
             await server.WaitPost(() => Assert.That(server.System<WGEncounterBountySystem>().Deposit(worker, 500), Is.True));
             await server.WaitAssertion(() =>
@@ -214,6 +239,31 @@ public sealed partial class WGCompanyTest
                 Assert.That(report.Text, Does.Contain("Wages paid 1000, payments 40, cuts earned 200, deposits 1000"), report.Text);
                 Assert.That(report.Text, Does.Contain("1 member played 2"), report.Text);
             });
+
+            // The command channel opens for a rank with Command radio and closes when the rank loses it.
+            var synced = false;
+            foreach (var permissions in new[] { WGCompanyPermissions.None, WGCompanyPermissions.CommandRadio, WGCompanyPermissions.None })
+            {
+                await RequestAs(owner, new(WGCompanyAction.UpsertRank)
+                {
+                    CompanyId = id.Value, RankId = recruitRank, Name = "Recruit", BaseJob = "Contractor", Permissions = permissions,
+                });
+                var command = permissions == WGCompanyPermissions.CommandRadio;
+
+                // The rank counts at once, before the radios are next handed out.
+                if (synced)
+                    await server.WaitAssertion(() => AssertCommandTraffic(workerBody, command));
+                await pair.RunTicksSync(pair.SecondsToTicks(1.5f));
+                synced = true;
+                await server.WaitAssertion(() =>
+                {
+                    var heard = em.GetComponent<ActiveRadioComponent>(workerBody).Channels;
+                    Assert.That(heard.Contains(WGCompanySystem.CompanyChannel), Is.True, "Every member hears the company channel.");
+                    Assert.That(heard.Contains(WGCompanySystem.CompanyCommandChannel), Is.EqualTo(command));
+                    Assert.That(em.GetComponent<WGCompanyRadioComponent>(workerBody).Command, Is.EqualTo(command), "The player's channel list follows the rank.");
+                    AssertCommandTraffic(workerBody, command);
+                });
+            }
         }
         finally
         {
@@ -235,6 +285,17 @@ public sealed partial class WGCompanyTest
         }
         await pair.RunTicksSync(2);
         await pair.CleanReturnAsync();
+
+        void AssertCommandTraffic(EntityUid body, bool command)
+        {
+            var radio = server.ProtoMan.Index<RadioChannelPrototype>(WGCompanySystem.CompanyCommandChannel);
+            var send = new RadioSendAttemptEvent(radio, body, radio.Frequency);
+            em.EventBus.RaiseEvent(EventSource.Local, ref send);
+            Assert.That(send.Cancelled, Is.EqualTo(!command), "Only a command rank speaks on the command channel.");
+            var receive = new RadioReceiveAttemptEvent(radio, body, body);
+            em.EventBus.RaiseEvent(EventSource.Local, ref receive);
+            Assert.That(receive.Cancelled, Is.EqualTo(!command), "Only a command rank hears the command channel.");
+        }
 
         int WorkerBank() => ((HumanoidCharacterProfile) preferences.GetPreferences(worker.UserId).SelectedCharacter).BankBalance;
 

@@ -52,8 +52,7 @@ public sealed partial class PersistentProfileSystem
             profile.Items.Any(entry => entry.Data == item.Data))
             return false;
 
-        var items = new List<PersistentProfileItem>(profile.Items) { item };
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, profile.Components, items));
+        SaveProfile(session, slot, latest => WithItems(latest, [item])); // WOLFGATE(ProfileSaves)
         return true;
     }
 
@@ -90,7 +89,7 @@ public sealed partial class PersistentProfileSystem
         if (items.Count == profile.Items.Count)
             return false;
 
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, profile.Components, items));
+        SaveProfile(session, slot, latest => WithItems(latest, items.Skip(profile.Items.Count).ToList())); // WOLFGATE(ProfileSaves)
         return true;
     }
 
@@ -99,14 +98,12 @@ public sealed partial class PersistentProfileSystem
         if (!TryGetProfile(uid, out var session, out var slot, out var profile))
             return false;
 
-        var items = new List<PersistentProfileItem>(profile.Items);
-        var entry = items.FirstOrDefault(value => value.Data == item);
-        if (entry == null)
+        // WOLFGATE(ProfileSaves) START: each change is made to the lists as they are when it is saved
+        if (profile.Items.All(value => value.Data != item))
             return false;
 
-        items.Remove(entry);
-
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, profile.Components, items));
+        SaveProfile(session, slot, latest => latest.WithPersistentData(latest.Flags, latest.Components, Less(latest.Items, value => value.Data == item)));
+        // WOLFGATE END
         return true;
     }
 

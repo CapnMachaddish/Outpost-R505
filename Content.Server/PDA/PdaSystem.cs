@@ -194,10 +194,17 @@ namespace Content.Server.PDA
                 || !TryComp<ActorComponent>(container.Owner, out var actor))
                 return;
 
+            // WOLFGATE(RaceDiona): it rings, and whoever has the body on loan doesn't read what came for its owner
+            if (HasComp<Content.Shared._WG.RaceDiona.WGBorrowedBodyComponent>(container.Owner))
+                return;
+
             var message = FormattedMessage.EscapeText(args.Message);
             var wrappedMessage = Loc.GetString("pda-notification-message",
                 ("header", args.Header),
-                ("message", message));
+                // WOLFGATE(NanoChat) START: emoji in a quoted ColoTalk message draw in the emoji font, not as missing glyphs
+                // ("message", message));
+                ("message", Content.Server._WG.NanoChat.WGEmojiFilter.WrapForDisplay(message)));
+                // WOLFGATE END
 
             _chatManager.ChatMessageToOne(
                 ChatChannel.Notifications,

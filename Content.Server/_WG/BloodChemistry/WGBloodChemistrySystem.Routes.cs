@@ -121,7 +121,7 @@ public sealed partial class WGBloodChemistrySystem
     }
 
     /// <summary>Under a daylit open sky, or with light exposure at or above the minimum.</summary>
-    private bool Lit(EntityUid uid, float min)
+    public bool Lit(EntityUid uid, float min)
     {
         if (Daylit(uid))
             return true;

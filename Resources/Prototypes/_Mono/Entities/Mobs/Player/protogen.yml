@@ -1,15 +1,16 @@
 - type: entity
   save: false
   name: Urist McHardDrive
-  parent: BaseMobProtogen
+  parent: [ BaseMobProtogen, WGProtogenBody, WGMachineBody ] # WOLFGATE(RaceProtogen): the visor and the rest of what only a Protogen can do; WGMachineBody is shared with IPCs and Synths
   id: MobProtogen
   components:
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
     - Canilunzt
+    - Machine # WOLFGATE(Synthetics): every machine speaks one language, whatever its limbs are
     understands:
     - TauCetiBasic
     - Canilunzt
-    - RobotTalk
+    - Machine
   - type: RetroMonitorView

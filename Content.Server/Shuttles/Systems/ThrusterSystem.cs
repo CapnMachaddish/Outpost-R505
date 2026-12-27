@@ -21,8 +21,6 @@ using Robust.Shared.Utility;
 using Content.Shared.Localizations;
 using Content.Shared.Power;
 using Content.Server.Construction; // Frontier
-using Content.Shared.DeviceLinking.Events; // Frontier
-using Content.Shared._WG.Xenonids; // WOLFGATE(Xenonids)
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -62,35 +60,7 @@ public sealed partial class ThrusterSystem : EntitySystem
 
         SubscribeLocalEvent<ThrusterComponent, RefreshPartsEvent>(OnRefreshParts);
         SubscribeLocalEvent<ThrusterComponent, UpgradeExamineEvent>(OnUpgradeExamine);
-        SubscribeLocalEvent<ThrusterComponent, SignalReceivedEvent>(OnSignalReceived); // Frontier
     }
-
-    // Frontier: signal handler
-    private void OnSignalReceived(EntityUid uid, ThrusterComponent component, ref SignalReceivedEvent args)
-    {
-        if (args.Port == component.OffPort)
-            component.Enabled = false;
-        else if (args.Port == component.OnPort)
-            component.Enabled = true;
-        else if (args.Port == component.TogglePort)
-            component.Enabled ^= true;
-        else
-            return; // Invalid port, don't change the thruster.
-
-        if (!component.Enabled)
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != 0 && apcPower.Load != 1)
-                apcPower.Load = 1;
-            DisableThruster(uid, component);
-        }
-        else if (CanEnable(uid, component))
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != apcPower.Load)
-                apcPower.Load = component.OriginalLoad;
-            EnableThruster(uid, component);
-        }
-    }
-    // End Frontier: signal handler
 
     private void OnThrusterExamine(EntityUid uid, ThrusterComponent component, ExaminedEvent args)
     {
@@ -100,6 +70,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         using (args.PushGroup(nameof(ThrusterComponent)))
         {
             args.PushMarkup(enabled);
+            args.PushMarkup(Loc.GetString("wg-engines-examine")); // WOLFGATE(ThrusterControl): say where the switch is
             WgExamineAtmosphere(uid, args); // WOLFGATE(Planets): show atmospheric rating and conversion status.
 
             if (component.Type == ThrusterType.Linear &&
@@ -175,27 +146,10 @@ public sealed partial class ThrusterSystem : EntitySystem
         if (args.Handled || !args.Complex)
             return;
 
-        // WOLFGATE(Xenonids) START: a xeno has complex interaction for its hive, not for a ship's controls
-        if (HasComp<XenoComponent>(args.User))
-            return;
+        // WOLFGATE(ThrusterControl) START: engines are switched from a shuttle console, so a click only says so
+        _wgPopup.PopupEntity(Loc.GetString("wg-engines-click"), uid, args.User);
+        args.Handled = true;
         // WOLFGATE END
-
-        component.Enabled ^= true;
-
-        if (!component.Enabled)
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != 0 && apcPower.Load != 1) // Frontier
-                apcPower.Load = 1;  // Frontier
-            DisableThruster(uid, component);
-            args.Handled = true;
-        }
-        else if (CanEnable(uid, component))
-        {
-            if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad != apcPower.Load) // Frontier
-                apcPower.Load = component.OriginalLoad; // Frontier
-            EnableThruster(uid, component);
-            args.Handled = true;
-        }
     }
 
     /// <summary>
@@ -287,7 +241,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         // Frontier: togglable thrusters
         if (TryComp<ApcPowerReceiverComponent>(uid, out var apcPower) && component.OriginalLoad == 0)
         {
-            component.OriginalLoad = apcPower.Load;
+            component.OriginalLoad = WgRatedLoad(uid, component, apcPower); // WOLFGATE(ThrusterControl): an engine saved while off holds only its idle draw
         }
         // End Frontier: togglable thrusters
 

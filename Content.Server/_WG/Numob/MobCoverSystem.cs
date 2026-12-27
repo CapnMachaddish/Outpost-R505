@@ -80,8 +80,8 @@ public sealed partial class MobCoverSystem : EntitySystem
         if (!_ai.Running)
             return;
 
-        var query = EntityQueryEnumerator<MobCoverComponent, MobSensesComponent, ActiveNPCComponent>();
-        while (query.MoveNext(out var uid, out var cover, out var senses, out _))
+        var query = EntityQueryEnumerator<ActiveNPCComponent, MobCoverComponent, MobSensesComponent>();
+        while (query.MoveNext(out var uid, out _, out var cover, out var senses))
         {
             if (!_ai.Dozing(uid))
                 UpdateDuck((uid, cover), senses);

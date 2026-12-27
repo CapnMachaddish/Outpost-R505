@@ -777,7 +777,8 @@ public sealed partial class RoundSetupUiTest
             Assert.That(next.ToolTip, Is.EqualTo(Loc.GetString("wg-round-setup-ready-needs-job")));
             Assert.That(Descendants(window).Any(control => control.Name == "RoundSetupReady"), Is.False);
             var picker = Named<OptionButton>(window, "RoundSetupPersonalJob");
-            Assert.That(picker.ItemCount, Is.EqualTo(state.RoleJobs.Length + 1));
+            // The openings, the line for no job yet, and Ship AI, which the leader can take before there is a ship with a core.
+            Assert.That(picker.ItemCount, Is.EqualTo(state.RoleJobs.Length + 2));
             Assert.That(Descendants(picker.OptionsScroll).OfType<Button>().Where(button => button.Disabled)
                 .All(button => !string.IsNullOrWhiteSpace(button.ToolTip)), Is.True);
         });

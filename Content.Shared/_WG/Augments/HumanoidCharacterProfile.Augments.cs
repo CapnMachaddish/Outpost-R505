@@ -63,7 +63,7 @@ public sealed partial class HumanoidCharacterProfile
     }
 
     /// <summary>
-    /// Copy of this profile with another's augments: its picks, implants and owned copies. An imported character keeps
+    /// Copy of this profile with another's augments and cyborg modules: its picks, implants and owned copies. An imported character keeps
     /// the slot's, as an import that left a bought augment out would sell it back.
     /// </summary>
     public HumanoidCharacterProfile WithAugmentsOf(HumanoidCharacterProfile other)
@@ -79,6 +79,11 @@ public sealed partial class HumanoidCharacterProfile
             BankedGoo = other.BankedGoo,
             BankedIchor = other.BankedIchor,
             BioOrder = new(),
+            CyborgModules = new(other.CyborgModules),
+            CyborgModulesFree = new(other.CyborgModulesFree),
+            CyborgModulesFitted = new(other.CyborgModulesFitted),
+            CyborgModuleOrder = new(),
+            CyborgModuleSales = new(),
         };
     }
 
@@ -93,6 +98,7 @@ public sealed partial class HumanoidCharacterProfile
     private bool AugmentsEqual(HumanoidCharacterProfile other)
     {
         return BioEqual(other)
+               && CyborgModulesEqual(other)
                && Augments.Count == other.Augments.Count
                && Augments.All(a => other.Augments.TryGetValue(a.Key, out var o) && o == a.Value)
                && AugmentImplants.SetEquals(other.AugmentImplants)
@@ -106,6 +112,7 @@ public sealed partial class HumanoidCharacterProfile
         // Crafted network data can deliver null.
         BioOrder ??= new();
         BioAugments ??= "";
+        EnsureCyborgModulesValid(proto);
         Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentUnlocks = (AugmentUnlocks ?? new()).Take(WGAugmentRules.MaxCopies).Where(u => proto.HasIndex(u)).ToList();

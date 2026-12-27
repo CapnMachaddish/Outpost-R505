@@ -1,0 +1,280 @@
+# The organs for private interactions, listed with the others in the character studio. They cost no points, are only for
+# adult characters and have a limit of their own. Their entity names stay neutral: anyone can find one on the floor.
+
+- type: wgOrganOption
+  id: WGAphrodisiacGland
+  name: wg-organ-aphrodisiac-gland
+  description: wg-organ-aphrodisiac-gland-desc
+  limit: wg-organ-aphrodisiac-gland-limit
+  organ: WGOrganAphrodisiacGland
+  slot: wg_innate_dose
+  hosts: [ Head, Torso, Tail, Segment ]
+  group: Adult
+  order: 0
+  adult: true
+  home: Head
+  delivery: Dose
+  settings:
+  - id: aphrodisiac
+    options: [ WGRoseglow, WGSunbright, WGLull ]
+  biotypes: [ Organic, Synthetic ]
+  icon: syringe
+
+- type: wgOrganOption
+  id: WGPrehensileTail
+  name: wg-organ-prehensile-tail
+  description: wg-organ-prehensile-tail-desc
+  limit: wg-organ-prehensile-tail-limit
+  organ: WGOrganPrehensileTail
+  slot: wg_innate_grasper
+  hosts: [ Torso, Tail, Segment ]
+  group: Adult
+  order: 1
+  adult: true
+  needsTail: true
+  biotypes: [ Organic, Synthetic ]
+  icon: staff-snake
+
+- type: wgOrganOption
+  id: WGTailMaw
+  name: wg-organ-tail-maw
+  description: wg-organ-tail-maw-desc
+  limit: wg-organ-tail-maw-limit
+  organ: WGOrganTailMaw
+  slot: wg_innate_maw
+  hosts: [ Torso, Tail, Segment ]
+  group: Adult
+  order: 2
+  adult: true
+  needsTail: true
+  biotypes: [ Organic, Synthetic ]
+  icon: worm
+
+- type: wgOrganOption
+  id: WGLongTongue
+  name: wg-organ-long-tongue
+  description: wg-organ-long-tongue-desc
+  limit: wg-organ-long-tongue-limit
+  organ: WGOrganLongTongue
+  slot: wg_innate_lingual
+  hosts: [ Head ]
+  group: Adult
+  order: 3
+  adult: true
+  home: Head
+  biotypes: [ Organic, Synthetic ]
+  icon: face-grin-tongue
+
+- type: wgOrganOption
+  id: WGPheromoneGland
+  name: wg-organ-pheromone-gland
+  description: wg-organ-pheromone-gland-desc
+  limit: wg-organ-pheromone-gland-limit
+  organ: WGOrganPheromoneGland
+  slot: wg_innate_musk
+  hosts: [ Head, Torso ]
+  group: Adult
+  order: 4
+  adult: true
+  biotypes: [ Organic, Synthetic ]
+  icon: spray-can-sparkles
+
+- type: wgOrganOption
+  id: WGOvipositor
+  name: wg-organ-ovipositor
+  description: wg-organ-ovipositor-desc
+  limit: wg-organ-ovipositor-limit
+  organ: WGOrganOvipositor
+  slot: wg_innate_ovipositor
+  hosts: [ Torso, Tail, Segment ]
+  group: Adult
+  order: 5
+  adult: true
+  settings:
+  - id: ovipositor
+    options: [ Groin, Tail ]
+  biotypes: [ Organic, Synthetic ]
+  icon: egg
+
+- type: wgOrganOption
+  id: WGHypnoticEyes
+  name: wg-organ-hypnotic-eyes
+  description: wg-organ-hypnotic-eyes-desc
+  limit: wg-organ-hypnotic-eyes-limit
+  organ: WGOrganHypnoticEyes
+  slot: wg_innate_gaze
+  hosts: [ Head ]
+  home: Head
+  group: Adult
+  order: 6
+  adult: true
+  biotypes: [ Organic, Synthetic ]
+  icon: eye
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganAphrodisiacGland
+  name: rosy gland
+  description: A small pink gland with a thin duct.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_dose
+  - type: WGIntimateOrgan
+    kind: Gland
+  - type: WGDoseGland
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganPrehensileTail
+  name: tail muscle
+  description: A long band of muscle out of a tail.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_grasper
+  - type: WGIntimateOrgan
+    kind: Tail
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganTailMaw
+  name: tail maw
+  description: The end of a tail, with a soft mouth in it. No teeth.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_maw
+  - type: WGIntimateOrgan
+    kind: Maw
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganLongTongue
+  name: long tongue
+  description: That's a lot of tongue.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_lingual
+  - type: WGIntimateOrgan
+    kind: Tongue
+  - type: Sprite
+    state: tongue
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganPheromoneGland
+  name: scent gland
+  description: A soft gland. Smells strong and sweet.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_musk
+  - type: WGIntimateOrgan
+    kind: Musk
+  - type: WGPheromoneGland
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganOvipositor
+  name: ovipositor
+  description: A flexible tube for laying eggs.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_ovipositor
+  - type: WGIntimateOrgan
+    kind: Ovipositor
+  - type: WGOvipositor
+
+- type: entity
+  id: WGActionReleasePheromones
+  name: Let out pheromones
+  description: Slowly arouses adults within two tiles who have Pheromones turned on. Lasts 30 seconds. Nobody else notices.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 90
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Intimacy/gland_actions.rsi
+      state: pheromones
+    event: !type:WGReleasePheromonesActionEvent {}
+
+- type: entity
+  parent: WGBaseInnateOrgan
+  id: WGOrganHypnoticEyes
+  name: patterned irises
+  description: The rings in them seem to turn. Best not to stare.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Organ
+    slotId: wg_innate_gaze
+  - type: WGIntimateOrgan
+    kind: Gaze
+  - type: WGHypnoticEyes
+  - type: Sprite
+    state: eyeball-l
+
+- type: entity
+  id: WGActionDose
+  name: Dose
+  description: Give someone next to you a dose from your gland. It takes two seconds and they see it coming. Only works on adults who have Aphrodisiacs turned on.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 6
+    range: 1.5
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    whitelist:
+      components:
+      - HumanoidAppearance
+    icon:
+      sprite: _WG/Intimacy/gland_actions.rsi
+      state: dose
+    event: !type:WGDoseActionEvent
+
+- type: entity
+  id: WGActionHypnotize
+  name: Hypnotize
+  description: Hold someone's gaze for four seconds to put them under. Only works on adults who have Hypnosis turned on, and they can snap out at any moment. Use it on them again to let them go.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 10
+    range: 2
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    whitelist:
+      components:
+      - HumanoidAppearance
+    icon:
+      sprite: _WG/Intimacy/hypnosis.rsi
+      state: hypnotize
+    event: !type:WGHypnotizeActionEvent
+
+- type: entity
+  id: WGActionSuggest
+  name: Suggest
+  description: Put words in the head of everyone under your gaze. Nobody else hears them.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 3
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Intimacy/hypnosis.rsi
+      state: suggest
+    event: !type:WGSuggestActionEvent {}
+
+# Clicking it ends it at once.
+- type: alert
+  id: WGEntranced
+  clickEvent: !type:WGSnapOutAlertEvent
+  icons:
+  - sprite: /Textures/_WG/Intimacy/hypnosis.rsi
+    state: entranced
+  name: alerts-wg-entranced-name
+  description: alerts-wg-entranced-desc

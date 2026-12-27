@@ -1970,23 +1970,7 @@
     # whitelist:
     # - Chaplain
 
-- type: listing
-  id: uplinkRevolverCapGunFake
-  name: uplink-revolver-cap-gun-fake-name
-  description: uplink-revolver-cap-gun-fake-desc
-  productEntity: RevolverCapGunFake
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 15 # Mono
-  cost:
-    Telecrystal: 25 # Mono
-  categories:
-  - UplinkWeaponry # Frontier: UplinkJob<UplinkWeaponry
-  # conditions: # Frontier: no mimes or clowns
-  # - !type:BuyerJobCondition
-  #   whitelist:
-  #   - Mime
-  #   - Clown
+# WOLFGATE: the fake cap gun is no longer sold, it fires caps like the plain one
 
 - type: listing # Frontier: no fun allowed - Mono Revert: Fun Allowed
   id: uplinkBananaPeelExplosive

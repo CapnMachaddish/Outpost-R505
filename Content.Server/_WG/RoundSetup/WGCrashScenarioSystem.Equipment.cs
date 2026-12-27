@@ -1,9 +1,11 @@
 using System.Linq;
+using Content.Server._WG.InnateOrgans;
 using Content.Server.Atmos.Components;
 using Content.Server.Hands.Systems;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences.Loadouts.Effects;
 
 namespace Content.Server._WG.RoundSetup;
@@ -11,6 +13,7 @@ namespace Content.Server._WG.RoundSetup;
 public sealed partial class WGCrashScenarioSystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private InnateOrganSystem _innateOrgans = default!;
     [Dependency] private StorageSystem _storage = default!;
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
@@ -23,6 +26,7 @@ public sealed partial class WGCrashScenarioSystem
         _metadata.SetEntityName(bag, Loc.GetString("wg-round-setup-emergency-kit"));
         _metadata.SetEntityDescription(bag, Loc.GetString("wg-round-setup-emergency-kit-description"));
         var survival = MatchesBreather(body, "NitrogenBreatherNF") ? "BoxSurvivalMonoNitrogenExtended"
+            : MatchesBreather(body, "WGPlasmaBreather") ? "WGBoxSurvivalPlasma"
             : MatchesBreather(body, "WaterBreather") ? "BoxSurvivalMonoVaporExtended" : "BoxSurvivalMonoOxygenExtended";
         Stow(SpawnAttachedTo(survival, coordinates));
         foreach (var supply in new[] { "MedkitFilled", "HandheldHealthAnalyzer", "WelderMini", "Screwdriver", "Wrench", "Wirecutter", "FireExtinguisherMini",
@@ -57,6 +61,6 @@ public sealed partial class WGCrashScenarioSystem
 
     private bool MatchesBreather(EntityUid body, string group) =>
         TryComp<HumanoidAppearanceComponent>(body, out var appearance) &&
-        _prototypes.Index<LoadoutEffectGroupPrototype>(group).Effects.OfType<SpeciesLoadoutEffect>()
-            .Any(effect => effect.Species.Contains(appearance.Species));
+        _prototypes.Index<LoadoutEffectGroupPrototype>(group).Effects.OfType<WGBreathesLoadoutEffect>()
+            .Any(effect => effect.Matches(appearance.Species, _innateOrgans.Breathes(body)));
 }

@@ -1,0 +1,106 @@
+# Goblin stew: five pieces of rubbish in a pot of boiling water. It feeds a goblin as a plain soup does, with no meal bonus.
+# Anyone else is a little sick from it, and nobody pays for it.
+- type: wgStewRecipe
+  id: WGStewBinStew
+  combine:
+  - ids: [ FoodPacketChipsTrash ]
+    tag: Trash
+    count: 5
+  soup: WGSoupBinStew
+  seconds: 60
+
+- type: reagent
+  id: WGSoupBinStew
+  name: reagent-name-wg-soup-binstew
+  desc: reagent-desc-wg-soup-binstew
+  group: Foods
+  physicalDesc: reagent-physical-desc-murky
+  flavor: WGBinStew
+  color: "#6E6B3C"
+  recognizable: true
+  metabolisms:
+    Food:
+      effects:
+      - !type:SatiateHunger
+        factor: 2
+        conditions:
+        - !type:OrganType
+          type: Goblin
+      - !type:HealthChange
+        conditions:
+        - !type:OrganType
+          type: Goblin
+          shouldHave: false
+        damage:
+          types:
+            Poison: 0.1
+      - !type:ChemVomit
+        probability: 0.05
+        conditions:
+        - !type:OrganType
+          type: Goblin
+          shouldHave: false
+
+# WGBinStewSystem puts one of these in place of WGBinStew with every mouthful.
+- type: weightedRandom
+  id: WGBinStewFlavours
+  weights:
+    WGBinStewSock: 1
+    WGBinStewBattery: 1
+    WGBinStewFish: 1
+    WGBinStewCardboard: 1
+    WGBinStewAshtray: 1
+    WGBinStewFeet: 1
+    WGBinStewCrisps: 1
+    WGBinStewSoap: 1
+    WGBinStewPenny: 1
+
+- type: flavor
+  id: WGBinStew
+  flavorType: Complex
+  description: flavor-complex-wg-binstew
+
+- type: flavor
+  id: WGBinStewSock
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-sock
+
+- type: flavor
+  id: WGBinStewBattery
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-battery
+
+- type: flavor
+  id: WGBinStewFish
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-fish
+
+- type: flavor
+  id: WGBinStewCardboard
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-cardboard
+
+- type: flavor
+  id: WGBinStewAshtray
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-ashtray
+
+- type: flavor
+  id: WGBinStewFeet
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-feet
+
+- type: flavor
+  id: WGBinStewCrisps
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-crisps
+
+- type: flavor
+  id: WGBinStewSoap
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-soap
+
+- type: flavor
+  id: WGBinStewPenny
+  flavorType: Complex
+  description: flavor-complex-wg-binstew-penny

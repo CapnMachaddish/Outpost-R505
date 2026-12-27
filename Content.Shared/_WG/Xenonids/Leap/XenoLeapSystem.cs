@@ -185,7 +185,9 @@ public sealed partial class XenoLeapSystem : EntitySystem
         var target = _transform.ToMapCoordinates(args.Coordinates);
         var direction = target.Position - origin.Position;
 
-        if (origin.MapId != target.MapId || direction == Vector2.Zero)
+        // A distance too small to measure has no direction to leap in.
+        var length = direction.Length();
+        if (origin.MapId != target.MapId || !(length > 0.001f))
             return;
 
         if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&
@@ -209,7 +211,6 @@ public sealed partial class XenoLeapSystem : EntitySystem
 
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
 
-        var length = direction.Length();
         var distance = Math.Clamp(length, 0.1f, xeno.Comp.Range.Float());
         direction *= distance / length;
         var impulse = direction.Normalized() * xeno.Comp.Strength * physics.Mass;

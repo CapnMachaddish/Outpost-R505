@@ -34,6 +34,7 @@ public sealed partial class WGCodaSiteSystem
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     private static readonly string[] DebrisProtos = { "Cobweb1", "ShardGlass", "SalvageSpawnerScrapCommon", "WGCodaBones" };
 
@@ -104,8 +105,6 @@ public sealed partial class WGCodaSiteSystem
         _meta.SetEntityName(uid, Loc.GetString($"wg-codasite-echo-grid-name-{_random.Next(1, EchoNames + 1)}"));
         // Central can't be damaged; its Echo can. Taking this off lifts the Godmode it gave every fitting aboard.
         RemComp<Content.Shared._Mono.GridGodModeComponent>(uid);
-        // Nor is it Central to anything that looks for Central: the Lattice's map, ordnance, the Monolith's sale.
-        RemComp<Content.Server.Station.Components.BecomesStationComponent>(uid);
         var posts = new List<(EntityCoordinates At, string Machine)>();
         var everything = GridEntities(uid);
 
@@ -207,6 +206,9 @@ public sealed partial class WGCodaSiteSystem
         }
 
         SpawnAttachedTo("WGEchoAnchor", anchorAt);
+
+        // Parts made later would pass for something brought aboard.
+        _lazyParts.MakeAll(uid);
 
         // Everything loose aboard is Echo matter, the figures' clothes too: it crumbles once taken away.
         var items = EntityQueryEnumerator<ItemComponent, TransformComponent>();

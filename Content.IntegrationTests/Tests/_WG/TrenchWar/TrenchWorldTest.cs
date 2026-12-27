@@ -37,7 +37,7 @@ public sealed class TrenchWorldTest
     private const int Radius = 112;
 
     /// <summary>Builds Vallum's layers and lays its trenches, as the preload would before the ground forms.</summary>
-    private static async Task<(EntityUid Network, EntityUid Ground, EntityUid Orbit, List<EntityUid> Layers)> Build(TestPair pair)
+    private static async Task<(EntityUid Network, EntityUid Ground, EntityUid Orbit, List<EntityUid> Layers)> Build(TestPair pair, int? seed = null)
     {
         var server = pair.Server;
         var entMan = server.EntMan;
@@ -58,6 +58,8 @@ public sealed class TrenchWorldTest
             ground = comp.GroundMap;
             orbit = comp.OrbitMap;
             Assert.That(entMan.HasComponent<WGTrenchWorldComponent>(ground), Is.True, "Vallum's ground is not marked a trench world.");
+            if (seed != null)
+                entMan.GetComponent<WGTrenchWorldComponent>(ground).Seed = seed;
 
             var starting = new WGPlanetPreloadStartingEvent(ground, Vector2.Zero, Radius, holds);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref starting);
@@ -491,14 +493,18 @@ public sealed class TrenchWorldTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Two players far apart along the front are two parties, and both armies come up in front of each.</summary>
-    [Test]
-    public async Task EachPartyHasItsOwnWar()
+    /// <summary>
+    /// Two players far apart along the front are two parties, and both armies come up in front of each. With the second
+    /// seed, a squad of the first party's stands nearer the second, too far along the line to be in front of it.
+    /// </summary>
+    [TestCase(null)]
+    [TestCase(572115613)]
+    public async Task EachPartyHasItsOwnWar(int? seed)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.EntMan;
-        var (_, ground, _, layers) = await Build(pair);
+        var (_, ground, _, layers) = await Build(pair, seed);
 
         try
         {
@@ -534,13 +540,13 @@ public sealed class TrenchWorldTest
             await server.WaitAssertion(() =>
             {
                 var war = entMan.GetComponent<WGTrenchWarComponent>(ground);
-                TestContext.Out.WriteLine($"squads: {string.Join("; ", war.Squads.Select(squad => $"side {squad.Side} party {squad.Party} home {squad.Home}"))}");
+                var squads = string.Join("; ", war.Squads.Select(squad => $"side {squad.Side} party {squad.Party} home {squad.Home} pending {squad.Pending}"));
                 foreach (var party in new[] { first, second })
                 {
                     for (var side = 0; side < 2; side++)
                     {
                         Assert.That(war.Squads.Any(squad => squad.Side == side && (squad.Home - party).Length() < war.Party + 10f), Is.True,
-                            $"Side {side} has nobody in front of the party at {party}.");
+                            $"Side {side} has nobody in front of the party at {party}. Seed {entMan.GetComponent<WGTrenchFrontComponent>(ground).Seed}, squads: {squads}.");
                     }
                 }
             });

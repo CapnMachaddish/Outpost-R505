@@ -373,6 +373,7 @@ namespace Content.Server.Carrying
             var massRatioSq = MathF.Pow(massRatio, 2);
             var modifier = 1 - 0.15f / massRatioSq;
             modifier = Math.Max(0.1f, modifier);
+            modifier *= WgOneArmSpeed(carrier, carried); // WOLFGATE(RaceOni): a carry on one arm by choice is slower
 
             var slowdownComp = EnsureComp<CarryingSlowdownComponent>(carrier);
             _slowdown.SetModifier(carrier, modifier, modifier, slowdownComp);
@@ -386,6 +387,7 @@ namespace Content.Server.Carrying
                 || HasComp<CarryingComponent>(carrier) // WOLFGATE(CharacterSize): a one-handed carry leaves a hand free, but there is room for one patient
                 || HasComp<BeingCarriedComponent>(carrier)
                 || HasComp<BeingCarriedComponent>(carried)
+                || WgSlipped(carrier, carried) // WOLFGATE(RaceReptilian): a lizard that just dropped its tail to get out of these hands
                 || WgCantTakeDead(carrier, carried) // WOLFGATE(Xenonids): a xenonid can't drag the dead, so it can't carry them
                 || !TryComp<HandsComponent>(carrier, out var hands)
                 || hands.CountFreeHands() < HandsToCarry(carrier, carried, carriedComp)) // WOLFGATE(CharacterSize): a much larger carrier uses one hand

@@ -63,9 +63,19 @@ wg-feedback-status-accepted = Accepted
 wg-feedback-status-declined = Declined
 wg-feedback-status-read = Read
 wg-feedback-status-resolved = Resolved
+wg-feedback-status-withdrawn = Withdrawn
 wg-feedback-entry-header = [bold]#{ $id }[/bold] [color=#999999]{ $kind }, { $date }[/color] [color={ $color }][bold]{ $status }[/bold][/color]
 wg-feedback-entry-title = { $title }
 wg-feedback-entry-staff = [color=#8fb7e0]Staff: { $message }[/color]
+
+wg-feedback-withdraw-open = Withdraw...
+wg-feedback-withdraw-tooltip = Take this report back, if it is fixed or you no longer want it looked at.
+wg-feedback-withdraw-reason = Reason, if you want to give one
+wg-feedback-withdraw = Withdraw
+wg-feedback-withdraw-warning = Staff still see the report, marked withdrawn. Only they can reopen it.
+wg-feedback-withdraw-error-cooldown = Wait a second before you withdraw another report.
+wg-feedback-withdraw-error-failed = The server couldn't withdraw that report. Try again later.
+wg-feedback-withdraw-error-refresh = The server couldn't load your reports. Open My reports again to see them.
 
 wg-feedback-notice-title = Report update
 wg-feedback-notice-intro = Staff have looked at what you sent in.

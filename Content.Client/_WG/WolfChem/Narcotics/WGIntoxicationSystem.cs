@@ -1,3 +1,4 @@
+using Content.Client._WG.DisplayOptions;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -11,6 +12,7 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// </summary>
 public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
 {
+    [Dependency] private WGWorldEffectsSystem _worldEffects = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -26,6 +28,7 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
         base.Initialize();
         _overlay = new WGIntoxicationOverlay(this);
         _overlays.AddOverlay(_overlay);
+        _worldEffects.Collect += _overlay.Collect;
         _nodOverlay = new WGNodOverlay(this);
         _overlays.AddOverlay(_nodOverlay);
         SubscribeLocalEvent<WGIntoxicationComponent, AfterAutoHandleStateEvent>(OnState);
@@ -35,8 +38,16 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
     public override void Shutdown()
     {
         base.Shutdown();
+        _worldEffects.Collect -= _overlay.Collect;
         _overlays.RemoveOverlay(_overlay);
+        _overlay.Dispose();
         _overlays.RemoveOverlay(_nodOverlay);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+        _overlay.Advance(frameTime);
     }
 
     /// <summary>How far a nod has shut the local player's eyes: 0 awake, 1 shut.</summary>
@@ -53,11 +64,10 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
     /// <summary>How far past its start the overdose tier ramps to full strength, as a share of its start level.</summary>
     private const float OverdoseRamp = 0.5f;
 
-    /// <summary>
-    /// The high that sets the look: the furthest phase, then the strongest within it. Null when sober or when nothing
-    /// active has a look.
-    /// </summary>
-    public WGDominantHigh? DominantHigh(WGIntoxicationComponent comp)
+    /// <summary>Chat and audio use a single high. Vision takes the strongest profile in each family.</summary>
+    public WGDominantHigh? DominantHigh(WGIntoxicationComponent comp) => CollectHighs(comp, null);
+
+    internal WGDominantHigh? CollectHighs(WGIntoxicationComponent comp, WGDominantHigh?[]? byFamily)
     {
         WGDominantHigh? best = null;
         foreach (var (profile, level) in comp.Levels)
@@ -70,14 +80,18 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
             if (phase == WGDrugPhase.None || proto.Tiers[tier].Overlay <= 0f)
                 continue;
 
-            var strength = Strength(proto, tier, level);
-            if (best is { } current && (phase < current.Phase || phase == current.Phase && strength <= current.Strength))
-                continue;
-
-            best = new WGDominantHigh(proto.Family, phase, strength, tier);
+            var high = new WGDominantHigh(proto.Family, phase, Strength(proto, tier, level), tier);
+            if (byFamily != null && Stronger(high, byFamily[(int) proto.Family]))
+                byFamily[(int) proto.Family] = high;
+            if (Stronger(high, best))
+                best = high;
         }
 
         return best;
+
+        static bool Stronger(WGDominantHigh candidate, WGDominantHigh? current) =>
+            current is not { } prior || candidate.Phase > prior.Phase
+            || candidate.Phase == prior.Phase && candidate.Strength > prior.Strength;
     }
 
     /// <summary>The look's strength at a level: from this tier's overlay towards the next tier's as the level climbs.</summary>

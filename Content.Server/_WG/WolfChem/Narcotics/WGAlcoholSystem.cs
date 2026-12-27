@@ -22,9 +22,9 @@ public sealed partial class WGAlcoholSystem : EntitySystem
     private static readonly TimeSpan SlurTime = TimeSpan.FromSeconds(2.5);
 
     /// <summary>Seconds of drunkenness left that count as tipsy, drunk and blind drunk: 2, 6 and 12 u of ethanol.</summary>
-    public const float LightSeconds = 40f;
-    public const float HeavySeconds = 120f;
-    public const float OverdoseSeconds = 240f;
+    public const float LightSeconds = WGDrunkWalkSystem.LightSeconds;
+    public const float HeavySeconds = WGDrunkWalkSystem.HeavySeconds;
+    public const float OverdoseSeconds = WGDrunkWalkSystem.OverdoseSeconds;
 
     /// <summary>How drunk a body is, in the phases drugs use, from the time left on its drunk timer.</summary>
     public WGDrugPhase DrunkPhase(EntityUid uid)

@@ -196,6 +196,9 @@
                                     <BoxContainer Orientation="Vertical" SeparationOverride="0">
                                         <Button Name="CustomizeButton" Access="Public" TextAlign="Left"
                                                 Text="{Loc 'ui-lobby-customize-nav-button'}" StyleClasses="LobbyNav" />
+                                        <!-- WOLFGATE(LobbyManifest): players-only crew manifest between Character and Observe -->
+                                        <Button Name="WGCrewManifestButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'wg-lobby-manifest-button'}" StyleClasses="LobbyNav" />
                                         <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public" TextAlign="Left"
                                                             Text="{Loc 'ui-lobby-observe-button'}" StyleClasses="LobbyNav"
                                                             WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />

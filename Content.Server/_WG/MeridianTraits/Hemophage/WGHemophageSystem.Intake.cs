@@ -44,7 +44,7 @@ public sealed partial class WGHemophageSystem
     /// </summary>
     /// <returns>The change in the drinker's blood: negative for a blood that costs blood.</returns>
     public FixedPoint2 Intake(EntityUid drinker, WGBloodMealPrototype meal, FixedPoint2 volume, WGBloodIntake source,
-        EntityUid? donor = null, float yield = 1f)
+        EntityUid? donor = null, float yield = 1f, float bite = 1f)
     {
         if (meal.Refused || (meal.DonorOnly && source != WGBloodIntake.LivingDonor)
             || volume <= FixedPoint2.Zero || !TryComp<BloodstreamComponent>(drinker, out var blood))
@@ -62,9 +62,9 @@ public sealed partial class WGHemophageSystem
 
         if (hemophage != null && meal.Nausea > 0f)
         {
-            // A bite brings the meal's full nausea; thin blood a share of it by how much of a bite it was.
+            // A bite brings the meal's full nausea, a sip its share of it; thin blood a share of it by how much of a bite it was.
             var share = source == WGBloodIntake.LivingDonor
-                ? 1f
+                ? bite
                 : MathF.Min(1f, volume.Float() / MathF.Max(1f, (blood.BloodMaxVolume * rules.BiteRatio).Float()));
             AddNausea((drinker, hemophage), meal.Nausea * share);
         }

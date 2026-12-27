@@ -2475,7 +2475,7 @@ entities:
           showEnts: False
           occludes: True
           ents: []
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 340
     components:

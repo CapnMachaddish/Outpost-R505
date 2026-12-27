@@ -111,8 +111,8 @@ keep selling and buying back at a loss on the tightest pallet and console pair o
 `SellingAndBuyingBackNeverProfits` checks. Console prices follow a purchase or sale after a delay, and
 pallet pay rises after it, but a sale cuts pallet pay at once: a delayed glut would let a split sale fetch the top rate and
 be bought back at a profit once the console caught up. Freight moves prices at once. The Market app's Materials tab names each material's best sale and cheapest
-stock. Materials aboard a ship count toward its cargo value (`WGTradeMaterialCargoSystem`), so a full mining hold draws
-raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
+stock. Materials aboard a ship, other than the sheets a machine is built with, count toward its cargo value
+(`WGTradeMaterialCargoSystem`), so a full mining hold draws raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
 or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 
 Faction stock (`WGFactionStockSystem`, #636): at a station a contractor with `companies` calls home, `factionStockShare` (half)
@@ -250,6 +250,7 @@ bag is, at the same price (#33, #962).
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs)
@@ -325,7 +326,11 @@ bag is, at the same price (#33, #962).
   - trade vendors charge the station's live price
   - the crate counts against its buyer's luxury cap
 - [`Content.Shared/Lathe/SharedLatheSystem.cs`](../../../Content.Shared/Lathe/SharedLatheSystem.cs): a faction's stock counts toward its ship vouchers
-- [`Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs`](../../../Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs): a blacklisted item ended the scan
+- [`Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs`](../../../Content.Shared/Storage/EntitySystems/MagnetPickupSystem.cs)
+  - see below
+  - a blacklisted item ended the scan
+  - an item with no room is passed over; it ended the scan, so nothing smaller went in
+  - back to continue; MaxEntitiesToInsert limits the tries
 - [`Resources/Locale/en-US/paper/paper-misc.ftl`](../../../Resources/Locale/en-US/paper/paper-misc.ftl)
   - the alt depot manifest lists the chemical supplies it makes medical supplies from
   - the CC manifest lists the merged Caelestinus chute table

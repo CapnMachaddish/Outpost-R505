@@ -14,6 +14,8 @@ namespace Content.Client._WG.ShipShields;
 /// <summary>Controls live shield allocation bearings at the ship's helm.</summary>
 public sealed partial class WGShipShieldShuntScreen : BoxContainer
 {
+    private const float ArcStep = 5f;
+
     private readonly FloatSpinBox _direction;
     private readonly FloatSpinBox _arc;
     private readonly Slider _concentration;
@@ -139,7 +141,7 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
             Value = 0f, IsValid = value => float.IsFinite(value) && value >= 0f && value < 360f,
             HorizontalExpand = true,
         };
-        _arc = new FloatSpinBox(5f, 0)
+        _arc = new FloatSpinBox(ArcStep, 0)
         {
             Value = 90f, IsValid = value => float.IsFinite(value) && value >= 30f && value <= 360f,
             HorizontalExpand = true,
@@ -198,6 +200,7 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
             _direction.Value = MathF.Round(degrees, 1) % 360f;
             Edited();
         };
+        _dial.ArcStepped += StepArc;
         _reset.OnPressed += _ => ResetAllocation();
         UpdateState(null, 0f);
     }
@@ -448,6 +451,13 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
         _concentration.Value = Math.Clamp(concentration, 0f, 1f) * 100f;
         _arc.Value = arcDegrees;
         _updating = false;
+        Edited();
+    }
+
+    /// <summary>Widens or narrows the protected arc by whole steps, as the arc box's own buttons do.</summary>
+    private void StepArc(int steps)
+    {
+        _arc.Value = Math.Clamp(_arc.Value + steps * ArcStep, 30f, 360f);
         Edited();
     }
 
@@ -817,7 +827,13 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
     /// <summary>A clockwise helm-relative bearing selector with current protection and a requested bearing marker.</summary>
     private sealed class ShieldDial : Control
     {
+        /// <summary>How far one press of an arrow key turns the arc, in degrees.</summary>
+        private const float KeyTurn = 5f;
+
         public event Action<float>? BearingRequested;
+
+        /// <summary>Raised by the mouse wheel: up widens the arc a step, down narrows it.</summary>
+        public event Action<int>? ArcStepped;
         public float Direction;
         public float TargetDirection;
         public float TargetArc = MathF.PI / 2f;
@@ -933,7 +949,16 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
         protected override void KeyBindDown(GUIBoundKeyEventArgs args)
         {
             base.KeyBindDown(args);
-            if (!Available || args.Function != EngineKeyFunctions.UIClick)
+            if (!Available)
+                return;
+            // The arrows reach the dial while the pointer is on it. A and D stay with the ship's own steering.
+            if (args.Function == EngineKeyFunctions.TextCursorLeft || args.Function == EngineKeyFunctions.TextCursorRight)
+            {
+                Turn(args.Function == EngineKeyFunctions.TextCursorLeft ? -KeyTurn : KeyTurn);
+                args.Handle();
+                return;
+            }
+            if (args.Function != EngineKeyFunctions.UIClick)
                 return;
             _dragging = true;
             SelectBearing(args.RelativePosition);
@@ -952,6 +977,21 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
             base.MouseMove(args);
             if (_dragging && Available)
                 SelectBearing(args.RelativePosition);
+        }
+
+        protected override void MouseWheel(GUIMouseWheelEventArgs args)
+        {
+            base.MouseWheel(args);
+            if (!Available || args.Delta.Y == 0f)
+                return;
+            ArcStepped?.Invoke(args.Delta.Y > 0f ? 1 : -1);
+            args.Handle();
+        }
+
+        private void Turn(float degrees)
+        {
+            var bearing = 90f - TargetDirection * 180f / MathF.PI + degrees;
+            BearingRequested?.Invoke((bearing % 360f + 360f) % 360f);
         }
 
         private void SelectBearing(Vector2 position)

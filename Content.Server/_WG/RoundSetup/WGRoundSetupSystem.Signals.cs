@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.CoreUpload;
 using Content.Server.Radio;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._WG.RoundSetup;
@@ -35,6 +36,7 @@ public sealed partial class WGRoundSetupSystem
     {
         SubscribeLocalEvent<RadioSendAttemptEvent>(OnCrewRadioSend);
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnCrewRadioReceive);
+        InitializeTracking();
     }
 
     /// <summary>Uses the same radio pipeline, with membership checked at both ends on every message.</summary>
@@ -70,13 +72,13 @@ public sealed partial class WGRoundSetupSystem
     }
 
     /// <summary>
-    /// Whether the member's recorded body is this one, or the AI behind a shell it is driving. A member who joined
-    /// while in a shell has the shell recorded.
+    /// Whether the member's recorded body is this one, or the AI behind a shell it is driving. An AI who joined while in
+    /// a shell has itself recorded, not the shell. Someone who moved into an AI core still counts by the body they left.
     /// </summary>
-    private bool IsCrewBody(EntityUid? recorded, EntityUid body)
+    internal bool IsCrewBody(EntityUid? recorded, EntityUid body)
     {
-        return recorded == body ||
-               TryComp<AiRemoteControllerComponent>(body, out var remote) && remote.AiHolder is { } ai && recorded == ai;
+        var ai = CompOrNull<AiRemoteControllerComponent>(body)?.AiHolder ?? body;
+        return recorded == body || recorded == ai || recorded != null && CompOrNull<WGCoreMindComponent>(ai)?.Body == recorded;
     }
 
     private void UpdateCrewSignals()
@@ -102,15 +104,22 @@ public sealed partial class WGRoundSetupSystem
             recipients.Add(user);
             _watchers.Add(user);
             InstallCrewRadio(body);
-            var signal = LeaderSignal(lobby, player, body);
-            if (_lastCrewSignal.TryGetValue(user, out var last)
-                && _timing.CurTime - last.Sent < CrewSignalResend
-                && SameCrewSignal(last.Signal, signal))
+            SendCrewSignal(player, LeaderSignal(lobby, player, body));
+        }
+
+        // A faction member with no crew gets a signal only once they have picked someone to track.
+        foreach (var user in _trackTargets.Keys.ToArray())
+        {
+            if (!_players.TryGetSessionById(user, out var player) || player.Status != SessionStatus.InGame
+                || player.AttachedEntity is not { } body || bodies.Contains(body)
+                || CrewForBody(body) != null || TrackFaction(body) is not { } faction
+                || ChosenTarget(user, body) is not { } target)
                 continue;
 
-            _lastCrewSignal[user] = (signal, _timing.CurTime);
-            RaiseNetworkEvent(signal, player.Channel);
+            recipients.Add(user);
+            SendCrewSignal(player, TrackSignal(body, faction, target, Name(target), inCrew: false));
         }
+
         foreach (var body in _crewRadios.Except(bodies).ToArray())
             RemoveCrewRadio(body);
         foreach (var user in _signalRecipients.Except(recipients))
@@ -123,11 +132,23 @@ public sealed partial class WGRoundSetupSystem
         _signalRecipients.UnionWith(recipients);
     }
 
+    /// <summary>Sends a player their tracker signal, unless it reads as the last one did and that was sent lately.</summary>
+    private void SendCrewSignal(ICommonSession player, WGCrewSignalEvent signal)
+    {
+        if (_lastCrewSignal.TryGetValue(player.UserId, out var last)
+            && _timing.CurTime - last.Sent < CrewSignalResend
+            && SameCrewSignal(last.Signal, signal))
+            return;
+
+        _lastCrewSignal[player.UserId] = (signal, _timing.CurTime);
+        RaiseNetworkEvent(signal, player.Channel);
+    }
+
     /// <summary>Whether two signals would point a crew member the same way.</summary>
     private static bool SameCrewSignal(WGCrewSignalEvent a, WGCrewSignalEvent b)
     {
         if (a.Body != b.Body || a.Status != b.Status || a.Crew != b.Crew || a.Leader != b.Leader
-            || a.Offset.HasValue != b.Offset.HasValue)
+            || a.AtLeader != b.AtLeader || a.InCrew != b.InCrew || a.Offset.HasValue != b.Offset.HasValue)
             return false;
 
         if ((a.Origin - b.Origin).Length() > CrewSignalDrift)
@@ -136,23 +157,21 @@ public sealed partial class WGRoundSetupSystem
         return a.Offset is not { } from || b.Offset is not { } to || (from - to).Length() <= CrewSignalDrift;
     }
 
+    /// <summary>
+    /// A crew member's signal: toward whoever they picked, else the leader (#1302). The leader is always tracked, anyone
+    /// else only while their suit sensors give coordinates. The leader sees themselves until they pick someone.
+    /// </summary>
     private WGCrewSignalEvent LeaderSignal(Lobby lobby, ICommonSession player, EntityUid body)
     {
         var leader = lobby.Members[lobby.Host];
-        var status = player.UserId == lobby.Host ? WGCrewLeaderStatus.Self : WGCrewLeaderStatus.Unavailable;
-        var origin = _crewTransform.GetWorldPosition(body);
-        System.Numerics.Vector2? offset = null;
-        if (player.UserId != lobby.Host && leader.Body is { } target && !TerminatingOrDeleted(target))
-        {
-            status = WGCrewLeaderStatus.Elsewhere;
-            if (Transform(body).MapID == Transform(target).MapID)
-            {
-                offset = _crewTransform.GetWorldPosition(target) - origin;
-                status = TryComp<MobStateComponent>(target, out var state) && state.CurrentState == MobState.Dead
-                    ? WGCrewLeaderStatus.Down : WGCrewLeaderStatus.Tracking;
-            }
-        }
-        return new WGCrewSignalEvent(GetNetEntity(body), CrewName(lobby), leader.Name, status, origin, offset);
+        if (ChosenTarget(player.UserId, body) is { } chosen && chosen != leader.Body)
+            return TrackSignal(body, CrewName(lobby), chosen, Name(chosen));
+
+        if (player.UserId != lobby.Host)
+            return TrackSignal(body, CrewName(lobby), leader.Body, leader.Name, atLeader: true);
+
+        return new WGCrewSignalEvent(GetNetEntity(body), CrewName(lobby), leader.Name, WGCrewLeaderStatus.Self,
+            _crewTransform.GetWorldPosition(body), atLeader: true);
     }
 
     private void InstallCrewRadio(EntityUid body)

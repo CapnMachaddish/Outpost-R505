@@ -20,6 +20,10 @@ Small fixes/refactors are exempt. Media may be used in SS14 progress reports wit
 <!-- WOLFGATE END -->
 <!-- You should understand that not following the above may get your PR closed at maintainer’s discretion -->
 
+<!-- WOLFGATE(Contributing) START: what is saved between rounds has to be covered by a rollback -->
+- [ ] This PR saves nothing new between rounds, or it says under About the PR what a [round rollback](https://github.com/VanguardControl/Wolfgate/blob/main/Docs/_WG/Persistence/README.md) does with it.
+<!-- WOLFGATE END -->
+
 ## How to test
 <!-- Describe the way it can be tested -->
 

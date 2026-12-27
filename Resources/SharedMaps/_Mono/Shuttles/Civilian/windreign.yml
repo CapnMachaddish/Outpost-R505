@@ -4495,7 +4495,7 @@ entities:
     - type: Transform
       pos: -5.268206,30.50776
       parent: 1
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 646
     components:
@@ -4510,7 +4510,7 @@ entities:
           occludes: True
           ents:
           - 647
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 754
     components:

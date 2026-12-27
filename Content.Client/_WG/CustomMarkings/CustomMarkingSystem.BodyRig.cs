@@ -263,6 +263,7 @@ public sealed partial class CustomMarkingSystem
     /// <param name="piece">The looping part whose piece is drawn, or <see cref="WholeBody"/> for the rest.</param>
     /// <param name="step">The step of that part's loops, which moves the art along with what it lies on.</param>
     /// <param name="posed">The frame the body is in, which does so too.</param>
+    /// <param name="facings">The facings drawn, a bit each; the others are left blank.</param>
     private Shown? ArtForRig(
         Entity<SpriteComponent?> sprite,
         CustomMarking marking,
@@ -271,7 +272,8 @@ public sealed partial class CustomMarkingSystem
         int canvas,
         int piece = WholeBody,
         int step = 0,
-        BodyRigPosed? posed = null)
+        BodyRigPosed? posed = null,
+        int facings = CustomMarkingSides.All)
     {
         var extras = FindRigExtras(sprite);
         var sections = RigSectionsFor(rig, extras, canvas, marking.Placement, out var body);
@@ -293,6 +295,9 @@ public sealed partial class CustomMarkingSystem
         // The same art is drawn another way there, even on a body without a hair anchor, whose map is the same.
         if (anchored)
             key.Append("|hair");
+
+        if (facings != CustomMarkingSides.All)
+            key.Append("|facings").Append(facings);
 
         if (posed != null)
             key.Append('|').Append(posed.Trigger).Append('|').Append(posed.Number).Append('|').Append(posed.Index);
@@ -333,6 +338,9 @@ public sealed partial class CustomMarkingSystem
 
         bool Gone(int facing, int x, int y)
         {
+            if ((facings & 1 << facing) == 0)
+                return true;
+
             var owner = sections[CustomMarkingSections.Index(facing, x, y, canvas)];
             if (PieceOf(facing, owner) != piece)
                 return true;
@@ -368,7 +376,8 @@ public sealed partial class CustomMarkingSystem
         RSI whole,
         BodyRigVariant rig,
         int canvas,
-        int piece)
+        int piece,
+        int facings)
     {
         var made = new Dictionary<(int, BodyRigPosed?), Shown?>();
         var evictions = _evictions;
@@ -382,7 +391,7 @@ public sealed partial class CustomMarkingSystem
 
             return made.TryGetValue((step, posed), out var known)
                 ? known
-                : made[(step, posed)] = ArtForRig(sprite, marking, whole, rig, canvas, piece, step, posed);
+                : made[(step, posed)] = ArtForRig(sprite, marking, whole, rig, canvas, piece, step, posed, facings);
         };
     }
 

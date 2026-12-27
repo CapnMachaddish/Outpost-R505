@@ -3,6 +3,7 @@ using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Augments;
 using Content.Shared._WG.BioAugments;
 using Content.Shared._WG.LimbTargeting;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared._WG.Traits;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
@@ -77,6 +78,11 @@ public sealed partial class AutoSurgeonSystem
 
         if (Prototype(surgeon)?.ID is not { } id || WgUpgradeTarget(body, surgeon.Comp) is not { } target)
             return false;
+
+        var operation = new WGOperationAttemptEvent(user, target, null);
+        RaiseLocalEvent(body, ref operation);
+        if (operation.Cancelled)
+            return true;
 
         foreach (var augment in _wgProto.EnumeratePrototypes<WGAugmentPrototype>())
         {

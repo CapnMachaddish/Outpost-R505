@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client._CE.ZLevels.Core;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.RaceResomi.ShoulderSeat;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Robust.Client.GameObjects;
@@ -15,6 +16,9 @@ public sealed partial class WGBorgRescueClientSystem : EntitySystem
 {
     private const float BackViewPatientLift = 0.4f;
     private const float SideViewPatientLift = 0.2f;
+
+    /// <summary>Where a rider small enough for one shoulder sits, in tiles for a carrier of ordinary size.</summary>
+    private static readonly Vector2 ShoulderSeat = new(0.17f, 0.42f);
 
     [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private IEyeManager _eye = default!;
@@ -65,6 +69,13 @@ public sealed partial class WGBorgRescueClientSystem : EntitySystem
             var direction = (_transform.GetWorldRotation(carrier) + _eye.CurrentEye.Rotation).GetCardinalDir();
             foreach (var rider in seat.BuckledEntities)
             {
+                if (HasComp<WGShoulderPerchComponent>(rider))
+                {
+                    var across = direction switch { Direction.South => 1, Direction.North => -1, _ => 0 };
+                    DrawPassenger(rider, new Vector2(across * ShoulderSeat.X * size.Width, ShoulderSeat.Y * size.Height), sprite.DrawDepth + 1);
+                    continue;
+                }
+
                 var shoulders = size.Height >= 1.5f * _shape.Metrics(rider).Height;
                 var side = direction switch { Direction.East => -1, Direction.West => 1, _ => 0 };
                 var offset = new Vector2(shoulders ? 0f : side * 0.18f * size.Width,

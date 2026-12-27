@@ -19,8 +19,11 @@ public sealed class FountainOfLifeTest
 {
     private const string Vitae = "WGVitae";
 
-    /// <summary>Damage the vacuum may deal one body and not the other in the same window.</summary>
-    private static readonly FixedPoint2 AmbientSlack = FixedPoint2.New(3);
+    /// <summary>Damage the vacuum may deal one body and not the other in the same window: a pressure hit is 2 blunt, and they can be two hits apart.</summary>
+    private static readonly FixedPoint2 AmbientSlack = FixedPoint2.New(5);
+
+    /// <summary>The same for heat, of which the vacuum deals far less.</summary>
+    private static readonly FixedPoint2 AmbientHeatSlack = FixedPoint2.New(3);
 
     [Test]
     public async Task ADoseHealsEverythingButKeepsTheCuffsOn()
@@ -68,7 +71,7 @@ public sealed class FountainOfLifeTest
                 var hurt = entMan.GetComponent<DamageableComponent>(underdosed).Damage.DamageDict;
                 Assert.That(healed.GetValueOrDefault("Blunt"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Blunt") - 30 + AmbientSlack),
                     $"A full dose of vitae should heal everything: {string.Join(", ", healed)}");
-                Assert.That(healed.GetValueOrDefault("Heat"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Heat") - 20 + AmbientSlack),
+                Assert.That(healed.GetValueOrDefault("Heat"), Is.LessThanOrEqualTo(hurt.GetValueOrDefault("Heat") - 20 + AmbientHeatSlack),
                     $"A full dose of vitae should heal everything: {string.Join(", ", healed)}");
                 Assert.That(entMan.GetComponent<CuffableComponent>(dosed).CuffedHandCount, Is.GreaterThan(0),
                     "Vitae must not free a prisoner.");

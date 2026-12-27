@@ -1,0 +1,109 @@
+# WOLFGATE(AdultContent): adult items from Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0. Each prototype is only the plain
+# wrapping; WGAdultContent holds what is inside, for players with Adult content on.
+
+- type: entity
+  parent: WGAdultItemBase
+  id: CondomPackTeal
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-CondomPackTeal
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_pack_teal
+  - type: StaticPrice
+    price: 10
+  - type: SpawnItemsOnUse
+    items:
+    - id: TealUnusedCondom
+    sound:
+      path: /Audio/Effects/packetrip.ogg
+
+- type: entity
+  parent: WGAdultItemBase
+  id: CondomPackPink
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-CondomPackPink
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_pack_pink
+  - type: StaticPrice
+    price: 10
+  - type: SpawnItemsOnUse
+    items:
+    - id: PinkUnusedCondom
+    sound:
+      path: /Audio/Effects/packetrip.ogg
+
+- type: entity
+  parent: WGAdultItemBase
+  id: TealUnusedCondom
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-TealUnusedCondom
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_teal_unused
+
+- type: entity
+  parent: WGAdultItemBase
+  id: PinkUnusedCondom
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-PinkUnusedCondom
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_pink_unused
+
+- type: entity
+  parent: [ WGAdultItemBase, WeaponWaterGunBase ]
+  id: TealUnusedCondomAdmeme
+  suffix: Adult, Admeme
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-TealUnusedCondomAdmeme
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_teal_unused
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: box
+  - type: Item
+    sprite: Objects/Storage/boxes.rsi
+    size: Small
+  - type: Clothing
+    sprite: Objects/Storage/boxes.rsi
+  - type: SolutionContainerManager
+    solutions:
+      chamber:
+        maxVol: 100
+
+- type: entity
+  parent: [ WGAdultItemBase, WeaponWaterGunBase ]
+  id: PinkUnusedCondomAdmeme
+  suffix: Adult, Admeme
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-PinkUnusedCondomAdmeme
+      sprite: _Floof/Clothing/Under/Underwear/condoms.rsi
+      layers:
+      - state: condom_pink_unused
+  - type: Sprite
+    sprite: Objects/Storage/boxes.rsi
+    state: box
+  - type: Item
+    sprite: Objects/Storage/boxes.rsi
+    size: Small
+  - type: Clothing
+    sprite: Objects/Storage/boxes.rsi
+  - type: SolutionContainerManager
+    solutions:
+      chamber:
+        maxVol: 100

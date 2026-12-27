@@ -2,6 +2,7 @@
 
 Rework of the Caelestinus judges (`SecurityGuard`). Judges spawn with `WGShipVoucherJudge`, which buys one free
 CASC Lightning or Hornet at the Frontier Staff Shipyard. The Roswell and Petra stay full price.
+They can also pick up to two handheld translators in their loadout (`WGJudgeTranslators`).
 
 The criminal records consoles on Caelestinus Central are `WGComputerCriminalRecordsCentral`, which judges and Central's
 command can use as well as the TSF. Records are sector-wide, so both forces read and write the same ones.
@@ -17,13 +18,15 @@ command can use as well as the TSF. Records are sector-wide, so both forces read
 - [`Resources/Prototypes/_WG/Judges/loadouts.yml`](../../../Resources/Prototypes/_WG/Judges/loadouts.yml)
 - [`Resources/Prototypes/_WG/Judges/overseer_belt.yml`](../../../Resources/Prototypes/_WG/Judges/overseer_belt.yml)
 - [`Resources/Prototypes/_WG/Judges/tags.yml`](../../../Resources/Prototypes/_WG/Judges/tags.yml)
+- [`Resources/Prototypes/_WG/Judges/translators.yml`](../../../Resources/Prototypes/_WG/Judges/translators.yml)
 - [`Resources/Prototypes/_WG/Judges/vouchers.yml`](../../../Resources/Prototypes/_WG/Judges/vouchers.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Judges/judges.ftl`](../../../Resources/Locale/en-US/_WG/Judges/judges.ftl)
 
 ## Non-modular edits
 
-- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg): Sounds for BSO weapons
-- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg): Sounds for BSO weapons
-- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg): Sounds for BSO weapons
 - [`Resources/Prototypes/_Goobstation/Entities/Shields/shields.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Shields/shields.yml)
   - Port of Blueshield Shield for Judges.
   - use the registered toggle visuals component
@@ -41,6 +44,7 @@ command can use as well as the TSF. Records are sector-wide, so both forces read
   - gaiters are picked in SecurityGuardFace now
   - face slot is a visible choice
   - Judges pick neckwear from the HoS group
+  - up to two handheld translators
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml)
   - Extra hats for judges
   - Judge mask gear
@@ -63,7 +67,5 @@ command can use as well as the TSF. Records are sector-wide, so both forces read
 - [`Resources/Prototypes/Recipes/Lathes/Packs/security.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/security.yml)
   - judges can print jetpacks
   - Judge gear improvements. Craftable suits, weapons.
-- [`Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/`](../../../Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/): Port of Goobstation BSO shield
-- [`Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/`](../../../Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/): Port of Goobstation BSO mace
 
 <!-- WOLFGATE-GENERATED END -->

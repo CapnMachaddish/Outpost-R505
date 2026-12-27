@@ -16,7 +16,8 @@ public sealed partial class WGDrydockSystem
     private EntityUid? _anvilholdConsole;
 
     /// <summary>
-    /// Anvilhold's credit price for repairing the ship and for each refit's next tier; zero where there is none. A quote
+    /// Anvilhold's credit price for repairing the ship and for each tier a refit can be bought to, by
+    /// <see cref="WGDrydockQuote.RefitKey"/>; zero where there is none. A quote
     /// is reused for a few seconds while the work it was for, given as <paramref name="work"/>, stays the same.
     /// </summary>
     private (int Repair, Dictionary<string, int> Refits) AnvilholdQuote(EntityUid ship, int work)
@@ -35,8 +36,17 @@ public sealed partial class WGDrydockSystem
 
             foreach (var refit in anvil.Comp.Refits)
             {
-                if (BuildWork(ship, anvil.Comp, refit, out var refitWork) == null && refitWork.Count > 0)
-                    refits[refit] = WorkPrice(anvil.Owner, ship, anvil.Comp, refit, refitWork);
+                if (BuildWork(ship, anvil.Comp, refit, out var refitWork) != null || refitWork.Count == 0
+                    || !_prototype.TryIndex<WGShipRefitPrototype>(refit, out var proto))
+                    continue;
+
+                var next = refitWork.Max(i => i.Tier);
+                refits[WGDrydockQuote.RefitKey(refit, next)] = WorkPrice(anvil.Owner, ship, anvil.Comp, refit, refitWork);
+                for (var tier = next + 1; tier <= proto.Tiers.Count; tier++)
+                {
+                    if (BuildWork(ship, anvil.Comp, refit, out var tierWork, tier) == null)
+                        refits[WGDrydockQuote.RefitKey(refit, tier)] = WorkPrice(anvil.Owner, ship, anvil.Comp, refit, tierWork);
+                }
             }
         }
 

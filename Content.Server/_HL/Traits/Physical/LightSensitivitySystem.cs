@@ -58,7 +58,7 @@ public sealed class LightSensitivitySystem : EntitySystem
                 return _thresholds;
 
             if (_proto.TryIndex(ShadekinProto, out var proto)
-                && proto.TryGetComponent<ShadekinComponent>(out var shadekin, _compFactory))
+                && proto.TryComp<ShadekinComponent>(out var shadekin, _compFactory))
             {
                 _thresholds = shadekin.Thresholds;
             }
@@ -67,7 +67,7 @@ public sealed class LightSensitivitySystem : EntitySystem
                 Log.Error($"Could not read light-exposure thresholds from prototype '{ShadekinProto}'; falling back to default curve.");
                 _thresholds = new()
                 {
-                    { FixedPoint2.New(0.8f), ShadekinState.Low },
+                    { FixedPoint2.New(0.4f), ShadekinState.Low }, // WOLFGATE(RaceShadekin): was 0.8, as on MobShadekin
                     { FixedPoint2.New(5), ShadekinState.Annoying },
                     { FixedPoint2.New(10), ShadekinState.High },
                     { FixedPoint2.New(15), ShadekinState.Extreme },

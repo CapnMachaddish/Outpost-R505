@@ -1,7 +1,7 @@
 ent-WGMedicalPodPad = medical pod pad
     .desc = Emergency medical pods recalled from the wrecks land here. A medic can open them.
 
-wg-pod-recall-verb = Recall pod
+wg-pod-recall-verb = Recall Pod
 wg-pod-recall-verb-message = Send the pod and its patient to the medbay on Caelestinus Central. You are paid when a medic opens it there.
 wg-pod-recall-started = The pod lifts off in { $seconds } seconds. A medic opening it will earn you { $fee }.
 wg-pod-recall-claimed = A medic has already claimed this patient.

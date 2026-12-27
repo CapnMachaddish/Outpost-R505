@@ -127,7 +127,7 @@ public sealed partial class WGCrewWeaponSystem
     }
 
     /// <summary>Whether the target belongs to a faction the crewman's own is hostile to, attack or no attack.</summary>
-    private bool IsFactionEnemy(EntityUid uid, EntityUid target)
+    public bool IsFactionEnemy(EntityUid uid, EntityUid target)
     {
         return TryComp<NpcFactionMemberComponent>(uid, out var member)
                && _factions.IsMemberOfAny(target, member.HostileFactions) && !_factions.IsEntityFriendly(uid, target);

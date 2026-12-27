@@ -1,0 +1,6 @@
+# WOLFGATE(CollarsSweatshirts): the cowbell recordings state no author or license
+
+- files: ["cowbell-ring1.ogg", "cowbell-ring2.ogg", "cowbell-ring3.ogg", "cowbell-ring4.ogg"]
+  license: "Custom"
+  copyright: "Unknown source. Ported from The Den through Floof Station, which state no author or license for these recordings."
+  source: "https://github.com/Floof-Station/space-station-14"

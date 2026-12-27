@@ -356,6 +356,7 @@ public sealed partial class WGContractSystem
         }
         if (_history.TryGetValue(who, out var history))
             state.History.AddRange(history.Select(View));
+        ViewRepairs(state, who);
 
         state.Owed = _owed.GetValueOrDefault(who);
         foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>().OrderBy(c => c.Order))
@@ -605,6 +606,8 @@ public sealed partial class WGContractSystem
             view.Site = WGContractSite.Planet;
             view.Location = Loc.GetString("wg-contract-location-planet", ("site", site), ("world", world),
                 ("active", active && contract.PlanetSite != null));
+            if (Depth(contract) is { } depth)
+                view.Briefing += "\n" + Loc.GetString("wg-contract-briefing-depth", ("depth", depth));
         }
 
         if (Objective(contract) is WGContractSweep { Planet: not null })

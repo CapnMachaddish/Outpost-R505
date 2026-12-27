@@ -23,6 +23,7 @@
   id: explosivelasergun
   description: Favoured by Nanotrasen Security for being cheap and easy to use.
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: StaticPrice
     price: 420
   - type: HitscanBatteryAmmoProvider

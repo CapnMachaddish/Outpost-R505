@@ -192,6 +192,12 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
 
         if (component.Open)
         {
+            // WOLFGATE(CharacterSize) START: nobody shuts themselves in with someone on their shoulders
+            if (EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>()
+                .ShutsSelfIn(user, new EntityCoordinates(target, component.EnteringOffset), component.EnteringRange))
+                return;
+            // WOLFGATE END
+
             TryCloseStorage(target);
         }
         else

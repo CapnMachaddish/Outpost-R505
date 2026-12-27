@@ -389,6 +389,41 @@ public sealed class BioAugmentTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A paused map such as cryo storage must not bill the missed upkeep when the host returns.</summary>
+    [Test]
+    public async Task PausedHostDoesNotCatchUpUpkeep()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var bio = server.System<WGBioAugmentSystem>();
+        var maps = server.System<SharedMapSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await pair.CreateTestMap();
+        EntityUid mob = default;
+        var fuel = 0;
+        await server.WaitPost(() =>
+        {
+            mob = entities.SpawnAtPosition("MobHuman", map.GridCoords);
+            bio.Restore(mob, "Bio:1200:0:0:0:WGChitinousDermis=1");
+            fuel = entities.GetComponent<WGBioHostComponent>(mob).Reserve.Fuel;
+            maps.SetPaused(map.MapId, true);
+        });
+
+        // Three upkeep intervals pass while paused.
+        await server.WaitRunTicks((int) Math.Ceiling(90 / timing.TickPeriod.TotalSeconds));
+        await server.WaitPost(() => maps.SetPaused(map.MapId, false));
+        await server.WaitRunTicks(10);
+
+        await server.WaitAssertion(() =>
+        {
+            var host = entities.GetComponent<WGBioHostComponent>(mob);
+            Assert.That(host.Reserve.Fuel, Is.EqualTo(fuel));
+            Assert.That(host.NextTick, Is.GreaterThan(timing.CurTime));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task MetabolismAndFieldRefills()
     {

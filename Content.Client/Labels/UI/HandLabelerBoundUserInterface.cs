@@ -32,6 +32,7 @@ namespace Content.Client.Labels.UI
             }
 
             _window.OnLabelChanged += OnLabelChanged;
+            WgOpenSaved(_window); // WOLFGATE(SavedLabels): the save button and the list of saved labels
             Reload();
         }
 
@@ -43,6 +44,7 @@ namespace Content.Client.Labels.UI
                 return;
 
             SendPredictedMessage(new HandLabelerLabelChangedMessage(newLabel));
+            WgReloadSaved(); // WOLFGATE(SavedLabels): whether the new label can be saved
         }
 
         public void Reload()
@@ -51,6 +53,7 @@ namespace Content.Client.Labels.UI
                 return;
 
             _window.SetCurrentLabel(component.AssignedLabel);
+            WgReloadSaved(); // WOLFGATE(SavedLabels)
         }
     }
 }

@@ -246,6 +246,7 @@ public sealed class ContractPlanetTest
                 nests = Take(contracts, mob, board, "WGContractMarshalsCavernNests", crewCheck: false);
                 Assert.That(nests.CavernGrid, Is.EqualTo(cavern), "The cavern clear did not claim a chamber in the cavern.");
                 Assert.That(nests.PlanetSite, Is.Null, "The cavern clear claimed a surface site too.");
+                Assert.That(contracts.View(nests).Briefing, Does.Contain("The site is underground."));
                 var bounds = nests.SiteBounds!.Value;
                 var middle = (bounds.BottomLeft + bounds.TopRight) / 2;
                 Assert.That((middle - gate!.Origin).Length, Is.LessThanOrEqualTo(32f), "The chamber is not a short walk from the gate.");
@@ -280,6 +281,7 @@ public sealed class ContractPlanetTest
                 var survey = Take(contracts, mob, board, "WGContractDeepSurvey", crewCheck: false);
                 Assert.That(survey.PlanetGround, Is.EqualTo(ground));
                 Assert.That(survey.PlanetSite, Is.Not.Null, "The survey claimed no surface site.");
+                Assert.That(contracts.View(survey).Briefing, Does.Contain("The site is on the surface."));
                 var surveySite = survey.PlanetSite!.Value;
                 Complete.Invoke(contracts, new object[] { survey });
 
@@ -437,7 +439,14 @@ public sealed class ContractPlanetTest
             await server.WaitAssertion(() =>
             {
                 var breed = entMan.GetComponent<WGContractDenComponent>(bred);
-                Assert.That(breed.Brood, Has.Count.EqualTo(breed.Cap), "The den did not breed up to its cap.");
+                var turf = server.System<TurfSystem>();
+                var den = Tile(entMan, bred);
+                var beside = Enumerable.Range(0, 9).Where(i => i != 4).Select(i => den + new Vector2i(i % 3 - 1, i / 3 - 1))
+                    .Where(tile => !turf.IsTileBlocked(ground, tile, CollisionGroup.Impassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable));
+                var apart = (xforms.GetWorldPosition(mob) - xforms.GetWorldPosition(bred)).Length();
+                Assert.That(breed.Brood, Has.Count.EqualTo(breed.Cap), $"The den did not breed up to its cap. Contract {dens.Status}, "
+                    + $"den at {den} with clear tiles [{string.Join(" ", beside)}], next birth {breed.NextBirth}, now {server.Timing.CurTime}, "
+                    + $"player {entMan.GetComponent<Content.Shared.Mobs.Components.MobStateComponent>(mob).CurrentState} {apart:0.0} m away.");
                 var light = proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>().Single(f => f.World == PlanetFixture.SurfaceProto).Light;
                 foreach (var born in breed.Brood)
                 {

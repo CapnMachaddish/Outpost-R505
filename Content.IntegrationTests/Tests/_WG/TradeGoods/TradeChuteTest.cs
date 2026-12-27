@@ -168,7 +168,7 @@ public sealed class TradeChuteTest
 /// <summary>Shared bits for the trade-goods tests.</summary>
 public static class TradeTestHelpers
 {
-    /// <summary>Spesos lying loose on a map, as cash stacks.</summary>
+    /// <summary>Thalers lying loose on a map, as cash stacks.</summary>
     public static int CashOnMap(IEntityManager entMan, MapId map)
     {
         return StackOnMap(entMan, map, "SpaceCash");

@@ -114,6 +114,9 @@ public sealed partial class PreenableSystem : EntitySystem
         args.Handled = true;
         var feather = SpawnFeather(ent, bloody: false);
         _hands.TryPickupAnyHand(args.User, feather);
+
+        var ev = new WGFeatherPreenedEvent(feather, args.User);
+        RaiseLocalEvent(ent, ref ev);
     }
 
     /// <summary>Sheds a feather after a sufficiently damaging brute hit.</summary>

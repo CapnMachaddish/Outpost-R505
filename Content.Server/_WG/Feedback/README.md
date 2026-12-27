@@ -2,7 +2,8 @@
 
 Player bug reports and suggestions. **Report a bug / Suggest** in the game menu (Esc) opens a window with three tabs:
 a bug report form, a suggestion form, and **My reports**, the player's own reports with the status staff gave each
-(Pending, Checked, Fixed, Non-Issue) and any message staff wrote back. When staff set a status the player gets a
+(Pending, Checked, Fixed, Non-Issue) and any message staff wrote back. A bug or suggestion that is still Pending or
+Checked has a Withdraw button there, with an optional reason: the report is kept, marked Withdrawn, and staff can reopen it. When staff set a status the player gets a
 notice in game: at once if they are online, otherwise when they next log in, and again each login until they close it.
 
 The end of shift survey asks how much the player enjoyed the shift (1 to 5), whether they hit any issues and what
@@ -22,6 +23,9 @@ builds the snapshot), `FeedbackLogBuffer` (the server's latest warnings and erro
 CVars: `wg.feedback.enabled`, `wg.feedback.screenshots`, `wg.feedback.cooldown` (seconds between reports, 60; active
 admins have none),
 `wg.feedback.daily_limit` (20), `wg.feedback.surveys`, `wg.feedback.admin_notice` (tell online admins in chat).
+
+The screenshot is taken with the world drawn as someone with Adult content off sees it. Text already in a window or the
+chat stays as it was.
 
 ## For the panel
 
@@ -47,12 +51,14 @@ admins have none),
 | `build_version` | varchar(128) | `build.version`: the commit a published build was made from. Empty on a dev build. |
 | `context` | jsonb | The snapshot, below. |
 | `screenshot` | bytea, null | JPEG (or PNG) of the player's screen, at most 768 KB and 1600 px on the long side. Leave it out of list queries. |
-| `status` | varchar(16) | `pending`, `checked`, `fixed` or `non_issue`. |
+| `status` | varchar(16) | `pending`, `checked`, `fixed`, `non_issue`, `accepted`, `declined`, `read`, `resolved`, or `withdrawn`, which the player sets from the game. |
 | `staff_message` | text, null | Shown to the player with the status. Cut to 1000 characters when shown. |
 | `status_changed_at` | timestamptz, null | |
 | `notify_player` | boolean | True while the player has yet to see the status. The game clears it when they close the notice. |
 
-The game inserts rows and, through the calls below, writes the last four columns. Nothing else is ever changed.
+The game inserts rows and, through the calls below, writes the last four columns. When a player withdraws a report the game
+sets `status` to `withdrawn` and `status_changed_at`, and adds `withdrawn` to `context`. Nothing else is ever changed.
+To reopen a withdrawn report, set its status to `pending`; `context.withdrawn` stays as the record.
 
 ### Setting a status
 
@@ -95,6 +101,8 @@ refresh of everyone.
   `{ prototype, count, nearest }`, nearest first.
 - `server_log`: the server's last 40 warnings and errors, oldest first: `time_utc`, `level`, `sawmill`, `message`
   (with the exception and stack trace), `repeats`.
+- `withdrawn`: only once the player has withdrawn the report. `time_utc`, `reason` (null when none was given) and `was`, the
+  status it had.
 - `survey`: surveys only. `trigger` (`cryo` or `leaving`) and `rating`.
 - `admin_log`: the last 40 admin log lines naming the player this round, oldest first: `time_utc`, `type`, `impact`,
   `message`. The rest is in `admin_log` under `round_id`.
@@ -188,13 +196,22 @@ refresh of everyone.
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_Bodies.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_Bodies.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_XenoCalls.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_XenoCalls.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1222ShipsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1222ShipsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1222SuggestionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1222SuggestionsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGGridGodModeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGGridGodModeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGHungerStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGHungerStateTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGPriedFirelockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGPriedFirelockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs)
+
+### Prototypes
+
+- [`Resources/Prototypes/_WG/Feedback/lathe_recipes.yml`](../../../Resources/Prototypes/_WG/Feedback/lathe_recipes.yml)
+- [`Resources/Prototypes/_WG/Feedback/loadouts.yml`](../../../Resources/Prototypes/_WG/Feedback/loadouts.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Feedback/feedback.ftl`](../../../Resources/Locale/en-US/_WG/Feedback/feedback.ftl)
+- [`Resources/Locale/en-US/_WG/Feedback/lathe-recipes.ftl`](../../../Resources/Locale/en-US/_WG/Feedback/lathe-recipes.ftl)
 
 ### Textures
 
@@ -222,7 +239,28 @@ refresh of everyone.
 - [`Content.Shared/Access/Systems/AccessReaderSystem.cs`](../../../Content.Shared/Access/Systems/AccessReaderSystem.cs): a vehicle opens doors for its rider, so the rider is the one logged
 - [`Content.Shared/NightVision/SharedNightVisionSystem.cs`](../../../Content.Shared/NightVision/SharedNightVisionSystem.cs): clear the wearer's overlay, not the clothing's
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): cryoxadone drains from a Synth like it does from a human
+- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml): heating for ships with cold-blooded crew
+- [`Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml): the RPED leaves it out by name
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - for marines who need glasses
+  - there is a choice now
+  - for corpsmen who need glasses
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/ammo.yml): empty cases to keep weapons and ammunition in
+- [`Resources/Prototypes/_Mono/tags.yml`](../../../Resources/Prototypes/_Mono/tags.yml): the RPED leaves it out by name
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml): heating for ships with cold-blooded crew
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsddrobe.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/nfsddrobe.yml): the TSF utility cap was only in the hat loadout
+- [`Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml)
+  - also carries the trade goods machines are built with; its part swap skips them
+  - industrial motors and basic components
+- [`Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml): litter with no materials to give back
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/engineering_techfab.yml): fans were only sold, at a steep price
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/service_techfab.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/Deprecated/service_techfab.yml): clown basics
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml): unlimited, as the other vendors are; each was 10
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/theater.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/theater.yml): horns came only in clown bags, crates and loot
+- [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml)
+  - burns for about 7 and a half minutes, was 3
+  - its 40 units already last 12 minutes, and slower would heal less
+- [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigars/cigar.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigars/cigar.yml): burns for as long as a cigarette
 - [`Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml`](../../../Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml): atmos techs can use air alarms
 - [`Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md`](../../../Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md): bold was never closed and the colour closed twice, which broke the page
 

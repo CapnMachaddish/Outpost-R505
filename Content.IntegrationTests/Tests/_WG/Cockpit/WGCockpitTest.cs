@@ -308,7 +308,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(plots, Has.Length.GreaterThanOrEqualTo(5));
             Assert.That(plots.All(plot => plot.WgCockpitControls), Is.True,
                 "Navigation, hull, strategic, docking and access plots must share cockpit interactions.");
-            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
                 settings.SetCVar(WolfgateCVars.UiStyle, theme);
@@ -416,6 +416,10 @@ public sealed class WGCockpitTest : InteractionTest
                 Assert.That(tcas.VisibleInTree, Is.True, "Collision warning lamps must stay available while operating guns.");
                 Assert.That(Bottom(guns), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(Bottom(tcas), Is.LessThanOrEqualTo(size.Y - 8));
+                var drive = Named<Control>(hud, "DampenerModeButtons");
+                Assert.That(drive.VisibleInTree, Is.True, "Cruise, Drive and Park stay in reach while operating guns.");
+                Assert.That(drive.GlobalPosition.Y, Is.GreaterThanOrEqualTo(Bottom(guns)));
+                Assert.That(Bottom(drive), Is.LessThanOrEqualTo(tcas.GlobalPosition.Y));
                 Assert.That(guns.Width, Is.GreaterThanOrEqualTo(320));
                 Assert.That(guns.GlobalPosition.X + guns.Width, Is.LessThan(viewport.GlobalPosition.X));
                 Assert.That(Named<Control>(hud, "CockpitFlight").Visible, Is.False);
@@ -451,6 +455,8 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }));
             var sessionsOnGuns = gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count();
             hud.SelectGunnery(false);
+            Assert.That(Ancestors(Named<Control>(hud, "DampenerModeButtons"), hud), Does.Contain(Named<Control>(hud, "CockpitFlight")),
+                "The drive row goes back to the flight panel.");
             Assert.That(battery.SelectedWeapons, Is.EquivalentTo(new[] { weapon.NetEntity }),
                 "Returning to FLIGHT must retain the selection for the next GUNS session.");
             Assert.That(gunMessages.OfType<WGCockpitGunnerySessionMessage>().Count(), Is.EqualTo(sessionsOnGuns),
@@ -1148,7 +1154,7 @@ public sealed class WGCockpitTest : InteractionTest
             var settings = Client.ResolveDependency<IConfigurationManager>();
             window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.76f, MathF.PI / 2f, 0.65f, MathF.PI / 2f));
             SyncHud(hud);
-            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             var expand = Named<Button>(hud, "CockpitMfdExpand");
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
@@ -1278,7 +1284,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That((fresh.PanelsSwapped, fresh.MfdExpanded, fresh.MfdMaximised), Is.EqualTo((true, true, false)),
                 "A new cockpit opens in the arrangement the pilot last set.");
             Assert.That(Named<Control>(fresh, "CockpitMfdSelectors").Children.OfType<Button>().Where(button => button.Visible).Select(button => button.Pressed),
-                Is.EqualTo(new[] { false, false, true, false, false, false, false }),
+                Is.EqualTo(new[] { false, false, true, false, false, false, false, false }),
                 "A new cockpit opens on the MFD page the pilot last chose.");
         });
     }
@@ -2108,7 +2114,7 @@ public sealed class WGCockpitTest : InteractionTest
         Assert.That(Descendants(shields).OfType<Slider>().Single().Width, Is.GreaterThan(100),
             "The permanent shield power slider must remain usable.");
         var buttons = selectors.Children.OfType<Button>().Where(button => button.Visible).ToArray();
-        Assert.That(buttons, Has.Length.EqualTo(8));
+        Assert.That(buttons, Has.Length.EqualTo(9));
         foreach (var button in buttons)
         {
             Assert.That(button.GlobalPosition.X, Is.GreaterThanOrEqualTo(mfd.GlobalPosition.X));
@@ -2195,7 +2201,7 @@ public sealed class WGCockpitTest : InteractionTest
     private static readonly string[] PanelNames =
     {
         "CockpitBrand", "CockpitInstruments", "CockpitTcas", "CockpitCamera", "CockpitFlight", "CockpitGunneryModes",
-        "CockpitGunnery", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
+        "CockpitGunnery", "CockpitGunneryDrive", "CockpitTranslation", "CockpitMfd", "CockpitComms", "CockpitShields",
     };
 
     /// <summary>Presses the panel buttons to reach an arrangement; Swap Panel is off while maximised, so that is undone first.</summary>

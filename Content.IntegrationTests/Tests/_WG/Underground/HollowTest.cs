@@ -550,6 +550,8 @@ public sealed class HollowTest
             var stores = em.System<StoreSystem>();
             var stock = stores.GetAvailableListings(partner, original, syndie).ToList();
             Assert.That(stock.Count, Is.GreaterThan(16));
+            // Only this market sells the boarding tube. It rotates and needs standing like the rest.
+            stock.Add(store.FullListingsCatalog.Single(l => l.ID == "WGHollowBoardingTube"));
             const string translator = "UplinkUndergroundCodespeakTranslatorImplanter";
             var implant = stores.GetAvailableListings(partner, window, store).Single(l => l.ID == translator);
             Assert.That(implant.OriginalCost["Telecrystal"], Is.EqualTo(FixedPoint2.New(10)));

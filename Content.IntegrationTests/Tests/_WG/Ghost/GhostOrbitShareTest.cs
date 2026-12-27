@@ -1,5 +1,9 @@
+using System;
 using System.Linq;
 using Content.Server._WG.Ghost;
+using Content.Server._WG.GhostEvents;
+using Content.Shared._WG.Ghost;
+using Content.Shared._WG.GhostEvents;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.Ghost;
@@ -9,6 +13,43 @@ namespace Content.IntegrationTests.Tests._WG.Ghost;
 [TestOf(typeof(GhostOrbitSystem))]
 public sealed class GhostOrbitShareTest
 {
+    /// <summary>What is happening is never as old as the shared list: an event that ended is gone from the next answer.</summary>
+    [Test]
+    public async Task EventsAreNotShared()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var orbit = server.System<GhostOrbitSystem>();
+        var live = server.System<WGLiveEventSystem>();
+        var map = await pair.CreateTestMap();
+        var before = server.CfgMan.GetCVar(WGGhostOrbitCVars.ShareSeconds);
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGGhostOrbitCVars.ShareSeconds, 60f);
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bool Listed() => orbit.SharedTargets(EntityUid.Invalid, false)
+                .Any(t => t.Entity == entMan.GetNetEntity(body) && t.Category == GhostOrbitCategory.Interest);
+
+            var ev = new WGLiveEvent(body, "wg-live-event-gathering", null, WGLiveEventUrgency.Quiet, server.Timing.CurTime);
+            live.Report("share-test:1", ev, TimeSpan.FromMinutes(1));
+            Assert.That(Listed(), Is.True);
+
+            live.End("share-test:1");
+            Assert.That(Listed(), Is.False, "An event that ended is still told of.");
+
+            live.Report("share-test:1", ev, TimeSpan.FromMinutes(1));
+            Assert.That(Listed(), Is.True, "A new event waits for the next list.");
+
+            live.End("share-test:1");
+            server.CfgMan.SetCVar(WGGhostOrbitCVars.ShareSeconds, before);
+            entMan.DeleteEntity(body);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ListIsSharedThenRebuilt()
     {

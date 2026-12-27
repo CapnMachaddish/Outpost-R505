@@ -44,11 +44,10 @@ public sealed partial class PersistentProfileSystem
             return false;
         }
 
-        var components = new List<PersistentProfileComponent>(profile.Components)
-        {
-            new(component, sticky),
-        };
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, components, profile.Items));
+        // WOLFGATE(ProfileSaves): each change is made to the lists as they are when it is saved
+        SaveProfile(session, slot, latest => latest.Components.Any(entry => entry.Data == component)
+            ? null
+            : latest.WithPersistentData(latest.Flags, latest.Components.Append(new(component, sticky)).ToList(), latest.Items));
         return true;
     }
 
@@ -60,14 +59,12 @@ public sealed partial class PersistentProfileSystem
         if (!TryGetProfile(uid, out var session, out var slot, out var profile))
             return false;
 
-        var components = new List<PersistentProfileComponent>(profile.Components);
-        var entry = components.FirstOrDefault(value => value.Data == component);
-        if (entry == null)
+        // WOLFGATE(ProfileSaves) START: each change is made to the lists as they are when it is saved
+        if (profile.Components.All(value => value.Data != component))
             return false;
 
-        components.Remove(entry);
-
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, components, profile.Items));
+        SaveProfile(session, slot, latest => latest.WithPersistentData(latest.Flags, Less(latest.Components, value => value.Data == component), latest.Items));
+        // WOLFGATE END
         return true;
     }
 

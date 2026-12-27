@@ -150,6 +150,7 @@
   - Identity
   - WGPhoto
   - WGPainting
+  - WGPowderToy
 
 - type: wgLogCategory
   id: WGLogRound
@@ -173,9 +174,13 @@
   order: 90
   types:
   - AdminMessage
+  - WGPlayerPanel
+  - WGGhostHide
   - AdminCommands
+  - WGFactionLock
   - WGMentor
   - WGMentorHelp
+  - WGInspector
 
 - type: wgLogCategory
   id: WGLogWolfgate

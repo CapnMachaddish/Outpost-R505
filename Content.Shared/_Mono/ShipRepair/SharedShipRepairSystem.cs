@@ -59,6 +59,9 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                 continue;
             var tileRef = mTileRef.Value;
 
+            if (WgIsPassageFloor(tileRef.Tile)) // WOLFGATE(DockingTube): an extended docking tube is no part of the hull to rebuild
+                continue;
+
             var gridIndices = tileRef.GridIndices;
             var chunk = GetCreateChunk(repairData, gridIndices);
 
@@ -80,6 +83,9 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var childXform = Transform(childEnt);
             // only ents directly parented to grid and anchored
             if (childXform.ParentUid != gridUid || !childXform.Anchored)
+                continue;
+
+            if (WgIsInPassage(gridUid, grid, childXform.Coordinates)) // WOLFGATE(DockingTube): what stands in a docking tube goes when it does
                 continue;
 
             var query = new ShipRepairStoreQueryEvent(true);

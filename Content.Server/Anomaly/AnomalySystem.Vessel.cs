@@ -95,6 +95,10 @@ public sealed partial class AnomalySystem
         if (!this.IsPowered(uid, EntityManager) || component.Anomaly is not {} anomaly)
             return;
 
+        // WOLFGATE(Dormancy): an anomaly asleep with its site neither pulses nor grows, so it makes no points either.
+        if (Paused(anomaly))
+            return;
+
         var rawPointValue = GetAnomalyPointValue(anomaly); // Frontier: cache value
         args.Points += (int)(rawPointValue * component.PointMultiplier); // Frontier: GetAnomalyPointValue() < rawPointValue
         // Frontier: increase anomaly points

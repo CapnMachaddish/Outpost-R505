@@ -1,12 +1,19 @@
 using System.IO;
 using Content.Server.Database;
 using Content.Shared._WG.SafetyDepositBox.Components;
+using Robust.Shared.EntitySerialization;
 
 namespace Content.Server._WG.SafetyDepositBox;
 
 // Loads a stored box's items for a withdrawal, so that one that doesn't load is kept and not lost.
 public sealed partial class SafetyDepositBoxSystem
 {
+    /// <summary>
+    /// A stored item can name an entity it was saved without, such as a repair credit's ship. It loads with nothing
+    /// there, which is no error.
+    /// </summary>
+    public static readonly DeserializationOptions StoredItemOptions = DeserializationOptions.Default with { LogInvalidEntities = false };
+
     /// <summary>
     /// Loads a stored box's items into null space, and lists the rows they came from in <paramref name="taken"/>. A
     /// row that doesn't load is logged with its data and left out, so it stays in the database. Returns how many
@@ -27,7 +34,7 @@ public sealed partial class SafetyDepositBoxSystem
             try
             {
                 using var reader = new StringReader(row.EntityData);
-                if (_loader.TryLoadEntity(reader, "safety deposit box", out entity))
+                if (_loader.TryLoadEntity(reader, "safety deposit box", out entity, StoredItemOptions))
                 {
                     var item = entity.Value.Owner;
                     // Mark item as having been stored in a deposit box

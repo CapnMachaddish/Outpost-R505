@@ -2,7 +2,7 @@
 
   A hemophage lives off a black, pulsing tumor where its heart used to be. It doesn't eat, drink or breathe, but the tumor uses blood all the time, and the hemophage has to keep drinking blood to stay alive. The tumor can't be removed.
 
-  To play one, take the **Hemophagia** trait on a character with ordinary red blood. **Hemophagia (Masquerade)** is the same, except the tumor puts up with ordinary food and drink, so you can eat with everyone else without throwing up. That food is cover, not a meal: it gives you nothing, and each meal leaves you a little nauseous.
+  To play one, open Organs in the character studio and pick the **Hemophage tumor** on a character with ordinary red blood. It costs no points. Set its food and drink to **Keeps it down** and the tumor puts up with ordinary food and drink, so you can eat with everyone else without throwing up. That food is cover, not a meal: it gives you nothing, and each meal leaves you a little nauseous.
 
   ## Hunger
 

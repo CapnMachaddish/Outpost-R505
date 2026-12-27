@@ -1,66 +1,6 @@
-# Hemophagia, ported from Meridian Rift's quirk. The trait swaps the heart for a pulsating tumor; the tumor makes the
-# body a hemophage and corrupts its liver, lungs and stomach. Only species with ordinary red blood can host it.
-
-- type: trait
-  id: WGHemophagia
-  name: trait-wg-hemophagia-name
-  description: trait-wg-hemophagia-desc
-  category: Quirks
-  speciesBlacklist:
-  - Arachnid
-  - Asakim
-  - Avali
-  - Chitinid
-  - Diona
-  - Gingerbread
-  - Goblin
-  - Moth
-  - Resomi
-  - Shadekin
-  - Skeleton
-  - Skrell
-  - SlimePerson
-  - Thaven
-  - Vox
-  - WGMoyo # no blood of its own for the tumor, only deep-blue
-  biotypeBlacklist:
-  - Synthetic
-  mutuallyExclusiveTraits:
-  - WGHemophagiaMasquerade
-  nativeBloodOnly: true # the tumor only grows in ordinary Blood
-  components:
-  - type: WGHemophageTrait
-
-- type: trait
-  id: WGHemophagiaMasquerade
-  name: trait-wg-hemophagia-masquerade-name
-  description: trait-wg-hemophagia-masquerade-desc
-  category: Quirks
-  speciesBlacklist:
-  - Arachnid
-  - Asakim
-  - Avali
-  - Chitinid
-  - Diona
-  - Gingerbread
-  - Goblin
-  - Moth
-  - Resomi
-  - Shadekin
-  - Skeleton
-  - Skrell
-  - SlimePerson
-  - Thaven
-  - Vox
-  - WGMoyo # no blood of its own for the tumor, only deep-blue
-  biotypeBlacklist:
-  - Synthetic
-  mutuallyExclusiveTraits:
-  - WGHemophagia
-  nativeBloodOnly: true
-  components:
-  - type: WGHemophageTrait
-    masquerade: true
+# Hemophagia, ported from Meridian Rift's quirk. It is an organ picked in the character studio (WGHemophageTumor in
+# _WG/InnateOrgans/options.yml): the tumor takes the heart's place, makes the body a hemophage and corrupts its liver,
+# lungs and stomach. Only species with ordinary red blood can host it.
 
 - type: entity
   id: WGOrganHemophageTumor
@@ -85,7 +25,7 @@
     sprite: Mobs/Species/Human/organs.rsi
     heldPrefix: heart
 
-# Most Wolfgate bodies have no tongue slot; the trait gives the head one for this. Once corrupted it grants Drain
+# Most Wolfgate bodies have no tongue slot; the tumor gives the head one for this. Once corrupted it grants Drain
 # Victim. Its slot id comes from OrganHumanTongue: the engine asserts on a child that repeats an inherited one.
 - type: entity
   id: WGOrganHemophageTongue

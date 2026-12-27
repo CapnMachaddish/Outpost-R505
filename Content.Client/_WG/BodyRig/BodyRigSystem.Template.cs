@@ -195,7 +195,8 @@ public sealed partial class BodyRigSystem
     private void AddLooks(BodyRigData rig, HumanoidAppearanceComponent humanoid, Entity<SpriteComponent> doll)
     {
         var looks = FindLooks(humanoid, doll);
-        if (!looks.Exists(look => look.Base))
+        // An IPC has no base parts at all, only markings in their place.
+        if (!looks.Exists(look => look.Base || look.OnLimb))
             return;
 
         var art = ReadLooks(looks);
@@ -227,7 +228,17 @@ public sealed partial class BodyRigSystem
         }
 
         looks.RemoveAll(look => look.Base);
-        foreach (var group in Group(looks, Math.Min(Limits.MaxParts, BodyRigRules.MaxPartsCap) - BodyRigHuman.Parts))
+        // WOLFGATE(RaceProtogen) START: the visor is always a part of its own, whatever there is room for
+        var room = Math.Min(Limits.MaxParts, BodyRigRules.MaxPartsCap) - BodyRigHuman.Parts;
+        if (room > 0 && TakeVisor(doll, humanoid, looks, art, limbs) is { } visor)
+        {
+            rig.Parts.Add(visor.Part);
+            parts.Add(visor);
+            room--;
+        }
+
+        foreach (var group in Group(looks, room))
+        // WOLFGATE END
         {
             if (MakePart(group, art, limbs) is not { } part)
                 continue;
@@ -276,6 +287,8 @@ public sealed partial class BodyRigSystem
             if (MakePart(group, art, limbs) is { } part)
                 loose.Parts.Add(part);
         }
+
+        AddVisor((doll, sprite), humanoid, prototype.ID, loose, looks, art, limbs); // WOLFGATE(RaceProtogen): a visor marking is the visor of a body that has none yet
 
         var human = BodyRigHuman.Template(limbs).Parts[limb];
         return loose.Parts.Count == 0 ? null : new BodyRigMarking(loose, human.Kind, human.Side, limbs[limb]);

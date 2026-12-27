@@ -1,3 +1,4 @@
+using Content.Server._WG.CoreUpload; // WOLFGATE(CoreUpload)
 using Content.Server.Actions;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
@@ -6,6 +7,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Server.Hands.Systems;
 using Content.Server.PowerCell;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
+using Content.Shared._NF.Interaction.Systems; // WOLFGATE(Cyborgs)
 using Content.Shared.UserInterface;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -65,6 +67,7 @@ public sealed partial class BorgSystem : SharedBorgSystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private AccessSystem _access = default!; // Frontier
+    [Dependency] private HandPlaceholderSystem _wgPlaceholders = default!; // WOLFGATE(Cyborgs)
 
     [Dependency] private ISharedPlayerManager _player = default!;
 
@@ -199,7 +202,10 @@ public sealed partial class BorgSystem : SharedBorgSystem
         }
 
         // Corvax-Next-AiRemoteControl-Start
-        if (HasComp<AiRemoteBrainComponent>(args.Entity))
+        // WOLFGATE(Cyborgs) START: only its own device; one let go from a gripper hand shut the cyborg down mid-drop and cost it the hand
+        // if (HasComp<AiRemoteBrainComponent>(args.Entity))
+        if (args.Container == component.BrainContainer && HasComp<AiRemoteBrainComponent>(args.Entity))
+        // WOLFGATE END
         {
             BorgDeactivate(uid, component);
             RemComp<AiRemoteControllerComponent>(uid);
@@ -227,7 +233,7 @@ public sealed partial class BorgSystem : SharedBorgSystem
     {
         if (args.NewMobState == MobState.Alive)
         {
-            if (_mind.TryGetMind(uid, out _, out _))
+            if (_mind.TryGetMind(uid, out _, out _) || HasComp<WGEmptyBodyComponent>(uid)) // WOLFGATE(CoreUpload): it idles on while its mind is in an AI core
                 _powerCell.SetDrawEnabled(uid, true);
         }
         else
@@ -275,7 +281,8 @@ public sealed partial class BorgSystem : SharedBorgSystem
             DisableAllModules(uid, comp);
 
         // only enable the powerdraw if there is a player in the chassis
-        var drawing = _mind.TryGetMind(uid, out _, out _) && _mobState.IsAlive(ent);
+        // WOLFGATE(CoreUpload): or while its mind is in an AI core
+        var drawing = (_mind.TryGetMind(uid, out _, out _) || HasComp<WGEmptyBodyComponent>(uid)) && _mobState.IsAlive(ent);
         _powerCell.SetDrawEnabled(uid, drawing);
 
         UpdateUI(uid, comp);

@@ -17,6 +17,10 @@ namespace Content.Shared._WG.Barricades;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class BarricadeComponent : Component;
 
+/// <summary>A creature that can't open folding barricades, as xenos can't.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class WGBarricadeShutOutComponent : Component;
+
 /// <summary>A sandbag barricade an entrenching tool can take apart.</summary>
 [RegisterComponent, NetworkedComponent]
 [Access(typeof(BarricadeSystem))]

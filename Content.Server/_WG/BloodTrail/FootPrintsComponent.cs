@@ -18,6 +18,9 @@ public sealed partial class FootPrintsComponent : Component
     public ProtoId<DecalPrototype> RightBareDecal = "FootprintBareRight";
 
     [DataField]
+    public ProtoId<DecalPrototype> PawDecal = "FootprintPaw";
+
+    [DataField]
     public ProtoId<DecalPrototype> ShoesDecal = "FootprintShoes";
 
     [DataField]

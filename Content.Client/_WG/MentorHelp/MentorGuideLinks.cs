@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using Content.Client._WG.AHelpTickets;
+using Content.Client._WG.LoreBook;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Shared.Guidebook;
 using Robust.Client.UserInterface;
@@ -83,20 +84,38 @@ public static class MentorGuideLinks
             message.AddText(text[last..]);
     }
 
-    /// <summary>Up to <paramref name="max"/> pages whose names share the most words with a question.</summary>
+    private static readonly char[] Separators = { ' ', ',', '.', '?', '!', ';', ':', '\'', '"', '(', ')', '/', '-' };
+
+    /// <summary>Words of a question that say nothing about its subject.</summary>
+    private static readonly HashSet<string> CommonWords = new()
+    {
+        "about", "actually", "again", "also", "because", "been", "before", "being", "cannot", "could", "does", "doing", "done",
+        "dont", "even", "ever", "find", "from", "give", "good", "have", "help", "here", "into", "just", "keep", "know", "like",
+        "made", "make", "many", "more", "most", "much", "need", "only", "other", "please", "really", "same", "should", "some",
+        "something", "still", "than", "that", "their", "them", "then", "there", "these", "they", "thing", "things", "this",
+        "those", "tried", "trying", "used", "using", "very", "want", "well", "were", "what", "when", "where", "which", "while",
+        "will", "with", "work", "working", "works", "would", "your",
+    };
+
+    /// <summary>
+    /// Up to <paramref name="max"/> guidebook pages whose names or keywords share the most words with a question. Lore
+    /// pages are left out, as the guidebook doesn't open them.
+    /// </summary>
     public static List<GuideEntryPrototype> Suggest(string question, IPrototypeManager prototypes, int max = 3)
     {
         var words = question.ToLowerInvariant()
-            .Split(new[] { ' ', ',', '.', '?', '!', ';', ':', '\'', '"', '(', ')', '/', '-' }, StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length >= 4)
+            .Split(Separators, StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Length >= 4 && !CommonWords.Contains(w))
             .Distinct()
             .ToList();
 
         if (words.Count == 0)
             return new List<GuideEntryPrototype>();
 
+        var lore = IoCManager.Resolve<IEntityManager>().System<WGLoreBookSystem>();
         return prototypes.EnumeratePrototypes<GuideEntryPrototype>()
-            .Select(entry => (entry, score: Score(Loc.GetString(entry.Name).ToLowerInvariant(), words)))
+            .Where(entry => !lore.IsLore(entry.ID))
+            .Select(entry => (entry, score: Score($"{Loc.GetString(entry.Name)} {string.Join(' ', entry.Keywords)}".ToLowerInvariant(), words)))
             .Where(x => x.score > 0)
             .OrderByDescending(x => x.score)
             .ThenBy(x => x.entry.Priority)
@@ -107,12 +126,14 @@ public static class MentorGuideLinks
 
     private static int Score(string name, List<string> words)
     {
+        var parts = name.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
         var score = 0;
         foreach (var word in words)
         {
-            // A word's first four letters are enough: "docking" finds "Docking", "ships" finds "Ship".
+            // A word's first four letters are enough: "docking" finds "Docking", "ships" finds "Ship". They have to start
+            // a word of the name, or "ones" finds "Zones".
             var stem = word[..4];
-            if (name.Contains(stem))
+            if (parts.Any(part => part.StartsWith(stem, StringComparison.Ordinal)))
                 score++;
         }
 

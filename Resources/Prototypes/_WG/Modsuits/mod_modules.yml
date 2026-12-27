@@ -1290,6 +1290,7 @@
   description: Fires globs of quick-setting metal foam. Recharges from the suit's internal reservoir.
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     sprite: Objects/Weapons/Guns/Basic/spraynozzle.rsi
     state: icon

@@ -18,7 +18,6 @@ using Content.Server.Maps.NameGenerators;
 using Content.Server.StationEvents.Events;
 using Content.Server._NF.Station.Systems;
 using Content.Server._NF.StationEvents.Components;
-using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._Mono.StationEvents;
 using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
@@ -37,7 +36,6 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DungeonSystem _dungeon = default!;
-    [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;

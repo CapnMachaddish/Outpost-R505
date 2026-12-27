@@ -9,6 +9,7 @@ wg-melee-parried = { CAPITALIZE(THE($target)) } parries { THE($attacker) }!
 wg-melee-deflected = { CAPITALIZE(THE($target)) } deflects { THE($attacker) }'s heavy attack!
 wg-melee-clash = { CAPITALIZE(THE($attacker)) } and { THE($target) } clash!
 wg-melee-clash-won = { CAPITALIZE(THE($winner)) } wins the clash against { THE($loser) }!
+wg-melee-no-grip = You have nobody in your grip.
 wg-melee-feint-cooldown = You cannot feint again yet.
 wg-melee-feint-committed = Your attack is committed. You cannot feint now.
 wg-melee-feinted = { CAPITALIZE(THE($target)) } reacts to a feint from { THE($user) }!

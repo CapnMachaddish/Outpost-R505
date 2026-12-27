@@ -3,6 +3,8 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Numob;
+using Content.IntegrationTests.Tests._WG.Remade;
+using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Abilities;
 using Content.Server._WG.Vehicles.Npc;
 using Content.Shared._WG.Vehicles.Core;
@@ -70,7 +72,7 @@ public sealed class CreatureHullTest
         var server = pair.Server;
         var em = server.EntMan;
         var map = await pair.CreateTestMap();
-        EntityUid mech = default, pilot = default;
+        EntityUid mech = default, pilot = default, mob = default;
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(CCVars.NPCPauseWhenNoPlayersInRange, false);
@@ -85,13 +87,18 @@ public sealed class CreatureHullTest
         {
             Assert.That(em.GetComponent<MechPilotComponent>(pilot).Mech, Is.EqualTo(mech));
             Assert.That(server.System<SharedXenoAcidSystem>().TryGetCorrodible(mech, out _));
-            em.SpawnAttachedTo(attacker, NumobTestKit.Tile(map, 14, 10));
+            mob = em.SpawnAttachedTo(attacker, NumobTestKit.Tile(map, 14, 10));
+            NumobTestKit.SpotAtOnce(em, mob);
         });
-        await pair.RunSeconds(12);
+        // A lone Remade hides from its prey for up to 8 seconds before it goes in.
+        for (var second = 0; second < 25 && em.GetComponent<DamageableComponent>(mech).TotalDamage <= 0; second++)
+            await pair.RunSeconds(1);
+
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(CCVars.NPCPauseWhenNoPlayersInRange, CCVars.NPCPauseWhenNoPlayersInRange.DefaultValue);
-            Assert.That(em.GetComponent<DamageableComponent>(mech).TotalDamage.Float(), Is.Positive);
+            Assert.That(em.GetComponent<DamageableComponent>(mech).TotalDamage.Float(), Is.Positive,
+                $"{WGRemadeDirectorTest.Describe(pair, mob)}. {em.System<NumobDebugSystem>().Describe((mob, em.GetComponent<NumobComponent>(mob)))}");
         });
         await pair.CleanReturnAsync();
     }

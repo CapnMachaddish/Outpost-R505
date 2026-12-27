@@ -30,7 +30,7 @@ PLAN = REPO / "Tools/_WG/Ci/shards.json"
 GH_REPO = "VanguardControl/Wolfgate"
 WORKFLOW = "build-test-debug.yml"
 PREFIX = "Content.IntegrationTests.Tests."
-# Run by .github/workflows/nf-shipyard-tests.yml instead.
+# Run as a shard of their own, which shard_matrix.py adds when a pull request touches what they check.
 EXCLUDE = "ShipyardTest"
 # Stands for Content.Tests while packing.
 UNIT = " unit"

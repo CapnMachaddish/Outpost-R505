@@ -1,0 +1,90 @@
+# What a converter takes, and what it can learn: a recipe not listed here can't be. A Synth's stomach and an IPC's converter
+# both have this part. Either prints either's hands.
+- type: entity
+  abstract: true
+  id: WGConverterPart
+  components:
+  - type: WGConverter
+    accepts:
+      Steel: Steel
+      Glass: Glass
+      Plastic: Plastic
+      RawIron: Steel
+      RawQuartz: Glass
+    recipes:
+    # tools
+    - Wirecutter
+    - Screwdriver
+    - Wrench
+    - CrowbarGreen
+    - Welder
+    - Multitool
+    - NetworkConfigurator
+    - HandHeldMassScanner
+    - HandheldGPSBasic
+    - HandheldStationMap
+    - TRayScanner
+    - GasAnalyzer
+    - SprayPainter
+    - FireExtinguisher
+    # cable, cells and machine parts
+    - CableStack
+    - CableMVStack
+    - CableHVStack
+    - PowerCellSmall
+    - CapacitorStockPart
+    - MatterBinStockPart
+    - MicroManipulatorStockPart
+    # lights
+    - LightTube
+    - LedLightTube
+    - SodiumLightTube
+    - ExteriorLightTube
+    - LightBulb
+    - LedLightBulb
+    - DimLightBulb
+    - WarmLightBulb
+    - GlowstickRed
+    - Flare
+    - FlashlightLantern
+    # cleaning and the table
+    - MopItem
+    - Bucket
+    - WetFloorSign
+    - SprayBottle
+    - LightReplacer
+    - DrinkMug
+    - DrinkMugMetal
+    - DrinkGlass
+    - FoodPlate
+    - FoodPlateTin
+    # a spare hand
+    - WGSynthHandLeft
+    - WGSynthHandRight
+    - LeftHandIPC
+    - RightHandIPC
+    samples:
+      Crowbar: CrowbarGreen
+      CrowbarRed: CrowbarGreen
+      CrowbarOrange: CrowbarGreen
+      CrowbarYellow: CrowbarGreen
+
+# Hands for a Synth. No lathe prints these: only a Synth's converter does (WGConverterSystem), at an IPC limb's price.
+- type: latheRecipe
+  abstract: true
+  id: WGBaseSynthHandRecipe
+  completetime: 5
+  materials:
+    Steel: 250
+    Plastic: 100
+    Glass: 250
+
+- type: latheRecipe
+  parent: WGBaseSynthHandRecipe
+  id: WGSynthHandLeft
+  result: LeftHandSynth
+
+- type: latheRecipe
+  parent: WGBaseSynthHandRecipe
+  id: WGSynthHandRight
+  result: RightHandSynth

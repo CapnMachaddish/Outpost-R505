@@ -9,6 +9,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Preferences;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
+using Content.Shared._WG.BankLedger;
 
 namespace Content.Server._WG.Companies;
 
@@ -127,6 +128,7 @@ public sealed partial class WGCompanySystem
     /// <summary>Deposits into the played character's bank, keeping the body's balance in step when it is the selected one.</summary>
     private bool PayCharacter(ICommonSession session, Character character, int amount)
     {
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Payroll);
         if (_preferences.GetPreferencesOrNull(session.UserId) is not { } prefs)
             return false;
         if (prefs.SelectedCharacterIndex == character.Slot && session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))

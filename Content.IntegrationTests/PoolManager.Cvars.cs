@@ -47,6 +47,7 @@ public static partial class PoolManager
         ("wg.net.map_scoped_grids", "false"), // WOLFGATE(NetTraffic): test maps have no viewer, and the pair waits for the client to get them
         ("wg.encounters.vote", "false"), // WOLFGATE(Encounters): a round-restart vote throws on a dummy session's join
         (CCVars.AutoVoteEnabled.Name, "false"), // WOLFGATE: a round-restart vote throws on a dummy session's join
+        ("wg.startup.popups", "true"), // WOLFGATE(StartupPopups): the debug preset turns them off, and tests load that one
         ("wg.newbie.welcome", "false"), // WOLFGATE(Newbie): welcome popups would open over other tests' windows
         ("wg.lorebook.seen_edition", "1000"), // WOLFGATE(LoreBook): a new edition's lore book would open over other tests' windows
         ("wg.npc.numob", "true"), // WOLFGATE(Numob): tests run with numob on
@@ -57,7 +58,12 @@ public static partial class PoolManager
         ("wg.ghost.orbit_share_seconds", "0"), // WOLFGATE(Ghost): tests read the orbit list right after changing the world
         ("wg.atmos.unattended_slowdown", "1"), // WOLFGATE(Performance): test grids have nobody near and expect full-speed atmos
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
+        ("wg.pathfinding.idle_build_seconds", "0"), // WOLFGATE(Performance): tests read a navmesh with no NPC near it soon after changing it
         ("wg.solutions.lazy", "true"), // WOLFGATE(LazySolutions): off by default, on here so every test runs against it
+        ("wg.solutions.lazy_items", "true"), // WOLFGATE(LazySolutions): off by default, on here so every test runs against it
+        ("wg.parts.lazy", "true"), // WOLFGATE(LazyParts): off by default, on here so every test runs against it
+        ("wg.parts.lazy_boards", "true"), // WOLFGATE(LazyParts): off by default, on here so every test runs against it
+        ("wg.actions.lazy", "true"), // WOLFGATE(LazyActions): off by default, on here so every test runs against it
         ("wg.grid_delete_budget_ms", "0"), // WOLFGATE(Performance): tests check a removed hull is gone the tick it goes; spread deletion has its own tests
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
         ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on

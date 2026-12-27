@@ -100,6 +100,18 @@ public sealed partial class ShipPaMeshSystem : EntitySystem
             _subtitlePanel.Visible = false;
     }
 
+    /// <summary>Whether a speaker in range is sounding this track now.</summary>
+    public bool IsAudible(string path)
+    {
+        foreach (var voice in _voices)
+        {
+            if (voice.Broadcast.Path == path && TryComp(voice.Entity, out AudioComponent? audio) && audio.Gain > 0f)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Release may arrive before the grid's replicated stop; prevent that old state restarting it.</summary>
     public void ReleasePath(string path)
     {

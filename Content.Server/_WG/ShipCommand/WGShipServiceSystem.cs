@@ -27,6 +27,7 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private WGShipCommandSystem _command = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>How many uses a ship's round ledger keeps; older ones remain in the admin log.</summary>
     public const int LedgerSize = 500;
@@ -92,7 +93,8 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     /// multiplier among the enabled rules that cover the customer and the service applies, and the barred always pay
     /// the base price. Anywhere else <see cref="WGServiceTermsEvent"/> sets it.
     /// </summary>
-    public int Quote(EntityUid service, EntityUid customer, WGShipServiceKind kind, int basePrice, out string? rule)
+    /// <param name="goods">The prototypes of what is bought together at that price, if it is goods.</param>
+    public int Quote(EntityUid service, EntityUid customer, WGShipServiceKind kind, int basePrice, out string? rule, IReadOnlyCollection<string>? goods = null)
     {
         rule = null;
         if (basePrice <= 0 || Transform(service).GridUid is not { } grid)
@@ -100,7 +102,7 @@ public sealed partial class WGShipServiceSystem : EntitySystem
 
         if (!TryComp<WGShipCommandComponent>(grid, out var command))
         {
-            var terms = new WGServiceTermsEvent(service, customer, kind) { BasePrice = basePrice };
+            var terms = new WGServiceTermsEvent(service, customer, kind) { BasePrice = basePrice, Goods = goods };
             RaiseLocalEvent(ref terms);
             if (terms.Rule == null || Math.Abs(terms.Multiplier - 1f) < 0.0001f)
                 return basePrice;
@@ -209,6 +211,7 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     /// <summary>An entity and everything in its containers, each with its own price as if bought at the list price.</summary>
     private void CollectParts(EntityUid uid, List<(EntityUid Part, double Price)> parts)
     {
+        _lazyParts.Make(uid);
         parts.Add((uid, _pricing.GetUndiscountedPrice(uid, includeContents: false)));
         if (!TryComp<ContainerManagerComponent>(uid, out var containers))
             return;
@@ -271,14 +274,15 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     /// Logs a paid (or free) use of a service aboard a commanded ship: one admin log line, linked to the customer,
     /// and one entry in the ship's round ledger. Elsewhere it raises <see cref="WGServiceChargedEvent"/> instead.
     /// </summary>
-    public void Record(EntityUid service, EntityUid customer, WGShipServiceKind kind, string what, int basePrice, int charged, string? rule)
+    /// <param name="goods">The prototypes of what was bought, as they were quoted.</param>
+    public void Record(EntityUid service, EntityUid customer, WGShipServiceKind kind, string what, int basePrice, int charged, string? rule, IReadOnlyCollection<string>? goods = null)
     {
         if (Transform(service).GridUid is not { } grid)
             return;
 
         if (!HasComp<WGShipCommandComponent>(grid))
         {
-            var paid = new WGServiceChargedEvent(service, customer, kind, basePrice, charged);
+            var paid = new WGServiceChargedEvent(service, customer, kind, basePrice, charged) { Goods = goods };
             RaiseLocalEvent(ref paid);
             return;
         }

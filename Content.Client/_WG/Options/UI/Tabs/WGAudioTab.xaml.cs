@@ -1,4 +1,5 @@
 using Content.Client.Audio;
+using Content.Client.Options.UI;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.ShipPa;
@@ -22,6 +23,13 @@ public sealed partial class WGAudioTab : Control
         Control.AddOptionPercentSlider(InternetSoundCVars.Volume, InternetSoundVolumeSlider);
         Control.AddOptionPercentSlider(JukeboxVolumeCVars.Volume, JukeboxVolumeSlider);
         Control.AddOptionCheckBox(SpeechVoiceCVars.Enabled, SpeechVoicesCheckBox);
+        Control.AddOptionCheckBox(SpeechVoiceCVars.Radio, RadioVoicesCheckBox);
+        Control.AddOptionDropDown(GaspCVars.Sound, DropDownGasps, new OptionDropDownCVar<int>.ValueOption[]
+        {
+            new((int) WGGaspSound.Realistic, Loc.GetString("ui-options-wg-gasps-realistic")),
+            new((int) WGGaspSound.Classic, Loc.GetString("ui-options-wg-gasps-classic")),
+            new((int) WGGaspSound.None, Loc.GetString("ui-options-wg-gasps-none")),
+        });
         Control.AddOptionCheckBox(SoundtrackMuteCVars.Enabled, SoundtrackMuteCheckBox);
         Control.AddOptionCheckBox(MonoCVars.RadioNoiseEnabled, RadioNoiseCheckBox);
 

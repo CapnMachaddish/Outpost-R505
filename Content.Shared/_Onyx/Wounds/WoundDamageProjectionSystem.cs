@@ -91,7 +91,7 @@ public sealed partial class WoundDamageProjectionSystem : EntitySystem
 
         // WOLFGATE(Wolfmed): W5: sepsis, dead tissue and tourniquets are not wounds, so clearing the wounds leaves
         // them behind. The Wolfmed handler is server-side and both RejuvenateEvent pairs here are taken.
-        var rejuvenated = new WolfmedRejuvenateEvent(body);
+        var rejuvenated = new WolfmedRejuvenateEvent(body, args.WGStaff);
         RaiseLocalEvent(ref rejuvenated);
     }
 

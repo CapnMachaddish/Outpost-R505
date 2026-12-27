@@ -1,0 +1,29 @@
+# How far into the rhythm a Human is: one, two or three jobs of a kind in a row.
+- type: alert
+  id: WGWorkRhythm
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+  - /Textures/_WG/FontAwesome/Solid/bolt.svg.192dpi.png
+  - /Textures/_WG/FontAwesome/Solid/star.svg.192dpi.png
+  name: wg-work-rhythm-alert-name
+  description: wg-work-rhythm-alert-desc
+  minSeverity: 1
+  maxSeverity: 3
+
+# A Human offers to hold things steady for the next job.
+- type: alert
+  id: WGLendAHandOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/people-group.svg.192dpi.png
+  name: wg-lend-a-hand-alert-name
+  description: wg-lend-a-hand-alert-desc
+
+# Someone greeted you; a click answers in kind.
+- type: alert
+  id: WGGreetingReturn
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png
+  name: wg-greeting-alert-name
+  description: wg-greeting-alert-desc

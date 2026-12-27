@@ -1,6 +1,7 @@
 using System.Linq;
 using Robust.Shared.Random;
 using System.Numerics;
+using Content.Server._WG.RaceOni.HoldOn;
 using Content.Server._WG.Shrapnel;
 using Content.Server.Destructible;
 using Content.Server.Explosion.EntitySystems;
@@ -28,6 +29,7 @@ public sealed partial class WGFlightSystem
     [Dependency] private IRobustRandom _crashRandom = default!;
     [Dependency] private DamageableSystem _crashDamage = default!;
     [Dependency] private SharedStunSystem _crashStun = default!;
+    [Dependency] private WGHoldOnSystem _crashHoldOn = default!;
     [Dependency] private SharedDestructibleSystem _crashDestructible = default!;
     [Dependency] private IConfigurationManager _crashCfg = default!;
 
@@ -114,7 +116,8 @@ public sealed partial class WGFlightSystem
             var damage = new DamageSpecifier();
             damage.DamageDict.Add("Blunt", (int) MathF.Ceiling(amount * (restrained ? 0.5f : 1f)));
             _crashDamage.TryChangeDamage(uid, damage, ignoreResistances: true, canSever: false);
-            _crashStun.TryKnockdown(uid, TimeSpan.FromSeconds(Math.Clamp(2f + severity * 3f, 2f, 7f)), true);
+            if (!_crashHoldOn.TryEndure(uid, WGShipJolt.Crash))
+                _crashStun.TryKnockdown(uid, TimeSpan.FromSeconds(Math.Clamp(2f + severity * 3f, 2f, 7f)), true);
         }
         return true;
     }

@@ -99,8 +99,9 @@ while a player is within 28 tiles.
 **Song** (`WGCodaSiteSystem.Song.cs`). Each site sings its own piece of the Coda's song to anyone within 150 m of
 its hull (`songReach`), whatever their Drift. A singer at the middle of its grid (`WGCodaSiteSinger`) is a song source
 (`WGSongSource`, CodaSong module), so one voice is heard at the edge of its reach and the whole choir aboard.
-- **What they sing:** the sites that shelter sing Vespers (`song: site-mercy`) and the sites to fear sing the Litany
-  (`site-fear`). Each has two settings a tone apart that order its tunes differently, picked at random.
+- **What they sing:** the sites that shelter sing Vespers, Nunc Dimittis or Lux Aeterna (`song: site-mercy`) and the
+  sites to fear sing the Litany, De Profundis or Lamentatio (`site-fear`), picked at random. Vespers and the Litany have
+  three settings each.
 - **How wrong they already are** (`songTurned`): not at all at the Lighthouse and the Last Anchor, 0.2 at the Hospice
   (only its lowest voices), 0.35 at the Orchard, the Graveyard Field, the Waiting Room and the Broadcast Tower, and
   0.5 aboard the Echo.

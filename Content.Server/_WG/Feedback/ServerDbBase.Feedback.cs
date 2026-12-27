@@ -1,7 +1,9 @@
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._WG.Feedback;
+using Content.Shared._WG.Feedback;
 using Microsoft.EntityFrameworkCore;
 
 namespace Content.Server.Database;
@@ -76,6 +78,45 @@ public abstract partial class ServerDbBase
                 .SetProperty(r => r.NotifyPlayer, notify), cancel);
 
         return owner;
+    }
+
+    public async Task<bool> WithdrawFeedbackReportAsync(Guid userId, int id, string? reason, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+
+        var report = await db.DbContext.WolfgateFeedbackReport
+            .Where(r => r.Id == id && r.PlayerUserId == userId)
+            .Select(r => new { r.Kind, r.Status, r.Context })
+            .SingleOrDefaultAsync(cancel);
+
+        if (report == null || !FeedbackRules.TryParseStatus(report.Status, out var status)
+            || !FeedbackRules.CanWithdraw(FeedbackRules.ParseKind(report.Kind), status))
+            return false;
+
+        // The context is the one part of the row with room for this; a build that doesn't know it leaves it alone.
+        if (JsonNode.Parse(report.Context) is not JsonObject context)
+            return false;
+
+        var now = DateTime.UtcNow;
+        context["withdrawn"] = new JsonObject
+        {
+            ["time_utc"] = now.ToString("o"),
+            ["reason"] = reason,
+            ["was"] = report.Status,
+        };
+        var text = context.ToJsonString();
+        var withdrawn = FeedbackRules.StatusId(FeedbackStatus.Withdrawn);
+
+        // Only while the status is still the one read, so an answer staff give in the meantime stands.
+        var changed = await db.DbContext.WolfgateFeedbackReport
+            .Where(r => r.Id == id && r.Status == report.Status)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(r => r.Status, withdrawn)
+                .SetProperty(r => r.Context, text)
+                .SetProperty(r => r.StatusChangedAt, (DateTime?) now)
+                .SetProperty(r => r.NotifyPlayer, false), cancel);
+
+        return changed > 0;
     }
 
     public async Task MarkFeedbackSeenAsync(Guid userId, int[] ids, CancellationToken cancel = default)

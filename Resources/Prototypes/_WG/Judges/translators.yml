@@ -1,0 +1,179 @@
+# Handheld translators a judge can start with. They come without a cell, so each brings one.
+
+- type: loadoutGroup
+  id: WGJudgeTranslators
+  name: loadout-group-wg-judge-translators
+  minLimit: 0
+  maxLimit: 2
+  loadouts:
+  - WGLoadoutTranslatorAzaziba
+  - WGLoadoutTranslatorBubblish
+  - WGLoadoutTranslatorCanilunzt
+  - WGLoadoutTranslatorChittin
+  - WGLoadoutTranslatorDraconic
+  - WGLoadoutTranslatorFelyaic
+  - WGLoadoutTranslatorMarish
+  - WGLoadoutTranslatorMoffic
+  - WGLoadoutTranslatorNekomimetic
+  - WGLoadoutTranslatorNewKinPidgin
+  - WGLoadoutTranslatorNovaCygniClassical
+  - WGLoadoutTranslatorNovuNederic
+  - WGLoadoutTranslatorRootSpeak
+  - WGLoadoutTranslatorScratch
+  - WGLoadoutTranslatorSiikMaas
+  - WGLoadoutTranslatorSkrellian
+  - WGLoadoutTranslatorSolCommon
+  - WGLoadoutTranslatorSqueakish
+  - WGLoadoutTranslatorValyrianStandard
+
+- type: loadout
+  id: WGLoadoutTranslatorAzaziba
+  dummyEntity: AzazibaTranslator
+  storage:
+    back:
+    - AzazibaTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorBubblish
+  dummyEntity: BubblishTranslator
+  storage:
+    back:
+    - BubblishTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorCanilunzt
+  dummyEntity: CanilunztTranslator
+  storage:
+    back:
+    - CanilunztTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorChittin
+  dummyEntity: ChittinTranslator
+  storage:
+    back:
+    - ChittinTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorDraconic
+  dummyEntity: DraconicTranslator
+  storage:
+    back:
+    - DraconicTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorFelyaic
+  dummyEntity: FelyaicTranslator
+  storage:
+    back:
+    - FelyaicTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorMarish
+  dummyEntity: MarishTranslator
+  storage:
+    back:
+    - MarishTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorMoffic
+  dummyEntity: MofficTranslator
+  storage:
+    back:
+    - MofficTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorNekomimetic
+  dummyEntity: NekomimeticTranslator
+  storage:
+    back:
+    - NekomimeticTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorNewKinPidgin
+  dummyEntity: NewKinPidginTranslator
+  storage:
+    back:
+    - NewKinPidginTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorNovaCygniClassical
+  dummyEntity: NovaCygniClassicalTranslator
+  storage:
+    back:
+    - NovaCygniClassicalTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorNovuNederic
+  dummyEntity: NovuNedericTranslator
+  storage:
+    back:
+    - NovuNedericTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorRootSpeak
+  dummyEntity: RootSpeakTranslator
+  storage:
+    back:
+    - RootSpeakTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorScratch
+  dummyEntity: ScratchTranslator
+  storage:
+    back:
+    - ScratchTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorSiikMaas
+  dummyEntity: SiikMaasTranslator
+  storage:
+    back:
+    - SiikMaasTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorSkrellian
+  dummyEntity: WGSkrellianTranslator
+  storage:
+    back:
+    - WGSkrellianTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorSolCommon
+  dummyEntity: SolCommonTranslator
+  storage:
+    back:
+    - SolCommonTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorSqueakish
+  dummyEntity: SqueakishTranslator
+  storage:
+    back:
+    - SqueakishTranslator
+    - PowerCellMedium
+
+- type: loadout
+  id: WGLoadoutTranslatorValyrianStandard
+  dummyEntity: ValyrianStandardTranslator
+  storage:
+    back:
+    - ValyrianStandardTranslator
+    - PowerCellMedium

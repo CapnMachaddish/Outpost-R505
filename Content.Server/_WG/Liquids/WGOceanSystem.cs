@@ -36,6 +36,12 @@ public sealed partial class WGOceanLayerComponent : Component
     /// <summary>Local centre of the landing site on both maps.</summary>
     public System.Numerics.Vector2 LandingCentre;
 
+    /// <summary>Fixed surface sea temperature in kelvin from the surface recipe, or null to follow the world's season.</summary>
+    public float? SeaTemperature;
+
+    /// <summary>Sea temperature in kelvin at trench depth and below.</summary>
+    public float DeepTemperature = WGWaterTemperature.Deep;
+
     /// <summary>Named encounter grids on both layers.</summary>
     public readonly Dictionary<string, EntityUid> Sites = new();
 }
@@ -102,6 +108,8 @@ public sealed partial class WGOceanSystem : EntitySystem
         ocean.IslandOffsets = floor.IslandOffsets = args.Surface.IslandOffsets;
         floor.Other = args.Ground;
         floor.Submerged = true;
+        ocean.SeaTemperature = floor.SeaTemperature = args.Surface.SeaTemperature;
+        ocean.DeepTemperature = floor.DeepTemperature = args.Surface.DeepSeaTemperature;
         args.Lower.Add(below);
     }
 

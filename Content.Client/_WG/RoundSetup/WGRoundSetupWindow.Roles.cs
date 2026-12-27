@@ -3,6 +3,7 @@ using Content.Client.Players.PlayTimeTracking;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._WG.RoundSetup;
@@ -44,6 +45,9 @@ public sealed partial class WGRoundSetupWindow
             return;
         }
         var jobs = lobby.Host == member.UserId && lobby.Scenario != WGRoundScenario.FactionShip ? state.RoleJobs : state.Jobs;
+        // The leader can be the ship's AI, which isn't among the openings they can offer until the ship has a core.
+        if (lobby.Host == member.UserId && lobby.Scenario == WGRoundScenario.Ship && !jobs.Any(job => job.Id == WGShipAiRules.Job))
+            jobs = jobs.Append(new WGRoundSetupJob(WGShipAiRules.Job, null, string.Empty)).ToArray();
         var selected = Array.FindIndex(jobs, job => job.Id == member.Job && job.Station == member.Station);
         var picker = new WGRoundSetupOptionButton
         {
@@ -86,13 +90,15 @@ public sealed partial class WGRoundSetupWindow
             _body.AddChild(Description("faction-rank-help"));
         _body.AddChild(Heading("personal-job"));
         _body.AddChild(picker);
+        if (member.Job == WGShipAiRules.Job)
+            _body.AddChild(Description("ai-limits"));
     }
 
     private string JobChoice(WGRoundSetupJob job) => string.IsNullOrEmpty(job.StationName)
         ? JobName(job.Id) : Text("job-station", ("job", JobName(job.Id)), ("station", job.StationName));
 
     /// <summary>Shows advertised slots and remembers the visitor's requested role.</summary>
-    private bool BuildBrowseRoles(BoxContainer content, WGRoundSetupLobby lobby, bool available)
+    private bool BuildBrowseRoles(BoxContainer content, WGRoundSetupLobby lobby, bool available, string noRoles)
     {
         content.AddChild(Heading("roles"));
         foreach (var role in lobby.Roles)
@@ -100,7 +106,7 @@ public sealed partial class WGRoundSetupWindow
         var choices = lobby.Roles.Where(role => role.CanSelect).ToArray();
         if (choices.Length == 0)
         {
-            content.AddChild(Description("no-roles"));
+            content.AddChild(Description(noRoles));
             _browsedRoles.Remove(lobby.Id);
             return false;
         }
@@ -155,6 +161,8 @@ public sealed partial class WGRoundSetupWindow
         };
         _body.AddChild(Heading("roles"));
         _body.AddChild(selector);
+        if (member.Job == WGShipAiRules.Job)
+            _body.AddChild(Description("ai-limits"));
     }
 
     /// <summary>Lets hosts name openings, choose their underlying job and set reserved slot capacity.</summary>
@@ -252,21 +260,28 @@ public sealed partial class WGRoundSetupWindow
             selector.SelectId(Math.Max(0, jobs.FindIndex(job => job == draft.Job)));
             draft.Job = jobs[selector.SelectedId];
         }
+        var capacity = new SpinBox
+        {
+            IsValid = value => IsOneCore(draft) ? value == 1 : value >= Math.Max(1, occupied) && value <= WGRoundSetupPolicy.MaximumMembers,
+        };
+        capacity.InitDefaultButtons();
+        ShowCapacity(capacity, draft, occupied);
         selector.OnItemSelected += args =>
         {
             selector.SelectId(args.Id);
             draft.Job = jobs[args.Id];
             draft.Dirty = true;
+            ShowCapacity(capacity, draft, occupied);
         };
         content.AddChild(Heading("role-job"));
         content.AddChild(selector);
-        var capacity = new SpinBox
+        capacity.ValueChanged += args =>
         {
-            IsValid = value => value >= Math.Max(1, occupied) && value <= WGRoundSetupPolicy.MaximumMembers,
-            Value = Math.Max(Math.Max(1, occupied), draft.Capacity),
+            if (IsOneCore(draft))
+                return;
+            draft.Capacity = args.Value;
+            draft.Dirty = true;
         };
-        capacity.InitDefaultButtons();
-        capacity.ValueChanged += args => { draft.Capacity = args.Value; draft.Dirty = true; };
         var save = Button(role == null ? "role-add" : "role-save", () =>
         {
             if (draft.Job is not { } job)
@@ -291,8 +306,21 @@ public sealed partial class WGRoundSetupWindow
                 RoleId = role.Id,
             }), occupied > 0, "role-occupied-help"));
         content.AddChild(actions);
+        if (role?.Job == WGShipAiRules.Job)
+            content.AddChild(Description("ai-opening-help"));
         if (occupied > 0)
             content.AddChild(Description(spawned ? "role-spawned-help" : "role-occupied-help"));
         return Panel(content);
+    }
+
+    /// <summary>Whether an opening is for the ship's AI. A ship has one core, so that opening has one place.</summary>
+    private static bool IsOneCore(RoleDraft draft) => draft.Job?.Id == WGShipAiRules.Job;
+
+    /// <summary>Shows an opening's places, fixed at one for the ship's AI. The number set for another job is kept.</summary>
+    private static void ShowCapacity(SpinBox capacity, RoleDraft draft, int occupied)
+    {
+        var oneCore = IsOneCore(draft);
+        capacity.LineEditDisabled = oneCore;
+        capacity.OverrideValue(oneCore ? 1 : Math.Max(Math.Max(1, occupied), draft.Capacity));
     }
 }

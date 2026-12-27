@@ -20,6 +20,12 @@
 
   A body only counts as small below 85% of normal bulk, about 92% on both sliders, so a slightly slim build is ordinary. Below that, the effects grow smoothly down to the smallest slider size. A small body eats, drinks and burns jetpack fuel up to 12.5% less, accelerates and brakes more nimbly, climbs and crawls through vents faster, steps more quietly, slips and falls more softly and is a smaller target. Bulky gear and dragged crates slow it up to 10% more, and it is a little easier to shove. It keeps its species' toughness, blood, stamina and stomach.
 
+  ## Density
+
+  The Density slider sets how heavy you are for your size, from 80% to 120%. It changes your mass by that much. A dense body eats and drinks up to 10% more, takes up to 6% longer to climb, steps louder, slips a little faster, falls a little harder and is harder to drag. Wind and blasts move it less. A light body gets the opposite.
+
+  Density never changes your looks, target size, toughness, stamina, reach, speed, gear slowdown or how well you shove and break grabs. Those follow height and width.
+
   ## Getting Around
 
   Heavy bodies accelerate and brake a little more slowly and make deeper, louder footsteps and landing sounds. Wading and carrying patients cost stamina. A powered modsuit helps with the load.

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Farming;
+using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Temperature.Systems;
 using Content.Shared._WG.Cooking;
@@ -73,6 +74,10 @@ public sealed partial class WGWellFedComponent : Component
     public TimeSpan Until;
 }
 
+/// <summary>Raised on a dish that was just finished. Cancelled, it does its eater no more good than plain food.</summary>
+[ByRefEvent]
+public record struct WGMealTakenEvent(EntityUid Eater, bool Cancelled = false);
+
 /// <summary>Meal buffs.</summary>
 public sealed partial class WGMealSystem : EntitySystem
 {
@@ -142,12 +147,20 @@ public sealed partial class WGMealSystem : EntitySystem
     private void OnEaten(Entity<WGMealComponent> ent, ref AfterFullyEatenEvent args)
     {
         var eater = ent.Comp.Eater ?? args.User;
+        var taken = new WGMealTakenEvent(eater);
+        RaiseLocalEvent(ent, ref taken);
+        if (taken.Cancelled)
+            return;
+
         // Spoon-fed to someone lying down, it stays with them half as long again.
         var minutes = ent.Comp.Tended ? ent.Comp.Minutes * 1.5f : ent.Comp.Minutes;
         Give(eater, ent.Comp.Traits, Strength(ent), minutes, popup: true);
         AteHomeCooking(eater);
         if (ent.Comp.Plated > 0f)
             AddComfort(eater, PlatedComfort * ent.Comp.Plated);
+
+        var finished = new WGDishFinishedEvent(eater, ent.Comp.Traits, minutes);
+        RaiseLocalEvent(eater, ref finished, true);
     }
 
     private void OnBuffEvent(ref WGMealBuffEvent args)
@@ -308,13 +321,13 @@ public sealed partial class WGMealSystem : EntitySystem
                 case WGMealTrait.Cooling:
                     if (TryComp<TemperatureComponent>(uid, out var temp))
                     {
-                        var target = 310.15f; // normal body temperature
+                        var target = NormalTemperature(uid);
                         var cold = temp.CurrentTemperature < target - 2f;
                         var hot = temp.CurrentTemperature > target + 2f;
                         if (trait == WGMealTrait.Warming && cold)
-                            _temperature.ForceChangeTemperature(uid, temp.CurrentTemperature + 0.6f * s, temp);
+                            _temperature.ForceChangeTemperature(uid, MathF.Min(target, temp.CurrentTemperature + 0.6f * s), temp);
                         else if (trait == WGMealTrait.Cooling && hot)
-                            _temperature.ForceChangeTemperature(uid, temp.CurrentTemperature - 0.6f * s, temp);
+                            _temperature.ForceChangeTemperature(uid, MathF.Max(target, temp.CurrentTemperature - 0.6f * s), temp);
                     }
                     break;
                 default:
@@ -322,6 +335,12 @@ public sealed partial class WGMealSystem : EntitySystem
                     break;
             }
         }
+    }
+
+    /// <summary>The temperature a body keeps itself at, which a warming or cooling meal brings it back to. An Avali's is below freezing.</summary>
+    public float NormalTemperature(EntityUid uid)
+    {
+        return TryComp<ThermalRegulatorComponent>(uid, out var regulator) ? regulator.NormalBodyTemperature : 310.15f;
     }
 
     private void OnRefreshSpeed(Entity<WGWellFedComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
@@ -340,7 +359,7 @@ public sealed partial class WGMealSystem : EntitySystem
     }
 
     /// <summary>Whether the item sits in a fridge or freezer of some kind.</summary>
-    private bool InFridge(EntityUid uid)
+    public bool InFridge(EntityUid uid)
     {
         if (!_containers.TryGetContainingContainer(uid, out var container))
             return false;

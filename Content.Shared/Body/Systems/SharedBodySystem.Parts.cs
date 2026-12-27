@@ -78,6 +78,11 @@ public partial class SharedBodySystem
         if (!partEnt.Comp.CanEnable && args.Enabled)
             return;
 
+        // WOLFGATE(Wolfmed) START: only the end of an EMP brings a shorted limb back; its own shock damage did so at once
+        if (args.Enabled && TryComp(partEnt, out Content.Shared._Shitmed.Cybernetics.CyberneticsComponent? wgCybernetics) && wgCybernetics.Disabled)
+            return;
+        // WOLFGATE END
+
         partEnt.Comp.Enabled = args.Enabled;
 
         if (args.Enabled)
@@ -233,6 +238,7 @@ public partial class SharedBodySystem
     // Shitmed Change End
     private void OnBodyPartInserted(Entity<BodyPartComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         // Body part inserted into another body part.
         var insertedUid = args.Entity;
         var slotId = args.Container.ID;
@@ -255,6 +261,7 @@ public partial class SharedBodySystem
 
     private void OnBodyPartRemoved(Entity<BodyPartComponent> ent, ref EntRemovedFromContainerMessage args)
     {
+        WGDropKeptOrgans(ent); // WOLFGATE(Performance): the kept organ list is out of date
         // Body part removed from another body part.
         if (WgCuttingLoose) // WOLFGATE(Augments): a part cut loose for an augment isn't lost
             return;

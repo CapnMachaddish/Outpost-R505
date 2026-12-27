@@ -5,13 +5,18 @@ Says what the server's entities are, so a count that climbs through a round can 
 `WGEntityCensusSystem` counts every entity every `wg.census.interval` seconds (300; 0 turns it off), spending at most
 `wg.census.budget_ms` (0.5) a tick, so a count of 800,000 takes a few seconds of ticks and no hitch. Each entity is
 filed by where it is (`WGCensusKind`: station, player ship, NPC ship, asteroid, other grid, planet, loose in space,
-nullspace) and whether it is paused. Prototypes are counted as entities come and go (`Flow`, below), so a census takes
+nullspace) and whether it is paused. `Planet` is a world's own ground and what stands on it: terrain, sites and roads. A
+grid standing on that ground is `PlayerShipOnPlanet`, `NpcShipOnPlanet` or `OtherGridOnPlanet` (camps, wrecks, debris).
+Until 26 December 2026 `Planet` held those grids too: add the three to it to compare with an older figure. A hull in a
+world's air or orbit, and a city's upper levels, stand on no ground and are filed as they would be in space. Prototypes are counted as entities come and go (`Flow`, below), so a census takes
 those counts as they are, with how many of each prototype spawned and were deleted since the one before.
 
 - Gauges: `wg_entities{kind, state}`, `wg_entities_prototype{prototype}` and
   `wg_entities_spawned_per_minute{prototype}` (the top 40 of each).
-- Log: two `Entity census` lines per count, the totals by place and the 15 prototypes spawned most.
-- Console: `wg_entcensus [now] [rows]` (Debug flag) prints the last count: place, prototypes, largest grids, spawns.
+- Log: two `Entity census` lines per count, the totals by place and the 15 prototypes spawned most, and once an hour
+  the eight largest maps, such as a world's ground or cavern, with how much of each is paused.
+- Console: `wg_entcensus [now] [rows]` (Debug flag) prints the last count: place, prototypes, largest grids, up to 20
+  maps by name with what is active and paused, and spawns.
   `now` counts everything in one tick.
 
 `WGAudioCensusSystem` splits the sound entities (`Audio`, the prototype spawned most) by sound file over the same

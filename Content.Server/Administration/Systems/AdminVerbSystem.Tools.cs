@@ -285,7 +285,7 @@ public sealed partial class AdminVerbSystem
                 Text = "Refill Internals Oxygen",
                 Category = VerbCategory.Tricks,
                 Icon = new SpriteSpecifier.Rsi(new("/Textures/Objects/Tanks/oxygen.rsi"), "icon"),
-                Act = () => RefillEquippedTanks(args.User, Gas.Oxygen),
+                Act = () => RefillEquippedTanks(args.Target, Gas.Oxygen), // WOLFGATE(PlayerPanel): the tanks of the one it is used on, not of the staff member
                 Impact = LogImpact.Extreme,
                 Message = Loc.GetString("admin-trick-internals-refill-oxygen-description"),
                 Priority = (int)TricksVerbPriorities.RefillOxygen,
@@ -297,7 +297,7 @@ public sealed partial class AdminVerbSystem
                 Text = "Refill Internals Nitrogen",
                 Category = VerbCategory.Tricks,
                 Icon = new SpriteSpecifier.Rsi(new("/Textures/Objects/Tanks/red.rsi"), "icon"),
-                Act = () => RefillEquippedTanks(args.User, Gas.Nitrogen),
+                Act = () => RefillEquippedTanks(args.Target, Gas.Nitrogen), // WOLFGATE(PlayerPanel): the tanks of the one it is used on, not of the staff member
                 Impact = LogImpact.Extreme,
                 Message = Loc.GetString("admin-trick-internals-refill-nitrogen-description"),
                 Priority = (int)TricksVerbPriorities.RefillNitrogen,
@@ -309,7 +309,7 @@ public sealed partial class AdminVerbSystem
                 Text = "Refill Internals Plasma",
                 Category = VerbCategory.Tricks,
                 Icon = new SpriteSpecifier.Rsi(new("/Textures/Objects/Tanks/plasma.rsi"), "icon"),
-                Act = () => RefillEquippedTanks(args.User, Gas.Plasma),
+                Act = () => RefillEquippedTanks(args.Target, Gas.Plasma), // WOLFGATE(PlayerPanel): the tanks of the one it is used on, not of the staff member
                 Impact = LogImpact.Extreme,
                 Message = Loc.GetString("admin-trick-internals-refill-plasma-description"),
                 Priority = (int)TricksVerbPriorities.RefillPlasma,

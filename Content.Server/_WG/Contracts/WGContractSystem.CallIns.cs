@@ -5,6 +5,7 @@ using Content.Server._WG.ShipCommand;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Contracts;
 using Content.Shared._WG.Drydock;
 using Content.Shared.Database;
@@ -25,6 +26,7 @@ public sealed partial class WGContractSystem
     [Dependency] private WGTradeMarketSystem _market = default!;
     [Dependency] private WGMarketCartridgeSystem _marketApp = default!;
     [Dependency] private WGPlanetWarrantSystem _warrants = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
     [Dependency] private Content.Server._NF.Shipyard.Systems.ShipyardSystem _shipyard = default!;
 
     /// <summary>How far from the caller a supply pod lands, in tiles.</summary>
@@ -165,6 +167,7 @@ public sealed partial class WGContractSystem
 
         var contractor = callIn.Contractor.Id;
         var price = CallInPrice(holder, callIn);
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Contract, Loc.GetString(callIn.Name));
         if (price > 0 && !_bank.TryBankWithdraw(mob, price))
             return Loc.GetString("wg-contract-callin-locked-thalers", ("pay", price));
 
@@ -472,6 +475,7 @@ public sealed partial class WGContractSystem
     /// <summary>Everything in a lent thing's containers, however deep, as it was lent.</summary>
     private void CollectLentParts(EntityUid uid, HashSet<EntityUid> parts)
     {
+        _lazyParts.Make(uid);
         if (!TryComp<ContainerManagerComponent>(uid, out var manager))
             return;
 

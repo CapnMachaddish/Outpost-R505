@@ -56,6 +56,44 @@
     maxConnections: 8
     maxCapacity: 2000
   - type: WGHullBond # WOLFGATE(HullBond): an ammo loader only bolts down on its first hull
+  # WOLFGATE(MachineMagnet) START: a switchable magnet for loose ship ammunition
+  - type: WGMachineMagnet
+    whitelist:
+      tags:
+      - Magazine20mm
+      - 20mmCartridge
+      - Magazine30mm
+      - 30mmCartridge
+      - Magazine35mm
+      - 35mmCartridge
+      - Magazine57mm
+      - 57mmCartridge
+      - Magazine90mm
+      - 90mmCartridge
+      - 120mmCartridge
+      - Magazine140mm
+      - 140mmCartridge
+      - 220mmCartridge
+      - 255mmCartridge
+      - 150mmShell
+      - R300Shell
+      - CharonSlug
+      - VanykCartridge
+      - VanykCartridgeUnguided
+      - VanykMagazine
+      - MissileCartridge50mm
+      - MissileMagazine50mm
+      - TovekCartridge
+      - Asm220Torpedo
+      - SandboxCruiseMissiles
+      - LightFighterOrdinance
+      - VanquisherMagazine
+      - MissileCartridge250mm
+      - PaladinMagazine
+      - SunnyCartridge
+      - SunnyMagazine
+      - WGHowitzerShell
+  # WOLFGATE END
   - type: ActivatableUI
     key: enum.AmmoLoaderUiKey.Key
   - type: ActivatableUIRequiresPower

@@ -196,6 +196,8 @@ public sealed class ShipyardTest
                     if (!filled || mapped.Contains(ent))
                         price += Appraise(ent, mapped);
                 }
+
+                price = entMan.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
 
             return price;

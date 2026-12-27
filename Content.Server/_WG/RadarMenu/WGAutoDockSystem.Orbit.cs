@@ -59,6 +59,8 @@ public sealed partial class WGAutoDockSystem
             return false;
         }
 
+        EndStation(console);
+
         // A new trip replaces a docking.
         if (HasComp<WGAutoDockComponent>(console))
         {

@@ -34,6 +34,7 @@ public sealed class XenoGooRewardTest
         var em = server.EntMan;
         var rewards = server.System<WGXenoGooRewardSystem>();
         var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        var clientPrefs = pair.Client.ResolveDependency<IClientPreferencesManager>();
         var afk = server.ResolveDependency<IAfkManager>();
         var initial = HumanoidCharacterProfile.DefaultWithSpecies("Human");
         HumanoidCharacterProfile Stored(int slot) => (HumanoidCharacterProfile) prefs.GetPreferences(user).Characters[slot];
@@ -46,6 +47,12 @@ public sealed class XenoGooRewardTest
             await task!;
             // Process each profile refresh before simulating the next reward interval.
             await pair.RunTicksSync(3);
+        }
+
+        async Task Select(int slot)
+        {
+            await pair.Client.WaitPost(() => clientPrefs.SelectCharacter(slot));
+            await PoolManager.WaitUntil(server, () => prefs.GetPreferences(user).SelectedCharacterIndex == slot, 300);
         }
 
         Task Play(int seconds) => Persist(() => rewards.Sample(session, seconds));
@@ -83,6 +90,9 @@ public sealed class XenoGooRewardTest
         Assert.That(Stored(0).BankedGoo, Is.Zero);
 
         await Persist(() => prefs.SetProfile(user, 1, initial.WithName("Alex Morgan").WithBioAugments("", 12)));
+        await server.WaitPost(() => prefs.ResendPreferences(user));
+        await pair.RunTicksSync(5);
+        await Select(1);
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(session, drone));
         await Play(1);
         Assert.That(Stored(0).BankedGoo, Is.EqualTo(5));
@@ -106,6 +116,7 @@ public sealed class XenoGooRewardTest
         Assert.That(Stored(0).BankedGoo, Is.EqualTo(150));
         Assert.That(Stored(0).BankedIchor, Is.EqualTo(250));
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(session, null));
+        await Select(0);
         await pair.CleanReturnAsync();
     }
 }

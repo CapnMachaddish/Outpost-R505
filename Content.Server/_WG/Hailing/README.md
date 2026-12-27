@@ -116,6 +116,7 @@ A station with a shuttle console should get `PreventPilot` so it can't be flown.
 
 - [`Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.Npc.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailingTest.Npc.cs)
+- [`Content.IntegrationTests/Tests/_WG/Hailing/HailScreenHologramTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Hailing/HailScreenHologramTest.cs)
 
 ### Localization
 

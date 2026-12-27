@@ -8,12 +8,15 @@ namespace Content.Client._WG.Humanoid;
 
 /// <summary>
 /// One species in the species tab: a small full-body preview, the name, a few key facts, and a button to
-/// its guidebook page. Fixed size, so a grid of them lines up whatever the summary length.
+/// its guidebook page. All are the same size, except that a summary too long for it makes its card taller, and the
+/// grid gives that row the height.
 /// </summary>
 public sealed class WolfgateSpeciesCard : ContainerButton
 {
     public const float CardWidth = 296f;
-    public const float CardHeight = 124f;
+
+    /// <summary>The height of a card, unless its summary needs more. Four lines fit at every UI scale from 0.5.</summary>
+    public const float CardHeight = 132f;
 
     private const float PreviewSize = 72f;
     private const float Padding = 12f;
@@ -26,8 +29,10 @@ public sealed class WolfgateSpeciesCard : ContainerButton
     {
         AddStyleClass(WolfgateMarkingTile.StyleClassTile);
         ToggleMode = true;
-        SetSize = new Vector2(CardWidth, CardHeight);
-        // A summary longer than the card would otherwise bleed over the card below it.
+        SetWidth = CardWidth;
+        // Fonts round to whole pixels, so how many lines a summary takes depends on the UI scale.
+        MinHeight = CardHeight;
+        // A sprite wider than the card would otherwise bleed over the next one.
         RectClipContent = true;
 
         var name = new Label

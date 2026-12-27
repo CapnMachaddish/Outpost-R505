@@ -128,7 +128,7 @@ public sealed partial class WoundBleedingSystem
         bleeding.NaturalClotting >= bleeding.BaseRate && _wounds.RemoveWound((uid, wound));
 
     /// <summary>Whether a topical's bloodloss modifier is allowed to eat this wound's bleeding severity.</summary>
-    private bool AllowsTopicalBleedReduction(Entity<WoundComponent> wound) =>
+    public bool AllowsTopicalBleedReduction(Entity<WoundComponent> wound) =>
         !_traits.TryGetBehavior(wound.AsNullable(), out WolfmedArterialBleedBehavior behavior) ||
         behavior.TopicalsReduceBleeding;
 

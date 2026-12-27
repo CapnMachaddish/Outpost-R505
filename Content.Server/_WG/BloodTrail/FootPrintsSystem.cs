@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Atmos.Components;
 using Content.Server.Decals;
+using Content.Shared._WG.BloodTrail;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Liquids;
 using Content.Shared.Decals;
@@ -163,7 +164,7 @@ public sealed partial class FootPrintsSystem : EntitySystem
     /// <summary>The footprint a walking mob leaves, or null for one with no feet to speak of.</summary>
     private ProtoId<DecalPrototype>? PickStep(Entity<FootPrintsComponent> ent)
     {
-        if (!_humanoidQuery.HasComp(ent))
+        if (!_humanoidQuery.TryComp(ent, out var humanoid))
             return null;
 
         if (_inventory.TryGetSlotEntity(ent, SuitSlot, out var suit) && _pressureQuery.HasComp(suit))
@@ -171,6 +172,9 @@ public sealed partial class FootPrintsSystem : EntitySystem
 
         if (_inventory.TryGetSlotEntity(ent, ShoesSlot, out _))
             return ent.Comp.ShoesDecal;
+
+        if (WGPawPrints.HasPaws(humanoid))
+            return ent.Comp.PawDecal;
 
         return ent.Comp.RightStep ? ent.Comp.RightBareDecal : ent.Comp.LeftBareDecal;
     }
@@ -190,6 +194,7 @@ public sealed partial class FootPrintsSystem : EntitySystem
     {
         return decal == comp.LeftBareDecal.Id
                || decal == comp.RightBareDecal.Id
+               || decal == comp.PawDecal.Id
                || decal == comp.ShoesDecal.Id
                || decal == comp.SuitDecal.Id
                || comp.DraggingDecals.Contains(decal);

@@ -91,6 +91,12 @@ namespace Content.Server.Pointing.EntitySystems
                     continue;
                 }
 
+                // WOLFGATE(GhostHide) START: a line that names somebody isn't for the ghosts that hid them
+                var wgHides = EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>();
+                if (wgHides.Hides(viewer.UserId, source) || wgHides.Hides(viewer.UserId, pointed))
+                    continue;
+                // WOLFGATE END
+
                 var message = viewerEntity == source
                     ? selfMessage
                     : viewerEntity == pointed && viewerPointedAtMessage != null

@@ -7,6 +7,9 @@ and a tower-cap log, at 200, is 10 minutes), and paper and books by tag; it hold
 takes no more. A lit flame (a lighter, a torch, a welder) lights a fire that has fuel; with none there is nothing to
 burn. Examining it says whether it burns well, burns low, or is out and what it needs.
 
+Raw meat held over a lit bonfire cooks in 8 seconds (`WGCampfireCooking`). It becomes whatever the meat's own cooking
+graph makes of it with heat, so a new meat that cooks on a grill cooks here too, and it goes back in the cook's hand. Hunted game takes the Cooking module's frying recipe.
+
 A fire that is out gives no warmth (`EntityRadiusHeaterSystem.IsActive` asks), so it neither warms bodies nor melts
 snow, its light and crackle go off, it stops lighting things (`AlwaysHot`), and its sprite shows the burnt logs
 (`WGBonfireVisuals.Lit`, drawn by a `GenericVisualizer`). `LegionnaireBonfire` (lava-world decor) and the cavern camp's
@@ -24,14 +27,19 @@ Entry points: `WGBonfireFuelSystem.AddFuel`, `SetLit`, `FuelOf`.
 
 - [`Content.Server/_WG/Bonfires/WGBonfireFuelComponent.cs`](WGBonfireFuelComponent.cs)
 - [`Content.Server/_WG/Bonfires/WGBonfireFuelSystem.cs`](WGBonfireFuelSystem.cs)
+- [`Content.Server/_WG/Bonfires/WGBonfireKindlingComponent.cs`](WGBonfireKindlingComponent.cs)
+- [`Content.Server/_WG/Bonfires/WGCampfireCookingComponent.cs`](WGCampfireCookingComponent.cs)
+- [`Content.Server/_WG/Bonfires/WGCampfireCookingSystem.cs`](WGCampfireCookingSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Bonfires/WGBonfireVisuals.cs`](../../../Content.Shared/_WG/Bonfires/WGBonfireVisuals.cs)
+- [`Content.Shared/_WG/Bonfires/WGCampfireCookDoAfterEvent.cs`](../../../Content.Shared/_WG/Bonfires/WGCampfireCookDoAfterEvent.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Bonfires/BonfireFuelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Bonfires/BonfireFuelTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Bonfires/CampfireCookingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Bonfires/CampfireCookingTest.cs)
 
 ### Localization
 

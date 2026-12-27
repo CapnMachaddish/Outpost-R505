@@ -146,7 +146,7 @@ public sealed partial class CharacterStudioWindow
         {
             if (!StudioBody.CanMerge(body, _pick.Id))
             {
-                reason = Loc.GetString("wg-character-studio-reason-merge-part");
+                reason = Loc.GetString(part.Visor ? "wg-visor-studio-reason-merge" : "wg-character-studio-reason-merge-part", VisorName); // WOLFGATE(RaceProtogen): a visor stays a part
             }
             else
             {
@@ -168,7 +168,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>The marking a marking is drawn right over: the last one before it in the list that goes in the same place.</summary>
     private StudioMarking? MarkingUnder(StudioMarking marking)
     {
-        return _doc.Markings.TakeWhile(other => other.Key != marking.Key).LastOrDefault(other => other.Placement == marking.Placement);
+        return _doc.Markings.TakeWhile(other => other.Key != marking.Key).LastOrDefault(other => other.Placement == marking.Placement && other.Sides == marking.Sides);
     }
 
     /// <summary>Draws the picked layer into the one under it and takes it away: a marking into the one before it, a part into the one it is attached to.</summary>
@@ -278,8 +278,15 @@ public sealed partial class CharacterStudioWindow
             if (BodyRigRules.Can(part, BodyRigAbility.Moves))
                 chips.Add(Loc.GetString("wg-character-studio-chip-moves"));
 
+            if (BodyRigRules.Can(part, BodyRigAbility.Wing))
+                chips.Add(Loc.GetString("wg-character-studio-chip-wing"));
+
             if (part.Mount.Length > 0)
                 chips.Add(Loc.GetString("wg-character-studio-chip-mount"));
+
+            // WOLFGATE(RaceProtogen)
+            if (part.Visor)
+                chips.Add(Loc.GetString("wg-visor-studio-chip", VisorName));
 
             if (part.Depth[Facing] != BodyRigDepth.Body)
                 chips.Add(Loc.GetString($"wg-character-studio-chip-{part.Depth[Facing].ToString().ToLowerInvariant()}"));

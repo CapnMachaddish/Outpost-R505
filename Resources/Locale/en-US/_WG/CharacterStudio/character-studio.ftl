@@ -12,7 +12,7 @@ wg-character-studio-shared-tooltip = Show this item for all your characters when
 wg-character-studio-delete = Delete
 wg-character-studio-delete-tooltip = Remove this item from your library. If it's open in the studio, you can keep editing it.
 wg-character-studio-save = Save
-wg-character-studio-save-tooltip = Update the library copy and apply the changes if your character is wearing it.
+wg-character-studio-save-tooltip = Update the library copy and apply the changes if your character is wearing it. Organs are always applied.
 wg-character-studio-save-new = Save as new
 wg-character-studio-save-new-tooltip = Save a separate copy of the body or selected marking. The original stays in your library.
 wg-character-studio-reason-save-new = Select a marking, or make a custom body.
@@ -93,7 +93,7 @@ wg-character-studio-brush-size = { $size } px
 wg-character-studio-brush-smaller = Smaller brush (-)
 wg-character-studio-brush-larger = Larger brush (=)
 wg-character-studio-brush-tooltip = Set the pencil, eraser and glow brush width in pixels with - and =. Fill is unaffected.
-wg-character-studio-merge = Merge down
+wg-character-studio-merge = Merge Down
 wg-character-studio-merge-tooltip = Draw the selected layer onto the one under it.
 wg-character-studio-merge-marking-tooltip = Draw this marking onto { $name } and take it off the list. Saved copies stay in your library.
 wg-character-studio-merge-part-tooltip = Draw this part onto { $name }, the part it's attached to. It then wears that part's clothing.
@@ -271,13 +271,13 @@ wg-character-studio-tint-custom = Custom color
 wg-character-studio-tint-colour = Custom color
 wg-character-studio-mount = Gear mount
 wg-character-studio-mount-none = None
-wg-character-studio-mount-tooltip = Add a slot for special gear. Losing this part drops the gear.
+wg-character-studio-mount-tooltip = Add a slot for special gear, or a pocket. Losing this part drops what it holds.
 wg-character-studio-mount-place = Position...
 wg-character-studio-mount-place-tooltip = Set the position of the gear in Anchors mode.
 wg-character-studio-reason-always-holds = A hand always holds items.
 wg-character-studio-reason-always-moves = A leg always supports the body.
 wg-character-studio-reason-kind = Not available for a decoration, the torso or the head.
-wg-character-studio-reason-max-holds = A maximum of { $max } parts can hold items.
+wg-character-studio-reason-max-holds = A maximum of { $max } parts can hold items. Pockets count too.
 wg-character-studio-reason-max-mounts = { $max ->
     [0] Gear mounts are off on this server.
     [one] Only 1 part can have a gear mount.
@@ -477,7 +477,7 @@ wg-character-studio-task-torso-none = Set one part as the torso
 wg-character-studio-task-torsos = { $part }: only one part can be the torso
 wg-character-studio-task-heads = { $part }: only one part can be the head
 wg-character-studio-task-segments = { $part }: a maximum of { $number } parts can be body segments
-wg-character-studio-task-holders = { $part }: a maximum of { $number } parts can hold items
+wg-character-studio-task-holders = { $part }: a maximum of { $number } parts can hold items, pockets included
 wg-character-studio-task-movers = { $part }: a maximum of { $number } parts can support the body
 wg-character-studio-task-mounts = { $part }: a maximum of { $number } parts can have a gear mount
 wg-character-studio-task-core = { $part }: attach the torso and the head only to each other, to a decoration, or to a body segment without abilities

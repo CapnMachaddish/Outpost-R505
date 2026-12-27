@@ -264,8 +264,16 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
             organEffectComp.Active.TryAdd(name, data);
     }
 
-    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args) =>
+    // WOLFGATE(Augments) START: an unused one says how to use it, as clicking it straps you to it
+    // private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args) =>
+    //     args.PushMarkup(ent.Comp.Used ? Loc.GetString("gun-cartridge-spent") : Loc.GetString("gun-cartridge-unspent")); // Yes gun locale, and?
+    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args)
+    {
         args.PushMarkup(ent.Comp.Used ? Loc.GetString("gun-cartridge-spent") : Loc.GetString("gun-cartridge-unspent")); // Yes gun locale, and?
+        if (!ent.Comp.Used)
+            args.PushMarkup(Loc.GetString("wg-autosurgeon-how-to"));
+    }
+    // WOLFGATE END
 
     private ComponentRegistry? AddComponents(EntityUid ent, ComponentRegistry? comps) // Returns actually added components
     {

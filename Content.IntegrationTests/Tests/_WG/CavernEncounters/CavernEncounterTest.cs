@@ -651,7 +651,7 @@ public sealed class CavernEncounterTest
         return map;
     }
 
-    /// <summary>Spesos lying within a range of an entity, or in its hands.</summary>
+    /// <summary>Thalers lying within a range of an entity, or in its hands.</summary>
     private static int CashNear(IEntityManager entMan, EntityUid uid, float range)
     {
         var lookup = entMan.System<EntityLookupSystem>();

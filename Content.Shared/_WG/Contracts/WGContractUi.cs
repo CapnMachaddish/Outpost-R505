@@ -60,6 +60,10 @@ public sealed class WGContractView
     /// <summary>Why it cannot be accepted, if it cannot.</summary>
     public string? Locked;
 
+    /// <summary>For a finished ship combat contract: the pay the viewer may still hand back, and the repairs it buys. 0 for none.</summary>
+    public int RepairPay;
+    public int RepairValue;
+
     /// <summary>Who holds it, for a contract a crewmate took.</summary>
     public string? Holder;
 
@@ -400,6 +404,9 @@ public enum WGContractFavour : byte
 
     /// <summary>Turns into standing with another contractor.</summary>
     Word,
+
+    /// <summary>Not a favour, and costs none: hands a finished contract's pay back for repairs.</summary>
+    Repairs,
 }
 
 /// <summary>Spends a favour on a contract by <c>Id</c>, or a <see cref="WGContractFavour.Word"/> from <c>Contractor</c> to <c>Target</c>.</summary>

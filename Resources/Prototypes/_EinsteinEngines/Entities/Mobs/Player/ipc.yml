@@ -1,6 +1,6 @@
 - type: entity
   id: MobIPC
-  parent: PlayerSiliconHumanoidBase
+  parent: [ PlayerSiliconHumanoidBase, WGIpcBody ] # WOLFGATE(RaceIpc): the live screen, readings and the rest of what only an IPC can do
   name: Urist McPositronic
   description: A positronic brain in a metal body.
   components:
@@ -59,11 +59,10 @@
   - type: LanguageKnowledge # Einstein Engines - Languages
     speaks:
     - TauCetiBasic
-    - RobotTalk
+    - Machine
     understands:
     - TauCetiBasic
-    - RobotTalk
-    - Machine # WOLFGATE(Synthetics): synths and IPCs understand each other
+    - Machine
   - type: HarpySinger
   - type: Instrument
     allowPercussion: true
@@ -202,6 +201,10 @@
   - type: WeldingHealable
   - type: WGChassisFilter # WOLFGATE(Synthetics): only contaminants stay in the chemical stream
   - type: RetroMonitorView # Mono
+  # WOLFGATE(HelmLink): can plug into a ship's helm, paid for out of its cell
+  - type: WGHelmPort
+    draw: 0.35
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
   # WOLFGATE(Synthetics) START: clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
   # The damage is every part's added up (about 940 at most on a wound host), so 250 is past a quarter of it.
   - type: DamagedSiliconAccent
@@ -214,7 +217,7 @@
 - type: entity
   save: false
   name: Urist McPositronic
-  parent: MobHumanDummy
+  parent: [ MobHumanDummy, WGIpcScreenBody ] # WOLFGATE(RaceIpc): the screen its player made shows in the creator
   id: MobIPCDummy
   categories: [ HideSpawnMenu ] # Goobstation
   description: A dummy IPC meant to be used in character setup.

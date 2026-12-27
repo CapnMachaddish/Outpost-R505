@@ -1,9 +1,17 @@
 - type: roleLoadout
   id: JobPdvBorg
+  # WOLFGATE(Cyborgs) START: a hat on the chassis
+  groups:
+  - WGBorgHat
+  # WOLFGATE END
   nameDataset: NFNamesBorg
   canCustomizeName: true
 
 - type: roleLoadout
   id: JobTsfBorg
+  # WOLFGATE(Cyborgs) START: a hat on the chassis
+  groups:
+  - WGBorgHat
+  # WOLFGATE END
   nameDataset: NFNamesBorg
   canCustomizeName: true

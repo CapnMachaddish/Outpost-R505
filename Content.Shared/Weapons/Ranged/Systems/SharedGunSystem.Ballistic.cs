@@ -33,6 +33,7 @@ public abstract partial class SharedGunSystem
         SubscribeLocalEvent<BallisticAmmoProviderComponent, AmmoFillDoAfterEvent>(OnBallisticAmmoFillDoAfter);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, UseInHandEvent>(OnBallisticUse);
         SubscribeLocalEvent<BallisticAmmoProviderComponent, EntRemovedFromContainerMessage>(OnBallisticEntRemoved); // WOLFGATE(Performance): drop stale uids
+        WgInitializeAmmoBox(); // WOLFGATE(Weapons): a box fills a bandolier
     }
 
     // WOLFGATE(Performance) START: a cartridge that left the container by other means must not stay in Entities
@@ -261,7 +262,8 @@ public abstract partial class SharedGunSystem
         Audio.PlayPredicted(component.SoundRack, uid, user);
 
         var shots = GetBallisticShots(component);
-        Cycle(uid, component, coordinates);
+        if (!WgCycleIntoHand(uid, component, user)) // WOLFGATE(Weapons): a box's round goes to a free hand
+            Cycle(uid, component, coordinates);
 
         var text = Loc.GetString(shots == 0 ? "gun-ballistic-cycled-empty" : "gun-ballistic-cycled");
 

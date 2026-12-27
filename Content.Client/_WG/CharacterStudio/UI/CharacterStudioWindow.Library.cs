@@ -3,6 +3,7 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Timer = Robust.Shared.Timing.Timer;
@@ -50,6 +51,10 @@ public sealed partial class CharacterStudioWindow
 
     private bool _saving;
     private bool _wearAfter;
+
+    /// <summary>Whether the character then has the organs picked here. They are in no library, so every Save but a copy does.</summary>
+    private bool _organsAfter;
+
     private bool _closeAfter;
     private int _retries;
 
@@ -200,7 +205,7 @@ public sealed partial class CharacterStudioWindow
 
                 foreach (var entry in markings)
                 {
-                    if (entry.Hash != marking.Hash || entry.Placement != marking.Placement || !entry.OfferedTo(_slot))
+                    if (entry.Hash != marking.Hash || entry.Placement != marking.Placement || entry.Sides != marking.Sides || !entry.OfferedTo(_slot))
                         continue;
 
                     // One that was named here keeps that name.
@@ -378,7 +383,7 @@ public sealed partial class CharacterStudioWindow
 
     #region Saving
 
-    /// <summary>Saves everything that changed, and puts it on the character.</summary>
+    /// <summary>Saves everything that changed, and puts it on the character. The organs always go on.</summary>
     /// <param name="wear">Whether the character then wears all that is open here, instead of only what it wore already.</param>
     /// <param name="close">Whether the window closes when all of it is saved.</param>
     public void Save(bool wear, bool close)
@@ -430,7 +435,7 @@ public sealed partial class CharacterStudioWindow
             _queue.Enqueue(marking.Key);
         }
 
-        StartSaving(wear, close);
+        StartSaving(wear, close, true);
     }
 
     /// <summary>
@@ -474,7 +479,7 @@ public sealed partial class CharacterStudioWindow
             return;
         }
 
-        StartSaving(false, false);
+        StartSaving(false, false, false);
     }
 
     /// <summary>Whether a save is under way, and says so when one is.</summary>
@@ -502,9 +507,10 @@ public sealed partial class CharacterStudioWindow
         SetStatus(_bodies.ErrorText(error), true);
     }
 
-    private void StartSaving(bool wear, bool close)
+    private void StartSaving(bool wear, bool close, bool organs)
     {
         _wearAfter = wear;
+        _organsAfter = organs;
         _closeAfter = close;
         _retries = 0;
         _refused = null;
@@ -573,7 +579,7 @@ public sealed partial class CharacterStudioWindow
             name = Loc.GetString("wg-character-studio-part-copied", ("name", MarkingName(marking)));
 
         _markingRequest = _markings.Save(fresh ? 0 : marking.Entry?.Id ?? 0, CustomMarkingRules.CleanName(name), marking.Placement,
-            fresh || SendsArt(marking) ? marking.Art : null, _released ? null : marking.Slot);
+            fresh || SendsArt(marking) ? marking.Art : null, _released ? null : marking.Slot, marking.Sides);
         _nextMarkingSave = _timing.RealTime + MarkingPause;
     }
 
@@ -616,10 +622,10 @@ public sealed partial class CharacterStudioWindow
             _markings.Remember(saved.Hash, sent.Art);
 
         // The character may wear the entry's own art, put on in the creator since it was opened here.
-        var worn = new CustomMarking(saved.Hash, saved.Placement);
+        var worn = saved.ToWorn();
         CustomMarking? before = sent.Worn;
         if (before == null && _freshMarking != sent.Key && sent.Entry is { } entry)
-            before = new CustomMarking(entry.Hash, entry.Placement);
+            before = entry.ToWorn();
 
         if (before is { } old && old != worn)
             _swapped[old] = worn;
@@ -706,7 +712,7 @@ public sealed partial class CharacterStudioWindow
                 if (IsEmpty(marking) || (marking.Hash ?? marking.Entry?.Hash ?? marking.Worn?.Hash) is not { } hash)
                     continue;
 
-                var put = new CustomMarking(hash, marking.Placement);
+                var put = new CustomMarking(hash, marking.Placement, marking.Sides);
                 if (!worn.Contains(put))
                     worn.Add(put);
 
@@ -729,6 +735,10 @@ public sealed partial class CharacterStudioWindow
         _swapped.Clear();
         if (!worn.SequenceEqual(character.CustomMarkings))
             OnWornChanged?.Invoke(worn);
+
+        // Not for a body that was refused, which may have the parts they go in.
+        if (_organsAfter && !_bodyRefused && !WGOrganPick.Same(_doc.Organs, character.InnateOrgans))
+            OnOrgansChanged?.Invoke(_doc.Organs.ToList());
 
         // While a body is loading, what is open isn't what will be worn.
         if (BodiesEnabled && (_loading == null || !everything))

@@ -7,6 +7,8 @@
   name: cigar
   description: "A brown roll of tobacco and... well, you're not quite sure."
   components:
+  - type: Smokable
+    inhaleAmount: 0.02 # WOLFGATE(Feedback): burns for as long as a cigarette
   - type: Sprite
     sprite: Objects/Consumable/Smokeables/Cigars/cigar.rsi
     state: unlit-icon

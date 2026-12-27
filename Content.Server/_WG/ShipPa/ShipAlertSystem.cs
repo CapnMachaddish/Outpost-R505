@@ -53,6 +53,7 @@ public sealed partial class ShipAlertSystem : EntitySystem
             subs.Event<ShipPaInternetSoundStopMessage>(OnInternetSoundStop);
             subs.Event<ShipPaPlaylistRequestMessage>(OnPlaylistRequest);
             subs.Event<ShipDistressRequestMessage>(OnDistressRequest);
+            subs.Event<ShipHornRequestMessage>(OnHornRequest);
             subs.Event<ShipPaVolumeRequestMessage>(OnVolumeRequest);
         });
 

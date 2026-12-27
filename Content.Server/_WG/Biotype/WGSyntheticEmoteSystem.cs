@@ -1,3 +1,4 @@
+using Content.Server._WG.EmoteVoices;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech.EntitySystems;
 using Content.Shared._WG.Biotype;
@@ -13,6 +14,7 @@ namespace Content.Server._WG.Biotype;
 public sealed partial class WGSyntheticEmoteSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private EmoteVoiceSystem _emoteVoice = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private static readonly ProtoId<EmoteSoundsPrototype> MachineSounds = "UnisexSilicon";
@@ -31,6 +33,6 @@ public sealed partial class WGSyntheticEmoteSystem : EntitySystem
             return;
 
         if (_prototypes.TryIndex(MachineSounds, out var sounds) && sounds.Sounds.ContainsKey(args.Emote.ID))
-            args.Handled = _chat.TryPlayEmoteSound(ent, sounds, args.Emote);
+            args.Handled = _chat.TryPlayEmoteSound(ent, sounds, args.Emote, _emoteVoice.AtPitch(ent, sounds, args.Emote.ID));
     }
 }

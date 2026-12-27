@@ -282,7 +282,14 @@ public sealed class ContractFlowTest
             Assert.That(recovery.WreckGrid, Is.Not.Null);
             var recorder = recovery.Items.Single();
             Assert.That(entMan.GetComponent<TransformComponent>(recorder).GridUid, Is.EqualTo(recovery.WreckGrid));
+
+            // The only find is not pointed out until the crew has searched long enough, and no more once it is off the site.
+            string? Bearing() => contracts.State(mob).Active.Single(c => c.Id == recovery.Id).Bearing;
+            Assert.That(Bearing(), Is.Null, "A lone find was pointed out before anyone searched for it.");
+            recovery.Searched = WGContractSystem.SearchTime;
+            Assert.That(Bearing(), Does.Contain("The last one is"), "A long search got no help.");
             xforms.SetCoordinates(recorder, new EntityCoordinates(Largest(server, colony), 1.5f, 1.5f));
+            Assert.That(Bearing(), Is.Null, "A find already taken off the site was still pointed at.");
         });
         await pair.RunTicksSync(90);
         await server.WaitAssertion(() =>

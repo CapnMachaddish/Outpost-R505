@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Cargo.Systems;
-using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Shared._WG.Augments;
 using Content.Shared.Body.Components;
@@ -24,7 +23,6 @@ namespace Content.Server._WG.Augments;
 /// </summary>
 public sealed partial class WGAugmentSystem
 {
-    [Dependency] private IServerDbManager _db = default!;
     [Dependency] private GameTicker _ticker = default!;
 
     /// <summary>Each player's last queued profile write.</summary>
@@ -194,8 +192,13 @@ public sealed partial class WGAugmentSystem
             .ThenBy(m => BodyOf(m.Part) != m.Mark.Body)
             .ToList();
 
+        // The hardware of these is gone from the character already.
+        var givenUp = _givenUp.GetValueOrDefault((new WGAugmentOwner(user, slot), id));
+        if (copies <= givenUp)
+            return false;
+
         // One that never reached a body has no mark. With none of those, it is a copy moved to this limb.
-        if (marks.Count == 0 || marks[0].Mark.Index != index && marks.Count < copies)
+        if (marks.Count == 0 || marks[0].Mark.Index != index && marks.Count + givenUp < copies)
             return true;
 
         // A dead body's hardware is the forfeit the respawn takes; selling it first would make dying cost half.
@@ -215,6 +218,7 @@ public sealed partial class WGAugmentSystem
     /// that are paid for. One whose part in its body is marked is, and becomes the character's; another character's
     /// mark is noted in <paramref name="taken"/>. Else it takes a copy the profile owns that has no mark, as one with
     /// a mark on a part elsewhere isn't there to take, or whose marked part is in another limb it was moved from.
+    /// Those in <paramref name="gone"/> were elsewhere when the body was read before, and have lost their marks since.
     /// </summary>
     private List<ProtoId<WGAugmentPrototype>> ClaimPaid(EntityUid body,
         PlayedCharacter played,
@@ -223,7 +227,8 @@ public sealed partial class WGAugmentSystem
         IEnumerable<WGAugmentPick> picks,
         HashSet<WGAugmentPick> carried,
         out HashSet<WGAugmentPick> backed,
-        out Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>> taken)
+        out Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>> taken,
+        List<ProtoId<WGAugmentPrototype>>? gone = null)
     {
         backed = new HashSet<WGAugmentPick>();
         taken = new Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>>();
@@ -240,7 +245,7 @@ public sealed partial class WGAugmentSystem
                 continue;
 
             var marks = Marks(owner, id);
-            var unmarked = owned.GetValueOrDefault(id) - marks.Count;
+            var unmarked = owned.GetValueOrDefault(id) - marks.Count - (gone?.Count(copy => copy == id) ?? 0);
             var claimed = new HashSet<EntityUid>();
             foreach (var pick in copies)
             {
@@ -307,24 +312,31 @@ public sealed partial class WGAugmentSystem
     /// Gives up the character's marks on parts its body no longer carries, so whoever keeps one owns it without
     /// taking anything more from this character.
     /// </summary>
-    private void ReleasePaid(EntityUid? body, WGAugmentOwner owner)
+    /// <returns>The copies given up.</returns>
+    private List<ProtoId<WGAugmentPrototype>> ReleasePaid(EntityUid? body, WGAugmentOwner owner)
     {
+        var released = new List<ProtoId<WGAugmentPrototype>>();
         var query = AllEntityQuery<WGAugmentPaidComponent>();
         while (query.MoveNext(out var uid, out var paid))
         {
             foreach (var (id, mark) in paid.Augments.Where(a => a.Value.Owner == owner).ToList())
             {
-                if (body == null || BodyOf(uid) != body)
-                    paid.Augments[id] = mark with { Owner = null };
+                if (body != null && BodyOf(uid) == body)
+                    continue;
+
+                paid.Augments[id] = mark with { Owner = null };
+                released.Add(id);
             }
         }
+
+        return released;
     }
 
     /// <summary>
     /// Takes augments off the profile of the character they were taken from, online or not, once someone else has
     /// kept or sold the hardware, telling them with <paramref name="message"/>.
     /// </summary>
-    private Task Revoke(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message = "wg-augments-stolen")
+    internal Task Revoke(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message = "wg-augments-stolen")
     {
         // The victim's body is read like any other: these slots no longer count as changed in the creator.
         if (_played.TryGetValue(victim.User, out var played) && played.Slot == victim.Slot)
@@ -334,43 +346,31 @@ public sealed partial class WGAugmentSystem
             played.SpawnedImplants.ExceptWith(picks);
         }
 
-        return Queued(victim.User, () => RevokeProfile(victim, picks, message));
+        var givenUp = GiveUp(victim, picks.Select(pick => pick.Augment).ToList());
+        return Queued(victim.User, () => RevokeProfile(victim, picks, message, givenUp));
     }
 
-    private async Task RevokeProfile(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message)
+    private async Task RevokeProfile(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message, GivenUpCopies givenUp)
     {
+        using var _ = givenUp;
         try
         {
-            if (_players.TryGetSessionById(victim.User, out var session)
-                && _preferences.TryGetCachedPreferences(victim.User, out var cached))
-            {
-                if (cached.Characters.GetValueOrDefault(victim.Slot) is not HumanoidCharacterProfile profile
-                    || Without(profile, picks) is not { } left)
-                    return;
-
-                var names = string.Join(", ", picks.Where(pick => profile.AugmentUnlocks.Contains(pick.Augment))
-                    .Select(pick => WGAugmentRules.Name(_proto.Index(pick.Augment), _proto)));
-                _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name), ("augments", names)));
-                Log.Info($"{profile.Name} of user {victim.User} lost augments ({message}): {string.Join(", ", picks)}.");
-
-                var selected = cached.SelectedCharacterIndex;
-                await _preferences.SetProfile(victim.User, victim.Slot, left);
-
-                // An authoritative save selects its slot, and the bank writes to the selected one.
-                if (selected != victim.Slot
-                    && _preferences.GetPreferencesOrNull(victim.User)?.Characters.GetValueOrDefault(selected) is { } current)
-                    await _preferences.SetProfile(victim.User, selected, current);
-                _preferences.ResendPreferences(victim.User);
+            var name = string.Empty;
+            var names = string.Empty;
+            if (!await _preferences.EditProfile(victim.User, victim.Slot, profile =>
+                {
+                    name = profile.Name;
+                    names = string.Join(", ", picks.Where(pick => profile.AugmentUnlocks.Contains(pick.Augment))
+                        .Select(pick => WGAugmentRules.Name(_proto.Index(pick.Augment), _proto)));
+                    givenUp.Dispose();
+                    return Without(profile, picks);
+                }))
                 return;
-            }
 
-            var stored = await _db.GetPlayerPreferencesAsync(victim.User, default);
-            if (stored?.Characters.GetValueOrDefault(victim.Slot) is HumanoidCharacterProfile offline
-                && Without(offline, picks) is { } rest)
-            {
-                await _db.SaveCharacterSlotAsync(victim.User, rest, victim.Slot);
-                Log.Info($"{offline.Name} of offline user {victim.User} lost stolen augments: {string.Join(", ", picks)}.");
-            }
+            Log.Info($"{name} of user {victim.User} lost augments ({message}): {string.Join(", ", picks)}.");
+            if (_players.TryGetSessionById(victim.User, out var session))
+                _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", name), ("augments", names)));
+            _preferences.ResendPreferences(victim.User);
         }
         catch (Exception e)
         {
@@ -387,6 +387,12 @@ public sealed partial class WGAugmentSystem
         var task = After(_profileWrites.GetValueOrDefault(user) ?? Task.CompletedTask, write);
         _profileWrites[user] = task;
         return task;
+    }
+
+    /// <summary>Runs another system's write to a player's profiles in turn with the augments' own. It logs its own failure.</summary>
+    internal Task QueueProfileWrite(NetUserId user, Func<Task> write)
+    {
+        return Queued(user, write);
     }
 
     private static async Task After(Task previous, Func<Task> write)

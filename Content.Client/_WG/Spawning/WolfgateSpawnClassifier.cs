@@ -340,7 +340,7 @@ public sealed class WolfgateSpawnClassifier
         {
             if (Has(comps, _door) || Lineage("Airlock"))
                 return WgSpawnCategory.Doors;
-            if (Has(comps, _vending))
+            if (Has(comps, _vending) || proto.ID == "WGLustVendor")
                 return WgSpawnCategory.Vending;
             if (Has(comps, _disposal) || Lineage("Disposal"))
                 return WgSpawnCategory.Disposals;

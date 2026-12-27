@@ -39,6 +39,7 @@ public sealed partial class WGDeployableImplantSystem : EntitySystem
         Subscribe<WGFingerLighterComponent>();
         Subscribe<WGArmLaserComponent>();
         Subscribe<WGHandShieldComponent>();
+        Subscribe<WGGrappleHandComponent>();
         SubscribeNetworkEvent<WGDeployableWheelPickEvent>(OnPick);
     }
 
@@ -142,6 +143,7 @@ public sealed partial class WGDeployableImplantSystem : EntitySystem
         if (implant.Items.Count > 1)
         {
             // The wheel's pick starts the action's delay, not opening it.
+            args.WheelOpened = true;
             if (TryComp<ActorComponent>(body, out var actor))
             {
                 RaiseNetworkEvent(new WGDeployableWheelOpenEvent

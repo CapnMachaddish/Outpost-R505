@@ -112,6 +112,14 @@ public sealed class WGCockpitGunneryTest
             gunPower.Powered = true;
             cockpit.Update(0.3f);
             Assert.That(cockpit.GetConsole(actor), Is.EqualTo(gun), "Gunnery power restoration recovers the existing cockpit intent without a second session request.");
+            Assert.That(cockpit.CanOperate(actor, gun), Is.True);
+            var barrier = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
+            transforms.SetCoordinates(barrier, em.GetComponent<TransformComponent>(barrier),
+                new EntityCoordinates(map.Grid.Owner, new Vector2(2.1f, 0.9f)), unanchor: false);
+            Assert.That(interaction.InRangeUnobstructed(actor, gun), Is.False, "Precondition: the wall stands between the pilot and the console.");
+            Assert.That(cockpit.CanOperate(actor, gun), Is.False, "A reach worked out before the way was shut must not authorize a command.");
+            em.DeleteEntity(barrier);
+            Assert.That(cockpit.CanOperate(actor, gun), Is.True);
             var helmPower = em.GetComponent<ApcPowerReceiverComponent>(helm);
             helmPower.Powered = false;
             var helmLost = new Content.Shared.Power.PowerChangedEvent(false, 0f);
@@ -681,7 +689,7 @@ public sealed class WGCockpitGunneryTest
         foreach (var (type, count) in new[]
         {
             (typeof(FireControlConsoleBoundInterfaceState), 4), (typeof(FireControllableEntry), 6),
-            (typeof(WGCombatConsoleState), 9), (typeof(NavInterfaceState), 8), (typeof(DockingPortState), 12),
+            (typeof(WGCombatConsoleState), 10), (typeof(NavInterfaceState), 8), (typeof(DockingPortState), 12),
         })
         {
             Assert.That(type.GetFields(BindingFlags.Public | BindingFlags.Instance), Has.Length.EqualTo(count),
@@ -708,6 +716,7 @@ public sealed class WGCockpitGunneryTest
             state.Combat.Groups[0].Add(entity);
             state.Combat.WeaponTypes[entity] = ShipGunType.Ballistic;
             state.Combat.WeaponSupplies[entity] = new WGWeaponSupply(WGWeaponSupplyKind.Finite, 3, 5);
+            state.Combat.NextShots[entity] = TimeSpan.FromSeconds(30);
             state.Combat.FlareLaunchers.Add(entity);
             return state;
         }
@@ -751,6 +760,8 @@ public sealed class WGCockpitGunneryTest
             ("combat other group", state => state.Combat.Groups[1].Add(new NetEntity(5))),
             ("combat weapon type", state => state.Combat.WeaponTypes[new NetEntity(5)] = ShipGunType.Energy),
             ("combat weapon supply", state => state.Combat.WeaponSupplies[new NetEntity(5)] = new WGWeaponSupply(WGWeaponSupplyKind.Finite, 2, 5)),
+            ("combat next shot", state => state.Combat.NextShots[new NetEntity(5)] = TimeSpan.FromSeconds(31)),
+            ("combat weapon ready", state => state.Combat.NextShots.Clear()),
             ("combat flare launchers", state => state.Combat.FlareLaunchers.Clear()),
         };
 
@@ -768,7 +779,7 @@ public sealed class WGCockpitGunneryTest
     /// anchored ones it may mount, so a weapon added by hand, off a hardpoint or unanchored, was dropped by whichever
     /// refresh came first, and a test that then expected it to fire failed now and then.
     /// </summary>
-    private static void Control(IEntityManager em, EntityUid server, EntityUid weapon)
+    internal static void Control(IEntityManager em, EntityUid server, EntityUid weapon)
     {
         em.RemoveComponent<HardpointAnchorableOnlyComponent>(weapon);
         var xform = em.GetComponent<TransformComponent>(weapon);

@@ -25,6 +25,9 @@ public enum WGHeatStage : byte
 
     /// <summary>A secret dish this hearth can't cook.</summary>
     Waiting,
+
+    /// <summary>A garment that takes no heat while something is in it.</summary>
+    Paused,
 }
 
 /// <summary>Whether the oven can be tended or the pan flipped now, or why not.</summary>

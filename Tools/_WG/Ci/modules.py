@@ -10,6 +10,7 @@ outside those files the lists show marked edits only.
     python Tools/_WG/Ci/modules.py --write            regenerate the docs, creating missing READMEs
     python Tools/_WG/Ci/modules.py --check            fail if the docs are stale or a rule is broken
     python Tools/_WG/Ci/modules.py --pr-check <ref>   fail if an edit since <ref> to a licensed file has no marker
+                                      --head <ref>    check that commit instead of HEAD (a snapshot of uncommitted work)
 
 Reports are cut to 20 lines per section; --all prints everything. Needs PyYAML (pip install pyyaml).
 """
@@ -519,9 +520,9 @@ class Modules:
         return all(COMMENT_LINE.match(line) for line in text.split("\n")[:number - 1])
 
     @staticmethod
-    def renames(base):
+    def renames(base, head="HEAD"):
         """(old path, new path) for every file renamed since base."""
-        out = finish(git("diff", "--name-status", "-z", "-M", "--diff-filter=R", f"{base}...HEAD")).decode("utf-8")
+        out = finish(git("diff", "--name-status", "-z", "-M", "--diff-filter=R", f"{base}...{head}")).decode("utf-8")
         fields = out.split("\0")
         return list(zip(fields[1::3], fields[2::3]))
 
@@ -783,16 +784,16 @@ class Modules:
 
     # Pull request check
 
-    def pr_check(self, base, report):
-        changed = finish(git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d", f"{base}...HEAD"))
-        merge_base = finish(git("merge-base", base, "HEAD")).decode("utf-8").strip()
+    def pr_check(self, base, report, head="HEAD"):
+        changed = finish(git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=d", f"{base}...{head}"))
+        merge_base = finish(git("merge-base", base, head)).decode("utf-8").strip()
         # A file is licensed if its header names the license at HEAD or at the merge base.
         old_headers = self.spdx_ids(merge_base)
         # A renamed file keeps the license its header named under the old path.
-        for old, new in self.renames(base):
+        for old, new in self.renames(base, head):
             if old in old_headers:
                 old_headers.setdefault(new, set()).update(old_headers[old])
-        headers = (self.spdx_ids("HEAD"), old_headers)
+        headers = (self.spdx_ids(head), old_headers)
         entries = {}
         for path in changed.decode("utf-8").split("\0"):
             if (not path or in_wg(path) or path in PR_EXEMPT_FILES or path.startswith(PR_EXEMPT_PREFIXES)
@@ -804,7 +805,7 @@ class Modules:
             if any(self.unmarked_matches(u, path) for u in self.unmarked):
                 continue
             if not unmarkable(path):
-                uncovered = self.unmarked_hunks(base, "HEAD", path, self.fork_point)
+                uncovered = self.unmarked_hunks(base, head, path, self.fork_point)
                 if uncovered is not None:
                     for line in uncovered:
                         report.add("Edits to licensed files without a marker",
@@ -813,7 +814,7 @@ class Modules:
             # Nothing added: a deletion, or a binary file.
             if path in self.marked:
                 continue
-            if self.reverted(base, merge_base, path):
+            if self.reverted(base, merge_base, path, head):
                 continue
             if unmarkable(path):
                 entries[unmarked_entry_path(path)] = None
@@ -901,9 +902,9 @@ class Modules:
         return uncovered
 
     @staticmethod
-    def reverted(base, merge_base, path):
+    def reverted(base, merge_base, path, head="HEAD"):
         """Whether the pull request only removed lines from a file that had a marker: a Wolfgate edit taken out."""
-        numstat = finish(git("diff", "--numstat", "--no-renames", f"{base}...HEAD", "--", path)).decode("utf-8")
+        numstat = finish(git("diff", "--numstat", "--no-renames", f"{base}...{head}", "--", path)).decode("utf-8")
         added = numstat.split("\t", 1)[0] if numstat else ""
         if added != "0":
             return False
@@ -919,6 +920,8 @@ def main():
     mode.add_argument("--check", action="store_true", help="fail if the docs are stale or a rule is broken")
     parser.add_argument("--pr-check", metavar="BASE",
                         help="fail if an edit since BASE to a Starlight or MPL-2.0 file has no marker")
+    parser.add_argument("--head", metavar="REF", default="HEAD",
+                        help="with --pr-check: the commit to check instead of HEAD")
     parser.add_argument("--all", action="store_true", help="list every problem instead of the first 20 per section")
     args = parser.parse_args()
     if not (args.write or args.check or args.pr_check):
@@ -940,7 +943,7 @@ def main():
             else:
                 report.add("Stale generated docs", path + (" (missing)" if current is None else ""), path)
     if args.pr_check:
-        repo.pr_check(args.pr_check, report)
+        repo.pr_check(args.pr_check, report, args.head)
 
     report.print(None if args.all else REPORT_LIMIT)
     problems = report.count()

@@ -96,6 +96,7 @@
     ClothingMaskClown: 2 # Frontier
     ClothingMaskClownBald: 2 # Frontier
     ClothingShoesClown: 2 # Frontier
+    BikeHorn: 2 # WOLFGATE(Feedback): horns came only in clown bags, crates and loot
     ClothingUniformJumpsuitClown: 2 # Frontier
     ClothingOuterWinterClown: 2 # Frontier
     ClothingOuterClownPriest: 1 # Frontier

@@ -166,20 +166,17 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryRenameVessel(EntityUid shuttleUid, string newName)
     {
-        var station = _station.GetOwningStation(shuttleUid);
-
-        // TryRenameShuttle needs the ship's station, so a deeded ship without one only renames its grid.
-        if (station != null && TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
+        if (TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
         {
             var suffix = deed.ShuttleNameSuffix;
             return TryRenameShuttle(shuttleUid, deed, newName, suffix);
         }
 
         _metaData.SetEntityName(shuttleUid, newName);
-        if (station != null)
+        if (_station.GetOwningStation(shuttleUid) is { } station)
         {
-            _station.RenameStation(station.Value, newName, loud: false);
-            _metaData.SetEntityName(station.Value, newName);
+            _station.RenameStation(station, newName, loud: false);
+            _metaData.SetEntityName(station, newName);
         }
 
         return true;

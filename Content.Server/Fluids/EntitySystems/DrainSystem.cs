@@ -185,6 +185,7 @@ public sealed partial class DrainSystem : SharedDrainSystem
                 // WOLFGATE END
 
                 _puddles.Clear();
+                if (drainSolution.Volume > 0 || WGPuddleNear(uid, drain.Range)) // WOLFGATE(Performance): most empty drains have no puddle anywhere near
                 _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles, LookupFlags.Uncontained); // WOLFGATE(Performance): puddles are never in containers
 
                 if (_puddles.Count == 0 && drainSolution.Volume <= 0)

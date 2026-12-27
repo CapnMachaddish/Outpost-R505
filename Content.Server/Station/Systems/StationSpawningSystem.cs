@@ -37,6 +37,7 @@ using Content.Server._EinsteinEngines.Silicon.IPC;
 using Content.Shared.Radio.Components; // Goobstation
 using Content.Server._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 
 namespace Content.Server.Station.Systems;
 
@@ -156,6 +157,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (loadout != null)
             {
                 EquipRoleName(jobEntity, loadout, roleProto!);
+                EquipBorgHat(jobEntity, loadout); // WOLFGATE(Cyborgs): the hat picked in the cyborg's loadout
             }
 
             DoJobSpecials(job, jobEntity);
@@ -196,6 +198,14 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         // WOLFGATE(BodyRig) START: the body has its limbs before anything is put on it
         if (profile != null)
             _bodyRig.Apply(entity.Value, profile);
+        // WOLFGATE END
+
+        // WOLFGATE(InnateOrgans) START: the body has its lungs before its internals are chosen for them
+        if (profile != null)
+        {
+            var wgOrgans = new WGApplyInnateOrgansEvent(profile);
+            RaiseLocalEvent(entity.Value, ref wgOrgans);
+        }
         // WOLFGATE END
 
 
@@ -311,6 +321,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             if (hasBalance)
             {
                 // also spend long-term currency on this
+                using (_wgLedger.Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Loadout)) // WOLFGATE(BankLedger): one ledger row for the loadout's charge
                 _bank.TryBankWithdraw(session!, prefs!, profile!, (int)(initialBankBalance - bankBalance), out var newBalance, true);
             }
             /// End Frontier: overwriting EquipRoleLoadout

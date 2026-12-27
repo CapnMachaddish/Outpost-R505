@@ -163,6 +163,9 @@ public sealed partial class CryoPodSystem : SharedCryoPodSystem
         if (args.Cancelled || args.Handled || args.Args.Target == null)
             return;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.User, args.Args.Target.Value)) // WOLFGATE(CharacterSize): not by choice with someone on your shoulders
+            return;
+
         if (InsertBody(entity.Owner, args.Args.Target.Value, entity.Comp))
         {
             if (!TryComp(entity.Owner, out CryoPodAirComponent? cryoPodAir))

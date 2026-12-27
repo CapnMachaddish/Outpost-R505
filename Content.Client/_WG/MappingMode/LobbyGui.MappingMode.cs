@@ -25,6 +25,7 @@ public sealed partial class LobbyGui
 
         WGMappingHide(ReadyButton.Parent);
         WGMappingHide(CustomizeButton);
+        WGMappingHide(WGCrewManifestButton);
         WGMappingHide(ObserveButton);
         WGMappingHide(CallVoteButton);
         WGMappingHide(ActiveCrews);

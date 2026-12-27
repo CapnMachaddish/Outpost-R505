@@ -14,6 +14,7 @@ becomes a meal from raw ingredients in one step.
   seconds; left on, it smokes, then burns to a mess. Food with no such recipe still cooks if heat alone makes it
   something: a kitchen recipe of that one item and no reagents (dough into bread, cake batter into cake), or its
   construction graph's heating step (raw meat, cutlets and bacon into cooked ones, coffee beans roasting on).
+  Plain clothes cook too, into dishes for moths (module `RaceMoth`), and any with something in the pockets are refused.
 - **Hearth window** (`WGHearthUiKey`, `WGCookingSystem.Minding`): every hearth declares it in its `UserInterface`
   (the stove and camp stove here, the microwave and the range by marked edits; `HearthMindingTest` checks none is
   missed). It opens when a player puts food in the pan or the oven, or from the *Tend the hearth* verb, and shows what
@@ -48,7 +49,8 @@ becomes a meal from raw ingredients in one step.
   knife, then *Put together* (alt-click). A recipe's reagents come from containers on the board and from a vessel it
   uses up, such as a bowl of water; a recipe of reagents alone (pancake batter) needs nothing solid, and food drained
   dry for a reagent, such as an egg, is used up. Our cookware stands in for kitchen ware a recipe asks for
-  (`WGStandIn`: the wooden bowl for `FoodBowlBig`, the platter for plates and tins, the cup for a glass). The window's
+  (`WGStandIn`: the wooden bowl for `FoodBowlBig`, the platter for plates and tins, the cup for a glass), and a caught
+  fish's fillet for carp, which the food-o-mat takes too (`MicrowaveSystem.StandIns.cs`). The window's
   *Make* button puts together one dish by name when the board holds enough for several. Our raw dishes and the
   game's assembler recipes come out ready to cook or eat; every game oven or microwave recipe comes out as an unbaked
   dish (`WGRawKitchenDish`) that still has to be cooked in a hearth's oven or pan. A secret recipe (`secretRecipe`) is offered only by a board within reach of a hearth that
@@ -95,6 +97,7 @@ the script back in line first.
 
 ### Server
 
+- [`Content.Server/_WG/Cooking/MicrowaveSystem.StandIns.cs`](MicrowaveSystem.StandIns.cs)
 - [`Content.Server/_WG/Cooking/MoverController.WGHelm.cs`](MoverController.WGHelm.cs)
 - [`Content.Server/_WG/Cooking/WGCookingComponents.cs`](WGCookingComponents.cs)
 - [`Content.Server/_WG/Cooking/WGCookingSystem.Brewing.cs`](WGCookingSystem.Brewing.cs)
@@ -105,10 +108,12 @@ the script back in line first.
 - [`Content.Server/_WG/Cooking/WGMealSystem.Comfort.cs`](WGMealSystem.Comfort.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.cs`](WGMealSystem.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Cup.cs`](WGMealSystem.Cup.cs)
+- [`Content.Server/_WG/Cooking/WGMealSystem.Feast.cs`](WGMealSystem.Feast.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Garnish.cs`](WGMealSystem.Garnish.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Seasoning.cs`](WGMealSystem.Seasoning.cs)
 - [`Content.Server/_WG/Cooking/WGMealSystem.Tending.cs`](WGMealSystem.Tending.cs)
 - [`Content.Server/_WG/Cooking/WGOrganMendSystem.cs`](WGOrganMendSystem.cs)
+- [`Content.Server/_WG/Cooking/WGStewIngredientEvent.cs`](WGStewIngredientEvent.cs)
 
 ### Shared
 
@@ -178,6 +183,7 @@ the script back in line first.
 - [`Resources/Prototypes/_WG/Cooking/handcraft.yml`](../../../Resources/Prototypes/_WG/Cooking/handcraft.yml)
 - [`Resources/Prototypes/_WG/Cooking/kitchen.yml`](../../../Resources/Prototypes/_WG/Cooking/kitchen.yml)
 - [`Resources/Prototypes/_WG/Cooking/messkit.yml`](../../../Resources/Prototypes/_WG/Cooking/messkit.yml)
+- [`Resources/Prototypes/_WG/Cooking/mocktails.yml`](../../../Resources/Prototypes/_WG/Cooking/mocktails.yml)
 - [`Resources/Prototypes/_WG/Cooking/seasoning.yml`](../../../Resources/Prototypes/_WG/Cooking/seasoning.yml)
 - [`Resources/Prototypes/_WG/Cooking/work.yml`](../../../Resources/Prototypes/_WG/Cooking/work.yml)
 
@@ -186,6 +192,7 @@ the script back in line first.
 - [`Resources/Locale/en-US/_WG/Cooking/brewing.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/brewing.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/cooking.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/cooking.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/kitchen.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/kitchen.ftl)
+- [`Resources/Locale/en-US/_WG/Cooking/mocktails.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/mocktails.ftl)
 - [`Resources/Locale/en-US/_WG/Cooking/recipes.ftl`](../../../Resources/Locale/en-US/_WG/Cooking/recipes.ftl)
 
 ### Textures
@@ -220,7 +227,11 @@ the script back in line first.
 
 ## Non-modular edits
 
+- [`Content.Server/_NF/Kitchen/EntitySystems/MicrowaveSystem.Assembler.cs`](../../_NF/Kitchen/EntitySystems/MicrowaveSystem.Assembler.cs): a fish fillet counts as carp
 - [`Content.Server/Construction/ConstructionSystem.Initial.cs`](../../Construction/ConstructionSystem.Initial.cs): left the material container behind, blocking every later craft
+- [`Content.Server/Kitchen/EntitySystems/MicrowaveSystem.cs`](../../Kitchen/EntitySystems/MicrowaveSystem.cs)
+  - a fish fillet counts as carp
+  - the contents of a deleted machine are deleted with it
 - [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): a mess kit packs by its own size
 - [`Resources/migration.yml`](../../../Resources/migration.yml): Mono's kettle gives way to ours, the only one that brews
 - [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml)

@@ -608,3 +608,4 @@
   id: RevolverCapGunFakeGrown
   categories: [ HideSpawnMenu ]
   suffix: Fake, Grown
+  # WOLFGATE: comes with caps, like its parent

@@ -18,3 +18,21 @@
   Far from the city, survey flights lose their instruments over the same stretch of deep forest. The United Nations lists that stretch as restricted, and gives no reason.
 
   Verda is the one world with a real city. See [Crocus](WGLoreCrocus).
+
+  ## Dangers
+
+  Air: breathable. Winters are cold enough to need a coat.
+
+  **Creatures**
+  - One stag in ten charges anyone it sees. The rest of the herd runs away.
+  - Two-headed deer, irradiated rats and rat kings live in the irradiated scars, the patches of dead ground.
+  - Frost bears hold the snowy highlands. Direbears live in the woods.
+  - Snakes lie in the tall grass and bees keep to the wildflowers.
+  - Reaver APCs patrol the roads and fire on strangers.
+
+  **Ground**
+  - Glowroot, a glowing weed in the scars, irradiates anyone within a tile or two.
+  - Snapping brambles in the woods lash whoever brushes past.
+  - Lightning strikes people standing in the open during a thunderstorm. Get under a roof.
+
+  **Bring** a weapon, a coat in winter, and radiation medicine if you mean to cross a scar.

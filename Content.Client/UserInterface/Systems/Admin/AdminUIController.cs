@@ -8,6 +8,7 @@ using Content.Client.Gameplay;
 using Content.Client.Lobby;
 using Content.Client.UserInterface.Controls;
 using Content.Client.Verbs.UI;
+using Content.Shared._WG.StartupPopups; // WOLFGATE(StartupPopups)
 using Content.Shared.Administration.Events;
 using Content.Shared.Input;
 using JetBrains.Annotations;
@@ -16,6 +17,7 @@ using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration; // WOLFGATE(StartupPopups)
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using static Robust.Client.UserInterface.Controls.BaseButton;
@@ -33,6 +35,7 @@ public sealed partial class AdminUIController : UIController,
     [Dependency] private IClientConsoleHost _conHost = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private VerbMenuUIController _verb = default!;
+    [Dependency] private IConfigurationManager _wgCfg = default!; // WOLFGATE(StartupPopups)
 
     private AdminMenuWindow? _window;
     private MenuButton? AdminButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.AdminButton;
@@ -50,7 +53,7 @@ public sealed partial class AdminUIController : UIController,
         _panicBunker = msg.Status;
         _window?.PanicBunkerControl.UpdateStatus(msg.Status);
 
-        if (showDialog)
+        if (showDialog && WGStartupPopups.Allowed(_wgCfg)) // WOLFGATE(StartupPopups): the Panic Bunker tab still shows its state
         {
             UIManager.CreateWindow<PanicBunkerStatusWindow>().OpenCentered();
         }
@@ -190,7 +193,7 @@ public sealed partial class AdminUIController : UIController,
         var function = args.Function;
 
         if (function == EngineKeyFunctions.UIClick)
-            _conHost.ExecuteCommand($"vv {entity}");
+            _conHost.ExecuteCommand($"inspect {entity}"); // WOLFGATE(Inspector): was vv
         else if (function == EngineKeyFunctions.UIRightClick)
             _verb.OpenVerbMenu(entity, true);
         else
@@ -208,7 +211,7 @@ public sealed partial class AdminUIController : UIController,
         var function = args.Function;
 
         if (function == EngineKeyFunctions.UIClick)
-            _conHost.ExecuteCommand($"vv {uid}");
+            _conHost.ExecuteCommand($"inspect {uid}"); // WOLFGATE(Inspector): was vv
         else if (function == EngineKeyFunctions.UIRightClick)
             _verb.OpenVerbMenu(uid, true);
         else

@@ -923,7 +923,7 @@ public sealed partial class WGRoundSetupLobbyTest
         {
             var prototype = pair.Server.ProtoMan.Index(WGShipScenarioStationProto);
             Assert.That(prototype.TryComp<StationJobsComponent>(out var jobs, pair.Server.EntMan.ComponentFactory), Is.True);
-            Assert.That(jobs!.SetupAvailableJobs.Keys.Select(job => job.Id), Is.EquivalentTo(WGShipCrewJobs.Jobs));
+            Assert.That(jobs!.SetupAvailableJobs.Keys.Select(job => job.Id), Is.EquivalentTo(WGShipCrewJobs.ShipJobs));
         });
         state = await Request(pair, new WGRoundSetupRequest(WGRoundSetupAction.ApplyRoster) { LobbyId = id, Roster = WGCrewRoster.Medical });
         Assert.That(OwnLobby(state).Roles.Length, Is.EqualTo(4));
@@ -983,7 +983,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 var send = typeof(WGRoundSetupSystem).GetMethod("SendState", BindingFlags.Instance | BindingFlags.NonPublic)!;
                 recorder.Calls.Clear();
                 send.Invoke(system, new object[] { pair.Player!, null!, false, true });
-                Assert.That(recorder.Calls.Keys, Is.EquivalentTo(WGShipCrewJobs.Jobs));
+                Assert.That(recorder.Calls.Keys, Is.EquivalentTo(WGShipCrewJobs.ShipJobs));
                 Assert.That(recorder.Calls.Values, Is.All.EqualTo(1), "Overlapping scenario catalogs must reuse each job check.");
                 var lobbies = (IDictionary) typeof(WGRoundSetupSystem).GetField("_lobbies", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(system)!;
                 var lobby = lobbies[state.OwnLobby!.Value]!;

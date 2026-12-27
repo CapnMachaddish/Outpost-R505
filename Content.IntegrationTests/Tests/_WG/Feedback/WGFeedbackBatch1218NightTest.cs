@@ -162,7 +162,8 @@ public sealed class WGFeedbackBatch1218NightTest
 
                         found++;
                         var clears = protos.Index<ReagentPrototype>(drug).Metabolisms!.Min(entry => entry.Value.MetabolismRate.Float());
-                        Assert.That(made.Amount.Float(), Is.LessThanOrEqualTo(clears * 5f), $"{drink.ID} piles up {drug}.");
+                        // The margin is for rounding: amounts go in hundredths.
+                        Assert.That(made.Amount.Float(), Is.LessThan(clears * 5f + 0.001f), $"{drink.ID} piles up {drug}.");
                     }
                 }
             });
@@ -206,7 +207,8 @@ public sealed class WGFeedbackBatch1218NightTest
         {
             var tanks = server.ProtoMan.Index<VendingMachineInventoryPrototype>("TankDispenserEVAInventory").StartingInventory;
             Assert.That(tanks, Is.Not.Empty);
-            Assert.That(tanks.Values, Is.All.EqualTo(uint.MaxValue));
+            // Plasma for plasma lungs is limited on purpose, as it burns and sells.
+            Assert.That(tanks.Where(tank => tank.Key != "WGDoubleEmergencyPlasmaTankFilled").Select(tank => tank.Value), Is.All.EqualTo(uint.MaxValue));
             Assert.That(server.ProtoMan.Index<EntityPrototype>("UniformPrinter").TryComp<OreSiloClientComponent>(out _, server.EntMan.ComponentFactory), Is.True);
         }));
 

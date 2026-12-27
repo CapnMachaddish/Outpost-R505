@@ -267,7 +267,8 @@ public sealed class VariantsTest
         var rails = await RailingLine(pair, map, -22, 22, false);
         await server.WaitPost(() => remade = entMan.SpawnAttachedTo("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 0, 9)));
 
-        await WGRemadeDirectorTest.RunUntil(pair, () => LimbsTest.Total(pair, crewman) > 1f, 90);
+        // Both, as the crewman picks up a little damage of his own while he waits.
+        await WGRemadeDirectorTest.RunUntil(pair, () => rails.Any(rail => entMan.Deleted(rail)) && LimbsTest.Total(pair, crewman) > 1f, 90);
 
         await server.WaitAssertion(() =>
         {

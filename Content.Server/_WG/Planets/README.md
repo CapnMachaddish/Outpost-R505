@@ -31,9 +31,10 @@ hull, a transit map, and whatever a system adds on `WGPlanetHopAttemptEvent` (do
 scenarios). Systems that cared about an FTL jump listen for `WGPlanetHopStartedEvent` and `WGPlanetHopCompletedEvent`.
 
 The shuttle console's flight panel (`WGOrbitButton`, fed by `WGConsoleOrbitTargetComponent`) shows the flight
-phase, lift and power against what flight needs, what holds a landed hull down, and how many thrusters to convert
+phase, lift against what flight needs, whether the engines are short of power, what holds a landed hull down, and how many thrusters to convert
 or add (`CEZLevelsSystem.WgGetLiftAdvice`). Holding ascend on the ground lifts off and holding descend in orbit enters
-the atmosphere when no confirm is needed; the buttons do the same. Ordinary thrusters give half thrust below orbit
+the atmosphere when no confirm is needed; the buttons do the same. Both checks judge on lift alone: an engine with no
+power gives none, and an overloaded grid shows as lift that drops while its engines rest. Ordinary thrusters give half thrust below orbit
 and landing thrusters full thrust; power draw is the same as in space. The ship previewer estimates the strongest
 gravity a vessel lifts off in (`ShipPreviewLift`). The guidebook page is Planet Flight, under Piloting.
 
@@ -74,6 +75,13 @@ season (`planetcontrol <world> season <id>`), and the weather forecast computer 
 board from the circuit imprinter; one on Caelestinus Central) lists a world's weather and temperature for the next
 three hours, exact for the next change and vaguer further out.
 
+The corpse of a wild animal goes after `wg.planet_corpse_retire` seconds (900) with nobody within 96 m, unless someone
+dragged it, it left its ground, it lies on or beside a built floor or it holds an item it wasn't born with
+(`WGPlanetFaunaSystem.Corpses.cs`). A body whose player has left counts as somebody. A puddle on bare ground goes after
+`wg.planet_puddle_retire` seconds (600) with nobody within 48 m, in person or through a camera or an AI's eye, unless it lies
+in a site or beside a built floor (`WGPlanetPuddleSystem`). Zero turns either off. The log names each corpse and counts the
+puddles.
+
 Verda has wildlife and forage of its own (`Prototypes/_WG/Planets/Life/verda.yml` and `verda_mobs.yml`). Each region's
 biome layer places its own `WGFaunaVerda*` spawner: meadows and woods get mutated deer herds that bolt from anyone close
 (one deer in ten charges), foxes, and bees and snakes where the wildflowers and tall grass grow; lake and pond shores
@@ -95,13 +103,15 @@ on any other grid on a planet layer, such as a city's upper level when it gets i
 layer's air instead of a vacuum; orbit's air is space, so tiles there still start empty.
 `BiomeSystem.WGUnload` unloads planet terrain nobody is near, in place of upstream's unloader, which let go of
 almost none of it: untouched biome entities go with their chunk, and the ground under a hull, beside a build or
-loaded by hand stays. Ground that is only unloaded still holds up whatever was left on it. `BiomeSystem.WGRoll`
+loaded by hand stays. Lava and other liquid tiles that were only waded through count as untouched. Ground that is only unloaded still holds up whatever was left on it. `BiomeSystem.WGRoll`
 makes a planet's rock spawner rolls in the loader, seeded from the tile, so surface rock unloads too and the same
 rock comes back. `BiomeSystem.WGLoad` puts off the far part of a planet load area and loads it nearest first over
 the next passes, so an arrival or a flight does not load it all in one tick. Round a player's body only the 16-tile
 block it stands in and the blocks within `wg.planet_terrain_load_now_pad` (2) tiles load at once; the six by six chunks
 round it, `wg.planet_terrain_load_now_ring` 2, was thirty-six chunks in a pass, over a tenth of a second in a cavern.
-Unloaded ground is still ground to z-physics (`WgUnloadedGround`), so a body that lands on it does not fall. A hull that sets down flattens what is
+Someone on foot on a surface loads `wg.planet_terrain_load_reach` (24) tiles each way, or what their client is sent and a
+chunk more if that is further; riders, hulls and eyes load the full 32. So does someone on foot in a cavern, because cave
+animals only appear on loaded ground 24 to 64 m away. Unloaded ground is still ground to z-physics (`WgUnloadedGround`), so a body that lands on it does not fall. A hull that sets down flattens what is
 under it as an FTL arrival does, breaks the trees and rock it would rest against (`WgClearLandingObstacles`), and
 hurts a mob under it and shoves it clear instead of gibbing it (`ShuttleSystem.WGSetDown`). Only walls, windows and doors hold a landing off; trees, rocks, furniture, machines, tables and grilles under the footprint are flattened (`WGLandingSurveySystem.IsCrushable`). A ship holding just above the ground warns its pilot as they leave the helm, and everyone by an outer door as it opens, that it hasn't landed (`WGHoverWarningSystem`). A hull is kept inside a world's circle by the middle of its bounds, not its origin, on every layer including orbit: it is pushed back in the last tiles and put back inside, docked grids and all, if it reaches the circle. One entering orbit from further out comes in over the edge on its own side, or further in if another ship is parked there. Every layer of a network has a name (`WGPlanetLayerNameSystem`) and the shuttle map labels sector space, surfaces and levels (`WGMapLabelSystem`).
 Every world is a circle (`radius` on its `wgPlanetSurface`, 256 tiles unless the prototype or `wg.planet_radius` says
@@ -308,6 +318,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/Flight/ThrusterSystem.WGPowerPulses.cs`](Flight/ThrusterSystem.WGPowerPulses.cs)
 - [`Content.Server/_WG/Planets/Flight/WGAirborneDampingSystem.cs`](Flight/WGAirborneDampingSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGAtmosphereThrusterComponent.cs`](Flight/WGAtmosphereThrusterComponent.cs)
+- [`Content.Server/_WG/Planets/Flight/WGConsoleLiftSystem.cs`](Flight/WGConsoleLiftSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashApcFaultComponent.cs`](Flight/WGCrashApcFaultComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashApcFaultSystem.cs`](Flight/WGCrashApcFaultSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGCrashFractures.cs`](Flight/WGCrashFractures.cs)
@@ -365,6 +376,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/WGPlanetClimateSystem.cs`](WGPlanetClimateSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetClimateSystem.History.cs`](WGPlanetClimateSystem.History.cs)
 - [`Content.Server/_WG/Planets/WGPlanetFaunaSpawnerComponent.cs`](WGPlanetFaunaSpawnerComponent.cs)
+- [`Content.Server/_WG/Planets/WGPlanetFaunaSystem.Corpses.cs`](WGPlanetFaunaSystem.Corpses.cs)
 - [`Content.Server/_WG/Planets/WGPlanetFaunaSystem.cs`](WGPlanetFaunaSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetGroundSpawnedEvent.cs`](WGPlanetGroundSpawnedEvent.cs)
 - [`Content.Server/_WG/Planets/WGPlanetLayerNameSystem.cs`](WGPlanetLayerNameSystem.cs)
@@ -373,6 +385,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/WGPlanetNetworkComponent.cs`](WGPlanetNetworkComponent.cs)
 - [`Content.Server/_WG/Planets/WGPlanetNetworkSystem.cs`](WGPlanetNetworkSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetNetworkSystem.Prebuild.cs`](WGPlanetNetworkSystem.Prebuild.cs)
+- [`Content.Server/_WG/Planets/WGPlanetPuddleSystem.cs`](WGPlanetPuddleSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetPvsSystem.cs`](WGPlanetPvsSystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetRegistrySystem.cs`](WGPlanetRegistrySystem.cs)
 - [`Content.Server/_WG/Planets/WGPlanetRegistrySystem.Lobby.cs`](WGPlanetRegistrySystem.Lobby.cs)
@@ -414,6 +427,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs`](../../../Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs)
 - [`Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs`](../../../Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs)
 - [`Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs`](../../../Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs)
+- [`Content.Shared/_WG/Planets/WGConsoleLiftComponent.cs`](../../../Content.Shared/_WG/Planets/WGConsoleLiftComponent.cs)
 - [`Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs`](../../../Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs)
 - [`Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs`](../../../Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs)
 - [`Content.Shared/_WG/Planets/WGMapLabelSystem.cs`](../../../Content.Shared/_WG/Planets/WGMapLabelSystem.cs)
@@ -526,6 +540,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLakeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLakeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerNamesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerNamesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerReturnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLayerReturnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/PlanetLitterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetLitterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetNetworkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetOreMarkerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetOreMarkerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetPathWakeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetPathWakeTest.cs)
@@ -544,6 +559,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetViewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetViewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherRoofTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherRoofTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PlanetWeatherTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/ProspectiveLiftTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/ProspectiveLiftTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/PullPointerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/PullPointerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/SectorBodyPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/SectorBodyPinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/SetDownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/SetDownTest.cs)
@@ -888,6 +904,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - what was put off loads nearest first, within the pass's budget
 - [`Content.Server/Parallax/BiomeSystem.PlayerTracker.cs`](../../Parallax/BiomeSystem.PlayerTracker.cs)
   - a planet layer loads nearest its loaders first
+  - someone on foot loads what they can see
   - less loads at once round an eye than round a body
   - an eye on a cavern loads a box sized to its view
   - an eye may load a smaller box
@@ -950,7 +967,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Resources/ConfigPresets/Build/development.toml`](../../../Resources/ConfigPresets/Build/development.toml): planet networks are on in development builds.
 - [`Resources/Locale/en-US/_Mono/guidebook/planets.ftl`](../../../Resources/Locale/en-US/_Mono/guidebook/planets.ftl): Asclepiu is called Verda
 - [`Resources/Maps/_Mono/Outpost/caelestinus_central.yml`](../../../Resources/Maps/_Mono/Outpost/caelestinus_central.yml): A weather forecast computer beside the station radar console.
-- [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml): z-level flight is back on, which Monolith#4812 turned off
+- [`Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Objects/StarSystem/star_system.yml): a hull that passes over it would carry it along
 - [`Resources/Prototypes/_FarHorizons/Space/planets.yml`](../../../Resources/Prototypes/_FarHorizons/Space/planets.yml): Asclepiu is called Verda
 - [`Resources/Prototypes/_FarHorizons/Space/systems.yml`](../../../Resources/Prototypes/_FarHorizons/Space/systems.yml)
   - orbit well kept out of lock-on range of Monolith's drone belt.
@@ -960,7 +977,6 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): planet flight guide under piloting
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): planetary clock and weather HUD.
 - [`Resources/Prototypes/Entities/foldable.yml`](../../../Resources/Prototypes/Entities/foldable.yml): thrown folding chairs, body bags and tables fall through a planet's air layers like items.
-- [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): z-level flight is back on, which Monolith#4812 turned off
 - [`Resources/Prototypes/Entities/Objects/Vehicles/buckleable.yml`](../../../Resources/Prototypes/Entities/Objects/Vehicles/buckleable.yml): vehicles and their riders leave temporary flight maps through normal z-level physics.
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): landing thruster kits and parachutes.
 - [`Resources/Prototypes/Entities/Structures/Storage/Closets/big_boxes.yml`](../../../Resources/Prototypes/Entities/Structures/Storage/Closets/big_boxes.yml): no BaseStructure parent, so the box never fell between z-levels

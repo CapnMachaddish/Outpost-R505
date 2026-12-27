@@ -23,6 +23,9 @@ public abstract partial class SharedFabricationSiloSystem
     private readonly HashSet<EntProtoId> _acceptedParts = new();
     private readonly HashSet<ProtoId<ReagentPrototype>> _acceptedReagents = new();
 
+    /// <summary>Whether items of a prototype count as an accepted part; a magnet asks about the same items every second.</summary>
+    private readonly Dictionary<string, bool> _itemsAccepted = new();
+
     /// <summary>
     /// Parts a parts silo accepts.
     /// </summary>
@@ -55,7 +58,13 @@ public abstract partial class SharedFabricationSiloSystem
         if (MetaData(item).EntityPrototype?.ID is not { } id)
             return false;
 
-        return _acceptedParts.Contains(id) || _acceptedParts.Any(part => IsRecipePart(item, part));
+        if (!_itemsAccepted.TryGetValue(id, out var accepted))
+        {
+            accepted = _acceptedParts.Contains(id) || _acceptedParts.Any(part => IsRecipePart(item, part));
+            _itemsAccepted[id] = accepted;
+        }
+
+        return accepted;
     }
 
     /// <summary>
@@ -82,6 +91,7 @@ public abstract partial class SharedFabricationSiloSystem
     {
         _acceptedParts.Clear();
         _acceptedReagents.Clear();
+        _itemsAccepted.Clear();
 
         var recipes = new HashSet<ProtoId<LatheRecipePrototype>>();
         var blueprintWhitelists = new List<EntityWhitelist>();

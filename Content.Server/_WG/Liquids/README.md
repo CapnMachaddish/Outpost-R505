@@ -22,13 +22,26 @@ The same spot disappears from both views until it regrows five minutes later.
 Examine yourself for depth, temperature, current direction and visible oil or acid.
 A swim stroke takes 0.45 seconds plus 0.15 seconds per metre, up to 1.65 seconds.
 A rested human can tread water for about a minute or hold their breath for about 20 seconds.
+Creatures nobody plays don't tire at the surface, so an animal that wanders into the sea doesn't drown.
 Feroxi breathe underwater through their gills, swim 15% faster and spend half the stamina treading water.
 Their `WGSwimAffinity` stacks with fins and armour. Swimming speed is capped at normal land speed.
+A Moyo swims by the water's temperature (`WGSwimThermal`): 1.3 times as fast on half the effort at 4 °C or colder,
+1.2 at 12 °C, like anyone else from 22 to 26 °C, and 0.7 times as fast on 1.5 times the effort at 38 °C or warmer,
+in straight lines between. `WGSwimThermalSystem` reads the same water temperature as the swimmer's examine line
+when they touch new water and once a second while they swim, and keeps the last reading out of the water. A
+pressure suit with a pressure helmet keeps it at 1. Any species can take the component with its own curve.
 Fins multiply surface and underwater speed by 1.55, divide stroke time by 1.55 and reduce effort by 35%.
 Armoured outerwear adds 35% to swimming effort. The vest supports an exhausted swimmer
 on the surface. It cannot provide air underwater or inside a flooded room.
 Water exchanges heat with swimmers. A pressure suit with a matching protective helmet
 prevents this direct exposure. Finite baths use the solution temperature.
+Open water follows its world (`WGSeaSpillSystem.Temperature`): a sea or lake is the world's base air plus its season,
+kept between 1 and 35 °C, unless the surface recipe sets `seaTemperature`. The sea cools with depth in a straight line
+to `deepSeaTemperature` (default 4 °C) at eight metres, so on Neris sand and reef are about 25 °C, a channel bed 17 °C and
+a trench 4 °C. Swimmers at the surface feel the surface. Thrascias's polar lakes stay at 2 °C or colder. Lakes are 0.45 m
+deep, too shallow to swim in, so their temperature only warms or cools a wader. Floodwater, and what a bilge pump draws,
+is the sea it came from: on the seabed, the sea at the depth of the natural bed, which a hull or built floor reads from
+the seabed's own terrain recipe. Water off a world stays 25 °C.
 
 Print pool tiles at the cutter machine, lay them edge to edge, then use an open bucket. A filled vessel pours
 and an empty one draws. The Homestead guide covers filling and rescue.
@@ -107,6 +120,10 @@ when you remove it. Examine the wearer or the garment up close to see dampness
 and dried stains. Antiseptic leaves a faint sheen that evaporates in nine seconds.
 Stored items keep their own stain, reagent and remaining drying time. Loading a container rebuilds the visible
 coating without applying another dose.
+
+`WGCoatingVisualsSystem` also accepts local face and torso marks. They share the coating shader,
+lighting and drip effects while keeping their own drying times. Clearing them removes their drips
+and leaves the replicated stain, footwear and inventory icons alone.
 
 Wolfmed uses the same coating when a hit increases bleeding. Slashes spread blood
 to either side of the impact. At close range the weapon and gloves pick up blood
@@ -396,6 +413,9 @@ normal movement and breathing while still on the lower map.
 - Treading deep water costs 100 stamina per minute. Underwater, conscious swimmers
   automatically hold their breath at five stamina per second until exhausted. Both costs
   scale with swimming affinity and gear. Reach a dry deck or wade to rest.
+- `WGSwimTowComponent` marks both ends of a tow between two swimmers: speed and effort for the one that pulls, and support at the
+  surface for the other, as from a flotation vest. `WGSwimCrossAttemptEvent` lets another module refuse a dive, and
+  `WGSeaBloodEvent` tells of blood in deep water.
 - `RespiratorSystem.Swimming` pauses the breath cycle while holding air. Internals and
   water-breathing lungs keep working normally. Exhaustion resumes normal oxygen loss and
   `WGOceanSystem` plays bubbles on asphyxiation damage. The client draws breath bubbles
@@ -443,8 +463,12 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGRainSoakComponent.cs`](WGRainSoakComponent.cs)
 - [`Content.Server/_WG/Liquids/WGRainSoakSystem.cs`](WGRainSoakSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeabedViewSystem.cs`](WGSeabedViewSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSeaEvents.cs`](WGSeaEvents.cs)
 - [`Content.Server/_WG/Liquids/WGSeaSpillSystem.cs`](WGSeaSpillSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSeaSpillSystem.Temperature.cs`](WGSeaSpillSystem.Temperature.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.cs`](WGSplashSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSplashSystem.Walls.cs`](WGSplashSystem.Walls.cs)
+- [`Content.Server/_WG/Liquids/WGSwimThermalSystem.cs`](WGSwimThermalSystem.cs)
 
 ### Shared
 
@@ -462,6 +486,8 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Shared/_WG/Liquids/WGSeabed.cs`](../../../Content.Shared/_WG/Liquids/WGSeabed.cs)
 - [`Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs`](../../../Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs)
 - [`Content.Shared/_WG/Liquids/WGSwimming.cs`](../../../Content.Shared/_WG/Liquids/WGSwimming.cs)
+- [`Content.Shared/_WG/Liquids/WGSwimThermal.cs`](../../../Content.Shared/_WG/Liquids/WGSwimThermal.cs)
+- [`Content.Shared/_WG/Liquids/WGWaterTemperature.cs`](../../../Content.Shared/_WG/Liquids/WGWaterTemperature.cs)
 
 ### Client
 
@@ -479,6 +505,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Liquids/AnimalSwimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/AnimalSwimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/BasinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/BasinTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/BloodContactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/BloodContactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/ChemicalProjectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/ChemicalProjectorTest.cs)
@@ -487,6 +514,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs)
 
 ### Unit tests
 

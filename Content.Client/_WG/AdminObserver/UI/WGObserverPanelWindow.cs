@@ -107,7 +107,7 @@ public sealed partial class WGObserverPanelWindow : DefaultWindow
 
         _entities.System<GhostSystem>().RequestWarps();
         gui.TargetWindow.Populate();
-        gui.TargetWindow.OpenCentered();
+        gui.TargetWindow.OpenDocked();
     }
 
     private Control People()

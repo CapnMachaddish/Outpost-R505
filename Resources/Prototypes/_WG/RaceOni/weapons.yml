@@ -1,0 +1,180 @@
+# Weapons only an Oni can make and only an Oni can use in both hands. In anyone else's hands a club is a clumsy 12.
+- type: entity
+  parent: Kanabou
+  id: WGOniClubBase
+  abstract: true
+  components:
+  - type: WGOniWeapon
+    unbaggable: true
+  - type: Item
+    size: Huge
+  - type: MeleeWeapon
+    attackRate: 0.75
+    range: 1.75
+    angle: 120
+    damage:
+      types:
+        Blunt: 12
+    bluntStaminaDamageFactor: 1
+  - type: StaticPrice
+    price: 10
+
+- type: entity
+  parent: WGOniClubBase
+  id: WGOniClub
+  name: wooden kanabo
+  description: A heavy club, cut to an Oni's grip. Five sheets of steel would band it.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Weapons/Melee/caveman_club.rsi
+    state: icon
+  - type: Clothing
+    sprite: _NF/Objects/Weapons/Melee/caveman_club.rsi
+    quickEquip: false
+    slots:
+    - back
+  - type: Wieldable
+    wieldedInhandPrefix: null # this club has no drawing for a two-handed grip
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 2
+  - type: Construction
+    graph: WGOniClub
+    node: club
+
+- type: entity
+  parent: WGOniClubBase
+  id: WGOniClubBanded
+  name: banded kanabo
+  description: A heavy club with bands of steel round it. Two sheets of plasteel would make its studs.
+  components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 8
+  - type: Construction
+    graph: WGOniClub
+    node: banded
+
+- type: entity
+  parent: WGOniClubBase
+  id: WGOniClubStudded
+  name: studded kanabo
+  description: Steel bands, plasteel studs and somebody's whole morning. Only an Oni can swing it as it was meant to be swung.
+  components:
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 15
+  - type: Construction
+    graph: WGOniClub
+    node: studded
+
+- type: entity
+  parent: BowImprovised
+  id: WGOniWarBow
+  name: war bow
+  description: Taller than most people who try to string it. It draws slowly and hits like a dropped safe.
+  components:
+  - type: WGOniWeapon
+    refusal: wg-oni-weapon-bow
+  - type: WGWarBow
+  - type: SkipPlayerAccuracyModifier
+  - type: UseDelay
+    delay: 1.7
+  - type: Gun
+    minAngle: 0
+    maxAngle: 0
+    angleIncrease: 0
+    fireRate: 0.588
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      collection: BulletMiss
+    soundEmpty: null
+  - type: StaticPrice
+    price: 10
+  - type: Construction
+    graph: WGOniWarBow
+    node: bow
+
+- type: constructionGraph
+  id: WGOniClub
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: club
+      steps:
+      - material: WoodPlank
+        amount: 4
+        doAfter: 15
+  - node: club
+    entity: WGOniClub
+    edges:
+    - to: banded
+      steps:
+      - material: Steel
+        amount: 5
+        doAfter: 20
+  - node: banded
+    entity: WGOniClubBanded
+    edges:
+    - to: studded
+      steps:
+      - material: Plasteel
+        amount: 2
+        doAfter: 25
+  - node: studded
+    entity: WGOniClubStudded
+
+- type: constructionGraph
+  id: WGOniWarBow
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: bow
+      steps:
+      - material: WoodPlank
+        amount: 15
+        doAfter: 10
+      - material: Cloth
+        amount: 5
+        doAfter: 10
+  - node: bow
+    entity: WGOniWarBow
+
+- type: construction
+  name: wooden kanabo
+  id: WGOniClub
+  graph: WGOniClub
+  startNode: start
+  targetNode: club
+  category: construction-category-weapons
+  description: An Oni's club. Band it with 5 steel and stud it with 2 plasteel to make it hit harder.
+  entityWhitelist:
+    components:
+    - WGOniArms
+  icon:
+    sprite: _NF/Objects/Weapons/Melee/caveman_club.rsi
+    state: icon
+  objectType: Item
+
+- type: construction
+  name: war bow
+  id: WGOniWarBow
+  graph: WGOniWarBow
+  startNode: start
+  targetNode: bow
+  category: construction-category-weapons
+  description: A bow only an Oni can draw. Slow, and any arrow from it hits much harder.
+  entityWhitelist:
+    components:
+    - WGOniArms
+  icon:
+    sprite: Objects/Weapons/Guns/Bow/bow.rsi
+    state: unwielded
+  objectType: Item

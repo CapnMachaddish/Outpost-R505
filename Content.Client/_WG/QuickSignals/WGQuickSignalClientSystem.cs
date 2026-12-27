@@ -260,7 +260,7 @@ public sealed partial class WGQuickSignalClientSystem : EntitySystem
             ("x", $"{notice.Position.X:0}"),
             ("y", $"{notice.Position.Y:0}"));
 
-        var message = new ChatMessage(ChatChannel.Radio, name, wrapped, NetEntity.Invalid, null);
+        var message = new ChatMessage(ChatChannel.Radio, name, wrapped, NetEntity.Invalid, null) { WgRadioChannel = channel.ID };
         _ui.GetUIController<ChatUIController>().ProcessChatMessage(message, speechBubble: false);
     }
 

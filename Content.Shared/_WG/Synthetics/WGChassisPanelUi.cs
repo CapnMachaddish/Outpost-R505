@@ -1,4 +1,5 @@
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.RaceSynth;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.Synthetics;
@@ -121,6 +122,9 @@ public sealed class WGChassisPanelState : BoundUserInterfaceState
 
     /// <summary>Loc key of a one-line status for the top of the panel, or empty.</summary>
     public string Status = string.Empty;
+
+    /// <summary>The spare bay, energy coil and converter of the Synth species; null on any other chassis.</summary>
+    public WGSynthPanelState? Synth;
 }
 
 /// <summary>Cut a part's servos and sensors, or restore them.</summary>

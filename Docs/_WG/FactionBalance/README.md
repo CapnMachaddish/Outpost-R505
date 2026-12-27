@@ -55,7 +55,6 @@ Balance Rework doc.
 
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): A research data farm in the lathe room beside the R&D server, as the other faction stations have.
 - [`Resources/Maps/_Mono/POI/hokkaido.yml`](../../../Resources/Maps/_Mono/POI/hokkaido.yml): A research data farm beside the R&D server, as the other faction stations have.
-- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Three windoors that asked for pirate or Syndicate access now open to PDV access.
 - [`Resources/Prototypes/_Mono/Catalogs/pdv_uplink_catalog.yml`](../../../Resources/Prototypes/_Mono/Catalogs/pdv_uplink_catalog.yml)
   - niche chemistry trimmed to the uplink cap; medkits and the medical bundle stay
   - same price as the TSF combat medkit

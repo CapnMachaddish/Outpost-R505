@@ -20,6 +20,8 @@
   - type: WGOrdnanceStation
     terminal: WGOrdnanceTerminalPDV
   # WOLFGATE END
+  # WOLFGATE(ColdWar): the shield can't be shot down while the war level is COLD
+  - type: WGPeaceShield
   - type: IFF
     color: "#DE9E59"
     readOnly: true # mono

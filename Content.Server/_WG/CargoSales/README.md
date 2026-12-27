@@ -12,7 +12,9 @@ reaches the channels it names; one marked jammable still goes out from the conso
 `WGPalletSaleEvent` is raised when a pallet sale goes through, with everything sold and all it contained, who sold it
 and at which console; unlike `EntitySoldEvent` it leaves out contraband turn-ins. A handler can hold back part of the
 payout through its `Cut`. `WGPalletAppraisalEvent` is its dry run, raised when a console prices its pallets for whoever
-has it open, so the console shows the payout less the same cut.
+asked, so the console shows the payout less the same cut. The console also takes off the seller's company's share
+(`WgCompanyCut`) and shows it on a line of its own, so the number shown is the cash that comes out. Standing with a
+contractor never lowers a sale: a good rank's buy-back is paid into the bank on top.
 
 Entry points: `CargoSystem.WgRefuseOverLimit`, called from `SellPallets` and `UpdatePalletConsoleInterface`,
 `WGPalletSaleEvent` and `WGPalletAppraisalEvent`.
@@ -33,14 +35,24 @@ Entry points: `CargoSystem.WgRefuseOverLimit`, called from `SellPallets` and `Up
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/CargoSales/PalletQuoteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CargoSales/PalletQuoteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CargoSales/SaleLimitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CargoSales/SaleLimitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CargoSales/SoldAlertPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CargoSales/SoldAlertPlanetTest.cs)
 
+### Localization
+
+- [`Resources/Locale/en-US/_WG/CargoSales/pallet-console.ftl`](../../../Resources/Locale/en-US/_WG/CargoSales/pallet-console.ftl)
+
 ## Non-modular edits
 
+- [`Content.Client/Cargo/BUI/CargoPalletConsoleBoundUserInterface.cs`](../../../Content.Client/Cargo/BUI/CargoPalletConsoleBoundUserInterface.cs)
+- [`Content.Client/Cargo/UI/CargoPalletMenu.xaml`](../../../Content.Client/Cargo/UI/CargoPalletMenu.xaml): what the viewer's company takes, already off the value; the window is 20 taller for it
+- [`Content.Client/Cargo/UI/CargoPalletMenu.xaml.cs`](../../../Content.Client/Cargo/UI/CargoPalletMenu.xaml.cs): the row only shows while a company takes a share
 - [`Content.Server/Cargo/Systems/CargoSystem.Shuttle.cs`](../../Cargo/Systems/CargoSystem.Shuttle.cs)
   - the console shows what whoever is looking at it would be paid
   - a pallet that would be refused pays nothing, so it shows nothing
+  - the price shown is what lands in hand, with the company's share beside it
+  - priced for whoever asks
   - the MaxPerSale check runs apart from the alert
   - a pallet sale event that leaves out contraband turn-ins
   - the alert goes out from off any map, so a world with its comms down doesn't swallow it
@@ -48,6 +60,7 @@ Entry points: `CargoSystem.WgRefuseOverLimit`, called from `SellPallets` and `Up
   - goods sold inside a mech, trolley or crate send their currency too
   - the pallet sale event names who sold
   - what the sale's handlers held back
+- [`Content.Shared/Cargo/BUI/CargoPalletConsoleInterfaceState.cs`](../../../Content.Shared/Cargo/BUI/CargoPalletConsoleInterfaceState.cs)
 - [`Resources/Locale/en-US/_Mono/cargo/sell-alert.ftl`](../../../Resources/Locale/en-US/_Mono/cargo/sell-alert.ftl): names the item and the limit
 
 <!-- WOLFGATE-GENERATED END -->

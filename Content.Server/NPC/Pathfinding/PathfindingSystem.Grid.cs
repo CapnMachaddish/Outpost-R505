@@ -52,6 +52,7 @@ public sealed partial class PathfindingSystem
         SubscribeLocalEvent<TileChangedEvent>(OnTileChange);
         _transform.OnGlobalMoveEvent += OnMoveEvent;
         WgInitializeBuild(); // WOLFGATE(Performance): how chunks are dirtied and built
+        WgInitializeIdleGrids(); // WOLFGATE(Performance): how long a grid nobody walks on waits
     }
 
     private void OnTileChange(ref TileChangedEvent ev)
@@ -94,10 +95,18 @@ public sealed partial class PathfindingSystem
 
         // We defer chunk updates because rebuilding a navmesh is hella costly
         // Still run even when paused.
-        var query = AllEntityQuery<GridPathfindingComponent>();
-
-        while (query.MoveNext(out var uid, out var comp))
+        // WOLFGATE(Performance) START: only the grids with something to rebuild, not every rock and ship on the server
+        // var query = AllEntityQuery<GridPathfindingComponent>();
+        // while (query.MoveNext(out var uid, out var comp))
+        foreach (var uid in WgDirtyGrids())
         {
+            if (!TryComp<GridPathfindingComponent>(uid, out var comp) || comp.DirtyChunks.Count == 0)
+            {
+                _wgDirtyGrids.Remove(uid);
+                continue;
+            }
+            // WOLFGATE END
+
             var pathfinding = new Entity<GridPathfindingComponent>(uid, comp);
             // TODO: Dump all this shit and just do it live it's probably fast enough.
             if (comp.DirtyChunks.Count == 0 ||
@@ -106,6 +115,11 @@ public sealed partial class PathfindingSystem
             {
                 continue;
             }
+
+            // WOLFGATE(Performance) START: a grid with no NPC aboard and no path asked for waits until it settles
+            if (WgPutsOff(uid, comp, curTime))
+                continue;
+            // WOLFGATE END
 
             var dirtyPortals = comp.DirtyPortals;
             dirtyPortals.Clear();
@@ -395,6 +409,7 @@ public sealed partial class PathfindingSystem
         var chunks = comp.DirtyChunks;
         // TODO: Change these args around.
         chunks.Add(GetOrigin(coordinates, gridUid));
+        _wgDirtyGrids.Add(gridUid); // WOLFGATE(Performance): UpdateGrid looks only at these
     }
 
     private void DirtyChunkArea(EntityUid gridUid, Box2 aabb)
@@ -419,6 +434,8 @@ public sealed partial class PathfindingSystem
 
             chunks.Add(sampledPoint);
         }
+
+        _wgDirtyGrids.Add(gridUid); // WOLFGATE(Performance): UpdateGrid looks only at these
     }
 
     private GridPathfindingChunk GetChunk(Vector2i origin, EntityUid uid, GridPathfindingComponent? component = null)

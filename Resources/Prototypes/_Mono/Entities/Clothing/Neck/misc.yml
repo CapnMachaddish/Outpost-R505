@@ -122,6 +122,7 @@
     maxIntensity: 50
     canCreateVacuum: false
   - type: ExplodeOnTrigger
+  - type: WolfmedDecapitateWearerOnTrigger # WOLFGATE(Wolfmed): the blast decapitates the wearer
   - type: SpamEmitSound
     minInterval: 360
     maxInterval: 1800

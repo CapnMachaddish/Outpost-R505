@@ -395,8 +395,6 @@ accent-nocontractions-words-replace-128 = nothing is
 accent-nocontractions-words-129 = let's
 accent-nocontractions-words-replace-129 = let us
 
-accent-nocontractions-words-130 = lets
-accent-nocontractions-words-replace-130 = let us
 
 accent-nocontractions-words-131 = ma'am
 accent-nocontractions-words-replace-131 = madame

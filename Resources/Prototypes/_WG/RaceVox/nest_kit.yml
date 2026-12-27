@@ -1,0 +1,117 @@
+# Sold with the other flatpacks. It resells for a share of what was paid like all of them, and everything in it together is
+# worth a small part of its price.
+- type: entity
+  parent: BaseNFFlatpack
+  id: WGNestKitFlatpack
+  name: nitrogen nest kit
+  description: A flat box that turns a small sealed room into a Vox nest. It takes two tiles by two, up and to the right of where it lies.
+  components:
+  - type: Flatpack
+    qualityNeeded: Anchoring
+    entity: WGNestKit
+  - type: WGFlatpackFootprint
+    tiles:
+    - 0,0
+    - 1,0
+    - 0,1
+    - 1,1
+  - type: WGNestKitPack
+    tiles:
+    - 0,0
+    - 1,0
+    - 0,1
+    - 1,1
+  - type: StaticPrice
+    price: 150
+    vendPrice: 15000
+
+# What the flatpack unpacks into, the flatpack's tile at the bottom left. The left side brings nitrogen in, the right side
+# takes everything else out.
+- type: entity
+  parent: MarkerBase
+  id: WGNestKit
+  name: nitrogen nest
+  description: A vent, a scrubber, a full nitrogen canister, an empty one for what the scrubber takes out, and an air alarm to hang on a wall. The machines start once the alarm hangs.
+  categories: [ HideSpawnMenu ]
+  components:
+  # Flatpacks only unpack what has fixtures, and check that their tile is free for it.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: WGNestKit
+    pieces:
+    - id: GasPort
+      offset: 0,1
+    - id: NitrogenCanister
+      offset: 0,1
+      anchor: true
+    - id: WGNestVent
+      offset: 0,0
+      facing: North
+    - id: GasPort
+      offset: 1,1
+    - id: StorageCanister
+      offset: 1,1
+      anchor: true
+    - id: WGNestScrubber
+      offset: 1,0
+      facing: North
+    - id: WGNestAlarmPack
+      offset: 0,0
+
+- type: entity
+  parent: GasVentPumpVox
+  id: WGNestVent
+  suffix: Vox nest
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGNestMachine
+
+- type: entity
+  parent: GasVentScrubberVox
+  id: WGNestScrubber
+  suffix: Vox nest
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GasVentScrubber
+    enabled: false
+  - type: WGNestMachine
+
+- type: entity
+  parent: BaseItem
+  id: WGNestAlarmPack
+  name: packed nest alarm
+  description: An air alarm set for Vox air. Use it on a wall of the nest's room, inside or outside. The vent and the scrubber only run while it hangs there with power.
+  components:
+  - type: Sprite
+    sprite: Structures/Wallmounts/air_monitors.rsi
+    state: alarm_bitem
+  - type: Item
+    size: Normal
+  - type: WGNestAlarmPack
+
+# Never green: its best is Vox air, which nobody else can breathe.
+- type: entity
+  parent: AirAlarmVox
+  id: WGNestAirAlarm
+  name: nest air alarm
+  description: "An air alarm set for Vox air. Amber: nitrogen without oxygen. Wear a mask in there unless you are a Vox. Red: the air is wrong for a Vox."
+  suffix: Vox nest
+  components:
+  - type: AtmosAlarmableVisuals
+    layerMap: "airAlarmBase"
+    alarmStates:
+      Normal: alarm1
+      Warning: alarm1
+      Danger: alarm2
+  - type: WGNestAlarm

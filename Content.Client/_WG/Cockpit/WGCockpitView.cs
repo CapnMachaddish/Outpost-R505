@@ -132,6 +132,9 @@ public sealed partial class WGCockpitView : Control
         {
             var button = Button(key + "-short", true);
             button.AddStyleClass("WgCompact");
+            // Every optional page at once still fits the narrowest MFD in one row.
+            button.AddStyleClass("WgNarrow");
+            button.MinWidth = 0;
             button.ToolTip = Loc.GetString(key);
             button.Group = group;
             button.OnPressed += _ =>

@@ -25,6 +25,9 @@ it died in. Every spesos bounty is multiplied by the `population` bracket's `bou
 `nodeVoucher` (node, deployment, dreadnought) or `sweepVoucher` (anything else), unless it still holds one. A crewed ship that stays `interdictDwell` in ADS space has the nearest sweep sent to hold beside it and
 query it.
 
+A sweep or interdictor is a Wyrm with a `WGAdsRazor` fighter on `Escort`, so a pack has a light ship to send after one
+that outranges it. The encounter breaks with its Wyrm, and the Razor turns for home.
+
 ADS crews are numob mobs with traits of their own, named on `WGCrewProfileAds`. On foot `WGAdsAutomaton`
 (`Resources/Prototypes/_WG/AdsIncursion/numob.yml`) lets them see in the dark and never duck between bursts. A wrecked
 automaton sells for 3,000 thalers (`MobPrice` on `WGMobCrewBodyIpc`). Their
@@ -171,6 +174,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/AdsIncursion/nebula.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/nebula.yml)
+- [`Resources/SharedMaps/_WG/AdsIncursion/razor.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/razor.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/razorn.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/razorn.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/wyrm.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/wyrm.yml)
 - [`Resources/SharedMaps/_WG/AdsIncursion/wyvern.yml`](../../../Resources/SharedMaps/_WG/AdsIncursion/wyvern.yml)

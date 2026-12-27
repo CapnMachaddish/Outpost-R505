@@ -121,6 +121,26 @@
     heatDamage:
       types:
         Heat: 0.3
+  # Swimming by the water's temperature (WGSwimThermalSystem, Kiki 2026-12-23): an abyssal body is quickest in
+  # near-freezing water and goes slack as it warms. Neutral from 22 C ("warm" to a Moyo) to 26 C, sluggish past
+  # that toward the 42 C burn line. Stacks with fins and the usual cap at land speed; a sealed suit keeps it at 1.
+  - type: WGSwimThermal
+    speed:
+      4: 1.3
+      12: 1.2
+      22: 1
+      26: 1
+      32: 0.85
+      38: 0.7
+    effort:
+      4: 0.5
+      12: 0.65
+      22: 1
+      26: 1
+      32: 1.25
+      38: 1.5
+    fasterText: wg-moyo-swim-cold
+    slowerText: wg-moyo-swim-warm
   - type: TemperatureSpeed
     thresholds:
       230: 0.8
@@ -188,6 +208,13 @@
   # those three tiles has a 5 % chance, 3 more for every node already open and 5 more for every level of depth, 60
   # at most, to shake the deep-core's field: three seconds on the floor and 20 kJ of the core's heat in the body.
   - type: WGMoyoSenses
+  # The same Sense action reads the body itself (WGMoyoFeelSystem): how long the water lasts here, how close it is to
+  # burning and how much deep-blue it has. A suit that will cook the body is spoken of once each time it goes on, unless
+  # the antennae are stilled.
+  - type: WGMoyoFeel
+  # Just add water (WGMoyoDouseSystem): a splash, spray or shower on the bare membrane waters the body at half a drink's
+  # worth, up to Okay, and cools it to a kelvin over normal. Not through a sealed suit, and not in vacuum.
+  - type: WGMoyoDouse
   # The deep-core as a generator (WGMoyoCoreChargeSystem): the Open Core action charges whatever the active hand
   # holds that has a battery, up to 15 charge a second, 600 J of heat and 0.05 thirst a unit. The core opens only as
   # far as the body is cool, shut at 1.5 K over normal, so station air allows a trickle and cold surroundings far more.
@@ -219,6 +246,9 @@
   # and speech in light shows as a short pulse of the torch's colour (WGMoyoGlowSystem). The cyan above is what a
   # body without the antennae keeps.
   - type: WGMoyoGlow
+  # The torch pulses in one of five moods the Moyo picks from its own right-click menu (WGMoyoMoodGlowSystem). Its energy
+  # goes with the PointLight above.
+  - type: WGMoyoMoodGlow
   - type: Inventory
     femaleDisplacements:
       jumpsuit:

@@ -36,11 +36,15 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
     }
 
     /// <summary>Show the same metrics used to fit the body at spawn.</summary>
-    public void Show(BodyRigData? rig, CharacterSizeMetrics metrics, string? species)
+    /// <param name="organs">What the organs picked for the character add.</param>
+    public void Show(BodyRigData? rig, CharacterSizeMetrics metrics, string? species, List<BodyRigStat>? organs = null)
     {
         var stats = _entMan.System<BodyRigShapeSystem>().Stats(rig, metrics, species);
         if (_differences && rig != null)
             stats.RemoveAll(stat => stat.Tone == BodyRigStatTone.Same);
+
+        if (organs != null)
+            stats.AddRange(organs);
 
         if (stats.Count == 0)
         {

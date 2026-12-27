@@ -4506,7 +4506,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.5,-9.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 419
     components:

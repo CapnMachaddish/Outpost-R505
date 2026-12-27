@@ -5,6 +5,7 @@ using Content.Server._Mono.Cleanup;
 using Content.Server._Mono.Store;
 using Content.Server._WG.AdminVessels;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Companies;
 using Content.Server._WG.Operations;
 using Content.Server._WG.Remade.Conversion;
@@ -14,6 +15,7 @@ using Content.Server.Preferences.Managers;
 using Content.Server.StationEvents.Components;
 using Content.Server.StationEvents.Events;
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.BankLedger;
 using Content.Shared.Damage;
 using Content.Shared.Destructible;
 using Content.Shared.Doors.Components;
@@ -44,6 +46,7 @@ namespace Content.Server._WG.Fragments;
 public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragmentRuleComponent>
 {
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private WGCompanySystem _companies = default!;
     [Dependency] private CurrencyInjectionSystem _currency = default!;
     [Dependency] private ExplosionSystem _explosion = default!;
@@ -487,9 +490,10 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
         if (comp.ParticipantReward <= 0)
             return;
 
+        var note = Loc.GetString(comp.GridName);
         foreach (var (user, slot) in comp.Participants)
         {
-            if (!_players.TryGetSessionById(user, out var session) || !Deposit(session, slot, comp.ParticipantReward))
+            if (!_players.TryGetSessionById(user, out var session) || !Deposit(session, slot, comp.ParticipantReward, note))
                 continue;
             ChatManager.DispatchServerMessage(session,
                 Loc.GetString("wg-fragment-participant-paid", ("amount", comp.ParticipantReward)));
@@ -498,14 +502,16 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
 
     /// <summary>
     /// Deposits untaxed into the bank of the character in <paramref name="slot"/>, through the body's account when that
-    /// is the selected character so its balance stays in step, as company payroll does.
+    /// is the selected character so its balance stays in step, as company payroll does. The note names the event in the bank ledger.
     /// </summary>
-    private bool Deposit(ICommonSession session, int slot, int amount)
+    private bool Deposit(ICommonSession session, int slot, int amount, string note)
     {
         if (!_prefs.TryGetCachedPreferences(session.UserId, out var prefs)
             || !prefs.Characters.TryGetValue(slot, out var character)
             || character is not HumanoidCharacterProfile profile)
             return false;
+
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Reward, note);
 
         if (prefs.SelectedCharacterIndex == slot && session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body))
             return _bank.TryBankDeposit(body, amount, tax: false);

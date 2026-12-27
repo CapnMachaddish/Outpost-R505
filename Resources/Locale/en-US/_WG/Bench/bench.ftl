@@ -73,7 +73,7 @@ wg-bench-post-title = Title
 wg-bench-post-text = What it forbids
 wg-bench-post = Post
 
-wg-bench-pay = Pay fines
+wg-bench-pay = Pay Fines
 wg-bench-pay-owed = You owe the Bench { $owed } thlr.
 wg-bench-pay-done = You paid { $amount } thlr in fines. { $owed ->
     [0] Your debt is cleared.
@@ -118,3 +118,4 @@ wg-bench-warrant-description = { $name } is outlawed by the Bench: { $charges }.
 wg-bench-warrant-paid = Bench warrant on { $name } claimed. { $amount } thlr paid to you.
 
 guide-entry-wg-common-writ = The Common Writ
+guide-entry-wg-judge-procedure = Bench Procedure

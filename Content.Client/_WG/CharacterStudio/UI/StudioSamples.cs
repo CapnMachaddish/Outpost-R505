@@ -50,10 +50,10 @@ public sealed partial class StudioSamples
                 (path, name) = (Held, part?.Side == BodyRigSide.Left ? "inhand-left" : "inhand-right");
                 break;
             case BodyRigAnchorSlot.Mount:
-                if (!_proto.TryIndex<WGGearMountPrototype>(part?.Mount ?? "", out var mount))
+                if (!_proto.TryIndex<WGGearMountPrototype>(part?.Mount ?? "", out var mount) || mount.SampleSprite is not { } sample)
                     return (textures, centre);
 
-                (path, name) = (mount.SampleSprite.RsiPath.ToString(), mount.SampleSprite.RsiState);
+                (path, name) = (sample.RsiPath.ToString(), sample.RsiState);
                 break;
             default:
                 (path, name) = Items[slot];

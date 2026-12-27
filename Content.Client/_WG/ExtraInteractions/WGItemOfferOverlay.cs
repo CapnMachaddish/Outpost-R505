@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.GhostHide;
 using Content.Shared._WG.ExtraInteractions;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -23,6 +24,7 @@ public sealed class WGItemOfferOverlay : Overlay
     private readonly IGameTiming _timing;
     private readonly SpriteSystem _sprite;
     private readonly WGItemOfferSystem _offer;
+    private readonly WGGhostHideSystem _hides;
 
     public WGItemOfferOverlay(IEntityManager entMan)
     {
@@ -30,6 +32,7 @@ public sealed class WGItemOfferOverlay : Overlay
         _timing = IoCManager.Resolve<IGameTiming>();
         _sprite = entMan.System<SpriteSystem>();
         _offer = entMan.System<WGItemOfferSystem>();
+        _hides = entMan.System<WGGhostHideSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -41,7 +44,7 @@ public sealed class WGItemOfferOverlay : Overlay
         var query = _entMan.EntityQueryEnumerator<WGItemOfferComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var offer, out var xform))
         {
-            if (xform.MapID != args.MapId || !_entMan.TryGetComponent(offer.Item, out SpriteComponent? sprite))
+            if (xform.MapID != args.MapId || _hides.Hides(uid) || !_entMan.TryGetComponent(offer.Item, out SpriteComponent? sprite))
                 continue;
 
             var position = _offer.GetIconPosition(uid) + bob;

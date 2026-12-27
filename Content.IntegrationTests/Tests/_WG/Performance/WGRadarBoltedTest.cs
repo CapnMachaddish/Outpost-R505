@@ -39,12 +39,14 @@ public sealed class WGRadarBoltedTest
         var xforms = server.System<SharedTransformSystem>();
         var pvs = server.System<PvsOverrideSystem>();
         var before = server.CfgMan.GetCVar(WGRadarCVars.MaxRequestHz);
+        var interval = server.CfgMan.GetCVar(WGRadarCVars.BoltedInterval);
         var map = await pair.CreateTestMap();
 
         EntityUid other = default, ourRadar = default, theirRadar = default, secret = default, plain = default, turned = default;
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(WGRadarCVars.MaxRequestHz, 30f);
+            server.CfgMan.SetCVar(WGRadarCVars.BoltedInterval, 0f);
             other = maps.CreateGridEntity(map.MapId).Owner;
             DrydockTest.SetFloor(pair, map.Grid, 5);
             DrydockTest.SetFloor(pair, other, 5);
@@ -89,10 +91,34 @@ public sealed class WGRadarBoltedTest
         await server.WaitPost(() => xforms.SetWorldPosition(other, new Vector2(9000f, 0f)));
         Assert.That(await Check(ourRadar, "After a ship left"), Is.EquivalentTo(new[] { Net(plain) }));
 
+        // One that comes loose is sent as it moves, and the copy the client held goes in the same answer.
+        EntityUid loosened = default;
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(WGRadarCVars.BoltedInterval, 5f);
+            loosened = Blip(map.Grid, new Vector2i(1, 3), Color.White);
+        });
+        Assert.That((await Ask(pair, Net(ourRadar), true)).Select(blip => blip.Uid), Does.Contain(Net(loosened)));
+        await server.WaitPost(() => xforms.Unanchor(loosened));
+        Assert.That((await Ask(pair, Net(ourRadar), false)).Select(blip => blip.Uid), Has.Exactly(1).EqualTo(Net(loosened)));
+        await server.WaitPost(() => entMan.DeleteEntity(loosened));
+
+        // With an interval, a client that holds nothing is still answered in full, and any other once it has passed.
+        await server.WaitPost(() => server.CfgMan.SetCVar(WGRadarCVars.BoltedInterval, 5f));
+        await Ask(pair, Net(ourRadar), true);
+        await server.WaitPost(() => entMan.GetComponent<RadarBlipComponent>(plain).Enabled = false);
+        Assert.That((await Ask(pair, Net(ourRadar), true)).Select(blip => blip.Uid), Does.Not.Contain(Net(plain)),
+            "A client that asks for everything waits for no interval.");
+        await pair.RunTicksSync(5 * server.Timing.TickRate + 1);
+        await server.WaitPost(() => entMan.GetComponent<RadarBlipComponent>(plain).Enabled = true);
+        Assert.That((await Ask(pair, Net(ourRadar), false)).Select(blip => blip.Uid), Does.Contain(Net(plain)),
+            "The interval passed and the bolted blips were not looked at again.");
+
         await server.WaitPost(() =>
         {
             entMan.DeleteEntity(other);
             server.CfgMan.SetCVar(WGRadarCVars.MaxRequestHz, before);
+            server.CfgMan.SetCVar(WGRadarCVars.BoltedInterval, interval);
         });
         await pair.CleanReturnAsync();
 
@@ -120,6 +146,57 @@ public sealed class WGRadarBoltedTest
             Assert.That(held, Is.EquivalentTo(full), $"{when}, the client holds something other than a full answer.");
             return held.Select(blip => blip.Uid).ToList();
         }
+    }
+
+    /// <summary>A bolted blip the server removed stays gone when the next answer says nothing about bolted blips.</summary>
+    [Test]
+    public async Task RemovedBoltedBlipsStayGone()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+
+        await client.WaitAssertion(() =>
+        {
+            var system = client.System<RadarBlipsSystem>();
+            var grid = new NetEntity(900000);
+            var first = new NetEntity(900001);
+            var second = new NetEntity(900002);
+            var kept = new NetEntity(900003);
+
+            var answer = Answer();
+            answer.WGFresh = true;
+            answer.ConfigPalette.Add(new BlipConfig());
+            foreach (var uid in new[] { first, second, kept })
+            {
+                answer.WGBolted.Add(new BlipNetData(uid, new NetCoordinates(grid, Vector2.Zero), Vector2.Zero, Angle.Zero, 0, null));
+            }
+
+            Call("WGTakeBlips", answer);
+            Assert.That(Shown(), Is.EquivalentTo(new[] { first, second, kept }));
+
+            Call("WGRemoveBlips", new WGBlipRemovalBatchEvent(new List<NetEntity> { first }));
+            Call("WGTakeBlips", Answer());
+            Assert.That(Shown(), Is.EquivalentTo(new[] { second, kept }), "A blip removed in a batch came back.");
+
+            Call("RemoveBlip", new BlipRemovalEvent(second));
+            Call("WGTakeBlips", Answer());
+            Assert.That(Shown(), Is.EquivalentTo(new[] { kept }), "A blip removed by itself came back.");
+
+            var empty = Answer();
+            empty.WGFresh = true;
+            Call("WGTakeBlips", empty);
+            typeof(RadarBlipsSystem).GetField("_wgHoldsBolted", Hidden)!.SetValue(system, false);
+
+            GiveBlipsEvent Answer() => new(new List<BlipConfig>(), new List<BlipNetData>(), new List<MissileVectorNetData>(), new List<HitscanNetData>());
+
+            void Call(string method, object argument) =>
+                typeof(RadarBlipsSystem).GetMethod(method, Hidden)!.Invoke(system, new[] { argument });
+
+            List<NetEntity> Shown() =>
+                ((List<BlipNetData>) typeof(RadarBlipsSystem).GetField("_blips", Hidden)!.GetValue(system)!).Select(blip => blip.Uid).ToList();
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>Asks as the client's radar would until an answer comes, and gives the blips it then has.</summary>

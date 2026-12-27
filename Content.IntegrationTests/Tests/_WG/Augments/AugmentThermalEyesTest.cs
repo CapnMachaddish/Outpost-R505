@@ -15,8 +15,8 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests._WG.Augments;
 
 /// <summary>
-/// The Tapetum eyes: a body that gets them gets night vision with the eyes' cycle action, stepping through every phosphor
-/// and then off, and a thermal pulse on the thermal vision's own action, like a PDV helmet's. The pulse shows on the
+/// The Tapetum eyes: a body that gets them gets night vision with an action that opens a wheel of every phosphor and
+/// off, and a thermal pulse on the thermal vision's own action, like a PDV helmet's. The pulse shows on the
 /// owner's client, fades out, and runs alongside the night vision.
 /// </summary>
 [TestFixture]
@@ -24,7 +24,7 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 public sealed class AugmentThermalEyesTest
 {
     [Test]
-    public async Task CycleTest()
+    public async Task PickTest()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
@@ -70,11 +70,15 @@ public sealed class AugmentThermalEyesTest
         var clientBody = pair.ToClientUid(body);
         var clientThermal = client.EntMan.GetComponent<ThermalVisionComponent>(clientBody);
 
-        async Task Cycle()
+        // Long enough for the action's half-second delay to pass before the next pick.
+        async Task Pick(int index, bool allowed = true)
         {
-            await server.WaitPost(() =>
-                entities.EventBus.RaiseLocalEvent(body, new WGCycleThermalTintEvent { Performer = body }));
-            await pair.RunTicksSync(5);
+            await server.WaitAssertion(() =>
+            {
+                var action = entities.GetComponent<WGThermalTintsComponent>(body).ActionEntity!.Value;
+                Assert.That(server.System<WGThermalTintsSystem>().Pick(body, action, index), Is.EqualTo(allowed));
+            });
+            await pair.RunTicksSync(40);
         }
 
         async Task AssertNight(int index)
@@ -106,11 +110,16 @@ public sealed class AugmentThermalEyesTest
         await AssertNight(-1);
         for (var i = 0; i < phosphors.Count; i++)
         {
-            await Cycle();
+            await Pick(i);
             await AssertNight(i);
         }
 
-        await Cycle();
+        // Only the options on the wheel can be picked.
+        await Pick(phosphors.Count, false);
+        await Pick(-2, false);
+        await AssertNight(phosphors.Count - 1);
+
+        await Pick(-1);
         await AssertNight(-1);
 
         // The client has the thermal vision's pulse length and wash, and nothing shows until a pulse.
@@ -129,7 +138,7 @@ public sealed class AugmentThermalEyesTest
         await client.WaitPost(() =>
             client.EntMan.EventBus.RaiseLocalEvent(clientBody, new ToggleThermalVisionEvent { Performer = clientBody }));
         await pair.RunTicksSync(5);
-        await Cycle();
+        await Pick(0);
         await AssertNight(0);
         await client.WaitAssertion(() =>
         {

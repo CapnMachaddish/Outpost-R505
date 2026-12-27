@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Content.Client._WG.ChatTabs;
 using Content.Shared.Chat;
@@ -42,6 +43,29 @@ public sealed class ChatTabFormatTest
 
         var read = ChatTab.Parse("Most=* , -OOC , -LOOC, -Bogus");
         Assert.That(read[0].Channels, Is.EqualTo(ChatTab.AllChannels & ~(ChatChannel.OOC | ChatChannel.LOOC)));
+    }
+
+    /// <summary>A tab's radio channels are saved after its channels, none at all included, and a tab without a pick shows every one.</summary>
+    [Test]
+    public void RadioPickRoundTrips()
+    {
+        var saved = ChatTab.Format(new[]
+        {
+            new ChatTab("Work", ChatChannel.Radio | ChatChannel.Dead, new HashSet<string> { "Traffic", "Medical" }),
+            new ChatTab("All", ChatTab.AllChannels, new HashSet<string>()),
+            new ChatTab("Radio", ChatChannel.Radio),
+        });
+        Assert.That(saved, Is.EqualTo("Work=Radio,Dead,~,~Medical,~Traffic|All=*,~|Radio=Radio"));
+
+        var read = ChatTab.Parse(saved);
+        Assert.That(read[0].Channels, Is.EqualTo(ChatChannel.Radio | ChatChannel.Dead));
+        Assert.That(read[0].Shows(ChatChannel.Radio, "Medical"), Is.True);
+        Assert.That(read[0].Shows(ChatChannel.Radio, "Common"), Is.False);
+        Assert.That(read[0].Shows(ChatChannel.Dead, null), Is.True);
+        Assert.That(read[1].Shows(ChatChannel.Radio, "Common"), Is.False);
+        Assert.That(read[1].Shows(ChatChannel.Local, null), Is.True);
+        Assert.That(read[2].Radio, Is.Null);
+        Assert.That(read[2].Shows(ChatChannel.Radio, "Common"), Is.True);
     }
 
     /// <summary>A hand-edited or outdated value loses only the parts that can't be read.</summary>

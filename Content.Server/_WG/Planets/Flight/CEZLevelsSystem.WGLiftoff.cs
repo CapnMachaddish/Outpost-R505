@@ -28,7 +28,10 @@ public sealed partial class CEZLevelsSystem
                && HasGroundUnderFootprint((grid, gridComp), map);
     }
 
-    /// <summary>Shared ascent gate: <see cref="WgLiftoffHold"/>, then power, then lift.</summary>
+    /// <summary>
+    /// Shared ascent gate: <see cref="WgLiftoffHold"/>, then lift. An engine with no power gives none, and one resting and
+    /// bursting on an overloaded grid counts as none, or the hull would drop out of its climb at the next rest.
+    /// </summary>
     public bool WgCanLiftoff(EntityUid grid, [NotNullWhen(false)] out string? reason)
     {
         if (WgLiftoffHold(grid) is { } hold)
@@ -37,14 +40,7 @@ public sealed partial class CEZLevelsSystem
             return false;
         }
 
-        WgGetAtmospherePower(grid, out _, out var powerDeficit);
-        if (powerDeficit)
-        {
-            reason = Loc.GetString("wg-liftoff-power-deficit");
-            return false;
-        }
-
-        if (!WgTryGetLiftRatio(grid, out var ratio) || ratio < WGFullLiftRatio)
+        if (!WgTryGetLiftRatio(grid, out var ratio) || (ratio = WgSteadyLiftRatio(grid, ratio)) < WGFullLiftRatio)
         {
             reason = Loc.GetString("wg-liftoff-insufficient-lift", ("percent", WgLiftPercent(ratio)));
             return false;
@@ -54,6 +50,40 @@ public sealed partial class CEZLevelsSystem
         return true;
     }
 
+    /// <summary>Whether the lift that lasts through a climb carries the hull, as <see cref="WgCanLiftoff"/> asks.</summary>
+    public bool WgHasSteadyLift(EntityUid grid)
+    {
+        return WgTryGetLiftRatio(grid, out var ratio) && WgSteadyLiftRatio(grid, ratio) >= WGFullLiftRatio;
+    }
+
+    /// <summary>The part of a lift ratio that comes from engines not resting and bursting on an overloaded grid.</summary>
+    private float WgSteadyLiftRatio(EntityUid grid, float ratio)
+    {
+        if (!float.IsFinite(ratio))
+            return ratio;
+
+        var lift = 0f;
+        var steady = 0f;
+        foreach (var member in CollectRigidSet(grid))
+        {
+            if (_wgThrusterIndex.ThrustersOn(member) is not { } thrusters)
+                continue;
+
+            foreach (var uid in thrusters)
+            {
+                if (!TryComp<ThrusterComponent>(uid, out var thruster))
+                    continue;
+
+                var force = _wgThrusters.WgAtmosphericForce(uid, thruster);
+                lift += force;
+                if (!(TryComp<WGAtmosphereThrusterComponent>(uid, out var state) && state.PowerLimited))
+                    steady += force;
+            }
+        }
+
+        return lift > 0f ? ratio * steady / lift : ratio;
+    }
+
     /// <summary>Lift ratio as a whole percentage for player text.</summary>
     public static int WgLiftPercent(float ratio)
     {
@@ -61,7 +91,7 @@ public sealed partial class CEZLevelsSystem
     }
 
     /// <summary>
-    /// Why the hull can't leave the ground regardless of lift and power, or null when nothing holds it.
+    /// Why the hull can't leave the ground regardless of lift, or null when nothing holds it.
     /// Raises <see cref="WGLiftoffAttemptEvent"/> on each transit-set member.
     /// </summary>
     public string? WgLiftoffHold(EntityUid grid)

@@ -19,6 +19,7 @@ public sealed partial class WGVehicleSalvageSystem : EntitySystem
 
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private PricingSystem _pricing = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -82,6 +83,7 @@ public sealed partial class WGVehicleSalvageSystem : EntitySystem
         if (HasComp<MobStateComponent>(uid))
             return;
 
+        _lazyParts.Make(uid);
         EnsureComp<WGSalvagedComponent>(uid);
         if (!TryComp<ContainerManagerComponent>(uid, out var containers))
             return;

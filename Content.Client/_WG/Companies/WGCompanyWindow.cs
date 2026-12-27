@@ -38,6 +38,8 @@ public sealed partial class WGCompanyWindow : DefaultWindow
         layout.AddChild(_message);
         layout.AddChild(_tabs);
         Contents.AddChild(layout);
+        _rankScroll.AddChild(_rankTree);
+        _rankTree.Selected += SelectRank;
         _system.Received += Receive;
         _system.LogosChanged += OnLogos;
         OnClose += () =>

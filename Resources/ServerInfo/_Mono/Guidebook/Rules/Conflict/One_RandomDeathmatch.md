@@ -11,6 +11,7 @@
 
 - Event POIs (vaults, weapons caches, wrecks and other bluespace events), PDV drop pods and Monolithic Fragments are [color=#d93c3c]**conflict zones**[/color], even while COLD. TSF and PDV can fight each other within [color=#b8860b]**512 meters**[/color] of one without escalation.
 -- The fight stays there. Do not hunt them down once they leave.
+-- Working together at a Monolithic Fragment is a choice, not a truce. Either side can still attack without escalation.
 
 - **An incident is not a war.** Force stays with the people and ships involved and ends when one side breaks off.
 

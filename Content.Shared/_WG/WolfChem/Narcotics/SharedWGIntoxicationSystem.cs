@@ -1,3 +1,4 @@
+using Content.Shared._WG.Genitals.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Movement.Systems;
@@ -15,6 +16,7 @@ public abstract partial class SharedWGIntoxicationSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] protected MovementSpeedModifierSystem Movement = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] protected GenitalConsentSystem Consent = default!;
 
     /// <summary>Speed while nodding: a drift, not a fall.</summary>
     public const float NodSpeed = 0.2f;
@@ -59,6 +61,12 @@ public abstract partial class SharedWGIntoxicationSystem : EntitySystem
         return false;
     }
 
+    /// <summary>True for an adult drug on a body whose player hasn't agreed to adult content: it must do nothing there.</summary>
+    public bool Refuses(EntityUid body, WGDrugProfilePrototype drug)
+    {
+        return drug.Adult && !Consent.CanAffect(body);
+    }
+
     /// <summary>How much a family's tolerance blunts its drugs in the blood: 1 with none, up to 2.</summary>
     public float ToleranceFactor(EntityUid uid, WGDrugFamily family)
     {
@@ -70,7 +78,7 @@ public abstract partial class SharedWGIntoxicationSystem : EntitySystem
     /// <summary>Raises a profile's fed level, as a neuroware program does.</summary>
     public void AddLevel(EntityUid uid, ProtoId<WGDrugProfilePrototype> profile, float amount)
     {
-        if (amount <= 0f || !Proto.TryIndex(profile, out _))
+        if (amount <= 0f || !Proto.TryIndex(profile, out var proto) || Refuses(uid, proto))
             return;
 
         var comp = EnsureComp<WGIntoxicationComponent>(uid);
@@ -90,7 +98,7 @@ public abstract partial class SharedWGIntoxicationSystem : EntitySystem
     /// </summary>
     public void RegisterDose(EntityUid uid, ProtoId<WGDrugProfilePrototype> profile, float amount, bool track = true)
     {
-        if (amount <= 0f || !Proto.TryIndex(profile, out var proto))
+        if (amount <= 0f || !Proto.TryIndex(profile, out var proto) || Refuses(uid, proto))
             return;
 
         if (track)

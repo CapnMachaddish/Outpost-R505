@@ -2785,7 +2785,7 @@ entities:
     - type: Transform
       pos: 5.5,-5.5
       parent: 1
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 984
     components:
@@ -6362,51 +6362,6 @@ entities:
       parent: 1
     - type: DeviceLinkSource
       linkedPorts:
-        801:
-        - - On
-          - Off
-        - - Off
-          - On
-        803:
-        - - Off
-          - On
-        - - On
-          - Off
-        807:
-        - - Off
-          - On
-        - - On
-          - Off
-        802:
-        - - Off
-          - On
-        - - On
-          - Off
-        804:
-        - - Off
-          - On
-        - - On
-          - Off
-        799:
-        - - Off
-          - On
-        - - On
-          - Off
-        806:
-        - - Off
-          - On
-        - - On
-          - Off
-        805:
-        - - On
-          - Off
-        - - Off
-          - On
-        800:
-        - - On
-          - Off
-        - - Off
-          - On
         659:
         - - On
           - On

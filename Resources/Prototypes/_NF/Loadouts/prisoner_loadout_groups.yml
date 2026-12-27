@@ -49,7 +49,9 @@
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
   - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use
+  - WGPrisonerEmergencyPlasmaTank # WOLFGATE(InnateOrgans): the tank for plasma lungs
   fallbacks:
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
   - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use
+  - WGPrisonerEmergencyPlasmaTank # WOLFGATE(InnateOrgans): the tank for plasma lungs

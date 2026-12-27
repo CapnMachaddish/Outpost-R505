@@ -27,6 +27,9 @@ public sealed partial class WGDrydockSystem
 
     private TimeSpan _nextBlockerCheck;
 
+    /// <summary>Consoles a crane of which was blocked or cleared, each refreshed on a tick of its own, open or not.</summary>
+    private readonly HashSet<EntityUid> _craneChanged = new();
+
     /// <summary>Rescans every crane's arm lane, and the boom paths of cranes in a job, once per interval.</summary>
     private void UpdateBlockers(TimeSpan curTime)
     {
@@ -34,26 +37,17 @@ public sealed partial class WGDrydockSystem
             return;
 
         _nextBlockerCheck = curTime + BlockerCheckInterval;
-        var changed = false;
         var cranes = EntityQueryEnumerator<WGDrydockCraneComponent>();
         while (cranes.MoveNext(out var uid, out var crane))
         {
-            changed |= ScanArmLane(uid, crane);
+            if (ScanArmLane(uid, crane) && crane.LinkedConsole is { } console)
+                _craneChanged.Add(console);
         }
 
         var jobs = EntityQueryEnumerator<WGDrydockJobComponent>();
         while (jobs.MoveNext(out _, out var job))
         {
             ScanJobBooms(job);
-        }
-
-        if (!changed)
-            return;
-
-        var consoles = EntityQueryEnumerator<WGDrydockConsoleComponent>();
-        while (consoles.MoveNext(out var console, out var comp))
-        {
-            UpdateUi(console, comp);
         }
     }
 

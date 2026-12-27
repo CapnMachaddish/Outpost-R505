@@ -157,7 +157,7 @@
         amount: 4
         doAfter: 5
   - node: done
-    entity: ClosetWall
+    entity: CabinetWall # WOLFGATE(Resprites): use the renamed maintenance cabinet entity
     edges:
     - to: start
       steps:

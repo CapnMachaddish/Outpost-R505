@@ -99,12 +99,13 @@ public sealed partial class WGHuntingSystem : EntitySystem
         {
             var cut = SpawnAttachedTo(prized, where);
             EnsureComp<WGProduceQualityComponent>(cut).Quality = WGCropQuality.Gold;
+            args.Spawned.Add(cut);
         }
 
         foreach (var offal in game.Offal)
         {
             if (_random.Prob(grade switch { 0 => 1f, 1 => 0.6f, _ => 0.2f }))
-                SpawnAttachedTo(offal, where);
+                args.Spawned.Add(SpawnAttachedTo(offal, where));
         }
 
         _popup.PopupEntity(Loc.GetString("wg-hunt-kill-" + grade switch { 0 => "clean", 1 => "fair", _ => "messy" }), args.User, args.User);

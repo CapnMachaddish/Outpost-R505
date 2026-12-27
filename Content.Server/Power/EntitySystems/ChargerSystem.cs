@@ -141,7 +141,7 @@ public sealed partial class ChargerSystem : SharedChargerSystem
             // Frontier: we already have the battery separated (it is what charges)
             //           so we will charge the battery ourselves, instead of finding it
             //           again through TransferPower
-            _battery.TrySetCharge(uid, battery.CurrentCharge + charger.ChargeRate * frameTime, battery); // Frontier: Upstream - #28984
+            _battery.TrySetCharge(uid, battery.CurrentCharge + _battery.WgFillAmount(uid, charger.ChargeRate * frameTime), battery); // Frontier: Upstream - #28984, WOLFGATE(RaceIpc): an IPC's Morpheus legs slow the cell in it
             // Just so the sprite won't be set to 99.99999% visibility
             if (battery.MaxCharge - battery.CurrentCharge < 0.01)
             {

@@ -16,6 +16,7 @@ using Content.Shared.Fluids.Components;
 using Content.Shared.Damage;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
+using Content.Shared.StepTrigger.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -281,6 +282,127 @@ public sealed class TerrainUnloadTest
                     Assert.That(Marks(decals, world.Cavern, markedTile), Does.Contain(mark), "A drawn mark did not last the reload.");
                     Assert.That(biomes.WgIsBiomeSpawned((world.Cavern, entMan.GetComponent<BiomeComponent>(world.Cavern)), damaged, damagedTile),
                         Is.True, "A kept wall no longer reads as the biome's own.");
+                });
+            });
+        }
+        finally
+        {
+            await Teardown(pair, world);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Lava that something waded through unloads like the rest, though its step trigger was marked changed; lava that
+    /// something changed otherwise stays.
+    /// </summary>
+    [Test]
+    public async Task LavaThatWasOnlyCrossedUnloads()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var biomes = server.System<BiomeSystem>();
+
+        await Setup(pair);
+        var world = await BuildWorld(pair, "WGSurfaceFervidus");
+
+        try
+        {
+            // Two pools in chunks of their own, found from the recipe before anything is loaded.
+            var pools = new List<Vector2i>();
+            await server.WaitPost(() =>
+            {
+                Entity<MapGridComponent>? noGrid = null;
+                var biome = entMan.GetComponent<BiomeComponent>(world.Cavern);
+                for (var x = -400; x < 400 && pools.Count < 2; x += 4)
+                for (var y = -400; y < 400 && pools.Count < 2; y += 4)
+                {
+                    var index = new Vector2i(x, y);
+                    if (pools.Exists(pool => ChunkOf(pool) == ChunkOf(index)))
+                        continue;
+
+                    if (biomes.TryGetBiomeTile(index, biome.Layers, biome.Seed, noGrid, out var tile)
+                        && biomes.TryGetEntity(index, biome.Layers, tile.Value, biome.Seed, noGrid, out var feature)
+                        && feature == "FloorLavaEntity")
+                        pools.Add(index);
+                }
+            });
+            Assert.That(pools, Has.Count.EqualTo(2), "Precondition: Fervidus's cavern has no lava within 400 tiles.");
+
+            foreach (var pool in pools)
+            {
+                await LoadChunks(pair, world.Cavern, pool, pool);
+            }
+
+            await server.WaitRunTicks(pair.SecondsToTicks(1f));
+
+            var crossed = EntityUid.Invalid;
+            var changed = EntityUid.Invalid;
+            await server.WaitAssertion(() =>
+            {
+                var grid = entMan.GetComponent<MapGridComponent>(world.Cavern);
+                crossed = Anchored(entMan, maps, world.Cavern, grid, pools[0], pools[0], "FloorLavaEntity").Single().Uid;
+                changed = Anchored(entMan, maps, world.Cavern, grid, pools[1], pools[1], "FloorLavaEntity").Single().Uid;
+                entMan.Dirty(crossed, entMan.GetComponent<StepTriggerComponent>(crossed));
+                entMan.Dirty(changed, entMan.GetComponent<StepTriggerComponent>(changed));
+                entMan.Dirty(changed, entMan.GetComponent<MetaDataComponent>(changed));
+            });
+
+            await server.WaitRunTicks(5);
+
+            foreach (var pool in pools)
+            {
+                await UnloadChunks(pair, world.Cavern, pool, pool);
+            }
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.Multiple(() =>
+                {
+                    Assert.That(entMan.Deleted(crossed), Is.True, "Lava that was only crossed stayed for good.");
+                    Assert.That(entMan.Deleted(changed), Is.False, "Lava that was changed otherwise was unloaded.");
+                });
+            });
+        }
+        finally
+        {
+            await Teardown(pair, world);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Someone on foot loads what they can see and a chunk more, not the whole load area.</summary>
+    [Test]
+    public async Task SomeoneOnFootLoadsASmallerArea()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var biomes = server.System<BiomeSystem>();
+
+        await Setup(pair);
+        await server.WaitPost(() => server.CfgMan.SetCVar(PlanetCVars.TerrainLoadReach, PlanetCVars.TerrainLoadReach.DefaultValue));
+        var world = await BuildWorld(pair, Surface);
+
+        try
+        {
+            await PlanetFixture.AttachViewer(pair, world.Ground, TileCentre(Home));
+            await pair.RunTicksSync(pair.SecondsToTicks(2f));
+
+            await server.WaitAssertion(() =>
+            {
+                var biome = (world.Ground, entMan.GetComponent<BiomeComponent>(world.Ground));
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(biomes.WgIsChunkLoaded(biome, Home + new Vector2i(3 * ChunkSize, 0)), Is.True, "Ground in view is not loaded.");
+                    Assert.That(biomes.WgIsChunkLoaded(biome, Home + new Vector2i(-3 * ChunkSize, 0)), Is.True, "Ground in view is not loaded.");
+                    Assert.That(biomes.WgIsChunkLoaded(biome, Home + new Vector2i(4 * ChunkSize, 0)), Is.False, "Ground far out of view is loaded.");
+                    Assert.That(biomes.WgIsChunkLoaded(biome, Home + new Vector2i(-4 * ChunkSize, 0)), Is.False, "Ground far out of view is loaded.");
                 });
             });
         }

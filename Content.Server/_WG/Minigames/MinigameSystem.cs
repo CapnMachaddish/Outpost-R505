@@ -1,6 +1,8 @@
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Traders;
 using Content.Server.Administration.Logs;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Minigames;
 using Content.Shared._WG.Traders;
 using Content.Shared.Database;
@@ -132,6 +134,7 @@ public sealed partial class MinigameSystem : EntitySystem
         }
 
         var offer = ent.Comp.Offers[index];
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-minigame"));
         if (!_trader.TryTakePayment(traderEnt, customer, offer.Stake))
             return false;
 

@@ -9,7 +9,7 @@ public sealed partial class WGEncounterSystem
     /// <summary>Share of a hold's value an extorter asks when that beats its usual toll.</summary>
     private const float CargoTollShare = 0.12f;
 
-    /// <summary>The ship with the most valuable cargo among the nearest few in reach, or the nearest if none carries any.</summary>
+    /// <summary>The ship with the most valuable cargo among the nearest few in reach, or the nearest if none carries any. Never a new player's, which it couldn't board.</summary>
     private EntityUid? RichestNearbyShip(EntityUid hunter, float reach, ICollection<EntityUid>? except, List<string>? neutral)
     {
         var skip = new HashSet<EntityUid>();
@@ -21,7 +21,7 @@ public sealed partial class WGEncounterSystem
         var best = 0;
         for (var i = 0; i < MarkCandidates; i++)
         {
-            if (NearestCrewedShip(hunter, reach, skip, neutral) is not { } ship)
+            if (NearestCrewedShip(hunter, reach, skip, neutral, boarding: true) is not { } ship)
                 break;
 
             nearest ??= ship;

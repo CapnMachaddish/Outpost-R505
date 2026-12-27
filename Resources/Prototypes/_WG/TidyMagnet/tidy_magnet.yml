@@ -1,0 +1,188 @@
+# The station version, a fixture for staff alone. It has no board, no recipe, no access list and nothing to unscrew, and
+# like the contract boards it takes no damage.
+- type: entity
+  id: WGTidyMagnet
+  name: tidy magnet
+  description: A magnet on a bracket that picks up whatever people leave lying about and puts it where it belongs. The station's management sets it up.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: Transform
+    anchored: true
+  - type: WallMount
+  - type: Clickable
+  - type: InteractionOutline
+  - type: WGTidyMagnet
+    staffOnly: true
+    laserSound: &laserSound
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      params:
+        volume: -4
+        variation: 0.08
+        maxDistance: 8
+    laserMuzzle: &laserMuzzle
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: muzzle_laser
+    laserBeam: &laserBeam
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: beam
+    laserHit: &laserHit
+      sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
+      state: impact_laser
+    laserPuff: WGTidyMagnetPuff
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: ExtensionCableReceiver
+  - type: ActivatableUI
+    key: enum.WGTidyMagnetUiKey.Key
+    adminOnly: true
+  - type: UserInterface
+    interfaces:
+      enum.WGTidyMagnetUiKey.Key:
+        type: WGTidyMagnetBoundUserInterface
+        # Staff walk off to the drop-off with the window open.
+        interactionRange: 0
+  - type: Sprite
+    sprite: _WG/AsteroidMining/Structures/ore_magnet.rsi
+    layers: &layers
+    # A light tint, so it isn't taken for an ore magnet.
+    - state: off
+      color: "#d5e3bd"
+      map: [ "enum.WGTidyMagnetLayers.Base" ]
+    - state: glow
+      shader: unshaded
+      visible: false
+      map: [ "enum.WGTidyMagnetLayers.Screen" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals: &visuals
+      enum.WGTidyMagnetVisuals.State:
+        enum.WGTidyMagnetLayers.Base:
+          Off: { state: off }
+          Idle: { state: on }
+          Working: { state: on }
+          Full: { state: on }
+        enum.WGTidyMagnetLayers.Screen:
+          Off: { visible: false }
+          Idle: { visible: false }
+          Working: { visible: true, color: "#ffffff" }
+          Full: { visible: true, color: "#ff5a4a" }
+  - type: GuideHelp
+    guides:
+    - WGTidyMagnet
+
+# The ship version, built from a board like other ship machines.
+- type: entity
+  id: WGHullTidyMagnet
+  parent: [ BaseMachinePowered, SmallConstructibleMachine ]
+  name: hull tidy magnet
+  description: Picks loose junk off the outside of your ship and piles it up in one place. Works only while the ship stands still. Use a multitool on it, then on a rack, crate or floor tile, to choose where the pile goes.
+  components:
+  - type: WGTidyMagnet
+    maxReach: 60
+    targetRange: 60
+    maxPulls: 2
+    scanInterval: 6
+    peopleRange: 5
+    settings:
+      enabled: false
+      reach: 30
+      lyingSeconds: 30
+      wait: 2
+      throughWalls: true
+      pileLimit: 30
+      laserTrash: false
+      overflow: false
+    laserSound: *laserSound
+    laserMuzzle: *laserMuzzle
+    laserBeam: *laserBeam
+    laserHit: *laserHit
+    laserPuff: WGTidyMagnetPuff
+  - type: WGHullTidyMagnet
+  - type: ApcPowerReceiver
+    powerLoad: 200
+  - type: ActivatableUI
+    key: enum.WGTidyMagnetUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: UserInterface
+    interfaces:
+      enum.WGTidyMagnetUiKey.Key:
+        type: WGTidyMagnetBoundUserInterface
+  - type: Sprite
+    sprite: _WG/AsteroidMining/Structures/ore_magnet.rsi
+    layers: *layers
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals: *visuals
+  - type: Rotatable
+  - type: WiresPanel
+  - type: Machine
+    board: WGHullTidyMagnetMachineCircuitboard
+  - type: StaticPrice
+    price: 300
+  - type: GuideHelp
+    guides:
+    - WGTidyMagnet
+
+- type: entity
+  id: WGHullTidyMagnetMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: hull tidy magnet machine board
+  description: A machine printed circuit board for a hull tidy magnet.
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: WGHullTidyMagnet
+    requirements:
+      Capacitor: 2
+      Manipulator: 2
+    stackRequirements:
+      Steel: 5
+      Cable: 5
+
+- type: latheRecipe
+  id: WGHullTidyMagnetMachineCircuitboard
+  parent: BaseGoldCircuitboardRecipe
+  result: WGHullTidyMagnetMachineCircuitboard
+
+- type: entity
+  id: WGHullTidyMagnetFlatpack
+  parent: BaseNFFlatpack
+  name: hull tidy magnet flatpack
+  description: A flatpack used for constructing a hull tidy magnet.
+  components:
+  - type: Flatpack
+    entity: WGHullTidyMagnet
+  - type: StaticPrice
+    price: 1200
+    vendPrice: 5000
+
+# What is left over the spot for a moment when the laser destroys something. Clients spawn it themselves.
+- type: entity
+  id: WGTidyMagnetPuff
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    scale: 0.6, 0.6
+    layers:
+    - sprite: _WG/Fauna/Mobs/Shiptest/smoke.rsi
+      state: smoke
+      color: "#5a524d"
+      map: [ "enum.EffectLayers.Unshaded" ]
+  - type: EffectVisuals
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: guideEntry
+  id: WGTidyMagnet
+  name: guide-entry-wg-tidy-magnet
+  text: "/ServerInfo/_WG/TidyMagnet/TidyMagnet.md"

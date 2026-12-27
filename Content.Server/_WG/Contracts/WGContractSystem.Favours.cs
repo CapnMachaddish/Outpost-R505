@@ -85,6 +85,9 @@ public sealed partial class WGContractSystem
         if (favour == WGContractFavour.Word)
             return TryWord(holder, mob, contractor, target);
 
+        if (favour == WGContractFavour.Repairs)
+            return TryTakeRepairs(mob, id);
+
         if (!_contracts.TryGetValue(id, out var contract))
             return Loc.GetString("wg-contract-error-gone");
 

@@ -75,6 +75,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         SubscribeLocalEvent<WGBioHostComponent, WGBloodLostEvent>(OnBloodLost);
         SubscribeLocalEvent<WGBioExposureComponent, FlashDurationMultiplierEvent>(OnExposureFlash);
         SubscribeLocalEvent<WGBioHostComponent, ExaminedEvent>(OnExamine);
+        SubscribeLocalEvent<WGBioHostComponent, EntityUnpausedEvent>(OnUnpaused);
         InitializeEffects();
         InitializeAbilities();
     }
@@ -224,6 +225,22 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         Refresh(patient, host);
         _popup.PopupEntity(host.Reserve.Status(_proto, Comp<WGBioStatusComponent>(patient).Rate), patient, patient);
         return true;
+    }
+
+    /// <summary>Paused hosts skip Update, so shift their timers or the cryo map would replay every missed upkeep tick.</summary>
+    private void OnUnpaused(Entity<WGBioHostComponent> ent, ref EntityUnpausedEvent args)
+    {
+        var host = ent.Comp;
+        host.NextTick += args.PausedTime;
+        host.NextBladeTick += args.PausedTime;
+        host.NextSense += args.PausedTime;
+        // Zero means inactive for these deadlines.
+        if (host.MoltUntil != TimeSpan.Zero)
+            host.MoltUntil += args.PausedTime;
+        if (host.SurgeUntil != TimeSpan.Zero)
+            host.SurgeUntil += args.PausedTime;
+        if (host.SenseUntil != TimeSpan.Zero)
+            host.SenseUntil += args.PausedTime;
     }
 
     /// <summary>Restore the character’s DNA independently of its anatomy.</summary>

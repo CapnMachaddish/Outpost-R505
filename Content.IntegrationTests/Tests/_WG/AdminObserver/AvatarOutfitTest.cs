@@ -3,11 +3,13 @@ using System.Linq;
 using Content.Server._WG.AdminObserver;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.AdminObserver;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Chat;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Speech;
 using Content.Shared.Strip.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.AdminObserver;
@@ -20,8 +22,10 @@ public sealed class AvatarOutfitTest
     private const string Gear = "CaptainGear";
     private const string Hat = "ClothingHeadHatWelding";
 
-    [Test]
-    public async Task GearAndSavedLayoutBothDressTheBody()
+    /// <summary>A Vox spawns with a tank and a mask, which must not add to a saved outfit.</summary>
+    [TestCase("Human")]
+    [TestCase("Vox")]
+    public async Task GearAndSavedLayoutBothDressTheBody(string species)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
@@ -33,6 +37,8 @@ public sealed class AvatarOutfitTest
         var ui = server.System<SharedUserInterfaceSystem>();
         var map = await pair.CreateTestMap();
         var session = await AdminKitFixture.Admin(pair);
+        await server.WaitPost(() => server.ResolveDependency<IServerPreferencesManager>()
+            .SetProfile(session.UserId, 0, HumanoidCharacterProfile.DefaultWithSpecies(species)).Wait());
         var observer = await AdminKitFixture.Enter(pair, session, map.GridCoords);
 
         await server.WaitAssertion(() =>
@@ -45,6 +51,10 @@ public sealed class AvatarOutfitTest
             var body = bodies.Ensure(ent, session, Preset())!.Value;
             Assert.That(inventory.TryGetSlotEntity(body, "gloves", out var gloves));
             Assert.That(entMan.GetComponent<MetaDataComponent>(gloves!.Value).EntityPrototype?.ID, Is.EqualTo("ClothingHandsGlovesCaptain"));
+
+            var containers = server.System<SharedContainerSystem>();
+            Assert.That(entMan.AllEntities<BreathToolComponent>().Any(mask => !containers.IsEntityInContainer(mask)), Is.False,
+                "What the body spawned with isn't left on the floor.");
 
             // The admin can open its strip window to dress it by hand.
             Assert.That(bodies.OpenDresser(session, "captain"));

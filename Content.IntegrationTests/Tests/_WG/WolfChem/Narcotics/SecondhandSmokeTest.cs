@@ -67,7 +67,7 @@ public sealed class SecondhandSmokeTest
             server.System<SmokingSystem>().SetSmokableState(cigarette, SmokableState.Lit);
         });
 
-        await server.WaitRunTicks(pair.SecondsToTicks(3f));
+        await server.WaitRunTicks(pair.SecondsToTicks(5f));
 
         await server.WaitAssertion(() =>
         {

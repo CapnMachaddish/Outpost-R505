@@ -1,5 +1,6 @@
 using Content.Shared._DV.Clothing.Events;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.Intimacy;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
@@ -107,9 +108,16 @@ public sealed partial class BodyRigShapeSystem : EntitySystem
     }
 
     /// <summary>What a body uses of food and water, to what a human does.</summary>
-    public float Appetite(EntityUid? uid)
+    public float Appetite(EntityUid? uid, bool thirst = false)
     {
-        return uid is { } body ? Metrics(body).Appetite : 1f;
+        if (uid is not { } body)
+            return 1f;
+
+        var appetite = Metrics(body).Appetite;
+        if (TryComp<PregnancyStageComponent>(body, out var stage))
+            appetite *= thirst ? stage.Thirst : stage.Hunger;
+
+        return appetite;
     }
 
     /// <summary>Trauma threshold, blood volume and limb toughness, to its species'. Set by the server when it fits the body.</summary>

@@ -20,12 +20,14 @@ medical officer's hardsuit's.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Clothing/eyes.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/eyes.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/head.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/head.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/uniforms.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/uniforms.ftl)
 
 ### Textures
 
+- [`Resources/Textures/_WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi/`](../../../Resources/Textures/_WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/)
@@ -42,6 +44,9 @@ medical officer's hardsuit's.
 
 - [`Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs`](../../../Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs): balaclavas have their own slot
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml): hides a face together with eyewear, as neck gaiters and bandanas do
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - Adding TSFMC prescription glasses to their loadouts
+  - Modifying Brigmedic group to include prescription glasses.
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the maid hardsuit beside the spatio
   - Infinite, the maid hardsuit beside the spatio

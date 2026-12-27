@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._WG.Augments;
+using Content.Shared.Preferences;
 
 namespace Content.Client.Lobby.UI;
 
@@ -18,7 +19,7 @@ public sealed partial class HumanoidProfileEditor
             // implants a new limb can't hold come off and stay owned.
             Profile = WGAugmentRules.Edit(Profile, augments, implants, _prototypeManager, _entManager.ComponentFactory);
             SetDirty();
-            AugmentEditor.SetProfile(Profile);
+            ShowAugments(Profile);
             ReloadProfilePreview();
         };
 
@@ -29,7 +30,7 @@ public sealed partial class HumanoidProfileEditor
 
             Profile = Profile.WithAugmentSales(sales);
             SetDirty();
-            AugmentEditor.SetProfile(Profile);
+            ShowAugments(Profile);
         };
 
         AugmentEditor.OnBioChanged += order =>
@@ -38,24 +39,34 @@ public sealed partial class HumanoidProfileEditor
                 return;
             Profile = Profile.WithBioOrder(order);
             SetDirty();
-            AugmentEditor.SetProfile(Profile);
+            ShowAugments(Profile);
         };
 
         // Confirming saves the profile, which buys and sells on the server; same checks as the Save button.
-        AugmentEditor.OnConfirm += () =>
+        AugmentEditor.OnConfirm += ConfirmAugments;
+        InitializeCyborgModules();
+    }
+
+    private void ConfirmAugments()
+    {
+        if (Profile == null)
+            return;
+
+        if (AnatomyClearedOnSave())
         {
-            if (Profile == null)
-                return;
+            OpenAnatomySaveConfirm(() => Save?.Invoke());
+            return;
+        }
 
-            if (AnatomyClearedOnSave())
-            {
-                OpenAnatomySaveConfirm(() => Save?.Invoke());
-                return;
-            }
+        GenitalEditor.ResetPreview();
+        Save?.Invoke();
+    }
 
-            GenitalEditor.ResetPreview();
-            Save?.Invoke();
-        };
+    /// <summary>Shows a profile on both pages of the tab, whose purchases come out of one bank account.</summary>
+    private void ShowAugments(HumanoidCharacterProfile profile)
+    {
+        AugmentEditor.SetProfile(profile);
+        _cyborgModules.SetProfile(profile, AugmentEditor.BioCost);
     }
 
     /// <summary>
@@ -77,6 +88,6 @@ public sealed partial class HumanoidProfileEditor
             ReloadProfilePreview();
         }
 
-        AugmentEditor.SetProfile(Profile);
+        ShowAugments(Profile);
     }
 }

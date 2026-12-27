@@ -4,6 +4,10 @@ namespace Content.Server._WG.Headshot;
 [RegisterComponent, Access(typeof(HeadshotSystem))]
 public sealed partial class HeadshotComponent : Component
 {
+    /// <summary>The character's name as they spawned. Under any other name chat shows no headshot, as it would tie the two together.</summary>
+    [ViewVariables]
+    public string SpawnName = string.Empty;
+
     /// <summary>The headshot shown on examine; empty for none.</summary>
     [DataField]
     public string Url = string.Empty;

@@ -1,4 +1,5 @@
 using Content.Server._WG.Augments;
+using Content.Shared._WG.Genitals.Systems;
 using Content.Shared._WG.Traits;
 using Content.Shared._WG.Traits.Conditions;
 using Content.Shared._WG.Traits.Effects;
@@ -14,12 +15,16 @@ public sealed partial class TraitSystem
 {
     [Dependency] private WGAugmentSystem _wgAugments = default!;
     [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!;
+    [Dependency] private GenitalConsentSystem _wgConsent = default!;
 
     /// <summary>
     /// Checks the trait's conditions against the job and body it is about to be applied to.
     /// </summary>
     internal bool WgTraitConditionsMet(EntityUid mob, string? jobId, TraitPrototype trait)
     {
+        if (trait.WgAdult && !_wgConsent.CanAffect(mob))
+            return false;
+
         if (trait.Conditions.Count == 0)
             return true;
 

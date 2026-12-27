@@ -28,6 +28,10 @@
 # Silicons
 - type: roleLoadout # Frontier: enabled JobBorg
   id: JobBorg
+  # WOLFGATE(Cyborgs) START: a hat on the chassis
+  groups:
+  - WGBorgHat
+  # WOLFGATE END
   nameDataset: NFNamesBorg # Frontier: restored names_borg value, no comment
   canCustomizeName: true
 

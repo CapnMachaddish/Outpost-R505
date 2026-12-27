@@ -70,7 +70,7 @@ public sealed partial class CharacterSizeSystem : EntitySystem
         }
 
         var metrics = _cfg.GetCVar(BodyRigCVars.ShapeStats)
-            ? body.Scale(scale)
+            ? body.Scale(scale) with { Density = WGBodyDensity.Validate(appearance.Density) }
             : CharacterSizeMetrics.Standard;
         Apply(uid, metrics, rig != null);
     }

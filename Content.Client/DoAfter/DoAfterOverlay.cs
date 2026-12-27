@@ -53,6 +53,7 @@ public sealed class DoAfterOverlay : Overlay
 
     public DoAfterOverlay(IEntityManager entManager, IPrototypeManager protoManager, IGameTiming timing, IPlayerManager player)
     {
+        ZIndex = Content.Client._WG.InnateOrgans.SonarOverlay.SonarZIndex + 1; // WOLFGATE(InnateOrgans): shows over the sonar view
         _entManager = entManager;
         _timing = timing;
         _player = player;
@@ -94,6 +95,9 @@ public sealed class DoAfterOverlay : Overlay
 
             // WOLFGATE(Shuttles): a progress bar would give away a mob the external pilot view hides
             if (_entManager.System<ShuttleExternalCameraSystem>().IsHidden(uid))
+                continue;
+
+            if (_entManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Hides(uid)) // WOLFGATE(GhostHide): nor somebody the player hid
                 continue;
 
             if (comp.DoAfters.Count == 0)

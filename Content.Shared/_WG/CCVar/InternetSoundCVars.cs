@@ -22,6 +22,14 @@ public sealed class InternetSoundCVars
         CVarDef.Create("wg.internet_sound.player_requests", true, CVar.SERVERONLY);
 
     /// <summary>
+    /// Sites whose songs come with a link in listeners' chat, separated by commas; subdomains count. A song from anywhere
+    /// else is named without one. Empty for no links at all.
+    /// </summary>
+    public static readonly CVarDef<string> LinkHosts =
+        CVarDef.Create("wg.internet_sound.link_hosts",
+            "youtube.com,youtu.be,soundcloud.com,bandcamp.com,mixcloud.com,audiomack.com", CVar.SERVERONLY);
+
+    /// <summary>
     /// How many tracks may be in play at once across the whole server, ship PA tracks included. PA recipients
     /// retain assets until release, so this bounds both server transfers and client memory: a decoded
     /// seven-minute mono track at the default rate costs about 37 MB.

@@ -43,6 +43,8 @@ public sealed partial class WGDrugSpeechSystem : EntitySystem
 
     private static readonly Dictionary<(WGDrugFamily, WGDrugPhase), VoiceShift> Voices = new()
     {
+        [(WGDrugFamily.Alcohol, WGDrugPhase.Heavy)] = new(Pitch: 0.96f, Speed: 1.06f),
+        [(WGDrugFamily.Alcohol, WGDrugPhase.Overdose)] = new(Pitch: 0.91f, Speed: 1.12f, Tremolo: 0.16f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Light)] = new(Speed: 0.85f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Heavy)] = new(Speed: 0.7f, Pitch: 1.04f),
         [(WGDrugFamily.Stimulant, WGDrugPhase.Overdose)] = new(Speed: 0.55f, Pitch: 1.08f, Variance: 0.1f),

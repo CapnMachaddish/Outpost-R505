@@ -1,0 +1,137 @@
+# What tidy magnets do with which items. Read from the top; the first rule that fits an item decides, and an item no
+# rule fits is left alone. Every condition a rule names has to be met.
+#
+#   action      Leave: it stays where it lies. Pile: it goes to the magnet's target.
+#               Dispose: straight into the disposal unit. Laser: destroyed on the spot.
+#   overflow    for Pile: whether a full pile may send it to the disposal unit (default true)
+#   unpricedIsZero  for Pile: without a price, it counts as worth 0 and goes first (default false)
+#   whitelist   tags or components of which it has one; blacklist: of which it has none
+#   prototypes  it is one of these
+#   kinds       it is of one of these kinds; onlyKinds: it is of no other kind (Clothing, Trash, Tools, Weapons, Food,
+#               Papers, Materials, Other)
+#   minPrice    worth in thalers, with everything in it; maxPrice as well
+#   holdsItems  whether there are other items inside
+#   usedUp      whether nothing is left in it: no items, liquid or rounds, not sealed, not written on, no light,
+#               not still to be smoked
+#
+# Bodies, body parts, anything a player is in or could take over, live explosives, nuclear items and objectives are never
+# taken, whatever a rule says. To give one magnet its own rules, copy this under another id and name it in `rules` on the
+# magnet's WGTidyMagnet component.
+- type: wgTidyMagnetRules
+  id: WGTidyMagnetRules
+  # Whether a full pile may send away things nothing gives a price, after all the priced ones.
+  unpricedOverflow: false
+  rules:
+  # These have the Trash tag, but get used again: crockery, foam darts and the empty cases of homemade bombs.
+  - action: Pile
+    prototypes:
+    - FoodPlate
+    - FoodPlateSmall
+    - FoodPlatePlastic
+    - FoodPlateSmallPlastic
+    - FoodPlateTin
+    - FoodPlateMuffinTin
+    - FoodBowlBig
+    - FoodBowlFancy
+    - BulletFoam
+    - BulletFoamRPG
+    - FireBombEmpty
+    - BottleBombEmpty
+    - PyrogelBombEmpty
+
+  # Real trash: empty wrappers, bottles, cans, peels and butts. What only looks like it is on the blacklist and goes on the
+  # pile: boxes, syringes, implanters, bulbs, card decks, rolling papers, vials, spray bottles, clean cutlery and swabs.
+  - action: Laser
+    whitelist:
+      tags:
+      - Trash
+    blacklist:
+      components:
+      - Storage
+      - ItemSlots
+      - Stack
+      - Implanter
+      - Injector
+      - Hypospray
+      - LightBulb
+      - CardStack
+      - Crayon
+      - Spray
+      - Utensil
+      - BotanySwab
+      - ExaminableSolution
+      - Contraband
+      - WGCompanyProperty
+      - WGTradeOrigin
+    onlyKinds: Trash, Food, Weapons
+    usedUp: true
+    maxPrice: 10
+
+  # Kept on the pile for good: identities, money, deeds and vouchers, what a faction or company owns, what somebody
+  # bought, and paid-for augments.
+  - action: Pile
+    overflow: false
+    whitelist:
+      components:
+      - IdCard
+      - Pda
+      - ShuttleDeed
+      - Cash
+      - ShipyardVoucher
+      - NFShipyardVoucher
+      - EncryptionKey
+      - Contraband
+      - WGCompanyProperty
+      - VendingMachinePurchase
+      - WGTradeOrigin
+      - Cybernetics
+      - WGAugmentPaid
+
+  # Anything with something inside.
+  - action: Pile
+    overflow: false
+    holdsItems: true
+
+  # Without a price, but worth nothing to anybody, so these go first. maxPrice keeps everything with a price out of here.
+  # Blank paper: nothing written and no stamp.
+  - action: Pile
+    unpricedIsZero: true
+    whitelist:
+      components:
+      - Paper
+    blacklist:
+      components:
+      - Blueprint
+      - NukeCodePaper
+      - TraitorCodePaper
+    usedUp: true
+    maxPrice: 0
+
+  # Playing cards outside a deck or hand, and floor tiles.
+  - action: Pile
+    unpricedIsZero: true
+    whitelist:
+      components:
+      - Card
+      - FloorTile
+    maxPrice: 0
+
+  # Empty magazines and ammunition boxes.
+  - action: Pile
+    unpricedIsZero: true
+    whitelist:
+      components:
+      - BallisticAmmoProvider
+    blacklist:
+      components:
+      - Gun
+      - Clothing
+    usedUp: true
+    maxPrice: 0
+
+  # The rest may go when the pile is full, the cheapest first, up to this price. Unpriced things: see unpricedOverflow.
+  - action: Pile
+    maxPrice: 250
+
+  - action: Pile
+    overflow: false

@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261101-064204-8e89069-tm231-98b87804
   time: 11/02/2026 04:45:19
-  entityCount: 3353
+  entityCount: 3354
 maps: []
 grids:
 - 1
@@ -10439,7 +10439,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -2.5,26.5
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 2998
     components:
@@ -22338,6 +22338,13 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+- proto: WGSpawnBorgAiShip
+  entities:
+  - uid: 3357
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,24.5
 - proto: WGVehicleDeliveryPad
   entities:
   - uid: 3012

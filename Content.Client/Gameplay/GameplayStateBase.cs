@@ -6,6 +6,7 @@ using Content.Client._WG.Vehicles.Interaction; // WOLFGATE(Vehicles)
 using Content.Client.Clickable;
 using Content.Client.UserInterface;
 using Content.Client.Viewport;
+using Content.Shared._WG.RaceRodentia.UnderTable; // WOLFGATE(RaceRodentia)
 using Content.Shared.Damage;
 using Content.Shared.Input;
 using Robust.Client.ComponentTrees;
@@ -99,7 +100,12 @@ namespace Content.Client.Gameplay
 
         private bool HandleInspect(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
         {
-            _conHost.ExecuteCommand($"vv /c/enthover");
+            // WOLFGATE(Inspector) START: opens the Inspector instead of the engine's window
+            // _conHost.ExecuteCommand($"vv /c/enthover");
+            var hovered = _entityManager.GetNetEntity(RecursivelyFindUiEntity(UserInterfaceManager.CurrentlyHovered));
+            if (hovered != null)
+                _conHost.ExecuteCommand($"inspect {hovered}");
+            // WOLFGATE END
             return true;
         }
 
@@ -177,6 +183,7 @@ namespace Content.Client.Gameplay
                 if (clickQuery.TryGetComponent(entity.Uid, out var component) &&
                     clickables.CheckClick((entity.Uid, component, entity.Component, entity.Transform), coordinates.Position, eye,  out var drawDepthClicked, out var renderOrder, out var bottom))
                 {
+                    drawDepthClicked = _entityManager.System<WGUnderTableSystem>().ClickDepth(entity.Uid, drawDepthClicked); // WOLFGATE(RaceRodentia): someone flat under a table is clicked before the table
                     foundEntities.Add((entity.Uid, drawDepthClicked, renderOrder, bottom));
                 }
             }

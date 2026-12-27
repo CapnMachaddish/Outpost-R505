@@ -184,6 +184,8 @@ public sealed partial class WGCoatingSystem : EntitySystem
         {
             Stain(uid, ev.Mixture.GetColor(_proto), finish,
                 finish == WGFinish.Alcohol ? Math.Min(0.35f, dose / 45f) : dose / 18f, main.Prototype);
+            if (finish == WGFinish.Blood)
+                NoteMixture(uid, ev.Mixture);
             ApplyResidue(uid, ev.Mixture, main.Prototype, dose, profile);
         }
     }
@@ -219,6 +221,7 @@ public sealed partial class WGCoatingSystem : EntitySystem
                 Refresh(target);
             return;
         }
+        NoteDeposit(comp, old, new WGStain(tint.WithAlpha(1f), finish, amount, seed, default), reagent, transferUntil != null);
         if (old.Coverage > 0 && !Fades(old.Finish))
         {
             tint = Color.InterpolateBetween(old.Tint, tint, amount / (amount + old.Coverage));
@@ -262,6 +265,19 @@ public sealed partial class WGCoatingSystem : EntitySystem
     public void Wash(EntityUid target, float strength = 1f)
         => Wash(target, strength, default);
 
+    /// <summary>
+    /// Clears everything off a body's own skin, and its bare soles, but not what it wears. Xenonid acid still requires
+    /// its timed wipe.
+    /// </summary>
+    public void WashBody(EntityUid body)
+    {
+        const float all = 100f;
+        WashAcid(body, all);
+        WashStain(body, body, all);
+        if (Sole(body) == body)
+            WashSoles(body, all);
+    }
+
     private void Wash(EntityUid target, float strength, Immersion water)
     {
         var uid = Surface(target);
@@ -277,6 +293,7 @@ public sealed partial class WGCoatingSystem : EntitySystem
         Disperse(water, comp.Own, Math.Min(comp.Own.Coverage, strength));
         var left = comp.Own.Coverage - strength;
         comp.IgnitionHeat *= Math.Max(0, left / comp.Own.Coverage);
+        NoteWash(comp, left);
         comp.Own = left <= 0 ? default : comp.Own with { Coverage = left };
         Refresh(uid);
         if (target != uid)

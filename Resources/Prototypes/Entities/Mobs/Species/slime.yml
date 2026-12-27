@@ -90,6 +90,7 @@
     groups:
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
+      Acidic: [ Touch, Ingestion ] # WOLFGATE(Species): the shared list has it, and this one replaces that list
     reactions:
     # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
     - reagents: [Ethanol, Bleach, Spaceacillin]

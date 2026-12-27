@@ -30,7 +30,7 @@ public sealed class WGMappingShipDetails
 
     public string Description = string.Empty;
 
-    /// <summary>The price in spesos; 0 takes the generator's price over the appraisal.</summary>
+    /// <summary>The price in thalers; 0 takes the generator's price over the appraisal.</summary>
     public int Price;
 
     /// <summary>The size category; <see cref="VesselSize.All"/> takes the size from the tile count.</summary>

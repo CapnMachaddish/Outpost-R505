@@ -87,10 +87,12 @@ public sealed partial class SpawnOutfitCommand : LocalizedEntityCommands
         var profile = GetProfile(body, player);
         var mob = _stationSpawning.SpawnPlayerMob(targetXform.Coordinates, null, profile, null);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
-        _traits.WgApplyProfileTraits(mob, player, profile);
 
+        // Before the traits, as at a job spawn: an adult one asks its player's setting.
         if (control)
             _mind.ControlMob(player.UserId, mob);
+
+        _traits.WgApplyProfileTraits(mob, player, profile);
 
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.Medium,
             $"{player.Name} spawned {EntityManager.ToPrettyString(mob):mob} ({body} body) wearing {gear.ID} at {EntityManager.ToPrettyString(target.Value):target}{(control ? " and took control" : "")}");

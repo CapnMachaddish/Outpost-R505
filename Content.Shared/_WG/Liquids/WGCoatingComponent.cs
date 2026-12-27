@@ -46,6 +46,24 @@ public sealed partial class WGCoatingComponent : Component
     /// <summary>Dominant reagent, retained on the server for close examination.</summary>
     [DataField] public string? Reagent;
 
+    /// <summary>Server-only: what else is in <see cref="Own"/> besides blood, for whatever takes only the blood off.</summary>
+    [DataField] public WGStain Mixed;
+
+    /// <summary>Dominant reagent of <see cref="Mixed"/>.</summary>
+    [DataField] public string? MixedReagent;
+
+    /// <summary>
+    /// Server-only: when the last blood to join <see cref="Own"/> dries. Nothing else that wets the stain moves it, so dried
+    /// blood stays dried.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))] public TimeSpan FreshUntil;
+
+    /// <summary>Server-only: how much of the coverage is blood, whatever it is mixed with.</summary>
+    [DataField] public float Blood;
+
+    /// <summary>How much of <see cref="Blood"/> had dried when the last new blood fell on it.</summary>
+    [DataField] public float DriedBlood;
+
     /// <summary>Unspent ignition heat from a real dose, independent of blended visual coverage.</summary>
     public float IgnitionHeat;
 

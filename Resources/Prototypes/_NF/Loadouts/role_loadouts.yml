@@ -275,6 +275,7 @@
   - NFSpeciesSpecific
   #- FactionArmorPlates # Mono
   - HeadofSecurityNeck # WOLFGATE(Judges): Judges pick neckwear from the HoS group
+  - WGJudgeTranslators # WOLFGATE(Judges): up to two handheld translators
 
 - type: roleLoadout
   id: JobDirectorOfCare

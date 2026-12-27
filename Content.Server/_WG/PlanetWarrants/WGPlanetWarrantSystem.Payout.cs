@@ -145,7 +145,7 @@ public sealed partial class WGPlanetWarrantSystem
             if (amount <= 0)
                 continue;
 
-            if (!_bounties.Deposit(session, amount))
+            if (!_bounties.Deposit(session, amount, warrant.Name))
             {
                 carry = amount;
                 continue;
@@ -156,13 +156,13 @@ public sealed partial class WGPlanetWarrantSystem
             _chat.DispatchServerMessage(session, Loc.GetString("wg-planet-warrant-paid",
                 ("name", warrant.Name), ("world", warrant.World), ("amount", amount)));
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{session.Name} was paid {amount} spesos for planetary warrant {contract} ({warrant.Name}) on {ToPrettyString(target):entity}");
+                $"{session.Name} was paid {amount} thalers for planetary warrant {contract} ({warrant.Name}) on {ToPrettyString(target):entity}");
         }
 
         if (carry > 0)
         {
             _adminLog.Add(LogType.Action, LogImpact.Medium,
-                $"{carry} spesos of planetary warrant {contract} ({warrant.Name}) on {ToPrettyString(target):entity} could not be paid to anyone");
+                $"{carry} thalers of planetary warrant {contract} ({warrant.Name}) on {ToPrettyString(target):entity} could not be paid to anyone");
         }
     }
 

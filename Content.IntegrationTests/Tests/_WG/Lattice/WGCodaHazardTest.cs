@@ -117,6 +117,25 @@ public sealed class WGCodaHazardTest
             Assert.That(entities.HasComponent<WGCodaFlutterComponent>(apc), Is.False, "the flicker never ended.");
             Assert.That(entities.GetComponent<Content.Server.Power.Components.PowerNetworkBatteryComponent>(apc).CanDischarge, Is.True,
                 "the APC was left cut off.");
+
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 3, 1f), Is.True, "the Coda couldn't touch the power.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 2, 1f), Is.False, "the power failed twice in a row.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 4, 1f), Is.True, "a power fault kept the doors safe too.");
+            players.SetAttachedEntity(players.Sessions.Single(), null);
+        });
+
+        // The crew steps off and comes back: its time out there starts over, the power's rest doesn't.
+        await pair.RunSeconds(6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hazards.IsExposed(map.Grid.Owner), Is.False, "an empty ship still counts as crewed.");
+            players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
+        });
+        await pair.RunSeconds(6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hazards.IsExposed(map.Grid.Owner), Is.True, "the crew came back and nothing noticed.");
+            Assert.That(hazards.FaultNow(map.Grid.Owner, 3, 1f), Is.False, "stepping off the ship let the power fail again early.");
         });
 
         await pair.CleanReturnAsync();

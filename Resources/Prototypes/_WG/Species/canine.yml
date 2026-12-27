@@ -1,6 +1,6 @@
-# Canine. Vulpkanin in every respect except the head, which is the human one so the muzzle is a
-# marking you pick rather than art baked into the species. Everything else - torso, limbs, body, names,
-# marking budget - is Vulpkanin's (vulpkanin.yml beside this file).
+# Canine. The body is the Vulpkanin's except for the head, which is the human one so the muzzle is a
+# marking you pick rather than art baked into the species. Torso, limbs, body and marking budget are Vulpkanin's
+# (vulpkanin.yml beside this file); the names and what they can do are their own (RaceCanine).
 - type: species
   id: WGCanine
   name: species-name-canine
@@ -11,9 +11,9 @@
   markingLimits: WGMobCanineMarkingLimits
   dollPrototype: WGMobCanineDummy
   skinColoration: Hues
-  maleFirstNames: names_vulpkanin_male
-  femaleFirstNames: names_vulpkanin_female
-  lastNames: names_vulpkanin_last
+  maleFirstNames: WGCanineNamesMale
+  femaleFirstNames: WGCanineNamesFemale
+  lastNames: WGCanineNamesLast
 
 - type: speciesBaseSprites
   id: WGMobCanineSprites

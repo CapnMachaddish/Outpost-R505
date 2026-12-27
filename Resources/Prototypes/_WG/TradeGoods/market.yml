@@ -95,7 +95,7 @@
   minOutput: 0.25
   exportRate: 1
   outsideSupply: 14
-  # An industry with materials to work from makes half as much again, at this many spesos of material a crate.
+  # An industry with materials to work from makes half as much again, at this many thalers of material a crate.
   materialBoost: 0.5
   materialCrateValue: 1000
   # A blockaded station's imports go off its shelves toward the floor, most of the way in half an hour.

@@ -23,13 +23,13 @@ namespace Content.Server._WG.Lattice;
 
 /// <summary>
 /// An anchor station's answer to being shot at, slow to anger. Hits on its shield are counted per ship; after enough
-/// of them the station warns the sector it is under fire, and does nothing else. Only once its shield is down does it
-/// fight: it alerts again, calls its drones, and turns its lances on every ship that has fired on it lately and still
-/// has someone alive aboard. While the shield holds, or once a ship is dead or quiet, the lances stay silent. The
-/// lances fire only from an anchor station. Two things anger it sooner: an attacker that keeps firing past the strike
-/// limit is fired on even while the shield holds, and any ship carrying a piece of a Monolith (a Scion, a Prime, a
-/// splinter, a rooted shard), crewed or not, is fired on at once within the profile's <c>ScionRange</c>; the lances'
-/// bolts crack a Ward until it shatters. Central and anything near it are never fired on for a Monolith aboard.
+/// of them (<c>StrikeLimit</c>) the station warns the sector it is under fire and turns its lances on that ship. Once its
+/// shield is down a few hits (<c>DownStrikeLimit</c>) are enough, wherever on the station they land. It fires only on ships
+/// that still have someone alive aboard, and stops once a ship is dead or quiet. The lances fire only from an anchor
+/// station. A person on foot who damages the station is answered at once, and any ship carrying a piece of a Monolith (a
+/// Scion, a Prime, a splinter, a rooted shard), crewed or not, is fired on at once within the profile's
+/// <c>ScionRange</c>; the lances' bolts crack a Ward until it shatters. Central and anything near it are never fired on
+/// for a Monolith aboard.
 /// </summary>
 public sealed partial class WGLatticeSystem
 {
@@ -44,6 +44,9 @@ public sealed partial class WGLatticeSystem
 
     /// <summary>Seconds between the lances' aiming passes.</summary>
     private const float DefenceInterval = 0.25f;
+
+    /// <summary>Damage a ship does to several parts of a station within this time is one hit, so one blast isn't many.</summary>
+    private static readonly TimeSpan DirectHitGap = TimeSpan.FromSeconds(0.25);
 
     private float _defenceAccumulator;
     private readonly List<EntityUid> _expired = new();
@@ -122,6 +125,9 @@ public sealed partial class WGLatticeSystem
             return;
         }
 
+        // Whoever is answered at once counts as past the limit; others' stray hits still count as strays.
+        var struck = comp.Strikes.TryGetValue(enemy, out var last) ? last.Strikes : 0f;
+        comp.Strikes[enemy] = (MathF.Max(struck, profile.StrikeLimit), now);
         comp.Hostiles[enemy] = now + TimeSpan.FromSeconds(profile.HostileSeconds);
         comp.ProvokedUntil = now + TimeSpan.FromSeconds(profile.HostileSeconds);
         // Engaged either way, so the defence pass doesn't raise a second alarm while this one's cooldown runs.
@@ -134,6 +140,25 @@ public sealed partial class WGLatticeSystem
         }
 
         Defend(station, enemy);
+    }
+
+    /// <summary>
+    /// With the shield down a ship's stray shots land on the station itself, so they are only counted, like hits on the
+    /// shield. False if this hit isn't one of those and has to be answered at once.
+    /// </summary>
+    private bool CountStray(EntityUid station, EntityUid? origin)
+    {
+        if (origin is not { } source
+            || !TryComp<WGLatticeAnchorStationComponent>(station, out var comp)
+            || !ShieldDown(station)
+            || Attacker(station, source) is not { } enemy
+            || !HasComp<MapGridComponent>(enemy))
+            return false;
+
+        if (!comp.Strikes.TryGetValue(enemy, out var last) || _timing.CurTime - last.Last >= DirectHitGap)
+            Strike(station, enemy, 1f);
+
+        return true;
     }
 
     /// <summary>
@@ -275,16 +300,17 @@ public sealed partial class WGLatticeSystem
                 continue;
             }
 
-            // Shield down or struck: every attacker. Shield up: only those past the strike limit.
-            var angered = comp.Hostiles.Count > 0 && (now < comp.ProvokedUntil || ShieldDown(uid));
+            // Shield down: anyone with a few hits. Shield up: only those past the strike limit.
+            var down = comp.Hostiles.Count > 0 && ShieldDown(uid);
+            var angered = down || comp.Hostiles.Count > 0 && now < comp.ProvokedUntil;
 
             // Only a station fighting for itself rouses its neighbours.
-            var own = HuntScions(uid, comp, xform, now) ?? Retaliate(uid, comp, xform, profile, angered);
+            var own = HuntScions(uid, comp, xform, now) ?? Retaliate(uid, comp, xform, profile, angered, down);
             var target = own ?? Assisting(comp, xform, profile, now);
             comp.Target = target;
             foreach (var enemy in comp.Hostiles.Keys)
             {
-                if (HasComp<MapGridComponent>(enemy) && Answering(comp, profile, enemy, angered))
+                if (HasComp<MapGridComponent>(enemy) && Answering(comp, profile, enemy, down))
                     _foes.Add(enemy);
             }
 
@@ -330,15 +356,16 @@ public sealed partial class WGLatticeSystem
         }
     }
 
-    /// <summary>Whether the station fights back at an attacker: when angered, or once it is past the strike limit.</summary>
-    private static bool Answering(WGLatticeAnchorStationComponent comp, WGLatticeProfilePrototype profile, EntityUid enemy, bool angered)
+    /// <summary>Whether the station fights back at an attacker: once it is past the strike limit, which is lower with the shield down.</summary>
+    private static bool Answering(WGLatticeAnchorStationComponent comp, WGLatticeProfilePrototype profile, EntityUid enemy, bool down)
     {
-        return angered || comp.Strikes.TryGetValue(enemy, out var struck) && struck.Strikes >= profile.StrikeLimit;
+        return comp.Strikes.TryGetValue(enemy, out var struck)
+               && struck.Strikes >= (down ? profile.DownStrikeLimit : profile.StrikeLimit);
     }
 
     /// <summary>The nearest crewed attacker in reach that the station is answering.</summary>
     private EntityUid? Retaliate(EntityUid station, WGLatticeAnchorStationComponent comp, TransformComponent xform,
-        WGLatticeProfilePrototype profile, bool angered)
+        WGLatticeProfilePrototype profile, bool angered, bool down)
     {
         if (comp.Hostiles.Count == 0)
             return null;
@@ -348,7 +375,7 @@ public sealed partial class WGLatticeSystem
         var best = profile.DefenceRange;
         foreach (var enemy in comp.Hostiles.Keys)
         {
-            if (!Answering(comp, profile, enemy, angered))
+            if (!Answering(comp, profile, enemy, down))
                 continue;
 
             var enemyXform = Transform(enemy);

@@ -278,10 +278,11 @@ public sealed class EnvironmentTest
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
 
-        // Well inside the 90 seconds of lying on corruption, and the tray comes open.
-        var limit = 20;
+        // Well inside the 90 seconds of lying on corruption, and the tray comes open. A tick at a time, as the Remade walks
+        // off as soon as it is up.
+        var limit = 20 * 60;
         for (var i = 0; i < limit && !entMan.Deleted(body); i++)
-            await pair.RunTicksSync(60);
+            await pair.RunTicksSync(1);
 
         var elapsed = TimeSpan.Zero;
         await server.WaitAssertion(() =>
@@ -294,8 +295,8 @@ public sealed class EnvironmentTest
             Assert.That(remade, Has.Count.EqualTo(1), "no Remade climbed out.");
             var transforms = entMan.System<SharedTransformSystem>();
             var away = (transforms.GetWorldPosition(remade[0]) - transforms.GetWorldPosition(morgue)).Length();
-            // It may already have taken a step by the time we look.
-            Assert.That(away, Is.LessThan(5f), "the Remade didn't come out at the tray.");
+            // The body falls out in front of the tray.
+            Assert.That(away, Is.LessThan(2.5f), "the Remade didn't come out at the tray.");
             Assert.That(entMan.GetComponent<WGRemadeComponent>(remade[0]).Source, Is.EqualTo(scion), "it didn't answer to the stone.");
             Assert.That(entMan.GetComponent<EntityStorageComponent>(safeMorgue).Open, Is.False, "the protected tray burst too.");
             Assert.That(entMan.Deleted(safeBody), Is.False);

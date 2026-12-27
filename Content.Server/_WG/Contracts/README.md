@@ -107,6 +107,14 @@ the carrier. The client joins the two through `WGContractInbox`.
   character (`SettleOwed`), and items still owed are admin-logged.
   An Ironman's pay is always owed: a board hands it over in cash when they open it (`WGContractSystem.Cash.cs`), with any
   bounty share `WGEncounterBountySystem.Deposit` held for them.
+- **Searching a site** (`WGContractSystem.Search.cs`): when one den, find or anomaly of several is left, or once a crew
+  has spent ten minutes at the site, the contract's page in the app gives the direction and distance from the viewer to
+  the nearest one left, like an errand's pad. The time counts only while a crewmate is at the site, checked every 2 s.
+- **Repairs in place of pay** (`WGContractSystem.Repairs.cs`): for 20 minutes after a bounty, escort or picket pays out,
+  each of its crew paid at least 1,000 thalers may hand their share back from the bank for repair credit worth a
+  fifth more (Drydock module), bound to the ship they own or are aboard. The key is on the finished contract's page
+  under History, where a crewmate sees it too. The rate stays close to 1: a repair is capped at half the
+  ship's price, so a ship stripped bare is rebuilt for less than its parts, and a high rate would make that pay.
 - **Standing** is stored per character (player and character name) and contractor in `wolfgate_contract_standing`,
   loaded whenever a mind is put in a body (`MindAddedMessage`): a station spawn, a crew ship, a ghost role, a clone or
   an admin's transfer alike. A player is attached to a new body before its mind is set, so `PlayerAttachedEvent`
@@ -220,7 +228,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - **Claims**: a bounty's ships and a salvage wreck carry `[claimed: crew or holder]` in their name on every radar. The
   holder's crew get a waypoint for the target (or cargo to collect) on any player ship they are aboard, moved as it
   moves; one they delete is not put back. On a planet, a repair, download or inspection's waypoint and app point at
-  its device, not the middle of the site. Each ship's waypoint is placed for the map that ship is on (`MarkerOnMap`):
+  its device, not the middle of the site, and the waypoint's name says surface or cavern. Each ship's waypoint is placed for the map that ship is on (`MarkerOnMap`):
   on any layer of the target's world at the target's position (layers share x and y), and out on the sector map at
   the world's sector body, so a crew in open space sees where its planetside work is. `SiteShips(ground, site)` gives
   the crew ships with a waypoint for the live contract holding a site; PlanetSignals marks the site for those ships
@@ -360,7 +368,8 @@ the carrier. The client joins the two through `WGContractInbox`.
 - `WGContractClear` (Bounty): a wreck with `targets` (carp nests, which keep spawning carp) and `infestation`; done once
   every target is destroyed. On a planet the targets are creature dens (`WGContractDen`): while a player is within
   `range`, a den lets out one of its world's `light` fauna beside it every `interval` seconds, up to `cap` of its own
-  alive. They join the contract's spawned hostiles.
+  alive. They join the contract's spawned hostiles. Dens and nests are set down with clear floor beside them, not in a
+  closet nothing could come out of.
 - `WGContractRepair` (Salvage): a wreck with a damaged `device` (the nav beacon); done once it is welded whole and has a
   power cell in `cell_slot`. The wreck is then deleted after `departure` (10 min) once no player is aboard.
 - `WGContractDownload` (Salvage): a wreck with a `terminal`; progress banks every check while the holder or a crewmate
@@ -476,10 +485,12 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.Server/_WG/Contracts/WGContractSystem.Planets.cs`](WGContractSystem.Planets.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Prices.cs`](WGContractSystem.Prices.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Renames.cs`](WGContractSystem.Renames.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Repairs.cs`](WGContractSystem.Repairs.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Requirements.cs`](WGContractSystem.Requirements.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Responses.cs`](WGContractSystem.Responses.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Roads.cs`](WGContractSystem.Roads.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.RookStanding.cs`](WGContractSystem.RookStanding.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Search.cs`](WGContractSystem.Search.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.SectorStories.cs`](WGContractSystem.SectorStories.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Shops.cs`](WGContractSystem.Shops.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Stages.cs`](WGContractSystem.Stages.cs)
@@ -546,6 +557,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 
 ### Unit tests
 
+- [`Content.Tests/_WG/Contracts/WGContractDenRoomTest.cs`](../../../Content.Tests/_WG/Contracts/WGContractDenRoomTest.cs)
 - [`Content.Tests/_WG/Contracts/WGContractFiltersTest.cs`](../../../Content.Tests/_WG/Contracts/WGContractFiltersTest.cs)
 
 ### Prototypes
@@ -601,7 +613,9 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Resources/Locale/en-US/_WG/Contracts/first_work.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/first_work.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/map.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/map.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/mmc.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/mmc.ftl)
+- [`Resources/Locale/en-US/_WG/Contracts/repairs.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/repairs.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/roads.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/roads.ftl)
+- [`Resources/Locale/en-US/_WG/Contracts/search.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/search.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/squadrons.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/squadrons.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/staged.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/staged.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/stories.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/stories.ftl)

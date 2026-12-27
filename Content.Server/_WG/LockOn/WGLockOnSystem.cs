@@ -173,13 +173,30 @@ public sealed partial class WGLockOnSystem : EntitySystem
     {
         if (!TryComp(target, out TransformComponent? targetXform) || targetXform.MapID != Transform(ship).MapID)
             return false;
-        return Vector2.Distance(ShipCenter(ship), _transform.GetWorldPosition(targetXform)) <= lockOn.MaxRange;
+        return Vector2.Distance(ShipCenter(ship), TargetCenter(target, targetXform)) <= lockOn.MaxRange;
     }
     private Vector2 ShipCenter(EntityUid ship)
     {
         return TryComp<MapGridComponent>(ship, out var grid)
             ? _transform.ToMapCoordinates(new EntityCoordinates(ship, grid.LocalAABB.Center)).Position
             : _transform.GetWorldPosition(Transform(ship));
+    }
+
+    /// <summary>
+    /// Returns the world position of an entity's centre: for a grid this is the centre of its AABB,
+    /// for anything else it is the transform's world position.
+    /// </summary>
+    private Vector2 TargetCenter(EntityUid target, TransformComponent? xform = null)
+    {
+        if (xform == null && !TryComp(target, out xform))
+            return Vector2.Zero;
+
+        if (TryComp<MapGridComponent>(target, out var grid))
+        {
+            return _transform.ToMapCoordinates(new EntityCoordinates(target, grid.LocalAABB.Center)).Position;
+        }
+
+        return _transform.GetWorldPosition(xform);
     }
     public override void Update(float frameTime)
     {
@@ -197,7 +214,7 @@ public sealed partial class WGLockOnSystem : EntitySystem
                 continue;
             lockOn.NextCheck = _timing.CurTime + CheckInterval;
             if (!valid ||
-                Vector2.Distance(ShipCenter(ship), _transform.GetWorldPosition(targetXform!)) > lockOn.MaxRange * 1.25f)
+                (target != null && Vector2.Distance(ShipCenter(ship), TargetCenter(target.Value, targetXform!)) > lockOn.MaxRange * 1.25f))
             {
                 lockOn.Target = null;
                 lockOn.LockedBy = null;

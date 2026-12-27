@@ -200,6 +200,16 @@ public abstract class WGAdsTestBase : WGReaverTestBase
     roles: [ WGCrewPilot, WGCrewGunner ]
     objectives:
     - kind: Hold
+  - key: wing
+    vessel: WGDredger
+    offset: 200, 0
+    side: ads
+    distress: false
+    deckhands: 0
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    objectives:
+    - kind: Hold
 ";
 
     /// <summary>Switches the ADS override back off, so a pooled pair does not run the campaign in other tests.</summary>

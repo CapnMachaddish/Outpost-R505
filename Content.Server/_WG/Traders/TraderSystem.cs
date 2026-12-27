@@ -19,11 +19,14 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Carrying;
 using Content.Server.Chat.Systems;
 using Content.Server.Stack;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared.Chat;
 using Content.Shared.Climbing.Components;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared._WG.Traders;
 using Content.Shared.Access.Components;
 using Content.Shared.Body.Systems;
@@ -83,6 +86,7 @@ public sealed partial class TraderSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TraderLitterSystem _litter = default!;
     [Dependency] private WGShipServiceSystem _shipServices = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StackSystem _stack = default!;
@@ -462,13 +466,19 @@ public sealed partial class TraderSystem : EntitySystem
         if (!_proto.TryIndex(ent.Comp.Dialogue, out var dialogue))
             return false;
 
-        if (ent.Comp.Killable && _mobState.IsIncapacitated(ent))
+        if (IsOut(ent))
             return false;
 
-        // Whoever hurt the trader is not served again.
-        if (TryComp<TraderFleeComponent>(ent, out var fled) && fled.Attackers.Contains(customer))
+        if (WasHurtBy(ent, customer))
         {
             _popup.PopupEntity(Loc.GetString("trader-wont-trade"), ent.Owner, customer);
+            return false;
+        }
+
+        // What a body on loan carries isn't its player's to sell.
+        if (HasComp<WGBorrowedBodyComponent>(customer))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-diona-borrowed-refuse-console"), ent.Owner, customer);
             return false;
         }
 
@@ -495,6 +505,31 @@ public sealed partial class TraderSystem : EntitySystem
         _ui.TryOpenUi(ent.Owner, TraderUiKey.Dialogue, customer);
         UpdateDialogueState(ent);
         return true;
+    }
+
+    /// <summary>A killable trader who is down or dead trades with nobody.</summary>
+    private bool IsOut(Entity<TraderComponent> ent) => ent.Comp.Killable && _mobState.IsIncapacitated(ent);
+
+    /// <summary>Whoever hurt the trader is not served again.</summary>
+    private bool WasHurtBy(EntityUid trader, EntityUid customer) => CompOrNull<TraderFleeComponent>(trader)?.Attackers.Contains(customer) == true;
+
+    /// <summary>
+    /// Whether the trader would deal with this customer, for a sale made without a conversation. The refusal is what he
+    /// would tell them, or null if he says nothing.
+    /// </summary>
+    public bool Serves(Entity<TraderComponent> ent, EntityUid customer, out string? refusal)
+    {
+        refusal = null;
+        if (IsOut(ent))
+            return false;
+
+        if (WasHurtBy(ent, customer))
+        {
+            refusal = Loc.GetString("trader-wont-trade");
+            return false;
+        }
+
+        return !_shipServices.Refuses(ent.Owner, customer, WGShipServiceKind.Counter, out refusal);
     }
 
     /// <summary>
@@ -1033,6 +1068,10 @@ public sealed partial class TraderSystem : EntitySystem
         }
 
         var remainder = price - cashTotal - goodsTotal;
+        // A caller that says what the payment is for, such as the shop, keeps its label.
+        var ledger = EntityManager.System<WGBankLedgerSystem>();
+        var (kind, note) = ledger.CurrentReason() ?? (WGBankLedgerKind.Purchase, Name(ent));
+        using var ledgerReason = ledger.Reason(kind, note);
         if (!_bank.TryBankWithdraw(customer, remainder))
         {
             _bank.TryGetBalance(customer, out var balance);
@@ -1168,6 +1207,7 @@ public sealed partial class TraderSystem : EntitySystem
     {
         var paper = SpawnAttachedTo(ent.Comp.ReceiptPrototype, GetOutputCoordinates(ent));
         _metaData.SetEntityName(paper, name);
+        _litter.MarkReceipt(paper);
 
         if (!TryComp<PaperComponent>(paper, out var paperComp))
             return paper;

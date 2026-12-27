@@ -346,7 +346,7 @@ namespace Content.Server.Atmos.EntitySystems
             if (!Resolve(uid, ref flammable))
                 return;
 
-            SetFireStacks(uid, flammable.FireStacks + relativeFireStacks, flammable, ignite);
+            SetFireStacks(uid, flammable.FireStacks + WgStacksGained(uid, relativeFireStacks), flammable, ignite); // WOLFGATE(Fire): the body may catch more
         }
 
         public void SetFireStacks(EntityUid uid, float stacks, FlammableComponent? flammable = null, bool ignite = false)
@@ -448,7 +448,7 @@ namespace Content.Server.Atmos.EntitySystems
                     return;
 
                 // Ignite that sucker
-                flammable.FireStacks += component.FireStacks;
+                flammable.FireStacks += WgStacksGained(uid, component.FireStacks); // WOLFGATE(Fire): the body may catch more
                 Ignite(uid, uid, flammable);
             }
 

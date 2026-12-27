@@ -203,7 +203,7 @@ public sealed partial class WGContractSystem
         var name = Loc.GetString(story.Name);
         if (rewards.Thalers > 0)
         {
-            Pay(holder, rewards.Thalers);
+            Pay(holder, rewards.Thalers, name);
             Tell(holder, Loc.GetString("wg-contract-story-reward-thalers", ("story", name), ("pay", rewards.Thalers)));
         }
 
@@ -325,7 +325,7 @@ public sealed partial class WGContractSystem
 
         if (done >= story.Chapters.Count && before < done)
         {
-            var paid = Pay(holder, story.Reward);
+            var paid = Pay(holder, story.Reward, Loc.GetString(story.Name));
             Tell(holder, Loc.GetString(paid ? "wg-contract-story-finished" : "wg-contract-story-finished-owed",
                 ("story", Loc.GetString(story.Name)), ("reward", story.Reward)));
             GiveStoryRewards(holder, story, story.Rewards);

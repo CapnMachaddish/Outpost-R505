@@ -2,9 +2,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Cargo.Systems;
 using Content.Server.Database;
+using Content.Server._WG.LazyParts;
 using Content.Server._WG.RoundSetup;
 using Content.Shared.Mobs.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.Prototypes;
 using Content.Shared._WG.RoundSetup;
@@ -39,8 +41,20 @@ public sealed partial class WGCompanySystem
     /// <summary>Marks everything aboard a freshly launched hangar ship, contents included, as company property worth nothing to sell.</summary>
     public void MarkCompanyProperty(EntityUid grid, int companyId)
     {
+        MarkPropertyInside(grid, companyId);
+    }
+
+    /// <summary>A part made in company property later came aboard with it.</summary>
+    private void OnPropertyPartMade(Entity<WGCompanyPropertyComponent> property, ref WGPartMadeEvent args)
+    {
+        EnsureComp<WGCompanyPropertyComponent>(args.Part).CompanyId = property.Comp.CompanyId;
+        MarkPropertyInside(args.Part, property.Comp.CompanyId);
+    }
+
+    private void MarkPropertyInside(EntityUid root, int companyId)
+    {
         var pending = new Stack<EntityUid>();
-        pending.Push(grid);
+        pending.Push(root);
         while (pending.Count > 0)
         {
             var parent = pending.Pop();
@@ -129,18 +143,35 @@ public sealed partial class WGCompanySystem
         Touch(company);
     }
 
-    /// <summary>Civilian designs plus the company-only Mercenary and Mieyo designs, cheapest first.</summary>
-    private WGCompanyLicenceOffer[] LicenceOffers(Company company)
+    /// <summary>How long the list of designs on offer is kept; every member's window asks for it on every change.</summary>
+    private static readonly TimeSpan OffersKept = TimeSpan.FromSeconds(10);
+
+    private readonly List<(string Id, WGCompanyLicenceOffer Offer)> _offers = new();
+    private TimeSpan _offersUntil;
+
+    /// <summary>
+    /// Civilian designs plus the company-only Mercenary and Mieyo designs, cheapest first, less those the company has.
+    /// A purchase asks for a <paramref name="fresh"/> list.
+    /// </summary>
+    private WGCompanyLicenceOffer[] LicenceOffers(Company company, bool fresh = false)
     {
-        var civilian = _shipScenarios.GetVessels().Where(vessel => _shipScenarios.IsVesselAvailable(vessel.Id))
-            .Select(vessel => (vessel.Id, vessel.Name, vessel.Price));
-        var special = _prototypes.EnumeratePrototypes<VesselPrototype>()
-            .Where(vessel => !vessel.Abstract && vessel.Purchasable && vessel.Price > 0 && WGCompanyPolicy.CompanyVesselAccess.Contains(vessel.Access))
-            .Select(vessel => (vessel.ID, vessel.Name, vessel.Price));
-        return civilian.Concat(special).DistinctBy(vessel => vessel.Item1)
-            .Where(vessel => company.Licences.All(licence => licence.Vessel != vessel.Item1))
-            .OrderBy(vessel => vessel.Price).ThenBy(vessel => vessel.Name)
-            .Select(vessel => new WGCompanyLicenceOffer(vessel.Item1, vessel.Name, WGCompanyPolicy.LicencePrice(vessel.Price))).ToArray();
+        var now = _timing.RealTime;
+        if (fresh || now >= _offersUntil)
+        {
+            _offersUntil = now + OffersKept;
+            _offers.Clear();
+            var civilian = _shipScenarios.GetVessels().Where(vessel => _shipScenarios.IsVesselAvailable(vessel.Id))
+                .Select(vessel => (vessel.Id, vessel.Name, vessel.Price));
+            var special = _prototypes.EnumeratePrototypes<VesselPrototype>()
+                .Where(vessel => !vessel.Abstract && vessel.Purchasable && vessel.Price > 0 && WGCompanyPolicy.CompanyVesselAccess.Contains(vessel.Access))
+                .Select(vessel => (vessel.ID, vessel.Name, vessel.Price));
+            _offers.AddRange(civilian.Concat(special).DistinctBy(vessel => vessel.Item1)
+                .OrderBy(vessel => vessel.Price).ThenBy(vessel => vessel.Name)
+                .Select(vessel => (vessel.Item1, new WGCompanyLicenceOffer(vessel.Item1, vessel.Name, WGCompanyPolicy.LicencePrice(vessel.Price)))));
+        }
+
+        return _offers.Where(entry => company.Licences.All(licence => licence.Vessel != entry.Id))
+            .Select(entry => entry.Offer).ToArray();
     }
 
     private string? BuyLicence(Company company, Member buyer, string? vessel, out string? success)
@@ -150,7 +181,7 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-licences-full";
         if (PlayerCount(company) < WGCompanyPolicy.MinimumFleetMembers)
             return "wg-company-error-fleet-members";
-        if (vessel == null || LicenceOffers(company).FirstOrDefault(offer => offer.Vessel == vessel) is not { } offer)
+        if (vessel == null || LicenceOffers(company, fresh: true).FirstOrDefault(offer => offer.Vessel == vessel) is not { } offer)
             return "wg-company-error-licence";
         if (company.Frozen)
             return "wg-company-error-frozen";
@@ -223,9 +254,13 @@ public sealed partial class WGCompanySystem
             return false;
         error = "wg-company-error-launch-fee";
         var name = _preferences.GetPreferencesOrNull(host.UserId)?.SelectedCharacter is HumanoidCharacterProfile profile ? profile.Name : host.Name;
-        if (fee > 0 && (_preferences.GetPreferencesOrNull(host.UserId) is not { } prefs || prefs.SelectedCharacter is not HumanoidCharacterProfile payer ||
-                        !_bank.TryBankWithdraw(host, prefs, payer, fee, out _)))
-            return false;
+        if (fee > 0)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Company, company.Name);
+            if (_preferences.GetPreferencesOrNull(host.UserId) is not { } prefs || prefs.SelectedCharacter is not HumanoidCharacterProfile payer ||
+                !_bank.TryBankWithdraw(host, prefs, payer, fee, out _))
+                return false;
+        }
         Transact(company, WGCompanyLedgerKind.RegistryFee, -registry, null, name, vessel);
         if (fee > 0)
             Transact(company, WGCompanyLedgerKind.LaunchFee, fee, null, name, vessel);
@@ -244,7 +279,10 @@ public sealed partial class WGCompanySystem
         if (charge.Fee > 0 && Transact(company, WGCompanyLedgerKind.LaunchFee, -charge.Fee, null, "Refund", "launch failed", ignoreFrozen: true) &&
             _players.TryGetSessionById(charge.Host, out var host) && _preferences.GetPreferencesOrNull(host.UserId) is { } prefs &&
             prefs.SelectedCharacter is HumanoidCharacterProfile payer)
+        {
+            using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.Company, company.Name);
             _bank.TryBankDeposit(host, prefs, payer, charge.Fee, out _);
+        }
         _reserved[licenceId] = charge.Host;
         Touch(company);
     }

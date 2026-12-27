@@ -13,7 +13,6 @@ using Content.Shared._WG.Planets;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
-using Content.Shared.Anomaly.Components;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Database;
@@ -47,8 +46,8 @@ namespace Content.Server._WG.Ghost;
 public sealed class WGGhostOrbitCVars
 {
     /// <summary>
-    /// Seconds one built orbit list serves every ghost who asks, admins and others apart; 0 builds one per request.
-    /// Each build walks every mob in the world, and every open menu asks every 5 s.
+    /// Seconds one built orbit list serves every ghost who asks, admins and others apart and with or without NPCs; 0
+    /// builds one per request. Each build walks every mob in the world, and every open menu asks every 5 s.
     /// </summary>
     public static readonly CVarDef<float> ShareSeconds =
         CVarDef.Create("wg.ghost.orbit_share_seconds", 4f, CVar.SERVERONLY);
@@ -79,9 +78,11 @@ public sealed partial class GhostOrbitSystem : EntitySystem
 
     private float _shareSeconds;
 
-    /// <summary>The last list built for ordinary ghosts [0] and admins [1], with no viewer left out, and when.</summary>
-    private readonly List<GhostOrbitTarget>?[] _shared = new List<GhostOrbitTarget>?[2];
-    private readonly TimeSpan[] _sharedAt = new TimeSpan[2];
+    /// <summary>
+    /// The last list built for ordinary ghosts [0] and admins [1], and for each with the NPCs in it [2, 3], with no
+    /// viewer left out.
+    /// </summary>
+    private readonly OrbitList?[] _shared = new OrbitList?[4];
 
     public override void Initialize()
     {
@@ -91,8 +92,17 @@ public sealed partial class GhostOrbitSystem : EntitySystem
 
         SubscribeNetworkEvent<GhostOrbitRequestEvent>(OnRequest);
         SubscribeNetworkEvent<GhostOrbitWarpEvent>(OnWarp);
+        SubscribeNetworkEvent<GhostOrbitLayerEvent>(OnLayer);
+        SubscribeNetworkEvent<GhostOrbitWatchRequestEvent>(OnWatchRequest);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Array.Clear(_shared));
-        Subs.CVar(_cfg, WGGhostOrbitCVars.ShareSeconds, value => _shareSeconds = value, true);
+        Subs.CVar(_cfg, WGGhostOrbitCVars.ShareSeconds, OnShareSeconds, true);
+    }
+
+    /// <summary>A list built under the old setting isn't kept for the new one.</summary>
+    private void OnShareSeconds(float value)
+    {
+        _shareSeconds = value;
+        Array.Clear(_shared);
     }
 
     private void OnRequest(GhostOrbitRequestEvent msg, EntitySessionEventArgs args)
@@ -101,56 +111,120 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return;
 
         var isAdmin = _admin.IsAdmin(viewer);
-        var targets = SharedTargets(viewer, isAdmin);
+        var list = SharedList(viewer, isAdmin, msg.Npcs);
 
-        EntityManager.System<Content.Server._WG.NpcCrew.Systems.WGCrewUiDiagnosticsSystem>().Reply("ghost", args.SenderSession, targets.Count);
-        RaiseNetworkEvent(new GhostOrbitTargetsEvent(targets, burrowedLarva: _hives.GetBurrowedLarva()), args.SenderSession.Channel);
+        EntityManager.System<Content.Server._WG.NpcCrew.Systems.WGCrewUiDiagnosticsSystem>().Reply("ghost", args.SenderSession, list.Targets.Count);
+        var reply = new GhostOrbitTargetsEvent(list.Targets, burrowedLarva: _hives.GetBurrowedLarva())
+        {
+            Npcs = list.Npcs,
+            NpcsListed = msg.Npcs,
+            Admin = isAdmin,
+            Notices = MissedBy(args.SenderSession.UserId),
+        };
+        RaiseNetworkEvent(reply, args.SenderSession.Channel);
+    }
+
+    /// <summary>Answers a folded menu about the one target it still shows.</summary>
+    private void OnWatchRequest(GhostOrbitWatchRequestEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { Valid: true } viewer || !_ghostQuery.HasComp(viewer))
+            return;
+
+        var isAdmin = _admin.IsAdmin(viewer);
+        GhostOrbitTarget? target = TryGetEntity(msg.Target, out var uid) ? BuildTarget(uid.Value, isAdmin) : null;
+        target = WithoutHidden(args.SenderSession.UserId, target, isAdmin);
+        var hull = target is { Hull.Valid: true } known && known.Hull != known.Entity && TryGetEntity(known.Hull, out var grid) ? HullName(grid.Value) : null;
+        RaiseNetworkEvent(new GhostOrbitWatchEvent(msg.Target, target, hull, isAdmin), args.SenderSession.Channel);
+    }
+
+    /// <summary>The targets of <see cref="SharedList"/>.</summary>
+    public List<GhostOrbitTarget> SharedTargets(EntityUid viewer, bool isAdmin, bool npcs = true)
+    {
+        return SharedList(viewer, isAdmin, npcs).Targets;
     }
 
     /// <summary>
-    /// What <see cref="BuildTargets"/> gives the viewer, from one list shared by every ghost of the same kind for
-    /// <see cref="WGGhostOrbitCVars.ShareSeconds"/>. A shared list leaves out only the viewer, as a fresh one would.
+    /// What <see cref="Build"/> gives the viewer, from one list shared by every ghost of the same kind for
+    /// <see cref="WGGhostOrbitCVars.ShareSeconds"/>. A shared list leaves out only the viewer, as a fresh one would. What is
+    /// happening is looked up for every answer: it is few rows, and a ship that hides may be in none of them any more.
     /// </summary>
-    public List<GhostOrbitTarget> SharedTargets(EntityUid viewer, bool isAdmin)
+    private OrbitList SharedList(EntityUid viewer, bool isAdmin, bool npcs)
     {
         if (_shareSeconds <= 0f)
-            return BuildTargets(viewer, isAdmin);
-
-        var slot = isAdmin ? 1 : 0;
-        var now = _timing.CurTime;
-        if (_shared[slot] is not { } list || now - _sharedAt[slot] >= TimeSpan.FromSeconds(_shareSeconds) || now < _sharedAt[slot])
         {
-            list = BuildTargets(EntityUid.Invalid, isAdmin);
+            var fresh = Build(viewer, isAdmin, npcs);
+            return fresh with { Targets = WithoutHidden(viewer, fresh.Targets, isAdmin) };
+        }
+
+        var slot = (isAdmin ? 1 : 0) + (npcs ? 2 : 0);
+        var now = _timing.CurTime;
+        if (_shared[slot] is not { } list || now - list.At >= TimeSpan.FromSeconds(_shareSeconds) || now < list.At)
+        {
+            list = Build(EntityUid.Invalid, isAdmin, npcs);
             _shared[slot] = list;
-            _sharedAt[slot] = now;
         }
 
         var self = GetNetEntity(viewer);
-        var copy = new List<GhostOrbitTarget>(list.Count);
-        foreach (var target in list)
+        var copy = new List<GhostOrbitTarget>(list.Targets.Count);
+        AddInterests(copy, new HashSet<EntityUid> { viewer }, isAdmin);
+        foreach (var target in list.Targets)
         {
-            if (target.Entity != self)
+            if (target.Entity != self && target.Category != GhostOrbitCategory.Interest)
                 copy.Add(target);
         }
 
-        return copy;
+        return new OrbitList(WithoutHidden(viewer, copy, isAdmin), list.Npcs, list.At);
     }
 
-    /// <summary>
-    /// Everything the viewer can orbit, each with its faction and place for the menu's two views.
-    /// </summary>
-    public List<GhostOrbitTarget> BuildTargets(EntityUid viewer, bool isAdmin)
+    /// <summary>Everything the viewer can orbit, each with its faction, place and hull for the menu's groups.</summary>
+    public List<GhostOrbitTarget> BuildTargets(EntityUid viewer, bool isAdmin, bool npcs = true)
+    {
+        return Build(viewer, isAdmin, npcs).Targets;
+    }
+
+    private OrbitList Build(EntityUid viewer, bool isAdmin, bool npcs)
     {
         BeginGrouping();
         var targets = new List<GhostOrbitTarget>();
-        var seen = new HashSet<EntityUid> { viewer };
 
-        AddInterests(targets, seen, isAdmin);
-        AddMobs(targets, seen, isAdmin);
+        // Events keep a set of their own: whoever is in one still belongs in the list of people or ships.
+        AddInterests(targets, new HashSet<EntityUid> { viewer }, isAdmin);
+
+        var seen = new HashSet<EntityUid> { viewer };
+        var npcCount = AddMobs(targets, seen, isAdmin, npcs);
         AddSessions(targets, seen, isAdmin);
+        AddShips(targets, seen, isAdmin);
         AddPlanetPois(targets, seen, isAdmin);
         AddWarpPoints(targets, seen, isAdmin);
-        return targets;
+        AddHeldPlaces(targets, seen, isAdmin);
+        AddPlaces(targets, seen, isAdmin);
+        LinkOwners(targets, isAdmin);
+        CountPlanets(targets, isAdmin);
+        return new OrbitList(targets, npcCount, _timing.CurTime);
+    }
+
+    /// <summary>One entity as the list would have it now, without building the list. Null when the viewer can't orbit it.</summary>
+    public GhostOrbitTarget? BuildTarget(EntityUid uid, bool isAdmin)
+    {
+        if (!TryComp(uid, out TransformComponent? xform) || !Listable(uid, xform, MetaData(uid)))
+            return null;
+
+        RefreshGrouping();
+        if (_ghostQuery.HasComp(uid) || !HasComp<MobStateComponent>(uid) && HasComp<ActorComponent>(uid))
+            return TryComp<ActorComponent>(uid, out var actor) ? SessionTarget(actor.PlayerSession, uid, isAdmin) : null;
+
+        if (TryComp<MobStateComponent>(uid, out var mobState))
+        {
+            var mindId = CompOrNull<MindContainerComponent>(uid)?.Mind;
+            var mind = CompOrNull<MindComponent>(mindId);
+            var category = MobCategory(uid, mobState, mind, CompOrNull<XenoComponent>(uid));
+            return category is { } known ? MobTarget(uid, known, mindId, mind, isAdmin) : null;
+        }
+
+        if (IsShip(uid))
+            return isAdmin || !HullHidden(uid) ? LinkOwner(ShipTarget(uid, xform, isAdmin), isAdmin) : null;
+
+        return OtherTarget(uid, xform, isAdmin);
     }
 
     private void OnWarp(GhostOrbitWarpEvent msg, EntitySessionEventArgs args)
@@ -163,7 +237,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return;
 
         // Hive announcements speak as the hive itself, which lives in nullspace; warping there loses the ghost.
-        if (Transform(target).MapUid == null)
+        if (Transform(target).MapUid == null || _hides.Hides(args.SenderSession.UserId, target))
             return;
 
         var isAdmin = _admin.IsAdmin(ghost);
@@ -174,16 +248,14 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 return;
 
             _adminLog.Add(LogType.GhostWarp, $"{ToPrettyString(ghost)} ghost warped to {ToPrettyString(target)}");
-            var ghostXform = Transform(ghost);
-            _transform.SetCoordinates(ghost, ghostXform, new EntityCoordinates(signal.Ground, new Vector2(signal.Origin.X + 0.5f, signal.Origin.Y + 0.5f)));
-            _transform.AttachToGridOrMap(ghost, ghostXform);
-            if (TryComp<PhysicsComponent>(ghost, out var ghostPhysics))
-                _physics.SetLinearVelocity(ghost, Vector2.Zero, body: ghostPhysics);
+            Teleport(ghost, new EntityCoordinates(signal.Ground, new Vector2(signal.Origin.X + 0.5f, signal.Origin.Y + 0.5f)), msg.Target, args.SenderSession);
             return;
         }
 
         TryComp<WarpPointComponent>(target, out var warp);
-        if (!isAdmin && (warp is { AdminOnly: true } || (_ghostQuery.HasComp(target) && _admin.IsAdmin(target))))
+        RefreshGrouping();
+        if (!isAdmin && (warp is { AdminOnly: true } || (_ghostQuery.HasComp(target) && _admin.IsAdmin(target))
+                || !Listable(target, Transform(target), MetaData(target)) || HasComp<MapGridComponent>(target) && HullHidden(target)))
         {
             _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(ghost):player} tried to orbit admin-only {ToPrettyString(target)}");
             return;
@@ -201,13 +273,23 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return;
         }
 
+        Teleport(ghost, Transform(target).Coordinates, msg.Target, args.SenderSession);
+    }
+
+    /// <summary>Puts a ghost down at a target that isn't followed, and tells its client, which has no follow to see it by.</summary>
+    private void Teleport(EntityUid ghost, EntityCoordinates coordinates, NetEntity target, ICommonSession session)
+    {
+        // It would go on counting as an orbit of whatever the ghost left.
+        if (TryComp<FollowerComponent>(ghost, out var follower))
+            _follower.StopFollowingEntity(ghost, follower.Following, deparent: false);
+
         var xform = Transform(ghost);
-        _transform.SetCoordinates(ghost, xform, Transform(target).Coordinates);
+        _transform.SetCoordinates(ghost, xform, coordinates);
         _transform.AttachToGridOrMap(ghost, xform);
         if (TryComp<PhysicsComponent>(ghost, out var physics))
             _physics.SetLinearVelocity(ghost, Vector2.Zero, body: physics);
+        RaiseNetworkEvent(new GhostOrbitArrivedEvent(target), session.Channel);
     }
-
     /// <summary>
     /// Radio chat is sent without a source so listeners can't unmask voices. Ghosts get a copy that names the
     /// speaker, which gives them an orbit link in chat.
@@ -218,7 +300,11 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return msg;
 
         return new ChatMessage(msg.Channel, msg.Message, msg.WrappedMessage, GetNetEntity(source), msg.SenderKey,
-            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume);
+            msg.HideChat, msg.MessageColorOverride, msg.AudioPath, msg.AudioVolume)
+        {
+            WgRadioChannel = msg.WgRadioChannel,
+            WgAnnouncer = msg.WgAnnouncer,
+        };
     }
 
     private void AddInterests(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
@@ -228,9 +314,8 @@ public sealed partial class GhostOrbitSystem : EntitySystem
         AddInterest<SingularityComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-singularity");
         AddInterest<TeslaEnergyBallComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-tesla");
         AddInterest<NukeComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-nuke");
-        AddInterest<NukeDiskComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-disk");
         AddInterest<DragonRiftComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-rift");
-        AddInterest<AnomalyComponent>(targets, seen, isAdmin, "wg-ghost-orbit-interest-anomaly");
+        AddLiveEvents(targets, isAdmin);
     }
 
     private void AddInterest<T>(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin, LocId? kind)
@@ -251,17 +336,22 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 Detail = GameModeDetail(uid) ?? (label != null ? Loc.GetString(label) : meta.EntityPrototype?.Name),
                 Prototype = meta.EntityPrototype?.ID,
                 Followers = CountFollowers(uid, isAdmin),
+                Urgency = InterestUrgency(uid),
+                Kind = InterestKind(uid),
             };
             SetPlace(ref target, xform);
+            SetHull(ref target, xform.GridUid, isAdmin);
             targets.Add(target);
         }
     }
 
     /// <summary>
-    /// Every mob, sorted by who is driving it: players, xenos, SSD players, dead players and NPCs.
+    /// Every mob, sorted by who is driving it: players, xenos, SSD players, dead players and NPCs. NPCs are only counted
+    /// unless they are asked for; returns how many there are.
     /// </summary>
-    private void AddMobs(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
+    private int AddMobs(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin, bool npcs)
     {
+        var npcCount = 0;
         var query = EntityQueryEnumerator<MobStateComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var mobState, out var xform, out var meta))
         {
@@ -270,70 +360,99 @@ public sealed partial class GhostOrbitSystem : EntitySystem
 
             var mindId = CompOrNull<MindContainerComponent>(uid)?.Mind;
             var mind = CompOrNull<MindComponent>(mindId);
-            var playerOwned = mind?.UserId != null;
-            var hasClient = HasComp<ActorComponent>(uid);
-            var dead = _mobState.IsDead(uid, mobState);
-
-            // Mindless corpses are clutter.
-            if (dead && !playerOwned && !hasClient)
+            if (MobCategory(uid, mobState, mind, CompOrNull<XenoComponent>(uid)) is not { } category)
                 continue;
 
-            // Player-driven xenos get a section of their own; mindless ones stay with the NPCs.
-            TryComp<XenoComponent>(uid, out var xeno);
-            var isXeno = xeno != null && playerOwned;
-
-            GhostOrbitCategory category;
-            if (dead)
-                category = GhostOrbitCategory.Dead;
-            else if (isXeno)
-                category = GhostOrbitCategory.Xenonid;
-            else if (isAdmin && _roles.MindIsAntagonist(mindId))
-                category = GhostOrbitCategory.Antagonist;
-            else if (!hasClient)
-                category = playerOwned ? GhostOrbitCategory.Disconnected : GhostOrbitCategory.Npc;
-            else if (_mobState.IsCritical(uid, mobState))
-                category = GhostOrbitCategory.Critical;
-            else
-                category = GhostOrbitCategory.Alive;
-
-            string? detail = null;
-            ProtoId<JobIconPrototype>? icon = null;
-            var order = 0;
-            if (!dead && xeno != null && playerOwned && _proto.TryIndex(xeno.Role, out var caste))
+            if (category == GhostOrbitCategory.Npc)
             {
-                detail = caste.LocalizedName;
-                icon = caste.Icon;
-
-                // Queen and king first, then the highest tier down, with larvae and other tier 0 last.
-                var tier = xeno.Tier;
-                order = HasComp<XenoEvolutionGranterComponent>(uid) ? 0 : tier > 0 ? 4 - Math.Min(tier, 3) : 4;
-            }
-            else if (_jobs.MindTryGetJob(mindId, out var job))
-            {
-                detail = job.LocalizedName;
-                icon = job.Icon;
+                npcCount++;
+                if (!npcs)
+                    continue;
             }
 
             seen.Add(uid);
-            var target = new GhostOrbitTarget
-            {
-                Entity = GetNetEntity(uid),
-                Name = meta.EntityName,
-                Category = category,
-                Detail = detail,
-                Prototype = meta.EntityPrototype?.ID,
-                JobIcon = icon,
-                CompanyRank = _idCards.TryFindIdCard(uid, out var card) &&
-                              TryComp<Content.Shared._WG.Companies.WGCompanyRankIconComponent>(card, out var rankIcon) ? rankIcon.RankId : 0,
-                Damage = dead ? 1f : GetDamage(uid),
-                Followers = CountFollowers(uid, isAdmin),
-                Disconnected = playerOwned && !hasClient && !dead,
-                Order = order,
-            };
-            SetFaction(ref target, uid);
-            SetPlace(ref target, xform);
+            var target = MobTarget(uid, category, mindId, mind, isAdmin);
+            if (isAdmin && mind?.UserId is { } user)
+                NoteAccount(user, target);
             targets.Add(target);
         }
+
+        return npcCount;
+    }
+
+    /// <summary>Which section a mob is in, or null for a mindless corpse, which is clutter.</summary>
+    private GhostOrbitCategory? MobCategory(EntityUid uid, MobStateComponent mobState, MindComponent? mind, XenoComponent? xeno)
+    {
+        var playerOwned = mind?.UserId != null;
+        var hasClient = HasComp<ActorComponent>(uid);
+        if (_mobState.IsDead(uid, mobState))
+            return playerOwned || hasClient ? GhostOrbitCategory.Dead : null;
+
+        // Player-driven xenos get a section of their own; mindless ones stay with the NPCs.
+        if (xeno != null && playerOwned)
+            return GhostOrbitCategory.Xenonid;
+        if (!hasClient)
+            return playerOwned ? GhostOrbitCategory.Disconnected : GhostOrbitCategory.Npc;
+
+        return _mobState.IsCritical(uid, mobState) ? GhostOrbitCategory.Critical : GhostOrbitCategory.Alive;
+    }
+
+    private GhostOrbitTarget MobTarget(EntityUid uid, GhostOrbitCategory category, EntityUid? mindId, MindComponent? mind, bool isAdmin)
+    {
+        var meta = MetaData(uid);
+        var xform = Transform(uid);
+        var dead = category == GhostOrbitCategory.Dead;
+
+        string? detail = null;
+        ProtoId<JobIconPrototype>? icon = null;
+        var order = 0;
+        if (category == GhostOrbitCategory.Xenonid && TryComp<XenoComponent>(uid, out var xeno) && _proto.TryIndex(xeno.Role, out var caste))
+        {
+            detail = caste.LocalizedName;
+            icon = caste.Icon;
+
+            // Queen and king first, then the highest tier down, with larvae and other tier 0 last.
+            var tier = xeno.Tier;
+            order = HasComp<XenoEvolutionGranterComponent>(uid) ? 0 : tier > 0 ? 4 - Math.Min(tier, 3) : 4;
+        }
+        else if (_jobs.MindTryGetJob(mindId, out var job))
+        {
+            detail = job.LocalizedName;
+            icon = job.Icon;
+
+            // As on a crew manifest: the weightiest job first.
+            order = -job.RealDisplayWeight;
+        }
+
+        var target = new GhostOrbitTarget
+        {
+            Entity = GetNetEntity(uid),
+            Name = meta.EntityName,
+            Category = category,
+            Detail = detail,
+            Prototype = meta.EntityPrototype?.ID,
+            JobIcon = icon,
+            CompanyRank = _idCards.TryFindIdCard(uid, out var card) &&
+                          TryComp<Content.Shared._WG.Companies.WGCompanyRankIconComponent>(card, out var rankIcon) ? rankIcon.RankId : 0,
+            Damage = dead ? 1f : GetDamage(uid),
+            Followers = CountFollowers(uid, isAdmin),
+            Disconnected = mind?.UserId != null && !dead && !HasComp<ActorComponent>(uid),
+            Order = order,
+        };
+        if (TryComp<Content.Shared._WG.Companies.WGCompanyIdComponent>(card, out var employer))
+            (target.Company, target.CompanyTag) = (employer.Company, employer.Tag);
+        if (category == GhostOrbitCategory.Npc)
+            SetFaction(ref target, uid);
+        else
+            SetPersonFaction(ref target, uid, isAdmin);
+        SetPlace(ref target, xform);
+
+        // NPCs keep to a section of their own, so a wreck full of carp isn't a site.
+        if (category != GhostOrbitCategory.Npc)
+            SetHull(ref target, xform.GridUid, isAdmin);
+        if (isAdmin)
+            SetAccount(ref target, mind?.UserId, mindId);
+        return target;
     }
 
     /// <summary>
@@ -346,31 +465,82 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             if (session.AttachedEntity is not { Valid: true } attached || seen.Contains(attached))
                 continue;
 
-            var meta = MetaData(attached);
-            if (!Listable(attached, Transform(attached), meta))
-                continue;
-
-            var isGhost = _ghostQuery.HasComp(attached);
-            var adminGhost = isGhost && _admin.IsAdmin(session);
-            if (adminGhost && !isAdmin)
+            if (!Listable(attached, Transform(attached), MetaData(attached)) || SessionTarget(session, attached, isAdmin) is not { } target)
                 continue;
 
             seen.Add(attached);
-            var target = new GhostOrbitTarget
-            {
-                Entity = GetNetEntity(attached),
-                Name = meta.EntityName,
-                Category = isGhost ? GhostOrbitCategory.Ghost : GhostOrbitCategory.Alive,
-                Detail = adminGhost ? Loc.GetString("wg-ghost-orbit-admin-ghost") : null,
-                Prototype = meta.EntityPrototype?.ID,
-                Followers = CountFollowers(attached, isAdmin),
-                AdminOnly = adminGhost,
-            };
-            if (!isGhost)
-                SetFaction(ref target, attached);
-            SetPlace(ref target, Transform(attached));
+            if (isAdmin)
+                NoteAccount(session.UserId, target);
             targets.Add(target);
         }
+    }
+
+    /// <summary>A player's ghost, or whatever else they are attached to. Null for an admin's ghost, unless the viewer is one too.</summary>
+    private GhostOrbitTarget? SessionTarget(ICommonSession session, EntityUid attached, bool isAdmin)
+    {
+        var isGhost = _ghostQuery.HasComp(attached);
+        var adminGhost = isGhost && _admin.IsAdmin(session);
+        if (adminGhost && !isAdmin)
+            return null;
+
+        var meta = MetaData(attached);
+        var xform = Transform(attached);
+        var target = new GhostOrbitTarget
+        {
+            Entity = GetNetEntity(attached),
+            Name = meta.EntityName,
+            Category = isGhost ? GhostOrbitCategory.Ghost : GhostOrbitCategory.Alive,
+            Detail = adminGhost ? Loc.GetString("wg-ghost-orbit-admin-ghost") : null,
+            Prototype = meta.EntityPrototype?.ID,
+            Followers = CountFollowers(attached, isAdmin),
+            AdminOnly = adminGhost,
+        };
+        SetPlace(ref target, xform);
+
+        // A ghost over a ship isn't aboard it.
+        if (!isGhost)
+        {
+            SetPersonFaction(ref target, attached, isAdmin);
+            SetHull(ref target, xform.GridUid, isAdmin);
+        }
+
+        if (isAdmin)
+            SetAccount(ref target, session.UserId, null);
+        return target;
+    }
+
+    /// <summary>One entry per ship, however many warp points it carries, and none for a hull only admins may warp to.</summary>
+    private void AddShips(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
+    {
+        var query = AllEntityQuery<MapGridComponent, TransformComponent, MetaDataComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform, out var meta))
+        {
+            if (!IsShip(uid) || !Listable(uid, xform, meta) || !isAdmin && HullHidden(uid) || !seen.Add(uid))
+                continue;
+
+            targets.Add(ShipTarget(uid, xform, isAdmin));
+        }
+    }
+
+    private GhostOrbitTarget ShipTarget(EntityUid uid, TransformComponent xform, bool isAdmin)
+    {
+        var target = new GhostOrbitTarget
+        {
+            Entity = GetNetEntity(uid),
+            Name = Name(uid),
+            Category = GhostOrbitCategory.Ship,
+            Followers = CountFollowers(uid, isAdmin),
+            AdminOnly = HullHidden(uid),
+            Hull = GetNetEntity(uid),
+            OwnerName = CompOrNull<ShuttleDeedComponent>(uid)?.ShuttleOwner,
+            Condition = ShipCondition(uid),
+        };
+        SetFaction(ref target, uid);
+        SetPlace(ref target, xform);
+        target.Position = HullCentre(uid, xform);
+        if (isAdmin && TryComp<ShipOwnershipComponent>(uid, out var ownership))
+            SetAccount(ref target, ownership.OwnerUserId, null);
+        return target;
     }
 
     /// <summary>One entry per planetary site, by its real name, for every ghost.</summary>
@@ -396,34 +566,10 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 Entity = GetNetEntity(uid),
                 Name = Loc.GetString(signal.Name),
                 Category = GhostOrbitCategory.PlanetPoi,
+                Section = SectionOf(WGGhostPlaceKind.PlanetSite),
                 Detail = xform.MapUid is { } map ? worlds.GetValueOrDefault(map) : null,
                 Followers = CountFollowers(uid, isAdmin),
             };
-            SetPlace(ref target, xform);
-            targets.Add(target);
-        }
-    }
-
-    private void AddWarpPoints(List<GhostOrbitTarget> targets, HashSet<EntityUid> seen, bool isAdmin)
-    {
-        var query = AllEntityQuery<WarpPointComponent, TransformComponent, MetaDataComponent>();
-        while (query.MoveNext(out var uid, out var warp, out var xform, out var meta))
-        {
-            if ((warp.AdminOnly && !isAdmin) || !Listable(uid, xform, meta) || !seen.Add(uid))
-                continue;
-
-            var deed = CompOrNull<ShuttleDeedComponent>(xform.GridUid);
-            var target = new GhostOrbitTarget
-            {
-                Entity = GetNetEntity(uid),
-                Name = warp.Location ?? meta.EntityName,
-                Category = deed != null ? GhostOrbitCategory.Ship : GhostOrbitCategory.Location,
-                Detail = deed?.ShuttleOwner is { } owner ? Loc.GetString("wg-ghost-orbit-ship-owner", ("owner", owner)) : null,
-                Followers = CountFollowers(uid, isAdmin),
-                AdminOnly = warp.AdminOnly,
-            };
-            if (deed != null)
-                SetFaction(ref target, xform.GridUid);
             SetPlace(ref target, xform);
             targets.Add(target);
         }
@@ -461,4 +607,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
 
         return count;
     }
+
+    /// <summary>One built list: the targets, how many NPCs there are and when it was built.</summary>
+    private sealed record OrbitList(List<GhostOrbitTarget> Targets, int Npcs, TimeSpan At);
 }

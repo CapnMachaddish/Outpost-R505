@@ -4,6 +4,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Cargo.Systems;
 using Content.Server.Stack;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.ShipCommand;
 using Content.Shared.Database;
 using Content.Shared.Hands.EntitySystems;
@@ -15,6 +16,7 @@ using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.SubFloor;
 using Content.Shared._Mono.Traits.Physical;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.VehicleShop;
 using Content.Shared._WG.Vehicles.Base;
@@ -47,6 +49,7 @@ public sealed partial class WGVehicleShopSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private VehicleLockSystem _locks = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -134,7 +137,15 @@ public sealed partial class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, listing.Price, out var rule);
-        if (price > 0 && !_bank.TryBankWithdraw(user, price))
+        var paid = price <= 0;
+        if (!paid)
+        {
+            var bought = _proto.TryIndex(listing.Vehicle, out var vehicleProto) ? vehicleProto.Name : listing.Vehicle.Id;
+            using (_ledger.Reason(WGBankLedgerKind.Purchase, bought))
+                paid = _bank.TryBankWithdraw(user, price);
+        }
+
+        if (!paid)
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
             UpdateUi(ent, user);
@@ -200,6 +211,7 @@ public sealed partial class WGVehicleShopSystem : EntitySystem
         QueueDel(vehicleUid);
 
         // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
         if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
             _stack.Spawn(price, CashStack, Transform(ent).Coordinates);
 
@@ -228,6 +240,7 @@ public sealed partial class WGVehicleShopSystem : EntitySystem
         }
 
         var price = _shipServices.Quote(ent, user, WGShipServiceKind.Vehicles, basePrice, out var rule);
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-vehicle-repair"));
         if (price > 0 && !_bank.TryBankWithdraw(user, price))
         {
             _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-no-funds"), ent, user);
@@ -532,6 +545,7 @@ public sealed partial class WGVehicleShopSystem : EntitySystem
         QueueDel(vehicle);
 
         // An Ironman's account is frozen: the money comes out as cash.
+        using var ledgerReason = _ledger.Reason(WGBankLedgerKind.Sale, name);
         if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
             _hands.PickupOrDrop(user, _stack.Spawn(price, CashStack, Transform(user).Coordinates));
 

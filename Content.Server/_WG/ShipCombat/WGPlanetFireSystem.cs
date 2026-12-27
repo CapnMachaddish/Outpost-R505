@@ -1,6 +1,7 @@
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.SpaceArtillery.Components;
 using Content.Server._WG.CombatConsole;
+using Content.Server._WG.SafeZones;
 using Content.Server.DeviceLinking.Components;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.AsteroidMining;
@@ -24,6 +25,7 @@ public sealed partial class WGPlanetFireSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private WGSafeZoneSystem _safeZones = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -71,7 +73,8 @@ public sealed partial class WGPlanetFireSystem : EntitySystem
 
     private void OnAttempt<T>(Entity<T> ent, ref AttemptShootEvent args) where T : Component
     {
-        if (!args.Cancelled && Restricted(ent.Owner))
+        // A station's gun lock reaches fire-controlled guns through the ship's tuning; the others only ask here.
+        if (!args.Cancelled && (Restricted(ent.Owner) || _safeZones.SignalGunLocked(ent.Owner)))
             args.Cancelled = true;
     }
 }

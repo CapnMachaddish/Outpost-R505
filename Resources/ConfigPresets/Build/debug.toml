@@ -4,3 +4,8 @@ enabled = false
 
 [shuttle]
 auto_call_time = 0
+
+# WOLFGATE(StartupPopups) START: no window opens by itself on joining, in the lobby or at round start
+[wg.startup]
+popups = false
+# WOLFGATE END

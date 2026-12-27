@@ -5,6 +5,7 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
+using Content.Client.Stylesheets;
 using Content.Shared._WG.CustomMarkings;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -125,7 +126,8 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Whether something is picked that can be drawn on.</summary>
     private bool CanDraw => PickedPart != null && !OffLoop || PickedMarking?.Art != null;
 
-    private CustomMarkingPlacement Placement => PickedMarking?.Placement ?? CustomMarkingPlacement.Skin;
+    /// <summary>Where the picked marking is drawn in the facing shown.</summary>
+    private CustomMarkingPlacement Placement => PickedMarking?.PlacementAt(Facing) ?? CustomMarkingPlacement.Skin;
 
     /// <summary>Whether the body shown is drawn without what markings erase: a species body under 32 art, with erasing allowed.</summary>
     private bool ErasesBody => _markings.EraseEnabled && _doc.Body == null && Art.Size == CustomMarkingRules.FrameSize;
@@ -150,7 +152,7 @@ public sealed partial class CharacterStudioWindow
         // What the cursor does on the canvas, and what of a marking it does it to.
         var modeGroup = new ButtonGroup();
         var modes = Row();
-        modes.SeparationOverride = 2;
+        modes.SeparationOverride = 0;
         foreach (var mode in Enum.GetValues<StudioMode>())
         {
             var button = new Button
@@ -160,6 +162,9 @@ public sealed partial class CharacterStudioWindow
                 Group = modeGroup,
                 StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
             };
+            // Joined and small, because otherwise they are wider than the canvas on a small screen.
+            button.AddStyleClass(StyleBase.ButtonOpenBoth);
+            button.Label.AddStyleClass(StyleNano.StyleClassLabelSmall);
             button.OnPressed += _ => SetMode(mode);
             _modeButtons[mode] = button;
             modes.AddChild(button);
@@ -777,6 +782,7 @@ public sealed partial class CharacterStudioWindow
         EndStroke();
         _canvas.Facing = facing;
         _sampler.Facing = facing;
+        _canvas.Placement = _sampler.Placement = Placement;
         _canvasHeading.Text = Loc.GetString(FacingNames[facing]);
         _lineEnd = null;
         if (_body is { } body)
@@ -979,20 +985,27 @@ public sealed partial class CharacterStudioWindow
     /// </summary>
     private void UpdateSections()
     {
-        byte[]? sections = null;
+        var sections = new byte[]?[CustomMarkingRules.Facings];
         var size = Art.Size;
-        if (PickedMarking != null && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
-            sections = _markings.GetSections((body, sprite), Placement, size);
+        if (PickedMarking is { } marking && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
+        {
+            for (var f = 0; f < sections.Length; f++)
+            {
+                sections[f] = f > 0 && marking.PlacementAt(f) == marking.Placement
+                    ? sections[0]
+                    : _markings.GetSections((body, sprite), marking.PlacementAt(f), size);
+            }
+        }
 
-        _canvas.Sections = sections;
+        _canvas.Sections = sections[Facing];
         foreach (var preview in _frameStrip.Previews)
         {
             SetUpPreview(preview);
         }
 
-        _sketch.Allowed = sections == null
+        _sketch.Allowed = sections[0] == null
             ? null
-            : (facing, x, y) => sections[CustomMarkingSections.Index(facing, x, y, size)] != CustomMarkingSections.None;
+            : (facing, x, y) => sections[facing]?[CustomMarkingSections.Index(facing, x, y, size)] != CustomMarkingSections.None;
     }
 
     /// <summary>

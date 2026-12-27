@@ -1122,11 +1122,16 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
         var from = _transform.GetMapCoordinates(medic);
         EntityUid? best = null;
         var bestScore = (int.MaxValue, float.MaxValue);
-        var bodies = EntityQueryEnumerator<WoundHostComponent, TransformComponent>();
-        while (bodies.MoveNext(out var patient, out _, out var xform))
+        ListBodies();
+        foreach (var grid in grids)
         {
-            if (patient == medic.Owner || xform.GridUid is not { } grid || !grids.Contains(grid)
-                || UnderCare(patient) || PassedOver(medic, patient) || !MayTreat(medic, patient, home))
+            if (_bodies.TryGetValue(grid, out var aboard))
+                _aboard.AddRange(aboard);
+        }
+
+        foreach (var patient in _aboard)
+        {
+            if (patient == medic.Owner || TerminatingOrDeleted(patient) || UnderCare(patient) || PassedOver(medic, patient) || !MayTreat(medic, patient, home))
                 continue;
 
             var onBed = OnBed(patient);
@@ -1148,7 +1153,7 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
             if (noRoom && _mobState.IsDead(patient))
                 priority = Unplaced;
 
-            var distance = (_transform.GetMapCoordinates(patient, xform).Position - from.Position).Length();
+            var distance = (_transform.GetMapCoordinates(patient).Position - from.Position).Length();
             var score = (priority.Value, distance);
             if (score.CompareTo(bestScore) >= 0)
                 continue;
@@ -1157,7 +1162,43 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
             bestScore = score;
         }
 
+        _aboard.Clear();
         return best;
+    }
+
+    private readonly Dictionary<EntityUid, List<EntityUid>> _bodies = new();
+    private readonly List<EntityUid> _aboard = new();
+    private GameTick _bodiesTick;
+
+    /// <summary>
+    /// Lists the bodies on each grid once for all the medics that look for a patient on a tick, who each used to walk
+    /// every body on the server.
+    /// </summary>
+    private void ListBodies()
+    {
+        _aboard.Clear();
+        if (_bodiesTick == _timing.CurTick)
+            return;
+
+        _bodiesTick = _timing.CurTick;
+        foreach (var (grid, bodies) in _bodies)
+        {
+            if (bodies.Count == 0)
+                _bodies.Remove(grid);
+            else
+                bodies.Clear();
+        }
+
+        var query = EntityQueryEnumerator<WoundHostComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid is not { } grid)
+                continue;
+
+            if (!_bodies.TryGetValue(grid, out var aboard))
+                _bodies[grid] = aboard = new List<EntityUid>();
+            aboard.Add(uid);
+        }
     }
 
     /// <summary>
@@ -1187,9 +1228,20 @@ public sealed partial class WGCrewMedicSystem : EntitySystem, IMobJob
             return false;
 
         // Nor an enemy of its own, such as a boarder the crew shot down, unless the ship's command says otherwise.
-        var ev = new WGCrewMayTreatEvent(medic, patient) { Refused = _weapons.IsEnemy(medic, patient) };
+        var ev = new WGCrewMayTreatEvent(medic, patient) { Refused = _weapons.IsEnemy(medic, patient) || FromRaiders(medic, patient) };
         RaiseLocalEvent(home, ref ev);
         return !ev.Refused;
+    }
+
+    /// <summary>
+    /// Whether the patient is an NPC whose side fights the medic's. Traders have no quarrel with Reavers, but Reavers have
+    /// one with them. Only the sides count: what one patient holds against this medic is no reason to leave a peaceful
+    /// crew's hurt lying. A corpse carried off its ship is no longer crew, so this goes by its brain.
+    /// </summary>
+    private bool FromRaiders(EntityUid medic, EntityUid patient)
+    {
+        return HasComp<HTNComponent>(patient) && !HasComp<Robust.Shared.Player.ActorComponent>(patient)
+            && _weapons.IsFactionEnemy(patient, medic);
     }
 
     private bool SurgeonOnDuty(EntityUid home)

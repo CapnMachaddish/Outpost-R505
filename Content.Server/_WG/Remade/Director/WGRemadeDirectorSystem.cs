@@ -58,6 +58,9 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
     private const float WaveCompany = 12f;
     private const float StarveShare = 0.012f;
 
+    /// <summary>How long a wave with no way in out of sight looks for one before it is given up.</summary>
+    private static readonly TimeSpan NoWayLimit = TimeSpan.FromSeconds(60);
+
     private readonly List<EntityUid> _crew = new();
     private readonly HashSet<Entity<ActorComponent>> _company = new();
     private TimeSpan _nextStarve;
@@ -279,6 +282,7 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
         director.Phase = WGRemadeDirectorPhase.Stalk;
         director.PhaseEnd = now + TimeSpan.FromSeconds(_random.NextFloat(8f, 15f));
         director.Prey = prey;
+        director.NoWaySince = null;
 
         BlowLightsNear(prey, 3);
         Brownout(prey, now);
@@ -287,7 +291,7 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
         _audio.PlayStatic(director.FarCry, Filter.Pvs(prey), Transform(prey).Coordinates.Offset(offset), true);
     }
 
-    /// <summary>Starts the wave, unless its prey is still shaken, in which case it waits.</summary>
+    /// <summary>Starts the wave, unless its prey is still shaken or there is no way in out of sight, in which case it waits.</summary>
     private void TryBeginPeak(Entity<WGRemadeDirectorComponent, WGMonolithComponent> ent, TimeSpan now)
     {
         var director = ent.Comp1;
@@ -313,11 +317,21 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
             return;
         }
 
-        director.HeldSince = null;
         director.Prey = prey;
+        if (!SendWave(ent, prey, now))
+        {
+            director.NoWaySince ??= now;
+            if (now - director.NoWaySince.Value < NoWayLimit)
+            {
+                director.PhaseEnd = now + TimeSpan.FromSeconds(5);
+                return;
+            }
+        }
+
+        director.HeldSince = null;
+        director.NoWaySince = null;
         director.Phase = WGRemadeDirectorPhase.Peak;
         director.PhaseEnd = now + TimeSpan.FromSeconds(150);
-        SendWave(ent, prey, now);
     }
 
     private void EndPeak(Entity<WGRemadeDirectorComponent, WGMonolithComponent> ent, TimeSpan now)
@@ -332,20 +346,20 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
 
     /// <summary>
     /// Buys a wave sized for the prey and whoever stands with it, as far as biomass and the caps allow, and brings it in
-    /// out of sight of the prey, by different ways.
+    /// out of sight of the prey, by different ways. False, with nothing bought, if there is no way in.
     /// </summary>
-    private void SendWave(Entity<WGRemadeDirectorComponent, WGMonolithComponent> ent, EntityUid prey, TimeSpan now)
+    private bool SendWave(Entity<WGRemadeDirectorComponent, WGMonolithComponent> ent, EntityUid prey, TimeSpan now)
     {
         var director = ent.Comp1;
         var stage = ent.Comp2.Stage;
         var room = Math.Min(HordeCap(stage) - director.Horde.Count, SectorCap - CountSector());
         room = Math.Min(room, WaveSize(stage, Company(prey)));
         if (room <= 0 || Transform(prey).GridUid is not { } grid)
-            return;
+            return true;
 
         var points = ArrivalPoints(ent, prey, grid);
         if (points.Count == 0)
-            return;
+            return false;
 
         var bought = new List<EntProtoId>();
         for (var i = 0; i < room; i++)
@@ -357,7 +371,7 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
         }
 
         if (bought.Count == 0)
-            return;
+            return true;
 
         var squads = SpreadPoints(points, prey, Math.Min(bought.Count, MaxSquads));
         var origins = OriginVents(ent, prey, grid);
@@ -372,6 +386,29 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
             var role = i == 0 && bought.Count >= 3 ? WGRemadeMode.Stalk : WGRemadeMode.Hunt;
             Deliver(ent, prey, bought[i], point, role, origin, now);
         }
+
+        return true;
+    }
+
+    /// <summary>What the next wave waits on, for a test's failure message.</summary>
+    public string DescribeWave(EntityUid stone)
+    {
+        if (!TryComp<WGRemadeDirectorComponent>(stone, out var director) || !TryComp<WGMonolithComponent>(stone, out var monolith))
+            return "no Director";
+
+        var now = _timing.CurTime;
+        GatherCrew(stone, director.AwakeRadius);
+        var text = $"{monolith.Stage}, phase {director.Phase} for {(director.PhaseEnd - now).TotalSeconds:F0} s more, "
+            + $"biomass {director.Biomass:F0}, horde {director.Horde.Count}, crew near {_crew.Count}, "
+            + $"held for {(now - director.HeldSince)?.TotalSeconds.ToString("F0") ?? "no"} s, "
+            + $"no way in for {(now - director.NoWaySince)?.TotalSeconds.ToString("F0") ?? "no"} s, prey ";
+        if (director.Prey is not { } prey || TerminatingOrDeleted(prey))
+            return text + "none";
+
+        var rest = TryComp<WGRemadeStressComponent>(prey, out var stress) ? (stress.NoWaveUntil - now).TotalSeconds : 0.0;
+        var points = Transform(prey).GridUid is { } grid ? ArrivalPoints((stone, director, monolith), prey, grid).Count : 0;
+        return text + $"{ToPrettyString(prey)} dead {_mobState.IsDead(prey)}, near {_crew.Contains(prey)}, stress {StressOf(prey):F0}, "
+            + $"left alone for {Math.Max(0.0, rest):F0} s, arrival points {points}";
     }
 
     /// <summary>

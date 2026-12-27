@@ -7,7 +7,9 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._Mono.Company;
+using Content.Server._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Server._WG.Genitals; // WOLFGATE(Genitals)
+using Content.Server._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 using Content.Server._WG.Prototypes; // WOLFGATE(Prototypes)
 using Content.Server._WG.CustomItems; // WOLFGATE(CustomItems)
 using Content.Server.Administration.Logs;
@@ -366,6 +368,8 @@ namespace Content.Server.Database
                 MarkingGlow = MarkingGlowRules.FromStored(profile.MarkingGlow), // WOLFGATE(MarkingGlow)
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
+                Density = Content.Shared._WG.CharacterSize.WGBodyDensity.FromStored(markingsRaw), // WOLFGATE(CharacterSize)
+                Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.FromStored(markingsRaw), // WOLFGATE(RaceProtogen)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
                 // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
                 BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
@@ -376,8 +380,12 @@ namespace Content.Server.Database
                 BioAugments = profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Bio:", StringComparison.Ordinal)) ?? "", // WOLFGATE(BioAugments): read the reserved mutation entry
                 Augments = WGAugmentRules.FromStored(profile.Augments), // WOLFGATE(Augments)
                 AugmentImplants = WGAugmentRules.ImplantsFromStored(profile.Augments), // WOLFGATE(Augments)
+                InnateOrgans = InnateOrganJson.Deserialize(profile.InnateOrgans, log), // WOLFGATE(InnateOrgans)
                 AugmentUnlocks = WGAugmentRules.UnlocksFromStored(profile.AugmentUnlocks), // WOLFGATE(Augments)
                 AugmentFound = WGAugmentRules.FoundFromStored(profile.AugmentUnlocks), // WOLFGATE(Augments)
+                CyborgModules = Content.Shared._WG.CyborgModules.WGCyborgModuleRules.FromStored(profile.AugmentUnlocks), // WOLFGATE(CyborgModules): entries of their own beside the augments
+                CyborgModulesFree = Content.Shared._WG.CyborgModules.WGCyborgModuleRules.FreeFromStored(profile.AugmentUnlocks), // WOLFGATE(CyborgModules)
+                CyborgModulesFitted = Content.Shared._WG.CyborgModules.WGCyborgModuleRules.FromStored(profile.Augments), // WOLFGATE(CyborgModules)
                 BloodColor = WGBloodColourRules.FromStored(profile.BloodColor), // WOLFGATE(BloodColour)
                 BloodChemistry = WGBloodChemistryRules.FromStored(profile.BloodChemistry), // WOLFGATE(BloodChemistry)
                 ChatFont = WGChatFontRules.FromStored(profile.ChatFont), // WOLFGATE(ChatFont)
@@ -386,7 +394,9 @@ namespace Content.Server.Database
                 TypingIndicator = WGTypingBubbleRules.FromStored(profile.TypingIndicator), // WOLFGATE(TypingBubble)
                 MessageSound = MessageSoundRules.FromStored(profile.MessageSound), // WOLFGATE(EmoteVoices)
                 SpeechVoice = SpeechVoiceJson.FromStored(profile.SpeechVoice), // WOLFGATE(Voice)
-            };
+                ExtraEmotes = EmoteVoiceJson.ExtrasFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
+                EmotePitch = EmoteVoiceJson.PitchFromStored(profile.SpeechVoice), // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
+            }.WithTraitsAsOrgans(); // WOLFGATE(InnateOrgans): rows saved before some traits became organs
         }
 
         private static Profile ConvertProfiles(HumanoidCharacterProfile humanoid, int slot, Profile? profile = null)
@@ -399,6 +409,14 @@ namespace Content.Server.Database
             {
                 markingStrings.Add(marking.ToString());
             }
+            // WOLFGATE(CharacterSize) START: the density goes with the markings, as an entry other builds skip
+            if (Content.Shared._WG.CharacterSize.WGBodyDensity.ToStored(humanoid.Density) is { } density)
+                markingStrings.Add(density);
+            // WOLFGATE END
+            // WOLFGATE(RaceProtogen) START: a visor the player made goes there too
+            if (Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.ToStored(humanoid.Visor) is { } visor)
+                markingStrings.Add(visor);
+            // WOLFGATE END
             var markings = JsonSerializer.SerializeToDocument(markingStrings);
 
             profile.CharacterName = humanoid.Name;
@@ -441,7 +459,12 @@ namespace Content.Server.Database
             if (humanoid.BioAugments.Length > 0)
                 profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + humanoid.BioAugments;
             // WOLFGATE END
+            profile.InnateOrgans = InnateOrganJson.Serialize(humanoid.InnateOrgans); // WOLFGATE(InnateOrgans)
             profile.AugmentUnlocks = WGAugmentRules.ToStored(humanoid.AugmentUnlocks, humanoid.AugmentFound); // WOLFGATE(Augments)
+            // WOLFGATE(CyborgModules) START: entries of their own in the augment columns, which a round rollback covers
+            profile.Augments = Content.Shared._WG.CyborgModules.WGCyborgModuleRules.AddTo(profile.Augments, humanoid.CyborgModulesFitted);
+            profile.AugmentUnlocks = Content.Shared._WG.CyborgModules.WGCyborgModuleRules.AddOwnedTo(profile.AugmentUnlocks, humanoid.CyborgModules, humanoid.CyborgModulesFree);
+            // WOLFGATE END
             profile.BloodColor = WGBloodColourRules.ToStored(humanoid.BloodColor); // WOLFGATE(BloodColour)
             profile.BloodChemistry = WGBloodChemistryRules.ToStored(humanoid.BloodChemistry); // WOLFGATE(BloodChemistry)
             profile.ChatFont = WGChatFontRules.ToStored(humanoid.ChatFont); // WOLFGATE(ChatFont)
@@ -452,6 +475,7 @@ namespace Content.Server.Database
             profile.LaughVoice = EmoteVoiceRules.ToStored(humanoid.LaughVoice); // WOLFGATE(EmoteVoices)
             profile.MessageSound = MessageSoundRules.ToStored(humanoid.MessageSound); // WOLFGATE(EmoteVoices)
             profile.SpeechVoice = SpeechVoiceJson.ToStored(humanoid.SpeechVoice); // WOLFGATE(Voice)
+            profile.SpeechVoice = EmoteVoiceJson.AddTo(profile.SpeechVoice, humanoid.ExtraEmotes, humanoid.EmotePitch); // WOLFGATE(EmoteVoices): kept in the voice settings' JSON
 
             // WOLFGATE(Genitals) START: anatomy JSON; an unreadable column is kept as it is until the player edits anatomy.
             if (!(existingRow && humanoid.Genitals.LoadFailed))

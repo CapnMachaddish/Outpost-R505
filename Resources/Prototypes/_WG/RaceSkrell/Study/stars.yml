@@ -1,0 +1,120 @@
+# What someone who studied stars can tell. An entity's note goes for everything that inherits from it.
+- type: wgStudyNote
+  id: WGStudyStarsGold
+  field: Stars
+  text: wg-study-stars-gold
+  entities:
+  - GoldOre
+
+- type: wgStudyNote
+  id: WGStudyStarsSilver
+  field: Stars
+  text: wg-study-stars-silver
+  entities:
+  - SilverOre
+
+- type: wgStudyNote
+  id: WGStudyStarsIron
+  field: Stars
+  text: wg-study-stars-iron
+  entities:
+  - SteelOre
+
+- type: wgStudyNote
+  id: WGStudyStarsUranium
+  field: Stars
+  text: wg-study-stars-uranium
+  entities:
+  - UraniumOre
+
+- type: wgStudyNote
+  id: WGStudyStarsDiamond
+  field: Stars
+  text: wg-study-stars-diamond
+  entities:
+  - DiamondOre
+
+- type: wgStudyNote
+  id: WGStudyStarsPlasma
+  field: Stars
+  text: wg-study-stars-plasma
+  entities:
+  - PlasmaOre
+
+- type: wgStudyNote
+  id: WGStudyStarsCoal
+  field: Stars
+  text: wg-study-stars-coal
+  entities:
+  - Coal
+
+- type: wgStudyNote
+  id: WGStudyStarsSalt
+  field: Stars
+  text: wg-study-stars-salt
+  entities:
+  - SaltOre
+
+- type: wgStudyNote
+  id: WGStudyStarsQuartz
+  field: Stars
+  text: wg-study-stars-quartz
+  entities:
+  - SpaceQuartz
+
+- type: wgStudyNote
+  id: WGStudyStarsBluespace
+  field: Stars
+  text: wg-study-stars-bluespace
+  entities:
+  - MaterialBluespace
+
+- type: wgStudyNote
+  id: WGStudyStarsAsteroid
+  field: Stars
+  text: wg-study-stars-asteroid
+  entities:
+  - AsteroidRock
+
+- type: wgStudyNote
+  id: WGStudyStarsIce
+  field: Stars
+  text: wg-study-stars-ice
+  entities:
+  - WallIce
+  - IceCrust
+
+- type: wgStudyNote
+  id: WGStudyStarsBasalt
+  field: Stars
+  text: wg-study-stars-basalt
+  entities:
+  - WallRockBasalt
+
+- type: wgStudyNote
+  id: WGStudyStarsSingularity
+  field: Stars
+  text: wg-study-stars-singularity
+  entities:
+  - Singularity
+
+- type: wgStudyNote
+  id: WGStudyStarsSolar
+  field: Stars
+  text: wg-study-stars-solar
+  entities:
+  - SolarPanel
+
+- type: wgStudyNote
+  id: WGStudyStarsScanner
+  field: Stars
+  text: wg-study-stars-scanner
+  entities:
+  - HandHeldMassScanner
+
+- type: wgStudyNote
+  id: WGStudyStarsHelm
+  field: Stars
+  text: wg-study-stars-helm
+  entities:
+  - ComputerShuttle

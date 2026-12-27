@@ -186,7 +186,8 @@ public sealed partial class HealthAnalyzerSystem
         var found = new List<(int Order, WolfmedOrganReading Reading)>();
         foreach (var (organ, component) in _bodySystem.GetBodyOrgans(body))
         {
-            if (!TryComp(organ, out WolfmedOrganComponent? health) || health.Band == WolfmedOrganBand.Ok)
+            if (!TryComp(organ, out WolfmedOrganComponent? health) || health.Band == WolfmedOrganBand.Ok
+                || HasComp<Content.Shared._WG.Intimacy.WGIntimateOrganComponent>(organ))
                 continue;
 
             var slot = component.SlotId ?? string.Empty;

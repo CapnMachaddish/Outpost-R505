@@ -422,6 +422,13 @@ public sealed partial class WolfmedNecrosisSystem : EntitySystem
         necrosis.DetachedAt = _timing.CurTime;
     }
 
+    /// <summary>Something living carried a detached limb, so its time off the body doesn't count.</summary>
+    public void KeptAlive(EntityUid part)
+    {
+        if (TryComp(part, out WolfmedNecrosisComponent? necrosis))
+            necrosis.DetachedAt = null;
+    }
+
     /// <summary>
     /// Checks a reattached limb against that stamp. A limb put back within the grace period is fine; one
     /// left on the floor too long is dead tissue the moment it goes back on.

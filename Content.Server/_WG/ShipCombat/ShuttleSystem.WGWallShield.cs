@@ -105,7 +105,7 @@ public sealed partial class ShuttleSystem
     }
 
     /// <summary>Whether a hard fixture fills most of its tile. A diagonal wall, a windoor or a window pane doesn't.</summary>
-    private bool WgFillsTile(EntityUid uid)
+    public bool WgFillsTile(EntityUid uid)
     {
         if (!TryComp<FixturesComponent>(uid, out var fixtures))
             return false;

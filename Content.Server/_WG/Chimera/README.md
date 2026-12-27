@@ -5,7 +5,8 @@ had before the conversion falls out of it and takes back their mind, so they can
 Anything the fleshbeast wore, held or kept in its flesh pocket falls to the floor. The husk then collapses: its organs
 are deleted and it bursts, so a body that can be turned again and again (a willing crewmate, an NPC corpse) can't farm
 a harvestable corpse each time. The dropped body is purged of both kinds of Letoferol so it doesn't turn
-again; it keeps the damage it had when it turned. Fleshbeasts that were never a body die and leave a corpse as before.
+again; it keeps the damage it had when it turned. A fleshbeast that lost its head first gives the mind back from the severed
+brain. Fleshbeasts that were never a body die and leave a corpse as before.
 
 The dropped body can't be turned again for 3 minutes (`turnCooldown` on `DropOriginalBodyOnDeath`), so other
 fleshbeasts can't claw a downed chimera straight back to life. The player is told the delay in chat when they drop, and

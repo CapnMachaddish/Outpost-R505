@@ -74,7 +74,7 @@ public sealed class ItemGridPiece : Control, IEntityControl
 
         return new Tooltip
         {
-            Text = _entityManager.GetComponent<MetaDataComponent>(Entity).EntityName
+            Text = Content.Shared.IdentityManagement.Identity.Name(Entity, _entityManager, IoCManager.Resolve<Robust.Client.Player.IPlayerManager>().LocalEntity) // WOLFGATE(AdultContent): with the viewer, for what an adult item is
         };
     }
 

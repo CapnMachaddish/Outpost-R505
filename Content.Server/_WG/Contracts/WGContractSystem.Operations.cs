@@ -317,7 +317,8 @@ public sealed partial class WGContractSystem
 
                 // An offer saved before the count was rolled at posting has none yet.
                 var count = contract.Count > 0 ? contract.Count : RollTargets(clear);
-                for (var i = 0; i < count && FreeTile(grid, contract.SiteBounds) is { } tile; i++)
+                // A den or nest in a closet would have nowhere to let anything out.
+                for (var i = 0; i < count && FreeTile(grid, contract.SiteBounds, roomy: true) is { } tile; i++)
                 {
                     contract.Targets.Add(SpawnAttachedTo(clear.Targets.Entity, tile));
                 }

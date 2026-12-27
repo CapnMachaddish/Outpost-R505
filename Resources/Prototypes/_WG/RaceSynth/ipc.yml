@@ -1,0 +1,131 @@
+# The same three fittings in an IPC's chassis. They hang on its own torso, which only the IPC mob's body is built with: a body
+# of another species with the Synthetic biotype keeps the plain `IPC` body and gets none of them. The slots have names of
+# their own, so a Synth's parts don't go in an IPC, nor an IPC's in a Synth.
+#
+# None of the parts takes a share of a torso hit (no OrganDamage), or the core and the pump would take less than before.
+
+- type: body
+  id: WGIpcChassis
+  name: "ipc"
+  root: torso
+  slots:
+    head:
+      part: HeadIPC
+      connections:
+      - torso
+      organs:
+        eyes: OrganIPCEyes
+    torso:
+      part: WGTorsoIpcChassis
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        posbrain: PositronicBrain
+        pump: OrganIPCPump
+        radcollector: WGOrganRadCollector
+        sparebay: WGIpcBlankingPlate
+        energycoil: WGOrganIpcEnergyCoil
+        converter: WGOrganIpcConverter
+    right arm:
+      part: RightArmIPC
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmIPC
+      connections:
+      - left hand
+    right hand:
+      part: RightHandIPC
+    left hand:
+      part: LeftHandIPC
+    right leg:
+      part: RightLegIPC
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegIPC
+      connections:
+      - left foot
+    right foot:
+      part: RightFootIPC
+    left foot:
+      part: LeftFootIPC
+
+- type: entity
+  parent: TorsoIPC
+  id: WGTorsoIpcChassis
+  components:
+  - type: BodyPart
+    organs:
+      posbrain:
+        id: "posbrain"
+      pump:
+        id: "pump"
+      radcollector:
+        id: "radcollector"
+      sparebay:
+        id: "sparebay"
+      energycoil:
+        id: "energycoil"
+      converter:
+        id: "converter"
+  - type: WGSynthFrame
+
+- type: entity
+  parent: BaseIPCOrgan
+  id: WGIpcBlankingPlate
+  name: blanking plate
+  suffix: IPC
+  description: It covers the empty module mount in an IPC's chassis. Pull it to fit a chassis module cradle.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: blank_mod
+  - type: Organ
+    slotId: sparebay
+
+- type: entity
+  parent: BaseIPCOrgan
+  id: WGOrganIpcEnergyCoil
+  name: chassis energy coil
+  suffix: IPC
+  description: A second tank for an IPC's charge. Filled at an APC, it runs dead machines and charges cells by touch. Empty while it is out of the chassis.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: super_electrolite
+  - type: Organ
+    slotId: energycoil
+  - type: WolfmedOrgan
+    health: 25
+    maxHealth: 25
+  - type: WGEnergyCoil
+
+- type: entity
+  parent: [ BaseIPCOrgan, WGConverterPart ]
+  id: WGOrganIpcConverter
+  name: chassis converter
+  suffix: IPC
+  description: A small foundry behind an IPC's hatch. It breaks scrap down for metal, glass and plastic, and prints simple things out of them.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/stock_parts.rsi
+    state: super_matter_bin
+  - type: Organ
+    slotId: converter
+  - type: WolfmedOrgan
+    health: 25
+    maxHealth: 25
+
+- type: latheRecipe
+  parent: BaseIPCOrganRecipe
+  id: WGOrganIpcEnergyCoil
+  result: WGOrganIpcEnergyCoil
+
+- type: latheRecipe
+  parent: BaseIPCOrganRecipe
+  id: WGOrganIpcConverter
+  result: WGOrganIpcConverter

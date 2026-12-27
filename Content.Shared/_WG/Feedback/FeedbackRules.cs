@@ -23,6 +23,9 @@ public static class FeedbackRules
     /// <summary>Longest message staff can attach to a status.</summary>
     public const int MaxStaffMessage = 1000;
 
+    /// <summary>Longest reason a player can give for withdrawing a report.</summary>
+    public const int MaxWithdrawReason = 300;
+
     /// <summary>Most of a player's own reports their list shows.</summary>
     public const int MaxHistory = 50;
 
@@ -35,7 +38,7 @@ public static class FeedbackRules
     public static readonly string[] Kinds = { "bug", "suggestion", "survey" };
 
     /// <summary>The statuses as the database and the panel write them, in <see cref="FeedbackStatus"/> order.</summary>
-    public static readonly string[] Statuses = { "pending", "checked", "fixed", "non_issue", "accepted", "declined", "read", "resolved" };
+    public static readonly string[] Statuses = { "pending", "checked", "fixed", "non_issue", "accepted", "declined", "read", "resolved", "withdrawn" };
 
     /// <summary>The areas a report can be filed under. Each has a wg-feedback-category-* string.</summary>
     public static readonly string[] Categories =
@@ -69,6 +72,12 @@ public static class FeedbackRules
     public static string StatusId(FeedbackStatus status)
     {
         return Statuses[(int) status];
+    }
+
+    /// <summary>Whether a player can still withdraw a report: a bug or suggestion staff haven't answered for good.</summary>
+    public static bool CanWithdraw(FeedbackKind kind, FeedbackStatus status)
+    {
+        return kind != FeedbackKind.Survey && status is (FeedbackStatus.Pending or FeedbackStatus.Checked);
     }
 
     /// <summary>Reads a stored status. False for a word this build doesn't know.</summary>

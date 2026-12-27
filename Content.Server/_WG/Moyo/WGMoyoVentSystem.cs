@@ -7,6 +7,7 @@ using Content.Shared._WG.Moyo;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Organ;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
@@ -32,6 +33,7 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
     [Dependency] private ThirstSystem _thirst = default!;
@@ -64,19 +66,35 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
         var query = EntityQueryEnumerator<WGMoyoVentComponent, OrganComponent, WolfmedOrganComponent>();
         while (query.MoveNext(out _, out var vent, out var organ, out var health))
         {
+            vent.Spent = 0f;
             if (organ.Body is not { } body || !organ.Enabled || _mobState.IsDead(body))
                 continue;
 
-            var factor = health.Band switch
-            {
-                WolfmedOrganBand.Failed => 0f,
-                WolfmedOrganBand.Impaired => vent.ImpairedFactor,
-                _ => 1f,
-            };
-
+            var factor = Factor(vent, health);
             Clear(body, vent, factor, seconds);
             Exhaust(body, vent, factor, seconds);
         }
+    }
+
+    /// <summary>The share of its rates a vent works at: less impaired, nothing failed.</summary>
+    private static float Factor(WGMoyoVentComponent vent, WolfmedOrganComponent health) => health.Band switch
+    {
+        WolfmedOrganBand.Failed => 0f,
+        WolfmedOrganBand.Impaired => vent.ImpairedFactor,
+        _ => 1f,
+    };
+
+    /// <summary>The body's vent and the share of its rates it works at, or null with no working vent.</summary>
+    public (WGMoyoVentComponent Vent, float Factor)? GetVent(EntityUid body)
+    {
+        foreach (var (uid, organ) in _body.GetBodyOrgans(body))
+        {
+            if (organ.Enabled && TryComp(uid, out WGMoyoVentComponent? vent) &&
+                TryComp(uid, out WolfmedOrganComponent? health) && Factor(vent, health) is > 0f and var factor)
+                return (vent, factor);
+        }
+
+        return null;
     }
 
     private void Clear(EntityUid body, WGMoyoVentComponent vent, float factor, float seconds)
@@ -159,7 +177,10 @@ public sealed partial class WGMoyoVentSystem : EntitySystem
             {
                 _temperature.ChangeHeat(body, -shed, ignoreHeatResistance: true, temperature);
                 if (watered && thirst != null)
-                    _thirst.ModifyThirst(body, thirst, -shed / 1000f * vent.ThirstPerKilojoule);
+                {
+                    vent.Spent = shed / 1000f * vent.ThirstPerKilojoule;
+                    _thirst.ModifyThirst(body, thirst, -vent.Spent);
+                }
             }
         }
 

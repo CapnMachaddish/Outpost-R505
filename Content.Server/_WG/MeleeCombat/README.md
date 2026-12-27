@@ -34,7 +34,9 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
   thresholds for their wounds: Slash for arteries and tendons, Stab for deep bleeds, Strike for concussions and
   dislocations. Slash hits a little harder, and Sunder (`heavyOnly: true`) leaves light swings untouched while making
   heavy blows weak against flesh but strong against armour and guards, and undeflectable. A mode with `minItemSize`
-  (Sunder) is left out of a weapon's auto modes when it's smaller and not wieldable.
+  (Sunder) is left out of a weapon's auto modes when it's smaller and not wieldable. One with `bareHanded` (an Oni's
+  schools, `RaceOni`) takes two empty hands and winds up on the heavy key, where bare hands otherwise shove.
+  `WGMeleeLandedEvent` tells a body that a blow got past its defences.
 - A light blow that lands, on a body or anything else, costs nothing and leaves the chain alone (`Land` sets
   `LightLanded`). One that misses, or that an evasion, guard or parry stops, costs `LightStaminaCost` plus
   `LightDamageStamina` per point of its damage, so heavier weapons tire their swinger, and the guard they hit, more.
@@ -102,7 +104,7 @@ Every number is a `WGMeleeStat` in the `wgMeleeTuning` prototype `WGMeleeDefault
 a number by subscribing to that event; nothing reads a tuning value directly. Per-item numbers need no code:
 `WGMeleeStatModifiers` multiplies and adds to stats when its item is the weapon (a greatsword's longer windup), or,
 with `offhand: true`, whenever it's held (a buckler's wider guard). On a body it changes every number read for that
-body: oni breathe at half `BreathRegen`, and in place of their old 1.2× melee damage they carry a 125-point stamina
+body: oni breathe at half `BreathRegen`, deal 1.1× melee damage and carry a 125-point stamina
 pool that decays at 5.5 a second instead of 5, so with half breath they recover 8 a second in a fight
 (a human 10). A weapon can pin its own modes with
 `WGMeleeModes`. Otherwise it gets the tuning's `autoModes` for its main damage type.
@@ -237,13 +239,21 @@ scratch for SS14. No code was ported.
   - attack modes adjust reach
   - attack modes adjust heavy arc
 - [`Content.Shared/Blocking/BlockingSystem.cs`](../../../Content.Shared/Blocking/BlockingSystem.cs)
+  - stowing a shield in a bag drops nothing
+  - a hand shield worn on the back covers nothing
+  - a worn hand shield covered nothing
+  - a hand shield covers its holder only while it is held
   - a hand shield is raised by the melee guard, not its own action
+  - shield != uid above, as the one put away can still count as held here
   - a hand shield blocks only raised in a guard, so it shows those numbers
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../../Content.Shared/Blocking/BlockingSystem.User.cs)
   - a hand shield is raised by the melee guard and covers its front; lowered, it soaks nothing
   - was blocking.IsBlocking
   - a shield held up in its holder's guard takes its raised modifier
-- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs): a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs)
+  - a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+  - every change of stamina comes through here, and a tired fighter slows on the next tick
+- [`Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs): how tired a fighter is goes by the threshold too
 - [`Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs`](../../../Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs): a heavy lands whole; on a wound host the part's share is all the damage, and HeavyDamageMultiplier sets the bonus
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
   - guard, parry and windups decide each swing
@@ -266,21 +276,25 @@ scratch for SS14. No code was ported.
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml): IPCs fight with guard, parry, dodge and windups like other species
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml): a slight edge on light hits, so a pair with its follow-ups can't take a limb in two clicks
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml): batons are clubs in melee
-- [`Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml): walking cover still blocks lowered, paid for by halving its bearer's speed
+- [`Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml)
+  - was Ginormous
+  - walking cover still blocks lowered, paid for by halving its bearer's speed
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml)
   - the wield bonus's Shock moves to Heat, so a wielded heavy stays under the internal burn's 15
   - Shock stays under the internal burn's 15 through every melee multiplier, so a hit can't spasm-stun
 - [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml): melee swings cost cell charge in place of stamina
 - [`Resources/Prototypes/Entities/Mobs/Species/base.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/base.yml): species fight with guard, parry, dodge and windups
+- [`Resources/Prototypes/Entities/Objects/Shields/shields.yml`](../../../Resources/Prototypes/Entities/Objects/Shields/shields.yml)
+  - was Ginormous
+  - a shield is worn where a rifle would be, and covers nothing there
 - [`Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml): batons are clubs in melee; only a thrown prod still stuns
 - [`Resources/Prototypes/Entities/Objects/Weapons/security.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/security.yml)
   - a lit baton hits as a shock club instead of for nothing
   - batons are clubs in melee; only a thrown baton still stuns
   - half the winding, so its concussive heavy can't chain into a stamina knockdown
-- [`Resources/Prototypes/Nyanotrasen/Damage/modifier_sets.yml`](../../../Resources/Prototypes/Nyanotrasen/Damage/modifier_sets.yml): was 0.85; oni lean on stamina instead
 - [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/oni.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/oni.yml)
-  - was 15; oni no longer trade guns for a melee damage bonus
-  - oni hold out longer in melee instead of hitting harder
+  - was 15; oni have half the melee damage bonus they once traded guns for
+  - oni hit 10% harder in melee, down from 20%, and hold out longer
   - a deeper stamina pool; with half breath it recovers 8 a second in a fight
 
 <!-- WOLFGATE-GENERATED END -->

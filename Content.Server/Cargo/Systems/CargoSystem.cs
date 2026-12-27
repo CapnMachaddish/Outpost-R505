@@ -47,6 +47,7 @@ public sealed partial class CargoSystem : SharedCargoSystem
     [Dependency] private SectorServiceSystem _sectorService = default!; // Frontier
     [Dependency] private EntityWhitelistSystem _whitelist = default!; // Frontier
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     private EntityQuery<TransformComponent> _xformQuery;
     private EntityQuery<CargoSellBlacklistComponent> _blacklistQuery;

@@ -686,8 +686,12 @@ namespace Content.Client.Lobby.UI
 
             #endregion Markings
 
-            // WOLFGATE(Genitals) START: anatomy tab, found by position so a tab added or moved upstream cannot shift it
-            TabContainer.SetTabTitle(GenitalsTab.GetPositionInParent(), Loc.GetString("wg-genitals-tab"));
+            // WOLFGATE(Intimacy) START: the NSFW tab includes anatomy and character preferences
+            TabContainer.SetTabTitle(GenitalsTab.GetPositionInParent(), Loc.GetString("wg-intimacy-tab"));
+            TabContainer.OnTabChanged += OnCreatorTabChanged;
+            // WOLFGATE END
+
+            // WOLFGATE(Genitals) START: keep the profile and preview in sync with anatomy edits
             GenitalEditor.OnProfileChanged += genitals =>
             {
                 Profile = Profile?.WithGenitals(genitals);
@@ -706,13 +710,16 @@ namespace Content.Client.Lobby.UI
             InitializeCustomMarkings(); // WOLFGATE(CustomMarkings)
             InitializeMarkingGlow(); // WOLFGATE(MarkingGlow)
             InitializeCompanyCard(); // WOLFGATE(Companies)
+            InitializeClosedTraits(); // WOLFGATE(Traits)
             InitializeMismatchedParts(); // WOLFGATE(Species)
             InitializeBiotype(); // WOLFGATE(Biotype)
+            InitializeLostTraits(); // WOLFGATE(Biotype)
             InitializeChatFont(); // WOLFGATE(ChatFont)
             InitializeVoiceColor(); // WOLFGATE(ChatFormatting)
             InitializeTypingBubble(); // WOLFGATE(TypingBubble)
             InitializeLegStyle(); // WOLFGATE(LegStyle)
             InitializeBodyRig(); // WOLFGATE(BodyRig)
+            InitializeInnateOrgans(); // WOLFGATE(InnateOrgans)
             InitializeAugments(); // WOLFGATE(Augments)
 
             #region Dummy
@@ -794,7 +801,7 @@ namespace Content.Client.Lobby.UI
             TraitsTab.SetProfile(Profile);
             // WOLFGATE END
 
-            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)).ToList();
+            var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().Where(t => Content.Client._WG.AdultContent.WGAdultLists.Listed(t, _entManager)).OrderBy(t => Loc.GetString(t.Name)).ToList(); // WOLFGATE(AdultContent): no adult trait with Adult content off
             TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-traits-tab")); // WOLFGATE(Humanoid): shifted by the species tab
 
             // WOLFGATE(Traits) START: the flat list is hidden behind the card-based editor, so don't build it
@@ -1387,6 +1394,7 @@ namespace Content.Client.Lobby.UI
             PreviewDummy = EntityUid.Invalid;
 
             UpdateBodyRigStats(); // WOLFGATE(CharacterSize): apply the current layer bounds before rebuilding the preview
+            UpdateVisor(); // WOLFGATE(RaceProtogen): the Visor tab comes and goes with the species
             if (Profile == null || !_prototypeManager.HasIndex(Profile.Species))
                 return;
 
@@ -1397,6 +1405,7 @@ namespace Content.Client.Lobby.UI
             SpriteView.SetEntity(PreviewDummy);
             _entManager.System<MetaDataSystem>().SetEntityName(PreviewDummy, Profile.Name);
             SetBodyRigDirection(); // WOLFGATE(BodyRig): a custom body's anchors follow the preview's facing
+            ShowVisorMood(); // WOLFGATE(RaceProtogen): the mood being edited stays on the new doll
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -1432,6 +1441,7 @@ namespace Content.Client.Lobby.UI
         public void SetProfile(HumanoidCharacterProfile? profile, int? slot)
         {
             CloseVoiceColor(); // WOLFGATE(ChatFormatting): an open picker belongs to the character being left
+            ForgetVisor(); // WOLFGATE(RaceProtogen): a visor that was switched off is that character's too
             Profile = profile?.Clone();
             CharacterSlot = slot;
             IsDirty = false;
@@ -1450,6 +1460,7 @@ namespace Content.Client.Lobby.UI
             UpdateBiotype(); // WOLFGATE(Biotype)
             UpdateLegStyle(); // WOLFGATE(LegStyle)
             UpdateBodyRig(); // WOLFGATE(BodyRig)
+            UpdateInnateOrgans(); // WOLFGATE(InnateOrgans)
             UpdateAugments(); // WOLFGATE(Augments)
             UpdateChatFont(); // WOLFGATE(ChatFont)
             UpdateVoiceColor(); // WOLFGATE(ChatFormatting)
@@ -1486,6 +1497,7 @@ namespace Content.Client.Lobby.UI
             UpdateBloodChemistry(); // WOLFGATE(BloodChemistry): after the traits the species rules out are dropped
             RefreshFlavorText();
             RefreshSavedItems(); // Mono
+            RefreshCreatorTabs(); // WOLFGATE(Intimacy): reflect saved item tab changes
             ReloadPreview();
 
             if (Profile != null)
@@ -1516,8 +1528,14 @@ namespace Content.Client.Lobby.UI
 
             if (previews.Count == 0)
             {
+                // WOLFGATE(Intimacy) START: leave a disappearing page before updating the tab strip
                 if (_savedItemsTab.Parent == TabContainer)
+                {
+                    if (TabContainer.CurrentTab == _savedItemsTab.GetPositionInParent())
+                        TabContainer.CurrentTab = 0;
                     TabContainer.RemoveChild(_savedItemsTab);
+                }
+                // WOLFGATE END
 
                 return;
             }
@@ -1971,6 +1989,7 @@ namespace Content.Client.Lobby.UI
             Profile = Profile.WithCharacterAppearance(Profile.Appearance.WithMarkings(markings.GetForwardEnumerator().ToList()));
             UpdateBodyRigStats(); // WOLFGATE(CharacterSize): a marking can change the frame even without a preview rebuild
             UpdateGenitalEditor(); // WOLFGATE(Genitals): undergarment and pregnancy notices
+            ShowVisorTab(); // WOLFGATE(RaceProtogen): another head of an IPC can have a screen or none
             ReloadProfilePreview();
         }
 
@@ -2105,6 +2124,7 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            WatchAdultFlags(); // WOLFGATE(Intimacy): update creator tabs on live server changes
             WatchBodyRig(); // WOLFGATE(CharacterSize): refresh the profile when its body arrives
             ReloadPreview();
         }
@@ -2112,12 +2132,16 @@ namespace Content.Client.Lobby.UI
         protected override void ExitedTree()
         {
             base.ExitedTree();
+            UnwatchAdultFlags(); // WOLFGATE(Intimacy): release creator tab subscriptions
             UnwatchBodyRig(); // WOLFGATE(CharacterSize): stop listening for custom bodies
+            ReleaseInnateOrgans(); // WOLFGATE(InnateOrgans)
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
             _anatomySaveConfirm?.Close(); // WOLFGATE(Genitals): the editor left the lobby, so there is nothing left to save
+            ForgetLostTraits(); // WOLFGATE(Biotype): the notice goes with the editor
             StopEmoteVoicePreview(); // WOLFGATE(EmoteVoices): a closed editor stops its voice preview
             CloseVoiceColor(); // WOLFGATE(ChatFormatting): the picker goes with the editor
+            ForgetClosedTraits(); // WOLFGATE(Traits): the notice goes with the editor
         }
 
         private void SetAge(int newAge)
@@ -2241,8 +2265,8 @@ namespace Content.Client.Lobby.UI
 
                 if (trait.SpeciesBlacklist.Contains(species) || WGBiotypeGates.TraitBlocked(trait, Profile, _prototypeManager)) // WOLFGATE(Biotype): a listed biotype drops the trait like a listed species
                     toRemove.Add(traitId);
-                // WOLFGATE(Traits) START: a saved trait the character's conditions no longer allow is dropped
-                else if (!TraitConditionUi.AllMet(trait, species.Id, _prototypeManager))
+                // WOLFGATE(Traits) START: a saved trait that is retired, or that the character's conditions no longer allow, is dropped
+                else if (trait.Retired || !TraitConditionUi.AllMet(trait, species.Id, _prototypeManager))
                     toRemove.Add(traitId);
                 // WOLFGATE END
             }
@@ -2252,8 +2276,12 @@ namespace Content.Client.Lobby.UI
                 Profile = Profile.WithoutTraitPreference(traitId, _prototypeManager);
             }
 
+            NoteClosedTraits(toRemove); // WOLFGATE(Traits): says why a trait the saved character still had is gone
+
             if (toRemove.Count > 0)
                 SetDirty();
+
+            NoteLostTraits(toRemove); // WOLFGATE(Biotype): says why a trait the saved character still had is gone
         }
 
         private void SetName(string newName)

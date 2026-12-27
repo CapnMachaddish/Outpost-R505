@@ -89,10 +89,11 @@ public sealed partial class ShipShieldsSystem
             UnshieldEntity(grid, shielded);
     }
 
-    /// <summary>Whether a ship's crew lets its field rise: the manual switch is on and the ship isn't venting.</summary>
+    /// <summary>Whether a ship's field may rise: the manual switch is on, the ship isn't venting and no module holds the field down.</summary>
     private bool IsWolfgateShieldEnabled(EntityUid grid)
     {
-        return (!TryComp<WGShipShieldShuntComponent>(grid, out var allocation) || allocation.Enabled) && !IsWolfgateShipVenting(grid);
+        return (!TryComp<WGShipShieldShuntComponent>(grid, out var allocation) || allocation.Enabled) && !IsWolfgateShipVenting(grid) &&
+            !_wgTuning.Get(grid).ShieldsDown;
     }
 
     /// <summary>Validates and applies one ship's shield power allocation.</summary>

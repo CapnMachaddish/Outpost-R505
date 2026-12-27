@@ -10,6 +10,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Remade.Betrayal;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Corruption;
 using Content.Server._WG.Remade.Director;
@@ -39,6 +40,7 @@ using Robust.Shared.Localization;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -425,6 +427,10 @@ public sealed class SectorTest
             Assert.That(brain, Is.Not.Null);
             Assert.That(entMan.System<SharedBodySystem>().RemoveOrgan(brain!.Value), Is.True);
             Assert.That(mobs.IsDead(victim), Is.True);
+
+            // A body moved off the corruption starts its 90 seconds over, and the Scion on that tile and the restless dead move bodies.
+            entMan.System<SharedPhysicsSystem>().SetCanCollide(victim, false);
+            entMan.EnsureComponent<WGRestlessCorpseComponent>(victim).Moves = WGRestlessCorpseSystem.MovesPerCorpse;
         });
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.HasComponent<WGRemadeIncubatingComponent>(victim), 30);
         await server.WaitPost(() =>
@@ -435,7 +441,9 @@ public sealed class SectorTest
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.Deleted(victim), 45);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.Deleted(victim), Is.True, "the crewman never turned.");
+            Assert.That(entMan.Deleted(victim), Is.True, () => "the crewman never turned: "
+                + $"dead {mobs.IsDead(victim)}, on corruption {entMan.System<WGCorruptionSystem>().IsOnCorruption(victim)}, "
+                + $"incubating {entMan.HasComponent<WGRemadeIncubatingComponent>(victim)}, turning {entMan.HasComponent<WGRemadeConvertingComponent>(victim)}.");
             Assert.That(entMan.EntityQuery<WGRemadeComponent>().Any(remade => remade.Source == scion), Is.True, "nothing rose, or it answers to no Monolith.");
             Assert.That(gear.All(item => !entMan.Deleted(item)), Is.True, "the crewman's gear went with him.");
         });
@@ -481,6 +489,7 @@ public sealed class SectorTest
         var shuttles = entMan.System<ShuttleSystem>();
         var timing = server.ResolveDependency<IGameTiming>();
         var growths = entMan.System<WGGrowthSystem>();
+        var directors = entMan.System<WGRemadeDirectorSystem>();
         var shuttle = source.Grid.Owner;
         EntityUid scion = default, node = default;
         var before = 0;
@@ -539,15 +548,18 @@ public sealed class SectorTest
             Assert.That(nodeComp.Tiles.Count, Is.GreaterThanOrEqualTo(fed), "the node's tiles were lost in the jump.");
             Assert.That(entMan.GetComponent<WGGrowthComponent>(node).Active, Is.True, "the node went dormant after the jump.");
             entMan.SpawnAttachedTo("GasVentPump", WGRemadeDirectorTest.At(source, 20, 0));
+            // The Director may have looked for vents a moment ago, for a wave of its own, and found none.
+            directors.ForgetVents();
             director.Phase = WGRemadeDirectorPhase.Stalk;
             director.PhaseEnd = timing.CurTime;
+            director.NoWaySince = null;
         });
 
         // And the Director still plays: it sends a wave in out of sight.
         await WGRemadeDirectorTest.RunUntil(pair, () => director.Horde.Count > 0, 30);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, "the Director sent nothing after the jump.");
+            Assert.That(director.Horde, Is.Not.Empty, $"the Director sent nothing after the jump: {directors.DescribeWave(scion)}.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
         await pair.CleanReturnAsync();

@@ -34,10 +34,15 @@ networked audio entity per cluster instead of one per rock. `GatherSoundThrottle
 - [`Content.Server/_WG/Mining/GasDepositSystem.Wolfgate.cs`](GasDepositSystem.Wolfgate.cs)
 - [`Content.Server/_WG/Mining/GatherableSystem.WGGatherSound.cs`](GatherableSystem.WGGatherSound.cs)
 
+### Client
+
+- [`Content.Client/_WG/Mining/MiningOverlay.PingLocation.cs`](../../../Content.Client/_WG/Mining/MiningOverlay.PingLocation.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Mining/GasSaleConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Mining/GasSaleConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Mining/GatherSoundThrottleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Mining/GatherSoundThrottleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Mining/MiningPingLocationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Mining/MiningPingLocationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Mining/OreProcessorUpgradeKitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Mining/OreProcessorUpgradeKitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Mining/SmeltingValueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Mining/SmeltingValueTest.cs)
 
@@ -58,6 +63,7 @@ networked audio entity per cluster instead of one per rock. `GatherSoundThrottle
 - [`Content.Client/_NF/Atmos/UI/GasSaleMenu.cs`](../../../Content.Client/_NF/Atmos/UI/GasSaleMenu.cs)
   - payout currency
   - a console paying another currency appraises in it
+- [`Content.Client/Mining/MiningOverlay.cs`](../../../Content.Client/Mining/MiningOverlay.cs): the grid of the last ping can be gone until the next one
 - [`Content.Server/_NF/Atmos/Systems/GasDepositSystem.cs`](../../_NF/Atmos/Systems/GasDepositSystem.cs)
   - a sale that would pay nothing is refused and leaves the gas in the sale points
   - the appraisal shows the payout currency

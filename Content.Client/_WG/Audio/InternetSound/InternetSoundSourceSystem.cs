@@ -99,14 +99,15 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
 
     /// <summary>
     /// Whether an item such as a boombox is heard now: playing, turned up, and within its range. A voice kept on past
-    /// the range by <see cref="Hysteresis"/> is silent there and doesn't count.
+    /// the range by <see cref="Hysteresis"/> is silent there and doesn't count. Checks one track when given.
     /// </summary>
-    public bool AnyAudible()
+    public bool AnyAudible(int? track = null)
     {
         var listener = _listener.GetListener();
         foreach (var (uid, voice) in _voices)
         {
-            if (!Exists(voice.Stream)
+            if ((track != null && voice.Track != track)
+                || !Exists(voice.Stream)
                 || !TryComp<InternetSoundSourceComponent>(uid, out var source)
                 || source.Volume <= SilentVolume
                 || !TryComp(uid, out TransformComponent? xform)

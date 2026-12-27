@@ -227,7 +227,7 @@ public sealed partial class WGContractSystem
             .Take(Math.Max(0, Table.RetainerContractors));
         foreach (var (contractor, retainer) in retainers)
         {
-            Pay(holder, retainer);
+            Pay(holder, retainer, Loc.GetString(contractor.Name));
             Tell(holder, Loc.GetString("wg-contract-retainer", ("contractor", Loc.GetString(contractor.Name)), ("pay", retainer)));
             _adminLog.Add(Content.Shared.Database.LogType.Action, Content.Shared.Database.LogImpact.Low,
                 $"{holder.Character} ({holder.User}) was paid a {retainer} retainer by {contractor.ID}");

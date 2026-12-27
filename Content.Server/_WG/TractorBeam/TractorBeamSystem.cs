@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Cleanup;
 using Content.Server._WG.ColdStorage;
 using Content.Server.Power.Components;
 using Content.Server.Physics.Controllers;
@@ -32,6 +33,7 @@ public sealed partial class TractorBeamSystem : VirtualController
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private MoverController _mover = default!;
     [Dependency] private WGGridStasisSystem _stasis = default!;
+    [Dependency] private WGHullSweepSystem _hullSweep = default!;
 
     private TimeSpan _nextUiUpdate;
     private readonly HashSet<EntityUid> _docked = new();
@@ -270,6 +272,8 @@ public sealed partial class TractorBeamSystem : VirtualController
         beam.Controller = controller;
         beam.Target = target;
         PinBeam(emitter, beam);
+        // Only a player at the console locks a beam or sets a dish to auto-catch, so what it holds is theirs to park.
+        _hullSweep.MarkTouched(target);
         beam.TargetOffset = Comp<PhysicsComponent>(target).LocalCenter;
         beam.HoldDistance = Vector2.Distance(Center(source), Center(target));
         beam.HoldSourceAngle = (float) TransformSystem.GetWorldRotation(source).Theta;

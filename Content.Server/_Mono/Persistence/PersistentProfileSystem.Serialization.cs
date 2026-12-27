@@ -38,6 +38,12 @@ public sealed partial class PersistentProfileSystem
         if (slot < 0)
             return;
 
-        SaveProfile(session, slot, profile.WithPersistentData(profile.Flags, components, items));
+        // WOLFGATE(ProfileSaves) START: what was loaded and isn't kept goes, and what was added since stays
+        var usedComponents = profile.Components.Except(components).Select(entry => entry.Data).ToHashSet();
+        var usedItems = profile.Items.Except(items).Select(entry => entry.Data).ToHashSet();
+        SaveProfile(session, slot, latest => latest.WithPersistentData(latest.Flags,
+            latest.Components.Where(entry => !usedComponents.Contains(entry.Data)).ToList(),
+            latest.Items.Where(entry => !usedItems.Contains(entry.Data)).ToList()));
+        // WOLFGATE END
     }
 }

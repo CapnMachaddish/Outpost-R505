@@ -272,10 +272,12 @@ public sealed partial class ShipScenarioTest
         await SetProfile(pair, slot, charged.WithBankBalance(10000 - Price + 250));
         var other = (HumanoidCharacterProfile) preferences.GetPreferences(player.UserId).Characters[alternate];
         await SetProfile(pair, alternate, other.WithBankBalance(7000));
+        await pair.Client.WaitPost(() => clientPreferences.SelectCharacter(alternate));
+        await PoolManager.WaitUntil(server, () => preferences.GetPreferences(player.UserId).SelectedCharacterIndex == alternate, maxTicks: 120);
         await server.WaitAssertion(() =>
         {
-            Assert.That(preferences.GetPreferences(player.UserId).SelectedCharacterIndex, Is.EqualTo(alternate));
             system.Rollback(19103);
+            Assert.That(preferences.GetPreferences(player.UserId).SelectedCharacterIndex, Is.EqualTo(alternate), "A refund cannot switch the character.");
             Assert.That(Balance(pair, slot), Is.EqualTo(10250), "Refund must preserve money earned after purchase.");
             Assert.That(Balance(pair, alternate), Is.EqualTo(7000), "Changing character cannot redirect a refund.");
             system.Rollback(19103);
@@ -291,7 +293,11 @@ public sealed partial class ShipScenarioTest
         });
 
         await SetProfile(pair, slot, original);
-        await pair.Client.WaitPost(() => clientPreferences.DeleteCharacter(alternate));
+        await pair.Client.WaitPost(() =>
+        {
+            clientPreferences.SelectCharacter(slot);
+            clientPreferences.DeleteCharacter(alternate);
+        });
         await PoolManager.WaitUntil(server, () => !preferences.GetPreferences(player.UserId).Characters.ContainsKey(alternate), maxTicks: 120);
         await ReturnToLobby(pair);
         await pair.CleanReturnAsync();

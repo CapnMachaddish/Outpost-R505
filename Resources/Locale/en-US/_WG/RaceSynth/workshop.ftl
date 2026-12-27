@@ -1,0 +1,43 @@
+wg-converter-verb-feed = Feed to Your Converter
+wg-converter-verb-feed-message = Break this down for its metal, glass and plastic. You keep 70% of it.
+wg-converter-verb-learn = Learn Its Pattern
+wg-converter-verb-learn-message = Hold this for 10 seconds and you can print it from your chassis panel for the rest of the shift.
+
+wg-converter-examine = It remembers { $patterns } of { $max } patterns.
+wg-converter-failed = Your converter is too damaged to work.
+wg-converter-fed = You break down the { $item }. Your store holds { $sheets } of { $max } sheets.
+wg-converter-learned = You learn the pattern: { $item }.
+wg-converter-printed = Your hatch opens: { $item }.
+wg-converter-emptied = You tip out your store.
+wg-converter-spill = Sheets spill out of { POSS-ADJ($target) } open chassis!
+
+wg-converter-refuse-nothing = There is no metal, glass or plastic in that worth taking.
+wg-converter-refuse-item = Your converter won't take that.
+wg-converter-refuse-rare = There is something rarer in that. Your converter would ruin it.
+wg-converter-refuse-full-item = Empty it first.
+wg-converter-refuse-liquid = Pour out what is in it first.
+wg-converter-refuse-no-room = Your store has no room for that.
+wg-converter-refuse-complex = That is too complex for your converter. It learns plain tools, lights, cable and simple parts.
+wg-converter-refuse-known = You know that pattern already.
+wg-converter-refuse-patterns-full = You can't remember any more patterns. Forget one on your chassis panel first.
+wg-converter-refuse-printing = You are printing something already.
+wg-converter-refuse-material = Your store doesn't hold enough for that.
+wg-converter-refuse-charge = Your power cell is too low to print.
+wg-converter-refuse-empty = There is no whole sheet in your store.
+
+wg-converter-ui-heading = CONVERTER
+wg-converter-ui-none = NO CONVERTER FITTED
+wg-converter-ui-stock = STORE { $total } OF { $max } SHEETS: { $materials }
+wg-converter-ui-material = { $name } { $sheets }
+wg-converter-ui-patterns = PATTERNS { $count } OF { $max }
+wg-converter-ui-no-patterns = NONE. HOLD A SIMPLE TOOL, LIGHT OR PART AND RIGHT-CLICK IT TO LEARN IT.
+wg-converter-ui-printing = PRINTING: { $item }, { $seconds } S
+wg-converter-ui-idle = IDLE
+wg-converter-ui-cost = { $materials }, { $seconds } S
+wg-converter-ui-print = PRINT
+wg-converter-ui-forget = FORGET
+wg-converter-ui-empty = TIP OUT STORE
+wg-converter-ui-tip-print = Prints one, for { $charge } charge from your power cell. You can walk and not run while it prints. What you print can't be sold as it is.
+wg-converter-ui-tip-forget = Forgets this pattern, to make room for another.
+wg-converter-ui-tip-empty = Tips every whole sheet out onto the floor.
+wg-converter-ui-tip-stock = Every 10 sheets slow you by 3%. A hit on your torso with the bay open spills the store.

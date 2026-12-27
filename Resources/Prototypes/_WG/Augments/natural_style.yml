@@ -1,0 +1,5 @@
+# Cybernetics that look like the limb they replace. Kept out of styles.yml, which Tools/_WG/Augments/port.py writes.
+- type: wgAugmentStyle
+  id: WGAugmentStyleNatural
+  name: wg-augment-style-natural
+  natural: true

@@ -74,6 +74,14 @@ public sealed partial class WGShipModulePrototype : IPrototype
     [DataField(required: true)]
     public WGShipModuleEffect Effect = default!;
 
+    /// <summary>What it changes about the ship while it is on.</summary>
+    [DataField]
+    public WGShipTuning? Tuning;
+
+    /// <summary>Kind of module a ship carries only one of; none for a module that goes with any other.</summary>
+    [DataField]
+    public WGShipModuleFamily Family = WGShipModuleFamily.None;
+
     /// <summary>How the pilot works it: fired, switched on and off, or always on while fitted.</summary>
     [DataField]
     public WGShipModuleMode Mode = WGShipModuleMode.Fired;

@@ -370,6 +370,30 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
             && !HasComp<WGCrewSeizedHullComponent>(first) && !HasComp<WGCrewSeizedHullComponent>(second);
     }
 
+    /// <summary>
+    /// Whether two ships are on one side by their colours or their orders: one faction's companies, one formation, or
+    /// one profile that never turns on its own. What passes between them in a fight makes no difference.
+    /// </summary>
+    public bool OwnSide(EntityUid first, EntityUid second)
+    {
+        return OwnKind(first, second) || SameFaction(first, second) || _escorts.AreInFormation(first, second);
+    }
+
+    /// <summary>
+    /// Whether a vessel is a ship's friend, as long as it hasn't turned on it: on its own side, vouched for by whoever
+    /// knows them both, or under a truce with it.
+    /// </summary>
+    public bool IsFriendly(EntityUid grid, EntityUid vessel)
+    {
+        return OwnSide(grid, vessel) || Friend(grid, vessel) || Unmeant(grid, vessel);
+    }
+
+    /// <summary>Whether a crew is fighting a grid: by order, or as one that attacked it.</summary>
+    public bool IsFighting(EntityUid grid, string group, EntityUid target)
+    {
+        return _orders.HasAttackOrder(grid, target) || IsHostileShip(grid, group, target);
+    }
+
     /// <summary>Whether whoever knows the vessel, the encounter it is fighting in, vouches for it as the ship's friend.</summary>
     private bool Friend(EntityUid grid, EntityUid attacker)
     {
@@ -418,7 +442,8 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
         ReportAttack(args.Grid, args.AttackerGrid, gunfire: true);
     }
 
-    private void ReportAttack(EntityUid grid, EntityUid attacker, string? group = null, bool gunfire = false)
+    private void ReportAttack(EntityUid grid, EntityUid attacker, string? group = null, bool gunfire = false,
+        Func<EntityUid, string, bool>? heeds = null)
     {
         if (grid == attacker || !HasComp<MapGridComponent>(grid) || !IsVessel(attacker)
             || Transform(grid).MapID != Transform(attacker).MapID)
@@ -443,7 +468,10 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
         }
         // Snapshot every recipient before captains change their flight orders in response.
         foreach (var recipient in recipients)
-            AlertShip(recipient.Grid, recipient.Group, attacker, gunfire: gunfire);
+        {
+            if (heeds == null || heeds(recipient.Grid, recipient.Group) && !OwnSide(recipient.Grid, attacker))
+                AlertShip(recipient.Grid, recipient.Group, attacker, gunfire: gunfire);
+        }
     }
 
     /// <summary>Reports a hull taken from a crew's own side as an attacker that has opened fire, whatever its colours.</summary>
@@ -451,6 +479,16 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
 
     /// <summary>Reports an explicit vessel threat to a crew and every ship in its escort formation.</summary>
     public void ReportShipThreat(EntityUid grid, string group, EntityUid attacker) => ReportAttack(grid, attacker, group);
+
+    /// <summary>
+    /// Passes an outsider's call to arms against a vessel, such as a Lattice anchor's, to a crew and its formation.
+    /// No ship on the vessel's own side heeds it (<see cref="OwnSide"/>), nor any crew the caller's own check,
+    /// <paramref name="heeds"/>, rules out: each ship of the formation is asked for itself.
+    /// </summary>
+    public void ReportCall(EntityUid grid, string group, EntityUid target, Func<EntityUid, string, bool>? heeds = null)
+    {
+        ReportAttack(grid, target, group, heeds: heeds ?? ((_, _) => true));
+    }
 
     /// <summary>
     /// Reports a drydock breaking a ship up as an attack on it by the breaker's vessel, never excused as stray fire

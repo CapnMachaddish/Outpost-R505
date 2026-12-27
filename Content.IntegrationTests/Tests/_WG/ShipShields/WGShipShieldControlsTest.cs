@@ -13,7 +13,9 @@ using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Input;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 
@@ -249,6 +251,44 @@ public sealed class WGShipShieldControlsTest
                 Assert.That(gauge.Parent, Is.SameAs(layout.Parent));
                 Assert.That(gauge.SetSize, Is.EqualTo(layout.SetSize), "Exiting cockpit must restore the original shield-console sizing.");
             }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Over the dial, the wheel changes the arc's width and the arrow keys turn it, and both ask the server for it.</summary>
+    [Test]
+    public async Task WheelAndArrowsWorkTheDial()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await pair.Client.WaitAssertion(() =>
+        {
+            using var screen = new WGShipShieldShuntScreen();
+            var asked = new List<(float Direction, float Amount, float Arc)>();
+            screen.AllocationRequested += (direction, amount, arc) => asked.Add((direction, amount, arc));
+            screen.UpdateState(State(), 0f);
+            screen.SetDraft(0f, 0.5f, 90f);
+            var dial = Field<Control>(screen, "_dial");
+            var at = new ScreenCoordinates(Vector2.Zero, WindowId.Main);
+
+            void Wheel(float delta) => dial.GetType().GetMethod("MouseWheel", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(dial, new object[] { new GUIMouseWheelEventArgs(new Vector2(0f, delta), dial, Vector2.Zero, at, Vector2.Zero, Vector2.Zero) });
+            void Key(BoundKeyFunction key) => dial.GetType().GetMethod("KeyBindDown", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(dial, new object[] { new GUIBoundKeyEventArgs(key, BoundKeyState.Down, at, false, Vector2.Zero, Vector2.Zero) });
+
+            Wheel(1f);
+            Wheel(1f);
+            Key(EngineKeyFunctions.TextCursorLeft);
+            Tick(screen, 0.2f);
+            Assert.That(asked, Has.Count.EqualTo(1));
+            Assert.That(asked[0].Arc, Is.EqualTo(100f * MathF.PI / 180f).Within(0.001f), "Each wheel step widens the arc by five degrees.");
+            Assert.That(asked[0].Direction, Is.EqualTo(WGShipShieldHelmAngles.GridDirection(355f, 0f)).Within(0.01f), "Left turns the arc to port.");
+
+            for (var i = 0; i < 40; i++)
+                Wheel(-1f);
+            Key(EngineKeyFunctions.TextCursorRight);
+            Tick(screen, 0.2f);
+            Assert.That(asked[^1].Arc, Is.EqualTo(30f * MathF.PI / 180f).Within(0.001f), "The wheel stops at the narrowest arc.");
+            Assert.That(asked[^1].Direction, Is.EqualTo(WGShipShieldHelmAngles.GridDirection(0f, 0f)).Within(0.01f));
         });
         await pair.CleanReturnAsync();
     }

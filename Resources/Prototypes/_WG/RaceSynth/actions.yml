@@ -1,0 +1,12 @@
+- type: entity
+  id: WGActionSpareTools
+  name: Fold Tools
+  description: Fold the tools of the module in your spare bay out of your forearms, or fold them back in. While they are out they draw 1 more unit of charge a second.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    itemIconStyle: NoItem
+    useDelay: 1
+    icon: /Textures/_WG/FontAwesome/Solid/screwdriver-wrench.svg.192dpi.png
+    iconColor: "#ffb000"
+    event: !type:WGSpareToolsActionEvent

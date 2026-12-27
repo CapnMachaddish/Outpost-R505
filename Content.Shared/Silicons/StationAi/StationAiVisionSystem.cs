@@ -102,6 +102,8 @@ public sealed partial class StationAiVisionSystem : EntitySystem
                     _opaque.Add(tileRef.GridIndices);
                 }
             }
+
+            WGAddOtherWalls(grid, expandedBounds); // WOLFGATE(Cyborgs): a docked ship's walls block sight too
         }
 
         for (var i = _job.Vis1.Count; i < _job.Data.Count; i++)
@@ -195,6 +197,8 @@ public sealed partial class StationAiVisionSystem : EntitySystem
                 _opaque.Add(tileRef.GridIndices);
             }
         }
+
+        WGAddOtherWalls(grid, enlargedLocalAabb); // WOLFGATE(Cyborgs): a docked ship's walls block sight too
 
         // Wait for seed job here
 
@@ -320,7 +324,8 @@ public sealed partial class StationAiVisionSystem : EntitySystem
             {
                 var squircles = Maps.GetLocalTilesIntersecting(Grid.Owner,
                     Grid.Comp,
-                    new Circle(System._xforms.GetWorldPosition(seedXform), seed.Comp.Range), ignoreEmpty: false);
+                    // WOLFGATE(Cyborgs): the circle is measured on the grid; the camera's place in the world put it elsewhere on a moved ship
+                    new Circle(Maps.WorldToLocal(Grid.Owner, Grid.Comp, System._xforms.GetWorldPosition(seedXform)), seed.Comp.Range), ignoreEmpty: false);
 
                 lock (VisibleTiles)
                 {

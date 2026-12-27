@@ -495,6 +495,8 @@ public sealed class GenitalConsentGateTest
         "wg-gen-under-sheath-outer", "wg-gen-under-sheath-inner", "wg-gen-under-penis",
         "wg-gen-over-vagina", "wg-gen-over-testicles", "wg-gen-over-breasts",
         "wg-gen-over-sheath-outer", "wg-gen-over-sheath-inner", "wg-gen-over-penis",
+        "wg-gen-below-vagina", "wg-gen-below-testicles", "wg-gen-below-breasts",
+        "wg-gen-below-sheath-outer", "wg-gen-below-sheath-inner", "wg-gen-below-penis",
     };
 
     /// <summary>Every consent gate for an adult actor and a present target with every toggle on.</summary>

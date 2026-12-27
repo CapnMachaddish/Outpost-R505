@@ -518,6 +518,9 @@
   name: bar counter
   description: An alcohol stained bartop.
   components:
+  # WOLFGATE(RaceRodentia): a counter goes down to the floor
+  - type: WGCrawlTable
+    open: false
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/Tables/barcounter.rsi
   - type: Icon

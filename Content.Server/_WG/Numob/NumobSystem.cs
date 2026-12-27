@@ -7,6 +7,7 @@ using Content.Server.NPC.HTN;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Performance;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -87,6 +88,9 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>Most rethinks replanned in one tick; the rest carry over to the next.</summary>
     private const int MaxRethinks = 8;
+
+    /// <summary>Ticks between two looks at what a mob's paths may cross.</summary>
+    private const int PathRuleTicks = 3;
 
     /// <summary>A rethink whose sense pass hasn't come by then replans anyway.</summary>
     private static readonly TimeSpan RethinkWait = TimeSpan.FromSeconds(0.5);
@@ -1047,11 +1051,16 @@ public sealed partial class NumobSystem : EntitySystem
                 continue;
             }
 
-            SyncHomeAccess(uid, ai, htn);
-            SyncSpaceWalk(uid, htn);
-            TraceWalk(uid);
-
+            // What its paths may cross changes as it boards a ship or straps on a pack. A mob that thinks every tick
+            // looks every third; one in low energy, which seldom thinks, each time.
             _sensesQuery.TryComp(uid, out var senses);
+            if (senses is { LowEnergy: true } || WGTickSpread.Due(uid, _timing.CurTick, PathRuleTicks))
+            {
+                SyncHomeAccess(uid, ai, htn);
+                SyncSpaceWalk(uid, htn);
+            }
+
+            TraceWalk(uid);
             if (senses != null)
             {
                 if (senses.StuckTime > 0f && now >= senses.NextStuckCheck)
@@ -1287,8 +1296,8 @@ public sealed partial class NumobSystem : EntitySystem
     /// <summary>Whether the mob can fly, swims through space or uses a jetpack.</summary>
     public bool CanMoveInSpace(EntityUid uid)
     {
-        return HasComp<CanMoveInAirComponent>(uid)
-            || HasComp<MovementAlwaysTouchingComponent>(uid)
+        // CanMoveInAir doesn't count: every species has it for z-levels, and it gives no hold on anything in open space.
+        return HasComp<MovementAlwaysTouchingComponent>(uid)
             || HasComp<JetpackUserComponent>(uid)
             // The pack is off while the mob stands still, and goes on once it moves off a grid.
             || _gear.HasJetpack(uid);
@@ -1381,7 +1390,8 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>
     /// The circle round the place the mob fetches things from: its home area when it has one, else its home grid,
-    /// else the grid it stands on. False off any grid.
+    /// else the grid it stands on. False off any grid, and for a grid or area with no size yet, such as a grid with no
+    /// tiles: the lookup needs a positive radius.
     /// </summary>
     public bool TryGetHomeReach(EntityUid uid, out MapCoordinates centre, out float radius)
     {
@@ -1408,7 +1418,7 @@ public sealed partial class NumobSystem : EntitySystem
             return false;
 
         centre = BoxCircle(grid.Value, box, out radius);
-        return true;
+        return radius > 0f;
     }
 
     /// <summary>The circle round a box in the grid's local coordinates, on the map.</summary>
@@ -1430,8 +1440,8 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>
     /// The circle round the whole ship the mob stands on, for a search that covers the ship and not only its own
-    /// range. False off a ship or on one too big (<see cref="IsSearchedWhole"/>). Keep only what is on
-    /// <paramref name="grid"/>: the circle reaches past the hull.
+    /// range. False off a ship, on one too big (<see cref="IsSearchedWhole"/>) or on one with no tiles. Keep only what
+    /// is on <paramref name="grid"/>: the circle reaches past the hull.
     /// </summary>
     public bool TryGetShipReach(EntityUid uid, out EntityUid grid, out MapCoordinates centre, out float radius)
     {
@@ -1443,7 +1453,7 @@ public sealed partial class NumobSystem : EntitySystem
 
         grid = on;
         centre = BoxCircle(on, Comp<MapGridComponent>(on).LocalAABB, out radius);
-        return true;
+        return radius > 0f;
     }
 
     /// <summary>

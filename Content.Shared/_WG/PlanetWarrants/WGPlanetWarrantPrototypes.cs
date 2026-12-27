@@ -75,7 +75,7 @@ public sealed partial class WGPlanetWarrantTargetPrototype : IPrototype
     [DataField]
     public ProtoId<WGVehicleCrewPrototype>? VehicleCrew;
 
-    /// <summary>Bounty in spesos, inclusive, rounded down to 500.</summary>
+    /// <summary>Bounty in thalers, inclusive, rounded down to 500.</summary>
     [DataField]
     public int MinBounty;
 

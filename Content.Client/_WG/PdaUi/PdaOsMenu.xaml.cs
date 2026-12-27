@@ -55,6 +55,12 @@ public sealed partial class PdaOsMenu : PdaOsWindow
     /// <summary>The window's size before a hosted program grew it, given back when the program's view is left.</summary>
     private Vector2? _sizeBeforeProgram;
 
+    /// <summary>
+    /// Whether the PDA has shown no program yet and hasn't heard that none runs. One that opens on a running program
+    /// opens at the corner it was closed at, already grown.
+    /// </summary>
+    private bool _justOpened = true;
+
     public event Action<EntityUid>? OnProgramItemPressed;
     public event Action<EntityUid>? OnUninstallButtonPressed;
     public event Action<EntityUid>? OnInstallButtonPressed;
@@ -113,7 +119,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         WireInfoRow(WarLevelLabel, () => _warLevel);
         WireInfoRow(StationTimeLabel, () => _shiftTime);
         WireInfoRow(CurrentDateLabel, () => _currentDate);
-        WireInfoRow(BalanceLabel, () => _balance);
+        // The balance opens the bank ledger rather than copying itself (#1347).
+        BalanceLabel.OnPressed += _ => IoCManager.Resolve<IEntityManager>().System<Content.Client._WG.BankLedger.WGBankLedgerSystem>().Open();
         WireInfoRow(ShuttleDeedLabel, () => _shuttleDeed);
     }
 
@@ -261,6 +268,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
     public void SetActiveProgram(EntityUid? program)
     {
         _activeProgramUid = program;
+        if (program == null)
+            _justOpened = false;
         HighlightActiveProgram();
     }
 
@@ -386,8 +395,9 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         }
 
         SetSize = wanted;
-        // Grown or shrunk about its middle, and kept on the screen.
-        var corner = Position - (wanted - current) / 2f;
+        // Grown or shrunk about its middle, and kept on the screen. Reopened, it keeps its corner, or it would creep up and left.
+        var corner = _justOpened ? Position : Position - (wanted - current) / 2f;
+        _justOpened = false;
         LayoutContainer.SetPosition(this, Vector2.Max(Vector2.Zero, Vector2.Min(corner, screen - wanted)));
     }
 

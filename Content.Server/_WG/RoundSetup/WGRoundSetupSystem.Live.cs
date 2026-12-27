@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.GameTicking;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
@@ -34,13 +35,13 @@ public sealed partial class WGRoundSetupSystem
         return CanJoinLive(session) && WGRoundSetupPolicy.AllowsLiveMembers(lobby.Scenario, lobby.Started);
     }
 
-    /// <summary>A live member's role is only a label, so any opening with a free slot will do.</summary>
+    /// <summary>A live member's role is only a label, so any opening with a free slot will do but the AI's, whose core waits for a spawn.</summary>
     private static bool TryGetLiveRole(Lobby lobby, int? roleId, out LobbyRole role)
     {
         role = default!;
         foreach (var candidate in lobby.Roles.Values)
         {
-            if (roleId != null && candidate.Id != roleId ||
+            if (roleId != null && candidate.Id != roleId || candidate.Job == WGShipAiRules.Job ||
                 !WGRoundSetupPolicy.CanSelectRole(candidate.Capacity, RoleOccupancy(lobby, candidate.Id), false))
                 continue;
             role = candidate;
@@ -49,7 +50,7 @@ public sealed partial class WGRoundSetupSystem
         return false;
     }
 
-    private static bool IsLiveRoleOpen(Lobby lobby, LobbyRole role) =>
+    private static bool IsLiveRoleOpen(Lobby lobby, LobbyRole role) => role.Job != WGShipAiRules.Job &&
         WGRoundSetupPolicy.CanSelectRole(role.Capacity, RoleOccupancy(lobby, role.Id), false);
 
     /// <summary>Starts a Formed crew around the host's current character; it has no launch or purchase step.</summary>

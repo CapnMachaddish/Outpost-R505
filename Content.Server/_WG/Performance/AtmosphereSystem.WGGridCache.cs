@@ -17,6 +17,9 @@ public sealed partial class AtmosphereSystem
     private bool _wgAtmospheresDirty = true;
     private TimeSpan _wgNextAtmospheresRebuild;
 
+    /// <summary>Grid steps between two looks at the clock. A step with much to do looks at it by itself as well.</summary>
+    private const int WGStepsPerLagCheck = 32;
+
     /// <summary>Marks the grid atmosphere list for a rebuild before the next run.</summary>
     private void WGAtmospheresChanged() => _wgAtmospheresDirty = true;
 
@@ -49,14 +52,14 @@ public sealed partial class AtmosphereSystem
     }
 
     /// <summary>
-    /// Fills a new run with every grid atmosphere, walking the entities only after one was added or removed or a cached
-    /// component went away. Like the query it replaces, it leaves paused grids out, so unpausing one marks it stale; a grid
-    /// in stasis is left out too, and entering or leaving it marks the list stale.
+    /// Fills a new run with every grid atmosphere, walking the entities only after one was added or removed. Like the
+    /// query it replaces, it leaves paused grids out, so unpausing one marks it stale; a grid in stasis is left out too,
+    /// and entering or leaving it marks the list stale.
     /// </summary>
     private void WGQueueRunAtmospheres()
     {
         var now = _gameTiming.RealTime;
-        if (_wgAtmospheresDirty || now >= _wgNextAtmospheresRebuild || WGCachedComponentGone())
+        if (_wgAtmospheresDirty || now >= _wgNextAtmospheresRebuild)
         {
             _wgAtmospheres.Clear();
             var query = EntityQueryEnumerator<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent>();
@@ -75,18 +78,19 @@ public sealed partial class AtmosphereSystem
         _currentRunAtmosphere.AddRange(_wgAtmospheres);
     }
 
-    /// <summary>Whether a cached entry holds a component that was removed, such as a gas overlay swapped for a new one.</summary>
-    private bool WGCachedComponentGone()
+    /// <summary>
+    /// Whether an entry holds a component that was removed, such as a gas overlay swapped for a new one. Asked of a grid
+    /// only when its step is due; the list is then built again for the next run.
+    /// </summary>
+    private bool WGCachedComponentGone(
+        Entity<GridAtmosphereComponent, GasTileOverlayComponent, MapGridComponent, TransformComponent> ent)
     {
-        foreach (var (_, atmos, overlay, grid, xform) in _wgAtmospheres)
-        {
-            if (atmos.LifeStage > ComponentLifeStage.Running
-                || overlay.LifeStage > ComponentLifeStage.Running
-                || grid.LifeStage > ComponentLifeStage.Running
-                || xform.LifeStage > ComponentLifeStage.Running)
-                return true;
-        }
+        if (ent.Comp2.LifeStage <= ComponentLifeStage.Running
+            && ent.Comp3.LifeStage <= ComponentLifeStage.Running
+            && ent.Comp4.LifeStage <= ComponentLifeStage.Running)
+            return false;
 
-        return false;
+        WGAtmospheresChanged();
+        return true;
     }
 }

@@ -2,7 +2,7 @@
 
 Wolfgate's CVar definitions, kept out of upstream `CCVars`. `WolfgateCVars` holds the general ones (`wg.ui_style`,
 `wg.anatomy_enabled`, `wg.anatomy_notice_seen`, `wg.ui_window_popout`, `wg.spawn_favourites`);
-`CollisionWarningCVars`, `FeedbackCVars`, `HeatHazeCVars`, `InternetSoundCVars`, `SoundtrackMuteCVars`, `NpcCrewCVars`,
+`CollisionWarningCVars`, `FeedbackCVars`, `GaspCVars`, `HeatHazeCVars`, `InternetSoundCVars`, `SoundtrackMuteCVars`, `NpcCrewCVars`,
 `ShipAccessCVars` and `ShockwaveCVars` tune the collision warning, player bug reports and suggestions, heat haze,
 internet sounds, soundtrack mute, NPC crew docking, ship access locking and explosion shockwaves;
 `PlanetCVars` holds the planet network, terrain atmosphere and terrain loading and unloading settings,
@@ -27,6 +27,7 @@ spawn-time switch, the kill switch for its conversion of spawned mobs (on by def
 - [`Content.Shared/_WG/CCVar/CollisionWarningCVars.cs`](CollisionWarningCVars.cs)
 - [`Content.Shared/_WG/CCVar/EncountersCVars.cs`](EncountersCVars.cs)
 - [`Content.Shared/_WG/CCVar/FeedbackCVars.cs`](FeedbackCVars.cs)
+- [`Content.Shared/_WG/CCVar/GaspCVars.cs`](GaspCVars.cs)
 - [`Content.Shared/_WG/CCVar/HeatHazeCVars.cs`](HeatHazeCVars.cs)
 - [`Content.Shared/_WG/CCVar/InternetSoundCVars.cs`](InternetSoundCVars.cs)
 - [`Content.Shared/_WG/CCVar/JukeboxVolumeCVars.cs`](JukeboxVolumeCVars.cs)

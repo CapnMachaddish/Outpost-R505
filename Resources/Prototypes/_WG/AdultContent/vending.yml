@@ -1,0 +1,72 @@
+# The adult vending machine. It opens only for a player with Adult content on; to anyone else it is a plain machine that
+# doesn't respond. No map has one: a mapper or an admin places it. It never stocks a drug.
+
+- type: vendingMachineInventory
+  id: WGVendingMachineAdultInventory
+  startingInventory:
+    LewdWand: 5
+    LewdVibeGreen: 5
+    LewdVibeTeal: 5
+    LewdVibePink: 5
+    LewdVibeRed: 5
+    LewdVibeYellow: 5
+    AvianDildo: 5
+    CanineDildo: 5
+    CanineDildoRed: 5
+    HorseDildo: 5
+    DragonDildo: 5
+    NormalDildo: 5
+    TentacleDildo: 5
+    DoubleDildo: 5
+    CondomPackPink: 5
+    CondomPackTeal: 5
+    WhipPink: 5
+    WhipTeal: 5
+    WhipPinkCrotch: 5
+    WhipTealCrotch: 5
+    SpankPinkPaddle: 5
+    SpankTealPaddle: 5
+    WGMeridianClothingMaskMuzzleBallgagChoking: 5
+    WGMeridianClothingMaskMuzzleRing: 5
+    WGMeridianClothingMaskMuzzleBallgag: 5
+    WGMeridianClothingMaskMuzzleTape: 5
+    WGMeridianClothingMaskMuzzleTapePointy: 5
+    WGMeridianClothingMaskGasBdsmMask: 5
+    WGAdultBedFlatpack: 3
+
+- type: entity
+  parent: [ BaseStructureDisableToolUse, BaseStructureIndestructible, VendingMachineCredit ]
+  id: WGVendingMachineAdult
+  suffix: Adult
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGVendingMachineAdult
+  - type: VendingMachine
+    pack: WGVendingMachineAdultInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+    requiresCash: true
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/vendomat.rsi
+    layers:
+    - state: "off"
+      map: [ "enum.VendingMachineVisualLayers.Base" ]
+    - state: "off"
+      map: [ "enum.VendingMachineVisualLayers.BaseUnshaded" ]
+      shader: unshaded
+    - state: panel
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGAdultBedFlatpack
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-WGAdultBedFlatpack
+  - type: Flatpack
+    entity: NovaBedBdsmBed

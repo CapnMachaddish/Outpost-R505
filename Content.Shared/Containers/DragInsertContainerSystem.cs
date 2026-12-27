@@ -142,6 +142,9 @@ public sealed partial class DragInsertContainerSystem : EntitySystem
 
     public bool Insert(EntityUid target, EntityUid user, EntityUid containerEntity, BaseContainer container)
     {
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(user, target)) // WOLFGATE(CharacterSize): not by choice with someone on your shoulders
+            return false;
+
         if (!_container.Insert(target, container))
             return false;
 

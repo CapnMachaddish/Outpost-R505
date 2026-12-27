@@ -15,6 +15,10 @@ public sealed partial class WGGunnerDutyComponent : Component
     /// <summary>When the costlier checks that the gunner still holds its post next run.</summary>
     [ViewVariables] public TimeSpan NextPostCheck;
 
+    /// <summary>When the way to the console is looked at again though nothing moved, and where both stood last time.</summary>
+    [ViewVariables] public TimeSpan NextReachCheck;
+    public (EntityUid Console, System.Numerics.Vector2 Gunner, System.Numerics.Vector2 At) ReachedFrom;
+
     /// <summary>How far off the target the guns are laid right now, by the gunner's skill.</summary>
     [ViewVariables] public System.Numerics.Vector2 AimError;
     [ViewVariables] public TimeSpan NextAimError;

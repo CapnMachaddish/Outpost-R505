@@ -1,6 +1,8 @@
 using Content.Server.Medical;
+using Content.Server.Medical.Components;
 using Content.Shared.Damage;
 using Content.Shared.Ghost;
+using Content.Shared.MedicalScanner;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Utility;
@@ -11,6 +13,7 @@ namespace Content.Server._WG.Wolfmed.Medical;
 public sealed partial class WolfmedGhostScanSystem : EntitySystem
 {
     [Dependency] private HealthAnalyzerSystem _analyzer = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -19,6 +22,14 @@ public sealed partial class WolfmedGhostScanSystem : EntitySystem
 
         // Broadcast, so it covers every mob without a component of its own.
         SubscribeLocalEvent<GetVerbsEvent<Verb>>(OnGetVerbs);
+        Subs.BuiEvents<HealthAnalyzerComponent>(HealthAnalyzerUiKey.Key, subs => subs.Event<BoundUIOpenedEvent>(OnOpened));
+    }
+
+    /// <summary>A ghost's scan is for that ghost only. Its window isn't validated, so nothing else checks who opens it.</summary>
+    private void OnOpened(Entity<HealthAnalyzerComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (args.Actor != ent.Owner && HasComp<GhostComponent>(ent))
+            _ui.CloseUi(ent.Owner, HealthAnalyzerUiKey.Key, args.Actor);
     }
 
     private void OnGetVerbs(GetVerbsEvent<Verb> args)

@@ -12,6 +12,7 @@ public sealed partial class WGSnowPrintsOverlay : Overlay
     [Dependency] private IEntityManager _entMan = default!;
 
     private static readonly ResPath Rsi = new("/Textures/_WG/BloodTrail/footprints.rsi");
+    private static readonly ResPath PawRsi = new("/Textures/Effects/crayondecals.rsi");
 
     /// <summary>A trodden-in blue grey, so prints read as hollows in the snow.</summary>
     private static readonly Color Tint = new(0.48f, 0.55f, 0.68f, 0.55f);
@@ -38,6 +39,7 @@ public sealed partial class WGSnowPrintsOverlay : Overlay
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-left-bare-human")),
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-right-bare-human")),
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-shoes")),
+            _sprite.Frame0(new SpriteSpecifier.Rsi(PawRsi, "pawprint")),
         };
     }
 

@@ -50,6 +50,7 @@ public sealed partial class CharacterStudioWindow
     private Label _attached = default!;
     private CheckBox _holds = default!;
     private CheckBox _moves = default!;
+    private CheckBox _wing = default!;
     private OptionButton _tint = default!;
     private Control _tintColourRow = default!;
     private WolfgateColorPicker _tintColour = default!;
@@ -97,6 +98,9 @@ public sealed partial class CharacterStudioWindow
     private LineEdit _markingName = default!;
     private OptionButton _placement = default!;
     private Label _placementSummary = default!;
+    private Button _placementSides = default!;
+    private GridContainer _placementCells = default!;
+    private readonly OptionButton[] _placementAt = new OptionButton[CustomMarkingRules.Facings];
     private Button _largeCanvas = default!;
     /// <summary>The opacity slider of the marking panel and that of the part panel, as a control can have one parent.</summary>
     private Fader _markingFade = default!;
@@ -156,7 +160,8 @@ public sealed partial class CharacterStudioWindow
         _anchorPanel = BuildAnchorPanel();
         _clothingPanel = BuildClothingPanel();
         _arrangePanel = BuildArrangePanel();
-        var panels = Column(BuildPosePanel(), _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, _markingPanel);
+        _organPanel = BuildOrganPanel();
+        var panels = Column(BuildPosePanel(), _organPanel, _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, _markingPanel);
         panels.HorizontalExpand = true;
         panels.Margin = new Thickness(0, 0, 8, 0);
         var inspector = Card(new ScrollContainer
@@ -238,6 +243,8 @@ public sealed partial class CharacterStudioWindow
             on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Holds, on)));
         _moves = Check("wg-character-studio-moves", "wg-character-studio-moves-tooltip", false,
             on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Moves, on)));
+        _wing = Check("wg-character-studio-wing", "wg-character-studio-wing-tooltip", false,
+            on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Wing, on)));
         _tint = Options<BodyRigTint>("wg-character-studio-tint", tint => EditPart(part => part.Tint = tint));
         _tint.ToolTip = Loc.GetString("wg-character-studio-tint-tooltip");
         _tintColour = new WolfgateColorPicker(false);
@@ -309,9 +316,11 @@ public sealed partial class CharacterStudioWindow
             Field("wg-character-studio-attached", _attached),
             _holds,
             _moves,
+            _wing,
             Field("wg-character-studio-tint", _tint),
             _tintColourRow,
-            Row(FieldLabel("wg-character-studio-mount"), _mount, _placeMount));
+            Row(FieldLabel("wg-character-studio-mount"), _mount, _placeMount),
+            BuildVisor()); // WOLFGATE(RaceProtogen): a decoration can be the screen of a visor
         // Few bodies need these, so they are put away until asked for.
         cells.Visible = false;
         var advanced = new Button
@@ -441,8 +450,38 @@ public sealed partial class CharacterStudioWindow
         _markingName.OnFocusExit += _ => RenameMarking();
 
         _placement = Options<CustomMarkingPlacement>("wg-custom-marking-placement", placement =>
-            EditMarking(marking => marking with { Placement = placement }));
+            EditMarking(marking => marking with { Placement = placement, Sides = 0 }));
         _placementSummary = new Label { ClipText = true, StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel } };
+
+        // One cell a facing, put away until asked for.
+        _placementSides = new Button
+        {
+            Text = Loc.GetString("wg-custom-marking-editor-sides"),
+            ToolTip = Loc.GetString("wg-custom-marking-editor-sides-tooltip"),
+            ToggleMode = true,
+            StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
+        };
+        _placementSides.OnToggled += args => _placementCells.Visible = args.Pressed;
+        _placementCells = new GridContainer { Columns = 2, HSeparationOverride = 4, Visible = false };
+        for (var f = 0; f < _placementAt.Length; f++)
+        {
+            var facing = f;
+            var places = new OptionButton();
+            foreach (var choice in CustomMarkingSides.Choices)
+            {
+                places.AddItem(Loc.GetString(CustomMarkingPlacementNames.Name(choice)), (int) choice);
+            }
+
+            places.OnItemSelected += args => EditMarking(marking =>
+            {
+                var (placement, sides) = CustomMarkingSides.Set(marking.Placement, marking.Sides, facing, (CustomMarkingPlacement) args.Id);
+                return marking with { Placement = placement, Sides = sides };
+            });
+            _placementAt[f] = places;
+            var cell = Column(FieldLabel(FacingNames[f]), places);
+            cell.SetWidth = (RightWidth - 60) / 2;
+            _placementCells.AddChild(cell);
+        }
 
         _largeCanvas = new Button
         {
@@ -457,6 +496,8 @@ public sealed partial class CharacterStudioWindow
             Field("wg-character-studio-name", _markingName),
             Field("wg-custom-marking-editor-placement", _placement),
             _placementSummary,
+            _placementSides,
+            _placementCells,
             _largeCanvas,
             _markingFade.Row,
             _frames,
@@ -466,13 +507,14 @@ public sealed partial class CharacterStudioWindow
     private void FillInspector()
     {
         var body = _doc.Body;
-        var placing = _mode is StudioMode.Clothing or StudioMode.Anchors;
+        var placing = _mode is StudioMode.Clothing or StudioMode.Anchors or StudioMode.Organs;
+        _organPanel.Visible = _mode == StudioMode.Organs;
         _clothingPanel.Visible = _mode == StudioMode.Clothing;
         _arrangePanel.Visible = _mode == StudioMode.Arrange;
         _withAttached.Visible = PickedPart != null;
-        _coloursCard.Visible = _mode != StudioMode.Clothing;
+        _coloursCard.Visible = _mode is not (StudioMode.Clothing or StudioMode.Organs);
         _anchorPanel.Visible = _mode == StudioMode.Anchors;
-        _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null;
+        _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null && !placing;
         _bodyPanel.Visible = _pick.Kind == StudioPickKind.Body && body != null && !placing;
         _partPanel.Visible = PickedPart != null && !placing;
         _detachGarment.Visible = _partPanel.Visible && PoseFrame == null && _cfg.GetCVar(CustomMarkingCVars.Enabled)
@@ -516,7 +558,9 @@ public sealed partial class CharacterStudioWindow
         _tintColour.Color = BodyRigRules.FromColour(part.Colour);
         FillAbility(body, part, _holds, BodyRigAbility.Holds, _bodies.Limits.MaxHolders);
         FillAbility(body, part, _moves, BodyRigAbility.Moves, _bodies.Limits.MaxMovers);
+        _wing.Pressed = BodyRigRules.Can(part, BodyRigAbility.Wing);
         FillMount(body, part);
+        FillVisor(part); // WOLFGATE(RaceProtogen)
         for (var f = 0; f < BodyRigRules.Facings; f++)
         {
             _depth[f].SelectId((int) part.Depth[f]);
@@ -570,7 +614,7 @@ public sealed partial class CharacterStudioWindow
             reason = Loc.GetString($"wg-character-studio-reason-always-{key}");
         else if (!BodyRigRules.TakesAbilities(part.Kind))
             reason = Loc.GetString("wg-character-studio-reason-kind");
-        else if (!can && BodyRigRules.Count(body, ability) >= max)
+        else if (!can && (ability == BodyRigAbility.Holds ? BodyRigRules.CountHolders(body) : BodyRigRules.Count(body, ability)) >= max)
             reason = Loc.GetString($"wg-character-studio-reason-max-{key}", ("max", max));
 
         Allow(box, Loc.GetString($"wg-character-studio-{key}-tooltip"), reason);
@@ -587,7 +631,7 @@ public sealed partial class CharacterStudioWindow
     {
         var known = _mountTypes.IndexOf(part.Mount);
         _mount.SelectId(Math.Max(0, known));
-        _placeMount.Visible = known > 0;
+        _placeMount.Visible = known > 0 && BodyRigRules.TakesAnchor(part, BodyRigAnchorSlot.Mount);
         var max = Math.Min(BodyRigRules.MaxMountsCap, _bodies.Limits.MaxMounts);
         var full = part.Mount.Length == 0 && BodyRigRules.CountMounts(body) >= max;
         _mount.Disabled = full;
@@ -911,7 +955,18 @@ public sealed partial class CharacterStudioWindow
         if (_markings.BodyReach)
             hint += "\n" + Loc.GetString("wg-custom-marking-editor-reach", ("margin", CustomMarkingSections.Margin));
 
-        _placementSummary.Text = Loc.GetString(key + "-short");
+        // Underwear is a garment, on every side alike.
+        _placementSides.Visible = CustomMarkingSides.CanVary(marking.Placement);
+        if (marking.Sides != 0)
+            _placementSides.Pressed = true;
+
+        _placementCells.Visible = _placementSides.Visible && _placementSides.Pressed;
+        for (var f = 0; f < _placementAt.Length && _placementSides.Visible; f++)
+        {
+            _placementAt[f].SelectId((int) marking.PlacementAt(f));
+        }
+
+        _placementSummary.Text = Loc.GetString(marking.Sides == 0 ? key + "-short" : "wg-custom-marking-editor-sides-short");
         _placementSummary.ToolTip = hint;
         _placement.ToolTip = hint;
 

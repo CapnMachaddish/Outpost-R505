@@ -25,6 +25,7 @@
         stomach: OrganAvaliStomach
         liver: OrganAvaliLiver
         kidneys: OrganAvaliKidneys
+        wg_innate_flight: WGOrganNativeFlightMuscles # WOLFGATE(InnateOrgans): flies between z-levels with its own flight muscles, not by being the species
     right arm:
       part: RightArmAvali
       connections:

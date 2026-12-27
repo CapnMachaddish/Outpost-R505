@@ -19,9 +19,9 @@ The [color=#44cc00]Safety Deposit Box System[/color] allows you to securely stor
     <GuideEntityEmbed Entity="SafetyDepositBoxLarge"/>
   </Box>
   Three box sizes are available, each with different storage capacity:
-  - **Small (4x3)** - $2,000,000
-  - **Medium (6x4)** - $3,500,000
-  - **Large (9x4)** - $5,000,000
+  - **Small (4x3)** - Þ2,000,000
+  - **Medium (6x4)** - Þ3,500,000
+  - **Large (9x4)** - Þ5,000,000
 
 The cost is deducted from your [color=#44cc00]bank account[/color] when you purchase a box.
 
@@ -86,13 +86,17 @@ The safety deposit system preserves:
 
 A box takes ordinary items that fit its grid and its size limit: Small boxes hold up to Normal items, while Medium and Large boxes hold up to Huge items, such as armour vests and hardsuits. Tools, weapons, clothing, ammunition, paperwork, food, drinks and most other gear are fine, and so are bags, boxes and backpacks to keep it tidy, though not bags of holding. Faction weapons are fine up to tier 3, faction armour and stock parts up to tier 2, with a limit on tier 2 parts and on medicine across the whole box; rocket and grenade launchers, other machine parts and anything built into a body or a machine are not.
 
+Civilian cyborg modules are fine too; weapon, munitions, military and faction ones are not. A module is stored whole, so its hands have to be empty or hold what they came with. Put down everything else first, such as a used ID card or a cell you picked up. Whatever a module has used up stays used up.
+
+A cyborg handles its own boxes with the two loose hands of its gripper module. A box it buys or withdraws goes in one of them, or on the floor if neither is free. Hold the box in one hand and use the other to put things in and take them out. The gripper can also pick up a hand labeler to name the box.
+
 [color=#ff6600]The box refuses these:[/color]
   <SafetyDepositRefusedEmbed/>
 
 [color=#44cc00]It still takes these, though some fall under the list above:[/color]
   <SafetyDepositRefusedEmbed List="Allowed"/>
 
-Whatever is inside a stored item, such as a bag's contents or a gun's magazine, is held to the same rules. Anything the box refuses is handed back when you deposit it; the rest stays where it was.
+Whatever is inside a stored item, such as a bag's contents or a gun's magazine, is held to the same rules. Anything the box refuses is handed back when you deposit it; the rest stays where it was. The hidden pocket in a plushie or a cake has to be empty, so whatever is in one is handed back too.
 
 Anything holding reagents may carry food, drink and welding fuel freely, and medicine beyond what it came with up to a limit across the whole box, but any other reagent only as much as it came with. A beaker holding any other lab-mixed chemical is refused; a refuelled welder or a pack of cigarettes is not.
   - **Monolithic Crystals**

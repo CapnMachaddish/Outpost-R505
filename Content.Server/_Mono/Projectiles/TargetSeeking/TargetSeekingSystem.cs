@@ -11,6 +11,8 @@ using System.Numerics;
 using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Robust.Server.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -30,6 +32,25 @@ public sealed partial class TargetSeekingSystem : EntitySystem
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
+
+    /// <summary>
+    /// Returns the world position of an entity's centre: for a grid this is the centre of its
+    /// AABB (the innermost central tile), for anything else it is the transform's world position.
+    /// Aiming at a grid's origin (local 0,0) frequently sends missiles into empty space because
+    /// the origin can be far from the actual hull.
+    /// </summary>
+    private Vector2 GetTargetCenterWorldPosition(EntityUid target, TransformComponent? xform = null)
+    {
+        if (xform == null && !TryComp(target, out xform))
+            return Vector2.Zero;
+
+        if (TryComp<MapGridComponent>(target, out var grid))
+        {
+            return _transform.ToMapCoordinates(new EntityCoordinates(target, grid.LocalAABB.Center)).Position;
+        }
+
+        return _transform.GetWorldPosition(xform);
+    }
 
     public override void Initialize()
     {
@@ -240,19 +261,17 @@ public sealed partial class TargetSeekingSystem : EntitySystem
             if (targetXform.MapID != sourceMap)
                 continue;
 
-            var targetPos = _transform.GetWorldPosition(targetXform);
+            var actualTarget = targetXform.GridUid ?? targetUid;
+
+            // For grid targets, use the centre of the ship's AABB instead of its origin (0,0),
+            // which can be far from the actual hull and cause missiles to fly into nothingness.
+            var targetPos = GetTargetCenterWorldPosition(actualTarget);
             var distance = Vector2.Distance(sourcePos, targetPos);
             if (distance > component.DetectionRange)
                 continue;
             // WOLFGATE END
 
-            // If this entity has a grid UID, use that as our actual target
-            // This targets the ship grid rather than just the console
-            var actualTarget = targetXform.GridUid ?? targetUid;
-
             // Get angle to the target
-            // var targetPos = _transform.ToMapCoordinates(targetXform.Coordinates).Position; // WOLFGATE(Performance): hoisted above
-            // var sourcePos = _transform.ToMapCoordinates(transform.Coordinates).Position; // WOLFGATE(Performance): hoisted above
             var angleToTarget = (targetPos - sourcePos).ToWorldAngle();
 
             // Get current direction of the projectile
@@ -303,8 +322,8 @@ public sealed partial class TargetSeekingSystem : EntitySystem
     /// </summary>
     public Angle ApplyPredictiveTracking(Entity<TargetSeekingComponent, PhysicsComponent, TransformComponent> ent, Entity<PhysicsComponent, TransformComponent> target, float frameTime)
     {
-        // Get current positions
-        var currentTargetPosition = _transform.GetWorldPosition(target.Comp2);
+        // Get current positions — use the target's centre (grid AABB centre for ships) instead of its origin
+        var currentTargetPosition = GetTargetCenterWorldPosition(target.Owner, target.Comp2);
         var sourcePosition = _transform.GetWorldPosition(ent.Comp3);
 
         // Calculate current distance
@@ -343,7 +362,7 @@ public sealed partial class TargetSeekingSystem : EntitySystem
         var ownVel = _physics.GetMapLinearVelocity(ent, ent.Comp2, ent.Comp3);
         var ownPos = _transform.GetWorldPosition(ent.Comp3);
         var targetVel = _physics.GetMapLinearVelocity(target, target.Comp1, target.Comp2);
-        var targetPos = _transform.GetWorldPosition(target.Comp2);
+        var targetPos = GetTargetCenterWorldPosition(target.Owner, target.Comp2);
         var relVel = targetVel - ownVel;
         var relPos = targetPos - ownPos;
 
@@ -387,8 +406,8 @@ public sealed partial class TargetSeekingSystem : EntitySystem
     /// </summary>
     public Angle ApplyDirectTracking(Entity<TransformComponent> ent, Entity<TransformComponent> target, float frameTime)
     {
-        // Get the angle directly toward the target
-        var angleToTarget = (_transform.GetWorldPosition(target.Comp) - _transform.GetWorldPosition(ent.Comp)).ToWorldAngle();
+        // Get the angle directly toward the target's centre (grid AABB centre for ships)
+        var angleToTarget = (GetTargetCenterWorldPosition(target.Owner, target.Comp) - _transform.GetWorldPosition(ent.Comp)).ToWorldAngle();
 
         return angleToTarget;
     }

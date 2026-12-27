@@ -27,6 +27,10 @@
     - !type:NestedSelector
       weight: 1
       tableId: WGNeurowareStickVice
+    # Programs for machine people (RaceSynth).
+    - !type:NestedSelector
+      weight: 2
+      tableId: WGProgramStickLoot
 
 # The drinks and smokes no vendor has on its front shelf.
 - type: entityTable

@@ -5,6 +5,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.Serialization;
+using Robust.Shared.Timing; // WOLFGATE(Cyborgs)
 
 namespace Content.Shared.Shuttles.Systems
 {
@@ -12,6 +13,7 @@ namespace Content.Shared.Shuttles.Systems
     {
         [Dependency] protected ActionBlockerSystem ActionBlockerSystem = default!;
         [Dependency] private SharedMoverController _mover = default!;
+        [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE(Cyborgs)
 
         public override void Initialize()
         {
@@ -36,6 +38,11 @@ namespace Content.Shared.Shuttles.Systems
                 inputMover.CanMove = true;
                 Dirty(uid, inputMover);
             }
+
+            // WOLFGATE(Cyborgs) START: the state that ends the piloting on a client also takes the pause off and sends the relay
+            if (_wgTiming.ApplyingState)
+                return;
+            // WOLFGATE END
 
             if (!TryComp<PausedPilotingRelayComponent>(uid, out var pausedRelay))
                 return;

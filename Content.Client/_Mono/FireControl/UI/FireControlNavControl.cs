@@ -90,6 +90,7 @@ public sealed class FireControlNavControl : ShuttleNavControl
             foreach (var controllable in _controllables)
             {
                 var coords = EntManager.GetCoordinates(controllable.Coordinates);
+                if (!coords.IsValid(EntManager)) continue; // WOLFGATE: the weapon's grid can be gone until the next state
                 var worldPos = _transform.ToMapCoordinates(coords).Position;
 
                 if (_selectedWeapons.Contains(controllable.NetEntity))

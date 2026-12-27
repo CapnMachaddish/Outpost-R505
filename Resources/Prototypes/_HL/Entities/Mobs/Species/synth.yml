@@ -24,11 +24,9 @@
     speaks:
     - TauCetiBasic # WOLFGATE(Species): HardLight's GalacticCommon is TauCetiBasic here
     - Machine
-    - RobotTalk # WOLFGATE(Synthetics): synths and IPCs understand each other
     understands:
     - TauCetiBasic
     - Machine
-    - RobotTalk # WOLFGATE(Synthetics): synths and IPCs understand each other
   - type: Icon # It will not have an icon in the adminspawn menu without this. Body parts seem fine for whatever reason.
     sprite: _HL/Mobs/Species/Synth/parts.rsi
     state: full
@@ -218,6 +216,9 @@
   #     bloodRefreshAmount: 0.3
   #     hungerCostPerUnit: 0.5
   # WOLFGATE END
+  # WOLFGATE(HelmLink): can plug into a ship's helm; its own draw goes on, and it pays nothing more
+  - type: WGHelmPort
+  - type: WGProgramHost # WOLFGATE(RaceSynth): its core runs programs
   - type: SynthBattery
     organSlot: battery
     startingBattery: PowerCellMedium
@@ -298,7 +299,7 @@
     - Humanoid # WOLFGATE(Chimera): every other playable species has it; Letoferol only turns Humanoid-tagged mobs
 
 - type: entity
-  parent: BaseSpeciesDummy
+  parent: [ BaseSpeciesDummy, WGSynthVisorBody ] # WOLFGATE(RaceProtogen): the visor its player made shows in the creator
   id: MobSynthDummy
   name: Synth Dummy
   categories: [ HideSpawnMenu ]

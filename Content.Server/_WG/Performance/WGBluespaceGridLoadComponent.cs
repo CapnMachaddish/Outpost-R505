@@ -1,8 +1,6 @@
-using System.Threading.Tasks;
 using Content.Server._NF.StationEvents.Components;
 using Content.Server._NF.StationEvents.Events;
 using Robust.Shared.Map;
-using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Utility;
 
 namespace Content.Server._WG.Performance;
@@ -16,13 +14,13 @@ public sealed partial class WGBluespaceGridLoadComponent : Component
 
     public readonly Queue<Planned> Waiting = new();
 
-    /// <summary>The first waiting grid's file, being read and parsed off the main thread.</summary>
-    public Task<MappingDataNode?>? Reading;
+    /// <summary>The first waiting grid's load, on a paused map of its own.</summary>
+    public WGGridLoad? Loading;
 
-    /// <summary>The map each hull loads on, out of everyone's reach, until it moves to the sector complete.</summary>
+    /// <summary>The map each loaded hull is put on, out of everyone's reach, until it moves to the sector complete.</summary>
     public EntityUid? Map;
 
-    /// <summary>The first waiting grid, loaded on <see cref="Map"/> and moved on the next tick.</summary>
+    /// <summary>The first waiting grid, whole on <see cref="Map"/>; it moves to the sector on the next tick.</summary>
     public EntityUid? Loaded;
 
     /// <summary>For the log line at the end: how many grids moved in, and the longest load and move in milliseconds.</summary>

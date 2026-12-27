@@ -7,6 +7,7 @@ using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.Species;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
@@ -53,7 +54,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
     /// <summary>The three anatomy verbs for admins with their own Adult content on; one locked, neutral verb for other admins.</summary>
     private void OnGetVerbs(GetVerbsEvent<Verb> args)
     {
-        if (!HasComp<GenitalsComponent>(args.Target)
+        if (!_genitals.AnatomyEnabled || !HasComp<GenitalsComponent>(args.Target)
             || !TryComp<ActorComponent>(args.User, out var actor)
             || !_admin.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin))
             return;
@@ -107,7 +108,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
     /// </summary>
     public void Reapply(ICommonSession admin, EntityUid user, EntityUid target)
     {
-        if (!TryComp<GenitalsComponent>(target, out var genitals)
+        if (!_genitals.AnatomyEnabled || !TryComp<GenitalsComponent>(target, out var genitals)
             || !TryComp<HumanoidAppearanceComponent>(target, out var humanoid))
             return;
 
@@ -148,7 +149,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
     /// <summary>Resets arousal, undergarments, reveal mode and visibility to the template's defaults; organs and template stay.</summary>
     public void ClearRuntime(ICommonSession admin, EntityUid user, EntityUid target)
     {
-        if (!TryComp<GenitalsComponent>(target, out var genitals))
+        if (!_genitals.AnatomyEnabled || !TryComp<GenitalsComponent>(target, out var genitals))
             return;
 
         ResetRuntime((target, genitals));
@@ -162,7 +163,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
     /// <summary>Sends the summary to this admin only. Not an examine line: ExaminedEvent belongs to GenitalExamineSystem.</summary>
     public void Dump(ICommonSession admin, EntityUid user, EntityUid target)
     {
-        if (!TryComp<GenitalsComponent>(target, out var genitals))
+        if (!_genitals.AnatomyEnabled || !TryComp<GenitalsComponent>(target, out var genitals))
             return;
 
         Reply(admin, BuildSummary((target, genitals)));
@@ -185,7 +186,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
         if (TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
         {
             lines.Add(Loc.GetString("wg-anatomy-admin-dump-body",
-                ("species", humanoid.Species.Id),
+                ("species", WGSpeciesNames.Display(_proto, humanoid.Species.Id)),
                 ("age", humanoid.Age),
                 ("eligible", YesNo(_genitals.IsEligible(body)))));
         }

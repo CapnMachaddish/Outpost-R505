@@ -201,6 +201,8 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         if (TryComp<ActionsComponent>(riderUid, out var actions) && TryComp<UnpoweredFlashlightComponent>(uid, out var flashlight))
         {
             _actionsSystem.AddAction(riderUid, ref flashlight.ToggleActionEntity, flashlight.ToggleAction, uid, actions);
+            _actionsSystem.SetToggled(flashlight.ToggleActionEntity, flashlight.LightOn); // WOLFGATE(LazyActions): the action may be new and the light on
+            Dirty(uid, flashlight); // WOLFGATE(LazyActions)
         }
 
         if (component.HornSound != null)

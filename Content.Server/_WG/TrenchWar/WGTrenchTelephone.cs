@@ -1,5 +1,7 @@
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Rests;
+using Content.Shared._WG.BankLedger;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
@@ -55,6 +57,7 @@ public sealed partial class WGTrenchTelephoneSystem : EntitySystem
 
         // Paid first, emptied after: a caller with no account keeps the survey.
         var worth = (int) _loggers.Worth(logger);
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Sale, Loc.GetString("wg-bank-ledger-note-survey"));
         if (!_bank.TryBankDeposit(args.User, worth))
         {
             _popup.PopupEntity(Loc.GetString("wg-trench-telephone-no-account"), ent, args.User);

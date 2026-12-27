@@ -23,7 +23,7 @@ public sealed class BorgRepairVoucherTest
 {
     private const string Borg = "BorgChassisEngineer";
     private const string Cell = "PowerCellHigh";
-    private const string Tool = "BorgModuleTool";
+    private const string Gripper = "WGBorgModuleGripper";
     private const string Gripped = "PowerCellSmallPrinted";
     private const string Voucher = "WGDrydockRepairVoucher";
 
@@ -63,8 +63,8 @@ public sealed class BorgRepairVoucherTest
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             borgs.InstallAllModules(borg);
             borgs.UnselectModule(borg);
-            var tool = modules.Single(m => Proto(m) == Tool);
-            borgs.SelectModule(borg, tool);
+            var gripper = modules.Single(m => Proto(m) == Gripper);
+            borgs.SelectModule(borg, gripper);
 
             var cell = hands.EnumerateHeld(borg).Single(held => Proto(held) == Gripped);
             Assert.That(hands.TryDrop(borg, cell), "The cyborg could not empty its gripper hand.");
@@ -82,9 +82,9 @@ public sealed class BorgRepairVoucherTest
 
             borgs.UnselectModule(borg);
             Assert.That(entMan.System<WGBorgIdCardSystem>().StowedItems(borg), Does.Contain(voucher),
-                "The voucher should be put away with the tool module.");
+                "The voucher should be put away with the gripper module.");
             Assert.That(drydock.FindRepairVoucher(borg, map.Grid.Owner), Is.EqualTo(voucher),
-                "The drydock should find a voucher put away in the tool module.");
+                "The drydock should find a voucher put away in the gripper module.");
         });
 
         // A client still attached to a cyborg throws while the pair's cleanup deletes it.

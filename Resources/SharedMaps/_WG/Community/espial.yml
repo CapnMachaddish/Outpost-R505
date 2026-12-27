@@ -7120,7 +7120,7 @@ entities:
     - type: Transform
       parent: 513
       pos: 43.5,-21.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 5400
     components:

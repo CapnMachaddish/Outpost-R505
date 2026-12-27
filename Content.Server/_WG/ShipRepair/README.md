@@ -12,7 +12,8 @@ belongs, or (with grid splitting on) on a tile no hull tile joins, so holes fill
 on one of the hull's own sections, or torn off onto planet ground, is debris: the SRD rebuilds it on the hull and the
 original goes as it does, so there is never a second one. So is a ship gun lying loose aboard the hull itself, as one does
 once its hardpoint is shot out from under it, except in a staff fix. Anything else loose aboard still exists, since a
-machine may hold stock that would go with it. So does whatever was carried to another grid. Neither is rebuilt. If the hull is
+machine may hold stock that would go with it. So does whatever was carried to another grid. Neither is rebuilt,
+though a drydock moves a loose machine back to its place (Drydock module). If the hull is
 deleted, its largest section on the same map takes over the snapshot, provided it holds a quarter of the blueprint;
 a sold ship's sections are always wreckage. A click works on the hull or section under it, so the SRD works from
 planet ground, and from a section a click beside the hull means the hull. `AdminVesselSpawnSystem` (Administration
@@ -33,6 +34,10 @@ that would come back stocked don't. Sinks are anchored, built from 4 steel and w
 A click with the SRD into a hole in the deck hits only the map, which a moving ship has left by the time the server
 handles it. `WGRepairClickSystem` sends such a click as a spot on the ship the player stands on.
 
+On a station that can't be damaged (`GridGodMode` and `GridRaider`, as at Caelestinus), a part rebuilt from
+the station's snapshot is protected like the original (`WGRebuildProtectionSystem`), whether an SRD, a drydock or an admin
+rebuilds it. Anything else built there is not.
+
 Entry points: `WGHullSectionSystem` (target pick, rebuild guard, reattach checks), `WGHullSectionServerSystem` (split
 links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`.
 
@@ -46,6 +51,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 - [`Content.Server/_WG/ShipRepair/AtmosphereSystem.WGReattach.cs`](AtmosphereSystem.WGReattach.cs)
 - [`Content.Server/_WG/ShipRepair/ShipRepairSystem.WGRebase.cs`](ShipRepairSystem.WGRebase.cs)
 - [`Content.Server/_WG/ShipRepair/WGHullSectionServerSystem.cs`](WGHullSectionServerSystem.cs)
+- [`Content.Server/_WG/ShipRepair/WGRebuildProtectionSystem.cs`](WGRebuildProtectionSystem.cs)
 
 ### Shared
 
@@ -64,6 +70,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/CrashReattachTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/CrashReattachTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipRepair/RebuildProtectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/RebuildProtectionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs)
 
 ### Prototypes
@@ -100,6 +107,7 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
   - a grid may have moved into the spot, or the hull beside it gone, while the repair ran.
 - [`Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml): rebuilt like the basic APC it is a locked version of
 - [`Resources/Prototypes/Entities/Structures/Furniture/sink.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/sink.yml): a ship's repair record holds only anchored parts, and a sink can be built
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
 - [`Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml): a drydock or repair tool rebuilds it

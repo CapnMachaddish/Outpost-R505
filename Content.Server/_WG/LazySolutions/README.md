@@ -17,6 +17,8 @@ an item works as before.
 - **Pricing**, narcotics checks included, reads the data without making anything, or one ship appraisal would make every solution aboard.
 - **Saved ships** keep unmade solutions as data in the file, and they are made when asked for after loading, whether the
   switch is on or off.
+- **Power cells and smokes** (solutions named `battery` and `smokable`) wait too with `wg.solutions.lazy_items` on, off by
+  default. Rigging a cell with a syringe makes its solution first, so that first jab shows no predicted popup.
 - **Turning it on or off** applies to what enters play from then on. Nothing that has been made is unmade.
 
 Tests run with it on (`PoolManager.Cvars.cs`), so the whole suite exercises it. On a live server, compare

@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using Content.Server._WG.Chimera;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -190,6 +191,42 @@ public sealed class DropOriginalBodyOnDeathTest
                 AssertDropped(entMan, map.MapUid, body, mind);
             });
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2682: the mind goes into the brain when the head comes off, and still has to come back.</summary>
+    [Test]
+    public async Task HeadlessFleshbeastGivesTheMindBack()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        var entMan = server.EntMan;
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var bodySys = entMan.System<BodySystem>();
+
+        var body = EntityUid.Invalid;
+        var mind = EntityUid.Invalid;
+
+        await server.WaitAssertion(() =>
+        {
+            EntityUid beast;
+            (body, beast, mind) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
+
+            var brain = bodySys.GetBodyOrgans(beast).First(organ => entMan.HasComponent<BrainComponent>(organ.Id)).Id;
+            Assert.That(bodySys.RemoveOrgan(brain), Is.True);
+            Assert.That(entMan.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(brain),
+                "Precondition: the mind goes along with the brain.");
+
+            var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
+            entMan.System<DamageableSystem>().TryChangeDamage(beast, lethal, ignoreResistances: true, canSever: false);
+        });
+
+        await pair.RunTicksSync(90);
+
+        await server.WaitAssertion(() => Assert.Multiple(() => AssertDropped(entMan, map.MapUid, body, mind)));
 
         await pair.CleanReturnAsync();
     }

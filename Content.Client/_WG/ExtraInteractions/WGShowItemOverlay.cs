@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.GhostHide;
 using Content.Shared.Examine;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -34,6 +35,7 @@ public sealed class WGShowItemOverlay : Overlay
     private readonly SharedTransformSystem _transform;
     private readonly ExamineSystemShared _examine;
     private readonly WGShowItemSystem _show;
+    private readonly WGGhostHideSystem _hides;
 
     public WGShowItemOverlay(IEntityManager entMan)
     {
@@ -43,6 +45,7 @@ public sealed class WGShowItemOverlay : Overlay
         _transform = entMan.System<SharedTransformSystem>();
         _examine = entMan.System<ExamineSystemShared>();
         _show = entMan.System<WGShowItemSystem>();
+        _hides = entMan.System<WGGhostHideSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -59,7 +62,7 @@ public sealed class WGShowItemOverlay : Overlay
 
         foreach (var (user, bubble) in _show.Bubbles)
         {
-            if (!_entMan.TryGetComponent(user, out TransformComponent? xform) || xform.MapID != args.MapId)
+            if (_hides.Hides(user) || !_entMan.TryGetComponent(user, out TransformComponent? xform) || xform.MapID != args.MapId)
                 continue;
 
             if (eye is { DrawFov: true } && viewer != null && viewer != user

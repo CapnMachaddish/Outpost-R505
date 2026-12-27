@@ -1,6 +1,8 @@
+using Content.Server._WG.BankLedger;
 using Content.Server.Administration.Logs;
 using Content.Server.Cargo.Systems;
 using Content.Shared._NF.Bank;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Traders;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared._WG.Vehicles.Hardpoint;
@@ -81,6 +83,7 @@ public sealed partial class TraderVehicleRepairSystem : EntitySystem
             return;
         }
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-vehicle-repair"));
         if (!_trader.TryTakePayment(traderEnt, args.Customer, price))
             return;
 

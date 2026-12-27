@@ -6,8 +6,10 @@ using Content.Shared.Clothing.Components;
 using Content.Shared.Contraband;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -56,6 +58,9 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
             return false;
 
         if (_whitelist.IsWhitelistPass(box.Comp.Restricted, item) && !IsAllowed(box, item, out _))
+            return false;
+
+        if (!IsModuleAsIssued(item))
             return false;
 
         return ReagentsAllowed(box, item, null);
@@ -144,6 +149,10 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         if (allowance.Whitelist == null && allowance.Prototypes.Count == 0)
             return false;
 
+        // A cyborg module only comes in by name, so one nobody has classed can't pass as faction gear.
+        if (allowance.Prototypes.Count == 0 && HasComp<BorgModuleComponent>(item))
+            return false;
+
         if (allowance.Prototypes.Count > 0 && (proto == null || !allowance.Prototypes.Contains(proto.ID)))
             return false;
 
@@ -160,6 +169,13 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
     private bool ReagentsAllowed(Entity<SafetyDepositAllowListComponent> box, EntityUid item,
         Dictionary<string, FixedPoint2>? excess)
     {
+        // A cyborg module answers for the tools and hands in it, which can't be handed back one by one.
+        foreach (var held in ModuleContents(item))
+        {
+            if (!ReagentsAllowed(box, held, excess))
+                return false;
+        }
+
         if (!TryComp<SolutionContainerManagerComponent>(item, out var manager))
             return true;
 
@@ -300,12 +316,22 @@ public sealed partial class SafetyDepositAllowListSystem : EntitySystem
         if (!TryComp<ContainerManagerComponent>(parent, out var manager))
             return;
 
+        TryComp<SecretStashComponent>(parent, out var stash);
         foreach (var container in _container.GetAllContainers(parent, manager))
         {
+            // A plushie's or cake's hidden pocket must be empty: nothing shows that something is in it.
+            if (container == stash?.ItemContainer)
+            {
+                refused?.AddRange(container.ContainedEntities);
+                continue;
+            }
+
+            var issued = IsModuleContainer(parent, container);
             foreach (var nested in container.ContainedEntities)
             {
-                // A hardsuit's helmet belongs to the suit and stays, even where the helmet alone would be refused.
-                if (HasComp<AttachedClothingComponent>(nested) || Keeps(box, nested, tally, over))
+                // A hardsuit's helmet belongs to the suit and stays, even where the helmet alone would be refused. So do a
+                // cyborg module's tools, which Accepts has checked; what is inside those is held to the rules.
+                if (issued || HasComp<AttachedClothingComponent>(nested) || Keeps(box, nested, tally, over))
                     WalkNested(box, nested, tally, refused, over);
                 else
                     refused?.Add(nested);

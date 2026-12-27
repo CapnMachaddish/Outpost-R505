@@ -50,6 +50,8 @@
    - /Audio/_WG/Ambience/clarion.ogg
    - /Audio/_WG/Ambience/the_last_color_of_land.ogg
    - /Audio/_WG/Ambience/possible_futures.ogg
+   - /Audio/_WG/Ambience/adrift.ogg
+   - /Audio/_WG/Ambience/familiar_light.ogg
   # WOLFGATE END
 
 # HARDCODED - FTL
@@ -135,6 +137,8 @@
    - /Audio/_WG/Ambience/clarion.ogg
    - /Audio/_WG/Ambience/the_last_color_of_land.ogg
    - /Audio/_WG/Ambience/possible_futures.ogg
+   - /Audio/_WG/Ambience/adrift.ogg
+   - /Audio/_WG/Ambience/familiar_light.ogg
   # WOLFGATE END
 
 # far reaches III
@@ -153,6 +157,8 @@
    - /Audio/_WG/Ambience/clarion.ogg
    - /Audio/_WG/Ambience/the_last_color_of_land.ogg
    - /Audio/_WG/Ambience/possible_futures.ogg
+   - /Audio/_WG/Ambience/adrift.ogg
+   - /Audio/_WG/Ambience/familiar_light.ogg
   # WOLFGATE END
 
 # far reaches II
@@ -171,6 +177,8 @@
    - /Audio/_WG/Ambience/clarion.ogg
    - /Audio/_WG/Ambience/the_last_color_of_land.ogg
    - /Audio/_WG/Ambience/possible_futures.ogg
+   - /Audio/_WG/Ambience/adrift.ogg
+   - /Audio/_WG/Ambience/familiar_light.ogg
   # WOLFGATE END
 
 # far reaches I
@@ -189,6 +197,8 @@
    - /Audio/_WG/Ambience/clarion.ogg
    - /Audio/_WG/Ambience/the_last_color_of_land.ogg
    - /Audio/_WG/Ambience/possible_futures.ogg
+   - /Audio/_WG/Ambience/adrift.ogg
+   - /Audio/_WG/Ambience/familiar_light.ogg
   # WOLFGATE END
 
 # outer ring
@@ -211,6 +221,8 @@
    - /Audio/_WG/Ambience/a_tired_ghost.ogg
    - /Audio/_WG/Ambience/beneath_fog.ogg
    - /Audio/_WG/Ambience/clarion.ogg
+   - /Audio/_WG/Ambience/the_flats.ogg
+   - /Audio/_WG/Ambience/parting_ways.ogg
   # WOLFGATE END
 
 # middle ring
@@ -263,6 +275,8 @@
    - /Audio/_WG/Ambience/imagined_futures_piano.ogg
    - /Audio/_WG/Ambience/sennas_rest.ogg
    - /Audio/_WG/Ambience/equinox.ogg
+   - /Audio/_WG/Ambience/aviary.ogg
+   - /Audio/_WG/Ambience/hearth.ogg
   # WOLFGATE END
 
 # crocus
@@ -385,6 +399,8 @@
   # - /Audio/_Crescent/Ambient/Wilds/wilds_10.ogg
   - /Audio/_WG/Ambience/the_hermit.ogg
   - /Audio/_WG/Ambience/possible_futures.ogg
+  - /Audio/_WG/Ambience/such_is_time.ogg
+  - /Audio/_WG/Ambience/pillar_gardens.ogg
   # WOLFGATE END
 
 - type: ambientMusic
@@ -409,6 +425,8 @@
   - /Audio/_WG/Ambience/basilisk.ogg
   - /Audio/_WG/Ambience/matsutake.ogg
   - /Audio/_WG/Ambience/disentangle.ogg
+  - /Audio/_WG/Ambience/rhizome.ogg
+  - /Audio/_WG/Ambience/pillar_gardens.ogg
   # WOLFGATE END
 
 

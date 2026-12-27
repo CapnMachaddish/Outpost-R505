@@ -53,6 +53,7 @@ public sealed partial class ShipAlarmPanel : BoxContainer
         GeneralQuartersButton.OnPressed += _ => GeneralQuartersRequested?.Invoke(!_generalQuarters);
         CollisionAlertButton.OnPressed += _ => CollisionAlertRequested?.Invoke(_collisionAlertOff);
         DistressButton.OnPressed += _ => DistressRequested?.Invoke(!_distress);
+        HornButton.OnPressed += _ => HornRequested?.Invoke();
         AnnounceButton.OnPressed += _ => Announce();
         AnnounceEdit.OnTextEntered += _ => Announce();
         AnnounceEdit.OnTextChanged += args => AnnounceButton.Disabled = string.IsNullOrWhiteSpace(args.Text);
@@ -86,6 +87,11 @@ public sealed partial class ShipAlarmPanel : BoxContainer
     /// The pilot sent or cancelled the ship's distress call.
     /// </summary>
     public event Action<bool>? DistressRequested;
+
+    /// <summary>
+    /// The pilot sounded the ship's horn.
+    /// </summary>
+    public event Action? HornRequested;
 
     /// <summary>
     /// The pilot wants a line read out over the PA.

@@ -10326,6 +10326,44 @@
         "WGSquadMember"
       ]
     },
+    "WGStartledPrecondition": {
+      "kind": "precondition",
+      "fullName": "Content.Server._WG.RaceFelionoid.Leap.WGStartledPrecondition",
+      "numob": false,
+      "fields": [
+        {
+          "name": "targetKey",
+          "member": "TargetKey",
+          "type": "string",
+          "required": true,
+          "default": null
+        },
+        {
+          "name": "rangeKey",
+          "member": "RangeKey",
+          "type": "string",
+          "required": true,
+          "default": null
+        },
+        {
+          "name": "stalkedRange",
+          "member": "StalkedRange",
+          "type": "float",
+          "default": 2.5
+        }
+      ],
+      "keys": [
+        {
+          "field": "targetKey",
+          "role": "read"
+        },
+        {
+          "field": "rangeKey",
+          "role": "read"
+        }
+      ],
+      "requires": []
+    },
     "WGTakeConsoleOperator": {
       "kind": "operator",
       "fullName": "Content.Server._WG.NpcCrew.HTN.WGTakeConsoleOperator",

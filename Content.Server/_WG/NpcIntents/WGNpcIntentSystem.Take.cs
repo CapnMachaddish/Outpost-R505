@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Part;
@@ -8,6 +9,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Stacks;
+using Content.Shared.Storage;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
@@ -238,8 +240,13 @@ public sealed partial class WGNpcIntentSystem
         if (depth > 3 || !TryComp(item, out ContainerManagerComponent? manager))
             return;
 
+        // A MODsuit's core and modules are behind its maintenance panel, so only what it carries can be taken.
+        var modsuit = HasComp<ModSuitComponent>(item);
         foreach (var container in manager.Containers.Values)
         {
+            if (modsuit && container.ID != StorageComponent.ContainerId)
+                continue;
+
             foreach (var inner in container.ContainedEntities)
             {
                 _carried.Add((inner, false));

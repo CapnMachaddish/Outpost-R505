@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Threading;
 using Content.Client.Verbs;
 using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
@@ -155,6 +156,11 @@ namespace Content.Client.Examine
             if (ev.Id != 0 && ev.Id != _idCounter)
                 return;
 
+            // WOLFGATE(ExamineCard) START: a late answer reopened a tooltip the player had already clicked away
+            if (ev.Id != 0 && _examineTooltipOpen is { Visible: false })
+                return;
+            // WOLFGATE END
+
             // Tooltips coming in from the server generally prioritize
             // opening at the old tooltip rather than the cursor/another entity,
             // since there's probably one open already if it's coming in from the server.
@@ -228,7 +234,8 @@ namespace Content.Client.Examine
 
             vBox.AddChild(hBox);
 
-            if (EntityManager.HasComponent<SpriteComponent>(target))
+            if (EntityManager.HasComponent<SpriteComponent>(target)
+                && !HasComp<Content.Shared._WG.InnateOrgans.WGSonarSightComponent>(player)) // WOLFGATE(InnateOrgans): sonar has no picture to show
             {
                 var spriteView = new BodyRigSpriteView // WOLFGATE(BodyRig): places a custom body's hair and items for the facing it shows
                 {
@@ -270,6 +277,8 @@ namespace Content.Client.Examine
             {
                 return;
             }
+
+            message = message.DropStrayClosings(); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
 
             foreach (var msg in message.Nodes)
             {

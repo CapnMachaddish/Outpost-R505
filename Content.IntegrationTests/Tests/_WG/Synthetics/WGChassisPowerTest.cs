@@ -73,7 +73,8 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
             Assert.That(row.Organ, Is.EqualTo(SEntMan.GetNetEntity(cell)));
             Assert.That(row.CanDisconnect, "the panel does not offer to disconnect the cell with the bay open.");
 
-            // The panel's own message, carrying the cell, as the window sends it.
+            // The panel's own message, carrying the cell, as a linked mechanic's window sends it.
+            SEntMan.System<WGChassisPanelSystem>().Link(body, user);
             var message = new WGChassisDisconnectOrganMessage(SEntMan.GetNetEntity(cell))
             {
                 Actor = user,

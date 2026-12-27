@@ -171,10 +171,9 @@ public sealed partial class FireControlWindow
             button.SetWidth = 72;
             button.AddStyleClass("WgCompact");
             button.Margin = new Thickness(0);
+            button.VerticalAlignment = VAlignment.Center;
         }
-        var footer = Row(IFFToggle, IFFDetailedToggle);
-        footer.HorizontalExpand = false;
-        footer.HorizontalAlignment = HAlignment.Right;
+        var footer = Row(WgMotionGauges(), IFFToggle, IFFDetailedToggle);
         var body = Column(header, instruments, footer);
         body.Margin = new Thickness(10);
         body.HorizontalExpand = body.VerticalExpand = true;

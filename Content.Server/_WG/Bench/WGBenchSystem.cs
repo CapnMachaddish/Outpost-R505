@@ -11,7 +11,6 @@ using Content.Server.Popups;
 using Content.Server.Preferences.Managers;
 using Content.Server.StationRecords.Systems;
 using Content.Shared._NF.Bank.BUI;
-using Content.Shared._NF.Bank.Events;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
 using Content.Shared.CartridgeLoader;
@@ -87,7 +86,7 @@ public sealed partial class WGBenchSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
-        SubscribeLocalEvent<BalanceChangedEvent>(OnBalanceChanged);
+        SubscribeLocalEvent<WGBankGainEvent>(OnBankGain);
         SubscribeLocalEvent<WGBenchCartridgeComponent, CartridgeUiReadyEvent>(OnCartridgeReady);
         SubscribeLocalEvent<WGBenchCartridgeComponent, CartridgeMessageEvent>(OnCartridgeMessage);
         SubscribeLocalEvent<WGBenchTerminalComponent, BoundUIOpenedEvent>(OnTerminalOpened);

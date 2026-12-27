@@ -17,10 +17,10 @@ public sealed partial class WGTurretTraverseAudioComponent : Component
 
     /// <summary>Seconds without movement before the turret counts as stopped.</summary>
     [DataField]
-    public float StopGrace = 0.15f;
+    public float StopGrace = 0.5f;
 
     [DataField]
-    public AudioParams Params = AudioParams.Default.WithVolume(4f).WithMaxDistance(16f);
+    public AudioParams Params = AudioParams.Default.WithVolume(-4f).WithMaxDistance(16f);
 
     [ViewVariables]
     public Angle LastRotation;

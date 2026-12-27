@@ -125,7 +125,7 @@ public static class WGInstrumentTheme
         label.FontColorOverride = null;
         // A window-header key shares the title bar's height instead of growing it.
         button.MinHeight = header ? 26 : compact ? 32 : Math.Max(button.MinHeight, toggle ? 38 : 32);
-        button.MinWidth = Math.Max(button.MinWidth, 32);
+        button.MinWidth = Math.Max(button.MinWidth, button.HasStyleClass("WgNarrow") ? 28 : 32);
     }
 
     /// <summary>Creates a localized console button.</summary>

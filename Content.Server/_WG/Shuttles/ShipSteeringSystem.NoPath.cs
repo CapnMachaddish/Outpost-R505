@@ -135,7 +135,7 @@ public sealed partial class ShipSteeringSystem
     /// <summary>Takes the ships docked to a helm's own ship out of what its autopilot dodges: they move with it.</summary>
     private void WgForgetDocked(ref SteeringContext ctx)
     {
-        if (ctx.PilotUid is not { } pilot || !WgIsHelmAutopilot(pilot))
+        if (ctx.PilotUid is not { } pilot || !WgIsHelmAutopilot(pilot) && !HasComp<WGKeepStationComponent>(pilot))
             return;
 
         var docked = new HashSet<EntityUid>();
@@ -145,10 +145,11 @@ public sealed partial class ShipSteeringSystem
 
     /// <summary>
     /// Whether a pilot is a helm's own autopilot, flying to a destination a player set. A docking has its own tries and
-    /// messages, and crosses close to the hull it docks with.
+    /// messages, and crosses close to the hull it docks with; a ship keeping station follows a target that moves.
     /// </summary>
     private bool WgIsHelmAutopilot(EntityUid pilot)
     {
-        return HasComp<ShuttleConsoleComponent>(pilot) && !HasComp<WGAutoDockComponent>(pilot) && !HasComp<WGPilotDutyComponent>(pilot);
+        return HasComp<ShuttleConsoleComponent>(pilot) && !HasComp<WGAutoDockComponent>(pilot) && !HasComp<WGKeepStationComponent>(pilot)
+               && !HasComp<WGPilotDutyComponent>(pilot);
     }
 }

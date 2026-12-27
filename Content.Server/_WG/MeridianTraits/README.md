@@ -2,10 +2,11 @@
 
 Character traits ported from Meridian Rift's quirks, picked in the character editor like any other trait. This first
 set only covers quirks that run on components Wolfgate already has: Deaf, Pseudobulbar Affect, Illuminated, Fragility,
-Rad Fiend, Hardened Soles and the Canine and Avian speech traits.
+Rad Fiend, Hardened Soles and the Canine, Avian and Reptilian speech traits.
 
 Entry points: the trait prototypes in `Resources/Prototypes/_WG/MeridianTraits/traits.yml`, and
-`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it.
+`WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it. Avian Traits runs
+on `WGSquawkAccentSystem`, which ends about one line in twenty with a squawk.
 
 Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob holds
 one such component, so `WGDamageBuffSystem` (Traits) merges a second buff's modifiers into it under their own keys. The
@@ -13,10 +14,12 @@ three traits are still mutually exclusive; the Dermal Armor implant goes with an
 
 ## Hemophagia
 
-Meridian's Hemophagia quirk, as the `WGHemophagia` trait (and `WGHemophagiaMasquerade`, which also lets the tumor
-keep ordinary food down). On spawn `WGHemophageSystem` swaps the heart for `WGOrganHemophageTumor`, which can't be
-surgically removed: the condition is permanent. Wolfgate bodies have no tongue, so the trait also gives the head a
-tongue slot holding `WGOrganHemophageTongue`. While the tumor is in a body, the body carries `WGHemophageComponent`:
+Meridian's Hemophagia quirk, as an organ picked in the character studio (InnateOrgans module): the `WGHemophageTumor`
+option puts `WGOrganHemophageTumor` in the heart's place, free of charge. Its `diet` setting says whether the tumor
+keeps ordinary food down (Masquerade). It can't be surgically removed: the condition is permanent. It was two traits,
+`WGHemophagia` and `WGHemophagiaMasquerade`; characters saved with one get the organ when they load. Wolfgate bodies
+have no tongue, so `WGHemophageSystem.Settle`, a tick after the body is built, also gives the head a tongue slot
+holding `WGOrganHemophageTongue`. While the tumor is in a body, the body carries `WGHemophageComponent`:
 no hunger, thirst or breathing (`BreathingImmunity`), no natural blood regeneration (marked in `BloodstreamSystem`),
 and wound bleeding at 1.2x (marked in `WoundBleedingSystem`). The tumor corrupts the liver, lungs, stomach and tongue
 (`WGTumorCorruptionSystem`), at once on spawn and 60 s after any later transplant; a corrupted organ in a body with no
@@ -56,6 +59,10 @@ sugar is `donorOnly`: swallowed or infused it is no blood at all, so a soda feed
 boons and costs are in `Resources/Prototypes/_WG/BloodChemistry/meals.yml`, and the guidebook page lists them. Mail
 sometimes brings a hemophage four universal globin packs (`WGMailGoodiesEvent`, marked in the DeltaV `MailSystem`), as Meridian's
 quirk mail goodie does.
+
+Private interactions (Intimacy module) have actions that drink too, for partners who turned on Blood drinking. They go
+through `WGHemophageSystem.Sip`: a quarter of a bite every ten seconds. Both are warned as the donor runs low, but
+nothing stops it, so it can kill.
 
 Feeding: Drain Victim, granted by a corrupted tongue (`WGHemophageDrainerComponent`), so it goes with the tongue: a
 3 s bite from a living body being pulled, on a 10 s cooldown so the victim gets a window to break free, and refused
@@ -115,11 +122,12 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Examine.cs`](Hemophage/WGHemophageSystem.Examine.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Intake.cs`](Hemophage/WGHemophageSystem.Intake.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Nausea.cs`](Hemophage/WGHemophageSystem.Nausea.cs)
-- [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageTraitComponent.cs`](Hemophage/WGHemophageTraitComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGTumorCorruptionSystem.cs`](Hemophage/WGTumorCorruptionSystem.cs)
 - [`Content.Server/_WG/MeridianTraits/WGMailGoodiesEvent.cs`](WGMailGoodiesEvent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafComponent.cs`](WGPermanentDeafComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/WGPermanentDeafSystem.cs`](WGPermanentDeafSystem.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentComponent.cs`](WGSquawkAccentComponent.cs)
+- [`Content.Server/_WG/MeridianTraits/WGSquawkAccentSystem.cs`](WGSquawkAccentSystem.cs)
 
 ### Shared
 

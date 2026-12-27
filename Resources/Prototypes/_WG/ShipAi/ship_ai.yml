@@ -1,0 +1,38 @@
+# A ship's AI as a job in Crew Setup. The player's brain takes the place of the one waiting in the ship's core.
+- type: job
+  id: WGShipAi
+  name: wg-ship-ai-job
+  description: wg-ship-ai-job-description
+  playTimeTracker: JobWGShipAi
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 180000 # 50 hours, as the vessel AI core's ghost role asks
+  canBeAntag: false
+  icon: JobIconStationAi
+  supervisors: wg-ship-ai-job-supervisors
+  jobEntity: WGShipAiBrain
+  jobPreviewEntity: PlayerStationAiPreview
+  applyTraits: false
+  setPreference: false
+
+- type: playTimeTracker
+  id: JobWGShipAi
+
+- type: roleLoadout
+  id: JobWGShipAi
+  nameDataset: NamesAI
+  canCustomizeName: true
+
+# On a vessel whose map has an AI core.
+- type: Tag
+  id: WGAiVessel
+
+# No ghost role: a core whose player left stays empty for the round. An AI that owns its ship loses these laws as it wakes.
+- type: entity
+  id: WGShipAiBrain
+  parent: StationAiBrain
+  categories: [ HideSpawnMenu, DoNotMap ]
+  components:
+  - type: WGShipAiBrain
+  - type: SiliconLawProvider
+    laws: VesselLawset

@@ -63,6 +63,7 @@ public sealed partial class WGContractSystem
         var lastArea = WorkedArea(contract);
         ResetStage(contract);
         contract.Stage++;
+        contract.Searched = TimeSpan.Zero;
         var sameArea = stages.Stages[contract.Stage].SameArea ? lastArea : null;
 
         // Rolling a stage may add distance pay; the reward was fixed when the offer was posted.

@@ -38,6 +38,16 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
   `actor` names the panel user: it goes into the row's history (`via`) and the admin log. The Discord role goes to
   linked mentors whose row is `active` and comes off everyone else, on the panel's timer and after each change;
   mentor status stays out of the Discord-role-to-admin sync.
+- Companies (contract version 28, `SymphonyCompaniesSystem`): the panel reads the `wolfgate_company*` tables itself and
+  changes a company only through `POST /symphony/companies/action`, since the game keeps companies in memory. The body is
+  `{"id", "action": "lock|unlock|warn|disburse|delete", "request_id", "reason", "actor", "payouts":
+  [{"profile_id", "amount"}], "remove", "forfeit"}`. `disburse` pays the listed members, online or not, and takes `remove`
+  out of the game; `delete` refuses a company with money left (409 `has_balance`) unless `forfeit` is true. The answer
+  has `balance`, `locked` and `payouts`, each with whether it was `paid`; a share that could not be paid stays in the account.
+  The same `request_id` sent again gets the first answer and does nothing, until the server restarts; with other contents
+  it is refused (409 `request_changed`). Refusals are `{ "error", "message" }`: 400 `bad_request` or `invalid`, 404
+  `not_found`, 409 `loading`, `not_member`, `overdraw`, `has_balance`, `empty` (an unlock with no members left) or
+  `request_changed`, 500 `failed`.
 - Log investigation (contract version 22): `GET /symphony/investigate/meta` names every log type and impact and lists
   the investigator's categories with their types, and `POST /symphony/investigate/report` builds one of the
   investigator's reports (Encounter, Timeline, Nearby, Deaths, Ship) for any round, with the admin log ids behind
@@ -120,6 +130,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 - [`Content.Server/Symphony/SymphonyApi.cs`](SymphonyApi.cs)
 - [`Content.Server/Symphony/SymphonyCensusSystem.cs`](SymphonyCensusSystem.cs)
 - [`Content.Server/Symphony/SymphonyCommandsSystem.cs`](SymphonyCommandsSystem.cs)
+- [`Content.Server/Symphony/SymphonyCompaniesSystem.cs`](SymphonyCompaniesSystem.cs)
 - [`Content.Server/Symphony/SymphonyCVarsSystem.cs`](SymphonyCVarsSystem.cs)
 - [`Content.Server/Symphony/SymphonyFeedbackSystem.cs`](SymphonyFeedbackSystem.cs)
 - [`Content.Server/Symphony/SymphonyGuidebookEditsSystem.cs`](SymphonyGuidebookEditsSystem.cs)
@@ -132,6 +143,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 - [`Content.Server/Symphony/SymphonyMentorsSystem.cs`](SymphonyMentorsSystem.cs)
 - [`Content.Server/Symphony/SymphonyPerfSystem.cs`](SymphonyPerfSystem.cs)
 - [`Content.Server/Symphony/SymphonyPlayersSystem.cs`](SymphonyPlayersSystem.cs)
+- [`Content.Server/Symphony/SymphonyRequestLog.cs`](SymphonyRequestLog.cs)
 - [`Content.Server/Symphony/SymphonyRolesSystem.cs`](SymphonyRolesSystem.cs)
 - [`Content.Server/Symphony/SymphonyStatusSystem.cs`](SymphonyStatusSystem.cs)
 - [`Content.Server/Symphony/SymphonyTestMerges.cs`](SymphonyTestMerges.cs)
@@ -153,6 +165,7 @@ ticket table, the feedback table, the census tables, the guidebook tables, the m
 
 ### Unit tests
 
+- [`Content.Tests/Symphony/SymphonyRequestLogTest.cs`](../../Content.Tests/Symphony/SymphonyRequestLogTest.cs)
 - [`Content.Tests/Symphony/SymphonyTestMergesTest.cs`](../../Content.Tests/Symphony/SymphonyTestMergesTest.cs)
 
 ### Localization

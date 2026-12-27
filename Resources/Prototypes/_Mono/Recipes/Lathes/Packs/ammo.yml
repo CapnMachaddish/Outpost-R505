@@ -523,6 +523,11 @@
 - type: latheRecipePack
   id: StaticAmmoRecipePack
   recipes:
+  # WOLFGATE(Feedback) START: empty cases to keep weapons and ammunition in
+  - WGRecipeWeaponCaseShort
+  - WGRecipeWeaponCaseLong
+  - WGRecipeWeaponCaseShortAmmo
+  # WOLFGATE END
 #FMJ recipes
 
   - Magazine4_gaugeBuckshot

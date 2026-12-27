@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Preferences.Managers;
 using Content.Shared._Mono.CCVar;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Contracts;
 using Content.Shared.Database;
 using Content.Shared.Preferences;
@@ -68,8 +69,14 @@ public sealed partial class WGContractSystem
             var prefs = _prefs.TryGetCachedPreferences(holder.User, out var cached)
                 ? cached
                 : await _db.GetPlayerPreferencesAsync(holder.User, default);
-            if (prefs?.Characters.Values.OfType<HumanoidCharacterProfile>().FirstOrDefault(p => p.Name == holder.Character) is { } profile
-                && await _bank.TryBankDepositOffline(holder.User, prefs, profile, amount))
+            var banked = Task.FromResult(false);
+            if (prefs?.Characters.Values.OfType<HumanoidCharacterProfile>().FirstOrDefault(p => p.Name == holder.Character) is { } profile)
+            {
+                using (_bankLedger.Reason(WGBankLedgerKind.Contract, Loc.GetString("wg-bank-ledger-note-contract-owed")))
+                    banked = _bank.TryBankDepositOffline(holder.User, prefs, profile, amount);
+            }
+
+            if (await banked)
             {
                 Log.Info($"Banked the {amount} contract pay owed to {holder.Character} ({holder.User}) at the shift's end");
                 return;

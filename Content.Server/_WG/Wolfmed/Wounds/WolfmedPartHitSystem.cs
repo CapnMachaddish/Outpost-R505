@@ -4,6 +4,7 @@ using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
+using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Robust.Shared.Configuration;
@@ -41,6 +42,7 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
     public void OnHit(EntityUid part, PartDamageAppliedEvent hit)
     {
         Observer?.Invoke(part, hit);
+        RaiseBodyHit(hit);
         _interrupt.OnHit(hit); // M6 (OD18)
         _tourniquetSlip.OnHit(part, hit); // a hard hit knocks a makeshift tourniquet loose before the wounds see it
 
@@ -50,6 +52,17 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
 
         Escalate(part, heat);
         TrackCrumble(part);
+    }
+
+    /// <summary>Tells the body it was hit, by the same rule that decides whether a hit can interrupt its do-afters.</summary>
+    private void RaiseBodyHit(PartDamageAppliedEvent hit)
+    {
+        var damage = DamageSpecifier.GetPositive(hit.Total).GetTotal();
+        if (!hit.InterruptsDoAfters || damage <= FixedPoint2.Zero || TerminatingOrDeleted(hit.Body))
+            return;
+
+        var ev = new WolfmedBodyHitEvent(damage);
+        RaiseLocalEvent(hit.Body, ref ev);
     }
 
     /// <summary>A burn at its maximum turns further Heat into charring instead of dropping it.</summary>

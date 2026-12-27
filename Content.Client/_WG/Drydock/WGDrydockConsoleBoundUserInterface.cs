@@ -41,9 +41,9 @@ public sealed class WGDrydockConsoleBoundUserInterface : BoundUserInterface
         SendMessage(new WGDrydockRepairMessage());
     }
 
-    private void OnUpgradePressed(string upgrade)
+    private void OnUpgradePressed(string upgrade, int tier)
     {
-        SendMessage(new WGDrydockUpgradeMessage(upgrade));
+        SendMessage(new WGDrydockUpgradeMessage(upgrade, tier));
     }
 
     private void OnCancelBookingPressed()

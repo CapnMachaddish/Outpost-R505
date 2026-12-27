@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Construction.Components;
@@ -252,6 +253,10 @@ public sealed partial class WGHullSectionSystem : EntitySystem
                 continue;
 
             if (!TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide || !body.Hard || !TryComp<FixturesComponent>(uid, out var otherFixtures))
+                continue;
+
+            // Living wood makes room for the wall it stood in for.
+            if (HasComp<WGRootWallComponent>(uid))
                 continue;
 
             if ((body.CollisionMask & layer) == 0 && (body.CollisionLayer & mask) == 0)

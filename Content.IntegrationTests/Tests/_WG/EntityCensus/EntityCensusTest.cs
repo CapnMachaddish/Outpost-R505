@@ -4,8 +4,10 @@ using Content.Shared.Station.Components;
 using System.Linq;
 using System.Collections.Generic;
 using Content.Server._WG.EntityCensus;
+using Content.Server._WG.NpcCrew.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.EntityCensus;
@@ -149,6 +151,69 @@ public sealed class EntityCensusTest
             var flow = census.TakeNow();
             Assert.That(flow.Spawned.Where(p => p.Key.StartsWith("(none")).Sum(p => p.Value), Is.EqualTo(1));
             Assert.That(flow.Deleted.Where(p => p.Key.StartsWith("(none")).Sum(p => p.Value), Is.EqualTo(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A map's own ground is the planet, a grid standing on it is filed by what it is and as on a planet, and the map's
+    /// count holds both with what is paused.
+    /// </summary>
+    [Test]
+    public async Task GridsOnAPlanetAreCountedApartFromItsGround()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var meta = server.System<MetaDataSystem>();
+        var census = server.System<WGEntityCensusSystem>();
+        var testMap = await pair.CreateTestMap();
+        EntityUid ground = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var before = census.TakeNow();
+            int Added(WGCensus after, WGCensusKind kind) => after.Kinds[(int) kind] - before.Kinds[(int) kind];
+
+            ground = maps.CreateMap(out var mapId);
+            meta.SetEntityName(ground, "Census World");
+            var terrain = entMan.EnsureComponent<MapGridComponent>(ground);
+            maps.SetTile(ground, terrain, Vector2i.Zero, testMap.Tile.Tile);
+            var rock = entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(ground, 0.5f, 0.5f));
+            meta.SetEntityPaused(rock, true);
+
+            EntityUid Land(float x)
+            {
+                var hull = maps.CreateGridEntity(mapId);
+                maps.SetTile(hull.Owner, hull.Comp, Vector2i.Zero, testMap.Tile.Tile);
+                server.System<SharedTransformSystem>().SetCoordinates(hull.Owner, new EntityCoordinates(ground, x, 0f));
+                entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(hull.Owner, 0.5f, 0.5f));
+                return hull.Owner;
+            }
+
+            var ship = Land(20f);
+            entMan.AddComponent<ShuttleDeedComponent>(ship);
+            var npc = Land(40f);
+            entMan.AddComponent<WGCrewShipProfileComponent>(npc);
+            var wreck = Land(60f);
+
+            var after = census.TakeNow();
+            Assert.Multiple(() =>
+            {
+                Assert.That(entMan.GetComponent<TransformComponent>(wreck).ParentUid, Is.EqualTo(ground), "Precondition: the hulls stand on the ground.");
+                Assert.That(Added(after, WGCensusKind.Planet), Is.EqualTo(2), "The ground and what lies on it.");
+                Assert.That(Added(after, WGCensusKind.PlayerShipOnPlanet), Is.EqualTo(2), "The landed ship and what is on it.");
+                Assert.That(Added(after, WGCensusKind.NpcShipOnPlanet), Is.EqualTo(2), "The landed NPC ship and what is on it.");
+                Assert.That(Added(after, WGCensusKind.OtherGridOnPlanet), Is.EqualTo(2), "The wreck and what is on it.");
+                Assert.That(Added(after, WGCensusKind.PlayerShip), Is.Zero, "A landed ship was counted as one in space.");
+                Assert.That(after.MapCounts[mapId], Is.EqualTo(8), "The map holds its ground and the hulls on it.");
+                Assert.That(after.MapPaused[mapId], Is.EqualTo(1));
+                Assert.That(after.MapCounts.Values.Sum(), Is.EqualTo(after.Total));
+            });
+
+            entMan.DeleteEntity(ground);
         });
 
         await pair.CleanReturnAsync();

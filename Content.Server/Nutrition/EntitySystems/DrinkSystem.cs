@@ -381,7 +381,8 @@ public sealed partial class DrinkSystem : SharedDrinkSystem
 
         _reaction.DoEntityReaction(args.Target.Value, solution, ReactionMethod.Ingestion);
         // WOLFGATE(MeridianTraits): a hemophage's tumor judges what was drunk
-        var wgDrank = new Content.Shared._WG.MeridianTraits.Hemophage.WGDrankEvent(entity.Owner, drained);
+        // WOLFGATE(Intimacy): distinguish voluntary sips from forced drinking
+        var wgDrank = new Content.Shared._WG.MeridianTraits.Hemophage.WGDrankEvent(entity.Owner, drained, forceDrink);
         RaiseLocalEvent(args.Target.Value, ref wgDrank);
         _stomach.TryTransferSolution(firstStomach.Value.Owner, drained, firstStomach.Value.Comp1);
 

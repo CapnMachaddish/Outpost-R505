@@ -142,12 +142,8 @@ public sealed class UsedShipSaveTest
                 lit = fires.TryDoTileFire(entMan.GetComponent<TransformComponent>(child).Coordinates);
 
             Assert.That(lit, Is.True, "No tile on the vessel would take a fire.");
-        });
 
-        await pair.RunTicksSync(5);
-
-        await server.WaitAssertion(() =>
-        {
+            // Saved in the tick it was lit: a new fire is always queued, but its first turn may put it to sleep.
             Assert.That(entMan.GetComponent<SpreaderGridComponent>(shuttle).SpreadQueues.Values.Any(queue => queue.Count > 0),
                 Is.True, "The fire is not queued to spread, so the test proves nothing.");
 

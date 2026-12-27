@@ -29,7 +29,8 @@ public sealed class CustomMarkingSaveEvent(
     bool pingPong = false,
     byte[]? glow = null,
     int? slot = null,
-    int canvas = CustomMarkingRules.FrameSize)
+    int canvas = CustomMarkingRules.FrameSize,
+    int sides = 0)
     : EntityEventArgs
 {
     /// <summary>Echoed in the result, so the editor can tell which save it answers.</summary>
@@ -40,6 +41,10 @@ public sealed class CustomMarkingSaveEvent(
 
     public readonly string Name = name;
     public readonly CustomMarkingPlacement Placement = placement;
+
+    /// <summary>The facings placed elsewhere, as <see cref="CustomMarkingSides"/> has them.</summary>
+    public readonly int Sides = sides;
+
     public readonly byte[]? Pixels = pixels;
 
     /// <summary>How long each frame shows, in milliseconds. Null for a still marking.</summary>

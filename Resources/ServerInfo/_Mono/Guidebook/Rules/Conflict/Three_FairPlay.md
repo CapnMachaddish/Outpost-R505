@@ -8,6 +8,9 @@
 - Use [color=#2e9e4f]roleplay[/color] and [color=#2e9e4f]escalation[/color]; avoid making impossible or unclear demands.
 -- For example, saying "Give me your shuttle and ID!" [color=#2e9e4f]is a clear demand[/color]. Saying "GIVE ME EVERYTHING" is [color=#d93c3c]not a clear demand[/color]. You must **specify** what you want, like [color=#b8860b]Shuttles, money, ID's, armor, etc.[/color]
 
+- Don't steal a PDA just to annoy someone. You need an [color=#2e9e4f]RP reason[/color], such as a robbery, an arrest or a Blackwire job.
+-- Don't destroy it or throw it into space. When you're done, give it back or leave it where its owner can find it.
+
 - Shipgun usage during [color=#d93c3c]piracy[/color] should be a last resort, boarding methods should be prioritized and [color=#b8860b]EMPs[/color] can be used to assist in boarding.
 
 - Players who are pirated should have a way to continue their gameplay. Although if they attack you, it is [color=#d93c3c]not[/color] a requirement to revive them or bring them to medical personnel.

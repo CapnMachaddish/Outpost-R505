@@ -68,8 +68,8 @@ public sealed partial class MobWarySystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<MobWaryComponent, ActiveNPCComponent, NumobComponent>();
-        while (query.MoveNext(out var uid, out var wary, out _, out var ai))
+        var query = EntityQueryEnumerator<ActiveNPCComponent, MobWaryComponent, NumobComponent>();
+        while (query.MoveNext(out var uid, out _, out var wary, out var ai))
         {
             if (!ai.Live || now < wary.NextCheck)
                 continue;

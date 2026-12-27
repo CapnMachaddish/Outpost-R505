@@ -185,6 +185,8 @@ Current where it should not be. Each time it lands or worsens the frame locks up
 
 An EMP does this to every machine part it reaches: a cybernetic limb on an otherwise organic body takes the full surge, and a whole chassis shares one between its parts. Flesh is untouched.
 
+It also switches cybernetic limbs off until it wears off, which can take up to a minute. Hands drop what they hold and can't pick anything up, and two cybernetic legs no longer carry you.
+
 ## Servo Damage
 
 A cut actuator behind the panel: the mechanical equivalent of a severed tendon. In an arm or a hand it makes hand work slow, in a leg it leaves a limp. Welding the panel does nothing; the wiring has to be replaced with a cable coil.

@@ -305,6 +305,18 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             if (!CanWear(ent, canvas))
                 continue;
 
+            foreach (var (placement, facings) in CustomMarkingSides.Groups(marking))
+            {
+                Draw(i, new CustomMarking(marking.Hash, placement), facings, rsi, canvas);
+            }
+        }
+
+        ApplyErase(sprite, erase, covered);
+        return;
+
+        // Adds the facings of a marking that share a placement, in layers of their own.
+        void Draw(int number, CustomMarking marking, int facings, RSI rsi, int canvas)
+        {
             var depth = GetLayerIndex(sprite, marking.Placement);
 
             // Clothing that hides part of the body hides the art on that part, which ArtFor has cut out already;
@@ -317,14 +329,16 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             foreach (var piece in PiecesOf(rig, marking.Placement, canvas))
             {
                 // Art on the body goes without the pixels that lay on a hidden body part.
-                var cut = rig != null ? ArtForRig(sprite, marking, rsi, rig, canvas, piece) : ArtFor(sprite, marking, rsi, depth);
+                var cut = rig != null
+                    ? ArtForRig(sprite, marking, rsi, rig, canvas, piece, facings: facings)
+                    : ArtFor(sprite, marking, rsi, depth, facings);
                 if (cut is not { } shown)
                     continue;
 
-                var poses = rig == null ? null : PosesOf(sprite, marking, rsi, rig, canvas, piece);
-                AddLayer(LayerKey(i), shown.Rsi, posed => posed.Rsi);
+                var poses = rig == null ? null : PosesOf(sprite, marking, rsi, rig, canvas, piece, facings);
+                AddLayer(OnSide(LayerKey(number), facings), shown.Rsi, posed => posed.Rsi);
                 // The glowing pixels go just over the lit ones, drawn unshaded.
-                if (AddLayer(GlowKey(i), shown.Glow, posed => posed.Glow) is { } glow)
+                if (AddLayer(OnSide(GlowKey(number), facings), shown.Glow, posed => posed.Glow) is { } glow)
                     spriteComp.LayerSetShader(glow, SpriteSystem.UnshadedId.Id);
 
                 if (rig != null)
@@ -355,8 +369,6 @@ public sealed partial class CustomMarkingSystem : EntitySystem
                 }
             }
         }
-
-        ApplyErase(sprite, erase, covered);
     }
 
     /// <summary>The key of the layer drawing a body's custom marking at this position in its list.</summary>
@@ -365,10 +377,42 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         return $"wg-custom-marking-{index}";
     }
 
+    /// <summary>The key of a marking's layer for some facings: its own for those that go with the front.</summary>
+    public static string OnSide(string key, int facings)
+    {
+        return (facings & 1) != 0 ? key : $"{key}-side-{facings}";
+    }
+
     /// <summary>The key of the layer drawing the glowing pixels of a body's custom marking at this position in its list.</summary>
     public static string GlowKey(int index)
     {
         return $"wg-custom-marking-glow-{index}";
+    }
+
+    /// <summary>The index of the lowest layer of the underwear drawn as custom markings on a body, or null for none.</summary>
+    public int? UnderwearIndex(Entity<SpriteComponent?> sprite)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(sprite, out var humanoid))
+            return null;
+
+        int? lowest = null;
+        for (var i = 0; i < humanoid.CustomMarkings.Count && i < MaxLayers; i++)
+        {
+            if (CustomMarkingSides.CanVary(humanoid.CustomMarkings[i].Placement))
+                continue;
+
+            foreach (var key in humanoid.ClientCustomMarkingLayers)
+            {
+                // The pieces of a marking on looping parts are keyed after it.
+                var own = key == LayerKey(i) || key == GlowKey(i)
+                          || key.StartsWith($"{LayerKey(i)}-", StringComparison.Ordinal)
+                          || key.StartsWith($"{GlowKey(i)}-", StringComparison.Ordinal);
+                if (own && _sprite.LayerMapTryGet(sprite, key, out var index, false) && (lowest == null || index < lowest))
+                    lowest = index;
+            }
+        }
+
+        return lowest;
     }
 
     /// <summary>

@@ -27,6 +27,7 @@ namespace Content.Client.Labels.UI
                 OnLabelChanged?.Invoke(_label);
             };
 
+            SaveLabelButton.OnPressed += _ => WgOnSave?.Invoke(); // WOLFGATE(SavedLabels)
             LabelLineEdit.OnFocusEnter += _ => _focused = true;
             LabelLineEdit.OnFocusExit += _ =>
             {

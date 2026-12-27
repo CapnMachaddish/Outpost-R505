@@ -18,9 +18,9 @@
 
   The Underground Black Market is funded by [color=red]telecrystals[/color] used to ship in illegal items from the greater Perseus Arm. The UndergroundVend located in the armory holds these telecrystals and can be used to purchase items.
 
-  [color=crimson]Underground Black Market supply crates[/color] containing deactivated telecrystals can be purchased from the Underground Black Market's cargo request console for $20,000 each. However, their purchase alerts the [color=cyan]TSFMC[/color], who will be on the lookout to intercept any smugglers. Deactivated telecrystals will also emit a passive thermal signature, so be wary about carrying too many.
+  [color=crimson]Underground Black Market supply crates[/color] containing deactivated telecrystals can be purchased from the Underground Black Market's cargo request console for Þ20,000 each. However, their purchase alerts the [color=cyan]TSFMC[/color], who will be on the lookout to intercept any smugglers. Deactivated telecrystals will also emit a passive thermal signature, so be wary about carrying too many.
 
-  When a crate is sold at its correct destination, the courier will receive $30,000 (meaning they have made $10,000 profit) and the UndergroundVend will receive ten telecrystals that can be spent on black market items. However, the TSFMC will also be alerted of the crates' sale, so get out quick!
+  When a crate is sold at its correct destination, the courier will receive Þ30,000 (meaning they have made Þ10,000 profit) and the UndergroundVend will receive ten telecrystals that can be spent on black market items. However, the TSFMC will also be alerted of the crates' sale, so get out quick!
 
   ## Consequences
 

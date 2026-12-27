@@ -36,6 +36,7 @@ to send casualties and prisoners to a linked beacon, mostly from planets.
 
 ## Non-modular edits
 
+- [`Content.Client/Salvage/FultonSystem.cs`](../../../Content.Client/Salvage/FultonSystem.cs): copying by serializer kept no layers, and kept shader passes without their shader
 - [`Content.Server/Salvage/FultonSystem.cs`](../../Salvage/FultonSystem.cs): a person who came to stays; one held by someone is let go first
 - [`Content.Shared/Salvage/Fulton/SharedFultonSystem.cs`](../../../Content.Shared/Salvage/Fulton/SharedFultonSystem.cs)
   - only helpless people go up, and the refusals went to the fulton rather than its user

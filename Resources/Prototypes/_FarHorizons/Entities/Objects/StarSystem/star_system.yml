@@ -10,6 +10,9 @@
     - type: FTLBeacon
     - type: IFF
       color: '#FFD27F'
+    # WOLFGATE(Planets): a hull that passes over it would carry it along
+    - type: Transform
+      gridTraversal: false
 
 - type: entity
   id: PlanetEntity
@@ -21,3 +24,6 @@
     - type: FTLBeacon
     - type: IFF
       color: '#7FB2FF'
+    # WOLFGATE(Planets): a hull that passes over it would carry it along
+    - type: Transform
+      gridTraversal: false

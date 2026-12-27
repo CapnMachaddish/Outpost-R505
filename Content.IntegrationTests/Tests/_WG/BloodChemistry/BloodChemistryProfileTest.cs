@@ -1,9 +1,10 @@
 using System.Linq;
 using Content.Server.Database;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.BloodChemistry;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences;
-using Content.Shared.Traits;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Configuration;
@@ -26,7 +27,7 @@ public sealed class BloodChemistryProfileTest
     private static readonly ProtoId<WGBloodChemistryPrototype> Haemocyanin = "WGBloodChemistryHaemocyanin";
     private static readonly ProtoId<WGBloodChemistryPrototype> Haemoglobin = "WGBloodChemistryHaemoglobin";
     private static readonly ProtoId<WGBloodChemistryPrototype> Ammonoglobin = "WGBloodChemistryAmmonoglobin";
-    private static readonly ProtoId<TraitPrototype> Hemophagia = "WGHemophagia";
+    private static readonly ProtoId<WGOrganOptionPrototype> Tumor = "WGHemophageTumor";
 
     [Test]
     public async Task ProfileTest()
@@ -39,8 +40,6 @@ public sealed class BloodChemistryProfileTest
 
         await server.WaitAssertion(() =>
         {
-            var proto = server.ResolveDependency<IPrototypeManager>();
-
             HumanoidCharacterProfile Valid(HumanoidCharacterProfile profile)
             {
                 return (HumanoidCharacterProfile) profile.Validated(pair.Player!, IoCManager.Instance!);
@@ -48,7 +47,7 @@ public sealed class BloodChemistryProfileTest
 
             var human = HumanoidCharacterProfile.RandomWithSpecies("Human");
             picked = Valid(human.WithBloodChemistry(Haemocyanin));
-            var hemophage = human.WithTraitPreference(Hemophagia, proto);
+            var hemophage = human.WithInnateOrgans(new[] { new WGOrganPick(Tumor, WGAugmentSlot.Chest) });
 
             Assert.Multiple(() =>
             {
@@ -76,11 +75,10 @@ public sealed class BloodChemistryProfileTest
                         .BloodChemistry, Is.Null,
                     "A synthetic body has no blood chemistry to pick.");
 
-                Assert.That(hemophage.TraitPreferences, Does.Contain(Hemophagia), "The hemophage trait was not taken.");
                 var validHemophage = Valid(hemophage.WithBloodChemistry(Haemocyanin));
-                Assert.That(validHemophage.TraitPreferences, Does.Contain(Hemophagia), "The hemophage trait was dropped.");
+                Assert.That(validHemophage.InnateOrgans.Select(pick => pick.Option), Does.Contain(Tumor), "The tumor was dropped.");
                 Assert.That(validHemophage.BloodChemistry, Is.Null,
-                    "A trait that needs the species' own blood should drop the pick.");
+                    "An organ that needs the species' own blood should drop the pick.");
 
                 Assert.That(WGBloodChemistryRules.FromStored(WGBloodChemistryRules.ToStored(Haemocyanin)),
                     Is.EqualTo(Haemocyanin));

@@ -21,6 +21,10 @@
   name: guide-entry-drinks
   text: "/ServerInfo/Guidebook/ReferenceTables/Drinks.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
+  # WOLFGATE(DrinkPorts) START: frozen treats page from Delta-V
+  children:
+  - FrozenTreats
+  # WOLFGATE END
 
 - type: guideEntry
   id: FoodRecipes

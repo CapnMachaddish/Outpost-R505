@@ -106,23 +106,36 @@ public sealed partial class WGCrewLifeTest
             hunter.NextLook = System.TimeSpan.Zero;
         });
 
-        await scene.Pair.RunTicksSync(90);
-        await scene.Pair.Server.WaitAssertion(() =>
+        // He looks round once in two minutes, so one look missed, or a hunt another order cut short, was the end of it.
+        // He is sent looking until he is after the mouse, and what the hunt holds is read then.
+        var hunting = false;
+        var claimant = default(EntityUid?);
+        var why = string.Empty;
+        for (var i = 0; i < 60 && !hunting; i++)
         {
-            var hunter = entMan.GetComponent<WGCrewPestHunterComponent>(janitor);
-            Assert.That(hunter.Target, Is.EqualTo(mouse), "The janitor goes after the mouse.");
-            var mobs = entMan.System<Content.Shared.Mobs.Systems.MobStateSystem>();
-            var now = scene.Pair.Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime;
-            var why = $"hunt ends {hunter.Until} at {now}, mouse alive {mobs.IsAlive(mouse)}, "
-                      + $"janitor alive {mobs.IsAlive(janitor)}, mouse grid {entMan.GetComponent<TransformComponent>(mouse).GridUid}, "
+            await scene.Pair.RunTicksSync(5);
+            await scene.Pair.Server.WaitPost(() =>
+            {
+                var hunter = entMan.GetComponent<WGCrewPestHunterComponent>(janitor);
+                // Numob's combat runs the mouse down on an attack command, and its errand claim keeps other hunters off it.
+                var ordered = entMan.System<Content.Server._WG.Numob.MobCommandSystem>().AttackTarget(janitor);
+                hunting = hunter.Target == mouse && ordered == mouse;
+                claimant = entMan.System<Content.Server._WG.Numob.MobErrandSystem>().Claimant(mouse);
+                var mobs = entMan.System<Content.Shared.Mobs.Systems.MobStateSystem>();
+                why = $"target {hunter.Target}, attack order {ordered}, awake {entMan.System<WGCrewSystem>().IsAwake(janitor)}, "
+                      + $"mouse alive {mobs.IsAlive(mouse)}, janitor alive {mobs.IsAlive(janitor)}, "
+                      + $"mouse grid {entMan.GetComponent<TransformComponent>(mouse).GridUid}, "
                       + $"janitor grid {entMan.GetComponent<TransformComponent>(janitor).GridUid}";
-            // Numob's combat runs the mouse down on an attack command, and its errand claim keeps other hunters off it.
-            Assert.That(entMan.System<Content.Server._WG.Numob.MobCommandSystem>().AttackTarget(janitor), Is.EqualTo(mouse), why);
-            Assert.That(entMan.System<Content.Server._WG.Numob.MobErrandSystem>().Claimant(mouse), Is.EqualTo(janitor), why);
-        });
+                if (hunter.Target == null)
+                    hunter.NextLook = System.TimeSpan.Zero;
+            });
+        }
 
+        // Put back before anything can fail, or the next test on this pair runs with it.
         await scene.Pair.Server.WaitPost(() => scene.Pair.Server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange,
             Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange.DefaultValue));
+        Assert.That(hunting, Is.True, $"The janitor goes after the mouse ({why}).");
+        Assert.That(claimant, Is.EqualTo(janitor), why);
         await scene.Pair.CleanReturnAsync();
     }
 

@@ -417,6 +417,8 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
         var filter = Filter.Empty().AddWhereAttachedEntity(uid => HasComp<GhostComponent>(uid));
         if (subtle)
             filter.RemoveWhere(session => !_admin.IsAdmin(session));
+        var hides = EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>();
+        filter.RemoveWhere(session => hides.Hides(session.UserId, sender));
 
         var wrapped = Loc.GetString(subtle ? "nano-chat-ghost-message-subtle" : "nano-chat-ghost-message",
             ("sender", FormattedMessage.EscapeText(senderName ?? string.Empty)),

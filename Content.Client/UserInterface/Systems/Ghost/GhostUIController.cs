@@ -206,7 +206,8 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // _system?.RequestWarps();
         // WOLFGATE END
         Gui?.TargetWindow.Populate();
-        Gui?.TargetWindow.OpenCentered();
+        Gui?.TargetWindow.OpenDocked(); // WOLFGATE(Ghost): the menu docks where the player left it
+        // Gui?.TargetWindow.OpenCentered();
     }
 
     private void GhostRolesPressed()

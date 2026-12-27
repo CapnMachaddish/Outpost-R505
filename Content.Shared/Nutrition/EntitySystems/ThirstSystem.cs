@@ -214,7 +214,8 @@ public sealed partial class ThirstSystem : EntitySystem
 
             thirst.NextUpdateTime += thirst.UpdateRate;
 
-            ModifyThirst(uid, thirst, -thirst.ActualDecayRate * _wgShape.Appetite(uid)); // WOLFGATE(BodyRig): a large body drinks more
+            // WOLFGATE(Intimacy): pregnancy affects thirst and hunger at different rates
+            ModifyThirst(uid, thirst, -thirst.ActualDecayRate * _wgShape.Appetite(uid, thirst: true)); // WOLFGATE(BodyRig): a large body drinks more
             var calculatedThirstThreshold = GetThirstThreshold(thirst, thirst.CurrentThirst);
 
             if (calculatedThirstThreshold == thirst.CurrentThirstThreshold)

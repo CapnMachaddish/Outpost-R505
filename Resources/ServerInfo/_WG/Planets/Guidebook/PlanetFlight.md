@@ -8,9 +8,10 @@
 
   - The top line says what the ship is doing: in orbit, landed, lifting off, climbing, hovering, descending, or [color=#ff3030]LIFT LOST[/color].
   - **Lift** is thrust against the ship's weight on this planet. You need [color=#3fe05a]100%[/color] to hover, climb or take off. Under 100% the ship sinks, always at least a quarter as fast as a fall, so it comes down. Under 50% it falls.
-  - **Power** says whether your grid can run every thruster. If it is short, thrusters cut out and lift drops; the Lift row then reads [color=#ffd23f]power-limited[/color].
+  - **Power** says whether your grid can run every thruster that is switched on. If it is short, thrusters cut out and lift drops; the Lift row then reads [color=#ffd23f]power-limited[/color]. Only lift decides whether you can take off.
   - When landed, the panel says [color=#3fe05a]READY FOR LIFTOFF[/color] or [color=#ff3030]NOT READY[/color], and why.
   - A [color=#ffd23f]Fix[/color] line tells you how many thrusters to convert or add, or how much power you are missing.
+  - The console's **Engines** page switches thrusters on and off, and shows which have no power.
 
   ## Thrusters in Atmosphere
 
@@ -21,7 +22,7 @@
   ## Going Down and Coming Back Up
 
   1. Fly to the planet and press **Enter orbit**.
-  2. Check the panel. With 100% lift and enough power, hold **descend** or press **Enter atmosphere**. With less, the console asks you to confirm, because the ship will not be able to climb back out.
+  2. Check the panel. With 100% lift, hold **descend** or press **Enter atmosphere**. With less, the console asks you to confirm, because the ship will not be able to climb back out.
   3. In the air, ascend and descend change altitude. Land gently.
   4. To leave, hold **ascend** or press **Liftoff**. Keep climbing to reach orbit, then press **Leave orbit**.
 

@@ -5,6 +5,7 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
   - type: Clothing
     sprite: Objects/Weapons/Guns/Launchers/china_lake.rsi
@@ -268,6 +269,7 @@
   parent: BaseItem
   id: WeaponGrapplingGun
   components:
+    - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
     - type: AmmoCounter
     - type: GrapplingGun
       ropeBreakPoint: 100000 # Mono

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Numerics;
+using Content.IntegrationTests.Pair;
 using Content.Server._Mono.Detection;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Temperature.Systems;
@@ -25,6 +26,12 @@ namespace Content.IntegrationTests.Tests._WG.Performance;
 public sealed class WGSpreadTotalsTest
 {
     private const int Seconds = 5;
+
+    /// <summary>
+    /// Exactly the ticks of so many turns. The pair's own count rounds up and adds a tick, which gives whoever is due on
+    /// it one turn more.
+    /// </summary>
+    private static int Turns(TestPair pair, int seconds) => seconds * pair.Server.Timing.TickRate;
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -77,7 +84,7 @@ public sealed class WGSpreadTotalsTest
         await Step(pair.SecondsToTicks(1) + 1);
         Array.Clear(hits);
 
-        await Step(pair.SecondsToTicks(Seconds));
+        await Step(Turns(pair, Seconds));
 
         await server.WaitAssertion(() =>
         {
@@ -137,7 +144,7 @@ public sealed class WGSpreadTotalsTest
         await server.WaitRunTicks(pair.SecondsToTicks(1) + 1);
         var before = 0f;
         await server.WaitPost(() => before = pain.Suppression.Float());
-        await server.WaitRunTicks(pair.SecondsToTicks(Seconds));
+        await server.WaitRunTicks(Turns(pair, Seconds));
         await server.WaitAssertion(() =>
         {
             Assert.That(before - pain.Suppression.Float(), Is.EqualTo(Seconds).Within(0.05f),
@@ -185,7 +192,7 @@ public sealed class WGSpreadTotalsTest
 
         // A signature gains heat for the four seconds since its last refresh, so eight seconds hold two refreshes.
         await server.WaitPost(() => entMan.EnsureComponent<PassiveThermalSignatureComponent>(engine).Signature = 10f);
-        await server.WaitRunTicks(pair.SecondsToTicks(8));
+        await server.WaitRunTicks(Turns(pair, 8));
         await server.WaitAssertion(() =>
         {
             Assert.That(sources[0].StoredHeat, Is.EqualTo(180f).Within(0.1f), "Eight seconds at 10 a second should add 80.");

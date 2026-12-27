@@ -131,6 +131,11 @@
     - WetFloorSign
     - DeskBell
     - BrbSign
+    # WOLFGATE(Feedback) START: clown basics
+    - WGRecipeBikeHorn
+    - WGRecipeClothingMaskClown
+    - WGRecipeClothingShoesClown
+    # WOLFGATE END
 
 - type: latheRecipePack
   id: NFServiceTechfabDeprecated

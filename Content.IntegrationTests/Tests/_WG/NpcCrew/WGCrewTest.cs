@@ -118,6 +118,8 @@ public sealed partial class WGCrewTest : InteractionTest
         await Server.WaitPost(() =>
         {
             crew = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand, new EntityCoordinates(deck, new Vector2(4.5f, 4.5f)), "test")!.Value;
+            // Idle, he turns at random and may have the hostile behind him all along.
+            SEntMan.GetComponent<Content.Server._WG.Numob.MobSensesComponent>(crew).VisionAngle = 360f;
         });
         await RunTicks(5);
 
@@ -646,6 +648,8 @@ public sealed partial class WGCrewTest : InteractionTest
                 receiver = crewSystem.SpawnCrewman(WGCrewRoles.Deckhand,
                     new EntityCoordinates(deck, new Vector2(18.5f, 2.5f)), "crew")!.Value;
                 hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(5.5f, 2.5f)));
+                // He has to spot it himself, but idle he strolls and turns at random and may have it behind him all along.
+                SEntMan.GetComponent<Content.Server._WG.Numob.MobSensesComponent>(source).VisionAngle = 360f;
             });
             // While the spotter fights the hostile in sight nobody else sets out; once he is down the hunt is open.
             await WaitUntil(() => alerts.IsAlerted(deck, "crew"), 300, () => $"The spotter should raise the alert. {Describe(source)}");

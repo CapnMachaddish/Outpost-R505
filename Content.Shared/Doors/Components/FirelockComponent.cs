@@ -48,7 +48,7 @@ namespace Content.Shared.Doors.Components
         /// been pried open. Measured in seconds.
         /// </summary>
         [DataField]
-        public TimeSpan EmergencyCloseCooldownDuration = TimeSpan.FromSeconds(2);
+        public TimeSpan EmergencyCloseCooldownDuration = TimeSpan.FromSeconds(30); // WOLFGATE: a pried firelock stays open long enough to move cargo through, was 2 s
 
         #endregion
 
@@ -59,6 +59,14 @@ namespace Content.Shared.Doors.Components
         /// </summary>
         [DataField]
         public TimeSpan? EmergencyCloseCooldown;
+
+        // WOLFGATE START: an alarm raised while the firelock was pried open closes it once the cooldown ends
+        /// <summary>
+        /// Whether an alarm wanted this firelock closed during its cooldown.
+        /// </summary>
+        [ViewVariables]
+        public bool WgCloseAfterCooldown;
+        // WOLFGATE END
 
         /// <summary>
         /// Whether the firelock can open, or is locked due to its environment.

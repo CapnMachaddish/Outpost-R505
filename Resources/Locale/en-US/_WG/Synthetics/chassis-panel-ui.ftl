@@ -41,6 +41,9 @@ wg-chassis-ui-mute-software-on = MUTE SOFTWARE: ON
 wg-chassis-ui-mute-battery-off = MUTE BATTERY: OFF
 wg-chassis-ui-mute-battery-on = MUTE BATTERY: ON
 
+wg-chassis-ui-freedoom = PLAY FREEDOOM
+wg-chassis-ui-tip-freedoom = Runs Freedoom on this chassis's spare cycles. People nearby hear it.
+
 wg-chassis-ui-bay-banner = CHASSIS BAY OPEN - COMPONENTS EXPOSED
 wg-chassis-ui-overclock-tag = OVERCLOCK
 
@@ -63,6 +66,17 @@ wg-chassis-slot-tongue = VOCODER
 wg-chassis-slot-appendix = SPARE
 wg-chassis-slot-battery = POWER CELL
 wg-chassis-slot-radcollector = RAD COLLECTOR
+wg-chassis-slot-wg_innate_sonar = SONAR
+wg-chassis-slot-wg_innate_nanites = NANITE HIVE
+wg-chassis-slot-wg_innate_plating = RAD SHIELDING
+wg-chassis-slot-wg_innate_strips = LIGHT STRIPS
+wg-chassis-slot-wg_innate_injector = INJECTOR
+wg-chassis-slot-wg_innate_spinner = SPINNER
+wg-chassis-slot-wg_innate_talons = TALON MOUNT
+wg-chassis-slot-wg_innate_actuators = WING ACTUATORS
+wg-chassis-slot-sparebay = SPARE
+wg-chassis-slot-energycoil = ENERGY COIL
+wg-chassis-slot-converter = CONVERTER
 
 # Hover tips. Sentences, not readout caps.
 wg-chassis-ui-tip-state-ok = Running within rating.

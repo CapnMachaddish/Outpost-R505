@@ -1,4 +1,6 @@
+using System.Numerics;
 using Content.Server._WG.Numob;
+using Content.Server.Shuttles.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
@@ -40,6 +42,37 @@ public sealed class NumobMapTest
             Assert.That(rooms.Detour(mob, here, here), Is.Zero);
             Assert.That(rooms.NoWay(mob, here, here), Is.False);
             Assert.That(server.System<NumobSystem>().TryGetHomeReach(mob, out _, out _), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A home grid or ship with no tiles yet gives no search circle, so an item search uses the mob's own range and never
+    /// asks the lookup for a radius of 0.
+    /// </summary>
+    [Test]
+    public async Task EmptyGridGivesNoSearchCircle()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var em = server.EntMan;
+        await server.WaitAssertion(() =>
+        {
+            var numob = server.System<NumobSystem>();
+            var empty = server.System<SharedMapSystem>().CreateGridEntity(map.MapId);
+
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            em.EnsureComponent<MobLeashComponent>(mob).HomeGrid = empty.Owner;
+            Assert.That(numob.TryGetHomeReach(mob, out _, out _), Is.False, "A home grid with no tiles gave a search circle.");
+
+            em.EnsureComponent<ShuttleComponent>(empty);
+            var aboard = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(empty, Vector2.Zero));
+            // With no tile under it the mob is moved to the test grid at its spot, so keep it on the empty one.
+            em.GetComponent<TransformComponent>(aboard).GridTraversal = false;
+            server.System<SharedTransformSystem>().SetCoordinates(aboard, new EntityCoordinates(empty, Vector2.Zero));
+            Assert.That(em.GetComponent<TransformComponent>(aboard).GridUid, Is.EqualTo(empty.Owner), "The mob is not aboard the empty ship.");
+            Assert.That(numob.TryGetShipReach(aboard, out _, out _, out _), Is.False, "A ship with no tiles gave a search circle.");
         });
         await pair.CleanReturnAsync();
     }

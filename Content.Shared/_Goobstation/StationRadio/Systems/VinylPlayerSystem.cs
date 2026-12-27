@@ -4,6 +4,7 @@ using Content.Shared.Destructible;
 using Content.Shared.DeviceLinking;
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
+using Content.Shared.Station.Components; // WOLFGATE: a rig plays on its own station only
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -33,26 +34,15 @@ public sealed class VinylPlayerSystem : EntitySystem
         if (comp.SoundEntity != null && !args.Powered)
             comp.SoundEntity = _audio.Stop(comp.SoundEntity);
 
-        if (!CheckForRadioRig(uid))
-            return;
-
-        var query = EntityQueryEnumerator<StationRadioReceiverComponent>();
-        while (query.MoveNext(out var receiver, out _))
-        {
-            RaiseLocalEvent(receiver, new StationRadioMediaStoppedEvent());
-        }
+        // WOLFGATE START: power coming back stopped the radios too, and those of every other rig
+        if (!args.Powered)
+            WgStopRadios(uid);
+        // WOLFGATE END
     }
 
     private void OnDestruction(EntityUid uid, VinylPlayerComponent comp, DestructionEventArgs args)
     {
-        if (!CheckForRadioRig(uid))
-            return;
-
-        var query = EntityQueryEnumerator<StationRadioReceiverComponent>();
-        while (query.MoveNext(out var receiver, out var _))
-        {
-            RaiseLocalEvent(receiver, new StationRadioMediaStoppedEvent());
-        }
+        WgStopRadios(uid); // WOLFGATE: only the radios that play this one
     }
 
     private void OnVinylInserted(EntityUid uid, VinylPlayerComponent comp, EntInsertedIntoContainerMessage args)
@@ -74,8 +64,14 @@ public sealed class VinylPlayerSystem : EntitySystem
         var query = EntityQueryEnumerator<StationRadioReceiverComponent>();
         while (query.MoveNext(out var receiver, out var receiverComponent))
         {
-            if (!receiverComponent.SoundEntity.HasValue)
+            // WOLFGATE START: a rig plays on the radios of its own station or ship, not on every radio in the game
+            // if (!receiverComponent.SoundEntity.HasValue)
+            if (!receiverComponent.SoundEntity.HasValue && WgSharesStation(uid, receiver))
+            {
                 RaiseLocalEvent(receiver, new StationRadioMediaPlayedEvent(vinylcomp.Song));
+                receiverComponent.WGSource = uid;
+            }
+            // WOLFGATE END
         }
     }
 
@@ -88,15 +84,36 @@ public sealed class VinylPlayerSystem : EntitySystem
         var ev = new VinylRemovedEvent(args.Entity);
         RaiseLocalEvent(uid, ref ev);
 
-        if (!CheckForRadioRig(uid))
-            return;
+        WgStopRadios(uid); // WOLFGATE: only the radios that play this one
+    }
 
+    // WOLFGATE START: a rig has the radios of its own station or ship
+    /// <summary>Stops the radios that play this vinyl player's record.</summary>
+    private void WgStopRadios(EntityUid player)
+    {
         var query = EntityQueryEnumerator<StationRadioReceiverComponent>();
-        while (query.MoveNext(out var receiver, out var _))
+        while (query.MoveNext(out var receiver, out var comp))
         {
+            if (comp.WGSource != player)
+                continue;
+
+            comp.WGSource = null;
             RaiseLocalEvent(receiver, new StationRadioMediaStoppedEvent());
         }
     }
+
+    /// <summary>Whether two things are on one grid, or on grids of one station.</summary>
+    private bool WgSharesStation(EntityUid player, EntityUid receiver)
+    {
+        if (Transform(player).GridUid is not { } ours || Transform(receiver).GridUid is not { } theirs)
+            return false;
+
+        return ours == theirs
+            || TryComp<StationMemberComponent>(ours, out var station)
+            && TryComp<StationMemberComponent>(theirs, out var other)
+            && station.Station == other.Station;
+    }
+    // WOLFGATE END
 
     private bool CheckForRadioRig(EntityUid uid)
     {

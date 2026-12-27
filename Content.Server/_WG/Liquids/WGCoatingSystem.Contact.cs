@@ -81,6 +81,7 @@ public sealed partial class WGCoatingSystem
             return;
 
         Deposit(target, mark.Tint, mark.Finish, transfer, coat.Reagent, mark.WetUntil);
+        NoteTransfer(target, coat, transfer / mark.Coverage);
         WashStain(owner, source, transfer);
     }
 }

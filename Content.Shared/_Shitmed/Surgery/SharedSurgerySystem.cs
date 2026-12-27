@@ -89,9 +89,12 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        if (args.Cancelled
-            || args.Handled
-            || args.Target is not { } target
+        // WOLFGATE(Cyborgs) START: a surgeon who moved or was interrupted isn't trying an invalid surgery
+        if (args.Cancelled || args.Handled)
+            return;
+        // WOLFGATE END
+
+        if (args.Target is not { } target
             || !IsSurgeryValid(ent, target, args.Surgery, args.Step, args.User, out var surgery, out var part, out var step)
             || !PreviousStepsComplete(ent, part, surgery, args.Step)
             || !CanPerformStep(args.User, ent, part, step, false))
@@ -371,6 +374,13 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         var userEv = new SurgeryUserValidEvent(user, body, targetPart);
         RaiseLocalEvent(surgeryEntId, ref userEv);
         if (userEv.Cancelled)
+            return false;
+        // WOLFGATE END
+
+        // WOLFGATE(RaceDiona) START: a lent arm takes no new parts, and a lent body keeps what its owner paid for
+        var wgOperation = new Content.Shared._WG.RaceDiona.WGOperationAttemptEvent(user, targetPart, stepEnt);
+        RaiseLocalEvent(body, ref wgOperation);
+        if (wgOperation.Cancelled)
             return false;
         // WOLFGATE END
 

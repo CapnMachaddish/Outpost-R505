@@ -1,0 +1,47 @@
+# Send one out (WGSentNymphSystem).
+- type: entity
+  id: WGActionShutEyes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 2
+    itemIconStyle: NoItem
+    icon:
+      sprite: Mobs/Animals/nymph.rsi
+      state: nymph
+    event: !type:WGShutEyesActionEvent
+
+- type: entity
+  id: WGActionOpenEyes
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon:
+      sprite: Mobs/Species/Diona/parts.rsi
+      state: full
+    event: !type:WGOpenEyesActionEvent
+
+- type: entity
+  id: WGActionNymphDrop
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/arrow-down.svg.192dpi.png
+    event: !type:WGNymphDropActionEvent
+
+# A nymph a living Diona let go. It has the 30 health of any nymph.
+- type: entity
+  parent: MobDionaNymph
+  id: WGSentNymph
+  categories: [ HideSpawnMenu ]
+  name: diona nymph
+  components:
+  - type: WGSentNymph
+  - type: WGMachineClimber
+  - type: WGGestaltNymph
+  - type: MobPrice
+    price: 0

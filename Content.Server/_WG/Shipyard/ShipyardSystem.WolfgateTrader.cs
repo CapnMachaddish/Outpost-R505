@@ -390,6 +390,8 @@ public sealed partial class ShipyardSystem
         MappingDataNode node;
         try
         {
+            var copying = new Content.Server._WG.Shipyard.WGHullCopyEvent(grid);
+            RaiseLocalEvent(ref copying);
             WGPruneDeadKeys(grid);
 
             FileCategory category;
@@ -542,7 +544,8 @@ public sealed partial class ShipyardSystem
 
         if (!TryComp<ShuttleDeedComponent>(idCard, out var deed)
             || deed.ShuttleUid is not { } uid
-            || TerminatingOrDeleted(uid))
+            || TerminatingOrDeleted(uid)
+            || _wgHullRetire.IsRetiring(uid))
         {
             return false;
         }

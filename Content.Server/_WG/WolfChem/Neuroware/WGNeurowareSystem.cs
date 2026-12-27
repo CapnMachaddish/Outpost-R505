@@ -239,17 +239,22 @@ public sealed partial class WGNeurowareSystem : EntitySystem
 
         var dose = Math.Min(stick.Comp.DoseFraction, stick.Comp.Loads);
         stick.Comp.Loads -= dose;
-        var running = EnsureComp<WGNeurowareComponent>(target);
-        running.Programs.Add(new WGNeurowareProgram
-        {
-            Profile = profile,
-            Remaining = (stick.Comp.Amount ?? twin.Amount) * dose,
-            Rate = stick.Comp.Rate,
-            Integrity = stick.Comp.Integrity,
-        });
 
-        if (twin.Banner is { } banner)
-            _popup.PopupEntity(Loc.GetString(banner), target, target, PopupType.Medium);
+        // An adult program is spent without starting on a host whose player hasn't agreed to it.
+        if (!_intox.Refuses(target, proto))
+        {
+            var running = EnsureComp<WGNeurowareComponent>(target);
+            running.Programs.Add(new WGNeurowareProgram
+            {
+                Profile = profile,
+                Remaining = (stick.Comp.Amount ?? twin.Amount) * dose,
+                Rate = stick.Comp.Rate,
+                Integrity = stick.Comp.Integrity,
+            });
+
+            if (twin.Banner is { } banner)
+                _popup.PopupEntity(Loc.GetString(banner), target, target, PopupType.Medium);
+        }
 
         if (stick.Comp.Rewritable && stick.Comp.Loads <= 0f)
             Wipe(stick, user);
@@ -472,6 +477,12 @@ public sealed partial class WGNeurowareSystem : EntitySystem
             for (var i = comp.Programs.Count - 1; i >= 0; i--)
             {
                 var program = comp.Programs[i];
+                if (_proto.TryIndex(program.Profile, out var drug) && _intox.Refuses(uid, drug))
+                {
+                    comp.Programs.RemoveAt(i);
+                    continue;
+                }
+
                 var delta = Math.Min(program.Remaining, program.Rate * seconds);
                 program.Remaining -= delta;
                 _intox.AddLevel(uid, program.Profile, delta * program.Integrity);

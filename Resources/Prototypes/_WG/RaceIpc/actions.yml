@@ -1,0 +1,29 @@
+- type: entity
+  id: WGActionLiveScreen
+  name: Change Screen
+  description: Put a picture on your screen, or hold a mood on one you made in the character creator. Reboots, low charge and shutdowns show there by themselves, and you can't turn those off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/terminal.svg.192dpi.png
+    iconColor: "#8fd694"
+    event: !type:WGLiveScreenActionEvent
+
+- type: entity
+  id: WGActionMachineReading
+  name: Give a Reading
+  description: Stand still for 3 seconds and read one gauge out loud. You pick the gauge, but you can't change what it says. Everyone in earshot hears it, marked as a machine reading.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/microchip.svg.192dpi.png
+    iconColor: "#7fd1ff"
+    event: !type:WGMachineReadingActionEvent

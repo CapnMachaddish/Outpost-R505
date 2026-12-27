@@ -42,7 +42,7 @@ public sealed partial class SynthShockSystem : EntitySystem
             return;
 
         var charge = shockDamage.Float() * ent.Comp.BatteryChargeMultiplier;
-        _battery.ChangeCharge(battery.Value.Owner, charge, battery.Value.Comp);
+        _battery.ChangeCharge(battery.Value.Owner, _battery.WgFillAmount(battery.Value.Owner, charge), battery.Value.Comp); // WOLFGATE(RaceIpc): Morpheus legs slow the cell
     }
 
     private void ApplyCellularDamage(Entity<SynthShockComponent> ent, FixedPoint2 shockDamage, EntityUid? origin)

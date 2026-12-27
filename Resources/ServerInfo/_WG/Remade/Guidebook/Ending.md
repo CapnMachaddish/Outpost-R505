@@ -27,7 +27,7 @@
 
   ## The Bounty
 
-  When the Prime roots, a bounty goes up on the PDA bounty board, in the Warrants tab. It starts at 1,000,000 spesos and gains 25,000 for every minute the Prime stands, up to 2,500,000.
+  When the Prime roots, a bounty goes up on the PDA bounty board, in the Warrants tab. It starts at 1,000,000 thalers and gains 25,000 for every minute the Prime stands, up to 2,500,000.
 
   - It is paid when the Prime is destroyed.
   - It goes to whoever set off the nuke, paid into their bank account.

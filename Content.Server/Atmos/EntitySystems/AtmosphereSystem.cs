@@ -115,7 +115,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         // while (query.MoveNext(out var uid, out _, out var transform))
         foreach (var uid in WGExposedDue())
         {
-            if (!HasComp<AtmosExposedComponent>(uid) || Paused(uid) || !TryComp(uid, out TransformComponent? transform))
+            if (!HasComp<AtmosExposedComponent>(uid) || Paused(uid) || WGKeepsHeat(uid) || !TryComp(uid, out TransformComponent? transform))
                 continue;
             // WOLFGATE END
 

@@ -77,8 +77,8 @@ public sealed partial class MobMoraleSystem : EntitySystem
             return;
 
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<MobMoraleComponent, ActiveNPCComponent, NumobComponent>();
-        while (query.MoveNext(out var uid, out var morale, out _, out var ai))
+        var query = EntityQueryEnumerator<ActiveNPCComponent, MobMoraleComponent, NumobComponent>();
+        while (query.MoveNext(out var uid, out _, out var morale, out var ai))
         {
             if (!ai.Live || now < morale.NextAssess)
                 continue;

@@ -35,6 +35,7 @@
       - DrinkAleBottleFull
       - DrinkAleBottleFullGrowler
       - DrinkChampagneBottleFull
+      - DrinkAngobittersBottleFull # WOLFGATE(DrinkPorts): from Delta-V
       - WGNeurowareStickBoozeVintage # WOLFGATE(WolfChem): a synthetic's drink turns up among the bottles
     chance: 0.8
     offset: 0.0

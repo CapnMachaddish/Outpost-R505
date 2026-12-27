@@ -1,0 +1,18 @@
+- type: entity
+  id: WGActionStillPoint
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/compass.svg.192dpi.png
+    event: !type:WGSkrellStillPointActionEvent
+
+- type: alert
+  id: WGStillPoint
+  clickEvent: !type:WGLeaveStillPointAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/compass.svg.192dpi.png
+  name: wg-still-point-alert-name
+  description: wg-still-point-alert-desc

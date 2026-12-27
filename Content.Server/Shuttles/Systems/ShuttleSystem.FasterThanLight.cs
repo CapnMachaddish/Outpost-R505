@@ -1029,7 +1029,7 @@ public sealed partial class ShuttleSystem
             {
                 // goob edit - stunmeta
                 // WOLFGATE: FTLKnockdownImmune, dropped by Monolith#3414, stops the knockdown again
-                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child))
+                if (!HasComp<Content.Server._NF.Shuttles.Components.FTLKnockdownImmuneComponent>(child) && !WgHoldsOn(child, true)) // WOLFGATE(RaceOni): an Oni's group keeps its feet
                     _stuns.TryKnockdown(child, _hyperspaceKnockdownTime, true, _statusQuery.Get(child));
 
                 // WOLFGATE START: the jump knocks crew down but never throws them off the grid; only leaving it strands you
@@ -1594,6 +1594,7 @@ public sealed partial class ShuttleSystem
         // If this is a linked shuttle, let the main shuttle handle the FTL
         if (comp.LinkedShuttle.HasValue)
             return;
+        EntityManager.System<Content.Server._WG.DockingTube.WGDockingTubeSystem>().TearForJump(uid); // WOLFGATE(DockingTube): a jump rips docking tubes off before the ships move, so whoever is in one stays here
         var xform = _xformQuery.GetComponent(entity);
         DoTheDinosaur(xform);
 

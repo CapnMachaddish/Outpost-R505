@@ -16803,7 +16803,7 @@ entities:
     - type: Transform
       pos: 17.5,67.5
       parent: 1
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 365
     components:

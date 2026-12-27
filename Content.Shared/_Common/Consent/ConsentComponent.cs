@@ -5,7 +5,8 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._Common.Consent;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)] // WOLFGATE(Genitals): raise AfterAutoHandleState so anatomy visuals follow consent changes
+// WOLFGATE(Cyborgs): never saved with a ship; it is set again when a player takes the body, and the save failed on it
+[RegisterComponent, NetworkedComponent, UnsavedComponent, AutoGenerateComponentState(true)] // WOLFGATE(Genitals): raise AfterAutoHandleState so anatomy visuals follow consent changes
 public partial class ConsentComponent : Component
 {
     /// <summary>

@@ -83,13 +83,13 @@ public sealed partial class CharacterStudioWindow
             return;
 
         var body = _doc.Body;
-        _stats.Show(body, Measures(body), _character?.Species);
+        _stats.Show(body, Measures(body), _character?.Species, OrganStats());
     }
 
     private CharacterSizeMetrics Measures(BodyRigData? body)
     {
         var appearance = _character?.Appearance;
         var scale = CharacterScale.Clamp(appearance?.Width ?? 1f, appearance?.Height ?? 1f, CharacterFrame.For(body, appearance));
-        return BodyRigSize.Preview(body, scale);
+        return BodyRigSize.Preview(body, scale, _character?.Density ?? 1f);
     }
 }

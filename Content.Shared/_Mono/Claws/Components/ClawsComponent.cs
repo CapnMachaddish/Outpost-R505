@@ -13,7 +13,7 @@ public sealed partial class ClawsComponent : Component
     public ProtoId<ClawPrototype> ClawStage;
 
     [DataField, AutoNetworkedField]
-    public Dictionary<int, ProtoId<ClawPrototype>> Claws;
+    public Dictionary<int, ProtoId<ClawPrototype>> Claws = new(); // WOLFGATE(InnateOrgans): a client given claws by an organ starts without any
 
     [DataField]
     public LocId? ClawGrowthNotification;

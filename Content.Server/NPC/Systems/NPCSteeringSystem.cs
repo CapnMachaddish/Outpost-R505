@@ -117,6 +117,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             Directions[i] = new Angle(InterestRadians * i).ToVec();
         }
 
+        WgInitializeNearby(); // WOLFGATE(Performance): how long a walking NPC keeps the bodies near it
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
         Subs.CVar(_configManager, CCVars.NPCEnabled, SetNPCEnabled, true);
         Subs.CVar(_configManager, CCVars.NPCPathfinding, SetNPCPathfinding, true);
@@ -295,6 +296,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         };
         var curTime = _timing.CurTime;
 
+        DebugTools.Assert(options.MaxDegreeOfParallelism == 1, "_wgNearby and _wgSteerNearby are shared by every NPC, so steering has to stay on one thread."); // WOLFGATE(Performance)
         _activeSteeringCount = 0;
 
         Parallel.For(0, index, options, i =>
@@ -443,7 +445,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         // Avoid static objects like walls
-        CollisionAvoidance(uid, offsetRot, worldPos, agentRadius, layer, mask, xform, danger);
+        CollisionAvoidance(uid, steering, offsetRot, worldPos, agentRadius, layer, mask, xform, danger); // WOLFGATE(Performance): steering keeps the bodies near
         DebugTools.Assert(!float.IsNaN(danger[0]));
 
         Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
@@ -495,6 +497,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // If we're in range then just beeline them; this can avoid stutter stepping and is an easy way to look nicer.
         if (steering.Pathfind || targetDistance < steering.RepathRange)
             return;
+
+        // WOLFGATE(NpcNav) START: a path that ends on the tile it starts on was asked for again every tick, and the NPC never moved
+        if (WgPathEndsHere(uid, steering, xform))
+            return;
+        // WOLFGATE END
 
         // Short-circuit with no path.
         var targetPoly = _pathfindingSystem.GetPoly(steering.Coordinates);

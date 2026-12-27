@@ -1,0 +1,39 @@
+- type: entity
+  id: WGActionScratchToken
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 3
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/file-signature.svg.192dpi.png
+    event: !type:WGScratchTokenActionEvent
+
+# It has no price, no stack and no material, so no machine gives anything for it.
+- type: entity
+  parent: BaseItem
+  id: WGOwedToken
+  name: owed token
+  description: A scrap of steel with claw marks on it. Someone owes a favour to whoever holds it.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/coins.rsi
+    state: coin_iron
+    color: "#c9b27c"
+  - type: Item
+    size: Tiny
+  - type: WGOwedToken
+
+- type: entity
+  parent: WGOwedToken
+  id: WGOwedTokenBitten
+  name: bitten token
+  description: A scrap of steel with claw marks on it, bitten in half. The debt is paid.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/coins.rsi
+    state: coin_iron
+    color: "#6b6350"
+  - type: WGOwedToken
+    settled: true

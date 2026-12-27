@@ -210,6 +210,19 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Items/Toys/mousesqueek.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/hampter.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/hampter.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.04"
+  # WOLFGATE END
 
 - type: entity
   parent: PlushieBee
@@ -244,6 +257,19 @@
   components:
   - type: Sprite
     state: plushie_nuke
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/nukie.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/nukie.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.03"
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -254,6 +280,19 @@
   - type: Sprite
     state: plushie_rouny
   - type: Rotatable
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/rouny.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/rouny.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.03"
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -267,6 +306,10 @@
     radius: 1.5
     energy: 2
     netsync: false
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/lamp.rsi
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -299,6 +342,15 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Voice/Arachnid/arachnid_laugh.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/arachnid.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/arachnid.rsi
+    slots:
+    - HEAD
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -583,6 +635,19 @@
             - LowImpassable
     - type: CollisionWake
       enabled: false
+    # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+    - type: Item
+      sprite: Objects/Fun/Plushies/diona.rsi
+    - type: Clothing
+      quickEquip: false
+      sprite: Objects/Fun/Plushies/diona.rsi
+      slots:
+      - HEAD
+      clothingVisuals:
+        head:
+        - state: equipped-HELMET
+          offset: "0, 0.09"
+    # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -660,8 +725,16 @@
   components:
   - type: Item
     size: Normal
+    sprite: Objects/Fun/Plushies/ratvar.rsi # WOLFGATE(ToySprites): in-hand sprites from upstream
   - type: Sprite
     state: plushie_ratvar
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/ratvar.rsi
+    slots:
+    - neck
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -671,8 +744,16 @@
   components:
   - type: Item
     size: Normal
+    sprite: Objects/Fun/Plushies/narsie.rsi # WOLFGATE(ToySprites): in-hand sprites from upstream
   - type: Sprite
     state: narplush
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/narsie.rsi
+    slots:
+    - neck
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -724,6 +805,15 @@
   components:
   - type: Sprite
     state: magicplush
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/carp.rsi
+    inhandVisuals:
+      left:
+      - state: magicarpplush-inhand-left
+      right:
+      - state: magicarpplush-inhand-right
+  # WOLFGATE END
 
 - type: entity
   parent: PlushieCarp
@@ -755,6 +845,15 @@
   components:
   - type: Sprite
     state: holoplush
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/carp.rsi
+    inhandVisuals:
+      left:
+      - state: holocarpplush-inhand-left
+      right:
+      - state: holocarpplush-inhand-right
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -780,6 +879,15 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Voice/Slime/slime_squish.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/slime.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/slime.rsi
+    slots:
+    - HEAD
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -812,6 +920,15 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Items/Toys/rattle.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/snake.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/snake.rsi
+    slots:
+    - neck
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -850,6 +967,10 @@
     equippedPrefix: mouse
     slots:
     - HEAD
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/toy_mouse.rsi
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -921,6 +1042,19 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Voice/Vox/shriek1.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/vox.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/vox.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.09"
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -930,6 +1064,19 @@
   components:
   - type: Sprite
     state: plushie_atmosian
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/atmosian.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/atmosian.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.04"
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -939,6 +1086,7 @@
   components:
   - type: Item
     size: Normal
+    sprite: Objects/Fun/Plushies/xeno.rsi # WOLFGATE(ToySprites): in-hand sprites from upstream
   - type: Sprite
     state: plushie_xeno
   - type: EmitSoundOnUse
@@ -964,6 +1112,17 @@
     wideAnimationRotation: 180
     soundHit:
       path: /Audio/Weapons/Xeno/alien_spitacid.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/xeno.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.03"
+  # WOLFGATE END
 - type: entity
   parent: BasePlushie
   id: PlushiePenguin
@@ -972,6 +1131,15 @@
   components:
   - type: Sprite
     state: plushie_penguin
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/penguin.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/penguin.rsi
+    slots:
+    - HEAD
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -1003,6 +1171,15 @@
   - type: EmitSoundOnTrigger
     sound:
       path: /Audio/Voice/Human/malescream_5.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/human.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/human.rsi
+    slots:
+    - HEAD
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -1034,6 +1211,15 @@
     requiresSpecialDigestion: true
     useSound:
       path: /Audio/Voice/Moth/moth_chitter.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/Plushies/moth.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/Plushies/moth.rsi
+    slots:
+    - HEAD
+  # WOLFGATE END
 
 ## Cheapo Figurines
 
@@ -1063,6 +1249,19 @@
   components:
   - type: Sprite
     state: AI
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/AI.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/AI.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.06"
+  # WOLFGATE END
 
 - type: entity
   parent: BaseFigurineCheapo
@@ -1095,6 +1294,19 @@
       params:
         volume: -5
         maxDistance: 10
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/toy_nuke.rsi
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/toy_nuke.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.12"
+  # WOLFGATE END
 
 - type: entity
   parent: BasePlushie
@@ -1104,6 +1316,7 @@
   components:
   - type: Item
     size: Tiny
+    sprite: Objects/Fun/toy_ian.rsi # WOLFGATE(ToySprites): in-hand sprites from upstream
   - type: Sprite
     state: ian
   - type: EmitSoundOnUse
@@ -1128,6 +1341,17 @@
     requiresSpecialDigestion: true
     useSound:
       path: /Audio/Items/Toys/ian.ogg
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/toy_ian.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.06"
+  # WOLFGATE END
 
 ## Toyweapons
 
@@ -1231,15 +1455,7 @@
   name: cap gun
   suffix: Fake
   description: Looks almost like the real thing! Ages 8 and up.
-  components:
-  - type: RevolverAmmoProvider
-    whitelist:
-      tags:
-        - CartridgeCap
-        - SpeedLoaderCap
-        - Cartridge357_magnumFMJ
-        - SpeedLoader357_magnumFMJ
-    proto: Cartridge357_magnumFMJ # WOLFGATE(Weapons): armor-piercing rounds were removed
+  # WOLFGATE: takes and holds caps only, like the plain cap gun
 
 - type: entity
   parent: BaseItem
@@ -1392,8 +1608,16 @@
     falloffPower: 2.6
   - type: Item
     size: Normal
-    sprite: Objects/Fun/toys.rsi
-    heldPrefix: singularitytoy
+    # WOLFGATE(ToySprites) START: in-hand sprites from upstream
+    sprite: Objects/Fun/toy_singularity.rsi
+    inhandVisuals:
+      left:
+      - state: singu-inhand-left
+        shader: unshaded
+      right:
+      - state: singu-inhand-right
+        shader: unshaded
+    # WOLFGATE END
 
 - type: entity
   parent: BaseItem
@@ -1550,6 +1774,25 @@
     available:
       - enum.DamageStateVisualLayers.Base:
           base: Sixteen
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Clothing
+    quickEquip: false
+    sprite: Objects/Fun/pequeno.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-body
+      - state: equipped-HELMET-vis
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left-body
+      - state: inhand-left-vis
+      right:
+      - state: inhand-right-body
+      - state: inhand-right-vis
+  # WOLFGATE END
 
 - type: entity
   parent: BaseItem
@@ -1601,6 +1844,10 @@
     tags:
     - ClownRecorder
     - Payload
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/clownrecorder.rsi
+  # WOLFGATE END
 
 - type: entity
   parent: BaseItem
@@ -1860,3 +2107,7 @@
   - type: PhysicalComposition
     materialComposition:
       Plastic: 25
+  # WOLFGATE(ToySprites) START: worn and in-hand sprites from upstream
+  - type: Item
+    sprite: Objects/Fun/rubber_chicken.rsi
+  # WOLFGATE END

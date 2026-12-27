@@ -123,9 +123,18 @@ public sealed partial class InteractionPopupSystem : EntitySystem
             RaiseLocalEvent(target, ref ev);
         }
 
-        if (!string.IsNullOrEmpty(component.MessagePerceivedByOthers))
+        // WOLFGATE(ExtraInteractions) START: a friendly pat follows the body part picked on the damage doll
+        string? othersString = component.MessagePerceivedByOthers;
+        if (component.SuccessChance >= 1f && AimedPat(user, uid) is { } pat)
         {
-            var msgOthers = Loc.GetString(component.MessagePerceivedByOthers,
+            msg = Loc.GetString(pat.Own, ("target", Identity.Entity(uid, EntityManager)));
+            othersString = pat.Others;
+        }
+
+        if (!string.IsNullOrEmpty(othersString))
+        {
+            var msgOthers = Loc.GetString(othersString,
+            // WOLFGATE END
                 ("user", Identity.Entity(user, EntityManager)), ("target", Identity.Entity(uid, EntityManager)));
             _popupSystem.PopupEntity(msgOthers, uid, Filter.PvsExcept(user, entityManager: EntityManager), true);
         }

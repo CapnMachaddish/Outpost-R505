@@ -149,7 +149,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
     }
 
     /// <summary>The limb a body has at a place. A lost limb of a custom body leaves its place empty.</summary>
-    private (EntityUid Id, BodyPartComponent Component)? FindLimb(Entity<BodyComponent> body, WGAugmentPlace place)
+    public (EntityUid Id, BodyPartComponent Component)? FindLimb(Entity<BodyComponent> body, WGAugmentPlace place)
     {
         if (WGAugmentLayout.Limb(place.Slot) is not { } limb)
             return null;
@@ -245,14 +245,13 @@ public sealed partial class WGAugmentSystem : EntitySystem
             if (comp.ToHumanoidLayers() is not { } layer)
                 continue;
 
-            var under = humanoid == null ? null : WGAugmentRules.Underlying(humanoid, layer, _proto);
-            if (WGAugmentRules.Sprite(style, layer, digitigrade, under, _proto) is not { } sprite)
+            if (WGAugmentRules.Look(style, layer, digitigrade, humanoid, _proto) is not { } look)
                 continue;
 
             var appearance = EnsureComp<BodyPartAppearanceComponent>(part);
             appearance.Type = layer;
-            appearance.ID = sprite;
-            appearance.Color = null;
+            appearance.ID = look.Id;
+            appearance.Color = look.Color;
             Dirty(part, appearance);
         }
     }

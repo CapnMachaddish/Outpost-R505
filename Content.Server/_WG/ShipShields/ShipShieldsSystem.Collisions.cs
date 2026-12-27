@@ -96,6 +96,9 @@ public sealed partial class ShipShieldsSystem
     /// <summary>Stops protection immediately when a collision consumes the remaining operating capacity.</summary>
     private void ExhaustWolfgateCollisionShield(EntityUid grid, EntityUid source, ShipShieldEmitterComponent emitter)
     {
+        if (HoldWolfgatePeaceShield(source, emitter))
+            return;
+
         emitter.Recharging = true;
         // A ship generator always waits out an overload; its recharge mode ends as soon as it cools a little.
         if (emitter.Damage >= emitter.DamageLimit || HasComp<WGShipShieldCostComponent>(source))

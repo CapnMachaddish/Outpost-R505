@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Synthetics;
 using Content.Server._EinsteinEngines.Silicon.WeldingHealing;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._Onyx.Wounds;
@@ -234,6 +235,9 @@ public sealed partial class WeldingHealableSystem
         if (healing.FuelCost > 0 && TryComp(tool, out WelderComponent? spender) &&
             _solutionContainer.TryGetSolution(tool, spender.FuelSolutionName, out var solution))
             _solutionContainer.RemoveReagent(solution.Value, spender.FuelReagent, healing.FuelCost);
+
+        var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Mended, part);
+        RaiseLocalEvent(body, ref repaired);
         return true;
     }
 }

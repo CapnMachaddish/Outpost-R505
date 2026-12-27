@@ -26,6 +26,12 @@ public partial interface IServerDbManager
     /// <param name="notify">Whether the player is to be told.</param>
     Task<Guid?> SetFeedbackStatusAsync(int id, string status, string? message, bool notify, CancellationToken cancel = default);
 
+    /// <summary>
+    /// Marks a player's own report withdrawn, with the reason, the time and the status it had under <c>withdrawn</c> in its
+    /// context. False when they have no such report or it can't be withdrawn any more.
+    /// </summary>
+    Task<bool> WithdrawFeedbackReportAsync(Guid userId, int id, string? reason, CancellationToken cancel = default);
+
     /// <summary>Notes that the player has seen the status of these reports of theirs.</summary>
     Task MarkFeedbackSeenAsync(Guid userId, int[] ids, CancellationToken cancel = default);
 }
@@ -54,6 +60,12 @@ public sealed partial class ServerDbManager
     {
         DbWriteOpsMetric.Inc();
         return RunDbCommand(() => _db.SetFeedbackStatusAsync(id, status, message, notify, cancel));
+    }
+
+    public Task<bool> WithdrawFeedbackReportAsync(Guid userId, int id, string? reason, CancellationToken cancel = default)
+    {
+        DbWriteOpsMetric.Inc();
+        return RunDbCommand(() => _db.WithdrawFeedbackReportAsync(userId, id, reason, cancel));
     }
 
     public Task MarkFeedbackSeenAsync(Guid userId, int[] ids, CancellationToken cancel = default)

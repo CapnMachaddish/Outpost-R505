@@ -221,6 +221,8 @@
                 <RichTextLabel Name="WarningLabel" StyleClasses="CreatorWarning" />
             </BoxContainer>
         </PanelContainer>
+        <!-- WOLFGATE(Intimacy): independently coloured NSFW tab -->
+        <WrapContainer Name="CreatorTabStrip" SeparationOverride="3" CrossSeparationOverride="3" HorizontalExpand="True" />
         <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="CreatorTabs">
             <!-- Species -->
             <BoxContainer Orientation="Vertical">
@@ -280,6 +282,8 @@
                                     <Label Text="{Loc 'wg-creator-body'}" StyleClasses="CreatorHeading" />
                                     <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
                                     <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" />
+                                    <!-- WOLFGATE(InnateOrgans): opens the studio on the organs (HumanoidProfileEditor.InnateOrgans.cs) -->
+                                    <Button Name="InnateOrgansButton" ToolTip="{Loc 'wg-organ-creator-tooltip'}" />
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-height-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
                                         <!-- WOLFGATE(CharacterSize): the body canvas and height determine the slider range -->
@@ -297,6 +301,14 @@
                                         <LineEdit Name="WidthPercent" MinWidth="44" VerticalAlignment="Center" />
                                         <Label Text="%" VAlign="Center" />
                                         <Button Name="WidthResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
+                                    </BoxContainer>
+                                    <!-- WOLFGATE(CharacterSize): how heavy the body is for its size (HumanoidProfileEditor.SizePercent.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-size-density-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
+                                        <Slider Name="DensitySlider" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" ToolTip="{Loc 'wg-size-density-tooltip'}" />
+                                        <LineEdit Name="DensityPercent" MinWidth="44" VerticalAlignment="Center" />
+                                        <Label Text="%" VAlign="Center" />
+                                        <Button Name="DensityResetButton" Text="{Loc 'humanoid-profile-editor-reset-button'}" StyleClasses="LinkButton" />
                                     </BoxContainer>
                                     <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" StyleClasses="CreatorFieldLabel" Margin="0 6 0 0" />
                                     <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
@@ -430,7 +442,7 @@
                     </BoxContainer>
                 </ScrollContainer>
             </BoxContainer>
-            <!-- WOLFGATE(Genitals): anatomy tab (xmlns:wgg), appended last so tabs 0-5 keep their indices -->
+            <!-- WOLFGATE(Genitals): the NSFW tab hosts the anatomy editor (xmlns:wgg) -->
             <BoxContainer Name="GenitalsTab" Orientation="Vertical" Margin="8">
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <wgg:WolfgateGenitalEditor Name="GenitalEditor" HorizontalExpand="True" />

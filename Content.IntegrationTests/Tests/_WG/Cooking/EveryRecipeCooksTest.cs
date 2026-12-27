@@ -72,7 +72,7 @@ public sealed class EveryRecipeCooksTest
             return new EntityCoordinates(map.Grid, index * 4 + 0.5f, 0.5f);
         }
 
-        // Our own cookware that stands in for kitchen ware: the kitchen's prototype, and what does for it.
+        // What of ours stands in for a kitchen ingredient or kitchen ware: the kitchen's prototype, and what does for it.
         var standIns = new Dictionary<string, string>();
         foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
         {
@@ -118,7 +118,9 @@ public sealed class EveryRecipeCooksTest
                 return null;
             }
 
-            var made = cooking.Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook);
+            // Two fish fillets are also the board's own sashimi, so a stand-in's dish is asked for by name, as the window does.
+            var made = cooking.Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook,
+                withStandIns ? recipe.ID : null, withStandIns);
             if (made == null)
                 failures.Add($"{recipe.ID}: its ingredients made nothing on the board.");
             return made;
@@ -141,7 +143,7 @@ public sealed class EveryRecipeCooksTest
                 var hearth = entMan.SpawnAttachedTo(hearthId, spot);
                 power.SetNeedsPower(hearth, false);
 
-                // A wooden bowl, a platter or a cup does for the kitchen's own in the same recipe.
+                // A wooden bowl, a platter or a cup does for the kitchen's own in the same recipe, and a fish fillet for carp.
                 if (recipe.IngredientsSolids.Keys.Any(standIns.ContainsKey) && Prepare(recipe, spot, out var stood, true) is { } same)
                 {
                     var right = (recipe.RecipeType & (int) MicrowaveRecipeType.Assembler) != 0

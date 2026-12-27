@@ -20,7 +20,7 @@
   1. Answer the query. An ADS ship hails every ship inside its exclusion zone and asks whether it is a threat. Answer NO and it leaves you alone. Answer YES, or fire on any ADS ship, and its guns turn on you. A ship that does not answer is asked again a few minutes later.
   2. A ship that lingers in ADS space has an interdictor sent to query it. It holds beside you, asks, and flies on.
   3. To break a node, put its Nebula out of the fight. Its cells go free, its sentinels lose their anchor and the bounty is paid to those who hit it.
-  4. Sentinels and sweeps are single Wyrm hulls, well crewed and armoured but alone. Destroying one frees the cell it died in and pays a bounty.
+  4. A sentinel is a single Wyrm. A sweep or an interdictor is a Wyrm with a Razor fighter flying escort. Destroy the Wyrm and the Razor turns for home. Destroying a sweep frees the cell it died in, and all of them pay a bounty.
   5. Stand off and let the machines and the Reavers bleed each other if you would rather not fight either.
   6. At Overrun the ADS wakes a Wyvern [color=#9B4DFF]dreadnought[/color] that hunts the Reavers' strongholds; destroy it and the ADS goes dormant for the rest of the round.
 

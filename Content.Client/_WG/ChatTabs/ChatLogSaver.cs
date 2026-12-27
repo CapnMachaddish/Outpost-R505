@@ -7,6 +7,7 @@ using Content.Client._WG.ChatFormatting;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._WG.ChatFormatting;
 using Content.Shared.Chat;
+using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
@@ -23,7 +24,7 @@ public static class ChatLogSaver
     /// </summary>
     public static async Task SaveChatLogAsync(Stream stream, ChatUIController controller, ChatTab tab)
     {
-        var channels = tab.Channels;
+        var tabs = IoCManager.Resolve<IUserInterfaceManager>().GetUIController<ChatTabsUIController>();
         var cfg = IoCManager.Resolve<IConfigurationManager>();
         var styled = cfg.GetCVar(WGChatStyleCVars.Shown) != (int) WGChatStyleMode.Off;
         var contrast = WGChatContrast.RatioFor(cfg.GetCVar(WGChatStyleCVars.Brightness));
@@ -49,7 +50,7 @@ public static class ChatLogSaver
 
         foreach (var (_, msg) in controller.History)
         {
-            if ((msg.Channel & channels) == 0)
+            if (!tabs.Shows(tab, msg))
                 continue;
 
             var color = msg.MessageColorOverride ?? msg.Channel.TextColor();

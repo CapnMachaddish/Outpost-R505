@@ -1538,9 +1538,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,6.5
-      anchored: False
-    - type: Physics
-      bodyType: Dynamic
   - uid: 27
     components:
     - type: MetaData
@@ -1706,9 +1703,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,6.5
-      anchored: False
-    - type: Physics
-      bodyType: Dynamic
   - uid: 49
     components:
     - type: Transform
@@ -4129,7 +4123,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,3.5
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 510
     components:
@@ -4705,9 +4699,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.5,6.5
-      anchored: False
-    - type: Physics
-      bodyType: Dynamic
     - type: DeviceNetwork
       deviceLists:
       - 9

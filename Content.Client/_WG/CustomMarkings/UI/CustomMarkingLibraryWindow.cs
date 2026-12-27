@@ -215,7 +215,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         // imported character.
         foreach (var marking in _worn)
         {
-            if (!offered.Any(entry => entry.Hash == marking.Hash && entry.Placement == marking.Placement))
+            if (!offered.Any(entry => entry.ToWorn() == marking))
                 _rows.AddChild(StrayRow(marking, full));
         }
     }
@@ -223,7 +223,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
     /// <param name="slot">The slot of the character being edited, which a marking is narrowed to.</param>
     private Control EntryRow(CustomMarkingEntry entry, int? slot)
     {
-        var marking = new CustomMarking(entry.Hash, entry.Placement);
+        var marking = entry.ToWorn();
         var worn = _worn.Contains(marking);
         var loaded = _system.TryGetArt(entry.Hash, out var rsi);
 
@@ -289,7 +289,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         var placement = Loc.GetString(CustomMarkingPlacementNames.Name(entry.Placement));
         var subtitle = Loc.GetString(entry.Slot == null ? "wg-custom-marking-library-subtitle-all" : "wg-custom-marking-library-subtitle-character",
             ("placement", placement));
-        return Row(rsi, entry.Hash, entry.Name, entry.Placement, subtitle, wear, shared, edit, export, delete);
+        return Row(rsi, marking, entry.Name, subtitle, wear, shared, edit, export, delete);
     }
 
     /// <param name="full">Why the library can't take the marking, or null when it can.</param>
@@ -306,12 +306,12 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         keep.OnPressed += _ =>
         {
             if (ReadArt(marking.Hash) is { } art)
-                _system.Save(0, string.Empty, marking.Placement, art, _slot());
+                _system.Save(0, string.Empty, marking.Placement, art, _slot(), marking.Sides);
         };
 
         var subtitle = Loc.GetString("wg-custom-marking-library-stray-subtitle",
             ("placement", Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement))));
-        return Row(rsi, marking.Hash, Loc.GetString("wg-custom-marking-default-name"), marking.Placement, subtitle, takeOff, keep);
+        return Row(rsi, marking, Loc.GetString("wg-custom-marking-default-name"), subtitle, takeOff, keep);
     }
 
     /// <summary>Enables a button with its tooltip, or disables it with the reason why under the tooltip.</summary>
@@ -325,14 +325,14 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
     /// A row: the marking on the character from each side, as it will look, its name, a line under it, and its
     /// actions.
     /// </summary>
-    private Control Row(RSI? rsi, string hash, string name, CustomMarkingPlacement placement, string subtitle, params BaseButton[] actions)
+    private Control Row(RSI? rsi, CustomMarking marking, string name, string subtitle, params BaseButton[] actions)
     {
         RSI.State? state = null;
         rsi?.TryGetState(CustomMarkingResources.State, out state);
 
         byte[]? erase = null;
         if (rsi != null && _system.EraseEnabled)
-            _system.TryGetErase(hash, out erase);
+            _system.TryGetErase(marking.Hash, out erase);
 
         var thumbnails = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 2 };
         for (var facing = 0; facing < CustomMarkingRules.Facings; facing++)
@@ -342,7 +342,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
                 ArtState = state,
                 Facing = facing,
                 Body = _doll,
-                Placement = placement,
+                Placement = marking.PlacementAt(facing),
                 Erase = erase,
             });
         }

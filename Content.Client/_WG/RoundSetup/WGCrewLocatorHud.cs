@@ -6,7 +6,10 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._WG.RoundSetup;
 
-/// <summary>An alert-sized compass in the status column pointing to the crew leader.</summary>
+/// <summary>
+/// An alert-sized compass in the status column pointing to the crew leader or whoever the player picked, or showing
+/// "?" when it can't point there. Clicking it opens the picker (#1302).
+/// </summary>
 public sealed class WGCrewLocatorHud : PanelContainer
 {
     private static readonly Color Tracking = Color.FromHex("#70DCC8");
@@ -20,6 +23,18 @@ public sealed class WGCrewLocatorHud : PanelContainer
         MouseFilter = MouseFilterMode.Ignore,
     };
 
+    private readonly Label _unknown = new()
+    {
+        Text = "?",
+        HorizontalAlignment = HAlignment.Center,
+        VerticalAlignment = VAlignment.Center,
+        MouseFilter = MouseFilterMode.Ignore,
+        Visible = false,
+    };
+
+    /// <summary>Raised when the player clicks the compass to pick whom it points at.</summary>
+    public event Action? OnPicked;
+
     public WGCrewLocatorHud()
     {
         Name = "CrewLocator";
@@ -31,9 +46,19 @@ public sealed class WGCrewLocatorHud : PanelContainer
             BackgroundColor = Color.FromHex("#0E1B20CC"), BorderColor = Color.FromHex("#2E4A50"),
             BorderThickness = new Thickness(2), ContentMarginBottomOverride = 1,
         };
-        _label.Text = Loc.GetString("wg-round-setup-locator-label");
         AddChild(_arrow);
+        AddChild(_unknown);
         AddChild(_label);
+    }
+
+    protected override void KeyBindDown(GUIBoundKeyEventArgs args)
+    {
+        base.KeyBindDown(args);
+        if (args.Function != Robust.Shared.Input.EngineKeyFunctions.UIClick)
+            return;
+
+        args.Handle();
+        OnPicked?.Invoke();
     }
 
     /// <summary>Updates the arrow, colour and tooltip without rebuilding the control.</summary>
@@ -48,12 +73,21 @@ public sealed class WGCrewLocatorHud : PanelContainer
             WGCrewLeaderStatus.Tracking => null,
             _ => "wg-round-setup-locator-unavailable",
         };
-        var radio = Loc.GetString("wg-round-setup-locator-radio");
-        ToolTip = status == null ? $"{name}\n{radio}" : $"{name}\n{Loc.GetString(status)}\n{radio}";
+        var hint = Loc.GetString("wg-round-setup-track-hint");
+        if (signal.InCrew)
+            hint = $"{Loc.GetString("wg-round-setup-locator-radio")}\n{hint}";
+        ToolTip = status == null ? $"{name}\n{hint}" : $"{name}\n{Loc.GetString(status)}\n{hint}";
+        var label = Loc.GetString(signal.AtLeader ? "wg-round-setup-locator-label" : "wg-round-setup-locator-label-other");
+        if (_label.Text != label)
+            _label.Text = label;
         _arrow.Direction = direction;
+        var unknown = direction == null && signal.Status != WGCrewLeaderStatus.Self;
+        _arrow.Visible = !unknown;
+        _unknown.Visible = unknown;
         var color = signal.Status == WGCrewLeaderStatus.Down ? Down : Tracking;
         _arrow.Modulate = color;
         _label.FontColorOverride = color;
+        _unknown.FontColorOverride = color;
     }
 
     private sealed class CrewArrow : Control

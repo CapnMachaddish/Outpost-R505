@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._WG.Bench;
 using Content.Server.Database;
 using Content.Shared._NF.Bank.Events;
+using Content.Shared._WG.BankLedger;
 using Robust.Shared.Network;
 
 namespace Content.Server._NF.Bank;
@@ -28,6 +30,9 @@ public sealed partial class BankSystem
 
     internal bool ViperPaymentPending(NetUserId user) => _saving.ContainsKey(user);
 
+    /// <summary>How many payments were started, so a read of a stored profile can tell whether one came between.</summary>
+    internal int ViperPaymentsStarted { get; private set; }
+
     internal Task? PendingViperPayment(NetUserId user) => _saving.GetValueOrDefault(user);
 
     /// <summary>Publish a batch only after all of its balances have been committed.</summary>
@@ -36,6 +41,7 @@ public sealed partial class BankSystem
         if (payments.Any(p => ViperPaymentPending(p.User)) || !WGVgPayment.Balanced(payments))
             return false;
 
+        ViperPaymentsStarted++;
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         foreach (var payment in payments)
             _saving[payment.User] = done.Task;
@@ -61,9 +67,14 @@ public sealed partial class BankSystem
                 try
                 {
                     if (payment.FromSavings)
+                    {
                         _coins.ReleaseSavings(payment.User, paid: true);
-                    else
-                        _prefsManager.ApplyViperBalance(payment);
+                        continue;
+                    }
+
+                    _prefsManager.ApplyViperBalance(payment);
+                    WgLedger(payment.User.UserId, payment.Slot, payment.Delta, payment.Balance,
+                        (WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-vnet")));
                 }
                 catch (Exception e)
                 {
@@ -75,8 +86,13 @@ public sealed partial class BankSystem
             {
                 try
                 {
-                    if (payment.FromSavings || !_playerManager.TryGetSessionById(payment.User, out var session)
-                        || !_prefsManager.TryGetCachedPreferences(payment.User, out var prefs)
+                    if (payment.FromSavings || !_playerManager.TryGetSessionById(payment.User, out var session))
+                        continue;
+
+                    if (payment.Delta > 0)
+                        RaiseLocalEvent(new WGBankGainEvent(session, payment.Delta));
+
+                    if (!_prefsManager.TryGetCachedPreferences(payment.User, out var prefs)
                         || prefs.SelectedCharacterIndex != payment.Slot)
                         continue;
 

@@ -3,6 +3,7 @@ using Content.Server._NF.Bank;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._NF.Bank.BUI;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.BulkCargo;
 using Content.Shared.Database;
 using Content.Shared.VendingMachines;
@@ -130,7 +131,11 @@ public sealed partial class WGCargoBulkOrderSystem
             return null;
         }
 
-        if (!_bank.TryBankWithdraw(buyer, priced.Total))
+        bool withdrawn;
+        using (_ledger.Reason(WGBankLedgerKind.Purchase, Loc.GetString("wg-bank-ledger-note-bulk-order")))
+            withdrawn = _bank.TryBankWithdraw(buyer, priced.Total);
+
+        if (!withdrawn)
         {
             error = "wg-bulk-error-funds";
             return null;
@@ -199,7 +204,7 @@ public sealed partial class WGCargoBulkOrderSystem
         orders.Add(id);
 
         _admin.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(buyer):buyer} bulk ordered {priced.Crates} crates from {ToPrettyString(vendor):vendor} for {priced.Total} spesos to zone {hold.Zone}");
+            $"{ToPrettyString(buyer):buyer} bulk ordered {priced.Crates} crates from {ToPrettyString(vendor):vendor} for {priced.Total} thalers to zone {hold.Zone}");
 
         return id;
     }
@@ -218,6 +223,7 @@ public sealed partial class WGCargoBulkOrderSystem
             return false;
 
         var refund = order.Refund;
+        using var ledgerReason = RefundReason();
         if (refund > 0 && !_bank.TryBankDeposit(order.Buyer, refund, tax: false))
             return false;
 
@@ -229,7 +235,10 @@ public sealed partial class WGCargoBulkOrderSystem
     private void Rollback(EntityUid buyer, int paid, EntityUid grid, List<(string Good, int Quantity)> taken)
     {
         if (paid > 0)
-            _bank.TryBankDeposit(buyer, paid, tax: false);
+        {
+            using (RefundReason())
+                _bank.TryBankDeposit(buyer, paid, tax: false);
+        }
 
         if (TerminatingOrDeleted(grid))
             return;

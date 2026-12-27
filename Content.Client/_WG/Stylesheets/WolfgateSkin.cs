@@ -38,6 +38,18 @@ public sealed class WolfgateSkin
     public required Color Caution { get; init; }
     public required Color Danger { get; init; }
 
+    /// <summary>New technology bolted onto the skin's old casing: selections and live data. Never the casing itself.</summary>
+    public required Color NewEra { get; init; }
+    /// <summary>The glass new technology is made of, behind <see cref="NewEra"/>.</summary>
+    public required Color NewEraGlass { get; init; }
+    /// <summary>What only staff see, such as usernames.</summary>
+    public required Color Staff { get; init; }
+    /// <summary>
+    /// Seven hues from red to violet that tell kinds of thing apart: washed out on old equipment, neon on new. Each can be
+    /// read as text on the skin's glass. Give the kind an icon or a word as well.
+    /// </summary>
+    public required Color[] Spectrum { get; init; }
+
     public required Color ButtonDefault { get; init; }
     public required Color ButtonHovered { get; init; }
     public required Color ButtonPressed { get; init; }
@@ -105,6 +117,14 @@ public static class WolfgateSkins
         Good = Color.FromHex("#3CE39B"),
         Caution = Color.FromHex("#FFB547"),
         Danger = Color.FromHex("#FF4D5E"),
+        NewEra = Color.FromHex("#46D7FF"),
+        NewEraGlass = Color.FromHex("#0E2632"),
+        Staff = Color.FromHex("#FFD778"),
+        Spectrum = new[]
+        {
+            Color.FromHex("#FF7A86"), Color.FromHex("#FFA45C"), Color.FromHex("#FFE066"), Color.FromHex("#62E6A2"),
+            Color.FromHex("#4FE0D8"), Color.FromHex("#7FA6FF"), Color.FromHex("#C79BFF"),
+        },
 
         ButtonDefault = Color.FromHex("#182330"),
         ButtonHovered = Color.FromHex("#2A4157"),
@@ -157,6 +177,14 @@ public static class WolfgateSkins
         Good = Color.FromHex("#A6C85A"),
         Caution = Color.FromHex("#F2C14E"),
         Danger = Color.FromHex("#E0645A"),
+        NewEra = Color.FromHex("#6FD6DE"),
+        NewEraGlass = Color.FromHex("#10262B"),
+        Staff = Color.FromHex("#E8C15A"),
+        Spectrum = new[]
+        {
+            Color.FromHex("#F28B82"), Color.FromHex("#F5B87A"), Color.FromHex("#F2E27A"), Color.FromHex("#9FD98A"),
+            Color.FromHex("#7FD1D6"), Color.FromHex("#8FA8F0"), Color.FromHex("#D19AE8"),
+        },
 
         ButtonDefault = Color.FromHex("#2A2925"),
         ButtonHovered = Color.FromHex("#3D3B34"),

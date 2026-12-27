@@ -173,7 +173,7 @@ public sealed class LoadoutCatalog
             };
 
             entry.Description = !string.IsNullOrEmpty(proto.Description)
-                ? proto.Description
+                ? Localized(proto.Description)
                 : entry.Icon != null && _protoManager.TryIndex<EntityPrototype>(entry.Icon, out var entity)
                     ? entity.Description
                     : string.Empty;
@@ -230,6 +230,12 @@ public sealed class LoadoutCatalog
 
         var (bag, items) = proto.Storage.First(s => s.Value.Count == 1);
         return (items[0], bag, true, proto.Price, proto.Name, proto.Description);
+    }
+
+    /// <summary>A loadout's own description: a locale key, or the text itself in older loadouts.</summary>
+    private static string Localized(string text)
+    {
+        return IoCManager.Resolve<ILocalizationManager>().TryGetString(text, out var localized) ? localized : text;
     }
 
     /// <summary>A lock reason can come back empty or as a bare locale key; neither tells the player anything.</summary>

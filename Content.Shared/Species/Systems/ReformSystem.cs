@@ -1,4 +1,5 @@
 using Content.Shared.Species.Components;
+using Content.Shared._WG.RaceDiona; // WOLFGATE(RaceDiona)
 using Content.Shared.Actions;
 using Content.Shared._NF.Bank.Components; // Frontier
 using Content.Shared.DoAfter;
@@ -62,6 +63,17 @@ public sealed partial class ReformSystem : EntitySystem
 
     private void OnReform(EntityUid uid, ReformComponent comp, ReformEvent args)
     {
+        // WOLFGATE(RaceDiona) START: a nymph of a split Diona may be told to fetch the others first
+        // Only the server knows which body a nymph came from.
+        if (_netMan.IsClient && HasComp<WGGestaltNymphComponent>(uid))
+            return;
+
+        var attempt = new WGReformAttemptEvent(TimeSpan.FromSeconds(comp.ReformTime));
+        RaiseLocalEvent(uid, ref attempt);
+        if (attempt.Cancelled)
+            return;
+        // WOLFGATE END
+
         // Stun them when they use the action for the amount of reform time.
         if (comp.ShouldStun)
             _stunSystem.TryStun(uid, TimeSpan.FromSeconds(comp.ReformTime), true);
@@ -92,7 +104,14 @@ public sealed partial class ReformSystem : EntitySystem
 
         // Spawn a new entity
         // This is, to an extent, taken from polymorph. I don't use polymorph for various reasons- most notably that this is permanent.
-        var child = Spawn(comp.ReformPrototype, Transform(uid).Coordinates);
+        // WOLFGATE(RaceDiona) START: with its own nymphs beside it, a Diona gets its own body back
+        var reform = new WGReformEvent();
+        RaiseLocalEvent(uid, ref reform);
+        if (reform.Cancelled)
+            return;
+
+        var child = reform.Body ?? Spawn(comp.ReformPrototype, Transform(uid).Coordinates);
+        // WOLFGATE END
 
         // This transfers the mind to the new entity
         if (_mindSystem.TryGetMind(uid, out var mindId, out var mind))

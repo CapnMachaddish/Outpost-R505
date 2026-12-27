@@ -39,7 +39,7 @@ public sealed class SmeltingValueTest
                     var input = Value(recipe.Materials);
                     var output = Value(recipe.MaterialResult);
                     Assert.That(output, Is.GreaterThanOrEqualTo(input * MinimumGain),
-                        $"{recipe.ID} turns {input:0.##} spesos of ore into only {output:0.##} spesos of material.");
+                        $"{recipe.ID} turns {input:0.##} thalers of ore into only {output:0.##} thalers of material.");
                 }
             });
 

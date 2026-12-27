@@ -39,6 +39,7 @@ public sealed partial class WGLatticeSystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>Furthest a station is pushed out along its bearing to find clear space, in metres.</summary>
     private const float StationNudge = 600f;
@@ -277,6 +278,7 @@ public sealed partial class WGLatticeSystem
     private void OnShieldMapInit(Entity<WGLatticeAnchorShieldComponent> ent, ref MapInitEvent args)
     {
         RemComp<AnchorableComponent>(ent);
+        _lazyParts.Make(ent);
         RemComp<MachineComponent>(ent);
     }
 
@@ -287,20 +289,24 @@ public sealed partial class WGLatticeSystem
             return;
 
         NoteHit(grid);
+        if (CountStray(grid, args.Origin))
+            return;
+
         var attacker = args.Origin is { } origin && TryComp(origin, out TransformComponent? from) ? from.GridUid : null;
         // The direct-hit alarm goes first, so the weaker under-fire advisory can't take its cooldown.
         Provoke(grid, args.Origin);
         Strike(grid, attacker, 1f);
     }
 
-    /// <summary>A hit on anything else on the station is answered at once too.</summary>
+    /// <summary>A hit on anything else on the station is answered at once too, unless it is a stray past a fallen shield.</summary>
     private void OnPartDamaged(Entity<WGLatticeStationPartComponent> ent, ref DamageChangedEvent args)
     {
         if (!args.DamageIncreased || Transform(ent.Owner).GridUid is not { } grid)
             return;
 
         NoteHit(grid, ent.Owner);
-        Provoke(grid, args.Origin);
+        if (!CountStray(grid, args.Origin))
+            Provoke(grid, args.Origin);
     }
 
     /// <summary>A hit on the shield counts towards the limit.</summary>

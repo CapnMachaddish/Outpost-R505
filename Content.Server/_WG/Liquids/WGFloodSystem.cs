@@ -125,6 +125,7 @@ public sealed partial class WGFloodSystem : EntitySystem
     [Dependency] private WGGridSplitOriginSystem _splits = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private IGameTiming _time = default!;
+    [Dependency] private WGSeaSpillSystem _spills = default!;
 
     private static readonly Color FloodTint = Color.FromHex("#337790");
     private static readonly Vector2i[] Sides = { Vector2i.Up, Vector2i.Right, Vector2i.Down, Vector2i.Left };
@@ -350,7 +351,7 @@ public sealed partial class WGFloodSystem : EntitySystem
     public Solution? Pump(EntityUid uid, Vector2i start, FixedPoint2 amount)
     {
         var taken = Drain(uid, start, amount);
-        return taken > 0 ? new Solution(Comp<WGFloodComponent>(uid).Reagent, taken) { Temperature = 285.15f } : null;
+        return taken > 0 ? new Solution(Comp<WGFloodComponent>(uid).Reagent, taken) { Temperature = _spills.FloodWater(uid, start) } : null;
     }
 
     /// <summary>Bilge pumps discharge directly overboard without creating a chemical container.</summary>

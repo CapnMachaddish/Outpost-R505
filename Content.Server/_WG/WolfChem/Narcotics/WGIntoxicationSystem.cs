@@ -87,12 +87,16 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
 
         foreach (var profile in _profiles)
         {
-            if (!Proto.TryIndex(profile, out var proto))
+            // An adult drug stops without a word or a crash once its player no longer agrees to it.
+            if (!Proto.TryIndex(profile, out var proto) || Refuses(uid, proto))
             {
                 comp.Levels.Remove(profile);
                 comp.Fed.Remove(profile);
                 comp.Rush.Remove(profile);
                 comp.BloodSeen.Remove(profile);
+                comp.TimeAbove.Remove(profile);
+                comp.Phases.Remove(profile);
+                comp.Crashes.Remove(profile);
                 continue;
             }
 
@@ -153,7 +157,7 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
                 continue;
 
             var left = comp.Crashes[profile] - seconds;
-            if (left <= 0f || !Proto.TryIndex(profile, out var proto) || proto.Crash == null)
+            if (left <= 0f || !Proto.TryIndex(profile, out var proto) || proto.Crash == null || Refuses(uid, proto))
             {
                 comp.Crashes.Remove(profile);
                 continue;
@@ -195,6 +199,7 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
         if (level <= 0f
             || !Proto.TryIndex(profile, out var proto)
             || proto.RushGain <= 0f
+            || Refuses(uid, proto)
             || !TryComp<WGIntoxicationComponent>(uid, out var comp))
             return;
 

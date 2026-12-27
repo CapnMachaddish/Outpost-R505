@@ -4,6 +4,7 @@ using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI;
@@ -89,6 +90,8 @@ public sealed partial class HumanoidProfileEditor
         UpdateBodyRigStats();
         if (!ReferenceEquals(previous, Profile))
             ReloadPreview();
+        else
+            UpdateVisor(); // WOLFGATE(RaceProtogen): the visor of the body can be shown now
     }
 
     /// <summary>Use the same resolved body for both the slider bounds and the preview stats.</summary>
@@ -108,7 +111,7 @@ public sealed partial class HumanoidProfileEditor
         if (hash != null && rig == null)
             _bodyRigStats.ShowPending(bodies.IsMissing(hash));
         else
-            _bodyRigStats.Show(rig, BodyRigSize.Preview(rig, scale), Profile.Species.Id);
+            _bodyRigStats.Show(rig, BodyRigSize.Preview(rig, scale, Profile.Density), Profile.Species.Id, InnateOrganStats.Of(Profile, _prototypeManager, false));
     }
 
     private void OpenBodyRig()

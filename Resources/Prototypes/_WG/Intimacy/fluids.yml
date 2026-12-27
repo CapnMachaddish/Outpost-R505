@@ -1,0 +1,44 @@
+- type: reagent
+  id: WGCum
+  name: wg-intimacy-reagent-name
+  desc: wg-intimacy-reagent-desc
+  group: Biological
+  physicalDesc: reagent-physical-desc-opaque
+  color: "#F5F1DE"
+  evaporationSpeed: 0.05
+  pricePerUnit: 0
+
+- type: reagent
+  id: WGClearFluid
+  name: wg-intimacy-reagent-name
+  desc: wg-intimacy-clear-desc
+  group: Biological
+  physicalDesc: reagent-physical-desc-translucent
+  color: "#C8E6FA"
+  evaporationSpeed: 0.05
+  pricePerUnit: 0
+
+# Only on the clients of players with Bladder simulation on. BladderSystem says where.
+- type: entity
+  id: WGPrivatePuddle
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    drawdepth: Puddles
+    noRot: true
+    layers:
+    - sprite: Fluids/puddle.rsi
+      state: splat0
+
+# Nothing makes it any more, but a saved ship may still have some.
+- type: reagent
+  id: WGUrine
+  name: wg-intimacy-reagent-name
+  desc: wg-intimacy-urine-desc
+  group: Biological
+  physicalDesc: reagent-physical-desc-translucent
+  color: "#EDCA55"
+  evaporationSpeed: 0.12
+  pricePerUnit: 0

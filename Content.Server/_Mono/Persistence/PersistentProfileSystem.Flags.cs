@@ -34,8 +34,10 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         if (!TryGetProfile(uid, out var session, out var slot, out var profile) || profile.Flags.Contains(key))
             return false;
 
-        var flags = new List<string>(profile.Flags) { key };
-        SaveProfile(session, slot, profile.WithPersistentData(flags, profile.Components, profile.Items));
+        // WOLFGATE(ProfileSaves): each change is made to the lists as they are when it is saved
+        SaveProfile(session, slot, latest => latest.Flags.Contains(key)
+            ? null
+            : latest.WithPersistentData(new List<string>(latest.Flags) { key }, latest.Components, latest.Items));
         return true;
     }
 
@@ -44,11 +46,16 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         if (!TryGetProfile(uid, out var session, out var slot, out var profile))
             return false;
 
-        var flags = new List<string>(profile.Flags);
-        if (!flags.Remove(key))
+        // WOLFGATE(ProfileSaves) START: each change is made to the lists as they are when it is saved
+        if (!profile.Flags.Contains(key))
             return false;
 
-        SaveProfile(session, slot, profile.WithPersistentData(flags, profile.Components, profile.Items));
+        SaveProfile(session, slot, latest =>
+        {
+            var flags = new List<string>(latest.Flags);
+            return flags.Remove(key) ? latest.WithPersistentData(flags, latest.Components, latest.Items) : null;
+        });
+        // WOLFGATE END
         return true;
     }
 
@@ -61,6 +68,10 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         session = default!;
         slot = default;
         profile = default!;
+
+        // WOLFGATE(RaceDiona): what is on a body lent to someone isn't saved to the character of who has it
+        if (HasComp<Content.Shared._WG.RaceDiona.WGBorrowedBodyComponent>(uid))
+            return false;
 
         if (!_players.TryGetSessionByEntity(uid, out var foundSession) ||
             !_preferences.TryGetCachedPreferences(foundSession.UserId, out var preferences) ||
@@ -75,7 +86,8 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         return true;
     }
 
-    private void SaveProfile(ICommonSession session, int slot, HumanoidCharacterProfile profile)
+    // WOLFGATE(ProfileSaves): takes the change, not a profile worked out before a payment was saved
+    private void SaveProfile(ICommonSession session, int slot, Func<HumanoidCharacterProfile, HumanoidCharacterProfile?> edit)
     {
         _ = SaveProfileAsync();
 
@@ -83,7 +95,7 @@ public sealed partial class PersistentProfileSystem : EntitySystem
         {
             try
             {
-                await _preferences.SetProfile(session.UserId, slot, profile);
+                await _preferences.EditProfile(session.UserId, slot, edit); // WOLFGATE(ProfileSaves)
             }
             catch (Exception e)
             {

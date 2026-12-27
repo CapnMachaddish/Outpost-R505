@@ -60,6 +60,7 @@ public partial class ShuttleNavControl
             _wgRadarShields.Remove(uid);
         DrawWolfgateVents(handle, consoleXform, worldToView);
         DrawWolfgateOverloads(handle, consoleXform, worldToView);
+        DrawWolfgateCriticals(handle, consoleXform, worldToView);
     }
 
     /// <summary>A field's radar colour, turned yellow while its hull hardens it (the Fortress shield module).</summary>

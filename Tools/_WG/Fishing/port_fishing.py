@@ -213,6 +213,8 @@ def main():
     tags: [ WGChopped ]
   - type: StaticPrice
     price: 25
+  - type: WGStandIn # a kitchen recipe that asks for carp takes any fish
+    for: [ FoodMeatFish ]
 
 - type: entity
   parent: FoodBase
@@ -261,6 +263,8 @@ def main():
     tags: [ WGChopped ]
   - type: StaticPrice
     price: 30
+  - type: WGBait # as good as a worm
+    quality: 2
 
 - type: entity
   parent: FoodBase

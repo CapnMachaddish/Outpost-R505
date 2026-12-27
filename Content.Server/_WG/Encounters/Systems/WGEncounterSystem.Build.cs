@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Linq;
-using System.Threading.Tasks;
 using Content.Server._Mono.ShipRepair;
 using Content.Server._WG.Performance;
 using Content.Server._WG.HullBond;
@@ -12,36 +11,32 @@ using Content.Server.Ghost.Roles.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
-using Robust.Shared.ContentPack;
-using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
-using Robust.Shared.Serialization.Markdown.Mapping;
 
 namespace Content.Server._WG.Encounters.Systems;
 
 /// <summary>
 /// Building a ship's hull in stages. A ship spawned with its encounter is built in one go. One spawned from simulation is
-/// built over several ticks so no tick carries it all: the hull is loaded onto a paused staging map, map-initialised a
-/// batch at a time, moved into place, refitted, crewed a few men at a time, then powered up and handed its orders.
+/// built over several ticks so no tick carries it all: <see cref="WGGridLoadSystem"/> loads the hull on a paused map, then
+/// it is recorded for repairs, moved into place, refitted, crewed a man at a time, powered up and handed its orders.
 /// </summary>
 public sealed partial class WGEncounterSystem
 {
-    [Dependency] private MapLoaderSystem _mapLoader = default!;
-    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private WGGridLoadSystem _gridLoad = default!;
     [Dependency] private ShipRepairSystem _shipRepair = default!;
     [Dependency] private WGHullBondSystem _hullBond = default!;
 
-    /// <summary>How many entities of a staged hull are map-initialised a tick.</summary>
-    private const int MapInitBatch = 250;
+    /// <summary>How long a tick may spend refitting a staged ship.</summary>
+    private static readonly TimeSpan RefitBudget = TimeSpan.FromMilliseconds(3);
 
     /// <summary>How many crewmen of a staged ship are spawned a tick.</summary>
-    private const int CrewBatch = 3;
+    private const int CrewBatch = 1;
 
     private enum BuildStage : byte
     {
         Load,
-        MapInit,
+        Record,
         Place,
         Refit,
         Crew,
@@ -69,14 +64,11 @@ public sealed partial class WGEncounterSystem
         public WGCrewMission? Mission;
         public bool ProfileSkills;
 
-        /// <summary>The retrofit under way, a step a tick for a staged hull.</summary>
+        /// <summary>The retrofit under way, a little a tick for a staged hull.</summary>
         public WGPirateRetrofitRun? Refit;
 
-        /// <summary>Entities of a staged hull still to map-initialise, parents first.</summary>
-        public readonly Stack<EntityUid> Uninitialised = new();
-
-        /// <summary>A staged hull's file being read and parsed off the main thread.</summary>
-        public Task<MappingDataNode?>? Parsing;
+        /// <summary>A staged hull's load, on a map of its own until it is placed.</summary>
+        public WGGridLoad? Loading;
 
         /// <summary>The simulated stand-in it replaces, if it is spawned from simulation; staged builds have one.</summary>
         public EntityUid? Proxy;
@@ -94,9 +86,6 @@ public sealed partial class WGEncounterSystem
 
     /// <summary>The ship being built from simulation over several ticks, if any; the spawn queue waits on it.</summary>
     private ShipBuild? _building;
-
-    /// <summary>A paused map nothing runs on, where staged hulls are loaded and initialised before they are placed.</summary>
-    private EntityUid? _staging;
 
     /// <summary>Builds a planned ship whole where it stands: the real ship, spawned with its encounter. False if its hull or crew can't be had.</summary>
     private bool Build(Entity<WGEncounterComponent> encounter, WGEncounterShip ship, WGEncounterShipState state, MapCoordinates at,
@@ -123,7 +112,7 @@ public sealed partial class WGEncounterSystem
             ok = stage switch
             {
                 BuildStage.Load => BuildLoad(build),
-                BuildStage.MapInit => BuildMapInit(build),
+                BuildStage.Record => BuildRecord(build),
                 BuildStage.Place => BuildPlace(build),
                 BuildStage.Refit => BuildRefit(build),
                 BuildStage.Crew => BuildCrew(build),
@@ -160,6 +149,13 @@ public sealed partial class WGEncounterSystem
     /// <summary>Removes a build's hull, staged or placed, with any crew it got; players aboard are left in space.</summary>
     private void DiscardHull(ShipBuild build)
     {
+        // Not placed yet: nobody can be aboard, and its map goes with it.
+        if (build.Loading is { } loading && build.Stage <= BuildStage.Place)
+        {
+            _gridLoad.Abort(loading);
+            return;
+        }
+
         if (!build.Grid.IsValid() || TerminatingOrDeleted(build.Grid))
             return;
 
@@ -179,8 +175,8 @@ public sealed partial class WGEncounterSystem
     }
 
     /// <summary>
-    /// Loads the hull. A ship built in one go is loaded where it stands; a staged one has its file parsed off the main
-    /// thread over the ticks that follow, is then loaded onto the paused staging map, and its map-initialisation is queued.
+    /// Loads the hull. A ship built in one go is loaded where it stands; a staged one is loaded on a paused map of its own
+    /// over the ticks that follow, and the spawn queue waits on it.
     /// </summary>
     private bool BuildLoad(ShipBuild build)
     {
@@ -200,79 +196,39 @@ public sealed partial class WGEncounterSystem
             return true;
         }
 
-        // Parsing a big hull's YAML took most of the load's tick; it waits on a worker instead, and the spawn queue with it.
-        build.Parsing ??= WGGridFileReader.ReadAsync(_resources, vessel.ShuttlePath);
-        if (!build.Parsing.IsCompleted)
+        build.Loading ??= _gridLoad.Begin(vessel.ShuttlePath, vessel.AddComponents);
+        if (!build.Loading.Finished)
             return true;
 
-        // Completed by now, so reading it doesn't wait.
-        if (!build.Parsing.IsCompletedSuccessfully || build.Parsing.GetAwaiter().GetResult() is not { } data
-            || !WGGridFileReader.TryLoad(_mapLoader, data, vessel.ShuttlePath, StagingMap(), out var grid))
-        {
-            if (build.Parsing.Exception is { } failed)
-                Log.Error($"Reading {vessel.ShuttlePath} for encounter ship '{build.Ship.Key}' failed: {failed.InnerException ?? failed}");
+        build.Spent[(int) BuildStage.Load] += build.Loading.SpentMs;
+        build.Worst = Math.Max(build.Worst, build.Loading.WorstMs);
+        if (build.Loading.Grid is not { } grid || TerminatingOrDeleted(grid))
             return false;
-        }
 
-        build.Parsing = null;
-
-        build.Grid = grid.Value.Owner;
-        EntityManager.AddComponents(build.Grid, vessel.AddComponents);
-        build.Uninitialised.Push(build.Grid);
-        build.Stage = BuildStage.MapInit;
+        build.Grid = grid;
+        build.Stage = BuildStage.Record;
         return true;
     }
 
-    /// <summary>The staging map, made paused and uninitialised the first time it is needed.</summary>
-    private MapId StagingMap()
-    {
-        if (_staging is { } existing && !TerminatingOrDeleted(existing))
-            return Transform(existing).MapID;
-
-        var uid = _mapSystem.CreateMap(out var id, runMapInit: false);
-        _mapSystem.SetPaused(uid, true);
-        _meta.SetEntityName(uid, "encounter staging");
-        _staging = uid;
-        return id;
-    }
-
-    /// <summary>Map-initialises a batch of the staged hull, parents before children, so what one spawns as it starts is initialised in turn.</summary>
-    private bool BuildMapInit(ShipBuild build)
+    /// <summary>Takes the snapshot a ship repair device rebuilds the ship from, as the vessel spawner takes it.</summary>
+    private bool BuildRecord(ShipBuild build)
     {
         if (TerminatingOrDeleted(build.Grid))
             return false;
 
-        for (var i = 0; i < MapInitBatch && build.Uninitialised.TryPop(out var uid); i++)
-        {
-            if (TerminatingOrDeleted(uid))
-                continue;
-
-            var meta = MetaData(uid);
-            if (meta.EntityLifeStage < EntityLifeStage.MapInitialized)
-                EntityManager.RunMapInit(uid, meta);
-
-            var children = Transform(uid).ChildEnumerator;
-            while (children.MoveNext(out var child))
-            {
-                build.Uninitialised.Push(child);
-            }
-        }
-
-        if (build.Uninitialised.Count == 0)
-            build.Stage = BuildStage.Place;
+        _shipRepair.GenerateRepairData(build.Grid);
+        build.Stage = BuildStage.Place;
         return true;
     }
 
-    /// <summary>Moves the initialised hull from staging to where the stand-in is, and makes it the encounter's.</summary>
+    /// <summary>Moves the finished hull to where the stand-in is, and makes it the encounter's.</summary>
     private bool BuildPlace(ShipBuild build)
     {
-        if (TerminatingOrDeleted(build.Grid) || !_mapSystem.TryGetMap(build.At.MapId, out var map))
+        if (!_mapSystem.TryGetMap(build.At.MapId, out var map)
+            || !_gridLoad.Place(build.Loading!, new EntityCoordinates(map.Value, build.At.Position)))
             return false;
 
-        _transform.SetCoordinates(build.Grid, new EntityCoordinates(map.Value, build.At.Position));
         _meta.SetEntityName(build.Grid, build.Vessel.Name);
-        // The snapshot a ship repair device rebuilds the ship from, as the vessel spawner takes it.
-        _shipRepair.GenerateRepairData(build.Grid);
         Claim(build);
         build.Stage = BuildStage.Refit;
         return true;
@@ -324,15 +280,12 @@ public sealed partial class WGEncounterSystem
     private bool BuildRefit(ShipBuild build)
     {
         var state = build.State;
-        // The seed keeps the same refit each time a simulated ship is spawned. A staged hull takes a step a tick.
+        // The seed keeps the same refit each time a simulated ship is spawned. A staged hull takes a little a tick.
         if (state.Retrofit is { } retrofitId && _prototypes.TryIndex(retrofitId, out var retrofit))
         {
             build.Refit ??= _retrofit.Begin(state.Seed);
-            while (!_retrofit.Step(build.Grid, retrofit, build.Refit))
-            {
-                if (build.Staged)
-                    return true;
-            }
+            if (!_retrofit.Step(build.Grid, retrofit, build.Refit, build.Staged ? RefitBudget : TimeSpan.MaxValue))
+                return true;
 
             state.Retrofitted = build.Refit.Armed;
         }
@@ -356,7 +309,7 @@ public sealed partial class WGEncounterSystem
 
     /// <summary>
     /// Loads the cargo and plans the crew, or wrecks the ship for a hulk; then spawns the crew, all at once or, staged, a
-    /// few each tick.
+    /// man each tick.
     /// </summary>
     private bool BuildCrew(ShipBuild build)
     {

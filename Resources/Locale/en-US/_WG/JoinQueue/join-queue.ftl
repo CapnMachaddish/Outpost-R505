@@ -24,3 +24,16 @@ join-queue-arcade-play = PLAY { $game }
 
 join-queue-admin-waiting = Player {$name} is waiting in the join queue.
 join-queue-admin-admitted = Player {$name} joined from the join queue.
+join-queue-admin-idle = Player {$name} was disconnected to make room for the join queue after { $minutes ->
+    [one] 1 inactive minute
+   *[other] { $minutes } inactive minutes
+} in the lobby.
+
+join-queue-idle-warning = The server is full and players are waiting to get in. You seem to be away: move your mouse over the game or press a key within { $seconds ->
+    [one] 1 second
+   *[other] { $seconds } seconds
+}, or you will be disconnected to make room.
+join-queue-idle-disconnected = The server is full, and you were inactive in the lobby for { $minutes ->
+    [one] 1 minute
+   *[other] { $minutes } minutes
+}. You were disconnected so a waiting player could join. If you connect again, you wait in the queue.

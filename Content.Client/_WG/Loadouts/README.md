@@ -6,8 +6,8 @@ weapons, tools, extras, rank) with what is picked there and a chip for anything 
 shows the open group as a grid of tiles, or matches from every group while the search box holds two or more
 characters; a tile whose item can be recoloured carries a palette. A column on the right lists what the open group
 holds, one card per pick, with colour swatches under a recolourable one and fields for the item's own name and
-description (CustomItems module); only picking changes it, and a tile's tooltip
-gives its whole name and why it is locked. The header shows what the kit costs against the balance the server will pay from, and links to the first
+description (CustomItems module); only picking changes it. A tile's tooltip gives its whole name, its description and why
+it is locked; a card's gives the first two. The header shows what the kit costs against the balance the server will pay from, and links to the first
 group that still needs a pick or holds something the character can't afford.
 
 Entry points: `WolfgateLoadoutWindow` (same constructor, events and `RefreshLoadouts` as the stock `LoadoutWindow`, so
@@ -68,6 +68,8 @@ loadouts has to be carried over to `LoadoutCatalog` by hand.
 ## Non-modular edits
 
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../Lobby/UI/HumanoidProfileEditor.xaml.cs): the editor opens the Wolfgate loadout window in place of the stock one
+- [`Content.Client/Lobby/UI/Loadouts/LoadoutContainer.xaml.cs`](../../Lobby/UI/Loadouts/LoadoutContainer.xaml.cs): a description can be a locale key
 - [`Resources/Prototypes/_Mono/Loadouts/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/gun.yml): the mercenary Iroh costs 30000 instead of 100000
+- [`Resources/Prototypes/_NF/Loadouts/Jobs/Contractor/trinkets.yml`](../../../Resources/Prototypes/_NF/Loadouts/Jobs/Contractor/trinkets.yml): shows the deck, not the box
 
 <!-- WOLFGATE-GENERATED END -->

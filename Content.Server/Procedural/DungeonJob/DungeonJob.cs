@@ -174,9 +174,22 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
             _entManager.DeleteEntity(oldMap);
         }
 
+        // WOLFGATE(Performance) START: the move, the split check and the wake-up are each long on a big dungeon
+        await SuspendDungeon();
+        if (!ValidateResume())
+            return dungeons;
+        // WOLFGATE END
+
         // Defer splitting so they don't get spammed and so we don't have to worry about tracking the grid along the way.
         _grid.CanSplit = true;
         _entManager.System<GridFixtureSystem>().CheckSplits(_gridUid);
+
+        // WOLFGATE(Performance) START
+        await SuspendDungeon();
+        if (!ValidateResume())
+            return dungeons;
+        // WOLFGATE END
+
         var npcSystem = _entManager.System<NPCSystem>();
         var npcs = new HashSet<Entity<HTNComponent>>();
 
@@ -324,11 +337,28 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
     /// <summary>
     /// Wrapper around <see cref="Job{T}.SuspendIfOutOfTime"/>
     /// </summary>
-    private async Task SuspendDungeon()
+    // WOLFGATE(Performance) START: a step that ran far over its slice is logged with where it ended, since a trace can't say
+    private async Task SuspendDungeon(
+        [System.Runtime.CompilerServices.CallerFilePath] string wgFile = "",
+        [System.Runtime.CompilerServices.CallerLineNumber] int wgLine = 0)
     {
         if (!TimeSlice)
             return;
 
+        if (_wgStepStart != 0)
+        {
+            var spent = System.Diagnostics.Stopwatch.GetElapsedTime(_wgStepStart).TotalMilliseconds;
+            if (spent >= WGLongStepMs)
+                _sawmill.Info($"Dungeon {_genId}: a step of {spent:0} ms ended at {System.IO.Path.GetFileName(wgFile)}:{wgLine}");
+        }
+
         await SuspendIfOutOfTime();
+        _wgStepStart = System.Diagnostics.Stopwatch.GetTimestamp();
     }
+
+    /// <summary>Milliseconds between two points a job can pause at that are worth a log line.</summary>
+    private const double WGLongStepMs = 15;
+
+    private long _wgStepStart;
+    // WOLFGATE END
 }

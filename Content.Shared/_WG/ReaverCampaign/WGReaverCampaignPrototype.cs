@@ -92,7 +92,7 @@ public sealed partial class WGReaverCampaignPrototype : IPrototype
     [DataField]
     public List<float> TierThresholds = new() { 12f, 30f, 55f, 80f, 105f };
 
-    /// <summary>Spesos for breaking a stronghold, by tier.</summary>
+    /// <summary>Thalers for breaking a stronghold, by tier.</summary>
     [DataField]
     public List<int> StrongholdBounty = new() { 60000, 90000, 120000, 160000, 200000, 250000 };
 
@@ -115,7 +115,7 @@ public sealed partial class WGReaverCampaignPrototype : IPrototype
     [DataField]
     public EntProtoId? PatrolVoucher;
 
-    /// <summary>Spesos for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.</summary>
+    /// <summary>Thalers for retaking a held cell, by tier, split among the crews of the ships that held it through the countdown.</summary>
     [DataField]
     public List<int> RetakeBounty = new() { 10000, 12000, 14000, 17000, 20000, 25000 };
 
@@ -213,7 +213,7 @@ public sealed partial class WGReaverCampaignPrototype : IPrototype
     [DataField]
     public float BatteryRange = 400f;
 
-    /// <summary>Spesos for destroying a battery.</summary>
+    /// <summary>Thalers for destroying a battery.</summary>
     [DataField]
     public int BatteryBounty = 15000;
 

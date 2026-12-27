@@ -56,6 +56,9 @@ public sealed partial class WGAugmentEditor
     private WGBioOrder? BioQuote(HumanoidCharacterProfile profile) =>
         WGBioOrder.Quote(profile, _proto);
 
+    /// <summary>What the bioaugments ordered on this page cost.</summary>
+    public int BioCost => _profile == null ? 0 : BioQuote(_profile)?.Credits ?? 0;
+
     private Control BioFilter()
     {
         _cyberButton.Text = Loc.GetString("wg-augments-cyberware");

@@ -90,7 +90,8 @@ public abstract partial class SharedSericultureSystem : EntitySystem
             return;
         }
 
-        _hungerSystem.ModifyHunger(uid, -comp.HungerCost);
+        if (hungerComp != null) // WOLFGATE(InnateOrgans): a synthetic spins with no hunger to spend
+            _hungerSystem.ModifyHunger(uid, -comp.HungerCost);
 
         if (!_netManager.IsClient) // Have to do this because spawning stuff in shared is CBT.
         {

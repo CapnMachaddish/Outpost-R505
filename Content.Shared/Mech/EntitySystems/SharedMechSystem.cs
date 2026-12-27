@@ -480,7 +480,9 @@ public abstract partial class SharedMechSystem : EntitySystem
             if (HasComp<UnremoveableComponent>(hand.HeldEntity) && hand.HeldEntity != mech)
                 continue;
 
-            _hands.DoDrop(uid, hand, true, handsComponent);
+            // WOLFGATE(Cyborgs): a cyborg's empty gripper hand counts as freed, but can't be dropped and logged an error
+            if (_hands.CanDropHeld(uid, hand, false))
+                _hands.DoDrop(uid, hand, true, handsComponent);
             freeHands++;
             if (freeHands == 2 && !WgBlocksAll(uid)) // WOLFGATE(BodyRig): a mech takes every hand of a custom body
                 break;

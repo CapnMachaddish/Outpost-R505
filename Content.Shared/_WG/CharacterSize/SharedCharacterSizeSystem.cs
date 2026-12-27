@@ -22,6 +22,7 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
     [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private ModSuitSystem _suits = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Whether to apply size-dependent movement modifiers.</summary>
     public bool MovementEnabled => _cfg.GetCVar(CharacterSizeCVars.Movement);
@@ -37,6 +38,7 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
         Subs.CVar(_cfg, CharacterSizeCVars.Handling, RefreshPullers);
         SubscribeLocalEvent<BodyRigShapeComponent, VentEnterAttemptEvent>(OnVent);
         SubscribeLocalEvent<BodyRigShapeComponent, CEZFallingDamageCalculateEvent>(OnFall);
+        SubscribeLocalEvent<WGShoulderRideComponent, VentEnterAttemptEvent>(OnRideVent);
     }
 
     private void RefreshMotion(bool enabled)
@@ -190,9 +192,10 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
             || !HasComp<BodyRigShapeComponent>(carrier) && !HasComp<BodyRigShapeComponent>(load))
             return (walk, sprint);
 
-        // Patients compare by size. Cargo already encodes its burden in the held speed modifier.
+        // Patients compare by size, and a dense one is harder to drag. Cargo already encodes its burden in the held
+        // speed modifier.
         var ratio = HasComp<HumanoidAppearanceComponent>(load)
-            ? LoadRatio(carrier, load)
+            ? LoadRatio(carrier, load) * _shape.Metrics(load).Density
             : _shape.Metrics(carrier).Haul;
         return (Adjusted(walk), Adjusted(sprint));
 

@@ -59,6 +59,20 @@ public sealed partial class WGSwimGearComponent : Component
     [DataField] public float Effort = 1f;
 }
 
+/// <summary>One end of a tow: a swimmer with someone in tow is slower and tires sooner, and the one in tow is held up.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class WGSwimTowComponent : Component
+{
+    /// <summary>Multiplier for swimming speed and dive strokes.</summary>
+    [DataField, AutoNetworkedField] public float Speed = 1f;
+
+    /// <summary>Multiplier for swimming stamina costs.</summary>
+    [DataField, AutoNetworkedField] public float Effort = 1f;
+
+    /// <summary>Keeps the head above the surface without any effort. It gives no air underwater.</summary>
+    [DataField, AutoNetworkedField] public bool HeldUp;
+}
+
 /// <summary>Finish an ascent or descent after a swim stroke.</summary>
 [Serializable, NetSerializable]
 public sealed partial class WGSwimStrokeEvent : SimpleDoAfterEvent

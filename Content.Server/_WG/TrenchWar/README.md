@@ -49,7 +49,8 @@ man who has fallen:
   from anyone (`forget`). Where those steps are 45 tiles from every player and unseen (`standing`) the squad is put
   straight onto them, one squad a think, so the line is found manned by whoever walks up to it. Nearer than that a
   squad forms on the reserve or support line, as far back and as unseen, a man or two at a time, and walks up; that
-  is how the dead are replaced.
+  is how the dead are replaced. Squads come up 18 to 30 seconds apart, but a party with none of an army's squads
+  within 40 tiles of it (`party`) gets one at once, even when four others farther along the line count as its own.
 - Out of sight is a real check: never within 14 tiles of a player (`near`), and inside a player's view (17 tiles to
   the corner of the widest screen, times their zoom, plus however far a scope pushes their eye, `view`) only with
   something solid in the way, as a trench's banks are. A squad still gathering when someone comes in sight finishes somewhere else.
@@ -85,7 +86,7 @@ front is settled by the world's seed. A player is shot by whichever army his own
 
 Each army calls its men by its own ranks (`riflemanTitle`, `leaderTitle` on the army): Marine and Sergeant for the
 United Nations, Asvaran and Denasvar for the Dynasty, on the name and on the card. Vallum's pocket has its own sky
-(`WGPocketSkyVallum`, `parallax.yml`: a bank of smoke and thin cold stars) and is filled with the Litany, a little turned (`wgPocket.song`, Rests module).
+(`WGPocketSkyVallum`, `parallax.yml`: a bank of smoke and thin cold stars) and is filled with the pieces of the sites to fear (the Litany and others), a little turned (`wgPocket.song`, Rests module).
 
 **From orbit** the world is drawn by `WGShieldedPlanet`
 (`Resources/Textures/_WG/TrenchWar/Shaders/shielded_planet.swsl`): a grey storm torn open in a lane along the

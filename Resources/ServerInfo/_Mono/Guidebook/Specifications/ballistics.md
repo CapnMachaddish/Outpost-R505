@@ -6,8 +6,8 @@
   - RPS may not be accurate due to it being capped by server tick speed (usually 20 or 30 ticks/second).
   - All ballistic weapons have unlimited standard ammo. Many of them can be loaded with special, limited ammunition either by hand or using an autoloader system.
 
-  ## Specifications (as of 24-Oct-2026)
-  <Table Columns="7">
+  ## Specifications (as of 22-Dec-2026)
+  <Table Columns="6">
     <ColorBox>
       <Box>
         Name
@@ -46,7 +46,7 @@
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        20mm
+        14mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -56,7 +56,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        500 meters
+        380~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -72,12 +72,12 @@
     <!--Draupnir-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        30x173mm RAC-30
+        20mm RAC-30 Draupnir
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        30mm
+        20mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -87,7 +87,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        500 meters
+        480 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -103,12 +103,12 @@
     <!--Dravon-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        57x210mm ADBP-7 "Dravon"
+        57mm ADBP-7 "Dravon"
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        30mm
+        57mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -118,7 +118,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1200 meters
+        1260 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -134,12 +134,12 @@
     <!--AK570-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        90x427mm AK-570
+        40mm AK570
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        57mm
+        40mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -149,7 +149,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1,500 meters
+        1440 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -159,18 +159,18 @@
     </ColorBox>
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        Medium
+        Light
       </Box>
     </ColorBox>
     <!--Longbow-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        140mm L65 Mk.5
+        85mm L/65 "Longbow"
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        140mm
+        85mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -180,7 +180,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        1160 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -196,12 +196,12 @@
     <!--Tarnyx-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        150mm ADBX-31 "Tarnyx"
+        90mm ADBX-31 "Tarnyx"
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        150mm
+        90mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -227,12 +227,12 @@
     <!--Cyrexa-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        220mm auto CYREXA
+        130mm CYREXA
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        220mm
+        130mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -242,7 +242,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1900~ meters
+        1950~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -258,12 +258,12 @@
     <!--Bofors-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        255mm Bofors
+        203mm Bofors
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        255mm
+        203mm
       </Box>
     </ColorBox>
     <ColorBox Color="#5a9926">
@@ -273,7 +273,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        3025 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -304,7 +304,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        2170 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -320,7 +320,7 @@
     <!--THANTOS-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        280mm (26.5 kg) THANTOS
+        280mm (26.5 kg) THANATOS
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
@@ -335,7 +335,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1870 meters
+        3410 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -351,7 +351,7 @@
     <!--THANTOS-->
     <ColorBox>
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        305mm HADES
+        203mm HADES
       </Box>
     </ColorBox>
     <ColorBox Color="#b58818">
@@ -366,12 +366,12 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        3025 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1100 (700) m/s
+        550 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -397,7 +397,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        512 meters
+        460 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -433,7 +433,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        300 m/s
+        240 m/s
       </Box>
     </ColorBox>
     <ColorBox>
@@ -459,7 +459,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1000 meters
+        2110~ meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -490,7 +490,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        3240 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -521,7 +521,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        1000 meters
+        1750 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">
@@ -552,7 +552,7 @@
     </ColorBox>
     <ColorBox Color="#8f2b65">
       <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="2">
-        2000 meters
+        2400 meters
       </Box>
     </ColorBox>
     <ColorBox Color="#8f2b65">

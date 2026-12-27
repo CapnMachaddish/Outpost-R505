@@ -1,5 +1,6 @@
 using Content.Server.Carrying;
 using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -8,10 +9,13 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Polymorph;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
+using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.CharacterSize;
 
@@ -34,6 +38,14 @@ public sealed partial class CharacterSizeSystem
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    /// <summary>How much taller and heavier than its rider a carrier has to be.</summary>
+    private const float HeightRatio = 1.25f;
+    private const float MassRatio = 1.5f;
+
+    /// <summary>Who was set down last, and when: the locker that closes on a carrier doesn't take them too.</summary>
+    private (EntityUid Rider, GameTick Tick)? _setDown;
 
     private void InitializeRides()
     {
@@ -41,6 +53,8 @@ public sealed partial class CharacterSizeSystem
         SubscribeLocalEvent<WGShoulderRideComponent, StrapAttemptEvent>(OnRideStrap);
         SubscribeLocalEvent<WGShoulderRideComponent, UnstrappedEvent>(OnRideEnded);
         SubscribeLocalEvent<WGShoulderRideComponent, BuckleAttemptEvent>(OnCarrierBuckle);
+        SubscribeLocalEvent<WGShoulderRideComponent, EntGotInsertedIntoContainerMessage>(OnCarrierInserted);
+        SubscribeLocalEvent<WGShoulderRideComponent, PolymorphedEvent>(OnCarrierPolymorphed);
     }
 
     private void OnRideVerbs(EntityUid target, HumanoidAppearanceComponent component, GetVerbsEvent<AlternativeVerb> args)
@@ -78,15 +92,22 @@ public sealed partial class CharacterSizeSystem
             && !HasComp<CarryingComponent>(uid) && !HasComp<BeingCarriedComponent>(uid);
     }
 
-    /// <summary>Use actual body mass so the same slider settings can differ between species.</summary>
+    /// <summary>
+    /// Use actual body mass so the same slider settings can differ between species. The rider can ask for other ratios
+    /// or refuse the carrier through <see cref="WGRideSupportEvent"/>.
+    /// </summary>
     private bool CanSupport(EntityUid carrier, EntityUid rider)
     {
-        return _shape.Metrics(carrier).Height >= 1.25f * _shape.Metrics(rider).Height
+        var ev = new WGRideSupportEvent(carrier, HeightRatio, MassRatio);
+        RaiseLocalEvent(rider, ref ev);
+        return !ev.Refused
+            && _shape.Metrics(carrier).Height >= ev.Height * _shape.Metrics(rider).Height
             && TryComp<PhysicsComponent>(carrier, out var body) && TryComp<PhysicsComponent>(rider, out var passenger)
-            && body.FixturesMass >= 1.5f * passenger.FixturesMass;
+            && body.FixturesMass >= ev.Mass * passenger.FixturesMass;
     }
 
-    private bool CanRide(EntityUid carrier, EntityUid rider)
+    /// <summary>Whether a ride could start now. Neither may carry, sit, ride or be ridden already.</summary>
+    public bool CanRide(EntityUid carrier, EntityUid rider)
     {
         return carrier != rider && _cfg.GetCVar(CharacterSizeCVars.Handling)
             && Ready(carrier) && Ready(rider) && HasComp<BuckleComponent>(rider)
@@ -118,20 +139,31 @@ public sealed partial class CharacterSizeSystem
     private void Accept(EntityUid carrier, EntityUid rider, WGRideOfferComponent offer)
     {
         if (!TryComp<WGRideOfferComponent>(carrier, out var current) || current != offer
-            || offer.Rider != rider || offer.Expires <= _timing.CurTime || !CanRide(carrier, rider))
+            || offer.Rider != rider || offer.Expires <= _timing.CurTime)
             return;
+
+        TryStartRide(carrier, rider);
+    }
+
+    /// <summary>Seats a rider on a carrier. Both have to have agreed to it.</summary>
+    public bool TryStartRide(EntityUid carrier, EntityUid rider)
+    {
+        if (!CanRide(carrier, rider))
+            return false;
 
         RemComp<WGRideOfferComponent>(carrier);
         RemComp<WGRideOfferComponent>(rider);
         var ride = AddComp<WGShoulderRideComponent>(carrier);
         ride.Rider = rider;
+        ride.Spot = _transform.GetMoverCoordinates(carrier);
         if (!_buckle.StartRide(carrier, rider))
         {
             RemComp<WGShoulderRideComponent>(carrier);
-            return;
+            return false;
         }
 
         _movement.RefreshMovementSpeedModifiers(carrier);
+        return true;
     }
 
     private void OnRideStrap(Entity<WGShoulderRideComponent> ent, ref StrapAttemptEvent args)
@@ -143,6 +175,37 @@ public sealed partial class CharacterSizeSystem
     private void OnCarrierBuckle(Entity<WGShoulderRideComponent> ent, ref BuckleAttemptEvent args)
     {
         args.Cancelled = true;
+    }
+
+    /// <summary>Someone was put into a locker, a pod or a stomach. Nobody goes in on their shoulders.</summary>
+    private void OnCarrierInserted(Entity<WGShoulderRideComponent> ent, ref EntGotInsertedIntoContainerMessage args)
+    {
+        SetRiderDown(ent);
+    }
+
+    /// <summary>The old body goes to a paused map, so the rider stays where the two were.</summary>
+    private void OnCarrierPolymorphed(Entity<WGShoulderRideComponent> ent, ref PolymorphedEvent args)
+    {
+        SetRiderDown(ent);
+    }
+
+    /// <summary>Ends a ride with the rider on the spot where the carrier last stood, wherever the carrier is by now.</summary>
+    public void SetRiderDown(EntityUid carrier)
+    {
+        if (!TryComp<WGShoulderRideComponent>(carrier, out var ride))
+            return;
+
+        var rider = ride.Rider;
+        var spot = ride.Spot;
+        if (!TerminatingOrDeleted(rider) && _transform.IsValid(spot))
+        {
+            _setDown = (rider, _timing.CurTick);
+            // Leaving the carrier is what unbuckles, so nothing tries to put the rider in beside them.
+            _transform.SetCoordinates(rider, spot);
+            _physics.SetCanCollide(rider, true);
+        }
+
+        EndRide(carrier, ride);
     }
 
     private void EndRide(EntityUid carrier, WGShoulderRideComponent ride)
@@ -185,9 +248,28 @@ public sealed partial class CharacterSizeSystem
         var rides = EntityQueryEnumerator<WGShoulderRideComponent>();
         while (rides.MoveNext(out var uid, out var ride))
         {
-            if (!Ready(uid) || !Ready(ride.Rider) || !_cfg.GetCVar(CharacterSizeCVars.Handling)
-                || !CanSupport(uid, ride.Rider))
-                EndRide(uid, ride);
+            var rider = ride.Rider;
+            var fell = Fell(uid) || Fell(rider);
+            if (!fell && Ready(uid) && Ready(rider) && _cfg.GetCVar(CharacterSizeCVars.Handling) && CanSupport(uid, rider))
+            {
+                ride.Spot = _transform.GetMoverCoordinates(uid);
+                continue;
+            }
+
+            EndRide(uid, ride);
+            if (!fell || TerminatingOrDeleted(rider))
+                continue;
+
+            var ev = new WGRideFellEvent(uid);
+            RaiseLocalEvent(rider, ref ev);
         }
+    }
+
+    /// <summary>Knocked down, stunned or put out. Lying down by choice is none of these, and only ends the ride.</summary>
+    private bool Fell(EntityUid uid)
+    {
+        return !TerminatingOrDeleted(uid)
+            && (!_mobs.IsAlive(uid) || HasComp<KnockedDownComponent>(uid) || HasComp<StunnedComponent>(uid)
+                || HasComp<WolfmedDownedComponent>(uid));
     }
 }

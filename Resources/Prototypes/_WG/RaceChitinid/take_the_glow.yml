@@ -1,0 +1,9 @@
+# A Chitinid offers to draw the radiation out of someone who is awake.
+- type: alert
+  id: WGTakeGlowOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - sprite: /Textures/_DV/Objects/Specific/Species/chitinid.rsi
+    state: chitzite
+  name: wg-chitinid-glow-alert-name
+  description: wg-chitinid-glow-alert-desc

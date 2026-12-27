@@ -159,6 +159,7 @@ feeding and the hull limit.
 
 ## Non-modular edits
 
+- [`Resources/Prototypes/Entities/Mobs/NPCs/animals.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/animals.yml): the xenovac clears up dead monkeys and kobolds
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml)
   - slime scanner and xenovac
   - slime grinder and bounty console boards

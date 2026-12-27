@@ -47,6 +47,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): doors make no sound entity
 
 
     public static readonly ProtoId<TagPrototype> DoorBumpTag = "DoorBumpOpener";
@@ -195,11 +196,13 @@ public abstract partial class SharedDoorSystem : EntitySystem
             case DoorState.Opening:
                 _activeDoors.Add((uid, door));
                 door.NextStateChange = GameTiming.CurTime + door.OpenTimeOne;
+                door.Partial = false; // WOLFGATE: a door sent back open while it shut kept the flag and stayed solid once open
                 break;
 
             case DoorState.Closing:
                 _activeDoors.Add((uid, door));
                 door.NextStateChange = GameTiming.CurTime + door.CloseTimeOne;
+                door.Partial = false; // WOLFGATE: a door sent back shut while it opened kept the flag and could be walked through once shut
                 // WOLFGATE START: a door closed again is no longer broken open, so a later demag leaves its bolts alone
                 if (TryComp<Content.Shared.Emag.Components.EmaggedComponent>(uid, out var wgEmagged)
                     && _emag.CompareFlag(wgEmagged.EmagType, EmagType.Access))
@@ -327,9 +330,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.DenySound, uid, user, AudioParams.Default.WithVolume(-3));
+            _wgLightSound.PlayPredicted(door.DenySound, uid, user, AudioParams.Default.WithVolume(-3)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.DenySound, uid, AudioParams.Default.WithVolume(-3));
+            _wgLightSound.PlayPvs(door.DenySound, uid, AudioParams.Default.WithVolume(-3)); // WOLFGATE(Performance): was Audio.PlayPvs
     }
 
     public bool TryToggleDoor(EntityUid uid, DoorComponent? door = null, EntityUid? user = null, bool predicted = false)
@@ -407,9 +410,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.OpenSound, uid, user, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPredicted(door.OpenSound, uid, user, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.OpenSound, uid, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPvs(door.OpenSound, uid, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPvs
 
         if (lastState == DoorState.Emagging && TryComp<DoorBoltComponent>(uid, out var doorBoltComponent))
             SetBoltsDown((uid, doorBoltComponent), !doorBoltComponent.BoltsDown, user, true);
@@ -500,9 +503,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.CloseSound, uid, user, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPredicted(door.CloseSound, uid, user, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.CloseSound, uid, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPvs(door.CloseSound, uid, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPvs
     }
 
     /// <summary>
@@ -519,6 +522,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
         {
             door.NextStateChange = GameTiming.CurTime + door.OpenTimeTwo;
             door.State = DoorState.Open;
+            SetCollidable(uid, false, door, physics); // WOLFGATE: one sent back shut before it had opened is still solid here
             AppearanceSystem.SetData(uid, DoorVisuals.State, DoorState.Open);
             Dirty(uid, door);
             return false;

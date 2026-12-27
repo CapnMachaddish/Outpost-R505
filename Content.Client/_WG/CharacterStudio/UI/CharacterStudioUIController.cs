@@ -1,4 +1,5 @@
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences;
 using Robust.Client;
 using Robust.Client.UserInterface.Controllers;
@@ -11,6 +12,17 @@ public sealed partial class CharacterStudioUIController : UIController
     [Dependency] private IBaseClient _client = default!;
 
     private CharacterStudioWindow? _studio;
+
+    /// <summary>
+    /// Takes the organs picked for the character being edited. The character creator sets it, as the studio is opened
+    /// from several places that know nothing of organs.
+    /// </summary>
+    public Action<List<WGOrganPick>>? OrgansChanged;
+
+    // WOLFGATE(RaceProtogen) START: set by the creator while its character has a visor
+    /// <summary>Opens the editor for the faces of the visor beside a studio, or null when the character has none.</summary>
+    public Action<CharacterStudioWindow>? EditVisor;
+    // WOLFGATE END
 
     /// <summary>The studio open now, if any.</summary>
     public CharacterStudioWindow? Studio => _studio is { IsOpen: true } ? _studio : null;
@@ -56,6 +68,7 @@ public sealed partial class CharacterStudioUIController : UIController
         }
 
         var studio = new CharacterStudioWindow(profile, slot) { OnWornChanged = wornChanged, OnBodyChanged = bodyChanged };
+        studio.OnOrgansChanged = organs => OrgansChanged?.Invoke(organs);
         studio.OnClose += () => _studio = null;
         _studio = studio;
         studio.OpenCentered();

@@ -11,6 +11,12 @@ namespace Content.Shared._WG.Drydock;
 [ImplicitDataDefinitionForInheritors]
 public abstract partial class WGShipRefitEffect
 {
+    /// <summary>
+    /// Whether a ship owns the line once it is bought, so repairs bring later parts up to it. A line that isn't owned is
+    /// read off the ship as it stands.
+    /// </summary>
+    public virtual bool Owned => true;
+
     /// <summary>Fills a survey of a ship against a tier.</summary>
     public abstract void Survey(IEntityManager entMan, WGRefitSurvey survey);
 

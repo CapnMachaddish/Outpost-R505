@@ -25,7 +25,7 @@ public sealed partial class WGWarnButton : Button
     private static readonly StyleBox.Margin[] Sides =
         { StyleBox.Margin.Left, StyleBox.Margin.Top, StyleBox.Margin.Right, StyleBox.Margin.Bottom };
 
-    private readonly WGWarnPopup _popup;
+    private readonly WGWarnPopup _popup = new();
     private readonly StyleBoxFlat _armedBox = new() { BorderColor = Color.FromHex("#c0443a"), BorderThickness = new Thickness(1) };
     private Thickness _restMargin;
     private TimeSpan? _armedAt;
@@ -50,8 +50,11 @@ public sealed partial class WGWarnButton : Button
     public WGWarnButton()
     {
         IoCManager.InjectDependencies(this);
-        _popup = UserInterfaceManager.CreatePopup<WGWarnPopup>();
-        _popup.OnPopupHide += () => _popupClosedFrame = _timing.CurFrame;
+        _popup.OnPopupHide += () =>
+        {
+            _popupClosedFrame = _timing.CurFrame;
+            _popup.Orphan();
+        };
         OnButtonDown += _ => _holding = true;
         OnButtonUp += _ => _holding = false;
         OnPressed += PressOrConfirm;
@@ -80,10 +83,16 @@ public sealed partial class WGWarnButton : Button
         StyleBoxOverride = _armedBox;
         Label.FontColorOverride = Color.White;
 
+        // In the window the button is in, which may be one popped out of the game. It leaves the tree when it hides, so
+        // that it doesn't keep a closed window in memory.
+        if (Root is not { } root)
+            return;
+
+        root.ModalRoot.AddChild(_popup);
         _popup.SetText(Warning);
         _popup.Measure(new Vector2(float.PositiveInfinity, float.PositiveInfinity));
         var size = _popup.DesiredSize;
-        var screen = UserInterfaceManager.RootControl.Size;
+        var screen = root.Size;
 
         // Under the button, its right edge on the button's if it would run off the screen; above it if there is no
         // room below.

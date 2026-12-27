@@ -8,8 +8,8 @@ what is still open. Terms such as Drift, the bands and the Coda are defined in `
 
 | Part | Module | In short |
 |---|---|---|
-| The sites sing | CodaSites, CodaSong | Vespers at the sites that shelter, the Litany at the sites to fear, each in two settings, turning when something goes wrong |
-| Rests | Rests | Calm patches of the Coda, clear on radar, singing Compline |
+| The sites sing | CodaSites, CodaSong | Vespers and other gentle pieces at the sites that shelter, the Litany and other dark ones at the sites to fear, turning when something goes wrong |
+| Rests | Rests | Calm patches of the Coda, clear on radar, singing Compline and other gentle pieces |
 | Rifts and pockets | Rests | A toll of exotic matter on the way in, a star system behind each, a free way back |
 | A clue | CodaSites | The Lighthouse's keeper gives the nearest Rest's bearing and distance |
 | The survey logger | Rests | Pays for a pocket recorded and for a world landed on |
@@ -70,7 +70,8 @@ the First Expedition, the wreck of the ship that went through before anyone.
 
 - Should the sector's stars be bigger, nearer or further? `WGSectorStars.Parallax` and each orbit say.
 - Should Rests be jump points? They are not.
-- Is the size of the new pieces' stems acceptable? Dropping each second setting would take about 19 MB off.
+- Is the size of the song's stems acceptable? They come to about 233 MB on disk; dropping Vespers II and Litany II would
+  take about 19 MB off.
 - Should Compline's turned form be quieter?
 - Should a rift keep its toll of one shard a passage?
 - Should the envoys at Lantern Post pay only for a record they have not seen?

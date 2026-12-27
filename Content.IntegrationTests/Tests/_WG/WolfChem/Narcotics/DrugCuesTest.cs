@@ -110,7 +110,7 @@ public sealed class DrugCuesTest
                 "wg-drug-cue-crash", "wg-drug-cue-withdrawal-face", "wg-drug-cue-withdrawal-body-2",
                 "wg-drug-cue-withdrawal-body-3", "wg-drug-cue-synth-crash", "wg-drug-cue-synth-withdrawal",
             };
-            foreach (var name in new[] { "stimulant", "opioid", "psychedelic", "empathogen", "cannabinoid", "combat", "drunk", "synth" })
+            foreach (var name in new[] { "stimulant", "opioid", "psychedelic", "empathogen", "cannabinoid", "combat", "drunk", "synth", "aphrodisiac" })
             {
                 keys.Add($"wg-drug-cue-{name}-face");
                 keys.Add($"wg-drug-cue-{name}-body-heavy");

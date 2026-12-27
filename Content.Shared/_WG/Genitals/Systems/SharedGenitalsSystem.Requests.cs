@@ -98,12 +98,13 @@ public abstract partial class SharedGenitalsSystem
         DirtyField(ent.Owner, ent.Comp, nameof(GenitalsComponent.Visibility));
         RaiseAnatomyVisualsChanged(ent.Owner);
 
-        if (ev.Visibility == GenitalVisibility.ShowThroughClothing)
+        if (ev.Visibility is GenitalVisibility.ShowThroughClothing or GenitalVisibility.ShowUnderClothing)
         {
+            var how = ev.Visibility == GenitalVisibility.ShowThroughClothing ? "through" : "under";
             var slotName = ev.Slot.ToString().ToLowerInvariant();
             _adminLog.Add(LogType.WGAnatomy,
                 LogImpact.Low,
-                $"{ToPrettyString(ent.Owner):player} set their {slotName} to show through clothing");
+                $"{ToPrettyString(ent.Owner):player} set their {slotName} to show {how} clothing");
         }
     }
 

@@ -34,6 +34,7 @@ public sealed partial class PricingSystem : EntitySystem
     [Dependency] private MobStateSystem _mobStateSystem = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private VendingMachinePurchaseSystem _vendingPurchase = default!; // Mono
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -78,11 +79,11 @@ public sealed partial class PricingSystem : EntitySystem
                     mostValuable.Pop();
             });
 
-            shell.WriteLine($"Grid {gid} appraised to {value} spesos.");
+            shell.WriteLine($"Grid {gid} appraised to {value} thalers.");
             shell.WriteLine($"The top most valuable items were:");
             foreach (var (price, ent) in mostValuable)
             {
-                shell.WriteLine($"- {ToPrettyString(ent)} @ {price} spesos");
+                shell.WriteLine($"- {ToPrettyString(ent)} @ {price} thalers");
             }
         }
     }
@@ -283,6 +284,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPrice(ent);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
 
@@ -331,6 +334,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPriceWithVendingDiscount(ent, currentGrid);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
 
@@ -360,6 +365,8 @@ public sealed partial class PricingSystem : EntitySystem
                 {
                     price += GetPriceConditional(ent, true, predicate);
                 }
+
+                price = _wgLazyParts.AddUnmadePrice(uid, container.ID, price); // WOLFGATE(LazyParts): parts never made are worth as much
             }
         }
         return price;

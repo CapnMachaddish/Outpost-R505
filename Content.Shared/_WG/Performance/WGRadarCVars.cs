@@ -26,4 +26,12 @@ public sealed class WGRadarCVars
     /// </summary>
     public static readonly CVarDef<int> RebuildTicks =
         CVarDef.Create("wg.radar.rebuild_ticks", 4, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Seconds between looks at the blips bolted to ships, for each player, clamped to 0-5. A client holds them and moves
+    /// them with their ship, so only a part or ship that is built, lost, switched or newly in range shows up this much later. 0
+    /// looks at them for every answer.
+    /// </summary>
+    public static readonly CVarDef<float> BoltedInterval =
+        CVarDef.Create("wg.radar.bolted_interval", 0.5f, CVar.SERVERONLY);
 }

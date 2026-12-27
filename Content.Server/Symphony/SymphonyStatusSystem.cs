@@ -31,6 +31,8 @@ public sealed partial class SymphonyStatusSystem : EntitySystem
     // map and preset names have no set length, so they are measured on top.
     private const int OwnFieldsReserve = 160;
     private const int TickerFieldsReserve = 250;
+    // The engine adds its "lupine" object, with the build name and two protocol numbers, after every handler has run.
+    private const int EngineFieldsReserve = 110;
 
     // The round duration in ticks as of the last game tick, or -1 outside a round. Written on the main thread, read by
     // the status host's, hence Interlocked. The server stops ticking while it is paused with nobody on, and the
@@ -69,7 +71,7 @@ public sealed partial class SymphonyStatusSystem : EntitySystem
     /// <summary>Bytes left in the reply for the test merge list, given what is in it so far and the names the ticker may yet add.</summary>
     public static int TestMergeBudget(JsonNode json, string? map, string? preset)
     {
-        var reserve = OwnFieldsReserve;
+        var reserve = OwnFieldsReserve + EngineFieldsReserve;
         if (json["round_id"] == null)
             reserve += TickerFieldsReserve + SymphonyTestMerges.Size(new JsonArray(map, preset));
         return MaxStatusBytes - SymphonyTestMerges.Size(json) - reserve;

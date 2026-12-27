@@ -1,5 +1,6 @@
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Systems;
@@ -55,6 +56,7 @@ public sealed partial class CharacterSizeSystem
     /// <summary>Change only the container limit. A full stomach keeps everything already swallowed.</summary>
     private void FitStomach(EntityUid uid, float factor)
     {
+        factor *= CompOrNull<WGStomachShareComponent>(uid)?.Share ?? 1f;
         if (factor == 1f && !HasComp<WGStomachCapacityComponent>(uid))
             return;
 

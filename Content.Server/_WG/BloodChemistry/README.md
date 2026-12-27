@@ -59,9 +59,9 @@ regeneration step, so it gets no route.
 `WGBloodChemistryRules` gives a species' native chemistry and what it is offered: pickable chemistries that don't
 blacklist it, and nothing at all when its native one is locked (slime people, Diona, Gingerbread, and Moyo, whose
 deep-blue the Moyo module owns). Validation also
-drops the pick for a Synthetic character and for one with a `nativeBloodOnly` trait (Hemophagia, whose tumor needs
-ordinary `Blood`). The creator hides the dropdown for a Synthetic character; an organic one with nothing to pick still
-sees their species' blood, with the dropdown disabled and a line naming the trait or species that fixes it. On profile load the system changes the mob's blood reagent with `BloodstreamSystem.ChangeBloodReagent`
+drops the pick for a Synthetic character and for one with an organ that sets `nativeBlood` (the hemophage tumor, which
+needs ordinary `Blood`). The creator hides the dropdown for a Synthetic character; an organic one with nothing to pick still
+sees their species' blood, with the dropdown disabled and a line naming the organ or species that fixes it. On profile load the system changes the mob's blood reagent with `BloodstreamSystem.ChangeBloodReagent`
 and records the pick and the native reagent in `WGBloodChemistryComponent`; it runs before `WGBloodColourSystem`, which
 records the reagent its colour was set for. A null pick on a mob without the component changes nothing, so the default
 profile every humanoid loads as it spawns is a no-op.
@@ -129,7 +129,6 @@ these names; the blood reagents keep their own.
 ### Shared
 
 - [`Content.Shared/_WG/BloodChemistry/HumanoidCharacterProfile.BloodChemistry.cs`](../../../Content.Shared/_WG/BloodChemistry/HumanoidCharacterProfile.BloodChemistry.cs)
-- [`Content.Shared/_WG/BloodChemistry/TraitPrototype.BloodChemistry.cs`](../../../Content.Shared/_WG/BloodChemistry/TraitPrototype.BloodChemistry.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryPrototype.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryPrototype.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryRules.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryRules.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryText.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryText.cs)
@@ -207,7 +206,7 @@ these names; the blood reagents keep their own.
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): the body's blood chemistry
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): the body's blood chemistry, null when its blood has none
-- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): after the biotype and traits, which can rule a pick out
+- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): after the biotype and organs, which can rule a pick out
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/CrocusVendors/crocus_vendors.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/CrocusVendors/crocus_vendors.yml): the pack's new name
 - [`Resources/Prototypes/Catalog/ReagentDispensers/chemical.yml`](../../../Resources/Prototypes/Catalog/ReagentDispensers/chemical.yml): the three restoration elements the base chemicals can't make
 - [`Resources/Prototypes/Entities/Objects/Specific/Medical/healing.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Medical/healing.yml)

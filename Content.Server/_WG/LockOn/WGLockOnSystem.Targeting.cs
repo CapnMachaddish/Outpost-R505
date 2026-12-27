@@ -73,7 +73,12 @@ public sealed partial class WGLockOnSystem
             if (HasComp<AudioComponent>(uid) || HasComp<ItemComponent>(uid))
                 continue;
 
+            // For grid entities, use the center of the grid's AABB instead of its origin
             var position = _transform.GetWorldPosition(xform);
+            if (TryComp<MapGridComponent>(uid, out var gridComp))
+            {
+                position = _transform.ToMapCoordinates(new EntityCoordinates(uid, gridComp.LocalAABB.Center)).Position;
+            }
             var distance = Vector2.Distance(position, point.Position);
             if (distance > reach)
                 continue;
@@ -133,6 +138,10 @@ public sealed partial class WGLockOnSystem
             if (Matrix3x2.Invert(matrix, out var inverse) &&
                 grid.LocalAABB.Contains(Vector2.Transform(point, inverse)))
                 return 0f;
+
+            // Calculate distance to the center of the grid's AABB
+            var center = grid.LocalAABB.Center;
+            return Vector2.Distance(Vector2.Transform(center, matrix), point);
         }
 
         var centre = CompOrNull<PhysicsComponent>(uid)?.LocalCenter ?? Vector2.Zero;

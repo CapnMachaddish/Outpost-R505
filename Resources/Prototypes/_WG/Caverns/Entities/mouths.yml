@@ -22,6 +22,7 @@
     sprite: _WG/Caverns/Mouths/pit.rsi
     state: pit
   - type: WGCavernShaft
+  - type: WGMousehole
 
 - type: entity
   id: WGCavernShadeAsclepiu

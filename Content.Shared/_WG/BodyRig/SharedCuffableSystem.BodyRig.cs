@@ -1,3 +1,4 @@
+using Content.Shared._WG.RaceDiona;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Humanoid;
 
@@ -5,10 +6,10 @@ namespace Content.Shared.Cuffs;
 
 public abstract partial class SharedCuffableSystem
 {
-    /// <summary>Whether one pair of cuffs binds all hands, as it does on a custom body, which can have any number.</summary>
+    /// <summary>Whether one pair of cuffs binds all hands, as it does on a custom body, which can have any number, and on a Diona with a third.</summary>
     private bool WgBindsAll(EntityUid uid)
     {
-        return CompOrNull<HumanoidAppearanceComponent>(uid)?.BodyRig != null;
+        return CompOrNull<HumanoidAppearanceComponent>(uid)?.BodyRig != null || HasComp<WGBranchHandComponent>(uid);
     }
 
     /// <summary>How many hands the cuffs on someone bind.</summary>

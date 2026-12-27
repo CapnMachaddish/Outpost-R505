@@ -26,6 +26,8 @@ Every player xeno is on the hive's team: `WGXenoAlignmentSystem` gives the mind 
 antagonist mind role a tick after it arrives, so it outlasts a ghost role's own roles (reports 1907, 1919). A xeno can't
 found a crew in Crew Setup (`WGRoundSetupSystem.Xenos`). Reflective resin bounces hitscan beams such as lasers at the
 same chance and spread as bullets (`RMCReflectSystem`, report 1895).
+Every xenonid ghost role shows `cm-xeno-rules`, which points to Conflict Rule 7 (`WGRuleConflictSevenXenonids`), linked from
+the Monolith ruleset.
 
 `WGXenoGooRewardSystem` banks 5u of black goo for every 10 active minutes as any xenonid, up to 150u per account
 per round. The character selected when first joining the hive receives the deposits. Death, disconnects and AFK
@@ -1460,6 +1462,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/xeno_weeds.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/xeno_weeds.yml)
 - [`Resources/Prototypes/_WG/Xenonids/GhostRoleRaffles/xeno_settings.yml`](../../../Resources/Prototypes/_WG/Xenonids/GhostRoleRaffles/xeno_settings.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Guidebook/guides.yml`](../../../Resources/Prototypes/_WG/Xenonids/Guidebook/guides.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Guidebook/rules.yml`](../../../Resources/Prototypes/_WG/Xenonids/Guidebook/rules.yml)
 - [`Resources/Prototypes/_WG/Xenonids/NPC/parasite.yml`](../../../Resources/Prototypes/_WG/Xenonids/NPC/parasite.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Jobs/JobIcons/xeno_job_icons.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Jobs/JobIcons/xeno_job_icons.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/boiler.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/boiler.yml)
@@ -1848,6 +1851,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 
 ### Guidebook
 
+- [`Resources/ServerInfo/_WG/Xenonids/Guidebook/Rules/Conflict/Seven_Xenonids.md`](../../../Resources/ServerInfo/_WG/Xenonids/Guidebook/Rules/Conflict/Seven_Xenonids.md)
 - [`Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideDesignerHivelord.md`](../../../Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideDesignerHivelord.md)
 - [`Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.md`](../../../Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideHiveStructures.md)
 - [`Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideResinHoles.md`](../../../Resources/ServerInfo/_WG/Xenonids/Guides/RMCGuideResinHoles.md)
@@ -1906,7 +1910,6 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs)
   - AI facehuggers pick hosts they can still infect
   - wild xenos leave nested hosts alone
-- [`Content.Server/Shuttles/Systems/ThrusterSystem.cs`](../../Shuttles/Systems/ThrusterSystem.cs): a xeno has complex interaction for its hive, not for a ship's controls
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a xeno's own fail chance and the held item's malus don't stack
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs): preserve airborne leaps until the leap system lands them
 - [`Content.Shared/_EinsteinEngines/Silicon/DeadStartupButton/SharedDeadStartupButtonSystem.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/DeadStartupButton/SharedDeadStartupButtonSystem.cs): xenonids can't switch a machine back on
@@ -1939,6 +1942,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
   - outpost walls can't be clawed down
 - [`Resources/Prototypes/_Mono/Entities/Structures/windows.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/windows.yml): outpost windows are not meant to fall to claws; a hundred hits
 - [`Resources/Prototypes/_Mono/Guidebook/creatures.yml`](../../../Resources/Prototypes/_Mono/Guidebook/creatures.yml): guidebook
+- [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml)
 - [`Resources/Prototypes/Entities/Clothing/Head/base_clothinghead.yml`](../../../Resources/Prototypes/Entities/Clothing/Head/base_clothinghead.yml): a sealed helmet keeps two parasites off before the next tears it away
 - [`Resources/Prototypes/Entities/Mobs/NPCs/animals.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/animals.yml): RMC monkeys are hosts for facehuggers, can be nested and devoured
 - [`Resources/Prototypes/Entities/Mobs/NPCs/simplemob.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/simplemob.yml): a facehugger's hug knocks a monkey out

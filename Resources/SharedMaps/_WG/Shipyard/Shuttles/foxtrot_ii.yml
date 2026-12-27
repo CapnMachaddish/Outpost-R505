@@ -20761,10 +20761,10 @@ entities:
     - type: LanguageSpeaker
       understoodLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       spokenLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       currentLanguage: TauCetiBasic
     - type: ActionsContainer
 - proto: VoreBayComfyCaptain

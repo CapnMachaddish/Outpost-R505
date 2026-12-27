@@ -415,7 +415,9 @@ public sealed class AsteroidMiningTest
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
             marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
             var cluster = em.GetComponent<WGAsteroidClusterComponent>(marker);
+            // Any rock may roll metallic instead, and the chance grows with the distance from the sector centre.
             cluster.RareChance = 0f;
+            cluster.RareChancePerKm = 0f;
             budget = cluster.Mass;
         });
         await server.WaitRunTicks(10); // Rocks spawn a few per tick.
@@ -428,7 +430,7 @@ public sealed class AsteroidMiningTest
                 Assert.That(em.Deleted(marker), Is.True, "The marker should remove itself once it has spawned its rocks.");
                 Assert.That(rocks, Has.Count.GreaterThan(1), "The cluster should spawn several rocks.");
                 Assert.That(rocks.All(r => r.CompositionId?.Id == "WGAsteroidRock" && r.Mass > 0f), Is.True,
-                    "Every rock should roll from the cluster's composition.");
+                    $"Every rock should roll from the cluster's composition. Rolled {string.Join(", ", rocks.Select(r => $"{r.CompositionId?.Id ?? "nothing"} of {r.Mass:0.0}"))}.");
                 Assert.That(rocks.Sum(r => r.Mass), Is.InRange(budget * 0.7f, budget * 1.05f),
                     "The rocks should add up to about the cluster's budget.");
             });

@@ -39,9 +39,6 @@
   description: trait-wg-fragility-desc
   category: Physical
   cost: -4
-  mutuallyExclusiveTraits:
-  - HardenedLymphocytes
-  - WGRadFiend
   components:
   - type: DamageProtectionBuff
     modifiers:
@@ -50,24 +47,6 @@
         coefficients:
           Blunt: 1.25
           Heat: 1.25
-
-- type: trait
-  id: WGRadFiend
-  name: trait-wg-rad-fiend-name
-  description: trait-wg-rad-fiend-desc
-  category: Physical
-  cost: 6
-  # One damage trait per character, to keep the points honest.
-  mutuallyExclusiveTraits:
-  - HardenedLymphocytes
-  - WGFragility
-  components:
-  - type: DamageProtectionBuff
-    modifiers:
-      radFiend:
-        id: WGRadFiendTrait
-        coefficients:
-          Radiation: 0
 
 - type: trait
   id: WGHardenedSoles
@@ -87,6 +66,7 @@
   mutuallyExclusiveTraits:
   - Accentless
   - WGAvianTraits
+  - WGReptilianTraits
   components:
   - type: BarkAccent
 
@@ -99,9 +79,22 @@
   mutuallyExclusiveTraits:
   - Accentless
   - WGCanineTraits
+  - WGReptilianTraits
   components:
-  - type: ResomiAccent
-    bawkChance: 0.05
+  - type: WGSquawkAccent
+
+- type: trait
+  id: WGReptilianTraits
+  name: trait-wg-reptilian-traits-name
+  description: trait-wg-reptilian-traits-desc
+  category: SpeechTraits
+  cost: 1
+  mutuallyExclusiveTraits:
+  - Accentless
+  - WGCanineTraits
+  - WGAvianTraits
+  components:
+  - type: LizardAccent
 
 - type: autoEmote
   id: WGPseudobulbarLaugh

@@ -168,10 +168,90 @@ public sealed class ReplacedPartsTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Anything but a gun lying loose aboard is left alone, full or empty: what it holds would be deleted with it.</summary>
+    /// <summary>One job puts a damaged loose machine back and repairs it, and one with someone strapped to it is left.</summary>
+    [Test]
+    public async Task DamagedLooseMachineIsRepairedToo()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid grid = map.Grid;
+
+        await server.WaitAssertion(() =>
+        {
+            SetFloor(pair, grid, 6);
+            var machine = Spawn(pair, grid, "Thruster", UnderLeft);
+            server.System<ShipRepairSystem>().GenerateRepairData(grid);
+
+            var drydock = server.System<WGDrydockSystem>();
+            var xforms = server.System<SharedTransformSystem>();
+            WGDrydockWorkItem[] Work() => drydock.BuildRepairItems(grid, new WGDrydockConsoleComponent { Berth = "T" }).ToArray();
+
+            var damage = em.GetComponent<Content.Shared.Damage.DamageableComponent>(machine);
+            server.System<Content.Shared.Damage.DamageableSystem>().SetAllDamage(machine, damage, 1);
+            Assert.That(damage.TotalDamage.Float(), Is.GreaterThan(0f), "Precondition: the machine is damaged.");
+            xforms.Unanchor(machine);
+            xforms.SetLocalPosition(machine, new Vector2(4.5f, 4.5f));
+
+            var mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 4.5f, 4.5f));
+            var buckle = server.System<Content.Shared.Buckle.SharedBuckleSystem>();
+            em.EnsureComponent<Content.Shared.Buckle.Components.StrapComponent>(machine);
+            Assert.That(buckle.TryBuckle(mob, mob, machine), "Precondition: someone is strapped to the machine.");
+            Assert.That(Work(), Is.Empty, "A machine would be moved with someone strapped to it.");
+            em.DeleteEntity(mob);
+
+            var work = Work();
+            Assert.That(work.Select(i => i.Kind), Is.EquivalentTo(new[] { WGDrydockWorkKind.Return, WGDrydockWorkKind.Heal }));
+
+            // The crane heals it in its place, so that has to wait for the return.
+            var heal = work.Single(i => i.Kind == WGDrydockWorkKind.Heal);
+            Assert.That(heal.LocalPos, Is.EqualTo(work.Single(i => i.Kind == WGDrydockWorkKind.Return).LocalPos));
+            Assert.That(drydock.ApplyItem(grid, heal), Is.False, "It was healed where it lay.");
+            Assert.That(damage.TotalDamage.Float(), Is.GreaterThan(0f));
+
+            foreach (var item in work)
+                Assert.That(drydock.ApplyItem(grid, item), $"{item.Kind} wasn't done.");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(em.GetComponent<TransformComponent>(machine).Anchored);
+                Assert.That(damage.TotalDamage.Float(), Is.Zero);
+                Assert.That(Work(), Is.Empty);
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A loose fixture that is no machine is left alone, full or empty: what it holds would be deleted with it.</summary>
+    [Test]
+    public async Task LooseFixtureIsLeftAlone()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        EntityUid grid = map.Grid;
+
+        await server.WaitAssertion(() =>
+        {
+            SetFloor(pair, grid, 6);
+            var locker = Spawn(pair, grid, "SuitStorageBase", UnderLeft);
+            server.System<ShipRepairSystem>().GenerateRepairData(grid);
+            server.System<SharedTransformSystem>().Unanchor(locker);
+            Assert.That(Rebuilds(pair, grid), Is.Empty, "A loose fixture would be replaced, and lost with what it holds.");
+
+            server.EntMan.DeleteEntity(locker);
+            Assert.That(Rebuilds(pair, grid), Is.EqualTo(new[] { "SuitStorageBase" }), "Precondition: the ship's repair snapshot has it.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A machine lying loose aboard is moved back where the plan has it and bolted down, never replaced: it keeps what it holds.</summary>
     [TestCase("AmmoLoader")]
-    [TestCase("SuitStorageBase")]
-    public async Task LooseMachineIsLeftAlone(string proto)
+    [TestCase("Thruster")]
+    public async Task LooseMachineIsPutBack(string proto)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -184,10 +264,43 @@ public sealed class ReplacedPartsTest
             SetFloor(pair, grid, 6);
             var machine = Spawn(pair, grid, proto, UnderLeft);
             server.System<ShipRepairSystem>().GenerateRepairData(grid);
-            server.System<SharedTransformSystem>().Unanchor(machine);
-            Assert.That(Rebuilds(pair, grid), Is.Empty, "A loose machine would be replaced, and lost with what it holds.");
+            var drydock = server.System<WGDrydockSystem>();
+            var xforms = server.System<SharedTransformSystem>();
+            var xform = em.GetComponent<TransformComponent>(machine);
+            var place = xform.LocalPosition;
+            WGDrydockWorkItem[] Returns() => drydock.BuildRepairItems(grid, new WGDrydockConsoleComponent { Berth = "T" })
+                .Where(i => i.Kind == WGDrydockWorkKind.Return).ToArray();
 
+            Assert.That(Returns(), Is.Empty, "A machine in its place needs no work.");
+            xforms.Unanchor(machine);
+            xforms.SetLocalPosition(machine, new Vector2(4.5f, 4.5f));
+            Assert.That(Rebuilds(pair, grid), Is.Empty, "A loose machine would be replaced, and lost with what it holds.");
+            Assert.That(drydock.BuildFreeRepairItems(grid).Any(i => i.Kind == WGDrydockWorkKind.Return), Is.False,
+                "A staff fix must leave a machine a player may have unbolted.");
+
+            // Shut in a container it is out of reach, though still aboard.
+            var containers = server.System<Robust.Shared.Containers.SharedContainerSystem>();
+            var box = em.SpawnAttachedTo(null, new EntityCoordinates(grid, 4.5f, 4.5f));
+            var held = containers.EnsureContainer<Robust.Shared.Containers.Container>(box, "wg_test");
+            Assert.That(containers.Insert(machine, held));
+            Assert.That(Returns(), Is.Empty, "A machine would be pulled out of a container.");
+            Assert.That(containers.Remove(machine, held));
+            xforms.SetCoordinates(machine, new EntityCoordinates(grid, 4.5f, 4.5f));
+
+            var work = Returns();
+            Assert.That(work, Has.Length.EqualTo(1), "A loose machine isn't listed.");
+            Assert.That(drydock.ApplyItem(grid, work[0]), "The return wasn't reported as done.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(em.Deleted(machine), Is.False);
+                Assert.That(xform.Anchored, "The machine wasn't bolted down.");
+                Assert.That((xform.LocalPosition - place).Length(), Is.LessThan(0.01f), "The machine isn't where the plan has it.");
+                Assert.That(Returns(), Is.Empty);
+            });
+
+            // A machine gone since the quote isn't built anew for the price of moving it.
             em.DeleteEntity(machine);
+            Assert.That(drydock.ApplyItem(grid, work[0]), Is.False, "The return of a machine that is gone was reported as done.");
             Assert.That(Rebuilds(pair, grid), Is.EqualTo(new[] { proto }), "Precondition: the ship's repair snapshot has the machine.");
         });
 

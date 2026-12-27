@@ -49,6 +49,7 @@ wg-anatomy-shape-unknown = unspecified
 wg-anatomy-visibility = Visibility
 wg-anatomy-visibility-normal = Normal
 wg-anatomy-visibility-hidden = Always Hidden
+wg-anatomy-visibility-under = Under Clothing
 wg-anatomy-visibility-through = Show Through Clothing
 wg-anatomy-status = Status: { $status }
 wg-anatomy-status-exposed = exposed
@@ -56,6 +57,7 @@ wg-anatomy-status-covered = covered by { $item }
 wg-anatomy-status-covered-generic = covered
 wg-anatomy-status-undergarment = covered by undergarment
 wg-anatomy-status-hidden = always hidden
+wg-anatomy-status-under = drawn under your clothing
 wg-anatomy-status-through = shown through clothing
 
 ## Empty states and gates
