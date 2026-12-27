@@ -218,6 +218,8 @@ checks and what a push costs.
   README in `Docs/_WG/Testing` has the measurements.
 - Client or Shared changes: start a real client and grep its log for `Sandbox violation`. Integration tests
   don't run the sandbox check.
+- A change a player can see: try it in a real client with `python Tools/_WG/Harness/harness.py` and look at the
+  pictures. `Docs/_WG/Harness/README.md` has the commands and worked scenes.
 - Before every push, run `python Tools/_WG/DevCycle/preflight.py`. It runs the module, marker and line-ending checks
   on the work as it stands, committed or not, and lists the workflows the push starts.
 - Report failures with their output. Don't call something working unless you ran it.

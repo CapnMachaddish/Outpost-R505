@@ -25,5 +25,11 @@
     <ProjectReference Include="..\Content.Shared\Content.Shared.csproj" />
   </ItemGroup>
 
+  <!-- WOLFGATE(Harness) START: the harness's own logic, without its assembly, which only a dev client may load -->
+  <ItemGroup>
+    <Compile Include="..\Tools\_WG\Harness\Content.Client.Harness\Protocol\*.cs" LinkBase="_WG\Harness\Protocol" />
+  </ItemGroup>
+  <!-- WOLFGATE END -->
+
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
 </Project>
