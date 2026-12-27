@@ -23,7 +23,7 @@ another machine species in, give its mob the component and add it to `WGHelmPort
 ## How it works
 
 - The mind never leaves the body. Its eye targets a viewer (`WGHelmEye`), `StationAiOverlay` gives it an AI's camera sight and reach, and
-  `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
+  the [ship's plans](../AiSight/README.md) where no camera looks, and `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
 - The seat stops the body from moving, and a relayed mover copies that. `WgRelayCanMove` leaves the seat out for the view, which stops only
   while the body is unconscious, stunned or frozen by an admin.
 - It can click doors, air alarms and APCs (`MayTouch`), and has verbs for bolts and lights. APC windows are read only. No console, turret or

@@ -181,7 +181,7 @@ public sealed partial class WGNightWatchSystem : EntitySystem
     {
         return HasComp<GhostComponent>(uid)
                || _cloaks.IsCloaked(uid)
-               || (MetaData(uid).VisibilityMask & ~(int) (VisibilityFlags.Normal | VisibilityFlags.Subfloor)) != 0;
+               || (MetaData(uid).VisibilityMask & ~(int) (VisibilityFlags.Normal | VisibilityFlags.Subfloor | VisibilityFlags.WGAiUnseen | VisibilityFlags.WGAiFar)) != 0;
     }
 
     /// <summary>Whether a line has a part of a name in it as a word of its own.</summary>

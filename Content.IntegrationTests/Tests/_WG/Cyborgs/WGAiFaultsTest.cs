@@ -133,6 +133,13 @@ public sealed class WGAiFaultsTest
             Assert.That(Sees(entMan, map, brain, 37, true), Is.True);
             Assert.That(Sees(entMan, map, brain, 46), Is.False, "A hologram clicks farther than it sees.");
             Assert.That(alarms.WhyNoView(brain).Id, Is.EqualTo("wg-ai-alarm-no-view-holopad"));
+
+            // Asked of many tiles at once, the far search is made once and says the same.
+            stationAi.WGAskMany(() =>
+            {
+                foreach (var x in new[] { 5, 30, 37, 41, 46 })
+                    Assert.That(Sees(entMan, map, brain, x), Is.EqualTo(x < 46), $"The shared search is wrong about tile {x}.");
+            });
         });
 
         await pair.CleanReturnAsync();

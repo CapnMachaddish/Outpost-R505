@@ -1,3 +1,4 @@
+using Content.Server._WG.AiSight; // WOLFGATE(AiSight)
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -12,6 +13,7 @@ namespace Content.Server.Popups
         [Dependency] private IPlayerManager _player = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private WGAiSightSystem _wgAiSight = default!; // WOLFGATE(AiSight)
 
         public override void PopupCursor(string? message, PopupType type = PopupType.Small)
         {
@@ -100,6 +102,7 @@ namespace Content.Server.Popups
                 return;
 
             var filter = Filter.Empty().AddPlayersByPvs(uid, entityManager: EntityManager, playerMan: _player, cfgMan: _cfg);
+            filter = _wgAiSight.WithoutBlind(uid, filter); // WOLFGATE(AiSight): a popup on somebody can name them
             RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
         }
 
@@ -138,6 +141,7 @@ namespace Content.Server.Popups
             if (message == null)
                 return;
 
+            filter = _wgAiSight.WithoutBlind(uid, filter); // WOLFGATE(AiSight): a popup on somebody can name them
             RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter, recordReplay);
         }
 
@@ -150,11 +154,17 @@ namespace Content.Server.Popups
             {
                 // Don't send to recipient, since they predicted it locally
                 var filter = Filter.PvsExcept(recipient.Value, entityManager: EntityManager);
+                filter = _wgAiSight.WithoutBlind(uid, filter); // WOLFGATE(AiSight): a popup on somebody can name them
                 RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), filter);
             }
             else
             {
                 // With no recipient, send to everyone (in PVS range)
+                // WOLFGATE(AiSight) START: a popup on somebody can name them
+                if (_wgAiSight.IsUnseen(uid))
+                    RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)), _wgAiSight.WithoutBlind(uid, Filter.Broadcast()));
+                else
+                // WOLFGATE END
                 RaiseNetworkEvent(new PopupEntityEvent(message, type, GetNetEntity(uid)));
             }
         }

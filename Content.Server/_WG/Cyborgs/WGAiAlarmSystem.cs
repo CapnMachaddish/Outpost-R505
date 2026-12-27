@@ -445,7 +445,7 @@ public sealed partial class WGAiAlarmSystem : EntitySystem
     }
 
     /// <summary>Whether someone is inside something, cloaked, out of phase or disguised as an object.</summary>
-    private bool IsHidden(EntityUid person)
+    public bool IsHidden(EntityUid person)
     {
         return _containers.IsEntityInContainer(person)
             || TryComp<StealthComponent>(person, out var stealth) && stealth.Enabled
