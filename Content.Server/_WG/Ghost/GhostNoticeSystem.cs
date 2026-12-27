@@ -1,3 +1,4 @@
+using Content.Server._WG.GhostHide;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Warheads;
 using Content.Server.Chat.Managers;
@@ -33,6 +34,7 @@ public sealed partial class GhostNoticeSystem : EntitySystem
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private WGGhostHideSystem _hides = default!;
 
     /// <summary>The same notice about the same source is dropped inside this.</summary>
     private static readonly TimeSpan Repeat = TimeSpan.FromSeconds(20);
@@ -85,7 +87,7 @@ public sealed partial class GhostNoticeSystem : EntitySystem
         var ghosts = new List<INetChannel>();
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is { } attached && HasComp<GhostComponent>(attached))
+            if (session.AttachedEntity is { } attached && HasComp<GhostComponent>(attached) && !_hides.Hides(session.UserId, source))
                 ghosts.Add(session.Channel);
         }
 

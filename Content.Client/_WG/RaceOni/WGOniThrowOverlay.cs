@@ -38,9 +38,9 @@ public sealed class WGOniThrowOverlay : Overlay
             return;
 
         var query = _entities.EntityQueryEnumerator<WGOniLiftingComponent, TransformComponent>();
-        while (query.MoveNext(out var lifting, out var xform))
+        while (query.MoveNext(out var uid, out var lifting, out var xform))
         {
-            if (xform.MapID != args.MapId || lifting.Spot is not { } spot || !spot.IsValid(_entities))
+            if (xform.MapID != args.MapId || _entities.System<GhostHide.WGGhostHideSystem>().Hides(uid) || lifting.Spot is not { } spot || !spot.IsValid(_entities))
                 continue;
 
             var end = _transform.ToMapCoordinates(spot);

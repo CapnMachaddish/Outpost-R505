@@ -1363,6 +1363,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         }
 
         RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, voiceGetRange, recipients));
+        EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>().DropHiders(source, recipients); // WOLFGATE(GhostHide): not the ghosts that hid whoever says it
         return recipients;
     }
 

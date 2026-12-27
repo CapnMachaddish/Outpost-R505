@@ -175,6 +175,7 @@
   types:
   - AdminMessage
   - WGPlayerPanel
+  - WGGhostHide
   - AdminCommands
   - WGFactionLock
   - WGMentor

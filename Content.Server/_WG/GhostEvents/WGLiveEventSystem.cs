@@ -136,6 +136,14 @@ public sealed partial class WGLiveEventSystem : EntitySystem
             && !Hidden(entry.Event);
     }
 
+    /// <summary>The event under a key, whoever may see it.</summary>
+    public bool TryGet(string key, out WGLiveEvent ev)
+    {
+        var known = _events.TryGetValue(key, out var entry);
+        ev = entry.Event;
+        return known;
+    }
+
     private bool Hidden(WGLiveEvent ev)
     {
         return _people.Hidden(ev.Target) || ev.Other is { } other && _people.Hidden(other);

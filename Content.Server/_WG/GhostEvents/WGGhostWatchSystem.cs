@@ -1,5 +1,4 @@
 using Content.Server._WG.Ghost;
-using Content.Server.Administration.Managers;
 using Content.Shared._WG.GhostEvents;
 using Content.Shared.Follower;
 using Content.Shared.Ghost;
@@ -10,7 +9,6 @@ namespace Content.Server._WG.GhostEvents;
 public sealed partial class WGGhostWatchSystem : EntitySystem
 {
     [Dependency] private GhostOrbitSystem _orbit = default!;
-    [Dependency] private IAdminManager _admin = default!;
 
     public override void Initialize()
     {
@@ -46,6 +44,6 @@ public sealed partial class WGGhostWatchSystem : EntitySystem
     private void OnRequest(WGGhostWatchRequestEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is { Valid: true } viewer && HasComp<GhostComponent>(viewer))
-            RaiseNetworkEvent(new WGGhostWatchEventsEvent(_orbit.WatchRows(_admin.IsAdmin(viewer))), args.SenderSession.Channel);
+            RaiseNetworkEvent(new WGGhostWatchEventsEvent(_orbit.WatchRows(args.SenderSession)), args.SenderSession.Channel);
     }
 }

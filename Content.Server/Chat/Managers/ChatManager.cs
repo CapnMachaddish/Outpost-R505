@@ -394,7 +394,8 @@ internal sealed partial class ChatManager : IChatManager
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
         msg.WgPortrait = wgPortrait; // WOLFGATE(ChatPortraits)
-        _netManager.ServerSendMessage(new MsgChatMessage() { Message = WgForRecipient(msg, client) }, client); // WOLFGATE(StaffMentions): a pinged player gets their own copy
+        if (WgHiders(channel, source, author)?.Contains(client.UserId) != true) // WOLFGATE(GhostHide): not to a ghost that hid whoever says it
+            _netManager.ServerSendMessage(new MsgChatMessage() { Message = WgForRecipient(msg, client) }, client); // WOLFGATE(StaffMentions): a pinged player gets their own copy
 
         if (!recordReplay)
             return;
@@ -416,6 +417,7 @@ internal sealed partial class ChatManager : IChatManager
         user?.AddEntity(netSource);
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
+        clients = WgWithout(clients, WgHiders(channel, source, author)); // WOLFGATE(GhostHide): not to the ghosts that hid whoever says it
         clients = WgSendMentioned(msg, clients); // WOLFGATE(StaffMentions): pinged players get their own copies
         _netManager.ServerSendToMany(new MsgChatMessage() { Message = msg }, clients);
 
@@ -453,7 +455,7 @@ internal sealed partial class ChatManager : IChatManager
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
         // WOLFGATE(StaffMentions) START: pinged players get their own copies
         // _netManager.ServerSendToAll(new MsgChatMessage() { Message = msg });
-        WgSendToAll(msg);
+        WgSendToAll(msg, WgHiders(channel, source, author)); // WOLFGATE(GhostHide): the hiders, who don't get it
         // WOLFGATE END
 
         if (!recordReplay)

@@ -99,7 +99,7 @@ namespace Content.Client.Popups
 
         private void PopupMessage(string? message, PopupType type, EntityCoordinates coordinates, EntityUid? entity, bool recordReplay, bool wgInChat = false) // WOLFGATE(Pointing): wgInChat
         {
-            if (message == null)
+            if (message == null || WgOverHidden(entity, coordinates)) // WOLFGATE(GhostHide): nothing pops up over somebody the player hid
                 return;
 
             // Filter out specific messages

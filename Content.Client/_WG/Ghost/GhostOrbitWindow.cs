@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client._WG.Branding;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.GhostEvents;
+using Content.Client._WG.GhostHide;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.WindowHeader;
 using Content.Client._WG.UserInterface.WindowPopout;
@@ -971,7 +972,7 @@ public sealed partial class GhostOrbitWindow : BaseWindow, IWGPopoutTitle
             _pulledWidth = null;
             _pulledHeight = null;
             Place();
-        }, _orbit?.Model.Admin == true));
+        }, _orbit?.Model.Admin == true, new WGGhostHideList(look, _entMan.System<WGGhostHideSystem>())));
     }
 
     private void ToggleKeepOpen()

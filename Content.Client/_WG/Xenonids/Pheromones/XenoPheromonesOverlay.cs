@@ -121,7 +121,7 @@ public sealed partial class XenoPheromonesOverlay : Overlay
         Matrix3x2 rotationMatrix)
     {
         var (uid, sprite, xform) = ent;
-        if (xform.MapID != args.MapId)
+        if (xform.MapID != args.MapId || _entity.System<GhostHide.WGGhostHideSystem>().Hides(uid))
             return;
 
         var bounds = _sprite.GetLocalBounds((ent.Owner, sprite));

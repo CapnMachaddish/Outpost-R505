@@ -97,6 +97,9 @@ public sealed class DoAfterOverlay : Overlay
             if (_entManager.System<ShuttleExternalCameraSystem>().IsHidden(uid))
                 continue;
 
+            if (_entManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Hides(uid)) // WOLFGATE(GhostHide): nor somebody the player hid
+                continue;
+
             if (comp.DoAfters.Count == 0)
                 continue;
 

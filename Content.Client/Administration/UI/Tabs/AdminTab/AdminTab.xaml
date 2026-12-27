@@ -21,6 +21,8 @@
             <!-- WOLFGATE(FactionLock): the staff panel for faction locks -->
             <cc:CommandButton Command="factionlock" Text="{Loc wg-faction-lock-panel-button}"/>
             <cc:CommandButton Command="timetransferpanel" Text="{Loc admin-player-actions-window-time-transfer}"/>
+            <!-- WOLFGATE(GhostHide): the players hidden from other players' ghosts, and requests to undo that -->
+            <cc:CommandButton Command="ghosthides" Text="{Loc wg-ghost-hide-admin-button}"/>
         </GridContainer>
     </BoxContainer>
 </Control>

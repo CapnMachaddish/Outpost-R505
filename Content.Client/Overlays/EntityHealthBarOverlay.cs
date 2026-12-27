@@ -68,6 +68,9 @@ public sealed partial class EntityHealthBarOverlay : Overlay // WOLFGATE(Wolfmed
             if (statusIcon != null && !_statusIconSystem.IsVisible((uid, _entManager.GetComponent<MetaDataComponent>(uid)), statusIcon))
                 continue;
 
+            if (_entManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Hides(uid)) // WOLFGATE(GhostHide): no bar for somebody the player hid
+                continue;
+
             // We want the stealth user to still be able to see his health bar himself
             if (!xformQuery.TryGetComponent(uid, out var xform) ||
                 xform.MapID != args.MapId)

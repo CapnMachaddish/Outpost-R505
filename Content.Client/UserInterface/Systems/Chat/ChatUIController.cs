@@ -692,7 +692,7 @@ public sealed partial class ChatUIController : UIController
 
         foreach (var (ent, bubs) in _activeSpeechBubbles)
         {
-            if (EntityManager.Deleted(ent))
+            if (EntityManager.Deleted(ent) || EntityManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Hides(ent)) // WOLFGATE(GhostHide): the player hid them since they spoke
             {
                 SetBubbles(bubs, false);
                 continue;

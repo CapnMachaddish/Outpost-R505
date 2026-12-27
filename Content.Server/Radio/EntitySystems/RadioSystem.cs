@@ -77,6 +77,7 @@ public sealed partial class RadioSystem : EntitySystem
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
         if (TryComp(uid, out ActorComponent? actor)
+            && !EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>().Hides(actor.PlayerSession.UserId, args.MessageSource) // WOLFGATE(GhostHide): not to a ghost that hid whoever says it
             && WgFirstTime(args.OriginalChatMsg, actor.PlayerSession.UserId)) // WOLFGATE(Trinary): not again after their headset
         {
             // Einstein Engines - Languages begin

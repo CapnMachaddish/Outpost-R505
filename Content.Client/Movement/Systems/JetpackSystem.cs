@@ -81,6 +81,10 @@ public sealed partial class JetpackSystem : SharedJetpackSystem
             particleSource = wearer;
         }
 
+        // WOLFGATE(GhostHide): no trail behind somebody the player hid
+        if (EntityManager.System<Content.Client._WG.GhostHide.WGGhostHideSystem>().Covers(particleSource))
+            return;
+
         var uidXform = Transform(particleSource);
 
         if (particleSource == uid)

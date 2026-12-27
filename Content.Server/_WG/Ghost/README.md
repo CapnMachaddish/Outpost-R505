@@ -51,6 +51,9 @@ A running vote stays in view: the dock starts under it, or the vote goes over a 
   rest, with a request of its own that is far smaller than the list. While the auto-observer runs, a line says what it watches
   and why, with Stop.
 
+**Right click.** On a person or a ghost it opens a short menu with Follow and Hide This Player. The `GhostHide` module does the
+hiding, and leaves whoever a player hid out of every answer to them (`GhostOrbitSystem.GhostHide.cs`).
+
 **Admins** also get usernames under the names, also for the dead and the disconnected, with playtime, bank balance, an antagonist mark, buttons
 for the Player Panel, notes and admin help (each only with the permission its command needs), the usual context menu on a right click on an
 entry or a ship's header, other admins' ghosts and admin-only warp points. The server puts these in the list for active admins

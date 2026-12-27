@@ -119,7 +119,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             Npcs = list.Npcs,
             NpcsListed = msg.Npcs,
             Admin = isAdmin,
-            Notices = _notices.Missed(),
+            Notices = MissedBy(args.SenderSession.UserId),
         };
         RaiseNetworkEvent(reply, args.SenderSession.Channel);
     }
@@ -132,6 +132,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
 
         var isAdmin = _admin.IsAdmin(viewer);
         GhostOrbitTarget? target = TryGetEntity(msg.Target, out var uid) ? BuildTarget(uid.Value, isAdmin) : null;
+        target = WithoutHidden(args.SenderSession.UserId, target, isAdmin);
         var hull = target is { Hull.Valid: true } known && known.Hull != known.Entity && TryGetEntity(known.Hull, out var grid) ? HullName(grid.Value) : null;
         RaiseNetworkEvent(new GhostOrbitWatchEvent(msg.Target, target, hull, isAdmin), args.SenderSession.Channel);
     }
@@ -150,7 +151,10 @@ public sealed partial class GhostOrbitSystem : EntitySystem
     private OrbitList SharedList(EntityUid viewer, bool isAdmin, bool npcs)
     {
         if (_shareSeconds <= 0f)
-            return Build(viewer, isAdmin, npcs);
+        {
+            var fresh = Build(viewer, isAdmin, npcs);
+            return fresh with { Targets = WithoutHidden(viewer, fresh.Targets, isAdmin) };
+        }
 
         var slot = (isAdmin ? 1 : 0) + (npcs ? 2 : 0);
         var now = _timing.CurTime;
@@ -169,7 +173,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
                 copy.Add(target);
         }
 
-        return new OrbitList(copy, list.Npcs, list.At);
+        return new OrbitList(WithoutHidden(viewer, copy, isAdmin), list.Npcs, list.At);
     }
 
     /// <summary>Everything the viewer can orbit, each with its faction, place and hull for the menu's groups.</summary>
@@ -233,7 +237,7 @@ public sealed partial class GhostOrbitSystem : EntitySystem
             return;
 
         // Hive announcements speak as the hive itself, which lives in nullspace; warping there loses the ghost.
-        if (Transform(target).MapUid == null)
+        if (Transform(target).MapUid == null || _hides.Hides(args.SenderSession.UserId, target))
             return;
 
         var isAdmin = _admin.IsAdmin(ghost);

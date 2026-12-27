@@ -565,4 +565,9 @@ public enum LogType
     /// <summary>Staff used an action of the Player Panel.</summary>
     WGPlayerPanel = 12499,
     // WOLFGATE END
+
+    // WOLFGATE(GhostHide) START: players hidden from another player's ghost
+    /// <summary>A player hid another from their ghost, asked for that to be undone, or staff undid it.</summary>
+    WGGhostHide = 12510,
+    // WOLFGATE END
 }
