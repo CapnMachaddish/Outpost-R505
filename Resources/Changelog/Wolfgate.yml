@@ -18219,3 +18219,57 @@ Entries:
   id: 110150
   time: '2026-12-27T12:46:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1487
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Ship lasers no longer hit the ship that fires them.
+    - type: Fix
+      message: Drydocks record APCs and wall substations you built yourself.
+    - type: Fix
+      message: A ship AI can move its eye again after returning from a cyborg.
+    - type: Fix
+      message: Your view moves while you are plugged into a helm.
+  id: 110151
+  time: '2026-12-27T20:47:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1489
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: You can carry someone again after the body you carried was deleted.
+    - type: Fix
+      message: Synthetic bodies keep the radio keys from their loadout.
+    - type: Fix
+      message: Chameleon items taken out of a safety deposit box list their disguises.
+    - type: Fix
+      message: Mentor Help plays its alert sound.
+  id: 110152
+  time: '2026-12-27T20:48:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1490
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Renaming a ship no longer drops a long serial such as MIL-SRP-833.
+    - type: Fix
+      message: >-
+        An escorted freighter finishes its run once its raiders are beaten, and
+        the contract pays.
+  id: 110153
+  time: '2026-12-27T20:48:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1492
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A kettle with leftover powder in it pours again.
+    - type: Fix
+      message: Punk Infoshades sit inside their cells in a bag.
+    - type: Fix
+      message: The weighing platform can be unwrenched, moved and destroyed.
+    - type: Fix
+      message: >-
+        An EMP on cybernetic eyes no longer takes away a species' own night
+        vision.
+    - type: Fix
+      message: Geiger counter clicks stop when you leave your body.
+  id: 110154
+  time: '2026-12-27T20:48:30.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1493
