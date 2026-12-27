@@ -17895,3 +17895,10 @@ Entries:
   id: 110136
   time: '2026-12-27T03:57:52.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1470
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: The Powder Toy can now be played while you wait in the join queue.
+  id: 110137
+  time: '2026-12-27T03:58:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1483
