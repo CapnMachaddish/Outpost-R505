@@ -43,6 +43,13 @@ jobs:
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/ClothingLayer/shapes.py --check
 
+    # WOLFGATE(Ci): tests for which merged pull requests the hourly changelog adds, and what an entry holds
+    - name: Test changelog.js
+      if: ${{ !cancelled() }}
+      run: |
+        npm install --prefix Tools/changelog --no-audit --no-fund --no-package-lock --silent
+        node --test Tools/_WG/Ci/test_changelog.js
+
     # WOLFGATE(Numob): fails on any problem the behaviour editor's Problems tab would list
     - name: Check numob behaviour trees
       if: ${{ !cancelled() }}
