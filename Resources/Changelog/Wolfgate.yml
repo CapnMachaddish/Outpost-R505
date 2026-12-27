@@ -17816,3 +17816,56 @@ Entries:
   id: 100924
   time: '2026-12-27T02:27:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1440
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        TSF and PDV cyborgs who join at their station earn a wage, the same as
+        infantry.
+    - type: Add
+      message: AIs can use the tractor beam console on their own ship.
+    - type: Add
+      message: An AI that owns its ship can rename it from the Ship Systems window.
+    - type: Tweak
+      message: >-
+        The Leave Core button is gone from the action bar of AIs. Right-click
+        your core, or yourself in a cyborg, and confirm.
+    - type: Tweak
+      message: The AI action icons are coloured, so their hotkeys can be read.
+    - type: Tweak
+      message: A door buzzes for one second before an AI's shock is on.
+    - type: Tweak
+      message: A radio rig plays only on the radios of its own ship or station.
+    - type: Fix
+      message: >-
+        The screen of an AI no longer goes black when its core comes loose and
+        is moved. It sees a few tiles round the core.
+    - type: Fix
+      message: The AI of a used ship can look about its ship again.
+    - type: Fix
+      message: >-
+        AIs can use ATMs, drydock consoles and cockpit guns on ships that have
+        moved.
+    - type: Fix
+      message: >-
+        AIs are told when an AI wire is cut aboard, and a camera with a cut AI
+        wire stays dark when its power returns.
+    - type: Fix
+      message: Walls of a docked ship block an AI's sight.
+    - type: Fix
+      message: An AI on a holopad can click everything it sees.
+    - type: Fix
+      message: A locked helm and View Alarm tell an AI why nothing happened.
+    - type: Fix
+      message: An AI shows as its hologram on a hail.
+    - type: Fix
+      message: Abductors no longer go after ships with only AIs or cyborgs aboard.
+    - type: Fix
+      message: An AI that starts with its ship takes its character's cyborg name.
+    - type: Fix
+      message: Renaming an AI's core, brain or cyborg changes the name it speaks with.
+    - type: Fix
+      message: The AI's hologram wheel opens fully on the screen.
+  id: 110135
+  time: '2026-12-27T03:57:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1464
