@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._WG.FactionLock;
+using Content.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 
 namespace Content.Server.Database;
@@ -52,5 +53,33 @@ public abstract partial class ServerDbBase
             existing.LockedAt = DateTime.UtcNow;
         }
         await ctx.SaveChangesAsync(cancel);
+    }
+
+    public async Task<List<(DateTime When, string Text)>> GetFactionLockLogsAsync(Guid userId, int limit, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        // The type has an index and few entries; the message carries the account's id.
+        var id = userId.ToString();
+        var rows = await db.DbContext.AdminLog.AsNoTracking()
+            .Where(l => l.Type == LogType.WGFactionLock && l.Message.Contains(id))
+            .OrderByDescending(l => l.Date)
+            .Take(limit)
+            .Select(l => new { l.Date, l.Message })
+            .ToListAsync(cancel);
+        return rows.Select(l => (NormalizeDatabaseTime(l.Date), l.Message)).ToList();
+    }
+
+    public async Task<List<(Guid User, string Username)>> FindFactionLockAccountsAsync(string text, int limit, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+        var search = text.ToLowerInvariant();
+        var rows = await db.DbContext.Player.AsNoTracking()
+            .Where(p => p.LastSeenUserName.ToLower().Contains(search))
+            .OrderByDescending(p => p.LastSeenUserName.ToLower().StartsWith(search))
+            .ThenByDescending(p => p.LastSeenTime)
+            .Take(limit)
+            .Select(p => new { p.UserId, p.LastSeenUserName })
+            .ToListAsync(cancel);
+        return rows.Select(p => (p.UserId, p.LastSeenUserName)).ToList();
     }
 }

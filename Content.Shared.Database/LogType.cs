@@ -531,6 +531,11 @@ public enum LogType
     WGShipAdmin = 12494,
     // WOLFGATE END
 
+    // WOLFGATE(FactionLock) START: faction locks changed by staff
+    /// <summary>Staff set or cleared a character's faction lock.</summary>
+    WGFactionLock = 12500,
+    // WOLFGATE END
+
     // WOLFGATE(Paintings) START: paintings finished, scanned, ordered and blocked
     /// <summary>Paintings finished, scanned into the catalogue, ordered, removed and blocked.</summary>
     WGPainting = 12495,

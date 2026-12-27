@@ -19,7 +19,7 @@
                 <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="2" Margin="4 0" MinWidth="360">
                     <Label Name="Placeholder" Text="{Loc 'wg-ahelp-tickets-none-selected'}" StyleClasses="LabelSubText" VerticalExpand="True" VAlign="Center" Align="Center" />
                     <BoxContainer Name="BwoinkArea" Access="Public" VerticalExpand="True" />
-                    <Label Name="Collision" Visible="False" FontColorOverride="#ffb347" />
+                    <Label Name="Collision" Visible="False" ClipText="True" FontColorOverride="#ffb347" />
                     <BoxContainer Name="MacroConfirm" Orientation="Horizontal" HorizontalExpand="True" Visible="False">
                         <Label Name="MacroConfirmLabel" HorizontalExpand="True" ClipText="True" MouseFilter="Stop" />
                         <Button Name="MacroSend" Text="{Loc 'wg-ahelp-macro-send'}" StyleClasses="OpenRight" />
@@ -29,6 +29,9 @@
                         <CheckBox Name="AdminOnly" Access="Public" Text="{Loc 'wg-ahelp-tickets-admin-only'}" />
                         <Control MinWidth="8" />
                         <CheckBox Name="PlaySound" Access="Public" Text="{Loc 'wg-ahelp-tickets-play-sound'}" Pressed="True" />
+                    </BoxContainer>
+                    <!-- A row of its own: beside the checkboxes, the column is wider than the smallest window has room for. -->
+                    <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
                         <Control HorizontalExpand="True" />
                         <Button Name="GuideButton" Text="{Loc 'wg-ahelp-guide-button'}" ToolTip="{Loc 'wg-ahelp-guide-button-tooltip'}" StyleClasses="OpenRight" />
                         <Button Name="SettingButton" Text="{Loc 'wg-ahelp-setting-button'}" ToolTip="{Loc 'wg-ahelp-setting-button-tooltip'}" StyleClasses="OpenBoth" />

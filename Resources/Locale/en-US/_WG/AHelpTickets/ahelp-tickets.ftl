@@ -58,7 +58,9 @@ wg-ahelp-tickets-group-mine = Mine
 wg-ahelp-tickets-group-claimed = Claimed by others
 wg-ahelp-tickets-group-closed = Closed this round
 wg-ahelp-tickets-empty = No tickets this round.
-wg-ahelp-tickets-none-selected = Pick a ticket, or use the Message verb on a player to start one.
+wg-ahelp-tickets-none-selected =
+    Pick a ticket, or use the Message verb
+    on a player to start one.
 wg-ahelp-tickets-number = #{ $number }
 wg-ahelp-tickets-number-pending = #…
 wg-ahelp-tickets-age = { $minutes ->
@@ -115,7 +117,9 @@ wg-ahelp-chat-unseen = Not seen yet
 wg-ahelp-chat-viewing = Viewing: { $names }
 wg-ahelp-chat-viewing-nobody = No other staff viewing
 wg-ahelp-tickets-filtered = No tickets match these filters.
-wg-ahelp-tickets-link-gone = That ticket isn't in this round any more. Find it with Ticket history or the search box.
+wg-ahelp-tickets-link-gone =
+    That ticket isn't in this round any more.
+    Find it with Ticket history or the search box.
 wg-ahelp-ticket-link-missing = There is no ticket #{ $number }.
 wg-ahelp-tickets-row-assignee = Claimed by { $name }
 wg-ahelp-tickets-row-notes = Has staff notes

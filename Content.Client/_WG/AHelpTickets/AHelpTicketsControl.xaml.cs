@@ -806,6 +806,7 @@ public sealed partial class AHelpTicketsControl : Control
             usable: () => Info() != null);
         AddAction(InfoActions, "wg-ahelp-action-notes", "adminnotes", () => $"adminnotes \"{player}\"");
         AddAction(InfoActions, "wg-ahelp-action-bans", "banlist", () => $"banlist \"{player}\"");
+        AddAction(InfoActions, "wg-faction-lock-panel-button", "factionlock", () => $"factionlock {player}", tip: "wg-faction-lock-panel-button-tooltip");
         AddAction(InfoActions, "wg-ahelp-action-logs", "wglogs", () => $"wglogs player {player}");
         AddAction(InfoActions, "wg-ahelp-action-investigate", "wginvestigate", () => CurrentTicket() is { } t ? $"wginvestigate {t.Key}" : $"wglogs player {player}");
         AddButton(InfoActions, "wg-ahelp-history-title", null, () =>

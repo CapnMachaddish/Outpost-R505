@@ -175,6 +175,7 @@
   types:
   - AdminMessage
   - AdminCommands
+  - WGFactionLock
   - WGMentor
   - WGMentorHelp
 
