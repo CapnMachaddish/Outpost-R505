@@ -18,6 +18,10 @@ Repository tooling run by GitHub Actions; nothing in game.
   publish workflow does. A player's log names the methods in a stack trace but has no file or line numbers. The
   `.pdb` files give the file and line range of a named method, not the line that threw. A dev server's own client
   download keeps its `.pdb` files.
+- `actions_discord_main_red.py` posts to Discord when a Build & Test Debug run on `main` fails, with the failed
+  tests or the build errors and the commit `main` has been failing since, and once more when `main` passes again
+  (`.github/workflows/wg-main-red.yml`). It posts to the webhook in the secret `MAIN_RED_DISCORD_WEBHOOK`, or to the
+  pull request channel's when that is not set. `test_actions_discord_main_red.py` tests it.
 - `actions_discord_pr_notify.py` posts a Discord embed when a pull request is opened, reopened, marked ready, merged
   or closed (`.github/workflows/discord-pr-notify.yml`).
 - `.github/workflows/build-test-debug.yml` builds once in its `compile` job and hands the test binaries to nine
@@ -55,6 +59,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 ### Tools
 
 - [`Tools/_WG/Ci/actions_changelogs_since_last_run.py`](../../../Tools/_WG/Ci/actions_changelogs_since_last_run.py)
+- [`Tools/_WG/Ci/actions_discord_main_red.py`](../../../Tools/_WG/Ci/actions_discord_main_red.py)
 - [`Tools/_WG/Ci/actions_discord_pr_notify.py`](../../../Tools/_WG/Ci/actions_discord_pr_notify.py)
 - [`Tools/_WG/Ci/build_warnings.json`](../../../Tools/_WG/Ci/build_warnings.json)
 - [`Tools/_WG/Ci/build_warnings.py`](../../../Tools/_WG/Ci/build_warnings.py)
@@ -65,6 +70,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 - [`Tools/_WG/Ci/publish_github_artifact.py`](../../../Tools/_WG/Ci/publish_github_artifact.py)
 - [`Tools/_WG/Ci/shards.json`](../../../Tools/_WG/Ci/shards.json)
 - [`Tools/_WG/Ci/shards.py`](../../../Tools/_WG/Ci/shards.py)
+- [`Tools/_WG/Ci/test_actions_discord_main_red.py`](../../../Tools/_WG/Ci/test_actions_discord_main_red.py)
 - [`Tools/_WG/Ci/test_merge.py`](../../../Tools/_WG/Ci/test_merge.py)
 - [`Tools/_WG/Ci/test_modules.py`](../../../Tools/_WG/Ci/test_modules.py)
 - [`Tools/_WG/Ci/validate-schema/action.yml`](../../../Tools/_WG/Ci/validate-schema/action.yml)
@@ -184,12 +190,14 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - run the same validator without pulling its base image from Docker Hub
+- [`.github/workflows/wg-main-red.yml`](../../../.github/workflows/wg-main-red.yml): posts to Discord when a Build & Test Debug run on main fails, and once when main passes again
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml)
   - checks the module docs and non-modular edits with Tools/_WG/Ci/modules.py (see AGENTS.md)
   - v4.2.2 runs on a Node version GitHub dropped
   - v3 runs on a Node version GitHub dropped
   - tests for modules.py's pull request check
   - edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
+  - tests for what the main-is-red alert reads from a log and posts
 - [`.github/workflows/yaml-linter.yml`](../../../.github/workflows/yaml-linter.yml)
   - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped

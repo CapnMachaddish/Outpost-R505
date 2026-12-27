@@ -1,0 +1,53 @@
+# WOLFGATE(Ci): posts to Discord when a Build & Test Debug run on main fails, and once when main passes again
+name: Main Is Red
+
+# Setup: the post goes to the webhook in the repository secret MAIN_RED_DISCORD_WEBHOOK, or to PR_DISCORD_WEBHOOK,
+# the pull request channel, when that one is not set. With neither, the job logs a skip and passes.
+#
+# Test by hand: Actions > "Main Is Red" > Run workflow, with the id of a Build & Test Debug run on main. A failed
+# run is posted as it would have been; a passing one only if the complete run before it failed.
+#
+# workflow_run starts this from the copy on main, with the repository's secrets. It never checks out or runs code
+# from the run it reports; it reads that run through the API. Keep it that way when editing.
+
+on:
+  workflow_run:
+    workflows: [ "Build & Test Debug" ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Id of a Build & Test Debug run on main to post (for testing the webhook)"
+        required: true
+        type: number
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  alert:
+    name: Main Is Red
+    # A pull request from a fork's own main branch carries the same branch name, so only a push to this repository
+    # counts. A cancelled run says nothing about main.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion != 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the alert script
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: Tools/_WG/Ci/actions_discord_main_red.py
+          sparse-checkout-cone-mode: false
+
+      - name: Post to Discord
+        run: python3 Tools/_WG/Ci/actions_discord_main_red.py
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.MAIN_RED_DISCORD_WEBHOOK || secrets.PR_DISCORD_WEBHOOK }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}

@@ -75,3 +75,8 @@ jobs:
       env:
         BASE_REF: ${{ github.base_ref }}
       run: python3 Tools/_WG/Ci/modules.py --pr-check "origin/$BASE_REF"
+
+    # WOLFGATE(Ci): tests for what the main-is-red alert reads from a log and posts
+    - name: Test actions_discord_main_red.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_actions_discord_main_red.py
