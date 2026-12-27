@@ -60,8 +60,9 @@ becomes a meal from raw ingredients in one step.
   `microwaveMealRecipe`.
 - **Brewing** (`wgBrewRecipe`, `brewing.yml`, `WGCookingSystem.Brewing`): only a kettle (`WGPot` with `kettle: true`)
   brews, and it makes no soup. Items steep like a stew's ingredients; tea powders and coffee grounds steep a little
-  each second. Mono's and Frontier's powder-and-hot-water reactions are commented out (marked edits), so pouches brew
-  only in a kettle, and the barista vendor sells our kettle, teapot, cups and a camp stove. Kettle tea and coffee
+  each second. A kettle that still has powder and water in it pours the drink and the water and keeps the powder.
+  Mono's and Frontier's powder-and-hot-water reactions are commented out (marked edits), so pouches brew only in
+  a kettle, and the barista vendor sells our kettle, teapot, cups and a camp stove. Kettle tea and coffee
   stand in for the plain reagents in every mixed drink and recipe that asks for them (`brew_mixes.yml`).
 - **Cup buff** (`WGMealSystem.Cup`, `WGWarmCupComponent`): a kettle drink's `WGMealBuff` with `cup: true` fills a
   second slot beside the meal's; a trait both give works once, at the stronger. Each sip gives comfort, and a sip near
@@ -161,6 +162,7 @@ the script back in line first.
 - [`Content.IntegrationTests/Tests/_WG/Cooking/HearthCookingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/HearthCookingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/HearthMindingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/HearthMindingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/HomesteadFeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/HomesteadFeedbackTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cooking/KettlePourTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/KettlePourTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/KitchenFixesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/KitchenFixesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/KitchenUiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/KitchenUiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/MealBuffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/MealBuffTest.cs)
@@ -232,6 +234,10 @@ the script back in line first.
 - [`Content.Server/Kitchen/EntitySystems/MicrowaveSystem.cs`](../../Kitchen/EntitySystems/MicrowaveSystem.cs)
   - a fish fillet counts as carp
   - the contents of a deleted machine are deleted with it
+- [`Content.Shared/Chemistry/EntitySystems/SolutionTransferSystem.cs`](../../../Content.Shared/Chemistry/EntitySystems/SolutionTransferSystem.cs)
+  - a source can keep some of its reagents back from the pour
+  - what the source keeps stays in it
+  - a kettle keeps its steeping powder
 - [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): a mess kit packs by its own size
 - [`Resources/migration.yml`](../../../Resources/migration.yml): Mono's kettle gives way to ours, the only one that brews
 - [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml)

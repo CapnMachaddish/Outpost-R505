@@ -107,8 +107,12 @@ public partial class OrganEffectSystem : EntitySystem
 
         foreach (var (key, comp) in reg)
         {
-            RemComp(body, comp.Component.GetType());
-            effectComp.Active.Remove(key);
+            // WOLFGATE(Augments) START: an organ takes back only what it gave, so a body keeps a component of its own
+            // RemComp(body, comp.Component.GetType());
+            // effectComp.Active.Remove(key);
+            if (effectComp.Active.Remove(key))
+                RemComp(body, comp.Component.GetType());
+            // WOLFGATE END
         }
     }
 }

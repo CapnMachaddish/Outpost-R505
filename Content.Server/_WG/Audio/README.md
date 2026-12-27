@@ -108,6 +108,7 @@ the main thread waits only while the samples (10 to 50 MB) are copied to OpenAL.
 - [`Content.IntegrationTests/Tests/_WG/Audio/AmbientPlaylistTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/AmbientPlaylistTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Audio/AudioPreloadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/AudioPreloadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Audio/GaspSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/GaspSoundTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Audio/GeigerSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/GeigerSoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Audio/LandSoundBudgetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/LandSoundBudgetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Audio/MusicFadeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Audio/MusicFadeTest.cs)
 

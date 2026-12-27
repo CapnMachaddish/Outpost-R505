@@ -18,6 +18,7 @@ medical officer's hardsuit's.
 - [`Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs)
 
 ### Localization
 
@@ -51,6 +52,10 @@ medical officer's hardsuit's.
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the maid hardsuit beside the spatio
   - Infinite, the maid hardsuit beside the spatio
+- [`Resources/Prototypes/_NF/Entities/Clothing/Eyes/glasses_punks.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Eyes/glasses_punks.yml)
+  - the art lies along the two cells the item takes
+  - turning a directional state moves its art off the storage cells
+  - puts the middle of the art on the item's origin
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
   - Adding tactical maid clothes for vagrants
   - the maid hardsuit, beside the basic one
