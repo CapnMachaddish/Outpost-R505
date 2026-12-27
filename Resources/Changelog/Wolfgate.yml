@@ -17869,3 +17869,29 @@ Entries:
   id: 110135
   time: '2026-12-27T03:57:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1464
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Synths and IPCs with an organic body can plug into a ship's helm. They
+        come back dazed for 10 seconds.
+    - type: Add
+      message: >-
+        Synths, IPCs and Protogens with an organic body can move into an AI
+        core. The body they leave gets no hungrier, but it needs air and can
+        die.
+    - type: Add
+      message: >-
+        Characters of any species with the Synthetic biotype can make their own
+        visor in the character creator and hold moods on it.
+    - type: Add
+      message: >-
+        Characters of any species with the Synthetic biotype can give readings,
+        offer a line on their radio, keep a service record and fit maker kits.
+    - type: Tweak
+      message: >-
+        Synths and IPCs with an organic body keep readings, radio lines, the
+        service record and maker kits.
+  id: 110136
+  time: '2026-12-27T03:57:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1470
