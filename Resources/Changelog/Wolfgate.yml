@@ -18299,3 +18299,18 @@ Entries:
   id: 110155
   time: '2026-12-27T20:59:07.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1494
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A closed Mentor Help question tells you why it closed.
+    - type: Fix
+      message: Members of a company crew can be their ship's AI.
+    - type: Fix
+      message: >-
+        The flight button works on Chitinids and other bodies that glow, and a
+        refused take-off says why.
+    - type: Fix
+      message: Small HE ship rounds show and sound an explosion on impact.
+  id: 110156
+  time: '2026-12-27T21:22:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1491
