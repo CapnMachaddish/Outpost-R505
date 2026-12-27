@@ -101,9 +101,7 @@ No row is lost, doubled or given to another character:
   - a character's bank history goes with the character, newest first
   - one movement of credits in or out of a character's bank account
 - [`Content.Server/_NF/Bank/ATMSystem.cs`](../../_NF/Bank/ATMSystem.cs): the ledger says this was ATM cash
-- [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs)
-  - the bank share of a withdrawal
-  - the caller's ledger label, closed by the time the save below returns
+- [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs): the bank share of a withdrawal
 - [`Content.Server/_NF/Commands/BankCommand.cs`](../../_NF/Commands/BankCommand.cs)
   - the ledger says an admin made this change
   - the ledger says an admin made this change; the call keeps the label across its save

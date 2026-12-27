@@ -43,7 +43,7 @@ public sealed partial class WGBioAugmentSystem
             if (account == null)
                 return "wg-bio-admin-no-profile";
 
-            _hardware.SaveBio(account, account.Profile.BioAugments, edit.Value);
+            _ = _hardware.SaveBio(account, null, edit.Value);
             return null;
         }
 
@@ -82,7 +82,7 @@ public sealed partial class WGBioAugmentSystem
         {
             ApplyEdit(saved, edit);
             original = saved.PackDna();
-            _hardware.SaveBio(account!, original);
+            _ = _hardware.SaveBio(account!, original);
         }
 
         if (live.PackDna() == original)

@@ -292,6 +292,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/WGAugmentSpawnSlot.cs`](WGAugmentSpawnSlot.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.cs`](WGAugmentSystem.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Extract.cs`](WGAugmentSystem.Extract.cs)
+- [`Content.Server/_WG/Augments/WGAugmentSystem.GivenUp.cs`](WGAugmentSystem.GivenUp.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Paid.cs`](WGAugmentSystem.Paid.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Persistence.cs`](WGAugmentSystem.Persistence.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Scavenge.cs`](WGAugmentSystem.Scavenge.cs)

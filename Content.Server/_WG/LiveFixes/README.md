@@ -148,7 +148,6 @@ Errors from the 20-22 Dec live logs:
   - extensions are capped
   - a watched grid can be deleted before the rule ends
   - count each extension against the cap
-- [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs): a save that fails isn't reported as a payment made
 - [`Content.Server/_NF/Commands/BankCommand.cs`](../../_NF/Commands/BankCommand.cs): a save that fails is told to whoever ran the command
 - [`Content.Server/_NF/Construction/Components/PartExchangerSystem.cs`](../../_NF/Construction/Components/PartExchangerSystem.cs): into the exchanger; the frame has no storage, so the parts fell on the floor
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): a ship console can stand on a station that keeps no crew records
