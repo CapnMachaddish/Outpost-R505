@@ -1,0 +1,165 @@
+# What is compared with what. Set once from the full run of 2026-12-26, and changed only by hand, so that a new item can't
+# move the old ones.
+# Seconds of a situation: what counts as strength 1 there. It is the time that one weapon in twenty beats, times a number that
+# is the same for the whole group (3.5 for melee, 1.8 for guns), so that the best against walls count as much as the best up
+# close. The middling weapon up close comes out near 1.
+# Bands: from the floor to the strength only one weapon in fifty reaches, in five equal factors (1.55 for melee, 1.81 for guns).
+# Neither looks at what classes.yml calls Not a Weapon or leaves alone.
+
+- type: wgBalanceGroup
+  id: WGBalanceMelee
+  name: wg-balance-group-melee
+  use: Melee
+  components: [ MeleeWeapon, Item ]
+  without: [ Gun, HTN, MobState, MechEquipment, HardpointItem, VirtualItem, RandomSpawner ]
+  situations:
+    WGBalanceClose: 7.7
+    WGBalanceLightArmor: 10
+    WGBalanceHeavyArmor: 16
+    WGBalanceSmallFoes: 8.4
+    WGBalanceWall: 62
+  screen: [ WGBalanceClose, WGBalanceWall ]
+  floor: 0.65
+  bands: [ 1.01, 1.57, 2.44, 3.8 ]
+  fighters:
+    WGOniWeapon: WGBalanceFighterOni
+  byHand:
+    ExplodeOnTrigger: Explodes
+    ChemicalAmmo: Special
+    HotPotato: Special
+  relevant: &fights [
+    AltFireMelee, AlternateGunAmmoProvider, Ammo, AutoRecharge, BackStab, BallisticAmmoProvider,
+    BallisticAmmoSelfRefiller, BasicEntityAmmoProvider, Battery, BatterySelfRecharger, BatterySlotRequiresToggle,
+    BatteryWeaponFireModes, BonusDamageOnMetabolism, CartridgeAmmo, ChamberMagazineAmmoProvider, ChasingWalk,
+    ChemicalAmmo, ClothingSlotAmmoProvider, ComplexProjectileDamage, ContainerAmmoProvider, CorePoweredThrower,
+    DamageMarkerOnCollide, DamageOnHit, DeleteOnTrigger, ESGunComponentAttachment, ESGunRecoilAttachment,
+    ESGunWieldRecoilAttachment, Electrified, EmpOnTrigger, ExplodeOnTrigger, Explosive, FingerGun, FingerGunBullet,
+    Flash, FlashOnTrigger, GrapplingGun, GrapplingProjectile, Gun, GunOverheat, GunRandomFirerate, GunRequiresWield,
+    GunSpreadModifier, GunWieldBonus, HitscanAmmo, HitscanBasicDamage, HitscanBasicRaycast,
+    HitscanBatteryAmmoProvider, HitscanIgnite, HitscanJump, HitscanMultiRaycast, HitscanReflect, HitscanSpawnEntity,
+    HitscanStaminaDamage, HomingProjectile, HotPotato, IgniteOnCollide, IgniteOnMeleeHit, IgniteOnProjectileHit,
+    ImmovableRod, IncreaseDamageOnWield, Item, ItemSlots, ItemToggle, ItemToggleMeleeWeapon, ItemToggleSize,
+    LeechOnMarker, LightningArcShooter, MagazineAmmoProvider, MeleeChemicalInjector, MeleeRequiresWield,
+    MeleeThrowOnHit, MeleeWeapon, MultiHandedItem, Multihit, PneumaticCannon, PolymorphOnCollide, PowerCell,
+    PowerCellDraw, PowerCellSlot, Projectile, ProjectileBatteryAmmoProvider, ProjectileGrenade, ProjectileMaxRange,
+    ProjectileSpread, RechargeBasicEntityAmmo, RepulseAttract, RevolverAmmoProvider, RouletteShotgun,
+    ScatteringGrenade, ShootAtFixedPoint, SkipPlayerAccuracyModifier, SmartGun, SolutionAmmoProvider, SpawnOnTrigger,
+    StaminaDamageOnCollide, StaminaDamageOnHit, StasisGun, StoreOnCollide, StunOnCollide, Stunbaton, TargetSeeking,
+    TimedDespawn, ToggleCellDraw, TriggerOnCollide, TriggerOnProjectileHit, TriggerOnSpawn, UseDelay,
+    UseDelayBlockMelee, UseDelayBlockShoot, UseDelayOnMeleeHit, UseDelayOnShoot, Vapor, WGChemicalGlob, WGFlingOnHit,
+    WGMeleeModes, WGMeleeStatModifiers, WGOniWeapon, WGShieldSpread, WGTwinLaser, WGWarBow, WeaponMeleeCharge,
+    WeaponRandom, Welder, WieldDelay, Wieldable, WolfmedDamageCause
+  ]
+  # A spear can carry a chemical but comes without one; a poisoned dart is another matter.
+  relevantWith:
+    MeleeChemicalInjector: [ SolutionContainerManager ]
+  ignored: &looks [
+    Absorbent, AccessReader, Actions, ActivatableUI, AddAccentClothing, AddAccentPickup, Advertise, Airlock,
+    AirlockReceiverXenoClaws, Airtight, Alerts, AmbientSound, AmmoCounter, AmmoSelector, Anchorable, Animateable,
+    AnimatedEmotes, AnimationPlayer, AnomalousParticle, AntiRottingContainer, ApcPowerReceiver, Appearance, Armor,
+    AtmosAlarmable, AtmosExposed, AtmosMonitoringConsoleDevice, AtmosPipeColor, AtmosPipeLayers, AtmosUnsafeUnanchor,
+    AutoLinkReceiver, AutoLinkTransmitter, AutomationSlots, BallisticAmmoInteractLoader, BalloonPopper, BankClient,
+    BarkAccent, BatteryDrinkerSource, Beam, Bible, Blink, BlockWeather, Bloodstream, BoneSaw, BoneSetter, Bonkable,
+    Buckle, BurnStateVisuals, Butcherable, CEZPhysics, CameraRecoil, CanEscapeInventory, CanMoveInAir,
+    CanShootWithShield, CargoOrderConsole, Carriable, Cautery, ChangePrefixAfterDelay, ChunkLoader, CleansForensics,
+    Clickable, Climbable, Climbing, Clothing, ClothingSlowOnDamageModifier, ClothingSpeedModifier, CollideOnAnchor,
+    CollisionWake, CombatMode, ComponentToggler, CondimentCup, Construction, ContainerContainer, ContainerFill,
+    ContentEye, Contraband, Corrodible, CursorOffsetInHand, CursorOffsetRequiresWield, CustomSpriteAmmoCounter,
+    DamageExaminable, DamageOnAttackedProtection, DamageOnHighSpeedImpact, DamageOnHolding, DamageOnInteract,
+    DamageOnInteractProtection, DamageOnLand, DamageOtherOnHit, DamageUserOnTrigger, Damageable, DashAbility,
+    Deathgasp, DeepFried, Defibrillator, DeployFoldable, Destructible, DeviceLinkSink, DeviceLinkSource,
+    DeviceNetwork, DeviceNetworkRequiresPower, DisableToolUse, DisarmMalus, DnaSubstanceTrace, DoAfter, Door,
+    DoorBolt, DoorSignalControl, DrainableSolution, DrawableSolution, Drill, Drink, Dumpable, ESAttachableGun,
+    ESGunAttachment, ESItemMapper, ESSparkOnHit, ESSparkOnItemToggle, EffectVisuals, ElectrocutionHUDVisuals,
+    EmbeddableProjectile, EmitSoundOnActivate, EmitSoundOnCollide, EmitSoundOnDrop, EmitSoundOnLand,
+    EmitSoundOnPickup, EmitSoundOnSpawn, EmitSoundOnThrow, EmitSoundOnTrigger, EmitSoundOnUse, EmpDescription,
+    EmptyOnMachineDeconstruct, EnergyGun, EnergyKatana, EnergySword, Engraveable, EntityRadiusHeater, EntityStorage,
+    EntityStorageVisuals, EntrenchingTool, ExaminableDamage, ExaminableSolution, Examiner, Execution,
+    ExplosionResistance, ExtendDescription, ExtensionCableReceiver, Extractable, Eye, EyeCursorOffset,
+    FTLKnockdownImmune, FactionException, Fiber, FingerprintMask, Firelock, FitsInDispenser, Fixtures, Flammable,
+    FlavorProfile, FloorTile, FlyBySound, Foldable, FoldableFixture, Food, FoodRecipeProvider, FoodSequenceElement,
+    FoodSequenceStartPoint, FootstepModifier, FriedTrait, GasTank, GatheringProjectile, GenericVisualizer, GhostRole,
+    GhostTakeoverAvailable, GlassTable, Glue, Grammar, GravityAffected, GuideHelp, HTN, Handcuff, HandheldLight,
+    Hands, HealthExaminable, HeldSpeedModifier, Hemostat, HitscanBasicEffects, HitscanBasicVisuals, HitscanGathering,
+    Icon, IconSmooth, IdentityBlocker, IgnitionSource, IgnorePredictionHide, IngestionBlocker, InjectableSolution,
+    Injector, Input, InputMover, Instrument, Insulated, InteractionOutline, InteractionPopup, InternalTemperature,
+    ItemCabinet, ItemMapper, ItemTax, ItemToggleActiveSound, ItemToggleColor, ItemToggleExamine, ItemToggleHot,
+    ItemTogglePointLight, Jetpack, Label, LagCompensation, LandAtCursor, LanguageKnowledge, LanguageSpeaker,
+    LaserPointer, LayerChangeOnWeld, LightBehaviour, LightFade, Lightning, LightningTarget, LimitedCharges, Lock,
+    LockVisuals, Log, Lube, Machine, MachinePart, MagazineVisuals, Magboots, MagicMirror, MagnetPickup, Matchbox,
+    Material, MeleeSound, MeleeSpeech, MetaData, Meteor, Microwave, MindContainer, MiningGatheringHard,
+    MiningGatheringSoft, MixableSolution, MobCollision, MobMover, MobState, MobStateActions, MobThresholds, ModPart,
+    ModSuitSealedVisuals, MothFood, MovedByPressure, MovementAlwaysTouching, MovementIgnoreGravity,
+    MovementSpeedModifier, MultipleTool, Muted, NFLighter, NPCImprintingOnSpawnBehaviour, NPCRetaliation,
+    NailClipper, NameIdentifier, NavMapDoor, NoSignalOnLink, NoSlip, NodeContainer, NpcFactionMember, Occluder,
+    OnUseTimerTrigger, Openable, PacifismAllowedGun, PaintableAirlock, Paper, PaperLabel, PaperRandomStory,
+    PaperVisuals, ParticleProjectile, PassiveDamage, PassiveThermalSignature, PersonalShieldBreaker, PettableFriend,
+    PhysicalComposition, Physics, PipeAppearance, PipeRestrictOverlap, PirateAccent, PirateBountyItem,
+    PlaceableSurface, PlacementReplacement, Plunger, PointLight, Prayable, PressurizedSolution,
+    PreventableStepTrigger, Produce, ProtectedFromStepTriggers, PryUnpowered, Prying, Pullable, Puller,
+    RCDDeconstructable, RadarBlip, RadiationBlocker, RadiationReceiver, RadiationSource, RandomFillSolution,
+    RandomMetadata, RandomSprite, RandomWalk, RangedDamageSound, ReactionMixer, Reactive, Recyclable,
+    RefillableSolution, Reflect, Reflective, Rehydratable, Repairable, RequireProjectileTarget,
+    RequiresEyeProtection, ResistLocker, Retractor, RgbLightController, Riggable, Rotatable, RotationVisuals,
+    Scalpel, ScoopableSolution, Sealable, SecretStash, SelfRechargingGasTank, SentienceTarget, Shakeable, Sharp,
+    ShipRepairable, ShipWeaponProjectile, Shovel, SineWaveAnimation, SinguloFood, SliceableFood, Slippery,
+    SlowOnDamage, Smokable, SmokeOnTrigger, SmokingPipe, SolutionContainerManager, SolutionContainerVisuals,
+    SolutionInjectOnEmbed, SolutionItemStatus, SolutionPurge, SolutionRegeneration, SolutionSpiker, SolutionTransfer,
+    SoundOnOverload, SoundOnTrigger, SpaceGarbage, SpawnOnDespawn, SpawnOnOverload, Spectral, Speech, SpeedLoader,
+    SpeedModifiedOnWield, SpentAmmoVisuals, SpillWhenWorn, Spillable, Spray, SprayPaintable, SpraySafety, Sprite,
+    SpriteFade, Stack, StackPrice, Stamina, Stamp, StandingState, StaticPrice, StationAiWhitelist, StatusEffects,
+    StealTarget, StepTrigger, Storage, StorageFill, StoreDamageTakenOnMind, Strap, SubFloorHide, Summonable,
+    SurgeryTool, SwappableInstrument, Tag, TargetAssign, TargetFinder, TargetFinderHitscan, Temperature, Tending,
+    ThermalRegulator, ThermalSignature, ThrowingAngle, TileFrictionModifier, ToggleClothing, ToggleableVisuals, Tool,
+    ToolOpenable, ToolRefinable, ToolTileCompatible, Tracer, Transform, TransformableContainer, TrashOnSolutionEmpty,
+    TriggerOnStepTrigger, Tweezers, TypingIndicator, UnpoweredFlashlight, Unremoveable, UserInterface, Utensil,
+    VaporVisuals, VendingMachineRestock, VentriloquistPuppet, Visibility, WGAdultContent, WGBilliardsCue, WGBuoyant,
+    WGClothingLayer, WGCockpitSeat, WGDeliberateAttack, WGFlameHeater, WGGags, WGGlowPartnerLayers, WGHearth,
+    WGMeleeEcho, WGMeleeTintFromGags, WGNarcoticStock, WGOniTrainingWeapon, WGPerchSpot, WGPrivateDose, WGSakeGourd,
+    WGShipMissile, WGSnowShovel, WGSolutionPurity, WallMount, WarpPoint, WeaponCaseInsertable, Weldable,
+    WeldingHealing, WeldingSparks, WeldingSparksAnimation, WieldedCrosshair, WirelessNetworkConnection, Wires,
+    WiresPanel, WiresPanelSecurity, WiresVisuals, WolfmedCoreProbe, WolfmedHitOverlaySound, WolfmedHullPlate,
+    WolfmedHullWeld, WolfmedRepairSound, XenoSlashable
+  ]
+  ignoredFields: &fields [
+    animation, ejectSound, heavyStaminaCost, heldPrefix, hidden, inhandVisuals, insertSound, layers, maxTargets,
+    muzzleFlash, popupCooldown, refusal, shape, soundActivate, soundDeactivate, soundEmpty, soundFailToActivate,
+    soundForce, soundGunshot, soundHit, soundHitOverride, soundInsert, soundMode, soundNoDamage, soundRack,
+    soundSwing, sprite, state, storedOffset, storedRotation, storedSprite, suffix, swingLeft, unbaggable,
+    unwieldSound, wideAnimation, wideAnimationRotation, wieldSound, wieldedInhandPrefix
+  ]
+
+- type: wgBalanceGroup
+  id: WGBalanceGuns
+  name: wg-balance-group-guns
+  use: Gun
+  components: [ Gun, Item ]
+  without: [ HTN, MobState, MechEquipment, HardpointItem, FireControllable, VirtualItem, ESGunAttachment, GunFireArc ]
+  situations:
+    WGBalanceClose: 2
+    WGBalanceLightArmor: 2.3
+    WGBalanceHeavyArmor: 3.6
+    WGBalanceMedium: 2.2
+    WGBalanceFar: 2.5
+    WGBalanceSmallFoes: 2.5
+    WGBalanceWall: 42
+  screen: [ WGBalanceClose, WGBalanceMedium ]
+  floor: 0.25
+  bands: [ 0.45, 0.82, 1.49, 2.69 ]
+  fighters:
+    WGOniWeapon: WGBalanceFighterOni
+  byHand:
+    ExplodeOnTrigger: Explodes
+    PneumaticCannon: ThrowsAnything
+    ContainerAmmoProvider: ThrowsAnything
+    SolutionAmmoProvider: Sprays
+    ChemicalAmmo: Special
+    StasisGun: Special
+    GrapplingProjectile: Special
+    PolymorphOnCollide: Special
+    StoreOnCollide: Special
+    ImmovableRod: Special
+    LightningArcShooter: Special
+  relevant: *fights
+  ignored: *looks
+  ignoredFields: *fields
