@@ -15350,3 +15350,20 @@ Entries:
   id: 100923
   time: '2026-12-26T20:22:35.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1463
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        An error in a single collision no longer stops movement and physics on
+        every map.
+    - type: Fix
+      message: >-
+        One broken object no longer hides part of a map or blanks the screens of
+        everyone near it.
+    - type: Tweak
+      message: >-
+        Distant grids load over about a second after you join or enter another
+        system.
+  id: 100924
+  time: '2026-12-27T02:27:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1440
