@@ -62,23 +62,27 @@ public sealed class AmbientPlaylistTest
         var music = client.System<ContentAudioSystem>();
         var preload = client.System<WGAudioPreloadSystem>();
         var pending = typeof(ContentAudioSystem).GetField("_wgSwitchPending", Private)!;
+        var pendingGrid = typeof(ContentAudioSystem).GetField("_wgPendingGrid", Private)!;
+        var pendingBiome = typeof(ContentAudioSystem).GetField("_wgPendingBiome", Private)!;
+        var requested = (Dictionary<ResPath, WGAudioLoad>) typeof(WGAudioPreloadSystem).GetField("_requested", Private)!.GetValue(preload)!;
+        var queue = (Queue<WGAudioLoad>) typeof(WGAudioPreloadSystem).GetField("_queue", Private)!.GetValue(preload)!;
         var wait = false;
 
         await client.WaitAssertion(() =>
         {
             Assert.That(client.ResolveDependency<IStateManager>().CurrentState, Is.InstanceOf<GameplayState>());
-            // A client used before may have some tracks decoded already: go on to one it hasn't.
+            // A pooled client keeps every track it has decoded, and other tests decode all of this pool's. A track
+            // already in the cache is ready the moment it is asked for, so this one is asked for afresh: the request
+            // below is finished by the next frame update, by decoding it or by finding it in the cache.
             var pool = client.ResolveDependency<IPrototypeManager>().Index<SoundCollectionPrototype>(Pool);
-            for (var i = 0; i < 100; i++)
-            {
-                var next = new ResPath((string) Call(music, "WgNextAmbientPath", pool)!);
-                preload.Request(next);
-                if (!preload.IsReady(next))
-                    break;
-                Call(music, "WgPickAmbientPath", pool);
-            }
+            var next = new ResPath((string) Call(music, "WgNextAmbientPath", pool)!);
+            var load = new WGAudioLoad(next);
+            requested[next] = load;
+            queue.Enqueue(load);
 
             Call(music, "WgQueueBiomeChange", new ProtoId<SpaceBiomePrototype>(Pool));
+            Assert.That(Call(music, "WgPreloadFor", pendingGrid.GetValue(music), pendingBiome.GetValue(music)), Is.EqualTo(next),
+                "The change waits on another track or on none: the player is on a planet, or on a grid with music of its own.");
             wait = !(bool) Call(music, "WgPreloadPending")!;
             Call(music, "WgUpdateAmbientPlaylist", 3.1f);
             Assert.That(wait, Is.True, "The track can't be ready the moment it is asked for.");

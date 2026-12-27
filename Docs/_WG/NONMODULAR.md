@@ -109,9 +109,12 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - dispose skips a pair the test already returned
   - a returned pair can be borrowed by another test before this test's `await using` disposes it
 - [`Content.IntegrationTests/Pair/TestPair.Recycle.cs`](../../Content.IntegrationTests/Pair/TestPair.Recycle.cs)
+  - the lobby screen reset on return
   - the preset reset on recycle
   - pooled client windows are closed on return
   - a window left open covers the next test's UI
+  - a lobby left on character setup hides its main view from the next test
+  - the pooled client keeps its lobby screen across tests, and character setup hides the lobby's own panels
   - the pooled client keeps its windows across tests, and one left open intercepts the next test's clicks
   - the ticker keeps its preset across tests, and one left set starts the next test's round with its rules
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../Content.IntegrationTests/PoolManager.Cvars.cs): a round-restart vote throws on a dummy session's join

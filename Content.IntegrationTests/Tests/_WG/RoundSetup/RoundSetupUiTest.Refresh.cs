@@ -43,7 +43,10 @@ public sealed partial class RoundSetupUiTest
             {
                 var screen = (LobbyGui) ui.ActiveScreen!;
                 var panel = Named<WGRoundSetupLobbyPanel>(screen, "ActiveCrews");
-                var row = Descendants(panel).OfType<WGRoundSetupCrewRow>().Single();
+                Assert.That(panel.VisibleInTree, "The crew list is hidden, so the lobby is not on its main view.");
+                var rows = Descendants(panel).OfType<WGRoundSetupCrewRow>().ToArray();
+                Assert.That(rows, Has.Length.EqualTo(1), "The crew list should hold the one lobby this test made.");
+                var row = rows[0];
                 Assert.That(row.UIScale, Is.EqualTo(scale).Within(0.01f));
                 for (var parent = row.Parent; parent != null && parent != panel.Parent; parent = parent.Parent)
                 {

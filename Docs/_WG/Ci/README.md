@@ -47,6 +47,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Ci/WGLobbyScreenResetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGLobbyScreenResetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs)

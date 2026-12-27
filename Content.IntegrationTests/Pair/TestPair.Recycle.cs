@@ -1,6 +1,8 @@
 #nullable enable
 using System.IO;
 using System.Linq;
+using Content.Client.Lobby; // WOLFGATE: the lobby screen reset on return
+using Content.Client.Lobby.UI; // WOLFGATE: the lobby screen reset on return
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets; // WOLFGATE: the preset reset on recycle
 using Content.Server.Preferences.Managers;
@@ -9,6 +11,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Preferences;
+using Robust.Client.State; // WOLFGATE: the lobby screen reset on return
 using Robust.Client.UserInterface; // WOLFGATE: pooled client windows are closed on return
 using Robust.Client.UserInterface.CustomControls; // WOLFGATE: pooled client windows are closed on return
 using Robust.Shared.Player;
@@ -23,7 +26,19 @@ public sealed partial class TestPair
         await base.Cleanup();
         await ResetModifiedPreferences();
         await CloseClientWindows(); // WOLFGATE: a window left open covers the next test's UI
+        await ResetLobbyScreen(); // WOLFGATE: a lobby left on character setup hides its main view from the next test
     }
+
+    // WOLFGATE START: the pooled client keeps its lobby screen across tests, and character setup hides the lobby's own panels
+    private async Task ResetLobbyScreen()
+    {
+        await Client.WaitPost(() =>
+        {
+            if (Client.ResolveDependency<IStateManager>().CurrentState is LobbyState { Lobby: { } lobby })
+                lobby.SwitchState(LobbyGui.LobbyGuiState.Default);
+        });
+    }
+    // WOLFGATE END
 
     // WOLFGATE START: the pooled client keeps its windows across tests, and one left open intercepts the next test's clicks
     private async Task CloseClientWindows()
