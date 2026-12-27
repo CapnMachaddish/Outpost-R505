@@ -1,6 +1,7 @@
 using Content.Server._NF.Market.Systems;
 using Content.Server._WG.Encounters;
 using Content.Server.Cargo.Systems;
+using Content.Server.Construction.Components;
 using Content.Shared.Materials;
 using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
@@ -45,7 +46,8 @@ public sealed partial class WGTradeMaterialCargoSystem : EntitySystem
         var stacks = EntityQueryEnumerator<MaterialComponent, StackComponent, TransformComponent>();
         while (stacks.MoveNext(out var uid, out _, out var stack, out var xform))
         {
-            if (xform.GridUid is { } grid && _stock.WgIsMaterial(stack))
+            // The sheets a machine is built with aren't cargo, and are only there once its parts are made.
+            if (xform.GridUid is { } grid && _stock.WgIsMaterial(stack) && !IsMachinePart(uid, xform.ParentUid))
                 _values[grid] = _values.GetValueOrDefault(grid) + _pricing.GetPrice(uid, false);
         }
 
@@ -62,5 +64,11 @@ public sealed partial class WGTradeMaterialCargoSystem : EntitySystem
                     _values[grid] = _values.GetValueOrDefault(grid) + material.Price * amount;
             }
         }
+    }
+
+    /// <summary>Whether a stack lies among the parts of the machine it is in.</summary>
+    private bool IsMachinePart(EntityUid uid, EntityUid parent)
+    {
+        return TryComp<MachineComponent>(parent, out var machine) && machine.PartContainer.Contains(uid);
     }
 }

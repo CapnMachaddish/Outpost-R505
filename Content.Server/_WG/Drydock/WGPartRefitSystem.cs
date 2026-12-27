@@ -22,6 +22,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
     [Dependency] private ConstructionSystem _construction = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>Replacement part prototype for a (part type, rating) pair.</summary>
     private readonly Dictionary<(string Part, int Rating), EntProtoId> _replacements = new();
@@ -59,7 +60,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
         foreach (var uid in machines)
         {
             WGRefitTarget? target = null;
-            foreach (var (type, partRating, count) in InstalledParts(Comp<MachineComponent>(uid)))
+            foreach (var (type, partRating, count) in InstalledParts(uid))
             {
                 if (partRating >= rating)
                 {
@@ -103,7 +104,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
 
         IEnumerable<(string, int, int)> parts;
         if (machine is { } uid)
-            parts = IsCovered(uid, effect) ? InstalledParts(Comp<MachineComponent>(uid)) : [];
+            parts = IsCovered(uid, effect) ? InstalledParts(uid) : [];
         else if (prototype is { } proto)
             parts = StockParts(proto, effect);
         else
@@ -126,12 +127,11 @@ public sealed partial class WGPartRefitSystem : EntitySystem
     }
 
     /// <summary>A machine's installed parts as (type, rating, count).</summary>
-    private IEnumerable<(string Type, int Rating, int Count)> InstalledParts(MachineComponent machine)
+    private IEnumerable<(string Type, int Rating, int Count)> InstalledParts(EntityUid machine)
     {
-        foreach (var part in machine.PartContainer.ContainedEntities)
+        foreach (var part in _construction.GetAllParts(machine))
         {
-            if (TryComp<MachinePartComponent>(part, out var partComp))
-                yield return (partComp.PartType.Id, partComp.Rating, PartCount(part));
+            yield return (part.Part.PartType.Id, part.Part.Rating, part.Quantity());
         }
     }
 
@@ -222,14 +222,13 @@ public sealed partial class WGPartRefitSystem : EntitySystem
     /// <summary>The tier a machine's lowest-rated part reaches on a refit line; 0 is stock.</summary>
     public int GetTier(EntityUid machine, WGShipRefitPrototype refit)
     {
-        if (refit.Effect is not WGPartRatingRefit effect || !TryComp<MachineComponent>(machine, out var comp))
+        if (refit.Effect is not WGPartRatingRefit effect || !HasComp<MachineComponent>(machine))
             return 0;
 
         var rating = int.MaxValue;
-        foreach (var part in comp.PartContainer.ContainedEntities)
+        foreach (var part in _construction.GetAllParts(machine))
         {
-            if (TryComp<MachinePartComponent>(part, out var partComp))
-                rating = Math.Min(rating, partComp.Rating);
+            rating = Math.Min(rating, part.Part.Rating);
         }
 
         return rating == int.MaxValue ? 0 : TierOf(effect, rating);
@@ -241,6 +240,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
         if (!TryComp<MachineComponent>(machine, out var comp))
             return;
 
+        _lazyParts.Make(machine);
         var coords = Transform(machine).Coordinates;
         var changed = false;
         foreach (var part in new List<EntityUid>(comp.PartContainer.ContainedEntities))
@@ -287,7 +287,7 @@ public sealed partial class WGPartRefitSystem : EntitySystem
     /// <summary>Whether an entity is a machine with parts of the category a refit covers.</summary>
     private bool IsCovered(EntityUid uid, WGPartRatingRefit effect)
     {
-        if (!TryComp<MachineComponent>(uid, out var machine) || !HasMachineParts(machine))
+        if (!HasComp<MachineComponent>(uid) || _construction.GetAllParts(uid).Count == 0)
             return false;
 
         return effect.Target switch
@@ -369,16 +369,6 @@ public sealed partial class WGPartRefitSystem : EntitySystem
         return TryComp<StackComponent>(part, out var stack) ? stack.Count : 1;
     }
 
-    private bool HasMachineParts(MachineComponent machine)
-    {
-        foreach (var part in machine.PartContainer.ContainedEntities)
-        {
-            if (HasComp<MachinePartComponent>(part))
-                return true;
-        }
-
-        return false;
-    }
 }
 
 /// <summary>Parts of one type a refit replaces: the part it installs, the tier they reach now, and how many.</summary>

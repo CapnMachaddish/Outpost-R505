@@ -48,6 +48,7 @@ public sealed partial class WGShipFittingSystem : EntitySystem
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private BatterySystem _battery = default!;
     [Dependency] private GodmodeSystem _godmode = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>The highest-rated part of each kind, read from the prototypes the first time it's needed.</summary>
     private Dictionary<string, (int Rating, EntProtoId Proto)>? _bestParts;
@@ -233,6 +234,15 @@ public sealed partial class WGShipFittingSystem : EntitySystem
     /// <summary>Swaps each of a machine's parts for the best part of its kind. False when nothing changed.</summary>
     public bool UpgradeParts(Entity<MachineComponent> machine)
     {
+        // Parts left as data are only made when one of them is about to be swapped.
+        if (_lazyParts.TryGetUnmadeParts(machine, out var unmade))
+        {
+            if (!unmade.Any(part => BestParts().TryGetValue(part.Part.PartType.Id, out var best) && part.Part.Rating < best.Rating))
+                return false;
+
+            _lazyParts.Make(machine);
+        }
+
         var swaps = new List<(EntityUid Old, EntProtoId New)>();
         foreach (var part in machine.Comp.PartContainer.ContainedEntities)
         {

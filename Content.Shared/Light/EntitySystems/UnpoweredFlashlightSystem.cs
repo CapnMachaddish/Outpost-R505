@@ -24,6 +24,7 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private Content.Shared._WG.LazyActions.SharedWGLazyActionsSystem _wgLazyActions = default!; // WOLFGATE(LazyActions)
 
     public override void Initialize()
     {
@@ -39,6 +40,9 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
 
     private void OnMapInit(EntityUid uid, UnpoweredFlashlightComponent component, MapInitEvent args)
     {
+        if (_wgLazyActions.ItemsWait) // WOLFGATE(LazyActions): made when somebody wears or holds it
+            return;
+
         _actionContainer.EnsureAction(uid, ref component.ToggleActionEntity, component.ToggleAction);
         Dirty(uid, component);
     }
@@ -54,7 +58,16 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
 
     private void OnGetActions(EntityUid uid, UnpoweredFlashlightComponent component, GetItemActionsEvent args)
     {
-        args.AddAction(component.ToggleActionEntity);
+        // WOLFGATE(LazyActions) START: it may not have been made yet
+        // args.AddAction(component.ToggleActionEntity);
+        var wgHad = component.ToggleActionEntity;
+        args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
+        if (component.ToggleActionEntity == wgHad)
+            return;
+
+        _actionsSystem.SetToggled(component.ToggleActionEntity, component.LightOn);
+        Dirty(uid, component);
+        // WOLFGATE END
     }
 
     private void AddToggleLightVerbs(EntityUid uid, UnpoweredFlashlightComponent component, GetVerbsEvent<ActivationVerb> args)
@@ -76,6 +89,8 @@ public sealed partial class UnpoweredFlashlightSystem : EntitySystem
     private void OnMindAdded(EntityUid uid, UnpoweredFlashlightComponent component, MindAddedMessage args)
     {
         _actionsSystem.AddAction(uid, ref component.ToggleActionEntity, component.ToggleAction);
+        _actionsSystem.SetToggled(component.ToggleActionEntity, component.LightOn); // WOLFGATE(LazyActions): the light may be on already
+        Dirty(uid, component); // WOLFGATE(LazyActions)
     }
 
     private void OnGotEmagged(EntityUid uid, UnpoweredFlashlightComponent component, ref GotEmaggedEvent args)

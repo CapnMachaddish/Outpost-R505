@@ -111,8 +111,8 @@ keep selling and buying back at a loss on the tightest pallet and console pair o
 `SellingAndBuyingBackNeverProfits` checks. Console prices follow a purchase or sale after a delay, and
 pallet pay rises after it, but a sale cuts pallet pay at once: a delayed glut would let a split sale fetch the top rate and
 be bought back at a profit once the console caught up. Freight moves prices at once. The Market app's Materials tab names each material's best sale and cheapest
-stock. Materials aboard a ship count toward its cargo value (`WGTradeMaterialCargoSystem`), so a full mining hold draws
-raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
+stock. Materials aboard a ship, other than the sheets a machine is built with, count toward its cargo value
+(`WGTradeMaterialCargoSystem`), so a full mining hold draws raiders. Crates built from materials use about 90% of their vendor price in them; crates built from reagents, parts
 or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 
 Faction stock (`WGFactionStockSystem`, #636): at a station a contractor with `companies` calls home, `factionStockShare` (half)

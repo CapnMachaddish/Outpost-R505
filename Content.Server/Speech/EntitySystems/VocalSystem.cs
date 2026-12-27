@@ -19,6 +19,7 @@ public sealed partial class VocalSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private Content.Shared._WG.LazyActions.SharedWGLazyActionsSystem _wgLazyActions = default!; // WOLFGATE(LazyActions)
 
     public override void Initialize()
     {
@@ -34,7 +35,8 @@ public sealed partial class VocalSystem : EntitySystem
     private void OnMapInit(EntityUid uid, VocalComponent component, MapInitEvent args)
     {
         // try to add scream action when vocal comp added
-        _actions.AddAction(uid, ref component.ScreamActionEntity, component.ScreamAction);
+        if (!_wgLazyActions.TryLeave(uid)) // WOLFGATE(LazyActions): a body gets its actions with its player
+            _actions.AddAction(uid, ref component.ScreamActionEntity, component.ScreamAction);
         LoadSounds(uid, component);
     }
 

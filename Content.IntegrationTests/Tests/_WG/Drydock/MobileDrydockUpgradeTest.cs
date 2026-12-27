@@ -33,6 +33,7 @@ public sealed class MobileDrydockUpgradeTest
     /// <summary>Swaps a machine's parts of the given types for the given prototypes, then refreshes its upgrades.</summary>
     private static void SetParts(IEntityManager em, EntityUid uid, Dictionary<string, string> parts)
     {
+        em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid);
         var machine = em.GetComponent<MachineComponent>(uid);
         var containers = em.System<SharedContainerSystem>();
         var coords = em.GetComponent<TransformComponent>(uid).Coordinates;
@@ -62,6 +63,7 @@ public sealed class MobileDrydockUpgradeTest
         {
             var (_, crane, _) = MobileDrydockTest.SpawnMobileYard(pair, map.MapId);
             var comp = em.GetComponent<WGDrydockCraneComponent>(crane);
+            em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(crane);
             var bins = em.GetComponent<MachineComponent>(crane).PartContainer.ContainedEntities
                 .Count(p => em.TryGetComponent<MachinePartComponent>(p, out var part) && part.PartType.Id == "MatterBin");
             Assert.Multiple(() =>

@@ -253,6 +253,7 @@ public sealed class WGLargeApcTest
     /// <summary>Replaces every capacitor in a machine and refreshes its upgrades.</summary>
     private static void SetCapacitors(IEntityManager em, EntityUid uid, string capacitor)
     {
+        em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid);
         var machine = em.GetComponent<MachineComponent>(uid);
         var containers = em.System<SharedContainerSystem>();
         var coords = em.GetComponent<TransformComponent>(uid).Coordinates;

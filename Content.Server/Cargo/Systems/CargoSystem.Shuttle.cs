@@ -491,6 +491,7 @@ public sealed partial class CargoSystem
                 if (price == 0)
                     continue;
                 toSell.Add(ent);
+                _wgLazyParts.Make(ent); // WOLFGATE(LazyParts): taxes, limits and alerts look at what is inside
 
                 // WOLFGATE START: items handed in to a bounty are paid by its reward, not sold
                 if (IsBountyComplete(ent, out var turnedIn))

@@ -202,6 +202,7 @@ the driver's stair action. The far landing loads before the hull check and can u
 - [`Content.IntegrationTests/Tests/_WG/Caverns/CavernStairwayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Caverns/CavernStairwayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Caverns/CavernViewerEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Caverns/CavernViewerEyeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Caverns/CavernViewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Caverns/CavernViewTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Caverns/CavernWalkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Caverns/CavernWalkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Caverns/CavernWildlifeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Caverns/CavernWildlifeTest.cs)
 
 ### Unit tests

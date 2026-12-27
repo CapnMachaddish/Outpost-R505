@@ -12,4 +12,10 @@ public sealed class WGLazySolutionsCVars
     /// </summary>
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.solutions.lazy", false, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether what is in power cells and smokes waits as well. Does nothing while <see cref="Enabled"/> is off.
+    /// </summary>
+    public static readonly CVarDef<bool> Items =
+        CVarDef.Create("wg.solutions.lazy_items", false, CVar.SERVERONLY);
 }

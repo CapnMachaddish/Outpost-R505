@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Popups;
+using Content.Server._WG.Cleanup;
 using Content.Shared._WG.MappingTools;
 using Content.Shared.Administration;
 using Content.Shared.Database;
@@ -31,6 +32,7 @@ public sealed partial class MappingMapsSystem : EntitySystem
     [Dependency] private MapLoaderSystem _loader = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private WGHullSweepSystem _hullSweep = default!;
 
     public static readonly ResPath SaveFolder = new(MappingMaps.SaveFolder);
 
@@ -245,6 +247,7 @@ public sealed partial class MappingMapsSystem : EntitySystem
             return;
         }
 
+        _hullSweep.MarkTouched(loaded.Value.Owner);
         _adminLog.Add(LogType.Action, LogImpact.Medium,
             $"{session:player} loaded {ev.Path} as {ToPrettyString(loaded.Value.Owner):grid} from the Maps window");
     }

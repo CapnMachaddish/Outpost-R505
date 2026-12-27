@@ -68,6 +68,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
     [Dependency] private WGShipServiceSystem _shipServices = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
     [Dependency] private WGGridStasisSystem _stasis = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>Upper bound on ship tiles kept for ambient sparks.</summary>
     private const int MaxSparkTiles = 512;

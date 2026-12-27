@@ -38,7 +38,7 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   heard (melee hits, high-speed thuds). `wg.audio.light_sounds` off plays them the upstream way.
 - Worldgen chunks are freed: upstream keeps one entity in nullspace for every space chunk anyone ever came near
   and never deletes it, 116,000 of them three and a half hours into a live round and the one count that never
-  falls. A chunk that has been unloaded for `wg.worldgen.chunk_free_seconds` (180, 0 to keep them all) and owns no
+  falls. A chunk that has been unloaded for `wg.worldgen.chunk_free_seconds` (30, 0 to keep them all) and owns no
   live debris is deleted. It is made again when someone returns, and lays out its rocks afresh, which an unloaded
   chunk whose debris was collected does anyway.
 - `WGAsteroidCullSystem` stops sending every worldgen rock grid to every player. A player is sent a rock grid once one
@@ -496,7 +496,7 @@ what they are.
   enters play and its mode kept in the grid's `WGAtmosFixTilesComponent`, which the command reads as well and which a
   piece that breaks off or is put back takes along. Maps being edited keep theirs.
 - Planet edges, 18,000: a rim of rock tiles in place of one wall entity a tile (see the Planets README).
-- World chunks, 39,800: an unloaded chunk with no rocks left goes after 3 minutes, not 10.
+- World chunks, 39,800: an unloaded chunk with no rocks left goes after 30 seconds, not 10 minutes.
 - Corruption (`WGCorruptionSystem.Park`): a tile that a ward, scorched ground, a full hull or its Monolith's limit stops
   leaves the spreader and tries again every 10 s. Each of them was looked at every second. A dying tile leaves it for good.
 - Walked less often, each with the time since its last walk: generators every fifth tick, the damage buzz every fifth,
@@ -520,6 +520,7 @@ what they are.
   - `RoboticArmSystem` took a median 71 ms in 462 slow ticks of round 522. Each arm checked its whole pile against its
     filter and destination twice a second; it now looks through 32 items at a time, and an idle arm sends no state.
   - Breathing on internals, bumps, throws and repeated noises are light sounds too.
+  - So are doors opening, closing and refusing, and a break nobody could hear plays nothing.
   - `SharedNavMapSystem.OnGetState` was 36% of the time spent building entity states. A tile that looks the same after a
     wall or door changes no longer sends the map, and a delta for a beacon or region skips the chunks.
   - The client tells the server about typing only when the indicator changes, not on every key.
@@ -1068,6 +1069,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the same first match, from a map instead of localising every job
   - walk the players, not every entity's metadata to find them
   - the same first match, from a map instead of localising every job per player
+- [`Content.Server/Destructible/Thresholds/Behaviors/PlaySoundBehavior.cs`](../../Destructible/Thresholds/Behaviors/PlaySoundBehavior.cs): a break nobody could hear makes no sound entity
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.Processing.cs`](../../Explosion/EntitySystems/ExplosionSystem.Processing.cs)
   - the bullet-sized blasts count against the same per-tick budget
   - restarted above, before the bullet-sized blasts
@@ -1430,6 +1432,10 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the other components are looked up only once a second's turn comes
   - most bodies' passive damage is emptied by Wolfmed and does nothing
   - healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
+- [`Content.Shared/Doors/Systems/SharedDoorSystem.cs`](../../../Content.Shared/Doors/Systems/SharedDoorSystem.cs)
+  - doors make no sound entity
+  - was Audio.PlayPredicted
+  - was Audio.PlayPvs
 - [`Content.Shared/Examine/ExamineSystemShared.cs`](../../../Content.Shared/Examine/ExamineSystemShared.cs): open windows are checked on several threads, and two must not update the tree at once
 - [`Content.Shared/Fluids/Components/DrainComponent.cs`](../../../Content.Shared/Fluids/Components/DrainComponent.cs): when a dry auto-drain next searches for puddles
 - [`Content.Shared/Gravity/SharedGravitySystem.cs`](../../../Content.Shared/Gravity/SharedGravitySystem.cs)

@@ -27,6 +27,7 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private WGShipCommandSystem _command = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>How many uses a ship's round ledger keeps; older ones remain in the admin log.</summary>
     public const int LedgerSize = 500;
@@ -210,6 +211,7 @@ public sealed partial class WGShipServiceSystem : EntitySystem
     /// <summary>An entity and everything in its containers, each with its own price as if bought at the list price.</summary>
     private void CollectParts(EntityUid uid, List<(EntityUid Part, double Price)> parts)
     {
+        _lazyParts.Make(uid);
         parts.Add((uid, _pricing.GetUndiscountedPrice(uid, includeContents: false)));
         if (!TryComp<ContainerManagerComponent>(uid, out var containers))
             return;

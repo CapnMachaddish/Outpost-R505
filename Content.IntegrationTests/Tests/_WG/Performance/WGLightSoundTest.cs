@@ -1,5 +1,9 @@
 using System.Numerics;
+using Content.Server.Destructible;
+using Content.Server.Destructible.Thresholds.Behaviors;
 using Content.Shared._WG.Performance;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared;
 using Robust.Shared.Audio;
@@ -149,6 +153,65 @@ public sealed class WGLightSoundTest
                 views.RemoveViewSubscriber(far, session);
                 server.PlayerMan.SetAttachedEntity(session, null);
                 entMan.DeleteEntity(listener);
+                entMan.DeleteEntity(far);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A door opening is heard without a sound entity; a break makes one only where somebody could hear it.</summary>
+    [Test]
+    public async Task DoorsAndUnheardBreaksMakeNoEntity()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var light = server.System<ServerLightSound>();
+        var destructible = server.System<DestructibleSystem>();
+        var map = await pair.CreateTestMap();
+        var session = pair.Player!;
+
+        EntityUid listener = default;
+        EntityUid door = default;
+        EntityUid far = default;
+        await server.WaitPost(() =>
+        {
+            listener = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            door = entMan.SpawnAttachedTo("AirlockGlass", map.GridCoords);
+            far = entMan.Spawn("CrowbarRed", new MapCoordinates(new Vector2(500f, 0f), map.MapId));
+            server.PlayerMan.SetAttachedEntity(session, listener);
+            server.CfgMan.SetCVar(CVars.NetPVS, true);
+        });
+        await pair.RunTicksSync(5);
+
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entMan.GetComponent<DoorComponent>(door).OpenSound, Is.Not.Null, "Precondition: the door makes a sound.");
+                var sounds = entMan.Count<AudioComponent>();
+                var sent = light.Sent;
+                server.System<SharedDoorSystem>().StartOpening(door);
+                Assert.That(light.Sent, Is.EqualTo(sent + 1), "Nobody was sent the door's sound.");
+                Assert.That(entMan.Count<AudioComponent>(), Is.EqualTo(sounds), "The door made a sound entity.");
+
+                var smash = new PlaySoundBehavior { Sound = Sound };
+                smash.Execute(far, destructible);
+                Assert.That(entMan.Count<AudioComponent>(), Is.EqualTo(sounds), "A break nobody could hear made a sound entity.");
+
+                smash.Execute(listener, destructible);
+                Assert.That(entMan.Count<AudioComponent>(), Is.EqualTo(sounds + 1), "A break beside a player is silent.");
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(CVars.NetPVS, false);
+                server.PlayerMan.SetAttachedEntity(session, null);
+                entMan.DeleteEntity(listener);
+                entMan.DeleteEntity(door);
                 entMan.DeleteEntity(far);
             });
         }

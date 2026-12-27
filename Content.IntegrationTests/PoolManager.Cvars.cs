@@ -59,6 +59,10 @@ public static partial class PoolManager
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
         ("wg.pathfinding.idle_build_seconds", "0"), // WOLFGATE(Performance): tests read a navmesh with no NPC near it soon after changing it
         ("wg.solutions.lazy", "true"), // WOLFGATE(LazySolutions): off by default, on here so every test runs against it
+        ("wg.solutions.lazy_items", "true"), // WOLFGATE(LazySolutions): off by default, on here so every test runs against it
+        ("wg.parts.lazy", "true"), // WOLFGATE(LazyParts): off by default, on here so every test runs against it
+        ("wg.parts.lazy_boards", "true"), // WOLFGATE(LazyParts): off by default, on here so every test runs against it
+        ("wg.actions.lazy", "true"), // WOLFGATE(LazyActions): off by default, on here so every test runs against it
         ("wg.grid_delete_budget_ms", "0"), // WOLFGATE(Performance): tests check a removed hull is gone the tick it goes; spread deletion has its own tests
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
         ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on

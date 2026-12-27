@@ -30,6 +30,7 @@ public sealed partial class StoreSystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     private void InitializeUi()
     {
@@ -184,6 +185,7 @@ public sealed partial class StoreSystem
 
             HandleRefundComp(uid, component, product);
 
+            _wgLazyParts.Make(product); // WOLFGATE(LazyParts): a refund takes back what came inside
             var xForm = Transform(product);
 
             if (xForm.ChildCount > 0)

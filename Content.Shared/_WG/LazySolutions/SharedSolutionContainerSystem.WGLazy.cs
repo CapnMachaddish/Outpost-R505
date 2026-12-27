@@ -16,8 +16,14 @@ public abstract partial class SharedSolutionContainerSystem
     /// <summary>Whether a map init leaves such solutions unmade. Ones already left are still made when asked for.</summary>
     protected bool WGLazy;
 
+    /// <summary>Whether power cells and smokes are among them.</summary>
+    protected bool WGLazyItems;
+
     /// <summary>Solution names that are lazy on any entity; what an item grinds into is too, whatever its name.</summary>
     private static readonly HashSet<string> WGLazyNames = new() { "food", "organ", "limb" };
+
+    /// <summary>Solution names that are lazy while <see cref="WGLazyItems"/> is on: a power cell's, and a cigarette's.</summary>
+    private static readonly HashSet<string> WGLazyItemNames = new() { "battery", "smokable" };
 
     /// <summary>
     /// Whether a solution can wait. One shown on its owner's sprite or examine text, or poured, scooped or dropped in a
@@ -28,7 +34,9 @@ public abstract partial class SharedSolutionContainerSystem
         if (!WGLazy)
             return false;
 
-        if (!WGLazyNames.Contains(name) && (!TryComp(uid, out ExtractableComponent? extractable) || extractable.GrindableSolution != name))
+        if (!WGLazyNames.Contains(name)
+            && !(WGLazyItems && WGLazyItemNames.Contains(name))
+            && (!TryComp(uid, out ExtractableComponent? extractable) || extractable.GrindableSolution != name))
             return false;
 
         return !HasComp<SolutionContainerVisualsComponent>(uid)

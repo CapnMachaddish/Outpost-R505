@@ -837,6 +837,7 @@ public sealed partial class WGDrydockSystem
     private void SalvageParts(EntityUid uid, EntityUid crane, EntityCoordinates drop)
     {
         var containers = new List<BaseContainer>();
+        _lazyParts.Make(uid);
         if (TryComp<MachineComponent>(uid, out var machine))
         {
             containers.Add(machine.BoardContainer);

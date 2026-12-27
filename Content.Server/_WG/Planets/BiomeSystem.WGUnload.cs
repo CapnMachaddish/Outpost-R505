@@ -6,7 +6,10 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.GroundCover;
 using Content.Shared._WG.Planets;
 using Content.Shared.Chemistry.Components.SolutionManager;
+using Content.Server.Tiles;
 using Content.Shared.Parallax.Biomes;
+using Content.Shared.StepTrigger.Components;
+using Prometheus;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
@@ -28,6 +31,7 @@ public sealed partial class BiomeSystem
     [Dependency] private WGPlanetPreloadSystem _wgPreload = default!;
     [Dependency] private EntityQuery<WGAsteroidGridComponent> _wgAsteroidQuery = default!;
     [Dependency] private EntityQuery<SpaceDebrisComponent> _wgDebrisQuery = default!;
+    [Dependency] private EntityQuery<TileEntityEffectComponent> _wgLiquidTileQuery = default!;
 
     /// <summary>How many chunks past the loaded area stay loaded, so its edge doesn't reload at every step back.</summary>
     public const int WgKeepRing = 2;
@@ -49,6 +53,14 @@ public sealed partial class BiomeSystem
     private readonly HashSet<Vector2i> _wgKeep = new();
     private readonly List<(Vector2i, Tile)> _wgTiles = new();
     private readonly Stopwatch _wgWatch = new();
+    private static readonly TimeSpan WgGaugeEvery = TimeSpan.FromSeconds(30);
+
+    private static readonly Gauge WgTerrainGauge = Metrics.CreateGauge(
+        "wg_planet_terrain",
+        "Planet terrain out now: biome entities of loaded chunks, those kept for good, and chunks waiting to unload",
+        new GaugeConfiguration { LabelNames = ["state"] });
+
+    private TimeSpan _wgNextGauge;
     private EntityUid _wgTurnLayer;
     private uint _wgTurn;
 
@@ -124,11 +136,41 @@ public sealed partial class BiomeSystem
             _wgLayers.Remove(uid);
         }
 
+        WgSampleTerrain();
+
         if (!_wgUnloadEnabled || _wgDue.Count == 0)
             return;
 
         _wgDue.Sort((a, b) => a.Id.CompareTo(b.Id));
         _wgTurnLayer = _wgDue[(int) (_wgTurn++ % (uint) _wgDue.Count)];
+    }
+
+    /// <summary>Tells the metrics how much planet terrain is out, and how much of it can never unload.</summary>
+    private void WgSampleTerrain()
+    {
+        if (_wgTiming.CurTime < _wgNextGauge)
+            return;
+
+        _wgNextGauge = _wgTiming.CurTime + WgGaugeEvery;
+        var loaded = 0;
+        var queued = 0;
+
+        foreach (var (uid, layer) in _wgLayers)
+        {
+            queued += layer.Queued.Count;
+
+            if (!_biomeQuery.TryGetComponent(uid, out var biome))
+                continue;
+
+            foreach (var chunk in biome.LoadedEntities.Values)
+            {
+                loaded += chunk.Count;
+            }
+        }
+
+        WgTerrainGauge.WithLabels("loaded").Set(loaded);
+        WgTerrainGauge.WithLabels("kept").Set(Count<WGBiomeGrownComponent>());
+        WgTerrainGauge.WithLabels("queued_chunks").Set(queued);
     }
 
     /// <summary>Looks after one planet layer's unloading; false for any other biome, which upstream's unloader keeps.</summary>
@@ -438,7 +480,7 @@ public sealed partial class BiomeSystem
         if (HasComp<WGBiomeKeepComponent>(uid) || WgIsStandingSpawner(uid))
             return false;
 
-        if (!WgIsUntouched(uid) && !WgOnlyFroze(uid))
+        if (!WgIsUntouched(uid) && !WgOnlyFroze(uid) && !WgOnlySteppedOn(uid))
             return false;
 
         // Water keeps its pool as an entity inside it; drawing from the pool marks the pool, not the water.
@@ -472,6 +514,34 @@ public sealed partial class BiomeSystem
     {
         return TryComp<WGFreezableWaterComponent>(uid, out var water)
                && MetaData(uid).EntityLastModifiedTick.Value <= water.IceTick.Value + WgPristineSlack;
+    }
+
+    /// <summary>
+    /// A liquid tile, such as lava, that only noted who crossed it. That marks its step trigger changed for good, which
+    /// kept every tile an animal had waded through.
+    /// </summary>
+    private bool WgOnlySteppedOn(EntityUid uid)
+    {
+        if (!_wgLiquidTileQuery.HasComp(uid)
+            || !TryComp<StepTriggerComponent>(uid, out var trigger)
+            || !trigger.Active
+            || trigger.Colliding.Count > 0
+            || trigger.CurrentlySteppedOn.Count > 0)
+            return false;
+
+        var meta = MetaData(uid);
+        var pristine = meta.CreationTick.Value + WgPristineSlack;
+
+        if (meta.LastComponentRemoved.Value > pristine)
+            return false;
+
+        foreach (var (_, component) in EntityManager.GetNetComponents(uid, meta))
+        {
+            if (component is not StepTriggerComponent && component.LastModifiedTick.Value > pristine)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>Whether nothing has marked an entity changed since the tick it spawned in, or the one after.</summary>

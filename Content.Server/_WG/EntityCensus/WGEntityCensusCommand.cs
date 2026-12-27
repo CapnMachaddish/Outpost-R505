@@ -36,7 +36,7 @@ public sealed partial class WGEntityCensusCommand : LocalizedEntityCommands
         shell.WriteLine(Loc.GetString("cmd-wg_entcensus-kinds"));
         for (var i = 0; i < (int) WGCensusKind.Count; i++)
         {
-            shell.WriteLine($"  {(WGCensusKind) i,-12} {census.Kinds[i],8} ({census.Paused[i]} paused)");
+            shell.WriteLine($"  {(WGCensusKind) i,-18} {census.Kinds[i],8} ({census.Paused[i]} paused)");
         }
 
         shell.WriteLine(Loc.GetString("cmd-wg_entcensus-prototypes"));
@@ -48,7 +48,14 @@ public sealed partial class WGEntityCensusCommand : LocalizedEntityCommands
         shell.WriteLine(Loc.GetString("cmd-wg_entcensus-grids"));
         foreach (var (name, kind, count) in census.Grids.Take(rows))
         {
-            shell.WriteLine($"  {count,8} {kind,-10} {name}");
+            shell.WriteLine($"  {count,8} {kind,-18} {name}");
+        }
+
+        shell.WriteLine(Loc.GetString("cmd-wg_entcensus-maps"));
+        foreach (var (name, count, paused) in census.Maps.Take(rows))
+        {
+            shell.WriteLine(Loc.GetString("cmd-wg_entcensus-map",
+                ("name", name), ("total", count), ("active", count - paused), ("paused", paused)));
         }
 
         if (census.Spawned.Count == 0)

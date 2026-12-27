@@ -63,6 +63,7 @@ public sealed partial class WGCompanySystem
         SubscribeLocalEvent<AfterGeneralRecordCreatedEvent>(OnRecordCreated, after: new[] { typeof(Content.Server._WG.Roles.CustomJobTitleSystem) });
         SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceive);
         SubscribeLocalEvent<WGCompanyIdComponent, ExaminedEvent>(OnIdExamined);
+        SubscribeLocalEvent<WGCompanyPropertyComponent, LazyParts.WGPartMadeEvent>(OnPropertyPartMade);
         // After every other price handler, so nothing adds value back on top.
         SubscribeLocalEvent<WGCompanyPropertyComponent, PriceCalculationEvent>(OnPropertyPrice, after: new[]
         {

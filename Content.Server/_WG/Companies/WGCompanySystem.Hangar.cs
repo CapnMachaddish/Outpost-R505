@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Cargo.Systems;
 using Content.Server.Database;
+using Content.Server._WG.LazyParts;
 using Content.Server._WG.RoundSetup;
 using Content.Shared.Mobs.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
@@ -40,8 +41,20 @@ public sealed partial class WGCompanySystem
     /// <summary>Marks everything aboard a freshly launched hangar ship, contents included, as company property worth nothing to sell.</summary>
     public void MarkCompanyProperty(EntityUid grid, int companyId)
     {
+        MarkPropertyInside(grid, companyId);
+    }
+
+    /// <summary>A part made in company property later came aboard with it.</summary>
+    private void OnPropertyPartMade(Entity<WGCompanyPropertyComponent> property, ref WGPartMadeEvent args)
+    {
+        EnsureComp<WGCompanyPropertyComponent>(args.Part).CompanyId = property.Comp.CompanyId;
+        MarkPropertyInside(args.Part, property.Comp.CompanyId);
+    }
+
+    private void MarkPropertyInside(EntityUid root, int companyId)
+    {
         var pending = new Stack<EntityUid>();
-        pending.Push(grid);
+        pending.Push(root);
         while (pending.Count > 0)
         {
             var parent = pending.Pop();

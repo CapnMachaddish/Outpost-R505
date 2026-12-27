@@ -1,8 +1,10 @@
 using System.Numerics;
 using Content.Shared._CE.ZLevels.Core.Components;
+using Content.Shared._WG.Caverns;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Planets;
 using Content.Shared.Parallax.Biomes;
+using Robust.Shared;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
@@ -64,6 +66,8 @@ public sealed partial class BiomeSystem
     private GameTick _wgBodySettingsTick;
     private int _wgBodyRing = WgLoadNowRing;
     private float _wgBodyPad = WgLoadNowPad;
+    private float _wgBodyReach;
+    private float _wgViewSide;
 
     /// <summary>A loader: its chunk, its position, and how much round it loads at once (whole chunks, and tiles).</summary>
     private readonly record struct WgLoader(Vector2i Chunk, Vector2 Pos, int Ring, float Pad);
@@ -79,6 +83,8 @@ public sealed partial class BiomeSystem
             _wgBodySettingsTick = _wgTiming.CurTick;
             _wgBodyRing = _configManager.GetCVar(PlanetCVars.TerrainLoadNowRing);
             _wgBodyPad = _configManager.GetCVar(PlanetCVars.TerrainLoadNowPad);
+            _wgBodyReach = _configManager.GetCVar(PlanetCVars.TerrainLoadReach);
+            _wgViewSide = MathF.Max(_configManager.GetCVar(CVars.NetMaxUpdateRange), _configManager.GetCVar(CVars.NetPvsPriorityRange));
         }
 
         WgNoteLoader(biome, worldPos, _wgBodyRing, _wgBodyPad);
@@ -135,6 +141,27 @@ public sealed partial class BiomeSystem
 
         _wgPending.Add((WgBlockDistance(block, _wgLoadLoaders), block, chunk));
         return true;
+    }
+
+    /// <summary>
+    /// The box a player's body loads round it, or null for the usual load area. The usual one reaches the view's whole
+    /// side each way, twice what a client is sent. Read after <see cref="WgNoteBodyLoader"/>.
+    /// </summary>
+    // Only someone standing on the ground itself: a hull's riders load the ground it comes down on, and one in a saddle
+    // outruns a smaller area. Never in a cavern: its animals appear 24 to 64 m off, only on ground that is loaded, and
+    // where they may is known only once it is. A surface is laid out whole beforehand.
+    private Box2? WgBodyLoadArea(EntityUid body, TransformComponent xform)
+    {
+        if (!(_wgBodyReach > 0f)
+            || xform.MapUid is not { } map
+            || xform.ParentUid != map
+            || !HasComp<WGPlanetLayerComponent>(map)
+            || HasComp<WGCavernLayerComponent>(map))
+            return null;
+
+        var scale = TryComp<EyeComponent>(body, out var eye) ? eye.PvsScale : 1f;
+        var half = MathF.Max(_wgBodyReach, _wgViewSide * 0.5f * scale + ChunkSize);
+        return half < _loadRange ? new Box2(-half, -half, half, half) : null;
     }
 
     /// <summary>The box an eye loads round it, or null for the usual load area: smaller on a planet's cavern.</summary>

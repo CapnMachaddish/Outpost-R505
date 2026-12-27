@@ -351,6 +351,7 @@ public sealed class HullBondTest
             if (!entMan.GetComponent<TransformComponent>(console).Anchored)
                 server.System<SharedTransformSystem>().AnchorEntity(console);
 
+            server.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(console);
             var container = containers.GetContainer(console, "board");
             var board = container.ContainedEntities.Single();
             Assert.That(containers.Remove(board, container), "The console should give up its board.");
