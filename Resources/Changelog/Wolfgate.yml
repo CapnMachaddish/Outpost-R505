@@ -1154,10 +1154,24 @@ Entries:
 - author: Gandalf2k15
   changes:
     - type: Add
+      message: Ported CMU's blood trails.
+  id: 110000
+  time: '2026-10-05T20:17:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/164
+- author: Gandalf2k15
+  changes:
+    - type: Add
       message: Admins now get access to a bigger radar for monitoring.
   id: 100084
   time: '2026-10-05T21:36:01.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/165
+- author: Gandalf2k15
+  changes:
+    - type: Remove
+      message: Hydrakin have been disabled at the request of the creator.
+  id: 110001
+  time: '2026-10-05T21:43:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/157
 - author: Gandalf2k15
   changes:
     - type: Add
@@ -2376,6 +2390,17 @@ Entries:
   changes:
     - type: Fix
       message: >-
+        Fixed a bug where a ship breaking up could make everyone's game lag
+        until they reconnected.
+    - type: Fix
+      message: If your game gets stuck lagging like this anyway, it now fixes itself.
+  id: 110002
+  time: '2026-10-20T19:42:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/299
+- author: Gandalf2k15
+  changes:
+    - type: Fix
+      message: >-
         The Unidentified Vessel's Scythe, Sunder and Flayer guns now link to its
         gunnery console.
     - type: Fix
@@ -2946,6 +2971,13 @@ Entries:
   id: 100210
   time: '2026-10-23T03:29:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/332
+- author: bluebrouny
+  changes:
+    - type: Tweak
+      message: NOW IT WORKS
+  id: 110003
+  time: '2026-10-23T03:29:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/330
 - author: Gandalf2k15
   changes:
     - type: Add
@@ -3681,6 +3713,13 @@ Entries:
 - author: Gandalf2k15
   changes:
     - type: Tweak
+      message: Hugging someone who is knocked down now helps them get up faster.
+  id: 110004
+  time: '2026-10-27T04:21:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/388
+- author: Gandalf2k15
+  changes:
+    - type: Tweak
       message: >-
         Big ship battles should lag the server less: small shell blasts are
         cheaper, nearby blasts merge and tiny hull scraps are removed.
@@ -4333,6 +4372,19 @@ Entries:
   id: 100292
   time: '2026-11-01T00:50:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/427
+- author: TheSlapper
+  changes:
+    - type: Add
+      message: 'Clown Trait. Juggling, balloon animals, comic sans speech. '
+    - type: Add
+      message: Mime Trait. Finger guns, invisible box.
+    - type: Add
+      message: Balloon animals. Available in trinkets and cuddly critter vend.
+    - type: Remove
+      message: Mime vow implanter from loadout.
+  id: 110005
+  time: '2026-11-01T00:51:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/429
 - author: Gandalf2k15
   changes:
     - type: Fix
@@ -5568,6 +5620,19 @@ Entries:
   id: 100346
   time: '2026-11-04T22:07:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/484
+- author: Gandalf2k15
+  changes:
+    - type: Fix
+      message: >-
+        Headset radio now transmits from planets while their mass transceiver is
+        up.
+    - type: Fix
+      message: >-
+        Fixed station sounds sometimes playing from the wrong spot and flooding
+        the client log.
+  id: 110006
+  time: '2026-11-04T22:08:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/489
 - author: Happyowl93
   changes:
     - type: Add
@@ -6628,6 +6693,13 @@ Entries:
   id: 100409
   time: '2026-11-10T06:16:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/539
+- author: NEWSUI
+  changes:
+    - type: Add
+      message: Added new cargo stealth ship for fugitives
+  id: 110007
+  time: '2026-11-10T06:16:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/564
 - author: Balls2zawall
   changes:
     - type: Add
@@ -6706,6 +6778,22 @@ Entries:
   id: 100413
   time: '2026-11-10T06:47:37.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/575
+- author: Gandalf2k15
+  changes:
+    - type: Add
+      message: A new AI policy.
+  id: 110008
+  time: '2026-11-10T06:48:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/552
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added tall (Meka, NiKA, NiKO, K4T, Dullahan) and wide (drake, vale,
+        hound, borgi, otie and more) cyborg skins to the borg type menu.
+  id: 110009
+  time: '2026-11-10T06:49:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/577
 - author: Sushiburger
   changes:
     - type: Add
@@ -7154,6 +7242,19 @@ Entries:
   id: 100450
   time: '2026-11-13T05:01:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/584
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Pool tables are playable. Grab a pool cue, use the table and play 8-ball
+        against another player or on your own.
+    - type: Add
+      message: >-
+        The Wolfgate vendor sells pool cues and a pool table flatpack with a
+        table and two cues.
+  id: 110010
+  time: '2026-11-13T05:02:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/626
 - author: TheSlapper
   changes:
     - type: Add
@@ -7485,6 +7586,21 @@ Entries:
   id: 100469
   time: '2026-11-14T18:19:35.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/662
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added ColoTalk, a PDA messenger with saved numbers, a public directory,
+        group chats and company groups.
+    - type: Add
+      message: ColoTalk subtle messages that ghosts can't read, and message effects.
+    - type: Add
+      message: Being drunk or high affects how you type and read on ColoTalk.
+    - type: Add
+      message: Cyborgs have a built-in PDA.
+  id: 110011
+  time: '2026-11-14T18:19:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/657
 - author: Balls2zawall
   changes:
     - type: Fix
@@ -7649,6 +7765,24 @@ Entries:
   changes:
     - type: Tweak
       message: >-
+        The MD-10 Parasol deflector now stops 70% of solid shell damage, up from
+        50%.
+  id: 110012
+  time: '2026-11-15T19:11:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/684
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Ammo loaders can only be bolted down on the ship they were first
+        installed on.
+  id: 110013
+  time: '2026-11-15T19:12:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/681
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
         Mobile drydock cranes can be printed again after Shuttlecraft research,
         so ships that come with a mobile drydock can add cranes. The console is
         still only available on ships sold with one.
@@ -7802,6 +7936,13 @@ Entries:
   id: 100494
   time: '2026-11-16T14:22:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/697
+- author: Sushiburger
+  changes:
+    - type: Tweak
+      message: Sanitater and Standard Modsuits now in loadouts
+  id: 110014
+  time: '2026-11-16T14:23:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/692
 - author: Happyowl93
   changes:
     - type: Tweak
@@ -7811,6 +7952,60 @@ Entries:
   id: 100495
   time: '2026-11-16T14:24:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/687
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        The blueshield officer headset from the loadout no longer gives access
+        to TSF Military or HighComm comms.
+  id: 110015
+  time: '2026-11-16T16:41:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/701
+- author: Erol509
+  changes:
+    - type: Fix
+      message: >-
+        Readded sanitarers healing punches, and fixes mercenary modsuit lacking
+        sprites.
+  id: 110016
+  time: '2026-11-16T17:32:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/704
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Stepping onto a floor tile you just placed next to a ship no longer
+        deletes the tile and you with it.
+  id: 110017
+  time: '2026-11-16T17:38:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/705
+- author: Gandalf2k15
+  changes:
+    - type: Add
+      message: >-
+        Click a helm or mass scanner radar for a menu: autopilot to a spot or
+        alongside a ship, save or delete waypoints, hail, copy coordinates,
+        recentre and cancel the autopilot.
+    - type: Add
+      message: >-
+        Dock at lets the autopilot fly to a free dock that fits your ship, or
+        any free one, and dock on arrival.
+    - type: Fix
+      message: >-
+        Docking ports show on ship radars again, and stay visible from a
+        distance.
+  id: 110018
+  time: '2026-11-16T17:50:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/696
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Every planet now reliably gets its Reaver encampment and ADS control
+        site; on small worlds like Carcinoma they were sometimes left out.
+  id: 110019
+  time: '2026-11-16T17:58:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/706
 - author: Gandalf2k15
   changes:
     - type: Tweak
@@ -8046,6 +8241,15 @@ Entries:
   id: 100510
   time: '2026-11-18T23:17:55.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/730
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A hardpoint rebuilt or wrenched down under a gun now mounts that gun, so
+        it rejoins the ship's gunnery.
+  id: 110020
+  time: '2026-11-18T23:18:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/727
 - author: ImogenOC
   changes:
     - type: Add
@@ -8302,6 +8506,30 @@ Entries:
   id: 100528
   time: '2026-11-20T16:45:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/688
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Game Options > Controls has an option to open worn storage by clicking
+        it; drag it onto an empty hand to take it off.
+    - type: Add
+      message: >-
+        Graphics options for a frame rate cap, the space background, light bloom
+        and film grain.
+    - type: Add
+      message: >-
+        Options to hide your typing indicator, choose which speech bubbles show,
+        cap their length, and change the chat text size and line spacing.
+    - type: Add
+      message: >-
+        Notification options to flash the window or play a sound on chat
+        highlights and new ghost roles, and to turn off the round start and
+        ahelp window flashes.
+    - type: Add
+      message: An accessibility option to darken bright screen flashes.
+  id: 110021
+  time: '2026-11-20T16:46:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/689
 - author: ImogenOC
   changes:
     - type: Add
@@ -8610,6 +8838,13 @@ Entries:
   id: 100550
   time: '2026-11-21T22:31:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/788
+- author: MacaroniCritter
+  changes:
+    - type: Add
+      message: Added the VG Snake Eater
+  id: 110022
+  time: '2026-11-21T23:38:51.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/655
 - author: DriftingSkies
   changes:
     - type: Add
@@ -9809,6 +10044,93 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/890
 - author: ImogenOC
   changes:
+    - type: Fix
+      message: Buying a ship no longer freezes the server for about half a second.
+  id: 110023
+  time: '2026-11-29T21:31:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/898
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server spends much less time each tick checking which organs need to
+        process chemicals.
+  id: 110024
+  time: '2026-11-29T21:32:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/900
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: >-
+        MMC Mining, MMC Kurogane, SCAF and PDV SCAF now have vulpkanin helmets.
+        Woof.
+  id: 110025
+  time: '2026-11-29T21:33:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/901
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Admin: ahelps are numbered tickets with claiming, macros, stored
+        transcripts and a searchable history.
+    - type: Add
+      message: >-
+        Admin: the admin log window is now a log investigator with multi-player
+        filters, categories, folded repeats and encounter, timeline and nearby
+        reports.
+    - type: Fix
+      message: >-
+        Admin: admin log searches find entity ids and partial words again, and
+        log lines show their type.
+    - type: Fix
+      message: 'Admin: the ahelp player list no longer reshuffles on every update.'
+    - type: Add
+      message: >-
+        Ahelp opens as a ticket form and then a chat with message bubbles, and
+        can be saved to a text file.
+    - type: Add
+      message: >-
+        Admin: the ticket panel shows who else is looking at a ticket, can ping
+        other staff for help, lists the player's ships and can give the player
+        their loadout again.
+    - type: Add
+      message: >-
+        Players can close their own ahelp ticket, and ahelp messages show
+        whether they have been seen.
+    - type: Add
+      message: 'Admin: the ticket panel can unstick a player.'
+    - type: Add
+      message: >-
+        Admin: case files collect logs, reports and notes as evidence, shared
+        between staff and pasted into tickets with usernames hidden.
+    - type: Add
+      message: >-
+        Admin: the ticket panel can bring a player, jump to their ships and
+        share guidebook pages.
+    - type: Tweak
+      message: 'Admin: the Player Panel''s Rejuvenate button is now Second Chance.'
+    - type: Fix
+      message: 'Admin: the log investigator''s impact filter works when clicked.'
+    - type: Fix
+      message: 'Admin: the ticket panel keeps a player''s playtime after they disconnect.'
+    - type: Add
+      message: >-
+        Admin: the log investigator splits encounters into fights with likely
+        causes of death and flags worth a second look, and adds Deaths and Ship
+        reports, more filters and saved presets.
+    - type: Fix
+      message: >-
+        Admin: the log investigator's Nearby places players where they were at
+        the moment, and picking a player in its lookup no longer hides them.
+    - type: Add
+      message: >-
+        Admin: Provide ID/PDA returns a player's ID in its PDA to their hands,
+        or prints a new pair.
+  id: 110026
+  time: '2026-11-29T21:34:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/852
+- author: ImogenOC
+  changes:
     - type: Tweak
       message: >-
         The server does less work every tick for radar consoles, so busy shifts
@@ -9905,6 +10227,19 @@ Entries:
   id: 100629
   time: '2026-11-30T04:46:40.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/914
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The Rubicon EMP launcher and the M381 Charon from flatpacks can be
+        unwrenched and moved after they're installed.
+    - type: Fix
+      message: >-
+        The M25 mining pulsar, and ship guns generally, can break asteroid rocks
+        again.
+  id: 110027
+  time: '2026-11-30T04:46:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/912
 - author: ImogenOC
   changes:
     - type: Fix
@@ -10048,6 +10383,113 @@ Entries:
   id: 100642
   time: '2026-12-01T16:37:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/917
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Speech, whispers, emotes, subtle emotes, radio and LOOC now allow up to
+        5000 characters. OOC stays at 1000.
+  id: 110028
+  time: '2026-12-01T16:38:27.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/918
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The chat box grows as you type. Shift+Enter starts a new line, and a
+        counter shows how many characters are left.
+    - type: Add
+      message: >-
+        A ✎ button opens a larger editor for long messages. It has Bold, Italic
+        and Small buttons, and shows your message as others will see it on the
+        channel it is going to, such as a subtle emote.
+    - type: Add
+      message: >-
+        A ? button beside the chat box explains prefixes, radio keys and
+        formatting.
+    - type: Tweak
+      message: >-
+        The buttons beside the chat box are the same size, evenly spaced, and
+        stay in place as the box grows.
+    - type: Tweak
+      message: Escape no longer throws away what you were typing in chat.
+  id: 110029
+  time: '2026-12-01T16:39:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/919
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The chat channel button opens a list with a description of each channel.
+    - type: Add
+      message: >-
+        Pick one of your headset's radio channels under Radio to keep talking on
+        it without typing its key.
+  id: 110030
+  time: '2026-12-01T16:40:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/920
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Words in "quotes" in an emote are spoken aloud: *leans in. "Over here."
+        Others hear them in your language and accent.
+    - type: Add
+      message: >-
+        Choose how speech bubbles show long messages: cut short, or the whole
+        message scrolling. See Options, Chat.
+  id: 110031
+  time: '2026-12-01T16:41:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/921
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Subtler: a subtle emote ghosts never see, for the people around you, on
+        your tile, or one person in view. Press U, or pick Subtle, to write one
+        and choose who sees it.
+    - type: Tweak
+      message: >-
+        Subtle emotes are written in the composer, and ghosts can now see a
+        plain Subtle.
+    - type: Add
+      message: The message composer has its own channel list.
+    - type: Tweak
+      message: >-
+        The channel button shows how many characters you have left while you
+        type.
+    - type: Fix
+      message: >-
+        A message that isn't sent or is refused stays in the box, which flashes
+        red.
+    - type: Fix
+      message: >-
+        The chat box starts one line tall in narrow windows, and its scroll bar
+        only shows when there is more to scroll.
+    - type: Tweak
+      message: The buttons beside the chat box are joined into one strip.
+    - type: Tweak
+      message: The All chat tab no longer shows OOC by default.
+    - type: Fix
+      message: >-
+        Bold inside italic text, or italic inside bold, now shows as bold
+        italic, and small text keeps the style around it.
+    - type: Tweak
+      message: >-
+        The channel list opens in columns, with your radio channels beside the
+        rest, and is slightly see-through.
+    - type: Add
+      message: The message composer lists your radio channels.
+    - type: Tweak
+      message: >-
+        The ✎ button stays lit while the composer is open, and closes it when
+        pressed again.
+    - type: Tweak
+      message: >-
+        The Subtle target list shows the people in view under their own heading,
+        and says when nobody is.
+  id: 110032
+  time: '2026-12-01T16:42:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/935
 - author: ImogenOC
   changes:
     - type: Add
@@ -10216,6 +10658,44 @@ Entries:
   id: 100653
   time: '2026-12-02T22:06:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/885
+- author: NEWSUI
+  changes:
+    - type: Add
+      message: Added 5 judge ship
+  id: 110033
+  time: '2026-12-03T01:06:33.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/741
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: The far reaches of the Lattice are less empty than they used to be.
+    - type: Add
+      message: Something out there has started singing.
+    - type: Tweak
+      message: Some things that fall into the sector are bigger than others.
+    - type: Fix
+      message: Assorted fixes.
+  id: 110034
+  time: '2026-12-03T17:50:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/857
+- author: antanananat
+  changes:
+    - type: Fix
+      message: >-
+        BSO gear that was ported from Goobstation, that was in the vagrant
+        loadout options, is brought down to Earth and renamed. 
+  id: 110035
+  time: '2026-12-03T20:55:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/959
+- author: Balls2zawall
+  changes:
+    - type: Tweak
+      message: >-
+        The Viscount has gotten its loadout and internals re-arranged, and the
+        price has dropped significantly to match it's new arrangement.
+  id: 110036
+  time: '2026-12-03T22:03:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/958
 - author: Happyowl93
   changes:
     - type: Add
@@ -10816,6 +11296,17 @@ Entries:
   id: 100675
   time: '2026-12-06T14:06:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/969
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Every species can now perform CPR. Without lungs at either end it is
+        chest compressions alone: it buys less time and gives no rescue breaths.
+    - type: Tweak
+      message: Shadekin can now be given CPR, as chest compressions.
+  id: 110037
+  time: '2026-12-06T14:07:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/949
 - author: antanananat
   changes:
     - type: Add
@@ -11099,6 +11590,23 @@ Entries:
   id: 100699
   time: '2026-12-08T12:29:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1009
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Concussions recover slightly faster. Technically a bugfix.
+    - type: Fix
+      message: >-
+        Vehicle crews, the station AI and people watching cameras hear gunfire
+        and footsteps around what they are looking at.
+    - type: Fix
+      message: >-
+        Wolfmed no longer walks it's entire fucking list for every single
+        fucking thing it does god fuck I hate fucking 'yes hello i want updates
+        on everything in the server' and then it's 200k entities being processed
+        tickly.
+  id: 110038
+  time: '2026-12-08T14:31:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1013
 - author: Happyowl93
   changes:
     - type: Fix
@@ -12014,6 +12522,47 @@ Entries:
 - author: ImogenOC
   changes:
     - type: Fix
+      message: Crews of the Vrakritatat no longer start in its airless salvage bay.
+    - type: Fix
+      message: Guns on resold ships shoot again.
+    - type: Fix
+      message: >-
+        Drydocks and ship repair devices no longer rebuild old parts and walls
+        under a larger part you put in their place.
+    - type: Fix
+      message: >-
+        Ship guns knocked loose aboard their own ship can be rebuilt by drydocks
+        and ship repair devices. The loose gun is removed.
+    - type: Fix
+      message: Ship repair devices can fill holes in the deck of a moving ship.
+    - type: Fix
+      message: >-
+        Repairing the Echidna's salvaged Charon no longer turns it into a stock
+        one.
+    - type: Fix
+      message: The Comet's reactor can be reached and refuelled through its windoor.
+    - type: Fix
+      message: If you leave a crew, your next crew can use the ship you own.
+    - type: Tweak
+      message: Dock names show on radar without hovering, and from further out.
+    - type: Tweak
+      message: >-
+        The PDV Europa swaps two gunnery consoles for a power monitor and a
+        reactor monitor, and carries a radiation suit closet.
+    - type: Tweak
+      message: >-
+        Autopilot stops the ship, switches off and says why when it can't find a
+        safe way to its destination.
+    - type: Add
+      message: >-
+        Leaving the helm or opening an outer door on a ship hovering over a
+        planet warns you that it hasn't landed.
+  id: 110039
+  time: '2026-12-13T11:29:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1100
+- author: ImogenOC
+  changes:
+    - type: Fix
       message: >-
         Dexalin, dexalin plus, saline and iron poison anyone with Avali blood,
         even with a cybernetic heart.
@@ -12070,6 +12619,15 @@ Entries:
   id: 100741
   time: '2026-12-13T11:38:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1097
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The edge of a planet is now a rim of sheer rock instead of a wall.
+    - type: Fix
+      message: Reduced server lag at high population.
+  id: 110040
+  time: '2026-12-13T11:39:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1099
 - author: ImogenOC
   changes:
     - type: Fix
@@ -12454,6 +13012,29 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1058
 - author: FurmanSak
   changes:
+    - type: Fix
+      message: Vulpkanin and canine fur now slows how fast you get cold.
+    - type: Tweak
+      message: Examining a flatpack tells you what it builds.
+    - type: Tweak
+      message: A flatpack you bought resells for 80% of what you paid.
+    - type: Fix
+      message: IPCs and other synthetics no longer scream during surgery.
+    - type: Fix
+      message: Cortical borers can't infest a synthetic brain.
+    - type: Tweak
+      message: >-
+        Subtle and Subtler work while you're asleep or knocked out, unless
+        something else stops you emoting.
+    - type: Add
+      message: >-
+        Ghosts can click the mass scanner to teleport within its range, once a
+        second.
+  id: 110041
+  time: '2026-12-15T16:03:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1059
+- author: FurmanSak
+  changes:
     - type: Add
       message: Shortband calls from a ship show the ship's name, unless its IFF is off.
     - type: Fix
@@ -12467,6 +13048,15 @@ Entries:
   id: 100757
   time: '2026-12-15T16:03:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1060
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        Mobile drydocks show what Anvilhold would charge for the same repair or
+        refit.
+  id: 110042
+  time: '2026-12-15T16:04:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1065
 - author: FurmanSak
   changes:
     - type: Add
@@ -12589,6 +13179,31 @@ Entries:
   id: 100765
   time: '2026-12-16T10:34:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1143
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Quick signals. Press = to send a warning, a yes or no, a call for help
+        and more to players nearby on shortband, or to your crew only.
+    - type: Add
+      message: >-
+        Need assistance and Rally on me signals show the sender's position,
+        including on the radar and mass scanner.
+    - type: Add
+      message: A signal's icon pops up over the sender's head for those who got it.
+    - type: Add
+      message: >-
+        Quick signal notices go at the top of the screen by default, with a
+        setting to move them above the hands or beside the chat.
+    - type: Tweak
+      message: Every headset and synthetic radio has shortband built in.
+    - type: Tweak
+      message: Shortband no longer needs a telecom server.
+    - type: Remove
+      message: The shortband encryption key is no longer in the loadout menu.
+  id: 110043
+  time: '2026-12-16T11:02:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1019
 - author: Zero-Keeper
   changes:
     - type: Add
@@ -12833,6 +13448,149 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1184
 - author: ImogenOC
   changes:
+    - type: Add
+      message: >-
+        You can color your in-character chat again with
+        [color=red]words[/color], and blend colors with
+        [gradient=red,blue]words[/gradient]. It works in speech, whispers,
+        emotes, subtle emotes and on the radio.
+    - type: Add
+      message: 'New chat effects: [rainbow], [shake], [wave] and [scramble].'
+    - type: Add
+      message: >-
+        The chat composer has Color, Gradient and Effect buttons, and you can
+        save and share color palettes.
+    - type: Tweak
+      message: The chat composer's formatting buttons are icons in one row.
+    - type: Add
+      message: >-
+        Characters can have a voice color or gradient, picked in the character
+        creator.
+    - type: Add
+      message: >-
+        Options > Wolfgate > Chat can show styled chat without motion, hide it,
+        brighten dark colors as much as you like, or show voice colors on the
+        radio.
+    - type: Fix
+      message: A message that starts with a color tag no longer goes to OOC.
+    - type: Fix
+      message: >-
+        Radios and telephones repeat colored speech in color instead of printing
+        the tags.
+  id: 110044
+  time: '2026-12-18T16:24:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1124
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Ships that climb straight off a planet and leave orbit no longer get
+        stuck, unable to move or turn until they jump. THIS BUG BETTER STAY
+        FUCKIN' DEAD.
+  id: 110045
+  time: '2026-12-18T16:27:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1185
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Bullets fired aboard a spinning ship no longer drift sideways.
+    - type: Fix
+      message: >-
+        Blood on a wall goes when the tile under it does, instead of floating in
+        space.
+    - type: Fix
+      message: Mops wash blood off walls, windows and doors.
+    - type: Fix
+      message: >-
+        Mops and space cleaner remove the blood smears and splatters the Remade
+        leave behind.
+    - type: Tweak
+      message: >-
+        Space mechs and their heavier guns now say in their descriptions what
+        they can't do under gravity or aboard a ship.
+  id: 110046
+  time: '2026-12-18T16:28:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1186
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Sinks can be built from steel.
+    - type: Fix
+      message: >-
+        Drydocks rebuild tractor beams, salvage radars, sinks, showers, stairs,
+        IFF consoles and several other fixed parts on newly bought ships.
+    - type: Fix
+      message: NPC ships that can't reach a docking port try another one.
+    - type: Fix
+      message: >-
+        Unassigning a ship from your ID takes it off your crew, so new members
+        no longer arrive aboard.
+    - type: Fix
+      message: >-
+        A turbine repaired after tearing apart comes back with half its blades
+        and stays shut until you raise its flow.
+    - type: Tweak
+      message: >-
+        Expedition consoles say when no site is free and check again every 3
+        minutes, instead of offering the old generated expeditions.
+    - type: Tweak
+      message: Heavy escort contracts no longer use the Zhuangzi.
+    - type: Fix
+      message: Floor tiles can be laid on damaged plating.
+    - type: Fix
+      message: >-
+        Material silos show your ship's name for its machines instead of a
+        nearby station's beacon.
+    - type: Fix
+      message: >-
+        Ships launched from a crew or company start show their name in the ghost
+        menu.
+    - type: Fix
+      message: >-
+        Helios has its missing disposal pipe, and its checkpoint windoors open
+        to PDV access.
+    - type: Tweak
+      message: The Arkansaw has fire extinguishers.
+  id: 110047
+  time: '2026-12-18T16:29:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1188
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Bodies carried off from a xenonid nest in a body bag can be undressed,
+        dragged and revived normally.
+    - type: Fix
+      message: Xenonid punches, flings and tail attacks push people back.
+    - type: Fix
+      message: Lasers hit xenonid eggs and hive structures.
+    - type: Fix
+      message: Xenonids can open resin doors grown on a locked ship.
+    - type: Fix
+      message: Xenonid acid can't melt nukes.
+    - type: Fix
+      message: Parasites and eggs ignore zombies.
+    - type: Fix
+      message: Losing your eyes keeps you blind until you get new ones.
+    - type: Fix
+      message: >-
+        Health bars and job icons sit above tall characters instead of over
+        their faces.
+    - type: Fix
+      message: Holding a thermobath button no longer makes your game fall behind.
+    - type: Fix
+      message: You can wake yourself up again after being hurt or healed while asleep.
+    - type: Tweak
+      message: Dead bodies fit in any locker or crate, whatever their size.
+    - type: Tweak
+      message: >-
+        The poisonous applicator fuel is now called nanite fuel, and the Synth
+        guide is up to date.
+  id: 110048
+  time: '2026-12-18T16:35:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1189
+- author: ImogenOC
+  changes:
     - type: Fix
       message: Radios work inside vehicles.
     - type: Fix
@@ -12872,6 +13630,52 @@ Entries:
   id: 100785
   time: '2026-12-18T16:36:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1187
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Blast doors crush whoever is in the way and keep closing until they are
+        shut or told to open.
+    - type: Tweak
+      message: Fultons lift people who are dead, in critical condition or cuffed.
+    - type: Tweak
+      message: Only melee hits that deal 3 or more damage stop a gunner from firing.
+    - type: Tweak
+      message: >-
+        Saved photo albums come back only with the Photographer trait. They stay
+        saved without it.
+    - type: Fix
+      message: The mess kit fits compact MODsuit storage.
+    - type: Fix
+      message: Fultons tell you why they won't lift something.
+  id: 110049
+  time: '2026-12-18T16:41:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1190
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Better capacitors speed up the thermobath, and better matter bins
+        enlarge the chemical and parts silos.
+    - type: Tweak
+      message: >-
+        Holding the thermobath's setpoint buttons changes the temperature much
+        faster.
+    - type: Fix
+      message: NPCs on planets no longer delete a suit a player put on them.
+    - type: Fix
+      message: >-
+        Synthetic characters of organic species are heard when they beep, buzz,
+        chime or ping.
+    - type: Fix
+      message: The reagent grinder no longer destroys an extra item from a big stack.
+    - type: Fix
+      message: Surgery without gloves or a mask no longer poisons synthetic patients.
+    - type: Fix
+      message: Cable coils found on Hokkaido are used up like any other coil.
+  id: 110050
+  time: '2026-12-18T16:46:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1195
 - author: ImogenOC
   changes:
     - type: Tweak
@@ -12972,6 +13776,15 @@ Entries:
   id: 100789
   time: '2026-12-18T18:19:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1200
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed the character preview covering Markings controls after saving a
+        custom body.
+  id: 110051
+  time: '2026-12-18T18:31:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1202
 - author: Sushiburger
   changes:
     - type: Fix
@@ -13020,6 +13833,17 @@ Entries:
   id: 100793
   time: '2026-12-18T22:12:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1194
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Wreckage drifting in space stops when no player is near it, to cut lag
+        in ship fights.
+    - type: Fix
+      message: You no longer faint a second time just because the fire on you went out.
+  id: 110052
+  time: '2026-12-18T22:34:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1198
 - author: ImogenOC
   changes:
     - type: Fix
@@ -13101,6 +13925,31 @@ Entries:
   id: 100798
   time: '2026-12-19T12:33:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1205
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Parasites nobody controls hunt nearby hosts by themselves, including
+        hosts who are down, in crit or nested.
+    - type: Add
+      message: Xenonids can speak their own language.
+    - type: Tweak
+      message: Wild xenonids break through barricades and other obstacles.
+    - type: Tweak
+      message: A hive's wide swings and area abilities no longer hurt wild xenonids.
+    - type: Tweak
+      message: >-
+        The Choir withdraws its offer from someone necrotoxin keeps from turning
+        Remade.
+    - type: Tweak
+      message: >-
+        The stimulant auto-injector holds 4 units of desoxyephedrine instead of
+        10 and lasts about six minutes. It still resists stuns at first.
+    - type: Tweak
+      message: The hellspawn on Fervidus shrugs off more bullets and slows down later.
+  id: 110053
+  time: '2026-12-19T12:34:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1192
 - author: NEWSUI
   changes:
     - type: Add
@@ -13258,6 +14107,53 @@ Entries:
   id: 100808
   time: '2026-12-20T01:03:27.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1235
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Guidebook pages link the first mention of another page's title
+        automatically. A guidebook setting turns this off.
+  id: 110054
+  time: '2026-12-20T01:27:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1228
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The guidebook's writing guide now teaches the Markdown page format.
+  id: 110055
+  time: '2026-12-20T01:30:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1229
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Guidebook pages are stored as Markdown. They read the same in game.
+  id: 110056
+  time: '2026-12-20T01:33:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1230
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: You can star guidebook pages as favourites. They follow your account.
+    - type: Add
+      message: >-
+        The guidebook marks pages that are new or changed since you last read
+        them.
+    - type: Add
+      message: >-
+        Each guidebook page asks whether it helped and has a button to report a
+        problem with it.
+  id: 110057
+  time: '2026-12-20T01:37:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1222
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can suggest edits to guidebook pages in game. Approved edits go live
+        for everyone at once.
+  id: 110058
+  time: '2026-12-20T01:38:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1224
 - author: Happyowl93
   changes:
     - type: Fix
@@ -13288,6 +14184,21 @@ Entries:
   id: 100810
   time: '2026-12-20T03:38:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/764
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Mentoring in the Esc menu: once you have 100 hours and a clean record,
+        apply to become a Mentor.
+    - type: Add
+      message: Mentors get a leaderboard of resolved and helpful tickets.
+    - type: Add
+      message: >-
+        Staff can join and leave the Mentor roster from the Mentoring page for
+        testing.
+  id: 110059
+  time: '2026-12-20T03:39:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/785
 - author: ImogenOC
   changes:
     - type: Add
@@ -13606,6 +14517,52 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1260
 - author: ImogenOC
   changes:
+    - type: Fix
+      message: >-
+        Bluespace wrecks and late stations no longer freeze the server for a
+        moment when they arrive.
+    - type: Fix
+      message: >-
+        Made the rare freezes of several seconds in the middle of a round less
+        likely.
+  id: 110060
+  time: '2026-12-22T04:45:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1265
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Wild xenonid weeds far from every player no longer weigh on the server.
+        They look the same when you get there.
+  id: 110061
+  time: '2026-12-22T04:46:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1266
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Radar, collision warnings and decals cost the server less.
+  id: 110062
+  time: '2026-12-22T04:46:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1268
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The Grail has a cargo order console linked to its telepad, open to
+        everyone.
+    - type: Tweak
+      message: >-
+        Wrecks no longer vanish while your ship is within about 500 metres, for
+        up to 20 minutes after the last fight.
+    - type: Tweak
+      message: >-
+        Players caught inside a moving ship's hull are freed again after 10
+        seconds instead of 30.
+  id: 110063
+  time: '2026-12-22T04:46:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1276
+- author: ImogenOC
+  changes:
     - type: Tweak
       message: >-
         NPCs cost the server less, and large ships no longer cause a short
@@ -13613,6 +14570,173 @@ Entries:
   id: 100832
   time: '2026-12-22T09:05:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1262
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Ships and characters stop when their player's game freezes or
+        disconnects, instead of holding the last key pressed.
+    - type: Fix
+      message: Changing one key binding no longer blocks other actions on the same key.
+    - type: Fix
+      message: The cockpit's outside view stays sharp on the GUNS tab.
+    - type: Fix
+      message: >-
+        The typing bubble stays up while you write in the compose window, and
+        the chat text size applies to speech.
+    - type: Fix
+      message: Ghosts are no longer slowed by water and don't get the swimming button.
+    - type: Fix
+      message: Moving a layer in the character studio changes what it draws over.
+    - type: Fix
+      message: Leg markings that cover both legs show on both digitigrade legs.
+    - type: Fix
+      message: >-
+        The six-piece billiards table keeps its balls on the felt when the
+        camera turns.
+    - type: Fix
+      message: >-
+        Folded barricades are drawn under people, and progress bars above health
+        bars.
+  id: 110064
+  time: '2026-12-22T09:05:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1263
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Bought augments are sold only when you sell them. One that no longer
+        fits your character stays yours.
+    - type: Fix
+      message: >-
+        Bought augments that fail in a synthetic body stay in it, broken, and
+        stay bought.
+    - type: Fix
+      message: Tunnel vision clears when you wake up healed.
+    - type: Fix
+      message: Limb locks hold against Remade tearing limbs off.
+    - type: Fix
+      message: Starving slows you down without pulling you back.
+    - type: Fix
+      message: >-
+        Someone you carry no longer gets stuck in you when you let go of a
+        dragged person.
+    - type: Fix
+      message: >-
+        The Queen's Give Plasma works at any distance, and Boilers can cancel
+        Bombard by walking.
+    - type: Fix
+      message: Xenonids can no longer carry dead bodies they can't drag.
+    - type: Fix
+      message: The character editor keeps one biotype lit when it is reopened.
+    - type: Fix
+      message: >-
+        Bodies spawned with Spawn here or an outfit command get their
+        character's traits.
+  id: 110065
+  time: '2026-12-22T09:05:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1267
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        One signature at Rook's ledger now takes a job for your whole crew, who
+        all share the pay, the standing and the heat.
+    - type: Tweak
+      message: Mercenaries can work with the Underground.
+    - type: Tweak
+      message: Rogue silicons see in the dark.
+    - type: Tweak
+      message: Smuggling crates can be bought in bulk, up to 5 per order.
+    - type: Fix
+      message: The Bench no longer sends Judges to protect ships that fire on them.
+    - type: Fix
+      message: >-
+        Evidence recovery contracts pay out if the other crew quits while you
+        have the evidence.
+    - type: Fix
+      message: Ordinary encounters no longer appear in the Coda.
+  id: 110066
+  time: '2026-12-22T09:06:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1279
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Saline and blood-restoring chemicals now refill a dead body.
+    - type: Add
+      message: A lit welder or lighter can heat an open beaker.
+    - type: Add
+      message: The health analyzer names missing limbs.
+    - type: Add
+      message: The ChemMaster can move 15, 20 and 30 units.
+    - type: Add
+      message: >-
+        Medical borgs can swap their antiseptic spray and fluid pack, and their
+        surgery modules have a health analyzer.
+    - type: Add
+      message: There is a bone knitter, a new advanced surgery tool.
+    - type: Add
+      message: The medical mask and the medical biofabricator board can be printed.
+    - type: Add
+      message: Hemophages take some of the donor's drink and drugs when they feed.
+    - type: Tweak
+      message: Medicated sutures are made from a plain suture.
+    - type: Tweak
+      message: Heartbreaker toxin now damages the heart.
+    - type: Tweak
+      message: >-
+        Potassium explosions are much weaker, and random spills no longer
+        contain potassium.
+    - type: Tweak
+      message: Director of Care now always needs 20 hours as a medic.
+    - type: Fix
+      message: Goblins can eat chocolate, onion and garlic.
+  id: 110067
+  time: '2026-12-22T09:06:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1289
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Ship crew jobs can take tools and a ship repair device in their loadout.
+    - type: Add
+      message: >-
+        Faction roles, MMC security and Caelestinus workers have more loadout
+        choices.
+    - type: Add
+      message: >-
+        Caelestinus Central has mercenary places, and PDV Freeman is open again
+        at Helios.
+    - type: Add
+      message: >-
+        You can have up to three characters in one company, and they share one
+        daily withdraw cap.
+    - type: Add
+      message: You can turn off showing your company rank as your title.
+    - type: Add
+      message: Cyborgs can have an adult description.
+    - type: Add
+      message: You can set a Right Now line that shows on your examine card.
+    - type: Add
+      message: There are two new quirks, Pettable and Touch Averse.
+    - type: Add
+      message: There is an encoded audio translator implant.
+    - type: Add
+      message: TSF fireteam leaders can pick the First Sergeant rank.
+    - type: Tweak
+      message: You can take two language traits.
+    - type: Tweak
+      message: Harpies can wear two head top markings.
+    - type: Tweak
+      message: Heretics can't play Judge.
+    - type: Tweak
+      message: Faction-locked characters can't be Overseer or Director of Care.
+    - type: Tweak
+      message: Fleet licences need members from three different players.
+    - type: Fix
+      message: The MARSOC headset no longer hears the Caelestinus Security channel.
+  id: 110068
+  time: '2026-12-22T09:06:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1291
 - author: ImogenOC
   changes:
     - type: Add
@@ -13650,6 +14774,72 @@ Entries:
   id: 100834
   time: '2026-12-22T09:06:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1298
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A safety deposit box keeps an item it can't take out instead of erasing
+        it.
+    - type: Fix
+      message: >-
+        Self-charging guns charge again after being stored in a safety deposit
+        box.
+    - type: Fix
+      message: Floodwater puts out burning floors.
+    - type: Fix
+      message: Moon boots work when you switch them on.
+    - type: Fix
+      message: >-
+        Magboots with an air tank no longer switch the air along with the
+        magnets.
+    - type: Fix
+      message: Hugs no longer overheat people, and fireplaces no longer cook Avali.
+    - type: Fix
+      message: >-
+        A balaclava with dark eyewear hides your name, and offering an item or
+        speaking over a hail no longer gives you away.
+    - type: Fix
+      message: Picking up a ship repair device no longer freezes the game.
+    - type: Fix
+      message: Freedoom's volume sliders also apply to people nearby.
+    - type: Fix
+      message: Recharging stations charge a synthetic and their MODsuit together.
+    - type: Fix
+      message: Mops no longer wash painted markings off ships.
+    - type: Fix
+      message: The loadout menu no longer lists the same mask twice.
+  id: 110069
+  time: '2026-12-22T09:22:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1271
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Shots no longer slip through the shields of moving ships.
+    - type: Fix
+      message: The walls of a stronghold you have boarded stop NPC ship rounds.
+    - type: Fix
+      message: >-
+        The autopilot stops beside the ship you point it at instead of ramming
+        it.
+    - type: Fix
+      message: Used ships keep the gas in their pipes.
+    - type: Fix
+      message: Repaired vents return to their original pipe layer.
+    - type: Fix
+      message: Upgraded portable scrubbers fill all the way.
+    - type: Fix
+      message: Hot lathes warm the whole room.
+    - type: Fix
+      message: Wild drones leave empty contract wrecks alone.
+    - type: Fix
+      message: Company ships keep their tag after their crew disbands.
+    - type: Fix
+      message: Blast door frames can be rotated.
+    - type: Fix
+      message: The TSF Fracture's washroom has a shower.
+  id: 110070
+  time: '2026-12-22T09:22:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1272
 - author: ImogenOC
   changes:
     - type: Add
@@ -13691,6 +14881,44 @@ Entries:
 - author: ImogenOC
   changes:
     - type: Fix
+      message: The Queen's orders, whispers and Psychic Radiance work.
+    - type: Fix
+      message: Leaving a body no longer leaves you receiving its camera view.
+    - type: Fix
+      message: Several chemical mixtures no longer react endlessly.
+    - type: Fix
+      message: >-
+        The Mk.248 rocket and the hell locust deal the piercing damage they were
+        meant to.
+  id: 110071
+  time: '2026-12-22T12:02:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1273
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Xenonids can no longer use machines, guns, bags or other things people
+        built. Hive structures, doors, vents, lockers and seats still work.
+    - type: Tweak
+      message: Xenonids that fall a level crawl until they get back up.
+    - type: Tweak
+      message: Sapper traps can be placed at cavern openings.
+    - type: Add
+      message: Cyborgs can aim at limbs.
+    - type: Tweak
+      message: The Dignity can be fired beside a raised shield, with a wider spread.
+    - type: Tweak
+      message: >-
+        Tajarans, Felinids and Harpies no longer set off mines and floor traps,
+        or slip.
+    - type: Fix
+      message: Rain wakes dehydrated space carp and animal cubes.
+  id: 110072
+  time: '2026-12-22T12:03:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1280
+- author: ImogenOC
+  changes:
+    - type: Fix
       message: Contracts held for you are always listed first and marked on the chart.
     - type: Fix
       message: >-
@@ -13717,6 +14945,37 @@ Entries:
   id: 100837
   time: '2026-12-22T13:13:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1270
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can pay Bench fines at the Bench terminal, and there is one on
+        Central.
+    - type: Add
+      message: Ironman characters are paid for contracts and bounties in cash.
+    - type: Add
+      message: Wrecked ADS automatons can be sold.
+    - type: Add
+      message: Wallets hold shop chits, credit notes and loyalty cards.
+    - type: Tweak
+      message: >-
+        Cargo telepads are faster and large orders of small items arrive in a
+        crate.
+    - type: Tweak
+      message: Ship vouchers no longer cost copper or lithium.
+    - type: Tweak
+      message: Stations short of a good keep buying it until their shelf is half full.
+    - type: Tweak
+      message: Drugs can't be sold at cargo pallets in the last 30 minutes of a round.
+    - type: Tweak
+      message: Fentanyl crystals sell for twice as much.
+    - type: Tweak
+      message: Coca and poppy crops have a higher minimum purity.
+    - type: Tweak
+      message: A crystallizer batch makes 8 plastitanium sheets.
+  id: 110073
+  time: '2026-12-22T13:14:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1293
 - author: ImogenOC
   changes:
     - type: Add
@@ -13758,6 +15017,35 @@ Entries:
   id: 100838
   time: '2026-12-22T13:14:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1294
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: You can hide your account name at round end.
+    - type: Add
+      message: A slider dims ship shields.
+    - type: Add
+      message: Discord OOC messages have their own chat filter.
+    - type: Add
+      message: The ghost warp menu can list players by status.
+    - type: Add
+      message: You can choose your suit sensor mode at spawn.
+    - type: Tweak
+      message: Synths can mute the low battery warning, and only they get it.
+    - type: Tweak
+      message: Pointing shows up in chat.
+    - type: Tweak
+      message: Ghosts remember your hearing choice.
+    - type: Tweak
+      message: Names in emotes and subtles are bold and coloured.
+    - type: Tweak
+      message: Medical tracking implants call again if nobody reaches you.
+    - type: Fix
+      message: Synths, IPCs and cyborgs can see their own radio channels.
+    - type: Fix
+      message: Company rank icons no longer hide job icons on HUDs.
+  id: 110074
+  time: '2026-12-22T13:25:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1286
 - author: ImogenOC
   changes:
     - type: Fix
@@ -13861,6 +15149,129 @@ Entries:
 - author: ImogenOC
   changes:
     - type: Add
+      message: Audio options can turn off radio voices and change the gasping sound.
+    - type: Add
+      message: Shields can be worn on your back or in suit storage.
+    - type: Add
+      message: Raw meat can be cooked over a lit bonfire.
+    - type: Add
+      message: There are Theft and Threats laws in the Common Writ.
+    - type: Add
+      message: Planet contracts say whether the site is on the surface or underground.
+    - type: Add
+      message: The guidebook lists the dangers on five planets.
+    - type: Add
+      message: Reptilians can purr.
+    - type: Add
+      message: Synthetics can play Freedoom from the chassis panel.
+    - type: Tweak
+      message: Tank turrets are quieter.
+    - type: Tweak
+      message: Shields are smaller and can go in bags that take Huge items.
+    - type: Tweak
+      message: Oni hit harder in melee and resist more brute damage.
+    - type: Tweak
+      message: The laminar cartel blade does more damage in two hands.
+    - type: Tweak
+      message: The old corporate security SWAT mask has armor.
+    - type: Tweak
+      message: The wayward saboteur fires fewer EMP rounds.
+    - type: Tweak
+      message: Kudzu grows slower.
+    - type: Tweak
+      message: >-
+        TSF and PDV transports stay away from Central, and freight runs skip
+        Lantern Post.
+    - type: Tweak
+      message: The Union patrol hails parked ships without firing.
+    - type: Tweak
+      message: Coda echo figures are less see-through.
+    - type: Tweak
+      message: The cortical borer role text is clearer about its rules.
+  id: 110075
+  time: '2026-12-22T19:17:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1292
+- author: Balls2zawall
+  changes:
+    - type: Add
+      message: Added 2 small berths to Anvilhold, and a shield as well.
+  id: 110076
+  time: '2026-12-22T19:17:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1112
+- author: FurmanSak
+  changes:
+    - type: Tweak
+      message: >-
+        The crew tracker can follow any crewmate, or a member of your faction.
+        Click it to choose.
+    - type: Tweak
+      message: >-
+        The crew tracker points at a crewmate or faction member only while their
+        suit sensors are set to coordinates. Your squad leader is always
+        tracked.
+  id: 110077
+  time: '2026-12-22T19:17:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1061
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        A Crew Manifest button in the lobby lists the characters players have in
+        the round, by faction.
+  id: 110078
+  time: '2026-12-22T19:17:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1062
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        Clicking a mark lamp on the drydock console now selects the refit tier
+        to buy, so a line can go straight to a higher mark in one job.
+  id: 110079
+  time: '2026-12-22T19:18:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1179
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        Admins can open a player's bank ledger and their company's full ledger
+        from the Player Panel, and get alerts for unusually fast income. The
+        server can also write each round's economy to files.
+    - type: Add
+      message: >-
+        Tap your PDA balance to see your bank ledger, with a tab for your
+        company's ledger.
+  id: 110080
+  time: '2026-12-22T19:18:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1066
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: The helm has a turn rate limit.
+    - type: Add
+      message: The mouse wheel and arrow keys work the shield dial.
+    - type: Add
+      message: >-
+        The gunnery console shows your ship's motion and counts down long weapon
+        waits.
+    - type: Add
+      message: Ships have a horn on the PA panel.
+    - type: Add
+      message: Planet scans show your ship's lift.
+    - type: Add
+      message: Loading bay docks show in amber.
+    - type: Add
+      message: Mobile drydock cranes and consoles link themselves when bolted down.
+    - type: Tweak
+      message: Cruise, Drive and Park stay visible on the cockpit's GUNS tab.
+    - type: Tweak
+      message: Examining a gun says when the gunnery server has no room for it.
+  id: 110081
+  time: '2026-12-22T19:26:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1285
+- author: ImogenOC
+  changes:
+    - type: Add
       message: >-
         Conflict Rule 7 covers xenonids. They attack on sight at the nest, warn
         their prey elsewhere, and nobody outside the hive can side with them.
@@ -13914,6 +15325,140 @@ Entries:
   id: 100847
   time: '2026-12-22T22:13:43.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1278
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Station protection only covers parts that are on the station.
+    - type: Fix
+      message: >-
+        Parts of a protected station rebuilt with a repair device are protected
+        like the originals.
+  id: 110082
+  time: '2026-12-22T22:15:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1311
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Christmas presents no longer contain test items, nukes or anything else
+        that can destroy a station.
+    - type: Fix
+      message: Prints ordered from the art app no longer earn the outpost money.
+    - type: Fix
+      message: Picking a flight mode switches off the autopilot.
+    - type: Fix
+      message: Small ships block a jump only when they are close to you.
+    - type: Fix
+      message: Drydock cranes take wall signs, lockers and buttons along with the wall.
+    - type: Fix
+      message: The PDV Saturn has gravity, and the Baron's shield has power.
+    - type: Fix
+      message: PDV Artificer hours count toward chat ranks.
+    - type: Fix
+      message: Civilian webbing and drop pouches can hold things.
+    - type: Fix
+      message: The guidebook's ship weapon tables and drug damage are correct.
+  id: 110083
+  time: '2026-12-22T22:15:51.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1274
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Hand labelers can save labels.
+    - type: Add
+      message: >-
+        A magnetic harness for the neck is sold on Central, with bows and
+        crossbows.
+    - type: Add
+      message: You can print clown basics, directional fans and empty weapon cases.
+    - type: Add
+      message: Judges, marines and medics have new loadout choices.
+    - type: Add
+      message: The TSF utility cap and space heater flatpack are sold in more vendors.
+    - type: Tweak
+      message: Cigarettes and cigars last much longer.
+    - type: Tweak
+      message: Caught fish cooks as carp, and shellfish meat is bait.
+    - type: Tweak
+      message: Space cleaner and water wash walls.
+    - type: Tweak
+      message: The material reclaimer takes paper, flare guns and losing tickets.
+    - type: Tweak
+      message: Deposit boxes accept plushies.
+    - type: Tweak
+      message: The xenovac takes dead monkeys and kobolds.
+    - type: Tweak
+      message: Cyborgs can hold vehicle keys and heavy vehicle licences.
+    - type: Tweak
+      message: RPEDs carry industrial motors and basic components.
+    - type: Tweak
+      message: MOD plasma cores take fuel-grade plasma.
+    - type: Fix
+      message: Armbands fit armband slots, and toeless jackboots hold a knife.
+  id: 110084
+  time: '2026-12-22T22:16:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1288
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Density slider in the character editor.
+    - type: Add
+      message: Custom body parts can be pockets.
+    - type: Add
+      message: Drawn markings can have a different placement in each view.
+    - type: Add
+      message: Each color of a marking has its own Glow switch.
+    - type: Add
+      message: Natural style for cybernetic limbs and chests.
+    - type: Add
+      message: Free robotic head shell for organic characters.
+    - type: Add
+      message: Under Clothing visibility setting for anatomy.
+    - type: Tweak
+      message: Naga tails hide the legs and slither.
+  id: 110085
+  time: '2026-12-22T22:16:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1299
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Eleven new cocktails, and many drinks now show how full the glass is.
+    - type: Add
+      message: >-
+        Ice creams, sherbets and slushes, with a new Frozen Treats guidebook
+        page.
+    - type: Add
+      message: Pomegranates you can grow and juice.
+    - type: Add
+      message: Nineteen new bar drinks.
+  id: 110086
+  time: '2026-12-22T22:16:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1312
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Being paid on one of your characters no longer switches you to that
+        character's bank account.
+    - type: Fix
+      message: A new character made in the lobby is used only once you pick it.
+    - type: Fix
+      message: >-
+        The Bench no longer counts switching to a richer character as income
+        when it collects a debt.
+  id: 110087
+  time: '2026-12-22T22:16:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1319
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Photos and feedback report screenshots show no anatomy and keep
+        undergarments on, whatever the photographer's settings. Photos already
+        in albums stay as they are.
+  id: 110088
+  time: '2026-12-22T22:16:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1318
 - author: FurmanSak
   changes:
     - type: Add
@@ -14014,12 +15559,67 @@ Entries:
   changes:
     - type: Add
       message: >-
+        Cyborgs can fit modules and power cells into themselves. Open your
+        panel, then use the item on yourself or right-click it.
+    - type: Add
+      message: >-
+        The cyborg tool module's first gripper hand also takes cyborg modules,
+        presents, drone data recorders, mech equipment, ship harpoons, tether
+        installers, PDA cartridges, reactor parts, and vehicle ammo boxes,
+        wheels, repair kits and beacons.
+    - type: Add
+      message: Cyborgs can load harpoon guns by hand.
+    - type: Add
+      message: Cyborgs can plug a cartridge into their own PDA.
+    - type: Add
+      message: Cyborgs can empty their RPED onto the floor with alt-click.
+    - type: Tweak
+      message: Cyborg modules open on their first tool instead of a gripper hand.
+    - type: Tweak
+      message: The pre-fracture RCD module has the same scanners as the standard one.
+    - type: Tweak
+      message: >-
+        The advanced tool cyborg module no longer has a gas analyzer. The RCD
+        module has one.
+    - type: Fix
+      message: Swapping to a cyborg's RCD module stalls the game less.
+    - type: Fix
+      message: A cyborg module that lost an item while put away opens again.
+  id: 110089
+  time: '2026-12-23T03:02:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1314
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
         AI cores on ships, including ones you build, can now be destroyed.
         Expect a long fight or about five breaching charges. A welder repairs
         them, and the AI is warned when hit. Station cores are unchanged.
   id: 100852
   time: '2026-12-23T03:02:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1322
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        NPCs spawned with a ship or site no longer ignore nearby ammo, medicine
+        and tools for two minutes if they look for them straight away.
+  id: 110090
+  time: '2026-12-23T03:24:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1211
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: ColoTalk has an emoji picker, and its messages show emoji.
+    - type: Add
+      message: >-
+        LOOC and OOC take emoji too, with the same picker on the chat input
+        while either is selected.
+    - type: Tweak
+      message: Emoji can't be sent in in-character chat, radio, emotes or dead chat.
+  id: 110091
+  time: '2026-12-23T03:24:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1064
 - author: ImogenOC
   changes:
     - type: Tweak
@@ -14123,6 +15723,13 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1335
 - author: ImogenOC
   changes:
+    - type: Tweak
+      message: The button that confirms deleting a character is locked for 3 seconds.
+  id: 110092
+  time: '2026-12-23T06:56:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1332
+- author: ImogenOC
+  changes:
     - type: Add
       message: >-
         Examining a running gas pump shows how much gas it moves, or why it
@@ -14130,6 +15737,33 @@ Entries:
   id: 100858
   time: '2026-12-23T06:56:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1338
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A copied character no longer keeps the original's company.
+    - type: Fix
+      message: >-
+        Unmuting a radio speaker no longer leaves the chat filter and the tabs
+        with different unread counts.
+    - type: Fix
+      message: >-
+        A new message in a crew conversation no longer moves you when you have
+        scrolled up.
+    - type: Fix
+      message: >-
+        Withdrawing a report no longer clears the reason you were typing for
+        another one.
+    - type: Fix
+      message: >-
+        Deleted things no longer stay on screen after a cyborg with its gripper
+        out is deleted.
+    - type: Fix
+      message: >-
+        A chat message with nothing but emoji, where they aren't allowed, comes
+        back to your chat box instead of vanishing.
+  id: 110093
+  time: '2026-12-23T07:06:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1336
 - author: ImogenOC
   changes:
     - type: Add
@@ -14197,6 +15831,51 @@ Entries:
   changes:
     - type: Add
       message: >-
+        Admins have a new smite, Shake ship, that throws loose items and people
+        around a ship for six seconds.
+  id: 110094
+  time: '2026-12-23T10:08:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1331
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        People standing behind or beside a billiards table are now drawn under
+        it.
+  id: 110095
+  time: '2026-12-23T10:08:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1342
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The Steadfast trait works. Injuries slow you by 17% from 70 damage and
+        30% from 90.
+    - type: Fix
+      message: >-
+        The Temperature Tolerance trait works for every race, and adds to the
+        fur of Vulpkanin and Canines.
+    - type: Tweak
+      message: >-
+        Synthetic characters can no longer take Uncloneable, as they can't be
+        cloned anyway. Characters that have it keep it until you next open them
+        in the character creator, which tells you if you have to rebalance your
+        trait points.
+    - type: Tweak
+      message: >-
+        Moths on fire take a third of the burn damage they used to, which is
+        still about three times a human's.
+    - type: Tweak
+      message: >-
+        The guide says how fast Slime People and Vox heal by themselves, and
+        where it stops.
+  id: 110096
+  time: '2026-12-23T10:08:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1346
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
         Vulpkanin can sniff food, drinks, open containers, puddles and dead
         bodies for a hint about them. Bleach, ammonia, fuel and tear gas take
         the nose away for a minute.
@@ -14246,6 +15925,19 @@ Entries:
   id: 100863
   time: '2026-12-23T11:54:16.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1349
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The Scarab, Vrakritatat, Arkansaw, Skelraak, Flyssa and Luda each carry
+        a cyborg their AI can take over from Remote Devices.
+    - type: Tweak
+      message: >-
+        The Scarab, Vrakritatat, Arkansaw and Skelraak cost 2,100 more, for the
+        cyborg aboard.
+  id: 110097
+  time: '2026-12-23T11:58:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1317
 - author: ImogenOC
   changes:
     - type: Add
@@ -14358,6 +16050,58 @@ Entries:
   id: 100869
   time: '2026-12-23T14:54:50.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1275
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        Added 10 ship modules that mappers can fit to ships with preset markers.
+        They can't be bought or researched yet.
+    - type: Add
+      message: >-
+        Radiator Fins. The heat from a ship's own guns cools 50% faster, but the
+        ship is easier to detect.
+    - type: Add
+      message: >-
+        Emergency Flush. Dumps all the heat from a ship's own guns in 2 seconds
+        with the shield still up. The guns can't fire for 4 seconds.
+    - type: Add
+      message: >-
+        Heat Exchanger. Slowly turns heat from shield hits into heat that can
+        cool with the shield up, even under fire.
+    - type: Add
+      message: >-
+        Heavy Armor. Walls, guns and thrusters take 25% less damage, but the
+        ship has 15% less thrust and turning.
+    - type: Add
+      message: >-
+        Safety Overrides. 50% more thrust, 30% faster turning, a higher top
+        speed and twice the cooling. Ship guns reach half as far and the ship
+        can't vent.
+    - type: Add
+      message: >-
+        Burn Drive. Drives a ship hard along its nose for 5 seconds, but it
+        barely turns while burning.
+    - type: Add
+      message: >-
+        Redline Reactor, an ill-advised module. Guns fire twice as fast and hit
+        50% harder, and thrust is up 75%. Guns and thrusters cut out at random
+        past 75% heat, and the ship blows up 5 seconds after reaching full heat.
+    - type: Add
+      message: >-
+        Last Argument, an ill-advised module. Ship guns do triple damage for 5
+        seconds, then the ship has no guns, shields or thrust for 25 seconds.
+    - type: Add
+      message: >-
+        Unshielded Reactor, an ill-advised module. A ship holds twice the heat
+        and cools twice as fast, but its largest generator irradiates everyone
+        nearby.
+    - type: Add
+      message: >-
+        Hull Burner, an ill-advised module. Heat never overloads the shield.
+        Heat the ship can't hold melts its walls and starts fires instead.
+  id: 110098
+  time: '2026-12-23T14:56:33.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1344
 - author: Stalkeros2
   changes:
     - type: Fix
@@ -14376,6 +16120,84 @@ Entries:
   id: 100871
   time: '2026-12-23T15:06:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1369
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Canines can howl so that a whole ship hears it and knows which way it
+        came from. Other Canines get the name and can answer.
+    - type: Add
+      message: >-
+        Canines can stand guard over a door or a person, hear which side a
+        stranger runs up from, and warn their pack with a bark.
+    - type: Add
+      message: >-
+        Canines can ask up to three people into their pack, feel which way one
+        of them lies when they go down, and drag them off by the collar.
+    - type: Add
+      message: >-
+        Canines can catch small things thrown at them with their mouth, carry
+        them and bring them back.
+    - type: Tweak
+      message: >-
+        New Canines get names of their own, and Canines have their own words in
+        chat.
+  id: 110099
+  time: '2026-12-23T15:06:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1351
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Feroxi can taste the sea for blood. It tells them which way the freshest
+        is, and roughly how far and how old, but never whose.
+    - type: Add
+      message: >-
+        A soaked Feroxi can close their gills and breathe from the water for a
+        minute, in smoke or where there is no air. It leaves them dry, and
+        doesn't help against vacuum pressure or cold.
+    - type: Add
+      message: >-
+        Feroxi can catch fish with their jaws by keeping still in a planet's
+        lake or sea and snapping at the right moment.
+    - type: Add
+      message: >-
+        Feroxi can shed a tooth to give away, wear on a cord or tie to a fishing
+        rod as a lure. It carries their name only if they scratch it in.
+    - type: Add
+      message: >-
+        Feroxi can offer a swimmer their fin. Whoever accepts is towed without
+        tiring, and can let go at any time.
+  id: 110100
+  time: '2026-12-23T15:07:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1360
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Examining a Slime Person up close shows what they carry inside.
+    - type: Add
+      message: >-
+        Slime People can firm up. Others then need 4 seconds to reach inside
+        them, and they feel it.
+    - type: Add
+      message: >-
+        Slime People can drink a puddle through a bare hand. Whatever was in it
+        acts on them.
+    - type: Add
+      message: >-
+        Strongly coloured drinks tint Slime People for 10 minutes. The free
+        Clear Through trait switches it off.
+    - type: Add
+      message: >-
+        Slime People can change their hairstyle, and their height by up to 10%,
+        for the round.
+    - type: Add
+      message: >-
+        Slime People can set fruit, bread and cooked meat in jelly inside their
+        body.
+  id: 110101
+  time: '2026-12-23T15:07:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1362
 - author: ImogenOC
   changes:
     - type: Add
@@ -14454,6 +16276,141 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1343
 - author: ImogenOC
   changes:
+    - type: Fix
+      message: >-
+        Dionas wake up as their nymph again when their body comes apart, and no
+        longer end up without one.
+  id: 110102
+  time: '2026-12-24T07:39:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1387
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A sold ship counts as gone as soon as it is paid for.
+  id: 110103
+  time: '2026-12-24T07:39:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1381
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Oni aim two-handed guns as well as their penalty says. It used to be
+        many times worse. Sprayed guns still kick hard.
+    - type: Fix
+      message: >-
+        Reptilians with grown claws aim two-handed guns as well as their penalty
+        says.
+    - type: Tweak
+      message: >-
+        Tajaran fur keeps them warm, and deep cold hurts them half as much as a
+        human.
+    - type: Tweak
+      message: Felinids can take the Thieving trait.
+  id: 110104
+  time: '2026-12-24T07:39:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1382
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Cybernetic hands stay off until an EMP wears off. They used to work
+        again almost at once.
+  id: 110105
+  time: '2026-12-24T07:39:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1380
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Splashed acid now hurts Felinids, Felionoids, Goblins, Shadekin, Slime
+        People and Tajarans.
+    - type: Fix
+      message: >-
+        Harpies, Resomi and Moths now speed up faster in zero gravity, as they
+        were meant to.
+    - type: Fix
+      message: Spider webs no longer slow Arachnids.
+    - type: Fix
+      message: Warming meals no longer overheat Avali.
+    - type: Fix
+      message: The Avian Traits trait now makes you squawk now and then.
+    - type: Tweak
+      message: Chitinids now speak Chittin.
+    - type: Tweak
+      message: Dwarves can take Alcohol Tolerance.
+    - type: Fix
+      message: The character creator shows the Canine's description again.
+    - type: Fix
+      message: Corrected the race guides and character creator summaries.
+  id: 110106
+  time: '2026-12-24T07:39:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1341
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        The shields of Halcyon and Helios can't be shot down while the war level
+        is COLD.
+    - type: Add
+      message: Ship owners can close their AI core to ghosts.
+    - type: Add
+      message: AIs can leave their core and the round.
+    - type: Add
+      message: The Z-pinch reactor can be rotated.
+    - type: Tweak
+      message: Lattice anchor stations forgive more stray hits.
+    - type: Tweak
+      message: Ship power is safe for 3 minutes after a power fault in the Coda.
+    - type: Tweak
+      message: Ships with no working thruster slow to a stop far from Central.
+    - type: Tweak
+      message: Pried firelocks stay open for at least 30 seconds.
+    - type: Tweak
+      message: Destroyed gyroscopes throw much less shrapnel.
+    - type: Fix
+      message: Ships docked at a station no longer block your jump.
+    - type: Fix
+      message: Cobwebs and wooden barricades on Central can be broken.
+  id: 110107
+  time: '2026-12-24T07:39:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1284
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Cyborgs have a gripper module with four hands for picking things up. Two
+        take loose items such as cells and fuel.
+    - type: Add
+      message: >-
+        The fire extinguisher and jetpack cyborg modules come with a GPS, a mass
+        scanner and a station map.
+    - type: Add
+      message: The construction cyborg module has an RPED.
+    - type: Add
+      message: >-
+        Cyborgs on saved ships are given a gripper module, which keeps their ID
+        card.
+    - type: Tweak
+      message: >-
+        The tool cyborg module only holds tools. Its gripper hands are in the
+        gripper module.
+    - type: Tweak
+      message: >-
+        One hand of the construction cyborg module takes any floor tile. Its
+        tiles no longer refill.
+    - type: Tweak
+      message: The advanced tool cyborg module no longer has an RPED.
+    - type: Tweak
+      message: >-
+        Cyborgs that start with a jetpack no longer start with a separate GPS
+        module.
+    - type: Tweak
+      message: An empty cyborg gripper hand says what it takes.
+  id: 110108
+  time: '2026-12-24T07:40:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1340
+- author: ImogenOC
+  changes:
     - type: Add
       message: >-
         IPCs can change the face on their screen during the round. The screen
@@ -14478,6 +16435,31 @@ Entries:
   id: 100876
   time: '2026-12-24T07:40:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1352
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Goblins can rig a wirecutter, screwdriver, wrench or crowbar out of
+        three pieces of rubbish. It is slow and lasts five uses or ten minutes.
+    - type: Add
+      message: >-
+        Goblins can lash two plain tools into one that does both jobs. Anyone
+        can take it apart again.
+    - type: Add
+      message: >-
+        Goblins can haggle with shopkeepers for up to 10% off one purchase. Push
+        too hard and they charge more.
+    - type: Add
+      message: >-
+        Five pieces of empty rubbish boil into a stew that feeds goblins and
+        makes everyone else a little sick.
+    - type: Add
+      message: >-
+        Goblins can dig to the bottom of toilets and disposal units for things
+        thrown out by mistake.
+  id: 110109
+  time: '2026-12-24T07:40:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1372
 - author: ImogenOC
   changes:
     - type: Add
@@ -14526,6 +16508,188 @@ Entries:
   changes:
     - type: Add
       message: >-
+        Tajarans can scratch five kinds of caravan sign in walls, rocks and
+        doors. Other Tajarans and speakers of their languages can read them, and
+        anyone can clean them off.
+    - type: Add
+      message: >-
+        Caravan tea, brewed from dried herbs, milk and salt. A Tajaran who hands
+        someone a cup makes them a guest, and both gain comfort.
+    - type: Add
+      message: >-
+        Tajarans can roll in a planet's snow, sand or ash to dry their fur, rub
+        off fresh blood and, in snow, cool down.
+    - type: Add
+      message: The free quirk Golden Night Eyes gives a Tajaran gold night vision.
+    - type: Tweak
+      message: >-
+        Tajaran night vision is a clear silver picture without goggle lenses.
+        While it is on, their eyes shine in other people's light and flashes
+        blind them for half as long again.
+  id: 110110
+  time: '2026-12-24T10:29:30.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1353
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Felinids can climb onto lockers, closets and vending machines and sit
+        there. They can't fight from up there, and anyone can shake them off.
+    - type: Add
+      message: >-
+        Felinids can wait by vents, disposal units and cavern mouths for a mouse
+        or cockroach, and grab it when it moves.
+    - type: Add
+      message: >-
+        Felinids can catnap by a lit hearth, in a bag or in the lap of someone
+        who agrees. It makes both of them comfortable.
+    - type: Add
+      message: Felinids can push small items off tables. Everyone near sees who did it.
+  id: 110111
+  time: '2026-12-24T10:29:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1356
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Resomi can ask to ride on someone's shoulder. They can't fight from up
+        there, and if one of the two is knocked down, both are.
+    - type: Add
+      message: >-
+        Resomi can flutter two tiles over a table, a railing, a crate or a small
+        gap.
+    - type: Add
+      message: >-
+        Resomi notice plasma, tritium, carbon dioxide and thin air in what they
+        breathe, and cough on it.
+    - type: Add
+      message: >-
+        Resomi can fuss over others, which cleans their clothes and picks out a
+        small splinter.
+    - type: Add
+      message: >-
+        Resomi can point at danger and shriek. Everyone near hears it, and those
+        they fussed over hear it from twice as far.
+    - type: Tweak
+      message: >-
+        Nobody can climb into a locker, a pod or a mech while someone rides on
+        their shoulders. Others can still put them in, and the rider stays
+        outside.
+    - type: Fix
+      message: Lasers and wide swings no longer hit whoever rides on your shoulders.
+  id: 110112
+  time: '2026-12-24T10:29:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1364
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Chitinids can take up to 15 points of radiation damage out of someone at
+        a time and into themselves.
+    - type: Add
+      message: >-
+        Chitinids can moult. It mends bruises and cuts, leaves an empty shell
+        standing, and makes them soft for 10 minutes.
+    - type: Add
+      message: >-
+        Chitinids know Chittin, and can knock out up to five words of it that
+        carry through walls.
+    - type: Tweak
+      message: >-
+        Chitzite crumbles after 10 minutes, gives off less radiation, and no
+        longer irradiates people it hits.
+  id: 110113
+  time: '2026-12-24T10:30:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1367
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Felionoids can stalk an animal or a person and leap onto them, pinning
+        them for 2 seconds. Everyone near sees the crouch, and a step aside
+        makes them miss.
+    - type: Add
+      message: >-
+        Felionoids can claw open a fresh kill without a knife. Friends who eat
+        from the same kill near them share the comfort of the meal.
+    - type: Add
+      message: >-
+        Felionoids can take two strips of flesh from someone who died in the
+        last 5 minutes. The body stays whole and can be revived.
+    - type: Add
+      message: Felionoids can chuff.
+    - type: Tweak
+      message: >-
+        Felionoids rumble, growl, chuff and purr when they speak. The mews and
+        meows are still in the emote menu.
+  id: 110114
+  time: '2026-12-24T10:30:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1370
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Moths can feel for light. Keep still for a moment, and nearby lamps,
+        flares and fires glow through walls and darkness.
+    - type: Add
+      message: >-
+        Moths can shake dust off their wings. It glitters on people, items and
+        floors for 10 minutes, even over a cloak, until it is washed off.
+    - type: Add
+      message: >-
+        A moth can pick one lamp as its own, in a color of its choice. Sitting
+        by it is a comfort to the moth and its company.
+    - type: Add
+      message: >-
+        A hearth cooks clothes into dishes for moths. What the garment was for
+        decides what the dish does.
+    - type: Fix
+      message: An oven no longer burns clothes along with whatever is in their pockets.
+    - type: Fix
+      message: Moths can eat hooded winter coats.
+  id: 110115
+  time: '2026-12-24T10:37:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1355
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Arachnids can lay up to five signal webs. Standing still, they feel it
+        when something touches one.
+    - type: Add
+      message: >-
+        Arachnids can weave up to 60 characters into a web that hangs across a
+        wall or a doorway.
+    - type: Add
+      message: >-
+        Arachnids can fix a silk line to a hull, float out on it, and reel
+        themselves and a clipped crewmate or crate back in.
+    - type: Add
+      message: >-
+        Arachnids who have lost the use of both legs can creep along on their
+        back limbs.
+    - type: Tweak
+      message: Spider webs no longer slow Arachnids.
+  id: 110116
+  time: '2026-12-24T10:44:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1371
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Caelestinus Central warns ships that fire in its safe zone. A ship still
+        firing after ten seconds has its guns locked and is towed out of the
+        zone. Shooting back at an attacker doesn't get you towed, and neither
+        does a fight you were already in when you arrived.
+    - type: Add
+      message: Radars mark ships that Central has warned or has under tow.
+  id: 110117
+  time: '2026-12-24T11:10:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1385
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
         Avali dishes can be chilled in a fridge, in a freezer or on snow. Eaten
         cold, they keep an Avali's body where its blood recovers for 5 minutes.
         Everyone else gets brain freeze.
@@ -14550,6 +16714,90 @@ Entries:
   id: 100878
   time: '2026-12-24T11:14:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1350
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Vox can shut their throat for up to 90 seconds, so oxygen can't hurt
+        them while they eat and whisper without a mask.
+    - type: Add
+      message: >-
+        Vox can knock on a wall or a shut door to learn if there is air behind
+        it. Everyone near hears the knock.
+    - type: Add
+      message: >-
+        A Vox's cortical stack keeps the last words spoken near them. Whoever
+        recovers it can listen, if the dead player agrees.
+    - type: Add
+      message: >-
+        FlatpackVend Premium sells a nitrogen nest kit that turns a small sealed
+        room into one a Vox can breathe in.
+    - type: Add
+      message: >-
+        Vox can scratch a favour they owe into a steel token and bite it in half
+        once it is paid.
+  id: 110118
+  time: '2026-12-24T12:03:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1365
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Crew Setup has a Ship AI job. The leader of a Ship crew can buy a ship
+        with an AI core and start the round in it as the owner, with no laws.
+    - type: Add
+      message: >-
+        Crews whose ship has an AI core can advertise for its AI. Ghosts can't
+        take the core while the opening is up.
+    - type: Add
+      message: >-
+        The deed of an AI's ship is on a card in its core. If the core is
+        destroyed, the card drops and whoever holds it owns the ship.
+    - type: Add
+      message: >-
+        An AI whose player bought the ship can sell it from the helm while
+        docked at a station with a shipyard, or from the shift-end panel. That
+        ends its round as the AI.
+    - type: Fix
+      message: >-
+        An AI in the core of a ship sold from the shift-end panel becomes a
+        ghost instead of being left behind as a loose brain.
+    - type: Fix
+      message: An open laws window shows new laws as soon as they are set.
+    - type: Tweak
+      message: The laws window says so when an AI or cyborg has no laws.
+  id: 110119
+  time: '2026-12-24T12:03:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1379
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        A Protogen's visor shows feelings. Hold a mood from a wheel, or blank it
+        to hide what you feel.
+    - type: Add
+      message: >-
+        Protogens can make their own visor in the character creator, with its
+        shape, its screen and a face for every mood.
+    - type: Add
+      message: >-
+        The custom body of a Protogen can have a visor of any shape. Tick Visor
+        on a decoration part in Character Studio.
+    - type: Add
+      message: >-
+        Protogens can leave their sensors awake while they sleep. A ping tells
+        them that someone runs close by or says their name.
+    - type: Add
+      message: >-
+        Protogens can pair with one friend who agrees, and feel if they are
+        well, hurt or down.
+    - type: Add
+      message: >-
+        Ramstick snacks for Protogens, from the autolathe. Everyone else hurts
+        their teeth on them.
+  id: 110120
+  time: '2026-12-24T12:08:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1368
 - author: ImogenOC
   changes:
     - type: Add
@@ -14592,6 +16840,44 @@ Entries:
   id: 100881
   time: '2026-12-24T15:04:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1326
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        An autodoc built from its board or a flatpack is a working autodoc
+        again, not a dead medical scanner.
+  id: 110121
+  time: '2026-12-24T15:07:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1333
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Health scans by ghosts and mentors show the patient.
+    - type: Fix
+      message: >-
+        Losing your head as a chimera no longer keeps you from getting your own
+        body back when the chimera dies.
+    - type: Fix
+      message: You can walk out of the cryosleep pod you wake up in.
+    - type: Fix
+      message: Taking damaged eyes out and putting them back no longer clears the blur.
+    - type: Fix
+      message: >-
+        A limb that grows back is no longer drawn as the cybernetic limb you
+        lost.
+    - type: Fix
+      message: Animals no longer drown at the surface of the sea.
+    - type: Fix
+      message: >-
+        Resist can share a key with another action, such as Release Pulled
+        Object.
+    - type: Tweak
+      message: >-
+        Allergy severities, Party Starter and autosurgeons explain themselves
+        better.
+  id: 110122
+  time: '2026-12-24T15:17:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1396
 - author: ImogenOC
   changes:
     - type: Fix
@@ -14669,6 +16955,17 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1400
 - author: ImogenOC
   changes:
+    - type: Fix
+      message: The Synth chassis panel and gunnery consoles check who is using them.
+    - type: Tweak
+      message: >-
+        A gunner who is stunned, cuffed or dead can no longer fire a ship's
+        guns.
+  id: 110123
+  time: '2026-12-24T16:34:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1401
+- author: ImogenOC
+  changes:
     - type: Add
       message: >-
         Oni can heave a closed crate or locker onto their shoulder and carry it
@@ -14688,6 +16985,41 @@ Entries:
   changes:
     - type: Add
       message: >-
+        Chitinids can dig a burrow in soft planet ground. It keeps them and one
+        friend warm and out of the weather.
+    - type: Tweak
+      message: >-
+        The bio-augment abilities Spine glands, Corrosive secretion and Blood
+        boil only work in the open, like the others.
+  id: 110124
+  time: '2026-12-24T16:49:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1399
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Synths can fit a spare bay cradle in place of the red brick and carry
+        one cyborg module in their chest. Its tools fold out on extra hands. The
+        cradle is printed at the exosuit fabricator.
+    - type: Add
+      message: >-
+        A Synth's energy coil now stores 20,000 charge from APCs. Use it to run
+        a machine that has no power, or to charge cells, tools, suits, weapons
+        and other machine people. Above half full, an EMP dumps it into you.
+    - type: Add
+      message: >-
+        A Synth's converter breaks scrap down into steel, glass and plastic,
+        learns simple things by holding them, and prints them. What it prints
+        can't be sold as it is.
+    - type: Add
+      message: The chassis panel has a FITTINGS tab for Synths.
+  id: 110125
+  time: '2026-12-24T16:55:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1383
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
         A Diona that reforms with both of its other nymphs beside it comes back
         with its own name and look.
     - type: Add
@@ -14702,6 +17034,42 @@ Entries:
   id: 100886
   time: '2026-12-24T17:05:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1373
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Skrell can take one long breath and go without air for up to 90 seconds.
+        They can't speak meanwhile and are slow for a moment afterwards.
+    - type: Add
+      message: >-
+        Skrell have a language of their own, Skrellian, and five head-tail
+        gestures on the emote wheel. Skrellian translators can be made.
+    - type: Add
+      message: >-
+        Skrell can pick a field they studied for a century, for no points, and
+        look closely at things in it to learn about them.
+    - type: Add
+      message: >-
+        Skrell can teach anyone to understand a language in ten minutes of
+        sitting together.
+    - type: Add
+      message: >-
+        Skrell carry a chronicle that lasts from round to round. They write one
+        page a round and can ask others to sign it.
+    - type: Tweak
+      message: Skrell suffocate as fast as a human, no longer twice as fast.
+  id: 110126
+  time: '2026-12-24T17:09:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1378
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Thalers have their own sign, Þ, in place of the dollar sign.
+    - type: Fix
+      message: Text that still said spesos says thalers.
+  id: 110127
+  time: '2026-12-24T17:27:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1403
 - author: ImogenOC
   changes:
     - type: Add
@@ -14789,6 +17157,28 @@ Entries:
   id: 100889
   time: '2026-12-24T18:59:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1392
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added the docking umbilical, a hatch that extends a passage from a ship
+        with a docking port at the front. The short one reaches four tiles
+        (12,000), the long one eight (28,000). Both are sold at the flatpack
+        vendors, and their boards print after Shuttlecraft research.
+  id: 110128
+  time: '2026-12-24T20:17:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1384
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        NPC pirates, extorters, abductors and Reavers no longer board new
+        players' ships, marked (L) on radar. They can still shoot at them.
+    - type: Tweak
+      message: Conflict Rule 6 now forbids boarding a new player's ship uninvited.
+  id: 110129
+  time: '2026-12-24T20:22:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1410
 - author: ImogenOC
   changes:
     - type: Fix
@@ -14879,6 +17269,29 @@ Entries:
   url: https://github.com/VanguardControl/Wolfgate/pull/1393
 - author: ImogenOC
   changes:
+    - type: Add
+      message: >-
+        Synths and Protogens can give machine readings, offer someone a line on
+        their radio, keep a service record and fit limb kits from the chassis
+        makers. A Protogen needs machine limbs for a kit.
+    - type: Add
+      message: >-
+        Every IPC, Synth and Protogen, anyone else with the Synthetic biotype,
+        and every cyborg and AI, hostile ones included, now share the Trinary
+        radio channel. Talk on it with :].
+    - type: Tweak
+      message: >-
+        A line can go out by the headset you wear, and not only by a built-in
+        radio.
+    - type: Fix
+      message: >-
+        Someone with the same channel in their headset and in their body no
+        longer gets every line twice.
+  id: 110130
+  time: '2026-12-24T21:09:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1415
+- author: ImogenOC
+  changes:
     - type: Fix
       message: >-
         Crew monitors no longer lose people whose suits were linked to a server
@@ -14942,6 +17355,15 @@ Entries:
   id: 100896
   time: '2026-12-24T22:39:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1363
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Menu entries, buttons and alert names added in the last week use the
+        same capitalization as the rest of the interface.
+  id: 110131
+  time: '2026-12-24T22:59:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1402
 - author: ImogenOC
   changes:
     - type: Add
@@ -15209,6 +17631,15 @@ Entries:
   changes:
     - type: Fix
       message: >-
+        Leaving with the Disconnect or Quit button no longer gives you slower
+        downloads the next time you join.
+  id: 110132
+  time: '2026-12-25T23:07:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1439
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
         A locked company with no members left can no longer be unlocked and lose
         its money.
     - type: Fix
@@ -15233,6 +17664,24 @@ Entries:
   id: 100914
   time: '2026-12-26T00:20:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1358
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a server freeze that could happen while a Diona that has become a
+        room, or a Xenonid using resin whisper, had a window open.
+  id: 110133
+  time: '2026-12-26T03:07:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1446
+- author: GalacticCoalitionOps
+  changes:
+    - type: Tweak
+      message: >-
+        Reworded 4 lines of in-game text (_WG/AHelpTickets, reagents,
+        _WG/Streets and identity). Written by moonridden and macaronicritter.
+  id: 110134
+  time: '2026-12-26T03:07:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1444
 - author: Erol509
   changes:
     - type: Fix
