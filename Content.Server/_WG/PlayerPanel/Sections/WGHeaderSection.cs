@@ -102,8 +102,7 @@ public sealed partial class WGHeaderSection : WGPlayerPanelSection
                 var offered = _secondChance.TryOfferFromPanel(request.Viewer, request.Subject.User, out var message);
                 return new WGPlayerPanelResult(offered, message);
             case Inspect:
-                // The Inspector takes this over once it is in the game.
-                _console.RemoteExecuteCommand(request.Viewer, $"vv {_entMan.GetNetEntity(request.Body)}");
+                _console.RemoteExecuteCommand(request.Viewer, $"inspect {_entMan.GetNetEntity(request.Body)}");
                 return Ok("wg-player-panel-result-inspecting", name);
             default:
                 return base.Run(request, action, args);

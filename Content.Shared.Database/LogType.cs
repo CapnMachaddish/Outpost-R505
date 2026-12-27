@@ -551,6 +551,11 @@ public enum LogType
     WGMentorHelp = 12497,
     // WOLFGATE END
 
+    // WOLFGATE(Inspector) START: changes made from the Inspector
+    /// <summary>Staff changed a component's value, or a component, from the Inspector.</summary>
+    WGInspector = 12505,
+    // WOLFGATE END
+
     // WOLFGATE(PowderToy) START: creations shared to and removed from the gallery
     /// <summary>Powder Toy creations shared to the gallery, deleted, removed and restored.</summary>
     WGPowderToy = 12498,

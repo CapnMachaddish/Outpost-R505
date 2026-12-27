@@ -193,7 +193,7 @@ public sealed partial class AdminUIController : UIController,
         var function = args.Function;
 
         if (function == EngineKeyFunctions.UIClick)
-            _conHost.ExecuteCommand($"vv {entity}");
+            _conHost.ExecuteCommand($"inspect {entity}"); // WOLFGATE(Inspector): was vv
         else if (function == EngineKeyFunctions.UIRightClick)
             _verb.OpenVerbMenu(entity, true);
         else
@@ -211,7 +211,7 @@ public sealed partial class AdminUIController : UIController,
         var function = args.Function;
 
         if (function == EngineKeyFunctions.UIClick)
-            _conHost.ExecuteCommand($"vv {uid}");
+            _conHost.ExecuteCommand($"inspect {uid}"); // WOLFGATE(Inspector): was vv
         else if (function == EngineKeyFunctions.UIRightClick)
             _verb.OpenVerbMenu(uid, true);
         else

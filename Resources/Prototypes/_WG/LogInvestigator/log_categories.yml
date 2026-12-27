@@ -179,6 +179,7 @@
   - WGFactionLock
   - WGMentor
   - WGMentorHelp
+  - WGInspector
 
 - type: wgLogCategory
   id: WGLogWolfgate

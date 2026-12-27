@@ -339,7 +339,7 @@ public sealed class PlayerPanelTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A player's body has Player Panel where another entity has View Variables.</summary>
+    /// <summary>A player's body has Player Panel where another entity has Inspect.</summary>
     [Test]
     public async Task TheRightClickMenuOffersThePanel()
     {
@@ -378,11 +378,11 @@ public sealed class PlayerPanelTest
             Assert.Multiple(() =>
             {
                 Assert.That(mine, Is.EqualTo(new[] { loc.GetString("wg-player-panel-verb") }));
-                Assert.That(former, Is.EqualTo(new[] { loc.GetString("wg-player-panel-verb"), loc.GetString("view-variables") }),
-                    "Inspect leads to the body they are in now, so the one they left keeps View Variables.");
-                Assert.That(theirs, Is.EqualTo(new[] { loc.GetString("view-variables") }));
-                Assert.That(visitedVerbs, Is.EqualTo(new[] { loc.GetString("wg-player-panel-verb"), loc.GetString("view-variables") }),
-                    "Inspect leads to the visitor's own body, so the one they visit keeps View Variables.");
+                Assert.That(former, Is.EquivalentTo(new[] { loc.GetString("wg-player-panel-verb"), loc.GetString("wg-inspector-verb") }),
+                    "The panel's Inspect leads to the body they are in now, so the one they left keeps its own.");
+                Assert.That(theirs, Is.EqualTo(new[] { loc.GetString("wg-inspector-verb") }));
+                Assert.That(visitedVerbs, Is.EquivalentTo(new[] { loc.GetString("wg-player-panel-verb"), loc.GetString("wg-inspector-verb") }),
+                    "The panel's Inspect leads to the visitor's own body, so the one they visit keeps its own.");
             });
         });
 

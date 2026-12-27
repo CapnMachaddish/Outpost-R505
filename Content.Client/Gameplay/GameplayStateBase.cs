@@ -100,7 +100,12 @@ namespace Content.Client.Gameplay
 
         private bool HandleInspect(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
         {
-            _conHost.ExecuteCommand($"vv /c/enthover");
+            // WOLFGATE(Inspector) START: opens the Inspector instead of the engine's window
+            // _conHost.ExecuteCommand($"vv /c/enthover");
+            var hovered = _entityManager.GetNetEntity(RecursivelyFindUiEntity(UserInterfaceManager.CurrentlyHovered));
+            if (hovered != null)
+                _conHost.ExecuteCommand($"inspect {hovered}");
+            // WOLFGATE END
             return true;
         }
 
