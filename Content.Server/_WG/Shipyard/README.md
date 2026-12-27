@@ -195,6 +195,8 @@ between players keep their own air.
   - a sold hull waits some ticks to be taken apart, and isn't sold twice
   - last look at the grid, with its deed, before it goes. See _WG/Shipyard.
   - the hull is parked and taken apart over many ticks; this stalled the server
+  - a ship without a station, such as some used ones, is renamed as well
+  - only a ship that has a station
 - [`Content.Server/Spreader/SpreaderGridComponent.cs`](../../Spreader/SpreaderGridComponent.cs): the queue is rebuilt on grid init and cannot be written, so a grid with a live spreader failed to save
 - [`Content.Shared/_NF/Shipyard/Events/ShipyardConsolePurchaseMessage.cs`](../../../Content.Shared/_NF/Shipyard/Events/ShipyardConsolePurchaseMessage.cs): how warm the buyer wants its air
 - [`Content.Shared/Damage/Components/DamageableComponent.cs`](../../../Content.Shared/Damage/Components/DamageableComponent.cs): written on save so a resold ship keeps its dents

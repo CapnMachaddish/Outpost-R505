@@ -245,6 +245,10 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             if (lockSystem.GetEffectiveLockState(uid, lockComp))
             {
                 // _popup.PopupEntity(Loc.GetString("shuttle-console-locked"), uid, user); // Mono
+                // WOLFGATE(Cyborgs) START: an AI, which clicks the helm from afar, is told why nothing opens
+                if (HasComp<Content.Shared.Silicons.StationAi.StationAiHeldComponent>(user))
+                    _popup.PopupCursor(Loc.GetString("wg-ai-helm-locked"), user, PopupType.MediumCaution);
+                // WOLFGATE END
                 return false;
             }
         }

@@ -3,7 +3,7 @@
 Lets a ship hold, reel in or lock another ship or loose debris with a powered dish and console instead of docking.
 Crews put a `WGTractorBeamEmitter` (or the small dish) on the arrestor and a `WGComputerTractorBeam` on the same grid,
 then pick a radar contact to hold, reel to a set range or lock in place. A captured ship's helm shows who is holding
-it. The Roswell vessel ships with a dish.
+it. The Roswell vessel ships with a dish. A ship's AI can work the console too, until its AI wire is cut.
 
 Entry points: `TractorBeamSystem` and its `.Audio`, `.AutoCatch`, `.Collection` and `.Visuals` partials (physics, power and debris
 collection), `TractorBeamPhysics` (force and power maths), `TractorBeamStationKeepingSystem` and

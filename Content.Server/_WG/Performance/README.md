@@ -1475,9 +1475,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Shared/Projectiles/ProjectileComponent.cs`](../../../Content.Shared/Projectiles/ProjectileComponent.cs)
   - was AutoGenerateComponentState; WGDeletedRefStateSystem sends the state, since Shooter and Weapon can be deleted first
   - networked by WGDeletedRefStateSystem
-- [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs)
-  - camera vision is worked out only on the tick the player's windows are checked
-  - also asked while open windows are checked on several threads, and the vision has one set of buffers
+- [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs): camera vision is worked out only on the tick the player's windows are checked
 - [`Content.Shared/Sound/SharedEmitSoundSystem.cs`](../../../Content.Shared/Sound/SharedEmitSoundSystem.cs)
   - throws and repeated noises make no sound entity
   - bumps make no sound entity

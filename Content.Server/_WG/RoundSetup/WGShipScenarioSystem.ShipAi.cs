@@ -54,6 +54,8 @@ public sealed partial class WGShipScenarioSystem
         Del(waiting);
         // The core takes its name from the brain as it goes in, so the brain is named first.
         var ai = _spawning.SpawnPlayerMob(Transform(core).Coordinates, args.Job, args.HumanoidCharacterProfile, args.Station, session: args.Session);
+        // The job's own loadout can't be edited, so the name is the one the character's cyborgs go by.
+        _aiCores.NameAfterPlayer(ai, args.HumanoidCharacterProfile);
         if (!_containers.Insert(ai, seat))
         {
             Log.Error($"{ToPrettyString(ai)} doesn't fit the core {ToPrettyString(core)}.");

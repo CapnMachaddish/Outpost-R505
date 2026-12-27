@@ -119,6 +119,7 @@ Errors from the 20-22 Dec live logs:
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoopExceptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoopExceptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGRadioRigTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGRadioRigTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGReactionLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGReactionLoopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGSavedReferenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGSavedReferenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGSlipCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGSlipCleanupTest.cs)

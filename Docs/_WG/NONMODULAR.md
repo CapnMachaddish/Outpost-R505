@@ -388,12 +388,19 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Shared/_Goobstation/Factory/StartableMachineComponent.cs`](../../Content.Shared/_Goobstation/Factory/StartableMachineComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_Goobstation/Factory/StartableMachineSystem.cs`](../../Content.Shared/_Goobstation/Factory/StartableMachineSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/_Goobstation/Factory/StorageBinComponent.cs`](../../Content.Shared/_Goobstation/Factory/StorageBinComponent.cs): restore the licence header removed by Kill Spdx
+- [`Content.Shared/_Goobstation/StationRadio/Components/StationRadioReceiverComponent.cs`](../../Content.Shared/_Goobstation/StationRadio/Components/StationRadioReceiverComponent.cs): any rig used to stop every radio in the game
 - [`Content.Shared/_Goobstation/StationRadio/Systems/StationRadioReceiverSystem.cs`](../../Content.Shared/_Goobstation/StationRadio/Systems/StationRadioReceiverSystem.cs)
   - the track's audio entity despawns when it ends, and a volume is not a gain
   - one place that mutes or restores the playing track
   - see WgSetAudible
   - forget a finished track's audio entity, whose uid would otherwise still be networked
-- [`Content.Shared/_Goobstation/StationRadio/Systems/VinylPlayerSystem.cs`](../../Content.Shared/_Goobstation/StationRadio/Systems/VinylPlayerSystem.cs): forget a finished track's audio entity, whose uid would otherwise still be networked
+- [`Content.Shared/_Goobstation/StationRadio/Systems/VinylPlayerSystem.cs`](../../Content.Shared/_Goobstation/StationRadio/Systems/VinylPlayerSystem.cs)
+  - a rig plays on its own station only
+  - power coming back stopped the radios too, and those of every other rig
+  - only the radios that play this one
+  - a rig plays on the radios of its own station or ship, not on every radio in the game
+  - a rig has the radios of its own station or ship
+  - forget a finished track's audio entity, whose uid would otherwise still be networked
 - [`Content.Shared/_Mono/BlackFlash/BlackFlashComponent.cs`](../../Content.Shared/_Mono/BlackFlash/BlackFlashComponent.cs)
   - resolve the Black Flash damage specification type
   - document the armed action's flat damage bonus

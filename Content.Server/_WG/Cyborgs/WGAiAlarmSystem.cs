@@ -549,6 +549,17 @@ public sealed partial class WGAiAlarmSystem : EntitySystem
             && View(ai, latest.Id);
     }
 
+    /// <summary>What to tell an AI whose view couldn't be moved to an alarm.</summary>
+    public LocId WhyNoView(EntityUid ai)
+    {
+        if (_stationAi.TryGetCore(ai, out var core) && core.Comp is { Remote: false })
+            return "wg-ai-alarm-no-view-holopad";
+
+        return CompOrNull<WGAiAlarmsComponent>(ai)?.Alarms.Exists(alarm => alarm.At != null) == true
+            ? "wg-ai-alarm-no-view-now"
+            : "wg-ai-alarm-no-view-unplaced";
+    }
+
     /// <summary>Moves an AI's view to one of its alarms. False if it has no place, or the AI isn't looking around.</summary>
     public bool View(EntityUid ai, int id)
     {

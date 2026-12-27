@@ -129,6 +129,7 @@ liberation station on Caelestinus Central. It gives its wearer `ModMagneticHarne
 - [`Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModWearerEffectsSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModWearerEffectsSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/SharedJetpackSystem.Modsuits.cs`](../../../Content.Shared/_WG/Modsuits/Modules/SharedJetpackSystem.Modsuits.cs)
+- [`Content.Shared/_WG/Modsuits/RadialSelector/IWGWheelActionEvent.cs`](../../../Content.Shared/_WG/Modsuits/RadialSelector/IWGWheelActionEvent.cs)
 - [`Content.Shared/_WG/Modsuits/RadialSelector/RadialSelectorUi.cs`](../../../Content.Shared/_WG/Modsuits/RadialSelector/RadialSelectorUi.cs)
 - [`Content.Shared/_WG/Modsuits/Support/ClothingAutoInjectComponent.cs`](../../../Content.Shared/_WG/Modsuits/Support/ClothingAutoInjectComponent.cs)
 - [`Content.Shared/_WG/Modsuits/Support/ModifyStandingUpTimeComponent.cs`](../../../Content.Shared/_WG/Modsuits/Support/ModifyStandingUpTimeComponent.cs)

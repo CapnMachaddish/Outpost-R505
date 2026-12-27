@@ -66,6 +66,16 @@ public abstract partial class SharedStationAiSystem
     /// </summary>
     protected virtual bool WGDoorActionNow(EntityUid ai, EntityUid door, BaseStationAiAction action) => WGIsOwn(ai, door);
 
+    /// <summary>Starts the warning before an AI's door is shocked. Server only.</summary>
+    protected virtual void WGStartShock(EntityUid ai, EntityUid door)
+    {
+    }
+
+    /// <summary>Ends the warning on a door before its shock comes. Server only.</summary>
+    protected virtual void WGStopShock(EntityUid door)
+    {
+    }
+
     /// <summary>Writes a door change an AI made to the admin log. Server only.</summary>
     protected virtual void WGLogDoorChange(EntityUid ai, EntityUid door, WGDoorState before, WGDoorState after)
     {

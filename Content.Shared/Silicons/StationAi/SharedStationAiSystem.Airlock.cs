@@ -61,6 +61,17 @@ public abstract partial class SharedStationAiSystem
             return;
         }
 
+        // WOLFGATE(Cyborgs) START: everyone near the door hears a buzz a second before it is live, and switching it off by then stops it
+        if (args.Electrified && !component.Enabled)
+        {
+            WGStartShock(args.User, ent);
+            return;
+        }
+
+        if (!args.Electrified)
+            WGStopShock(ent);
+        // WOLFGATE END
+
         _electrify.SetElectrified((ent, component), args.Electrified);
         var soundToPlay = component.Enabled
             ? component.AirlockElectrifyDisabled

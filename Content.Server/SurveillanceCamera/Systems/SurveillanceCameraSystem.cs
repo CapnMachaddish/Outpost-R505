@@ -272,7 +272,7 @@ public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraS
             component.Active = setting;
 
             // Enable AI vision when camera is activated
-            if (TryComp<StationAiVisionComponent>(camera, out var visionComp))
+            if (TryComp<StationAiVisionComponent>(camera, out var visionComp) && !WGAiWireCut(camera)) // WOLFGATE(Cyborgs): power coming back doesn't mend a cut wire
             {
                 _stationAi.SetVisionEnabled((camera, visionComp), true);
             }

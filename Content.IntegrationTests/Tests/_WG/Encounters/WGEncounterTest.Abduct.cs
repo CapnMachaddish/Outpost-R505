@@ -22,6 +22,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
@@ -363,9 +364,19 @@ public sealed partial class WGEncounterTest
                 "Nobody is aboard to take.");
             Assert.That(abduct.Mark, Is.Null);
 
+            // Nobody can cuff an AI in its core, so it doesn't count.
+            var players = Server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
+            var core = SEntMan.SpawnAttachedTo("PlayerStationAiVessel", Transform(mark, AbductorDeck));
+            Assert.That(Server.System<Content.Shared.Silicons.StationAi.SharedStationAiSystem>()
+                .TryGetHeld(new Entity<Content.Shared.Silicons.StationAi.StationAiCoreComponent?>(core, null), out var ai), Is.True);
+            players.SetAttachedEntity(ServerSession, ai, force: true);
+            Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Not.Null,
+                "An abductor goes for a ship with only an AI aboard.");
+
             // The test body is bare: the player takes a real one aboard.
             body = SEntMan.SpawnAttachedTo("MobHuman", Transform(mark, AbductorDeck));
-            Server.ResolveDependency<Robust.Server.Player.IPlayerManager>().SetAttachedEntity(ServerSession, body, force: true);
+            players.SetAttachedEntity(ServerSession, body, force: true);
+            SEntMan.DeleteEntity(core);
             Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Null);
             Assert.That(abduct.Mark, Is.EqualTo(mark));
             Assert.That(abduct.Phase, Is.EqualTo(WGAbductPhase.Close).Or.EqualTo(WGAbductPhase.Dock));
@@ -409,6 +420,66 @@ public sealed partial class WGEncounterTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(body).GridUid, Is.EqualTo(ship.Grid));
             Assert.That(SEntMan.GetComponent<MobStateComponent>(body).CurrentState, Is.EqualTo(Content.Shared.Mobs.MobState.Alive));
         });
+    }
+
+    /// <summary>An AI counts towards the most players a mark may have aboard, though nobody can cuff it.</summary>
+    [Test]
+    public async Task AbductorCountsAnAiAsCrew()
+    {
+        var at = new Vector2(15000f, -15000f);
+        var (encounter, ship, abduct, _) = await StartAbductor(at);
+        var others = await Server.AddDummySessions(2);
+        EntityUid mark = default;
+        var crew = new List<EntityUid>();
+        string State() => RaiderState(encounter, ship, mark);
+
+        void AssertAboard()
+        {
+            foreach (var uid in crew)
+            {
+                Assert.That(SEntMan.GetComponent<TransformComponent>(uid).GridUid, Is.EqualTo(mark), $"Precondition: {SEntMan.ToPrettyString(uid)} is aboard.");
+            }
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(ship.Abduct!.Config.MaxCrew, Is.EqualTo(2), "Precondition: three players are one too many.");
+            mark = PutPlayerOnGrid(at + new Vector2(0f, 2000f));
+            // Each stands two tiles from the next: on one tile the core pushes the people off the ship.
+            for (var x = 1; x <= 6; x++)
+            {
+                Server.System<SharedMapSystem>().SetTile(mark, SEntMan.GetComponent<MapGridComponent>(mark), new Vector2i(x, 0), new Tile(1));
+            }
+
+            // The deck is open to space, and they have to live through the whole test.
+            foreach (var (player, x) in new[] { (ServerSession, 2.5f), (others[0], 4.5f) })
+            {
+                var body = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(mark, new Vector2(x, 0.5f)));
+                crew.Add(body);
+                Server.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(body);
+                Server.PlayerMan.SetAttachedEntity(player, body, force: true);
+            }
+
+            var core = SEntMan.SpawnAttachedTo("PlayerStationAiVessel", new EntityCoordinates(mark, new Vector2(6.5f, 0.5f)));
+            Assert.That(Server.System<Content.Shared.Silicons.StationAi.SharedStationAiSystem>()
+                .TryGetHeld(new Entity<Content.Shared.Silicons.StationAi.StationAiCoreComponent?>(core, null), out var ai), Is.True);
+            crew.Add(ai);
+            Server.PlayerMan.SetAttachedEntity(others[1], ai, force: true);
+            abduct.NextMark = TimeSpan.Zero;
+        });
+        await RunTicks(300);
+        await Server.WaitAssertion(() =>
+        {
+            AssertAboard();
+            Assert.That(abduct.NextMark, Is.GreaterThan(TimeSpan.Zero), "Precondition: it has looked for a mark.");
+            Assert.That(abduct.Mark, Is.Null, $"It goes after a ship with more players than it takes on. {State()}");
+
+            Server.PlayerMan.SetAttachedEntity(others[0], null);
+            abduct.NextMark = TimeSpan.Zero;
+        });
+        await WaitUntilServer(() => abduct.Mark == mark, 900, State);
+        await EndNewbieScene(encounter, mark);
+        await Server.RemoveAllDummySessions();
     }
 
     /// <summary>Show where a crew member was trying to walk and what was touching them.</summary>

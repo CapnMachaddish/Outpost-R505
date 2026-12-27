@@ -116,6 +116,12 @@ public sealed partial class WGCoreUploadSystem
         TryStartReturn(ent);
     }
 
+    /// <summary>How long going back into the body takes.</summary>
+    public TimeSpan ReturnTime(Entity<WGCoreMindComponent> ent)
+    {
+        return CompOrNull<WGCoreHostComponent>(ent.Comp.Core)?.ReturnTime ?? TimeSpan.FromSeconds(10);
+    }
+
     /// <summary>Begins to go back into the body, or says why it can't.</summary>
     public bool TryStartReturn(Entity<WGCoreMindComponent> ent)
     {
@@ -126,8 +132,7 @@ public sealed partial class WGCoreUploadSystem
         }
 
         EnsureComp<DoAfterComponent>(ent);
-        var time = CompOrNull<WGCoreHostComponent>(ent.Comp.Core)?.ReturnTime ?? TimeSpan.FromSeconds(10);
-        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, time, new WGCoreReturnDoAfterEvent(), ent)
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ReturnTime(ent), new WGCoreReturnDoAfterEvent(), ent)
         {
             NeedHand = false,
             RequireCanInteract = false,

@@ -364,6 +364,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             return;
         }
 
+        WgNoteUse(baseAction, false); // WOLFGATE(UserInterface): a wheel opened by hotkey opens at the mouse
+
         if (baseAction is BaseTargetActionComponent action)
             ToggleTargeting(actionId.Value, action);
         else
@@ -659,6 +661,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
                 !_actionsSystem.TryGetActionData(actionId, out var clicked))
                 return;
 
+            WgNoteUse(clicked, true);
             if (clicked is BaseTargetActionComponent target)
                 ToggleTargeting(actionId, target);
             else
@@ -718,6 +721,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
         if (!_actionsSystem.TryGetActionData(button.ActionId, out var baseAction))
             return;
+
+        WgNoteUse(baseAction, true); // WOLFGATE(UserInterface): a wheel opened from its button opens in the middle
 
         if (baseAction is not BaseTargetActionComponent action)
         {

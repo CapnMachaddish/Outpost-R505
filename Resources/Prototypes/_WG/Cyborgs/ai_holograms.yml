@@ -10,6 +10,7 @@
     priority: -7
     itemIconStyle: BigAction
     icon: _WG/FontAwesome/Solid/masks-theater.svg.192dpi.png
+    iconColor: "#3f9c98" # a white glyph hides the hotkey label
     event: !type:WGAiHologramActionEvent
 
 - type: entity

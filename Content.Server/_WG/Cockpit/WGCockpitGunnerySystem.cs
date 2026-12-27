@@ -36,7 +36,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
     [Dependency] private WGCombatConsoleSystem _combat = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private StationAiVisionSystem _aiVision = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private IGameTiming _timing = default!;
     private readonly Dictionary<EntityUid, Session> _sessions = new();
     private float _accumulator;
@@ -215,7 +215,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
         {
             return transform.GridUid is { } ship && ship == Transform(actor).GridUid &&
                 TryComp<BroadphaseComponent>(ship, out var broadphase) && TryComp<MapGridComponent>(ship, out var grid) &&
-                _aiVision.IsAccessible((ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true);
+                _stationAi.WGSees(actor, (ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true);
         }
 
         // The pilot sits still at a console that doesn't move, so for the window's state the ray between them is cast

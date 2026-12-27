@@ -7,7 +7,7 @@
     checkCanInteract: false
     checkConsciousness: false
     useDelay: 1
-    priority: -9
+    priority: 20 # last on the bar, not on the first hotkeys
     itemIconStyle: NoItem
     icon: /Textures/_WG/FontAwesome/Solid/house.svg.192dpi.png
     iconColor: "#ffb000"

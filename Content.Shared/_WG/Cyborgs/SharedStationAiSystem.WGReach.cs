@@ -29,10 +29,7 @@ public abstract partial class SharedStationAiSystem
             || !_gridQuery.TryComp(ship, out var grid))
             return false;
 
-        lock (_vision)
-        {
-            return _vision.IsAccessible((ship, broadphase, grid), Maps.LocalToTile(ship, grid, xform.Coordinates), fastPath: true);
-        }
+        return WGSees(ai, (ship, broadphase, grid), Maps.LocalToTile(ship, grid, xform.Coordinates), fastPath: true);
     }
 
     /// <summary>Closes the windows every AI has open on a machine that no longer takes them.</summary>
