@@ -17902,3 +17902,16 @@ Entries:
   id: 110137
   time: '2026-12-27T03:58:54.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1483
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A contract payment is no longer lost when the character's augments are
+        saved at the same moment.
+    - type: Fix
+      message: >-
+        Contract pay owed at the end of a shift is no longer dropped while
+        another payment is being saved.
+  id: 110138
+  time: '2026-12-27T04:04:51.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1484
