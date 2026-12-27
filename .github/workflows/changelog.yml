@@ -1,7 +1,9 @@
 name: PR Changelogs
 
-# WOLFGATE(Ci) START: every hour, one commit for all pull requests merged since the newest entry
-# Was a run and a commit for each merged pull request (on pull_request_target closed).
+# WOLFGATE(Ci) START: after each merge and every hour, one commit for the pull requests merged since the newest entry
+# Was a run and a commit for each merged pull request (on pull_request_target closed). GitHub starts a schedule
+# hours late, so the push to main is what keeps the changelog current; the schedule adds what a failed run left out.
+# Runs wait for each other, and a waiting run gives way to a newer one, which adds the same entries.
 #
 # Setup for a main that requires a pull request or a status check: add a deploy key with write access, put its
 # private half in the repository secret CHANGELOG_DEPLOY_KEY, and add "Deploy keys" to the ruleset's bypass list.
@@ -12,6 +14,8 @@ concurrency:
   group: changelog
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '7 * * * *'
   workflow_dispatch:
@@ -21,7 +25,7 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # WOLFGATE(Ci): built-in token instead of bot PAT
   CHANGELOG_DIR: Resources/Changelog/Wolfgate.yml # WOLFGATE(Ci): Wolfgate's changelog; Monolith.yml holds the entries inherited from Monolith.
   CHANGELOG_START_ID: 100000 # WOLFGATE(Ci): keep our ids above Monolith's so the client's read marker follows this file.
-  CHANGELOG_BASE: ${{ github.ref_name }} # WOLFGATE(Ci): the branch this runs on, main for the hourly run; was PR_NUMBER
+  CHANGELOG_BASE: ${{ github.ref_name }} # WOLFGATE(Ci): the branch this runs on, main unless started by hand on another; was PR_NUMBER
 
 jobs:
   changelog:
@@ -34,6 +38,7 @@ jobs:
       - name: Checkout Base Branch # Mono
         uses: actions/checkout@v5 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
         with:
+          ref: ${{ github.ref_name }} # WOLFGATE(Ci): the branch's newest commit, so a run that waited reads the entries pushed before it
           token: ${{ secrets.GITHUB_TOKEN }} # WOLFGATE(Ci): built-in token instead of bot PAT
           ssh-key: ${{ secrets.CHANGELOG_DEPLOY_KEY }} # WOLFGATE(Ci): fetch and push with the deploy key when there is one
 
@@ -61,7 +66,7 @@ jobs:
           node changelog.js
         shell: bash
 
-      # WOLFGATE(Ci) START: one commit for the hour, and a failed push fails the run
+      # WOLFGATE(Ci) START: one commit for the run, and a failed push fails the run
       # Was a pull, a commit named after one pull request and a push, with continue-on-error. [skip ci] keeps a push
       # made with the deploy key from starting the workflows a push to main starts; the built-in token starts none.
       - name: Commit Changelog

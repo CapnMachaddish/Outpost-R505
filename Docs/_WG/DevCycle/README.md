@@ -108,8 +108,8 @@ once more when `main` passes again (`.github/workflows/wg-main-red.yml`).
 
 ## After the merge
 
-`.github/workflows/changelog.yml` runs every hour and adds the changelog entry of each pull request merged since
-the newest entry. Run it by hand from the Actions tab to add the entries at once.
+`.github/workflows/changelog.yml` runs after every merge into `main` and adds the changelog entry of each pull
+request merged since the newest entry. A cancelled run means a newer one took its place and added the same entries.
 
 ## Worktrees
 

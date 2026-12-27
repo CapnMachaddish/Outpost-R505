@@ -48,7 +48,7 @@ jobs:
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/ClothingLayer/shapes.py --check
 
-    # WOLFGATE(Ci): tests for which merged pull requests the hourly changelog adds, and what an entry holds
+    # WOLFGATE(Ci): tests for which merged pull requests the changelog run adds, and what an entry holds
     - name: Test changelog.js
       if: ${{ !cancelled() }}
       run: |

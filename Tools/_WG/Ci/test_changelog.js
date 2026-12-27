@@ -1,4 +1,4 @@
-// Tests for the hourly path of Tools/changelog/changelog.js: which merged pull requests get an entry, and what it holds.
+// Tests for the catch-up path of Tools/changelog/changelog.js: which merged pull requests get an entry, and what it holds.
 //
 //     npm install --prefix Tools/changelog
 //     node --test Tools/_WG/Ci/test_changelog.js
