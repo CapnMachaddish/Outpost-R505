@@ -33,7 +33,8 @@ Core. It takes 10 seconds beside it. Return to My Body takes 10 more.
 | The body dies or is destroyed | Stays in the core, and is told |
 | Another brain or mind is put into the body | Stays in the core, and is told. The body is the newcomer's from then on, and only the mind's own brain is left to it |
 | The core is destroyed | The body, dead or alive, or its own brain, in whatever empty body that is. Without either, a ghost |
-| The core is unbolted, or an intellicard takes the brain | A living body, wherever it is. Otherwise it stays where it is |
+| The core is unwrenched, or an intellicard takes the brain | A living body, wherever it is. Otherwise it stays where it is |
+| The core runs out of power | Sleeps in the core, as any AI does, and can still return to its body |
 | The ship is sold | A living body. Otherwise the round ends, as for any AI |
 | `/ghost` | A ghost. The body is left as any abandoned one |
 

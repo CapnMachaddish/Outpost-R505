@@ -22,7 +22,6 @@ wg-ship-ai-ship-sold = Your ship was sold, and its AI core with it. Your round a
 ent-WGAiDeedCard = AI deed card
     .desc = An identification card from a ship's AI core. It holds the deed to the ship.
 
-wg-ship-ai-core-fixed = The ship's deed is locked inside. The core can't be unbolted.
 wg-ship-ai-deed-kept = This deed is kept in the ship's AI core and can't be copied.
 
 laws-ui-no-laws = You have no laws. A law board used on this ship can still give you some.

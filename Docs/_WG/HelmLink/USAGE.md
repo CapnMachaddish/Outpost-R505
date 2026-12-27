@@ -104,7 +104,7 @@ leaves their body, and ghosting ends the link.
 | Driving cyborgs | No | Yes, from its remote devices list |
 | Sight | Ship's cameras, and 7 tiles round the helm | Ship's cameras, 7 tiles round its core, and alarms that move its view |
 | What it costs | The cost above, and a helpless body to guard | 50 hours of play for the job, and a ship with an AI core. No upkeep |
-| Who can stop it | Anyone in reach, by pulling the cable | Whoever destroys or unbolts the core (2,800 health), or cuts the AI wires one machine at a time |
+| Who can stop it | Anyone in reach, by pulling the cable | Whoever destroys or unwrenches the core (2,800 health), or cuts the AI wires one machine at a time |
 
 A Ship AI does far more. Plugging in is for a ship that has none: any crew with a machine person aboard gets someone to watch the doors and
 the air. It costs one crew member's hands while it lasts, and it is easy to end.

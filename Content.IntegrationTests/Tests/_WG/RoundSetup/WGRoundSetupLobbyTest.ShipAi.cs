@@ -7,6 +7,7 @@ using Content.IntegrationTests.Tests._WG.Cyborgs;
 using Content.IntegrationTests.Tests._WG.ShipAccess;
 using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.AiCoreCell;
 using Content.Server._WG.Cyborgs;
 using Content.Server._WG.RoundSetup;
 using Content.Server._WG.ShipAi;
@@ -129,6 +130,8 @@ public sealed partial class WGRoundSetupLobbyTest
                 var name = Name(ai);
                 Assert.That(name, Does.StartWith("Patient Hull"), "The AI didn't take its character's cyborg name.");
                 Assert.That(Name(core), Is.EqualTo(name));
+                Assert.That(server.System<WGAiCoreCellSystem>().BoltsHold((core, em.GetComponent<WGAiCoreCellComponent>(core))), Is.True,
+                    "The AI of a bought ship starts with its floor bolts off.");
                 Assert.That(Name(em.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value), Is.EqualTo(name));
                 Assert.That(server.System<SharedMindSystem>().TryGetMind(ai, out _, out var mind), Is.True);
                 Assert.That(mind!.CharacterName, Is.EqualTo(name));

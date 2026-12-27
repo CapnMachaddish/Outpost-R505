@@ -14,6 +14,7 @@ namespace Content.Server._WG.ShipAi;
 public sealed partial class WGAiShipNameSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private WGShipAccessSystem _access = default!;
 
@@ -22,6 +23,7 @@ public sealed partial class WGAiShipNameSystem : EntitySystem
     {
         ship = default;
         if (!HasComp<StationAiHeldComponent>(ai)
+            || _stationAi.WGLooksFromCore(ai)
             || Transform(ai).GridUid is not { } grid
             || !TryComp<ShuttleDeedComponent>(grid, out var deed)
             || deed.ShuttleUid != grid

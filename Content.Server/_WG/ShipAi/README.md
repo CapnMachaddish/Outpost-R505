@@ -34,7 +34,7 @@ role does, and a job ban on the station AI bars it too.
   station list follow.
 - **Losing the core**: a core that is destroyed ([AiCores](../AiCores/README.md)) or deleted while its ship lives leaves
   the card where it stood. Whoever holds it owns the ship by the rules of any deed card. Nothing takes the card out of a
-  whole core, and a core with a deed in it can't be unbolted.
+  whole core. A core with a deed in it can be unwrenched and carried off once its AI lets go of the floor, and keeps the card ([AiCoreCell](../AiCoreCell/README.md)).
 - **Selling up** (`WGAiSellUpSystem`): from the helm's Sell Ship verb, docked at a station whose shipyard would buy
   the ship from a person with the AI's card and company, and with nobody else aboard. That is a console that is on and
   lets them in, or a used ship salesman (`TraderUsedShips`), who asks for neither access nor company but turns away

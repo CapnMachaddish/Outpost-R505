@@ -9,8 +9,8 @@ using Robust.Server.GameObjects;
 namespace Content.Server._WG.Cyborgs;
 
 /// <summary>
-/// Brings an AI's view home when its core is unbolted, as the eye used to stay behind on the old ship while the client drew
-/// the cameras of whatever ship the core was on, or a black screen in space. Bolted down again, the core gets a new eye.
+/// Brings an AI's view home when its core is unwrenched, as the eye used to stay behind on the old ship while the client drew
+/// the cameras of whatever ship the core was on, or a black screen in space. Wrenched down again, the core gets a new eye.
 /// </summary>
 public sealed partial class WGAiCoreLooseSystem : EntitySystem
 {
@@ -34,7 +34,7 @@ public sealed partial class WGAiCoreLooseSystem : EntitySystem
 
         if (!args.Anchored)
             Loosen((ent.Owner, core));
-        else if (!TryComp<ApcPowerReceiverComponent>(ent, out var power) || !power.NeedsPower || power.Powered)
+        else if (!TryComp<ApcPowerReceiverComponent>(ent, out var power) || !power.PowerDisabled && (!power.NeedsPower || power.Powered))
             _stationAi.WGRestoreEye((ent.Owner, core));
     }
 

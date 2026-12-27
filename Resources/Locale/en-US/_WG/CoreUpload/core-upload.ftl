@@ -18,7 +18,7 @@ wg-core-alert-desc = Someone asks to move into your ship's AI core. As its AI th
 
 wg-core-refuse-body = Only a machine with a mind of its own can move into a core.
 wg-core-refuse-inside = You have to stand beside the core.
-wg-core-refuse-loose = The core isn't bolted down.
+wg-core-refuse-loose = The core isn't wrenched down.
 wg-core-refuse-no-brain = There is no brain in this core to hold your mind.
 wg-core-refuse-full = Someone is in this core already.
 wg-core-refuse-closed = This core is closed.

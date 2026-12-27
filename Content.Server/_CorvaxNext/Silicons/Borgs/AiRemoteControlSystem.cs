@@ -110,7 +110,7 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (!TryComp<StationAiHeldComponent>(ai, out var stationAiHeldComp))
             return;
 
-        // WOLFGATE(Cyborgs) START: a core that is unbolted or without power works nothing
+        // WOLFGATE(Cyborgs) START: a core that is loose or without power works nothing
         if (_stationAiSystem.WGLooksFromCore(ai))
             return;
         // WOLFGATE END

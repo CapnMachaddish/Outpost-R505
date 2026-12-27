@@ -547,6 +547,8 @@
   components:
   - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
     company: TSF
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ Tsfmc ]
   - type: ContainerComp
     proto: AiHeldTSFMC
     container: station_ai_mind_slot
@@ -648,6 +650,8 @@
   components:
   - type: WGCoreHost # WOLFGATE(CoreUpload): one of its own machine people can move in
     company: PDV
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ PDV ]
   - type: ContainerComp
     proto: AiHeldPDV
     container: station_ai_mind_slot
@@ -783,6 +787,8 @@
   components:
   - type: WGCoreHost # WOLFGATE(CoreUpload): Cent-Sec keeps its core to itself
     barred: true
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): its own people move it
+    unwrenchAccess: [ Security ]
   - type: ContainerComp
     proto: AiHeldSec
 
