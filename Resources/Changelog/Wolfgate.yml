@@ -18339,3 +18339,18 @@ Entries:
   id: 110157
   time: '2026-12-27T21:39:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1496
+- author: MacaroniCritter
+  changes:
+    - type: Add
+      message: Added the Espial
+    - type: Remove
+      message: >-
+        The Reach and the Down With Ye' Ship! start are gone. Company licences
+        for the Reach and saved setups that use it now use the Espial.
+    - type: Fix
+      message: >-
+        Correct the Espial AI vessel tag and prevent cockpit hail key text from
+        clipping.
+  id: 110158
+  time: '2026-12-27T21:57:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1054
