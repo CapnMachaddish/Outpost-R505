@@ -15,7 +15,7 @@ worn through first.
   thirds its health (5000, diagonal 4585, capital 5835, capital diagonal 3335) and the same resistances, so a straight
   hull wall takes three Cyrexa APHE shells where plastitanium takes two. There is no
   recipe: a ship gets them from the drydock's durasteel plating refit (`WGRefitDurasteel`, Drydock module), which
-  swaps every plastitanium wall in place. The ADS hulls (`WGCrewProfileAds`) and the SY Reach also fly them, and
+  swaps every plastitanium wall in place. The ADS hulls (`WGCrewProfileAds`) fly them, and
   pirate profiles swap them back to plastitanium.
 - Tuning lives in the `wg.ship_armor.*` server CVars. The examine window's hull armor verb shows current coverage.
 

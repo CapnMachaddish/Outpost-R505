@@ -18,15 +18,14 @@ public sealed partial class WGRoundSetupSystem
     private static string[] ScenarioJobs(WGRoundScenario scenario, WGCrewFaction faction) => scenario switch
     {
         WGRoundScenario.Ship => WGShipCrewJobs.ShipJobs,
-        WGRoundScenario.Doomed or WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
+        WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
         WGRoundScenario.FactionShip => WGFactionCrewPolicy.Jobs(faction),
         _ => WGCrashScenarioSystem.AllowedJobs,
     };
 
     /// <summary>A crew scenario this server can run right now.</summary>
     private bool IsScenarioAvailable(WGRoundScenario scenario) => WGRoundSetupPolicy.IsCrewScenario(scenario) &&
-        (scenario != WGRoundScenario.Crashlanded || _crash.IsAvailable) &&
-        (scenario != WGRoundScenario.Doomed || _doomed.IsAvailable);
+        (scenario != WGRoundScenario.Crashlanded || _crash.IsAvailable);
 
     /// <summary>Requires a real faction job offered by the current map and allowed for this character.</summary>
     private bool CanCreateFaction(ICommonSession session, WGCrewFaction faction, Dictionary<string, bool>? eligibility = null) =>

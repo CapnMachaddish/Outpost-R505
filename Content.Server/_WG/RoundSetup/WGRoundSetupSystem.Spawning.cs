@@ -64,8 +64,7 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>Private scenario stations never enter the ordinary station picker.</summary>
     private bool IsScenarioStation(EntityUid station) =>
-        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station) ||
-        HasComp<WGDoomedScenarioStationComponent>(station);
+        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station);
 
     /// <summary>Rechecks role bans and character requirements before offering or spawning a job.</summary>
     private bool IsJobAllowed(ICommonSession session, string job, Dictionary<string, bool>? eligibility = null)
@@ -300,17 +299,6 @@ public sealed partial class WGRoundSetupSystem
             }
             coordinates = spawn;
         }
-        else if (lobby.Scenario == WGRoundScenario.Doomed)
-        {
-            if (!_doomed.TryPrepare(lobby.Id, out station, out error))
-                return false;
-            if (!_doomed.TryGetSpawn(lobby.Id, out var spawn))
-            {
-                error = "wg-round-setup-doomed-gone";
-                return false;
-            }
-            coordinates = spawn;
-        }
         else if (WGRoundSetupPolicy.IsShip(lobby.Scenario))
         {
             if (!lobby.Started && (lobby.Host != session.UserId || !AllPaymentsApproved(lobby)))
@@ -387,8 +375,6 @@ public sealed partial class WGRoundSetupSystem
                     _crash.GiveEmergencyEquipment(survivor);
                 _crash.NotifyArrival(lobby.Id, session);
             }
-            else if (lobby.Scenario == WGRoundScenario.Doomed && !_ships.HasAssignedShip(lobby.Id))
-                _doomed.NotifyArrival(lobby.Id, session);
             else if (WGRoundSetupPolicy.IsShip(lobby.Scenario) || _ships.HasAssignedShip(lobby.Id))
                 _ships.NotifyArrival(lobby.Id, session);
             SyncCrewShips();

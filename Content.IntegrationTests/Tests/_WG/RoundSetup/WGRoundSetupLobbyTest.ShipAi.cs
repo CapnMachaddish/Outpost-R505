@@ -23,6 +23,7 @@ using Content.Server.Voting.Managers;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Cyborgs;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared._WG.ShipAccess;
@@ -427,16 +428,25 @@ public sealed partial class WGRoundSetupLobbyTest
         });
     }
 
-    /// <summary>Only a Ship crew has the AI job: a doomed crew's leader isn't offered it and can't ask for it.</summary>
+    /// <summary>A crashlanded crew's leader isn't offered the ship AI job and can't ask for it.</summary>
     [Test]
     public async Task OtherCrewsHaveNoAiJob()
     {
         await WithAiRound(async pair =>
         {
-            var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Doomed });
-            Assert.That(state.Jobs.Select(job => job.Id), Does.Not.Contain(WGShipAiRules.Job));
-            state = await Request(pair, new(WGRoundSetupAction.SelectJob) { LobbyId = OwnLobby(state).Id, Job = WGShipAiRules.Job });
-            Assert.That(OwnLobby(state).HostJob, Is.Null);
+            var enabled = pair.Server.CfgMan.GetCVar(PlanetCVars.PlanetNetworks);
+            await pair.Server.WaitPost(() => pair.Server.CfgMan.SetCVar(PlanetCVars.PlanetNetworks, true));
+            try
+            {
+                var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Crashlanded });
+                Assert.That(state.Jobs.Select(job => job.Id), Does.Not.Contain(WGShipAiRules.Job));
+                state = await Request(pair, new(WGRoundSetupAction.SelectJob) { LobbyId = OwnLobby(state).Id, Job = WGShipAiRules.Job });
+                Assert.That(OwnLobby(state).HostJob, Is.Null);
+            }
+            finally
+            {
+                await pair.Server.WaitPost(() => pair.Server.CfgMan.SetCVar(PlanetCVars.PlanetNetworks, enabled));
+            }
         });
     }
 

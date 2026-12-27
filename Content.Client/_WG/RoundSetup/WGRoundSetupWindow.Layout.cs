@@ -253,7 +253,7 @@ public sealed partial class WGRoundSetupWindow
         crewName.ToolTip = Text("crew-title-help");
         _body.AddChild(DescriptionEditor(_newDescription, value => _newDescription = value));
         BuildCreateCompany(state);
-        foreach (var scenario in new[] { WGRoundScenario.Ship, WGRoundScenario.Crashlanded, WGRoundScenario.FactionShip, WGRoundScenario.Doomed })
+        foreach (var scenario in new[] { WGRoundScenario.Ship, WGRoundScenario.Crashlanded, WGRoundScenario.FactionShip })
         {
             var card = Column(8);
             var title = PlainDescription(ScenarioName(scenario));
@@ -273,12 +273,10 @@ public sealed partial class WGRoundSetupWindow
                     card.AddChild(Description("faction-no-company"));
             }
             var unavailable = scenario == WGRoundScenario.Crashlanded && !state.CrashlandedAvailable ||
-                scenario == WGRoundScenario.Doomed && !state.DoomedAvailable ||
                 scenario == WGRoundScenario.FactionShip && !state.Factions.Contains(_newFaction);
             var unavailableReason = scenario switch
             {
                 WGRoundScenario.FactionShip => "faction-unavailable",
-                WGRoundScenario.Doomed => "doomed-unavailable",
                 _ => "crash-unavailable",
             };
             // A faction lock names itself instead of the general eligibility reason.
@@ -404,9 +402,6 @@ public sealed partial class WGRoundSetupWindow
         selector.AddItem(ScenarioName(WGRoundScenario.Crashlanded), (int) WGRoundScenario.Crashlanded);
         if (!state.CrashlandedAvailable)
             selector.DisableItem(1, Text("crash-unavailable"));
-        selector.AddItem(ScenarioName(WGRoundScenario.Doomed), (int) WGRoundScenario.Doomed);
-        if (!state.DoomedAvailable)
-            selector.DisableItem(2, Text("doomed-unavailable"));
         foreach (var faction in WGFactionCrewPolicy.All)
         {
             selector.AddItem(Text("faction-start", ("faction", Text("faction-" + faction.ToString().ToLowerInvariant()))), 10 + (int) faction);

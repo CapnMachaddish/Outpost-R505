@@ -1110,22 +1110,32 @@ public sealed partial class WGRoundSetupLobbyTest
         Assert.That(state.SavedSetups.Length, Is.EqualTo(1), "A matching name updates the saved scenario.");
         await pair.Server.WaitPost(() =>
         {
-            // A retired faction beside a valid setup must not block loading or deleting that setup.
+            // A retired faction or scenario beside a valid setup must not block loading or deleting that setup.
             var retired = new WGSavedSetup
             {
                 Id = saved.Id + 1, Name = "Underground", Title = "Freighter",
                 Scenario = WGRoundScenario.FactionShip, Faction = (WGCrewFaction) 5,
             };
+            var doomed = new WGSavedSetup { Id = saved.Id + 2, Name = "Doomed", Title = "Reach", Scenario = (WGRoundScenario) 4 };
+            // A setup for the removed Reach, saved under the old prefix, loads with the ship that replaced it.
+            var replaced = new WGSavedSetup
+            {
+                Id = saved.Id + 3, Name = "Old ship", Title = "Old ship", Scenario = WGRoundScenario.Ship, Vessel = "W" + "FReach",
+            };
             var data = pair.Server.ResolveDependency<IResourceManager>().UserData;
             var path = new Robust.Shared.Utility.ResPath($"/round-setups/{pair.Player!.UserId}.json");
             using (var stream = data.OpenWrite(path))
-                System.Text.Json.JsonSerializer.Serialize(stream, new { Version = 1, Setups = new[] { saved, retired } });
+                System.Text.Json.JsonSerializer.Serialize(stream, new { Version = 1, Setups = new[] { saved, retired, doomed, replaced } });
             pair.Server.System<GameTicker>().RestartRound();
         });
         await pair.RunTicksSync(2);
         state = await Request(pair, new WGRoundSetupRequest(WGRoundSetupAction.Refresh));
         Assert.That(state.OwnLobby, Is.Null);
-        Assert.That(state.SavedSetups.Single().Id, Is.EqualTo(saved.Id), "Restart must keep the valid setup and skip Underground.");
+        Assert.That(state.SavedSetups.Select(setup => setup.Id), Is.EquivalentTo(new[] { saved.Id, saved.Id + 3 }),
+            "Restart must keep the valid setups and skip the retired ones.");
+        Assert.That(state.SavedSetups.Single(setup => setup.Id == saved.Id + 3).Vessel, Is.EqualTo("WGEspial"));
+        state = await Request(pair, new WGRoundSetupRequest(WGRoundSetupAction.DeleteSetup) { SavedId = saved.Id + 3 });
+        Assert.That(state.SavedSetups.Single().Id, Is.EqualTo(saved.Id));
         var net = pair.Client.ResolveDependency<IClientNetManager>();
         var originalName = pair.Player!.Name;
         await ConnectAs("WGSavedScenarioOtherAccount");

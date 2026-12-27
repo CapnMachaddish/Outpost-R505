@@ -16,7 +16,7 @@ public static class WGRoundSetupPolicy
 
     /// <summary>Scenarios a player crew can be created with.</summary>
     public static bool IsCrewScenario(WGRoundScenario scenario) =>
-        scenario is WGRoundScenario.Ship or WGRoundScenario.Crashlanded or WGRoundScenario.FactionShip or WGRoundScenario.Doomed;
+        scenario is WGRoundScenario.Ship or WGRoundScenario.Crashlanded or WGRoundScenario.FactionShip;
 
     /// <summary>Formed crews start in the round around characters already playing.</summary>
     public static bool IsFormed(WGRoundScenario scenario) => scenario == WGRoundScenario.Formed;
@@ -68,7 +68,6 @@ public static class WGRoundSetupPolicy
     public static WGScenarioDifficulty Difficulty(WGRoundScenario scenario) => scenario switch
     {
         WGRoundScenario.Crashlanded => WGScenarioDifficulty.VeryHard,
-        WGRoundScenario.Doomed => WGScenarioDifficulty.Impossible,
         _ => WGScenarioDifficulty.Normal,
     };
 

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Content.Shared._Common.Consent;
 using Content.Shared._EinsteinEngines.Language;
+using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Prototypes;
@@ -35,6 +36,7 @@ public sealed class WGLegacyPrototypeIdsTest
             Check<WGOrganOptionPrototype>(proto, WGLegacyPrototypeIds.OrganOptions);
             Check<ShipAlertCodePrototype>(proto, WGLegacyPrototypeIds.ShipAlertCodes);
             Check<SpeciesPrototype>(proto, WGLegacyPrototypeIds.Species);
+            Check<VesselPrototype>(proto, WGLegacyPrototypeIds.Vessels);
             Check<TechnologyPrototype>(proto, WGLegacyPrototypeIds.Technologies);
         });
 
