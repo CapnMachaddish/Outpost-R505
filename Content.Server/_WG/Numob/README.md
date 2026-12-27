@@ -470,6 +470,7 @@ source commit or PR. Code AGPL-3.0, no assets.
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobBehaviourTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobBehaviourTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobCommsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobCommsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobCoverTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobCoverTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Numob/NumobDryGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobDryGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobErrandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobErrandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobEvaBreathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobEvaBreathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Numob/NumobFamilyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Numob/NumobFamilyTest.cs)

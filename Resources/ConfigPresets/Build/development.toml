@@ -63,3 +63,8 @@ intimacy_knotting_enabled = true
 intimacy_reproduction_enabled = true
 intimacy_oviposition_enabled = true
 # WOLFGATE END
+
+# WOLFGATE(StartupPopups) START: no window opens by itself on joining, in the lobby or at round start
+[wg.startup]
+popups = false
+# WOLFGATE END

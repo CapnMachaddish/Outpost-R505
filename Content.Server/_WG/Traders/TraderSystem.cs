@@ -86,6 +86,7 @@ public sealed partial class TraderSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TraderLitterSystem _litter = default!;
     [Dependency] private WGShipServiceSystem _shipServices = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StackSystem _stack = default!;
@@ -1206,6 +1207,7 @@ public sealed partial class TraderSystem : EntitySystem
     {
         var paper = SpawnAttachedTo(ent.Comp.ReceiptPrototype, GetOutputCoordinates(ent));
         _metaData.SetEntityName(paper, name);
+        _litter.MarkReceipt(paper);
 
         if (!TryComp<PaperComponent>(paper, out var paperComp))
             return paper;

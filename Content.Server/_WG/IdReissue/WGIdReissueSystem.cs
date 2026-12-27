@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._NF.Bank;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Cyborgs;
 using Content.Server._WG.NanoChat;
 using Content.Server._WG.ShipAccess;
 using Content.Server._WG.ShipAi;
@@ -66,6 +67,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private StationRecordKeyStorageSystem _keys = default!;
     [Dependency] private TraderSystem _trader = default!;
+    [Dependency] private WGBorgIdCardServerSystem _borgCards = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
 
     /// <summary>The inert card left where a voided one was.</summary>
@@ -139,7 +141,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
         var userId = actor.PlayerSession.UserId;
         var name = Name(user);
-        var owned = CardsOf(userId, name);
+        var owned = CardsOf(user, userId, name);
         if (CarriesOwnCard(user, owned))
         {
             error = Loc.GetString("wg-id-reissue-carrying");
@@ -256,7 +258,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
 
         var userId = actor.PlayerSession.UserId;
         var name = Name(user);
-        var owned = CardsOf(userId, name);
+        var owned = CardsOf(user, userId, name);
         if (owned.Count == 0)
         {
             // Nothing left to return: reprint, moving the deeds of ships docked where the player stands.
@@ -326,14 +328,17 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         return null;
     }
 
-    /// <summary>Every ID card issued to this character. The deed card from an AI's core isn't an ID anyone lost.</summary>
-    private List<EntityUid> CardsOf(NetUserId user, string name)
+    /// <summary>
+    /// Every ID card issued to this character, and a cyborg's own card whatever name or player it was stamped with. The deed
+    /// card from an AI's core isn't an ID anyone lost.
+    /// </summary>
+    private List<EntityUid> CardsOf(EntityUid body, NetUserId user, string name)
     {
         var cards = new List<EntityUid>();
         var query = EntityQueryEnumerator<IdCardOwnerComponent, IdCardComponent>();
         while (query.MoveNext(out var uid, out var owner, out _))
         {
-            if (owner.UserId == user && owner.CharacterName == name && !TerminatingOrDeleted(uid) && !HasComp<WGAiDeedCardComponent>(uid))
+            if ((owner.UserId == user && owner.CharacterName == name || _borgCards.IsOwnCard(body, uid)) && !TerminatingOrDeleted(uid) && !HasComp<WGAiDeedCardComponent>(uid))
                 cards.Add(uid);
         }
 

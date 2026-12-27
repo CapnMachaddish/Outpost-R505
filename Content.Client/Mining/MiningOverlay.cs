@@ -51,8 +51,12 @@ public sealed partial class MiningOverlay : Overlay
 
         var scaleMatrix = Matrix3Helpers.CreateScale(Vector2.One);
 
-        _viewableEnts.Clear();
-        _lookup.GetEntitiesInRange(viewerComp.LastPingLocation.Value, viewerComp.ViewRange, _viewableEnts);
+        // WOLFGATE(Mining) START: the grid of the last ping can be gone until the next one
+        // _viewableEnts.Clear();
+        // _lookup.GetEntitiesInRange(viewerComp.LastPingLocation.Value, viewerComp.ViewRange, _viewableEnts);
+        if (!WGFindOre(viewerComp.LastPingLocation.Value, viewerComp.ViewRange))
+            return;
+        // WOLFGATE END
         foreach (var ore in _viewableEnts)
         {
             if (!_xformQuery.TryComp(ore, out var xform) ||

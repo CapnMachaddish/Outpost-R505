@@ -1,15 +1,21 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Content.Client._WG.Humanoid;
+using Content.Client.Guidebook;
+using Content.Client.Guidebook.Richtext;
 using Content.Server._EinsteinEngines.Language;
 using Content.Server._WG.Cooking;
 using Content.Server._WG.MeridianTraits;
 using Content.Server.Speech;
+using Content.Shared._WG.Guidebook.Markdown;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Guidebook;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Movement.Components;
 using Content.Shared.Spider;
+using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
@@ -47,19 +53,38 @@ public sealed class SpeciesSettingsTest
     [Test]
     public async Task EveryRaceHasItsCreatorTextAndGuide()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var client = pair.Client;
         await client.WaitAssertion(() =>
         {
             var loc = client.ResolveDependency<ILocalizationManager>();
+            var resources = client.ResolveDependency<IResourceManager>();
+            var parser = client.ResolveDependency<DocumentParsingManager>();
             var missing = new List<string>();
             foreach (var species in client.ProtoMan.EnumeratePrototypes<SpeciesPrototype>().Where(s => s.RoundStart))
             {
-                // As WolfgateSpeciesPicker looks them up.
-                if (!loc.HasString($"species-summary-{species.ID.ToLowerInvariant()}"))
+                if (!loc.HasString(species.Name))
+                    missing.Add($"{species.ID} (name)");
+                if (string.IsNullOrWhiteSpace(WolfgateSpeciesPicker.Summary(species)))
                     missing.Add($"{species.ID} (summary)");
-                if (!client.ProtoMan.HasIndex<GuideEntryPrototype>(species.ID))
+
+                if (!client.ProtoMan.TryIndex<GuideEntryPrototype>(species.ID, out var guide))
+                {
                     missing.Add($"{species.ID} (guide)");
+                    continue;
+                }
+
+                if (!resources.TryContentFileRead(guide.Text, out var stream))
+                {
+                    missing.Add($"{species.ID} (guide page file)");
+                    continue;
+                }
+
+                using var reader = new StreamReader(stream);
+                var page = reader.ReadToEnd();
+                if (string.IsNullOrWhiteSpace(page)
+                    || !parser.TryAddMarkup(new Document(), WGGuidePageSource.ToMarkup(page, guide.Text)))
+                    missing.Add($"{species.ID} (guide page text)");
             }
 
             Assert.That(missing, Is.Empty, "The character creator shows nothing for these.");

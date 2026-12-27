@@ -82,6 +82,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Content.Shared/_WG/Species/WGFlashDurationEvent.cs`](../../../Content.Shared/_WG/Species/WGFlashDurationEvent.cs)
 - [`Content.Shared/_WG/Species/WGIgnitionLightComponent.cs`](../../../Content.Shared/_WG/Species/WGIgnitionLightComponent.cs)
 - [`Content.Shared/_WG/Species/WGNeverThirstyComponent.cs`](../../../Content.Shared/_WG/Species/WGNeverThirstyComponent.cs)
+- [`Content.Shared/_WG/Species/WGSpeciesNames.cs`](../../../Content.Shared/_WG/Species/WGSpeciesNames.cs)
 
 ### Client
 
@@ -209,6 +210,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Content.Client/_Starlight/Actions/Stasis/StasisSystem.cs`](../../../Content.Client/_Starlight/Actions/Stasis/StasisSystem.cs): ported from HardLight (Avali stasis)
 - [`Content.Client/_Starlight/Shadekin/DarkPortalSystem.cs`](../../../Content.Client/_Starlight/Shadekin/DarkPortalSystem.cs): ported from HardLight (Shadekin)
 - [`Content.Client/_Starlight/Shadekin/ShadegenSystem.cs`](../../../Content.Client/_Starlight/Shadekin/ShadegenSystem.cs): ported from HardLight (Shadekin)
+- [`Content.Client/CartridgeLoader/Cartridges/WantedListUiFragment.cs`](../../../Content.Client/CartridgeLoader/Cartridges/WantedListUiFragment.cs): the name, not the prototype id
 - [`Content.Client/Chat/UI/EmotesMenu.xaml.cs`](../../../Content.Client/Chat/UI/EmotesMenu.xaml.cs)
   - matches server ChatSystem.AllowedToUseEmote order (granted bypasses lists)
   - hoisted out of the loop
@@ -233,6 +235,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - ported from HardLight, unrestricted skin colour
   - the new species' defaults are saved into the profile, so they can be removed
   - the styles the option allows
+- [`Content.Client/StationRecords/GeneralRecord.xaml.cs`](../../../Content.Client/StationRecords/GeneralRecord.xaml.cs): the name, not the prototype id
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): saves the Mismatched parts option (every species' markings, hair and facial hair)
 - [`Content.Server/_DV/Abilities/CrawlUnderObjectsSystem.cs`](../../_DV/Abilities/CrawlUnderObjectsSystem.cs)
   - sneak logic moved to SharedCrawlUnderObjectsSystem, its usings with it

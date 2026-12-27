@@ -1,3 +1,4 @@
+using Content.Shared._WG.StartupPopups; // WOLFGATE(StartupPopups)
 using Content.Shared.GameTicking;
 using Content.Shared._DV.CCVars;
 using Robust.Shared.Configuration;
@@ -18,6 +19,8 @@ public sealed partial class NoEorgPopupSystem : EntitySystem
 
     private void OnRoundEnd(RoundEndMessageEvent ev)
     {
+        if (!WGStartupPopups.Allowed(_cfg)) return; // WOLFGATE(StartupPopups): not while start popups are off
+
         if (_cfg.GetCVar(DCCVars.SkipRoundEndNoEorgPopup) || _cfg.GetCVar(DCCVars.RoundEndNoEorgPopup) == false)
             return;
 

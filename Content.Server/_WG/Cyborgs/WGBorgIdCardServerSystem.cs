@@ -10,6 +10,7 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Silicons.Borgs;
 using Content.Shared._WG.Cyborgs;
 using Content.Shared._WG.NanoChat;
+using Content.Shared._WG.Traders;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Hands;
@@ -63,7 +64,7 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
 
     private void OnPlayerAttached(Entity<BorgChassisComponent> ent, ref PlayerAttachedEvent args)
     {
-        if (!_cards.TryGetCard(ent, out var card))
+        if (!_cards.TryGetCard(ent, out var card) || !TryClaim(ent, card))
             return;
 
         EnsureRecord(ent, card);
@@ -121,7 +122,7 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
 
         foreach (var card in stowed.ContainedEntities)
         {
-            if (!HasComp<WGBorgIdCardComponent>(card))
+            if (!TryClaim(borg, card))
                 continue;
 
             EnsureRecord(borg, card);
@@ -136,7 +137,7 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
     public bool TryTakeOver(EntityUid borg, EntityUid card)
     {
         if (!TryComp<BorgChassisComponent>(borg, out var chassis) || !HasComp<WGBorgIdCardComponent>(card) || !IsUsed(card)
-            || !_cards.TryGetCard(borg, out var unused) || IsUsed(unused))
+            || !_cards.TryGetCard(borg, out var unused) || IsUsed(unused) || !IsOwnCard(borg, unused))
             return false;
 
         // Put away first, so both cards are swapped in a container and not in a hand.
@@ -189,6 +190,79 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Whether a card is this cyborg's own: the one of its gripper module, also while it lies on a trader's counter, or one
+    /// issued to it that is still kept in the chassis. Carrying another cyborg's card doesn't make it its own.
+    /// </summary>
+    public bool IsOwnCard(EntityUid borg, EntityUid card)
+    {
+        if (!TryComp<BorgChassisComponent>(borg, out var chassis) || !TryComp<WGBorgIdCardComponent>(card, out var comp))
+            return false;
+
+        if (Exists(comp.Module))
+            return _container.TryGetContainingContainer((comp.Module.Value, null, null), out var fitted)
+                && fitted.Owner == borg && fitted.ID == chassis.ModuleContainerId;
+
+        return _container.TryGetContainingContainer((card, null, null), out var kept)
+            && kept.Owner == borg && kept.ID == WGBorgIdCardSystem.ContainerId;
+    }
+
+    /// <summary>
+    /// Whether a card a cyborg carries is its own, making it so if nobody else's module or name is on it and the cyborg has no
+    /// other: its first card from an old save, a reissued one, or a blank after its own was destroyed.
+    /// </summary>
+    private bool TryClaim(EntityUid borg, EntityUid card)
+    {
+        if (!TryComp<WGBorgIdCardComponent>(card, out var comp))
+            return false;
+
+        if (IsOwnCard(borg, card))
+            return true;
+
+        // Another module's, or stamped to someone else. A save doesn't keep whom a card was stamped to.
+        if (Exists(comp.Module)
+            || TryComp<IdCardOwnerComponent>(card, out var owner) && owner.UserId != default && !_idOwner.IsOwnedBy(card, borg))
+            return false;
+
+        var cards = AllEntityQuery<WGBorgIdCardComponent>();
+        while (cards.MoveNext(out var other, out _))
+        {
+            if (other != card && !TerminatingOrDeleted(other) && IsOwnCard(borg, other))
+                return false;
+        }
+
+        if (CarryingModule(card) is not { } module)
+            return false;
+
+        comp.Module = module;
+        return true;
+    }
+
+    /// <summary>The gripper module a card is stowed in, or whose hand holds it.</summary>
+    private EntityUid? CarryingModule(EntityUid card)
+    {
+        if (_container.TryGetContainingContainer((card, null, null), out var container)
+            && HasComp<DroppableBorgModuleComponent>(container.Owner))
+            return container.Owner;
+
+        return TryComp<HandPlaceholderRemoveableComponent>(card, out var removeable)
+            ? CompOrNull<HandPlaceholderComponent>(removeable.Placeholder)?.Source
+            : null;
+    }
+
+    /// <summary>Whether a cyborg card was never used: nobody's name, crew record, deed, access or messages are on it.</summary>
+    public bool IsBlank(EntityUid card)
+    {
+        return HasComp<WGBorgIdCardComponent>(card) && !HasComp<IdCardOwnerComponent>(card) && !IsUsed(card)
+            && CompOrNull<StationRecordKeyStorageComponent>(card)?.Key == null;
+    }
+
+    /// <summary>Whether a card is blank and the module it came with is gone, so that no cyborg misses it.</summary>
+    public bool IsAbandonedBlank(EntityUid card)
+    {
+        return IsBlank(card) && !Exists(CompOrNull<WGBorgIdCardComponent>(card)?.Module);
+    }
+
     /// <summary>Whether a card holds something its player would miss: a deed, access or messages.</summary>
     private bool IsUsed(EntityUid card)
     {
@@ -206,6 +280,9 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
             _placeholder.SetPlaceholder(card, removeable.Placeholder);
             _placeholder.SetEnabled(card, false);
         }
+
+        if (HasComp<DroppableBorgModuleComponent>(stowed.Owner))
+            Comp<WGBorgIdCardComponent>(card).Module = stowed.Owner;
 
         _container.Insert(card, stowed, force: true);
         // Deleted now: selecting the module hands out one stowed item per hand.
@@ -237,7 +314,8 @@ public sealed partial class WGBorgIdCardServerSystem : EntitySystem
     // Covers a gripper module fitted after the player took the chassis.
     private void OnCardEquipped(Entity<WGBorgIdCardComponent> ent, ref GotEquippedHandEvent args)
     {
-        if (!HasComp<BorgChassisComponent>(args.User))
+        // A card it only picked up stays as it is.
+        if (!HasComp<BorgChassisComponent>(args.User) || !TryClaim(args.User, ent))
             return;
 
         EnsureRecord(args.User, ent);

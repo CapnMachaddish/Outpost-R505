@@ -1,5 +1,6 @@
 using System.Net;
 using Content.Server.Database;
+using Content.Shared._WG.StartupPopups; // WOLFGATE(StartupPopups)
 using Content.Shared.CCVar;
 using Content.Shared.Info;
 using Robust.Shared.Configuration;
@@ -34,7 +35,7 @@ public sealed partial class RulesManager
         {
             PopupTime = _cfg.GetCVar(CCVars.RulesWaitTime),
             CoreRules = _cfg.GetCVar(CCVars.RulesFile),
-            ShouldShowRules = !isLocalhost && !hasCooldown,
+            ShouldShowRules = !isLocalhost && !hasCooldown && WGStartupPopups.Allowed(_cfg), // WOLFGATE(StartupPopups): no rules popup while start popups are off
         };
         _netManager.ServerSendMessage(showRulesMessage, e.Channel);
     }

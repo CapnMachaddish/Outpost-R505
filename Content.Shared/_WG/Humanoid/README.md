@@ -51,6 +51,7 @@ it shows, and `footsteps` the sound of its steps. A tail that clothing hides giv
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateSpeciesCardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateSpeciesCardTest.cs)
 
 ### Unit tests
 

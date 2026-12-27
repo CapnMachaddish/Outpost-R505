@@ -7,6 +7,7 @@ using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.Species;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
@@ -185,7 +186,7 @@ public sealed partial class GenitalAdminVerbSystem : EntitySystem
         if (TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
         {
             lines.Add(Loc.GetString("wg-anatomy-admin-dump-body",
-                ("species", humanoid.Species.Id),
+                ("species", WGSpeciesNames.Display(_proto, humanoid.Species.Id)),
                 ("age", humanoid.Age),
                 ("eligible", YesNo(_genitals.IsEligible(body)))));
         }

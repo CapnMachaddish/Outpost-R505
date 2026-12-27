@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._NF.Interaction.Components;
+using Content.Shared._WG.Cyborgs;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -7,6 +8,7 @@ namespace Content.Shared._NF.Silicons.Borgs;
 
 public sealed partial class DroppableBorgModuleSystem
 {
+    [Dependency] private IPrototypeManager _wgPrototypes = default!;
     [Dependency] private SharedTransformSystem _wgTransform = default!;
 
     /// <summary>
@@ -106,11 +108,40 @@ public sealed partial class DroppableBorgModuleSystem
             if (filled.Remove(slot.Id))
                 continue;
 
-            if (slot.WgEmpty)
+            // The ID card may only be out, on a trader's counter or in a console.
+            if (slot.WgEmpty || WgCardIsOut(ent, slot))
+            {
                 _placeholder.WgSpawnEmpty(placeholders, items, slot);
+            }
             else if (TrySpawnInContainer(slot.Id, ent, ent.Comp.ContainerId, out var item))
+            {
                 _placeholder.SpawnPlaceholder(placeholders, item.Value, slot.Id, slot.Whitelist);
+                WgLinkCard(ent, item.Value);
+            }
         }
+    }
+
+    /// <summary>Ties an ID card to the module that carries it.</summary>
+    private void WgLinkCard(EntityUid module, EntityUid item)
+    {
+        if (TryComp<WGBorgIdCardComponent>(item, out var card))
+            card.Module = module;
+    }
+
+    /// <summary>Whether a hand is for the cyborg's ID card and the module's own card exists somewhere.</summary>
+    private bool WgCardIsOut(EntityUid module, DroppableBorgItem slot)
+    {
+        if (!_wgPrototypes.Index(slot.Id).HasComp<WGBorgIdCardComponent>(EntityManager.ComponentFactory))
+            return false;
+
+        var cards = AllEntityQuery<WGBorgIdCardComponent>();
+        while (cards.MoveNext(out var uid, out var card))
+        {
+            if (card.Module == module && !TerminatingOrDeleted(uid))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>The placeholder of a stowed item's hand, or the item itself when it is one: an empty hand.</summary>

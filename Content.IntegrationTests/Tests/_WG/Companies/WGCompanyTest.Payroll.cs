@@ -13,6 +13,9 @@ using Content.Server.Radio;
 using Content.Server.Voting.Managers;
 using Content.Shared._WG.Companies;
 using Content.Shared.CCVar;
+using Content.Shared.Cargo;
+using Content.Shared.Cargo.BUI;
+using Content.Shared.Cargo.Events;
 using Content.Shared.Mind;
 using Content.Shared.Preferences;
 using Content.Shared.Radio;
@@ -201,6 +204,25 @@ public sealed partial class WGCompanyTest
                 Assert.That(WorkerBank(), Is.EqualTo(3040), "900 of the pay after the cut, plus the 200 deposit.");
             });
             await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared._WG.Newbie.WGNewbieCVars.Hours, newbieHours));
+
+            // The sale console shows a member the payout after the company's cut, and the cut beside it.
+            await server.WaitAssertion(() =>
+            {
+                var pallet = em.SpawnAttachedTo("CargoPalletSell", map.GridCoords);
+                var palletXform = em.GetComponent<TransformComponent>(pallet);
+                if (!palletXform.Anchored)
+                    em.System<SharedTransformSystem>().AnchorEntity((pallet, palletXform));
+                var console = em.SpawnAttachedTo("ComputerPalletConsole", map.GridCoords);
+                var good = em.SpawnAttachedTo("SheetSteel", map.GridCoords);
+                em.EventBus.RaiseLocalEvent(console, new CargoPalletAppraiseMessage { Actor = workerBody });
+                Assert.That(em.System<SharedUserInterfaceSystem>().TryGetUiState<CargoPalletConsoleInterfaceState>(console,
+                    CargoPalletConsoleUiKey.Sale, out var quote), Is.True);
+                Assert.That(quote!.WgCompanyCut, Is.GreaterThan(0));
+                Assert.That(quote.WgCompanyCut, Is.EqualTo(companies.CutFor(worker, quote.Appraisal + quote.WgCompanyCut)));
+                em.DeleteEntity(good);
+                em.DeleteEntity(console);
+                em.DeleteEntity(pallet);
+            });
 
             await RequestAs(owner, new(WGCompanyAction.SetCut) { CompanyId = id.Value, Amount = 0 });
             await server.WaitPost(() => Assert.That(server.System<WGEncounterBountySystem>().Deposit(worker, 500), Is.True));

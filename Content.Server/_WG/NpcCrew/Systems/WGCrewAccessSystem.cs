@@ -3,6 +3,7 @@ using Content.Server.StationRecords;
 using Content.Server.StationRecords.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.Traders;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Access.Systems;
@@ -19,6 +20,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 public sealed partial class WGCrewAccessSystem : EntitySystem
 {
     [Dependency] private WGCrewSystem _crew = default!;
+    [Dependency] private TraderLitterSystem _litter = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedIdCardSystem _id = default!;
     [Dependency] private WGShipAccessSystem _access = default!;
@@ -71,6 +73,7 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
         if (title != null && name.StartsWith(title + " ", StringComparison.Ordinal))
             name = name[(title.Length + 1)..];
         Label(uid, name, title, card);
+        _litter.MarkGear(uid);
 
         if (!_access.TryGetKey(card, out _))
         {

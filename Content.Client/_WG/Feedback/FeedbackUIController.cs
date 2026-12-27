@@ -6,6 +6,7 @@ using Content.Client._WG.AdultContent;
 using Content.Client._WG.Genitals;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Feedback;
+using Content.Shared._WG.StartupPopups;
 using Content.Shared.CCVar;
 using JetBrains.Annotations;
 using Robust.Client.Console;
@@ -170,7 +171,8 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
         && _net.IsConnected
         && _cfg.GetCVar(FeedbackCVars.Enabled)
         && _cfg.GetCVar(FeedbackCVars.Surveys)
-        && !_cfg.GetCVar(FeedbackCVars.SurveyNever);
+        && !_cfg.GetCVar(FeedbackCVars.SurveyNever)
+        && WGStartupPopups.Allowed(_cfg);
 
     /// <summary>
     /// Offers the survey before the player leaves, and leaves once they have answered or turned it down. False when
@@ -342,7 +344,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     /// <summary>Staff moved some reports on. The server keeps sending them until the notice has been closed.</summary>
     private void OnNotice(FeedbackNoticeEvent notice)
     {
-        if (notice.Reports.Count == 0)
+        if (notice.Reports.Count == 0 || !WGStartupPopups.Allowed(_cfg))
             return;
 
         // A newer notice lists everything the old one did, so the old one goes without being counted as seen.

@@ -317,6 +317,13 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
         }
         foreach (var ent in entitiesToPreserve)
         {
+            // WOLFGATE(Shipyard): the ID card of a cyborg sold with the ship goes with it, not to the salesman's counter
+            if (WGGoesWithCyborg(ent))
+            {
+                Del(ent);
+                continue;
+            }
+
             // Teleport this item and all its children to the floor (or space).
             _transform.SetCoordinates(ent, new EntityCoordinates(destination, 0, 0));
             _transform.AttachToGridOrMap(ent);

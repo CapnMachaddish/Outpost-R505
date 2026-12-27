@@ -29,8 +29,15 @@ public sealed class HomesteadTestCommandTest
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             server.ConsoleHost.ExecuteCommand(pair.Player, "wghomesteadtest");
         });
-        // The test ground waits for its world to finish generating.
-        await PoolManager.WaitUntil(server, () => entMan.GetComponent<TransformComponent>(body).GridUid != map.Grid.Owner, maxTicks: 9000);
+        // The test ground waits for its world to finish generating. The client runs along: one that falls behind asks for the
+        // whole world in one state, which is about as much as it accepts.
+        var sent = false;
+        for (var ticks = 0; ticks < 9000 && !sent; ticks += 30)
+        {
+            await pair.RunTicksSync(30);
+            await server.WaitPost(() => sent = entMan.GetComponent<TransformComponent>(body).GridUid != map.Grid.Owner);
+        }
+
         await pair.RunTicksSync(30);
 
         await server.WaitAssertion(() =>

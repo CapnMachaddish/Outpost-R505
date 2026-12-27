@@ -115,8 +115,12 @@ public sealed partial class MobSensesSystem
     /// <summary>Has one mob that fights the entity and sees it bark about what it just did.</summary>
     private void Watched(EntityUid subject, MobBarkKind kind)
     {
+        var reach = LongestHearing();
+        if (reach <= 0f)
+            return;
+
         _watchers.Clear();
-        _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(subject), _hearingRange, _watchers,
+        _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(subject), reach, _watchers,
             LookupFlags.Uncontained);
         foreach (var (watcher, senses) in _watchers)
         {
@@ -214,6 +218,25 @@ public sealed partial class MobSensesSystem
     }
 
     /// <summary>
+    /// The longest hearing range of any awake mob, 0 with none awake. An upper bound for lookups, worked out once per
+    /// tick and including traits with unusually long hearing.
+    /// </summary>
+    private float LongestHearing()
+    {
+        var now = _timing.CurTime;
+        if (_hearingSample == now)
+            return _hearingRange;
+
+        _hearingSample = now;
+        _hearingRange = 0f;
+        var listeners = EntityQueryEnumerator<MobSensesComponent, ActiveNPCComponent>();
+        while (listeners.MoveNext(out _, out var senses, out _))
+            _hearingRange = MathF.Max(_hearingRange, senses.HearingRange);
+
+        return _hearingRange;
+    }
+
+    /// <summary>
     /// Alerts unfriendly mobs in earshot of a loud sound, and raises their awareness of a quiet one's source.
     /// </summary>
     public void Hear(MapCoordinates origin, EntityUid source, float loudness, bool loud)
@@ -222,21 +245,12 @@ public sealed partial class MobSensesSystem
             return;
 
         var now = _timing.CurTime;
-        // One upper bound per tick, including traits with unusually long hearing.
-        if (_hearingSample != now)
-        {
-            _hearingSample = now;
-            _hearingRange = 0f;
-            var listeners = EntityQueryEnumerator<MobSensesComponent, ActiveNPCComponent>();
-            while (listeners.MoveNext(out _, out var listenerSenses, out _))
-                _hearingRange = MathF.Max(_hearingRange, listenerSenses.HearingRange);
-        }
-
-        if (_hearingRange <= 0f)
+        var reach = LongestHearing();
+        if (reach <= 0f)
             return;
 
         _hearers.Clear();
-        _lookup.GetEntitiesInRange(origin, _hearingRange * loudness, _hearers, LookupFlags.Uncontained);
+        _lookup.GetEntitiesInRange(origin, reach * loudness, _hearers, LookupFlags.Uncontained);
         var fight = loud && TryComp<MobSensesComponent>(source, out var fighter) && fighter.Hostile != null ? fighter : null;
         foreach (var (listener, senses) in _hearers)
         {

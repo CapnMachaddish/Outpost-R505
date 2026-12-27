@@ -18,6 +18,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Client/_Mono/Blocking/BlockingVisualsSystem.cs`](../../Content.Client/_Mono/Blocking/BlockingVisualsSystem.cs)
   - post-shader flags are set through SpriteSystem since engine 291
   - engine 291 ignores the sprite-wide GetScreenTexture/RaiseShaderEvent; they are per post-shader now
+- [`Content.Client/_Mono/FireControl/UI/FireControlNavControl.cs`](../../Content.Client/_Mono/FireControl/UI/FireControlNavControl.cs): the weapon's grid can be gone until the next state
 - [`Content.Client/_Mono/PlantAnalyzer/PlantAnalyzerPredictionSystem.cs`](../../Content.Client/_Mono/PlantAnalyzer/PlantAnalyzerPredictionSystem.cs): was 0.01, so the slightest drift silently cancelled the scan
 - [`Content.Client/_Mono/Tiles/TileEntityShaderSystem.cs`](../../Content.Client/_Mono/Tiles/TileEntityShaderSystem.cs): engine 291 ignores the sprite-wide RaiseShaderEvent; it is per post-shader now
 - [`Content.Client/_NF/Guidebook/Controls/GuideMedicalSource.xaml.cs`](../../Content.Client/_NF/Guidebook/Controls/GuideMedicalSource.xaml.cs)
@@ -76,12 +77,22 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
 - [`Content.Client/MachineLinking/UI/SignalTimerWindow.xaml.cs`](../../Content.Client/MachineLinking/UI/SignalTimerWindow.xaml.cs): restore the licence header removed by Kill Spdx
 - [`Content.Client/NightVision/NightVisionSystem.cs`](../../Content.Client/NightVision/NightVisionSystem.cs): relayed gear sits on the item, so refresh the local wearer instead
 - [`Content.Client/Parallax/ParallaxSystem.cs`](../../Content.Client/Parallax/ParallaxSystem.cs): a map without a Parallax component falls back to this name, so load it or space is black
+- [`Content.Client/Pinpointer/UI/NavMapControl.cs`](../../Content.Client/Pinpointer/UI/NavMapControl.cs)
+  - a deleted grid or console is skipped below without an error every frame
+  - a deleted grid is skipped below without an error every frame
 - [`Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs`](../../Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs): the source's hover outline comes along as a post-shader, which the disguise would keep
 - [`Content.Client/Projectiles/ProjectileSystem.cs`](../../Content.Client/Projectiles/ProjectileSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Client/Shuttles/Systems/ShuttleSystem.Console.cs`](../../Content.Client/Shuttles/Systems/ShuttleSystem.Console.cs): nullspace for one whose map or grid is gone
 - [`Content.Client/Shuttles/UI/BaseShuttleControl.xaml.cs`](../../Content.Client/Shuttles/UI/BaseShuttleControl.xaml.cs)
   - v291 Box2 asserts on inverted corners in debug builds; order them
   - batch radar edges so huge grids don't overflow the game thread stack
-- [`Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs`](../../Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs): zoom out past the 5-25k FTL drive ranges
+- [`Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs`](../../Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs): the viewed dock's grid can be gone until the next state
+- [`Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs`](../../Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs)
+  - zoom out past the 5-25k FTL drive ranges
+  - its map or grid is gone until the next ping
+  - one whose map or grid is gone is skipped below
+  - its map or grid can be gone
+  - not drawn at the map's centre instead
 - [`Content.Client/Stealth/StealthSystem.cs`](../../Content.Client/Stealth/StealthSystem.cs)
   - post-shader flags are set through SpriteSystem since engine 291
   - engine 291 ignores the sprite-wide GetScreenTexture/RaiseShaderEvent; they are per post-shader now

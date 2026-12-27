@@ -37,6 +37,7 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
 
         SubscribeLocalEvent<HandPlaceholderComponent, BeforeRangedInteractEvent>(BeforeRangedInteract);
         SubscribeLocalEvent<HandPlaceholderComponent, ContainerGettingRemovedAttemptEvent>(OnRemoveAttempt);
+        WgInitializeLinks(); // WOLFGATE(Cyborgs)
     }
 
     /// <summary>
@@ -69,6 +70,7 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
         var comp = EnsureComp<HandPlaceholderRemoveableComponent>(item);
         comp.Placeholder = placeholder;
         Dirty(item, comp);
+        WgLink((item, comp)); // WOLFGATE(Cyborgs)
     }
 
     public void SetEnabled(EntityUid item, bool enabled)

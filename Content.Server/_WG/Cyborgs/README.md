@@ -45,6 +45,11 @@ It also covers player AI cores; see **Station AI** below.
   breaks, so it is no swap to make in a fight. A cell is swapped in one go, because without a cell the cyborg loses its
   modules and with them the hand holding the new one. The module it had out comes out again, and the old cell goes in the hand
   the new one came from, or another empty one that takes it, else on the floor.
+- **One ID card**: `WGBorgIdCardComponent.Module` ties a card to its gripper module, also while it lies on a counter or in a
+  console. The module makes no other while it exists, and a reissue replaces it whatever name it is stamped with
+  (`WGBorgIdCardServerSystem.IsOwnCard`). A cyborg that picks up another card doesn't file, rename or stamp it, unless its
+  own was destroyed and the card is blank, or it was reissued to it. A cyborg sold with its ship takes its card along, unless the card holds a deed.
+  Picking a type adds no module the chassis holds already, so no second gripper module with a card of its own.
 - **Module selection**: a module opens on its first built-in tool (`BorgSystem.FirstHand`) instead of a gripper hand.
 - **Modules from saved ships** can be older than their prototype. On select, `DroppableBorgModuleSystem.Refresh` gives a
   module its current hands, whitelists and labels, and puts down what was in a hand it lost.
@@ -242,6 +247,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 ### Server
 
 - [`Content.Server/_WG/Cyborgs/AtmosphereSystem.WGAiAlarm.cs`](AtmosphereSystem.WGAiAlarm.cs)
+- [`Content.Server/_WG/Cyborgs/BorgSwitchableTypeSystem.Fitted.cs`](BorgSwitchableTypeSystem.Fitted.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.ChargeUi.cs`](BorgSystem.ChargeUi.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.FirstHand.cs`](BorgSystem.FirstHand.cs)
 - [`Content.Server/_WG/Cyborgs/BorgSystem.OldItems.cs`](BorgSystem.OldItems.cs)
@@ -286,6 +292,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 ### Shared
 
 - [`Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs`](../../../Content.Shared/_WG/Cyborgs/DroppableBorgModuleSystem.Refresh.cs)
+- [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Links.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Links.cs)
 - [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Pickup.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Pickup.cs)
 - [`Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Update.cs`](../../../Content.Shared/_WG/Cyborgs/HandPlaceholderSystem.Update.cs)
 - [`Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs`](../../../Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs)
@@ -342,7 +349,9 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Rigging.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSelfServiceTest.Rigging.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipAccessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgShipPurchaseTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSingleCardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgSingleCardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgStackRefillTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgStackRefillTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BuiltBorgCardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BuiltBorgCardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/FactionBorgCardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/FactionBorgCardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiBankTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiBankTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiChatRecipientsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiChatRecipientsTest.cs)
@@ -426,6 +435,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs): the winner taking the role already removed it, and removing it again logs a warning
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): an AI, which clicks the helm from afar, is told why nothing opens
+- [`Content.Server/Silicons/Borgs/BorgSwitchableTypeSystem.cs`](../../Silicons/Borgs/BorgSwitchableTypeSystem.cs): a second gripper module would bring a second ID card
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
   - only its own device; one let go from a gripper hand shut the cyborg down mid-drop and cost it the hand
   - the charge changes every tick with the headlight on
@@ -455,6 +465,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - the mode switch now runs before the mind transfer
   - a drone being deleted has no place left to drop the eye, and off the core's grid the eye sees nothing
 - [`Content.Shared/_Goobstation/CCVars/CCVars.Goob.cs`](../../../Content.Shared/_Goobstation/CCVars/CCVars.Goob.cs): off, as it always played, since only a change to it is ever read
+- [`Content.Shared/_NF/Interaction/Components/HandPlaceholderComponent.cs`](../../../Content.Shared/_NF/Interaction/Components/HandPlaceholderComponent.cs): the item this stands in for, so that it forgets a deleted placeholder at once. Server only.
 - [`Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs`](../../../Content.Shared/_NF/Interaction/Systems/HandPlaceholderSystem.cs)
   - for the state check below
   - the server's state says what the hand holds, so a client applying one swaps nothing
@@ -468,6 +479,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - was the body of OnMapInit
   - kept for the empty hands below
   - a hand for something the module doesn't hand out
+  - the module knows its own ID card
   - a module from an older ship save can lack items or hands, and the loop below threw on it
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.cs): a surgeon who moved or was interrupted isn't trying an invalid surgery
 - [`Content.Shared/Containers/ItemSlot/ItemSlotsSystem.cs`](../../../Content.Shared/Containers/ItemSlot/ItemSlotsSystem.cs)

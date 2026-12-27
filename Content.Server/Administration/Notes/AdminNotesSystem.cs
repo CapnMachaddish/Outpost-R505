@@ -2,9 +2,11 @@ using System.Linq;
 using Content.Server.Administration.Commands;
 using Content.Server.Chat.Managers;
 using Content.Server.EUI;
+using Content.Shared._WG.StartupPopups; // WOLFGATE(StartupPopups)
 using Content.Shared.Database;
 using Content.Shared.Verbs;
 using Robust.Server.Player;
+using Robust.Shared.Configuration; // WOLFGATE(StartupPopups)
 using Robust.Shared.Console;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
@@ -19,6 +21,7 @@ public sealed partial class AdminNotesSystem : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private EuiManager _euis = default!;
+    [Dependency] private IConfigurationManager _wgCfg = default!; // WOLFGATE(StartupPopups)
 
     public override void Initialize()
     {
@@ -71,7 +74,7 @@ public sealed partial class AdminNotesSystem : EntitySystem
         }
 
         var messagesToShow = messages.OrderBy(x => x.CreatedAt).Where(x => !x.Dismissed).ToArray();
-        if (messagesToShow.Length == 0)
+        if (messagesToShow.Length == 0 || !WGStartupPopups.Allowed(_wgCfg)) // WOLFGATE(StartupPopups): the messages stay unread for a later join
             return;
 
         var ui = new AdminMessageEui(messagesToShow);

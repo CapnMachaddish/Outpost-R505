@@ -21,6 +21,9 @@ namespace Content.Client.Changelog
         private const string SawmillName = "changelog";
         public const string MainChangelogName = "Changelog";
 
+        // WOLFGATE(Branding): files kept as history that nobody is shown, staff included
+        private static readonly string[] HiddenChangelogs = { "Monolith" };
+
         private ISawmill _sawmill = default!;
 
         public bool NewChangelogEntries { get; private set; }
@@ -101,6 +104,9 @@ namespace Content.Client.Changelog
                 foreach (var file in _resource.ContentFindFiles(new ResPath("/Changelog/")))
                 {
                     if (file.Directory != directory || file.Extension != "yml")
+                        continue;
+
+                    if (Array.IndexOf(HiddenChangelogs, file.FilenameWithoutExtension) >= 0) // WOLFGATE(Branding): not loaded, so it has no tab
                         continue;
 
                     var yamlData = _resource.ContentFileReadYaml(file);

@@ -47,6 +47,7 @@ public static partial class PoolManager
         ("wg.net.map_scoped_grids", "false"), // WOLFGATE(NetTraffic): test maps have no viewer, and the pair waits for the client to get them
         ("wg.encounters.vote", "false"), // WOLFGATE(Encounters): a round-restart vote throws on a dummy session's join
         (CCVars.AutoVoteEnabled.Name, "false"), // WOLFGATE: a round-restart vote throws on a dummy session's join
+        ("wg.startup.popups", "true"), // WOLFGATE(StartupPopups): the debug preset turns them off, and tests load that one
         ("wg.newbie.welcome", "false"), // WOLFGATE(Newbie): welcome popups would open over other tests' windows
         ("wg.lorebook.seen_edition", "1000"), // WOLFGATE(LoreBook): a new edition's lore book would open over other tests' windows
         ("wg.npc.numob", "true"), // WOLFGATE(Numob): tests run with numob on
