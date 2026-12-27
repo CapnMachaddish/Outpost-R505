@@ -79,7 +79,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var storedTile = chunk.Tiles[index];
             var currentTile = _map.GetTileRef(targetGrid, targetGrid.Comp, gridIndices).Tile;
 
-            if (storedTile != currentTile.TypeId)
+            if (storedTile != currentTile.TypeId && storedTile != Tile.Empty.TypeId) // WOLFGATE(DockingTube): there is nothing to rebuild under a passage
             {
                 // WOLFGATE(ShipRepair): never rebuild under another grid, where a detached section belongs, or apart from the hull.
                 if (!_wgSections.CanRebuildTileAt(ent, args.User, targetGrid, gridIndices))

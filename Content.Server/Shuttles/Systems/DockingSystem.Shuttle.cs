@@ -168,6 +168,11 @@ public sealed partial class DockingSystem
     {
         var validDockConfigs = new List<DockingConfig>();
 
+        // WOLFGATE(DockingTube) START: autopilots, NPC pilots and jumps leave docking tubes alone; a pilot docks with one by hand
+        WgLeaveOutTubes(shuttleDocks);
+        WgLeaveOutTubes(gridDocks);
+        // WOLFGATE END
+
         if (gridDocks.Count <= 0)
             return validDockConfigs;
 
