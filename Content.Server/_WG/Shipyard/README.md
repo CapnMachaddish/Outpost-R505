@@ -78,6 +78,7 @@ between players keep their own air.
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/CyborgCardSaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/CyborgCardSaleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipSerialRenameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipSerialRenameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipyardAsyncPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipyardAsyncPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs)
@@ -187,13 +188,16 @@ between players keep their own air.
 - [`Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs`](../../../Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs): the air a bought ship is delivered with
 - [`Content.Server/_Mono/Shipyard/ShipyardVoucherSystem.cs`](../../_Mono/Shipyard/ShipyardVoucherSystem.cs): every voucher runs out, so a kept card showed "infinite" with one use left
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs)
+  - a design code of several parts and three digits
   - set below, so a refused redemption starts no cooldown
   - the cooldown starts only with a redemption that goes through
   - refuse the sale when the bank share can't be taken; an Ironman's frozen balance bought ships for free
   - a buying card with no crew record (an agent ID) gets one, so ship doors can be keyed to it
   - cold or warm air, if the buyer picked it
+  - a serial longer than the limit, such as MIL-SRP-833, survives a rename too
   - read before the sale takes the ship apart
   - a card keyed to the sold ship's records goes back to having none
+  - the full name, so this deed keeps the serial as well
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs)
   - a sold hull waits some ticks to be taken apart, and isn't sold twice
   - last look at the grid, with its deed, before it goes. See _WG/Shipyard.

@@ -98,7 +98,8 @@ capital fleet battle (gamma alert) and the supercapital one (epsilon alert). Eve
 1500 m warning and attack alike, so its faction's enemies are fought on sight and dropped once driven 2000 m off. A
 combatant whose attack is flown, or whose target is lost with all hands, while another side still fights is sent at
 the nearest enemy left (`WGEncounterSystem.Battle.cs`); once a battle is decided the victors stay on the field with
-their zones standing until cleanup, where every other resolved encounter's zones stand down.
+their zones standing until cleanup, where every other resolved encounter's zones stand down. They also fly the orders
+they have left, so an escorted freighter carries on to its stop, or past one it cannot dock at.
 
 A resolved ship is never removed while players are aboard, while it is docked with a player-owned ship (one with a
 deed), or within `wg.encounters.cleanup_grace` (300 s) of the last time either was true, so stepping off a wreck to

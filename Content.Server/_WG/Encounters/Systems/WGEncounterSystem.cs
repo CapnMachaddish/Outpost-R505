@@ -1006,6 +1006,9 @@ public sealed partial class WGEncounterSystem : EntitySystem
                 continue;
             }
 
+            if (encounter.Resolution == WGEncounterResolution.Decided)
+                FinishOrders(encounter);
+
             // An admin's ships are never swept up, whoever is near; he removes them with the encounter.
             if (encounter.Pinned)
                 continue;
@@ -1145,6 +1148,20 @@ public sealed partial class WGEncounterSystem : EntitySystem
             // Skipped to the end: a skip leaves the queue reading "pending", never "complete".
             if (!_objectives.TryGetQueue(ship.Grid, ship.Group, out var left) || left.Count == 0)
                 ship.Flown = true;
+        }
+    }
+
+    /// <summary>
+    /// The ships left once a fight is decided still fly the orders they have, such as a freighter whose raiders are
+    /// dead: a stop they cannot dock at is still passed over, and orders flown to the end still count as done.
+    /// </summary>
+    private void FinishOrders(WGEncounterComponent encounter)
+    {
+        SkipBlockedOrders(encounter);
+        foreach (var ship in encounter.Ships.Values)
+        {
+            if (ship.HasOrders && !ship.Removed && !TerminatingOrDeleted(ship.Grid))
+                Flown(ship);
         }
     }
 
@@ -1349,16 +1366,17 @@ public sealed partial class WGEncounterSystem : EntitySystem
 
     /// <summary>
     /// Whether a ship has flown the queue it was last given. Only its crew's own report counts, and it is kept once
-    /// seen: an empty row read before the queue was issued, or a queue paused or resumed after it ran out, means nothing.
+    /// seen: a queue paused or resumed after it ran out means nothing.
     /// </summary>
-    private bool Flown(WGEncounterShipState ship, WGCrewSetupCrew? row)
+    private bool Flown(WGEncounterShipState ship)
     {
         if (ship.Flown)
             return true;
 
         // A queue that is gone, cleared by an admin, has nothing left to fly either.
         var status = _objectives.QueueStatus(ship.Grid, ship.Group);
-        ship.Flown = status == null || (status == "complete" && (row == null || row.Objectives.Count == 0));
+        ship.Flown = status == null
+            || status == "complete" && (!_objectives.TryGetQueue(ship.Grid, ship.Group, out var left) || left.Count == 0);
         return ship.Flown;
     }
 
@@ -1406,7 +1424,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
                 continue;
 
             ordered++;
-            if (Flown(ship, row))
+            if (Flown(ship))
                 done++;
         }
 
