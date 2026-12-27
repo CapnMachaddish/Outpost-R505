@@ -18,7 +18,7 @@ public sealed class CameraShakeTest
 
         await client.WaitAssertion(() =>
         {
-            var uid = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var uid = entMan.Spawn(null, MapCoordinates.Nullspace);
             var recoil = entMan.AddComponent<CameraRecoilComponent>(uid);
             var system = entMan.System<SharedCameraRecoilSystem>();
 

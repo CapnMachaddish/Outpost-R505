@@ -34,8 +34,8 @@ public sealed class WGIreWarningTest
             // A 3x3 block of shielding has one core in its middle; the controller sits against its east face.
             for (var x = 0; x <= 2; x++)
             for (var y = 0; y <= 2; y++)
-                em.SpawnEntity("AmeShielding", At(x, y));
-            ame = em.SpawnEntity("AmeController", At(3, 1));
+                em.SpawnAttachedTo("AmeShielding", At(x, y));
+            ame = em.SpawnAttachedTo("AmeController", At(3, 1));
         });
 
         await pair.RunTicksSync(10);

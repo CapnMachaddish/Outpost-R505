@@ -18,6 +18,7 @@ public sealed class LegStyleVulpMarkingTest : InteractionTest
 {
     private const string DeltaV = "VulpPointsFeet-points_feet";
     private const string Starlight = "PawSocksFeet-pawsocks_feet";
+    private const string OneLeg = "VulpPointsCrestLegLeft-crest-leg-l";
 
     protected override string PlayerPrototype => "MobVulpkanin";
 
@@ -30,6 +31,7 @@ public sealed class LegStyleVulpMarkingTest : InteractionTest
         {
             new("VulpPointsFeet", 1),
             new("PawSocksFeet", 1),
+            new("VulpPointsCrestLegLeft", 1),
         }));
 
         await Server.WaitPost(() => humanoids.LoadProfile(SPlayer, profile));
@@ -44,6 +46,10 @@ public sealed class LegStyleVulpMarkingTest : InteractionTest
                 "The markings aren't drawn.");
             Assert.That(sprites.LayerMapTryGet((spriteUid, sprite), $"{DeltaV}-displacement", out _, false), Is.True,
                 "A plantigrade marking wasn't reshaped on the vulpkanin's own legs.");
+            Assert.That(sprites.LayerMapTryGet((spriteUid, sprite), $"{DeltaV}-legmask", out _, false), Is.False,
+                "A marking that covers both feet was cut to one of them.");
+            Assert.That(sprites.LayerMapTryGet((spriteUid, sprite), $"{OneLeg}-legmask", out _, false), Is.True,
+                "A marking of one leg wasn't cut to it.");
             Assert.That(sprites.LayerMapTryGet((spriteUid, sprite), $"{Starlight}-displacement", out _, false), Is.False,
                 "A marking drawn for these legs was reshaped.");
         });

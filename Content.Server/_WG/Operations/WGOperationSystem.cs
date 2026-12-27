@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.Store;
 using Content.Server.StationEvents.Events;
 using Content.Server._WG.Ordnance;
+using Content.Server._WG.Performance;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.ShipTiers;
@@ -40,7 +41,7 @@ namespace Content.Server._WG.Operations;
 /// Runs operations called in from faction uplinks: places the site away from both bases, warns the sector, spawns the
 /// site with its payloads and guards, pays out a cleared PvE site and removes the site when its time is up.
 /// </summary>
-public sealed class WGOperationSystem : EntitySystem
+public sealed partial class WGOperationSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private CurrencyInjectionSystem _currency = default!;
@@ -59,6 +60,7 @@ public sealed class WGOperationSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGShipTierSystem _shipTiers = default!;
 
+    [Dependency] private WGGridLoadSystem _gridLoad = default!;
     [Dependency] private WGPlanetPoiSystem _pois = default!;
     [Dependency] private WGSiteGridSystem _siteGrid = default!;
 
@@ -76,6 +78,9 @@ public sealed class WGOperationSystem : EntitySystem
     /// </summary>
     private EntityUid? _justCalled;
 
+    /// <summary>How long before a site arrives in space its grid starts to load, a little a tick.</summary>
+    private static readonly TimeSpan LoadAhead = TimeSpan.FromSeconds(20);
+
     /// <summary>How long after arrival a PvE site keeps picking up guards its map spawns late.</summary>
     private static readonly TimeSpan GuardScanWindow = TimeSpan.FromSeconds(30);
 
@@ -90,6 +95,14 @@ public sealed class WGOperationSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _readyAt.Clear());
         SubscribeLocalEvent<RoundStartedEvent>(_ => MeasurePlanetGrids());
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<WGActiveOperationComponent, ComponentShutdown>(OnShutdown);
+    }
+
+    /// <summary>Gives up the load of a site that never arrived.</summary>
+    private void OnShutdown(Entity<WGActiveOperationComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.Loading is { } loading)
+            _gridLoad.Abort(loading);
     }
 
     /// <summary>Marks a site's guard as down when it goes critical or dies, so a guard gibbed afterwards still counts.</summary>
@@ -279,7 +292,14 @@ public sealed class WGOperationSystem : EntitySystem
 
             if (active.ArrivesAt is { } arrives)
             {
-                if (_timing.CurTime >= arrives)
+                // A site on a world waits for the arrival, as its ground may still be blocked.
+                if (active.Ground == null && active.Loading == null && _timing.CurTime >= arrives - LoadAhead)
+                {
+                    active.Path ??= _random.Pick(op.Grids);
+                    active.Loading = _gridLoad.Begin(active.Path.Value);
+                }
+
+                if (_timing.CurTime >= arrives && active.Loading is not { Finished: false })
                     Arrive((uid, active), op);
                 continue;
             }
@@ -330,7 +350,7 @@ public sealed class WGOperationSystem : EntitySystem
             }
 
             if (active.Grid is { } grid && Exists(grid))
-                _lifecycle.UnparentPlayersFromGrid(grid, true);
+                _lifecycle.UnparentPlayersFromGrid(grid, true, wgSpread: true);
             if (active.Ground is { } ground)
                 _pois.ReleaseOperationSite(ground, active.SiteIndex);
 
@@ -381,7 +401,7 @@ public sealed class WGOperationSystem : EntitySystem
 
             var coords = Transform(child).Coordinates;
             Del(child);
-            Spawn(replacement, coords);
+            SpawnAttachedTo(replacement, coords);
         }
 
         ent.Comp.ArrivedAt = _timing.CurTime;
@@ -408,7 +428,7 @@ public sealed class WGOperationSystem : EntitySystem
             for (var i = 0; i < payload.Count; i++)
             {
                 var at = Exists(anchor) && !payload.Scatter ? Transform(anchor).Coordinates : _random.Pick(tiles);
-                Spawn(payload.Proto, at);
+                SpawnAttachedTo(payload.Proto, at);
             }
         }
 
@@ -420,7 +440,7 @@ public sealed class WGOperationSystem : EntitySystem
             var count = op.Npcs[n].Count + (n == 0 ? extra : 0);
             for (var i = 0; i < count; i++)
             {
-                var npc = Spawn(op.Npcs[n].Proto, _random.Pick(tiles));
+                var npc = SpawnAttachedTo(op.Npcs[n].Proto, _random.Pick(tiles));
                 // Remade on a site answer to no Monolith: they never starve and nothing they kill turns.
                 if (_faction.IsMember(npc, "WGRemade"))
                     EnsureComp<WGRemadeComponent>(npc);
@@ -450,6 +470,21 @@ public sealed class WGOperationSystem : EntitySystem
     {
         grid = null;
         path = active.Path ?? _random.Pick(op.Grids);
+        if (active.Ground == null && active.Loading is { } loading)
+        {
+            active.Loading = null;
+            if (loading.Grid is { } hull && TryComp<MapGridComponent>(hull, out var hullGrid)
+                && _map.TryGetMap(active.Target.MapId, out var map)
+                && _gridLoad.Place(loading, new EntityCoordinates(map.Value, Transform(hull).LocalPosition + active.Target.Position)))
+            {
+                grid = (hull, hullGrid);
+                return true;
+            }
+
+            _gridLoad.Abort(loading);
+            return false;
+        }
+
         return active.Ground is { } ground
             ? _bounds.TryGetValue(path, out var bounds)
               && _pois.TryLoadOperationSite(ground, path, active.Target.Position, bounds.Center, bounds.Size.Length() / 2f, out grid)
@@ -554,7 +589,7 @@ public sealed class WGOperationSystem : EntitySystem
             for (var i = 0; i < spoil.Count; i++)
             {
                 var at = Exists(anchor) && !spoil.Scatter ? Transform(anchor).Coordinates : _random.Pick(tiles);
-                Spawn(spoil.Proto, at);
+                SpawnAttachedTo(spoil.Proto, at);
             }
         }
     }

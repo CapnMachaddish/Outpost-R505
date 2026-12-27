@@ -38,8 +38,8 @@ public sealed class CavernEncounterFindingTest
         EntityUid crawler = default, player = default;
         await server.WaitPost(() =>
         {
-            crawler = entMan.SpawnEntity("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 40.5f, 0.5f));
+            crawler = entMan.SpawnAttachedTo("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 40.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         await pair.RunTicksSync(pair.SecondsToTicks(1));
@@ -88,13 +88,13 @@ public sealed class CavernEncounterFindingTest
         var trigger = 0f;
         await server.WaitPost(() =>
         {
-            lantern = entMan.SpawnEntity("WGCavernOmenLantern", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            lamplighter = entMan.SpawnEntity("WGMobLamplighter", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            lantern = entMan.SpawnAttachedTo("WGCavernOmenLantern", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            lamplighter = entMan.SpawnAttachedTo("WGMobLamplighter", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             entMan.GetComponent<WGLamplighterComponent>(lamplighter).NextDouse = TimeSpan.Zero;
             Assert.That(handheld.TurnOn(lantern, (lantern, entMan.GetComponent<HandheldLightComponent>(lantern))), Is.True, "The omen lantern won't light.");
 
             trigger = entMan.GetComponent<WGCavernOmenLightComponent>(lantern).TriggerRange;
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, trigger + 10f, 0.5f));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, trigger + 10f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         await pair.RunTicksSync(pair.SecondsToTicks(3));

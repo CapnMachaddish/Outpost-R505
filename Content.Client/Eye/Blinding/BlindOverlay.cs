@@ -48,7 +48,8 @@ namespace Content.Client.Eye.Blinding
 
             _blindableComponent = blindComp;
 
-            var blind = _blindableComponent.IsBlind;
+            var blind = _blindableComponent.IsBlind
+                && !_entityManager.HasComponent<Content.Shared._WG.InnateOrgans.WGSonarSightComponent>(playerEntity); // WOLFGATE(InnateOrgans): sonar draws its own view
 
             if (!blind && _blindableComponent.LightSetup) // Turn FOV back on if we can see again
             {

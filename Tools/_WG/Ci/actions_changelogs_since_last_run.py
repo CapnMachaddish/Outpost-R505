@@ -4,8 +4,8 @@ Sends updates to Discord webhooks for new changelog entries since the last succe
 
 Automatically figures out the last run and changelog contents with the GitHub API.
 
-Handles two changelogs, our own (Wolfgate.yml) and upstream Monolith's (Monolith.yml).
-Each has its own webhook environment variable and is skipped when that variable is empty.
+Posts the Wolfgate changelog (Wolfgate.yml) to the webhook in DISCORD_WEBHOOK_URL, and is skipped when that
+variable is empty.
 """
 
 import itertools
@@ -26,11 +26,6 @@ CHANGELOGS = [
         "file": "Resources/Changelog/Wolfgate.yml",
         "heading": "Wolfgate changes",
         "webhook_env": "DISCORD_WEBHOOK_URL",
-    },
-    {
-        "file": "Resources/Changelog/Monolith.yml",
-        "heading": "Upstream Monolith changes",
-        "webhook_env": "DISCORD_WEBHOOK_URL_UPSTREAM",
     },
 ]
 

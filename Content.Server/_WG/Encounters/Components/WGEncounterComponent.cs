@@ -58,6 +58,9 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>A freight run, on its own schedule.</summary>
     public bool Freight;
 
+    /// <summary>The encounter its ships fight as one with, side for side: they take that encounter's battlegroups.</summary>
+    public EntityUid? AlliedTo;
+
     /// <summary>While it runs, its station counts as blockaded.</summary>
     public bool Blockades;
 
@@ -100,6 +103,10 @@ public sealed partial class WGEncounterComponent : Component
     [DataField]
     public float StartRadius;
 
+    /// <summary>The player ship its orders against the nearest player ship go for instead, such as the one an escort was called for.</summary>
+    [DataField]
+    public EntityUid? Prey;
+
     /// <summary>How far from the origin a ship may stray before it is called back; zero for no limit.</summary>
     [DataField]
     public float Leash;
@@ -129,6 +136,9 @@ public sealed partial class WGEncounterComponent : Component
 
     /// <summary>Crewmen of each side each player downed in person, kills and assists.</summary>
     public Dictionary<Robust.Shared.Network.NetUserId, Dictionary<string, int>> Kills = new();
+
+    /// <summary>Players hired to guard its ships, which don't run from a ship with one of them aboard.</summary>
+    public HashSet<Robust.Shared.Network.NetUserId> Guards = new();
 
     /// <summary>Player ships a side has taken as allies for the encounter.</summary>
     public List<(EntityUid Ship, EntityUid Ally)> Allies = new();
@@ -279,9 +289,17 @@ public sealed partial class WGEncounterShipState
     [DataField]
     public bool KnownThreatsOnly;
 
+    /// <summary>Whether its zones only warn a ship lying still.</summary>
+    [DataField]
+    public bool SparesParked;
+
     /// <summary>Whether its zones take on only NPC ships, leaving every player ship alone until it fires.</summary>
     [DataField]
     public bool NpcTargetsOnly;
+
+    /// <summary>Whether it and other encounters' ships leave each other's zones alone: it is there for players.</summary>
+    [DataField]
+    public bool PlayerTargetsOnly;
 
     /// <summary>Companies its zones and hunt leave alone: never warned, fired on or boarded, though a shot at it is still answered.</summary>
     [DataField]
@@ -371,6 +389,9 @@ public sealed partial class WGEncounterShipState
 
     /// <summary>The ship a hunter's raid went aboard.</summary>
     public EntityUid? Boarded;
+
+    /// <summary>The ship its crew have set foot on in this raid; docked with guards still on their way, it is none yet.</summary>
+    public EntityUid? Landed;
 
     /// <summary>When its crew next top up its batteries.</summary>
     public TimeSpan NextPower;

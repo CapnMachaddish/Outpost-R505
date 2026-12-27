@@ -13,7 +13,7 @@ public sealed class KillSignSystem : EntitySystem
         SubscribeLocalEvent<KillSignComponent, ComponentShutdown>(KillSignRemoved);
     }
 
-    private void KillSignRemoved(EntityUid uid, KillSignComponent component, ComponentShutdown args)
+    private void KillSignRemoved(EntityUid uid, KillSignComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;

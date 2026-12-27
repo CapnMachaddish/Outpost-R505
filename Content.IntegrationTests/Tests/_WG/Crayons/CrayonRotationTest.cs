@@ -25,8 +25,8 @@ public sealed class CrayonRotationTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var crayon = entities.SpawnEntity("CrayonRed", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var crayon = entities.SpawnAttachedTo("CrayonRed", map.GridCoords);
             var spot = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
 
             Angle[] Draw()

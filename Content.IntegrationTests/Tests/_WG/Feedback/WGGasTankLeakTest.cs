@@ -49,7 +49,7 @@ public sealed class WGGasTankLeakTest
                     maps.SetTile(world.Ground, grid, index, floor);
                 }
 
-                tank = entMan.SpawnEntity("OxygenTankFilled", new EntityCoordinates(world.Ground, TileCentre(Site)));
+                tank = entMan.SpawnAttachedTo("OxygenTankFilled", new EntityCoordinates(world.Ground, TileCentre(Site)));
             });
             await server.WaitRunTicks(pair.SecondsToTicks(1f));
             await server.WaitPost(() =>

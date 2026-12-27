@@ -3,6 +3,9 @@ using System.Numerics;
 using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Shared._WG.ShipMissiles;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Server._WG.ShipMissiles;
@@ -44,7 +47,10 @@ public sealed partial class WGMissileFlightSystem
         if (targetXform.MapID != xform.MapID)
             return false;
 
-        var targetPos = _transform.GetWorldPosition(targetXform);
+        // For grid targets, use the center of the grid's AABB instead of its origin
+        var targetPos = TryComp<MapGridComponent>(targetUid, out var grid)
+            ? _transform.ToMapCoordinates(new EntityCoordinates(targetUid, grid.LocalAABB.Center)).Position
+            : _transform.GetWorldPosition(targetXform);
         _bodies.TryGetComponent(targetUid, out var targetBody);
         var targetVel = _physics.GetMapLinearVelocity(targetUid, targetBody, targetXform);
 

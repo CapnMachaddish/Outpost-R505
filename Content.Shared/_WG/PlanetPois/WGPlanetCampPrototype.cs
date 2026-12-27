@@ -59,6 +59,14 @@ public sealed partial class WGPlanetCampPrototype : IPrototype
     [DataField]
     public WGCrewSkill Skill = WGCrewSkill.Regular;
 
+    /// <summary>Whether one guard, else one resident, leads the camp: the first aboard, else the first set round it.</summary>
+    [DataField]
+    public bool Leader;
+
+    /// <summary>The skill a guard who leads the camp fights at.</summary>
+    [DataField]
+    public WGCrewSkill LeaderSkill = WGCrewSkill.Elite;
+
     /// <summary>Guards aboard, on the deck.</summary>
     [DataField]
     public int MinDeckGuards = 2;

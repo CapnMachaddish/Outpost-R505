@@ -40,7 +40,7 @@ public sealed class WolfmedShutdownCoreDrainTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(1);
 

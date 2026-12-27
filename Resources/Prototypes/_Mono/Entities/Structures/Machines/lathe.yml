@@ -391,7 +391,13 @@
   - type: Machine
     board: IndustrialPressEconomyElectronicsMachineCircuitboard
   - type: Lathe
-    producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    # WOLFGATE(Lathe) START: the hammer press plays 3.5 dB quieter, a third less loud (#38)
+    # producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    producingSound:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -3.5
+    # WOLFGATE END
     idleState: icon
     runningState: building
     unlitIdleState: electronics
@@ -432,7 +438,13 @@
     board: IndustrialPressEconomyElectronicsMMCMachineCircuitboard
   - type: Lathe
     partRatingMaterialUseMultiplier: 0.9
-    producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    # WOLFGATE(Lathe) START: the hammer press plays 3.5 dB quieter, a third less loud (#38)
+    # producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    producingSound:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -3.5
+    # WOLFGATE END
     idleState: mmc
     runningState: building_mmc
     unlitIdleState: electronics
@@ -475,7 +487,13 @@
   - type: Machine
     board: IndustrialPressEconomyPlatesMachineCircuitboard
   - type: Lathe
-    producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    # WOLFGATE(Lathe) START: the hammer press plays 3.5 dB quieter, a third less loud (#38)
+    # producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    producingSound:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -3.5
+    # WOLFGATE END
     idleState: icon
     runningState: building
     unlitIdleState: plates
@@ -516,7 +534,13 @@
     board: IndustrialPressEconomyPlatesMMCMachineCircuitboard
   - type: Lathe
     partRatingMaterialUseMultiplier: 0.9
-    producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    # WOLFGATE(Lathe) START: the hammer press plays 3.5 dB quieter, a third less loud (#38)
+    # producingSound: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+    producingSound:
+      path: /Audio/_Mono/Structures/Economy/hammerpress.ogg
+      params:
+        volume: -3.5
+    # WOLFGATE END
     idleState: mmc
     runningState: building_mmc
     unlitIdleState: plates

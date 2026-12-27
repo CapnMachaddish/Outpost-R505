@@ -26,10 +26,25 @@
     #   mutationSlots: 8
     - type: Shadekin
       thresholds:
-        0.8: Low
+        0.4: Low # WOLFGATE(RaceShadekin): was 0.8, which one light tube stays under
         5: Annoying
         10: High
         15: Extreme
+    # WOLFGATE(RaceShadekin) START: what every Shadekin does with the dark; the healing is the rate the Dark Healing trait had
+    - type: ShadekinRegeneration
+      healPerSecond: 0.18
+      healTypes:
+      - Blunt
+      - Slash
+      - Piercing
+      - Heat
+      - Shock
+      - Cold
+      - Asphyxiation
+    - type: WGSnuffLamp
+    - type: WGDarkHand
+    - type: WGSunShade
+    # WOLFGATE END
     - type: HumanoidAppearance
       species: Shadekin
     - type: Icon
@@ -62,6 +77,7 @@
       groups:
         Flammable: [Touch]
         Extinguish: [Touch]
+        Acidic: [Touch, Ingestion] # WOLFGATE(Species): the shared list has it, and this one replaces that list
       reactions:
         # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
         - reagents: [Ethanol, Bleach, Spaceacillin]

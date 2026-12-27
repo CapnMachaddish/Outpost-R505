@@ -10,7 +10,7 @@ using Content.Shared.Inventory;
 using Content.Shared.PDA;
 using Content.Shared.Sandbox;
 using Robust.Server.Console;
-using Robust.Server.Placement;
+using Robust.Shared.Placement; // WOLFGATE(EngineCompat)
 using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
@@ -23,7 +23,7 @@ namespace Content.Server.Sandbox
     public sealed partial class SandboxSystem : SharedSandboxSystem
     {
         [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
+        // [Dependency] private IPlacementManager _placementManager = default!; // WOLFGATE(EngineCompat): engine v299 has no IPlacementManager
         [Dependency] private IConGroupController _conGroupController = default!;
         [Dependency] private IServerConsoleHost _host = default!;
         [Dependency] private SharedAccessSystem _access = default!;
@@ -58,37 +58,28 @@ namespace Content.Server.Sandbox
 
             _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
 
-            _placementManager.AllowPlacementFunc = placement =>
-            {
-                if (IsSandboxEnabled)
-                {
-                    return true;
-                }
+            // WOLFGATE(EngineCompat) START: engine v299 replaced AllowPlacementFunc with PlacementRequestAttemptEvent
+            // Mapping mode checks each request's contents before the engine sees it; see WGMappingModeSystem.Placement.
+            SubscribeLocalEvent<PlacementRequestAttemptEvent>(OnPlacementAttempt);
+        }
 
-                var channel = placement.MsgChannel;
-                var player = _playerManager.GetSessionByChannel(channel);
+        private void OnPlacementAttempt(ref PlacementRequestAttemptEvent args)
+        {
+            if (IsSandboxEnabled || _conGroupController.CanAdminPlace(args.Session))
+                return;
 
-                if (_conGroupController.CanAdminPlace(player))
-                {
-                    // WOLFGATE(MappingMode) START: admins who map get the won't-be-saved warning and tile routing too
-                    _wgMapping.WarnPlacement(player, placement);
-                    _wgMapping.RouteAdminPlacement(player, placement);
-                    // WOLFGATE END
-                    return true;
-                }
+            // WOLFGATE(MappingMode): mappers place, erase and lay tiles on their own session's maps
+            if (_wgMapping.AllowPlacement(args.Session, args.Type))
+                return;
 
-                // WOLFGATE(MappingMode): mappers place, erase and lay tiles on their own session's maps
-                if (_wgMapping.AllowPlacement(player, placement))
-                    return true;
-
-                return false;
-            };
+            args.Cancelled = true;
+            // WOLFGATE END
         }
 
         public override void Shutdown()
         {
             base.Shutdown();
-            _placementManager.AllowPlacementFunc = null;
+            // _placementManager.AllowPlacementFunc = null; // WOLFGATE(EngineCompat): engine v299 has no AllowPlacementFunc
             _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
         }
 

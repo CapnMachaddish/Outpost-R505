@@ -69,5 +69,6 @@
     - Biological
   - type: Tag
     tags:
+    - HudSecurity # WOLFGATE: a security HUD for the medsec HUD recipe; the list replaces the parent's tags
     - PetWearable
     

@@ -32,8 +32,8 @@ public sealed class WGDriftRidersTest
             entities.System<WGLatticeSystem>().Setup(map.MapUid);
             transform.SetWorldPosition(map.Grid.Owner, new Vector2(72000f, 0f));
             var at = onShip ? map.GridCoords : new EntityCoordinates(map.MapUid, new Vector2(72100f, 0f));
-            var mech = entities.SpawnEntity("MechRipley", at);
-            pilot = entities.SpawnEntity("MobHuman", at);
+            var mech = entities.SpawnAttachedTo("MechRipley", at);
+            pilot = entities.SpawnAttachedTo("MobHuman", at);
             players.SetAttachedEntity(players.Sessions.Single(), pilot, force: true);
             Assert.That(entities.System<SharedMechSystem>().TryInsert(mech, pilot), Is.True);
 
@@ -68,12 +68,12 @@ public sealed class WGDriftRidersTest
             entities.EnsureComponent<WGDriftComponent>(map.Grid).Drift = 60f;
 
             // The vehicle stands on the ship; its crew sit on its interior map.
-            var vehicle = entities.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var vehicle = entities.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             var interior = entities.System<SharedMapSystem>().CreateMap(out var interiorId);
 #pragma warning disable RA0002 // Link a bare interior map without loading a whole vehicle.
             entities.AddComponent<VehicleInteriorLinkComponent>(interior).Vehicle = vehicle;
 #pragma warning restore RA0002
-            crew = entities.SpawnEntity("MobHuman", new MapCoordinates(Vector2.Zero, interiorId));
+            crew = entities.Spawn("MobHuman", new MapCoordinates(Vector2.Zero, interiorId));
             players.SetAttachedEntity(players.Sessions.Single(), crew, force: true);
         });
 

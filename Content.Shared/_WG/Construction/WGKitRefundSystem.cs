@@ -35,7 +35,7 @@ public sealed partial class WGKitRefundSystem : EntitySystem
         var coords = Transform(uid).Coordinates;
         foreach (var kit in comp.Kits)
         {
-            Spawn(kit, coords);
+            SpawnAttachedTo(kit, coords);
         }
 
         comp.Kits.Clear();

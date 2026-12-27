@@ -34,7 +34,7 @@ public sealed class WGShipShieldCostTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var mover = entities.System<MoverController>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             var cost = entities.GetComponent<WGShipShieldCostComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
@@ -94,12 +94,12 @@ public sealed class WGShipShieldCostTest
         var wait = 0f;
         await pair.Server.WaitAssertion(() =>
         {
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(emitterUid);
             power.Powered = true;
-            gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            user = entities.SpawnEntity(null, map.GridCoords);
+            gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            user = entities.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(entities.HasComponent<FireControllableComponent>(gun), Is.True);
             Assert.That(entities.GetComponent<TransformComponent>(gun).GridUid, Is.EqualTo(grid));
 
@@ -160,7 +160,7 @@ public sealed class WGShipShieldCostTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -185,7 +185,7 @@ public sealed class WGShipShieldCostTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGenerator", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGenerator", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             var cost = entities.GetComponent<WGShipShieldCostComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
@@ -196,8 +196,8 @@ public sealed class WGShipShieldCostTest
             foreach (var id in new[] { "ShieldGeneratorSmall", "ShieldGeneratorMedium", "ShieldGeneratorTSFCapital", "WGShieldGeneratorDeflector" })
             {
                 var other = prototypes.Index<EntityPrototype>(id);
-                Assert.That(other.TryGetComponent<WGShipShieldCostComponent>(out var otherCost, entities.ComponentFactory), Is.True);
-                Assert.That(other.TryGetComponent<ShipShieldEmitterComponent>(out var otherEmitter, entities.ComponentFactory), Is.True);
+                Assert.That(other.TryComp<WGShipShieldCostComponent>(out var otherCost, entities.ComponentFactory), Is.True);
+                Assert.That(other.TryComp<ShipShieldEmitterComponent>(out var otherEmitter, entities.ComponentFactory), Is.True);
                 Assert.That(otherCost!.GunLockout, Is.Null, $"{id}'s guns stay locked through its whole overload.");
                 Assert.That(emitter.DamageOverloadTimePunishment, Is.LessThan(otherEmitter!.DamageOverloadTimePunishment),
                     $"The Titan's field comes back sooner than {id}'s.");
@@ -237,7 +237,7 @@ public sealed class WGShipShieldCostTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("WGShieldGeneratorDeflector", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("WGShieldGeneratorDeflector", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);

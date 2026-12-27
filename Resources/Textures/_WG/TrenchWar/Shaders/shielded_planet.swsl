@@ -1,0 +1,483 @@
+light_mode unshaded;
+
+// A rocky world at war under a shield (Vallum), over rocky_planet.swsl (_WG/Rests): the front seen through a break in
+// the storm, artillery and flares along it, lightning, and the shield's lattice at the limb and where it is struck.
+
+#include "/Textures/_FarHorizons/Shaders/shader_utils.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_rings.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_utils.swsl" // Majority of uniforms come from here
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_atmosphere.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_liquids.swsl" 
+
+// Custom data
+uniform highp float terrainScale;
+uniform highp float roughness;
+uniform highp float macroFrequency;
+uniform highp float macroAmplitude;
+uniform highp float ridgeFrequency;
+uniform highp float ridgeAmplitude;
+uniform highp float detailFrequency;
+uniform highp float detailAmplitude;
+
+// The rocky planet's closer look: cloud swirl and relief, the sun on the sea, starlight on the night side, twilight
+uniform highp float cloudSwirl;
+uniform highp float cloudRelief;
+uniform highp float glint;
+uniform highp float starlight;
+uniform highp float twilight;
+// How much cloud there is at the least: the storm has thin places but no holes
+uniform highp float overcast;
+
+// The shield: how far out it stands (in planet radii), how many cells span it, how bright it is
+uniform highp float shieldScale;
+uniform highp float shieldCells;
+uniform highp float shieldStrength;
+// The battle: how bright the fires along the front glow, how bright the shellfire is, how often the batteries fire
+// (1 is one salvo in each stretch of front every half minute to a minute; lower is sparser), and the lightning
+uniform highp float frontGlow;
+uniform highp float shellBursts;
+uniform highp float battlePace;
+uniform highp float stormFlash;
+
+const highp vec3 SHIELD_COLOR = vec3(0.42, 0.70, 1.0);
+const highp vec3 SHIELD_BRIGHT = vec3(0.86, 0.95, 1.0);
+const highp vec3 EMBER_COLOR = vec3(0.95, 0.27, 0.06);
+const highp vec3 FLARE_COLOR = vec3(0.80, 1.0, 0.86);
+// Stretches of front to a radian, for the batteries and for the flares
+const highp float SECTORS = 5.5;
+const highp float FLARE_SECTORS = 3.5;
+// Seconds a shell is in the air
+const highp float FLIGHT = 2.4;
+
+highp float hash1(highp vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+// The front, on the ground in radians (x along the equator, y toward the pole): where it runs and how it slopes.
+highp float frontAt(highp float x) {
+    return 0.0667 + 0.1467 * sin(x * 1.84) + 0.0467 * sin(x * 5.68) + 0.014 * sin(x * 13.1 + 1.0);
+}
+
+highp float frontSlope(highp float x) {
+    return 0.27 * cos(x * 1.84) + 0.265 * cos(x * 5.68) + 0.183 * cos(x * 13.1 + 1.0);
+}
+
+// A spot beside the front: so far along it, so far to the north of it.
+highp vec2 besideFront(highp float x, highp float across) {
+    highp float slope = frontSlope(x);
+    return vec2(x, frontAt(x)) + across * vec2(-slope, 1.0) / sqrt(1.0 + slope * slope);
+}
+
+// How hot a stretch of front is, 0 quiet to 1 a bombardment: it moves along the line over minutes.
+highp float sectorHeat(highp float x, highp float time) {
+    return smoothstep(0.0, 0.3, fbm(vec2(x * 2.1 + 11.0, time * 0.014)));
+}
+
+// The batteries: each stretch of front fires a salvo now and then; shells land in turn, burn down and leave smoke.
+// Returns the light in rgb and the smoke in a.
+highp vec4 shellfire(highp vec2 ground) {
+    highp vec3 light = vec3(0.0);
+    highp float smoke = 0.0;
+    highp float here = floor(ground.x * SECTORS);
+    for (highp int j = -1; j <= 1; j++) {
+        highp float sector = here + float(j);
+        highp float seed = hash1(vec2(sector, 7.3));
+        highp float period = mix(28.0, 66.0, seed) / max(battlePace, 0.05);
+        highp float t = TIME / period + seed * 13.0;
+        highp float salvo = floor(t);
+        highp float life = fract(t) * period;
+        highp float rollA = hash1(vec2(sector, salvo) + 3.1);
+        highp float rollB = hash1(vec2(sector, salvo) * 1.37 + 9.2);
+        highp float rollC = hash1(vec2(salvo, sector) + 5.5);
+        highp float along = (sector + 0.2 + 0.6 * rollA) / SECTORS;
+        // Hot stretches fire most times their turn comes; quiet ones seldom.
+        highp float fires = step(0.45, sectorHeat(along, TIME - life) + 0.3 * rollB);
+        highp float side = rollC > 0.5 ? 1.0 : -1.0;
+        highp float ending = smoothstep(period, period - 5.0, life);
+        highp vec2 battery = besideFront(along + 0.06 * (rollB - 0.5), side * 0.17);
+
+        for (highp int k = 0; k < 3; k++) {
+            highp float shell = float(k);
+            highp float fired = life - shell * 1.1 - 0.4 * hash1(vec2(sector + shell, salvo));
+            highp float gun = length(ground - battery - vec2(0.012 * shell, 0.0));
+            light += vec3(1.0, 0.86, 0.6) * step(0.0, fired) * exp(-max(fired, 0.0) * 7.0)
+                * (exp(-gun * gun * 6000.0) * 1.6 + exp(-gun * gun * 500.0) * 0.25) * fires;
+
+            highp float age = fired - FLIGHT;
+            highp float landed = step(0.0, age);
+            age = max(age, 0.0);
+            highp vec2 target = besideFront(along + (shell - 1.0) * 0.032, -side * (0.03 + 0.05 * rollB))
+                + 0.012 * hash(vec2(sector + shell * 3.0, salvo));
+            highp float d = length(ground - target);
+            highp float flash = exp(-age * 6.0) * exp(-d * d * 1100.0) * 2.0;
+            highp float radius = 0.010 + 0.028 * (1.0 - exp(-age * 1.1));
+            highp float fireball = smoothstep(radius, radius * 0.35, d) * exp(-age * 0.5) * 1.3;
+            highp float glow = exp(-d * d * 140.0) * exp(-age * 0.7) * 0.4;
+            highp vec3 heat = mix(vec3(1.0, 0.93, 0.74), vec3(1.0, 0.42, 0.10), smoothstep(0.0, 1.5, age));
+            heat = mix(heat, vec3(0.75, 0.14, 0.04), smoothstep(1.5, 5.0, age));
+            light += (vec3(1.0, 0.95, 0.85) * flash + heat * (fireball + glow)) * landed * fires * ending;
+
+            highp float drifted = length(ground - target - vec2(0.0016, 0.0006) * age);
+            highp float pall = 0.03 + 0.05 * (1.0 - exp(-age * 0.12));
+            smoke += smoothstep(pall, pall * 0.3, drifted) * smoothstep(0.3, 3.0, age) * exp(-age / 12.0)
+                * landed * fires * ending;
+        }
+    }
+    return vec4(light, clamp(smoke, 0.0, 1.0));
+}
+
+// Flares: over a stretch of no man's land a light goes up now and then, hangs for some seconds and gutters out.
+highp float flares(highp vec2 ground) {
+    highp float light = 0.0;
+    highp float here = floor(ground.x * FLARE_SECTORS);
+    for (highp int j = -1; j <= 1; j++) {
+        highp float sector = here + float(j);
+        highp float seed = hash1(vec2(sector, 23.9));
+        highp float period = mix(45.0, 100.0, seed) / max(battlePace, 0.05);
+        highp float t = TIME / period + seed * 5.0;
+        highp float turn = floor(t);
+        highp float life = fract(t) * period;
+        highp float goes = step(0.45, hash1(vec2(sector, turn) + 1.9));
+        highp float along = (sector + 0.15 + 0.7 * hash1(vec2(turn, sector) + 4.4)) / FLARE_SECTORS;
+        highp vec2 spot = besideFront(along, 0.012 * (hash1(vec2(sector, turn) * 2.1) - 0.5)) + vec2(0.0012, 0.0005) * life;
+        highp float d = length(ground - spot);
+        highp float burn = smoothstep(0.0, 0.6, life) * (1.0 - smoothstep(6.0, 9.0, life)) * (0.86 + 0.14 * sin(life * 23.0));
+        light += (exp(-d * d * 12000.0) * 1.5 + exp(-d * d * 200.0) * 0.2) * burn * goes;
+    }
+    return light;
+}
+
+// Where something strikes the shield a ripple runs outward over it: a bright front and a fading wake. One strike at
+// a time in each patch of the lattice, at a spot of its own, and not often.
+highp float shieldRipple(highp vec2 shieldUV) {
+    highp vec2 grid = shieldUV / 5.0;
+    highp vec2 patchId = floor(grid);
+    highp vec2 local = fract(grid) - 0.5;
+    highp float seed = hash1(patchId + 41.0);
+    highp float period = mix(14.0, 30.0, seed);
+    highp float t = TIME / period + seed * 9.0;
+    highp float beat = floor(t);
+    highp float life = fract(t) * period;
+    highp float struck = step(0.5, hash1(patchId + beat * 0.57));
+    highp float age = clamp(life / 5.0, 0.0, 1.0);
+    highp float d = length(local - 0.12 * hash(patchId + beat * 2.3));
+    highp float radius = age * 0.34;
+    highp float front = exp(-pow((d - radius) * 22.0, 2.0)) * (1.0 - age);
+    highp float wake = smoothstep(radius, 0.0, d) * (1.0 - age) * (1.0 - age) * 0.3;
+    return (front + wake) * struck * step(life, 5.0);
+}
+
+// Distance to the nearest edge of a hexagonal lattice (0 on an edge, 0.5 at a cell's middle), and the cell's id.
+highp vec3 hexLattice(highp vec2 p) {
+    const highp vec2 s = vec2(1.0, 1.7320508);
+    highp vec4 centres = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5;
+    highp vec4 local = vec4(p - centres.xy * s, p - (centres.zw + 0.5) * s);
+    highp float first = step(dot(local.xy, local.xy), dot(local.zw, local.zw));
+    highp vec2 q = abs(mix(local.zw, local.xy, first));
+    highp vec2 id = mix(centres.zw + 0.5, centres.xy, first);
+    return vec3(0.5 - max(dot(q, s * 0.5), q.x), id);
+}
+
+highp vec2 getTerrainUV(highp vec2 sphereCoord) {
+    highp float r2 = dot(sphereCoord, sphereCoord);
+    highp float z = sqrt(max(0.0, 1.0 - r2));
+
+    highp float c = cos(rotationAngle);
+    highp float s = sin(rotationAngle);
+    highp vec2 surfaceCoord = mat2(c, -s, s, c) * sphereCoord;
+
+    highp float longitude = atan(surfaceCoord.x, max(z, 0.001)); 
+    highp float latitude = asin(clamp(surfaceCoord.y, -0.999, 0.999));
+
+    highp float pitchScale = 1.0 + sin(axialPitch) * 0.8;
+    highp float latitudeCurve = mix(latitude, latitude * pitchScale, 1.0 - z);
+
+    return vec2(longitude * 0.8 + TIME * rotationSpeed, latitudeCurve * 1.5);
+}
+
+highp float getElevation(highp vec2 uv) {
+    highp vec2 scaledUV = (uv + planetPos / 1000.0) * terrainScale;
+
+    highp float macro = (fbm(scaledUV * macroFrequency) + 0.5) * macroAmplitude;
+
+    highp float rNoise = fbm(scaledUV * ridgeFrequency);
+    highp float ridges = 1.0 - abs(rNoise * 2.0 - 1.0);
+    ridges = pow(ridges, 3.0);
+    highp float mountainLayer = ridges * ridgeAmplitude;
+
+    highp float detail = (fbm(scaledUV * detailFrequency) - 0.5) * detailAmplitude
+        + (fbm(scaledUV * detailFrequency * 2.9 + 3.1) - 0.5) * detailAmplitude * 0.45;
+
+    highp float finalHeight = macro + (mountainLayer * smoothstep(0.1, 0.6, macro)) + detail;
+
+    return clamp(finalHeight, 0.0, 1.0);
+}
+
+void fragment() {
+    highp vec2 offset;
+    highp float dist;
+    highp float coreRadius;
+    calculatePlanetParallax(UV, offset, dist, coreRadius);
+
+    // setup lighting
+    highp vec2 lightDir2D;
+    highp vec3 lightDir3D;
+    highp vec3 incomingLight;
+    calculateLightingSetup(lightDir2D, lightDir3D, incomingLight);
+
+    highp vec4 finalComposite = vec4(0.0);
+    highp vec4 bgRing = vec4(0.0);
+
+    // background rings
+    if (hasRings) {
+        bgRing = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, false, false
+        );
+    }
+
+    // atmosphere
+    if (hasAtmosphere && dist > coreRadius) {
+        highp vec2 sphereCoord = offset / coreRadius;
+        highp vec4 halo = renderAtmosphereHalo(
+            sphereCoord, dist / coreRadius, lightDir3D, incomingLight,
+            atmosphereColor, atmosphereThickness, atmosphereDensity, 
+            atmosphereHeightFalloff, atmosphereSunScattering
+        );
+
+        finalComposite = compositeOver(bgRing, halo);
+    } else if (hasRings) {
+        finalComposite = bgRing;
+    }
+
+    // planet surface
+    if (dist <= coreRadius) {
+        highp vec2 sphereCoord = offset / coreRadius;
+        highp float r2 = dot(sphereCoord, sphereCoord);
+        highp float z = sqrt(max(0.0, 1.0 - r2));
+        
+        highp vec3 baseNormal = vec3(sphereCoord, z);
+        highp vec3 viewDir = vec3(0.0, 0.0, 1.0);
+
+        highp vec2 uv = getTerrainUV(sphereCoord);
+
+        // The front: how far this ground is from it (north of it is positive) and how hot its stretch is.
+        highp vec2 ground = uv * vec2(1.25, 0.6667);
+        highp float frontSide = (ground.y - frontAt(ground.x)) / sqrt(1.0 + frontSlope(ground.x) * frontSlope(ground.x));
+        highp float frontDist = abs(frontSide);
+        highp float heat = sectorHeat(ground.x, TIME);
+        highp float ragged = fbm(ground * 46.0);
+        highp vec4 fire = shellfire(ground);
+
+        highp float rawH = getElevation(uv);
+        highp float riverVal = getRiverMask(uv);
+        highp float carvedH = mix(rawH, min(rawH, liquidLevel - 0.02), riverVal);
+
+        highp float eps = 0.005;
+        
+        highp vec2 rightCoord = sphereCoord + vec2(eps, 0.0);
+        if(length(rightCoord) >= 1.0) rightCoord = normalize(rightCoord) * 0.99;
+        highp vec2 uvRight = getTerrainUV(rightCoord);
+        highp float hRight = mix(getElevation(uvRight), min(getElevation(uvRight), liquidLevel - 0.02), getRiverMask(uvRight));
+
+        highp vec2 upCoord = sphereCoord + vec2(0.0, eps);
+        if(length(upCoord) >= 1.0) upCoord = normalize(upCoord) * 0.99;
+        highp vec2 uvUp = getTerrainUV(upCoord);
+        highp float hUp = mix(getElevation(uvUp), min(getElevation(uvUp), liquidLevel - 0.02), getRiverMask(uvUp));
+
+        highp float dx = clamp((hRight - carvedH) * roughness, -0.75, 0.75);
+        highp float dy = clamp((hUp - carvedH) * roughness, -0.75, 0.75);
+        
+        highp vec3 terrainNormal = baseNormal;
+        terrainNormal.x -= dx;
+        terrainNormal.y -= dy;
+        terrainNormal = normalize(terrainNormal);
+
+        highp float liquidMask = smoothstep(liquidLevel + 0.005, liquidLevel - 0.005, carvedH);
+        highp vec3 finalNormal = mix(terrainNormal, baseNormal, liquidMask);
+
+        highp float NdotL = dot(terrainNormal, lightDir3D); 
+        
+        highp float slopeShadow = smoothstep(-shadowSoftness - 0.2, shadowSoftness + 0.3, NdotL);
+        highp float baseNdotL = dot(baseNormal, lightDir3D);
+        highp float terminatorMask = smoothstep(-shadowSoftness - 0.05, shadowSoftness + 0.05, baseNdotL);
+        highp float shadowFactor = slopeShadow * terminatorMask;
+
+        highp float slope = 1.0 - clamp(dot(terrainNormal, baseNormal), 0.0, 1.0);
+        slope = smoothstep(0.01, 0.2, slope);
+
+        highp float mineralNoise = (fbm(uv * 2.5) - 0.5) * 0.35;
+        highp float paletteIndex = carvedH + mineralNoise;
+        paletteIndex = mix(paletteIndex, 0.0, slope * 0.9);
+        paletteIndex = clamp(paletteIndex, 0.0, 1.0) * 0.75;
+
+        highp vec3 landColor = samplePlanetPalette(paletteIndex);
+        highp vec3 capColor = samplePlanetPalette(polarCapColor);
+        landColor = applyPolarCaps(landColor, capColor, sphereCoord, z, carvedH);
+        landColor *= mix(0.7, 1.0, 1.0 - slope);
+        // Mottled: no stretch of land is one flat colour.
+        landColor *= 0.84 + 0.32 * fbm(uv * 13.0) + 0.14 * fbm(uv * 31.0);
+
+        landColor = applyColorShifts(
+            landColor, hueShift, saturationShift, 
+            hueShiftMultiplier, saturationShiftMultiplier
+        );
+
+        highp float limbDarkening = pow(z, 0.5);
+        highp vec3 ambientLight = vec3(0.03, 0.03, 0.05);
+        highp vec3 litLand = (landColor * limbDarkening) * mix(ambientLight, incomingLight, shadowFactor);
+
+        highp float rim = 1.0 - z;
+        highp float rimLightMask = smoothstep(-0.2, 0.5, baseNdotL); 
+        highp float rimGlow = pow(rim, 4.0) * rimLightMask * rimGlowStrength;
+        litLand += color3 * rimGlow * incomingLight;
+
+        highp float liquidDepth = clamp((liquidLevel - carvedH) / max(0.01, liquidLevel), 0.0, 1.0);
+        highp vec3 litLiquid = shadeLiquid(
+            liquidDepth, finalNormal, viewDir, 
+            lightDir3D, incomingLight, shadowFactor
+        );
+
+        // The sun on the sea: a bright road toward the star, broken by the swell. Not on magma, which lights itself.
+        if (!isLiquidEmissive) {
+            highp vec3 halfway = normalize(lightDir3D + viewDir);
+            highp float swell = 0.8 + 0.4 * fbm(uv * 34.0 + TIME * 0.05);
+            litLiquid += incomingLight * pow(max(dot(baseNormal, halfway), 0.0), 80.0) * swell * glint * shadowFactor;
+        }
+
+        highp vec3 litColor = mix(litLand, litLiquid, liquidMask);
+
+        // The scar: ground and floodwater alike burnt and churned for a way either side of the front, black in no
+        // man's land, with a trench line thrown up pale along each edge of it.
+        highp vec3 frontLight = limbDarkening * mix(ambientLight, incomingLight, terminatorMask);
+        highp float scar = smoothstep(0.13, 0.03, frontDist + ragged * 0.02);
+        litColor = mix(litColor, vec3(0.085, 0.068, 0.052) * frontLight, scar * 0.7);
+        litColor = mix(litColor, vec3(0.022, 0.018, 0.016) * frontLight, smoothstep(0.03, 0.018, frontDist));
+        // Neither line is straight or whole: each stands off no man's land by a width of its own, runs in traverses,
+        // is dug deeper in some stretches than others, and has a support line behind it joined by saps.
+        highp float bank = step(0.0, frontSide) * 7.0 + 2.0;
+        highp float standoff = 0.036 + 0.009 * fbm(vec2(ground.x * 9.0, bank));
+        highp float traverse = 0.0045 * (abs(fract(ground.x * 60.0 + bank) - 0.5) - 0.25);
+        highp float dug = 0.55 + 0.45 * smoothstep(-0.25, 0.15, fbm(vec2(ground.x * 23.0, bank + 3.0)));
+        highp float trench = exp(-pow((frontDist - standoff - traverse) / 0.006, 2.0)) * dug;
+        highp float support = exp(-pow((frontDist - standoff - 0.021 + traverse) / 0.005, 2.0))
+            * smoothstep(-0.1, 0.2, fbm(vec2(ground.x * 17.0, bank + 9.0))) * 0.5;
+        highp float sap = step(abs(fract(ground.x * 21.0 + bank * 0.37) - 0.5), 0.045)
+            * step(standoff, frontDist) * step(frontDist, standoff + 0.021) * 0.4;
+        litColor = mix(litColor, vec3(0.66, 0.60, 0.47) * frontLight, clamp(trench + support + sap, 0.0, 1.0) * 0.9);
+
+        if (hasAtmosphere) {
+            highp float cloudShadow = calculateCloudShadow(sphereCoord, z, lightDir3D);
+            // No cloud stands over the lane torn along the front, so none shades it.
+            litColor *= mix(cloudShadow, 1.0, smoothstep(0.09, 0.06, frontDist));
+
+            // Clouds: the stock layer's cover, swirled by a slow field so fronts curl instead of lying in blots, with
+            // fine cells in it, and lit in relief: bright on the side toward the star, shaded on the side away.
+            highp vec2 cloudUV = getCloudUV(sphereCoord, z);
+            highp vec2 swirl = vec2(fbm(cloudUV * 1.4 + vec2(TIME * 0.004, 2.0)), fbm(cloudUV * 1.4 + vec2(7.1, TIME * 0.003))) - 0.25;
+            highp vec2 swirledUV = cloudUV + swirl * cloudSwirl;
+            highp float cover = getCloudDensity(swirledUV);
+            cover = smoothstep(0.08, 0.7, cover) * (0.78 + 0.5 * fbm(swirledUV * 11.0));
+            highp float towardStar = getCloudDensity(swirledUV + lightDir3D.xy * 0.035);
+            highp float relief = clamp((cover - towardStar) * cloudRelief, -0.5, 0.5);
+            highp float cloudLight = smoothstep(-0.15, 0.35, baseNdotL);
+            highp vec3 cloudLit = cloudColor * (1.0 + relief) * mix(vec3(0.012, 0.014, 0.03), incomingLight, cloudLight);
+            highp float cloudAlpha = clamp(cover, 0.0, 1.0) * smoothstep(0.0, 0.2, z);
+            // The storm is torn open in a lane along the front, and stained with smoke for a way either side of it.
+            cloudAlpha = max(cloudAlpha, overcast * smoothstep(0.0, 0.2, z));
+            highp float tear = smoothstep(0.08, 0.06, frontDist + ragged * 0.02);
+            cloudAlpha *= 1.0 - 0.94 * tear;
+            highp float stain = smoothstep(0.17, 0.05, frontDist + ragged * 0.04) * (0.2 + 0.45 * heat);
+            stain = clamp(stain + fire.a * 0.9, 0.0, 1.0);
+            cloudLit = mix(cloudLit, cloudLit * vec3(0.34, 0.29, 0.25), stain);
+            cloudAlpha = max(cloudAlpha, fire.a * 0.75 * smoothstep(0.0, 0.2, z));
+            litColor = mix(litColor, cloudLit, cloudAlpha);
+
+            litColor = applySurfaceAtmosphere(
+                litColor, z, carvedH, lightDir3D, incomingLight,
+                baseNormal, atmosphereColor, atmosphereDensity, atmosphereSunScattering
+            );
+            // Twilight: a warm line where day gives out, thickest at the limb.
+            highp float dusk = exp(-pow(baseNdotL * 10.0 + 0.5, 2.0));
+            litColor += vec3(1.0, 0.5, 0.26) * incomingLight * dusk * twilight * (0.35 + 0.65 * (1.0 - z));
+        }
+
+        // The battle's own light, seen best on the night side: fires burning low along the hot stretches, rifle and
+        // machine-gun fire winking on the two lines there, the batteries and their shells, and the flares.
+        highp float night = 1.0 - smoothstep(-0.1, 0.5, baseNdotL);
+        highp float seen = mix(0.6, 1.0, night) * smoothstep(0.0, 0.3, z);
+        highp float smoulder = fbm(ground * 70.0 + vec2(0.0, TIME * 0.08)) + 0.5;
+        highp float embers = exp(-pow(frontDist / 0.016, 2.0)) * (0.025 + heat * (0.14 + 0.5 * smoulder))
+            + exp(-pow(frontDist / 0.07, 2.0)) * heat * 0.07;
+        highp vec2 rifle = vec2(floor(ground.x * 120.0), step(0.0, frontSide));
+        highp float volley = TIME * 1.3 + hash1(rifle) * 7.0;
+        highp float wink = step(0.9, hash1(rifle + floor(volley) * 0.61)) * pow(sin(fract(volley) * 3.14159), 2.0);
+        highp float smallArms = wink * heat * exp(-pow((frontDist - 0.036) / 0.008, 2.0)) * 0.6;
+        litColor += EMBER_COLOR * (embers + smallArms) * frontGlow * seen;
+        litColor += fire.rgb * shellBursts * seen;
+        litColor += FLARE_COLOR * flares(ground) * shellBursts * mix(0.25, 1.0, night) * smoothstep(0.0, 0.3, z);
+
+        // Lightning: a storm cell lights for a moment, here and there.
+        highp vec2 stormCell = floor(uv * 5.0);
+        highp float stormBeat = floor(TIME * 1.5);
+        highp float strike = step(0.975, hash1(stormCell + stormBeat * 1.7));
+        highp float stormShape = smoothstep(0.22, 0.0, length(fract(uv * 5.0) - 0.5 + 0.25 * hash(stormCell)));
+        litColor += vec3(0.75, 0.82, 1.0) * strike * stormShape * stormFlash * fract(TIME * 1.5 + 0.3) * smoothstep(0.0, 0.3, z);
+
+        finalComposite.rgb = mix(finalComposite.rgb, litColor, 1.0 - finalComposite.a * 0.0);
+        finalComposite.a = 1.0;
+    }
+
+    // The shield: a lattice on a sphere a little larger than the world. Face on it can hardly be seen; it shows at the
+    // limb, where charge drifts over it, where a slow band of light crosses it, and in rings wherever it is struck.
+    highp float shieldRadius = coreRadius * shieldScale;
+    if (dist <= shieldRadius) {
+        highp vec2 shieldCoord = offset / shieldRadius;
+        highp float sr2 = dot(shieldCoord, shieldCoord);
+        highp float sz = sqrt(max(0.0, 1.0 - sr2));
+        highp float lon = atan(shieldCoord.x, max(sz, 0.001));
+        highp float lat = asin(clamp(shieldCoord.y, -0.999, 0.999));
+        highp vec2 shieldUV = vec2(lon * 0.8 - TIME * rotationSpeed * 0.5, lat * 1.5) * shieldCells;
+        highp vec3 lattice = hexLattice(shieldUV);
+
+        highp float line = 1.0 - smoothstep(0.0, 0.035, lattice.x);
+        highp float bloom = 1.0 - smoothstep(0.0, 0.2, lattice.x);
+        highp float fresnel = pow(1.0 - sz, 3.0);
+        highp float charge = smoothstep(0.05, 0.4, fbm(shieldUV * 0.14 + vec2(TIME * 0.03, -TIME * 0.02)));
+        highp float band = pow(0.5 + 0.5 * sin(lat * 3.0 + lon * 0.7 - TIME * 0.12), 14.0);
+        highp float ripple = shieldRipple(shieldUV);
+        highp float rim = smoothstep(0.03, 0.0, abs(sqrt(sr2) - 0.978));
+        highp float edgeFade = smoothstep(0.0, 0.1, sz);
+
+        highp float glow = line * (0.012 + 0.5 * fresnel + 0.10 * charge + 0.4 * band + 1.4 * ripple)
+            + bloom * (0.05 * fresnel + 0.03 * band + 0.35 * ripple)
+            + fresnel * 0.16;
+        glow = glow * edgeFade + rim * 0.3;
+        glow *= shieldStrength;
+        highp vec3 shieldLight = mix(SHIELD_COLOR, SHIELD_BRIGHT, clamp(ripple * 1.5 + band * 0.4 + fresnel * 0.3, 0.0, 1.0)) * glow;
+        highp float shieldAlpha = clamp(glow, 0.0, 1.0);
+
+        finalComposite.rgb = finalComposite.rgb * (1.0 - shieldAlpha * 0.2) + shieldLight;
+        finalComposite.a = max(finalComposite.a, shieldAlpha);
+    }
+
+    // foreground rings
+    if (hasRings) {
+        highp vec4 fgRing = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, true, false
+        );
+
+        finalComposite = compositeOver(finalComposite, fgRing);
+    }
+
+    if (finalComposite.a <= 0.001) {
+        discard;
+    }
+
+    COLOR = finalComposite;
+}

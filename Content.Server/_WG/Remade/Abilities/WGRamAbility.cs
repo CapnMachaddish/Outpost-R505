@@ -95,6 +95,8 @@ public sealed partial class WGRamAbility : WGAbility
         Needs.Add(WGRemadeLimbStat.Leap);
     }
 
+    public override bool TargetsChassis => true;
+
     public override float SpeedModifier => _phase switch
     {
         Phase.WindUp => 0f,
@@ -135,6 +137,14 @@ public sealed partial class WGRamAbility : WGAbility
         }
 
         _ramp += frameTime;
+        if (ctx.System.IsChassis(_target) && ctx.System.CanSee(ctx.Owner, _target, HitRange))
+        {
+            ctx.System.RamChassis(ctx.Owner, _target);
+            ctx.System.Play(_target, SmashSound);
+            Smashed++;
+            return false;
+        }
+
         var heading = ctx.System.Elite.Heading(ctx.Owner, ctx.System.Toward(ctx.Owner, _target));
         var smashed = ctx.System.Elite.Smash(ctx.Owner, heading, SmashReach, 60f, StructureDamage);
         if (smashed > 0)

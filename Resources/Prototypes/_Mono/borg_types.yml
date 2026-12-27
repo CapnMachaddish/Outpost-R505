@@ -12,7 +12,8 @@
   - BorgModulePDVStandardWeapon
   - BorgModuleJetpack
   - BorgModuleTool
-  - BorgModuleGPS
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   inventoryTemplateId: borgShort
   spriteBodyState: assault
   spriteHasMindState: assault_l
@@ -33,8 +34,10 @@
   defaultModules:
   - BorgModulePDVStandardWeapon
   - BorgModuleJetpack
-  - BorgModuleGPS
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -65,8 +68,9 @@
   defaultModules:
   - BorgModulePDVStandardWeapon
   - BorgModuleJetpack
-  - BorgModuleGPS
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleTreatment
   - BorgModuleSurgery
   # - BorgModuleDefibrillator # WOLFGATE(Cyborgs): the treatment module carries the defibrillator
@@ -96,7 +100,8 @@
   - BorgModuleTSFStandardWeapon
   - BorgModuleJetpack
   - BorgModuleTool
-  - BorgModuleGPS
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   inventoryTemplateId: borgShort
   spriteBodyState: assault
   spriteHasMindState: assault_l
@@ -117,8 +122,10 @@
   defaultModules:
   - BorgModuleTSFStandardWeapon
   - BorgModuleJetpack
-  - BorgModuleGPS
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
+  - WGBorgModuleMunitions # WOLFGATE(Cyborgs)
   - BorgModuleConstruction
   - BorgModuleRCD
   - BorgModuleCable
@@ -149,8 +156,9 @@
   defaultModules:
   - BorgModuleTSFStandardWeapon
   - BorgModuleJetpack
-  - BorgModuleGPS
+  # - BorgModuleGPS # WOLFGATE(Cyborgs): the jetpack module carries its items
   - BorgModuleTool
+  - WGBorgModuleGripper # WOLFGATE(Cyborgs)
   - BorgModuleTreatment
   - BorgModuleSurgery
   # - BorgModuleDefibrillator # WOLFGATE(Cyborgs): the treatment module carries the defibrillator

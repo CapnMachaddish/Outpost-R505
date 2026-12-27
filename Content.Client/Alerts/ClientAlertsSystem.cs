@@ -89,9 +89,9 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
         SyncAlerts?.Invoke(this, component.Alerts);
     }
 
-    protected override void HandleComponentShutdown(EntityUid uid, AlertsComponent component, ComponentShutdown args)
+    protected override void HandleComponentShutdown(EntityUid uid, AlertsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
-        base.HandleComponentShutdown(uid, component, args);
+        base.HandleComponentShutdown(uid, component, ref args); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
 
         if (_playerManager.LocalEntity != uid)
             return;

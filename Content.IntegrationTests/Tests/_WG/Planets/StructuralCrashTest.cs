@@ -122,9 +122,9 @@ public sealed class StructuralCrashTest
             var maps = server.System<SharedMapSystem>();
             var tiles = maps.GetAllTiles(hull, grid);
             while (tiles.MoveNext(out _)) originalTiles++;
-            var standing = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, new Vector2(2.5f, 2.5f)));
-            var seated = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
-            var chair = em.SpawnEntity("Chair", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
+            var standing = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, new Vector2(2.5f, 2.5f)));
+            var seated = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
+            var chair = em.SpawnAttachedTo("Chair", new EntityCoordinates(hull, new Vector2(3.5f, 2.5f)));
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(seated, seated, chair), Is.True);
             server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(3f, 0));
             var flight = server.System<WGFlightSystem>();
@@ -337,7 +337,7 @@ public sealed class StructuralCrashTest
             // A gyroscope on every tile puts one under each burst.
             for (var x = 0; x < 15; x++)
             for (var y = 0; y < 15; y++)
-                gyroscopes.Add(em.SpawnEntity("Gyroscope", new EntityCoordinates(hull, x + 0.5f, y + 0.5f)));
+                gyroscopes.Add(em.SpawnAttachedTo("Gyroscope", new EntityCoordinates(hull, x + 0.5f, y + 0.5f)));
             gyroscopeIsHazard = flight.IsCrashHazard(gyroscopes[0]);
         });
         await server.WaitRunTicks(1);

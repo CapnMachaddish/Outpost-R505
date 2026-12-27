@@ -11,7 +11,8 @@ structure, and the same thing done for them when they are stuck for good.
   the side they were mostly on. A tile behind another wall, window or door doesn't count, nor does one where the body
   would still overlap something; breathable air only breaks a tie. With no floor in reach, open space.
 - **Without asking:** a player whose middle has been inside something solid for `wg.unstuck.auto_seconds` (5; 0 turns it
-  off) is freed. The solver pushes a body out of a wall's edge, but not out of the middle of a row of them.
+  off) is freed, at most once every 10 seconds, so a moving hull that catches them again doesn't hold them long. The
+  solver pushes a body out of a wall's edge, but not out of the middle of a row of them.
 - Only a body that really overlaps a static structure that would stop it is moved, so it can't be used to walk out of a
   locked room or a cell. It is measured as a circle, so leaning on a wall doesn't count however the ship is turned, and
   neither does a table climbed onto. Anyone trapped another way is told to ahelp. Ghosts, bodies in a container and buckled

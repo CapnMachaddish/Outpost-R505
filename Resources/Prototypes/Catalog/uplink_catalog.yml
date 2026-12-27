@@ -18,7 +18,7 @@
   id: UplinkRevolverPython
   name: uplink-revolver-python-name
   description: uplink-revolver-python-desc
-  productEntity: WeaponRevolverPythonAP
+  productEntity: WeaponRevolverPython
   discountCategory: rareDiscounts
   discountDownTo:
     Telecrystal: 10 # Mono
@@ -501,11 +501,11 @@
 
 # For the Python
 - type: listing
-  id: UplinkSpeedLoader357_magnumAP
+  id: UplinkSpeedLoader357_magnumFMJ
   name: uplink-speedloader-357_magnum-name
   description: uplink-speedloader-magnu-desc
   icon: { sprite: /Textures/_Mono/Objects/Weapons/Guns/Ammunition/SpeedLoaders/357_magnum/357_magnum_speed_loader.rsi, state: icon }
-  productEntity: SpeedLoader357_magnumAP
+  productEntity: SpeedLoader357_magnumFMJ
   cost:
     Telecrystal: 15 # Mono
   categories:
@@ -1970,23 +1970,7 @@
     # whitelist:
     # - Chaplain
 
-- type: listing
-  id: uplinkRevolverCapGunFake
-  name: uplink-revolver-cap-gun-fake-name
-  description: uplink-revolver-cap-gun-fake-desc
-  productEntity: RevolverCapGunFake
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 15 # Mono
-  cost:
-    Telecrystal: 25 # Mono
-  categories:
-  - UplinkWeaponry # Frontier: UplinkJob<UplinkWeaponry
-  # conditions: # Frontier: no mimes or clowns
-  # - !type:BuyerJobCondition
-  #   whitelist:
-  #   - Mime
-  #   - Clown
+# WOLFGATE: the fake cap gun is no longer sold, it fires caps like the plain one
 
 - type: listing # Frontier: no fun allowed - Mono Revert: Fun Allowed
   id: uplinkBananaPeelExplosive

@@ -20,12 +20,14 @@ wg-armor-spec-tourniquet-popup = Your suit cinches a tourniquet tight around you
 
 wg-armor-spec-cold-sealed-examine = [color=#8fb7d6]Cold-Sealed:[/color] Covered skin is sealed against extreme cold, so you can't suffer frostbite there.
 wg-armor-spec-impact-dampers-examine = [color=#8fb7d6]Impact Dampers:[/color] Being thrown or slammed into something can't dislocate your joints, and blunt impacts need twice the usual force to concuss you.
-wg-armor-spec-overseer-examine = [color=#8fb7d6]Spall Liner and Shock-Mounted Padding:[/color] Bullets that get through seldom lodge in your body or leave shrapnel behind, and blows to the head can't concuss you.
+wg-armor-spec-overseer-examine = [color=#8fb7d6]Spall Liner, Tendon Guards and Shock-Mounted Padding:[/color] Bullets that get through seldom lodge in your body or leave shrapnel behind, blades can't sever your tendons and blows to the head can't concuss you.
+wg-armor-spec-warden-examine = [color=#8fb7d6]Spall Liner, Tendon Guards and Shock-Absorbers:[/color] Bullets that get through seldom lodge in your body or leave shrapnel behind, blades can't sever your tendons and blunt impacts need twice the usual force to concuss you or bruise your organs.
+wg-armor-spec-enforcer-examine = [color=#8fb7d6]Spall Liner, Tendon Guards and Shock-Absorbers:[/color]
 wg-armor-spec-comedic-examine = [color=#8fb7d6]Comedic Padding:[/color] Hits can't concuss you or dislocate your joints, and blunt hits honk.
 wg-armor-spec-plush-lining-examine = [color=#8fb7d6]Plush Lining:[/color] Soft padding dulls pain about as well as a mild painkiller, helping you stay on your feet when wounded. It stacks with painkillers.
 wg-armor-spec-fire-rated-examine = [color=#8fb7d6]Fire-Rated ({$percent}% left):[/color] Absorbs half of incoming heat damage until the lining is spent. It recovers after a few seconds away from the flames.
 
-wg-armor-spec-plasma-examine = [color=#8fb7d6]Plasma Reserve ({$units}/{$max}u):[/color] Holds universal synthetic plasma for your patients. Use "Transfuse from suit" on a patient beside you to run a line to them; it can't feed you. Refill it by using blood packs on the suit.
+wg-armor-spec-plasma-examine = [color=#8fb7d6]Plasma Reserve ({$units}/{$max}u):[/color] Holds universal synthetic plasma for your patients. Use "Transfuse from suit" on a patient beside you to run a line to them; it can't feed you. Refill it by using universal globin packs on the suit.
 wg-armor-spec-plasma-verb-connect = Transfuse from suit
 wg-armor-spec-plasma-verb-disconnect = Disconnect suit line
 wg-armor-spec-plasma-connect-begin-others = {CAPITALIZE(THE($user))} starts running a plasma line into {THE($target)}.
@@ -36,7 +38,7 @@ wg-armor-spec-plasma-cannot = You can't run a line to {THE($target)} from here.
 wg-armor-spec-plasma-empty = Your suit's plasma reserve is empty.
 wg-armor-spec-plasma-ran-dry = Your suit's plasma reserve runs dry and the line comes out.
 wg-armor-spec-plasma-full = The plasma reserve is already full.
-wg-armor-spec-plasma-refilled = You empty the blood pack into the plasma reserve ({$units}/{$max}u).
+wg-armor-spec-plasma-refilled = You empty the universal globin pack into the plasma reserve ({$units}/{$max}u).
 
 wg-armor-spec-steady-hands-examine = [color=#8fb7d6]Steady Hands:[/color] Light hits won't interrupt your bandaging, splinting, suturing, tourniquets or surgery.
 wg-armor-spec-sterile-examine = [color=#8fb7d6]Sterile Weave:[/color] Wounds under the suit can't get infected, and wounds you treat are left clean.

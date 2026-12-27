@@ -45,7 +45,7 @@ public sealed class AdminKitCatalogueTest
                             continue;
                         }
 
-                        var item = entMan.SpawnEntity(entry, map.GridCoords);
+                        var item = entMan.SpawnAttachedTo(entry, map.GridCoords);
                         Assert.That(entMan.HasComponent<ItemComponent>(item), $"{entry} in {category.ID} is not an item.");
                         entMan.DeleteEntity(item);
                     }

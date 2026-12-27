@@ -27,6 +27,7 @@ public sealed partial class ObjectivesSystem : SharedObjectivesSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private EmergencyShuttleSystem _emergencyShuttle = default!;
     [Dependency] private SharedJobSystem _job = default!;
+    [Dependency] private Content.Server._WG.RoundEndNames.WGRoundEndNameSystem _wgRoundEndNames = default!; // WOLFGATE(RoundEndNames)
 
     private IEnumerable<string>? _objectives;
 
@@ -258,7 +259,7 @@ public sealed partial class ObjectivesSystem : SharedObjectivesSystem
             mind.Comp.OriginalOwnerUserId != null &&
             _player.TryGetPlayerData(mind.Comp.OriginalOwnerUserId.Value, out var sessionData))
         {
-            var username = sessionData.UserName;
+            var username = _wgRoundEndNames.Shown(sessionData.UserId, sessionData.UserName); // WOLFGATE(RoundEndNames): was sessionData.UserName
 
             var nameWithJobMaybe = name;
             if (_job.MindTryGetJobName(mind, out var jobName))

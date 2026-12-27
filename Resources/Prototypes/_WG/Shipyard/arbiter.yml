@@ -4,11 +4,11 @@
   id: Arbiter
   parent: BaseVessel
   name: 'CASC Arbiter'
-  description: 'A small fighter designed with escorting larger vessels in mind. It is equiped with two AC-35 and a TARNYX 90mm EMP canon.'
+  description: 'A small fighter designed with escorting larger vessels in mind. It is equiped with an AK-800 and a TARNYX 90mm EMP canon.'
   price: 43916 # appraised at 36597
   category: Small
   group: Sr
-  access: Brig
+  access: Caelestinus
   mapchecker_group_override: Security
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/arbiter.yml
   guidebookPage: Null

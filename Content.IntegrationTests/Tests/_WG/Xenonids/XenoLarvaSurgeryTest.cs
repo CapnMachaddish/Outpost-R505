@@ -74,8 +74,8 @@ public sealed class XenoLarvaSurgeryTest : WolfmedGameTest
         EntityUid host = default, parasite = default;
         await Server.WaitPost(() =>
         {
-            host = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            parasite = SEntMan.SpawnEntity("CMXenoParasite", map.GridCoords);
+            host = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            parasite = SEntMan.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -112,7 +112,7 @@ public sealed class XenoLarvaSurgeryTest : WolfmedGameTest
         var map = await CreateTestMap();
         var parasites = SEntMan.System<SharedXenoParasiteSystem>();
         EntityUid host = default;
-        await Server.WaitPost(() => host = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => host = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
 
         await Server.WaitAssertion(() =>
@@ -137,8 +137,8 @@ public sealed class XenoLarvaSurgeryTest : WolfmedGameTest
 
     private (EntityUid Body, EntityUid Torso, EntityUid Surgeon) Setup(EntityCoordinates coordinates)
     {
-        var body = SEntMan.SpawnEntity("MobHuman", coordinates);
-        var surgeon = SEntMan.SpawnEntity("MobHuman", coordinates);
+        var body = SEntMan.SpawnAttachedTo("MobHuman", coordinates);
+        var surgeon = SEntMan.SpawnAttachedTo("MobHuman", coordinates);
         foreach (var mob in new[] { body, surgeon })
         {
             SEntMan.RemoveComponent<BarotraumaComponent>(mob);
@@ -158,7 +158,7 @@ public sealed class XenoLarvaSurgeryTest : WolfmedGameTest
             var hands = SEntMan.System<SharedHandsSystem>();
             foreach (var held in hands.EnumerateHeld(surgeon).ToList())
                 SEntMan.DeleteEntity(held);
-            var item = SEntMan.SpawnEntity(tool, SEntMan.GetComponent<TransformComponent>(surgeon).Coordinates);
+            var item = SEntMan.SpawnAttachedTo(tool, SEntMan.GetComponent<TransformComponent>(surgeon).Coordinates);
             Assert.That(hands.TryPickupAnyHand(surgeon, item, checkActionBlocker: false), Is.True, $"the surgeon cannot hold the {tool}.");
 
             var chosen = new SurgeryStepChosenBuiMsg(SEntMan.GetNetEntity(torso), surgery, step, false)

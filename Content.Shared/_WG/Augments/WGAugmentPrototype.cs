@@ -58,7 +58,7 @@ public sealed partial class WGAugmentPrototype : IPrototype
     public bool Styled;
 
     /// <summary>
-    /// One-time price in spesos, taken from the character's bank the first time it is saved with this augment.
+    /// One-time price in thalers, taken from the character's bank the first time it is saved with this augment.
     /// Zero for augments that give no advantage. Taking it off in the creator refunds
     /// <see cref="WGAugmentRules.RefundPercent"/> of it if it was paid for. Scavenged loot is weighted by its inverse;
     /// free ones never drop.

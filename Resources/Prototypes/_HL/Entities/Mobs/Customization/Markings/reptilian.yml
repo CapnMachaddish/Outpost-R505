@@ -25,6 +25,9 @@
 - type: marking
   id: ReptilianTailNaga
   bodyPart: Tail
+  replacesLayers: [LLeg, RLeg, LFoot, RFoot] # WOLFGATE(Humanoid): the tail is the lower body
+  footsteps: # WOLFGATE(Humanoid): and slithers
+    collection: FootstepSnake
   markingCategory: Tail
   speciesRestriction: [Skrell, Reptilian, Human, IPC, Oni]
   sprites:
@@ -37,6 +40,9 @@
 - type: marking
   id: ReptilianTailNagaStriped
   bodyPart: Tail
+  replacesLayers: [LLeg, RLeg, LFoot, RFoot] # WOLFGATE(Humanoid): the tail is the lower body
+  footsteps: # WOLFGATE(Humanoid): and slithers
+    collection: FootstepSnake
   markingCategory: Tail
   speciesRestriction: [Skrell, Reptilian, Human, IPC, Oni]
   sprites:
@@ -51,6 +57,9 @@
 - type: marking
   id: ReptilianTailNagaRattlesnake
   bodyPart: Tail
+  replacesLayers: [LLeg, RLeg, LFoot, RFoot] # WOLFGATE(Humanoid): the tail is the lower body
+  footsteps: # WOLFGATE(Humanoid): and slithers
+    collection: FootstepSnake
   markingCategory: Tail
   speciesRestriction: [Skrell, Reptilian, Human, IPC, Oni]
   sprites:

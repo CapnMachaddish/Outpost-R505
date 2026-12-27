@@ -6,6 +6,12 @@ namespace Content.Shared._WG.Vehicles.Falling;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class VehicleFallComponent : Component
 {
+    /// <summary>Stair control granted to the current driver on the server.</summary>
+    public EntityUid? StairsAction;
+
+    /// <summary>When the chassis can take the stairs again, even if the driver changes.</summary>
+    public TimeSpan NextStairs;
+
     /// <summary>Whether the vehicle may fall at all.</summary>
     [DataField, AutoNetworkedField]
     public bool Enabled = true;

@@ -14,6 +14,7 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mind;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -63,11 +64,13 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("ClothingBackpackDuffel", true, TestName = "ADuffelBagGoesIn")]
     [TestCase("PillDexalin", true, TestName = "APillGoesIn")]
     [TestCase("ClothingHeadsetGrey", true, TestName = "AHeadsetGoesIn")]
+    [TestCase("PlushieLizard", true, TestName = "APlushieGoesIn")]
     [TestCase("CapacitorStockPart", true, TestName = "ATier1StockPartGoesIn")]
     [TestCase("AdvancedCapacitorStockPart", true, TestName = "ATier2StockPartGoesIn")]
     [TestCase("ClothingOuterHardsuitM86", false, TestName = "ATier3FactionSuitStaysOut")]
     [TestCase("WeaponPulseRifle", true, TestName = "ATier3FactionGunGoesIn")]
-    [TestCase("WeaponEnergyShotgunOverseer", false, TestName = "ATaggedGunStaysOut")]
+    [TestCase("WeaponEnergyShotgunDignity", false, TestName = "ATaggedGunStaysOut")]
+    [TestCase("WeaponEnergyGunLawbringer", false, TestName = "TheLawbringerStaysOut")]
     [TestCase("WeaponRifleXlr556", true, TestName = "AResearchGunGoesIn")]
     [TestCase("WeaponDEWSmilodon", true, TestName = "TheSmilodonGoesIn")]
     [TestCase("UllmanWeaponPulseRifle", true, TestName = "AnUllmanPulseRifleGoesIn")]
@@ -80,19 +83,32 @@ public sealed class SafetyDepositAllowListTest
     [TestCase("WGOrdnanceBeaconTactical", false, TestName = "ANuclearDeliveryBeaconStaysOut")]
     [TestCase("WGNukeKey", false, TestName = "AWarheadKeyStaysOut")]
     [TestCase("WGDeadManSwitch", false, TestName = "ADeadManSwitchStaysOut")]
+    [TestCase("WarDeclaratorPdv", false, TestName = "ThePdvWarDeclaratorStaysOut")]
+    [TestCase("WarDeclaratorTsf", false, TestName = "TheTsfWarDeclaratorStaysOut")]
+    [TestCase("ClothingOuterHardsuitTraumaLeader", false, TestName = "TheDirectorOfCaresSuitStaysOut")]
+    [TestCase("ClothingShoesBootsMagVoidTraumaLeader", false, TestName = "TheDirectorOfCaresBootsStayOut")]
+    [TestCase("ClothingOuterHardsuitSecurityRed", false, TestName = "TheOverseersHardsuitStaysOut")]
     [TestCase("SuperCapacitorStockPart", false, TestName = "ATier3StockPartStaysOut")]
     [TestCase("CapacitorEconomy2", false, TestName = "AnIndustrialCapacitorStaysOut")]
     [TestCase("AlertsComputerCircuitboard", false, TestName = "AComputerBoardStaysOut")]
-    [TestCase("BorgModuleTool", false, TestName = "ACyborgModuleStaysOut")]
+    [TestCase("BorgModuleTool", true, TestName = "ACivilianCyborgModuleGoesIn")]
+    [TestCase("BorgModuleSecurity", false, TestName = "AWeaponCyborgModuleStaysOut")]
+    [TestCase("WGBorgModuleMunitions", false, TestName = "TheMunitionsModuleStaysOut")]
     [TestCase("Emag", false, TestName = "AnEmagStaysOut")]
     [TestCase("FederationMilitaryCredit", false, TestName = "FactionScripStaysOut")]
     [TestCase("ClothingBackpackHolding", false, TestName = "ABagOfHoldingStaysOut")]
     [TestCase("ClothingBackpackMessengerHolding", false, TestName = "AVariantOfABagOfHoldingStaysOut")]
     [TestCase("OreBagOfHolding", false, TestName = "AnOreBagOfHoldingStaysOut")]
     [TestCase("PassengerIDCard", false, TestName = "TheBlacklistStillWins")]
+    [TestCase("WGDrydockRepairCredit", false, TestName = "RepairCreditStaysOut")]
     [TestCase("Implanter", false, TestName = "ImplantersStayOut")]
     [TestCase("PlantAnalyzer", false, TestName = "APlantAnalyzerStaysOut")]
     [TestCase("TomatoSeeds", false, TestName = "SeedsStayOut")]
+    [TestCase("WGOniClub", true, TestName = "AnOniClubGoesIn")]
+    [TestCase("WGOniClubBanded", true, TestName = "ABandedOniClubGoesIn")]
+    [TestCase("WGOniClubStudded", true, TestName = "AStuddedOniClubGoesIn")]
+    [TestCase("WGOniWarBow", true, TestName = "AnOniWarBowGoesIn")]
+    [TestCase("WGOniGourd", true, TestName = "ASakeGourdGoesIn")]
     [TestCase("MobMouse", false, TestName = "AMouseStaysOut")]
     public async Task BoxTakes(string proto, bool takes)
     {
@@ -103,8 +119,8 @@ public sealed class SafetyDepositAllowListTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var box = entMan.SpawnEntity(BoxProto, map.GridCoords);
-            var item = entMan.SpawnEntity(proto, map.GridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var item = entMan.SpawnAttachedTo(proto, map.GridCoords);
 
             Assert.That(entMan.System<SharedStorageSystem>().CanInsert(box, item, out var reason), Is.EqualTo(takes),
                 $"{BoxProto} {(takes ? "refused" : "took")} {proto} ({reason}).");
@@ -129,8 +145,8 @@ public sealed class SafetyDepositAllowListTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var box = entMan.SpawnEntity(BoxProto, map.GridCoords);
-            var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
 
             if (reagent != null)
             {
@@ -143,6 +159,35 @@ public sealed class SafetyDepositAllowListTest
                 $"{BoxProto} {(takes ? "refused" : "took")} a beaker of {reagent ?? "nothing"} ({reason}).");
 
             entMan.DeleteEntity(beaker);
+            entMan.DeleteEntity(box);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>What is hidden in a stored plushie is handed back, however harmless, and the plushie stays.</summary>
+    [Test]
+    public async Task APlushiesPocketIsEmptied()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var plushie = entMan.SpawnAttachedTo("PlushieLizard", map.GridCoords);
+            var hidden = entMan.SpawnAttachedTo(KeptProto, map.GridCoords);
+            Assert.That(entMan.System<SharedContainerSystem>().Insert(hidden, entMan.GetComponent<SecretStashComponent>(plushie).ItemContainer));
+            Assert.That(entMan.System<SharedStorageSystem>().Insert(box, plushie, out _, playSound: false), "The box didn't take the plushie.");
+
+            var refused = new List<EntityUid>();
+            entMan.System<SafetyDepositAllowListSystem>().FindRefused(
+                (box, entMan.GetComponent<StorageComponent>(box), entMan.GetComponent<SafetyDepositAllowListComponent>(box)),
+                refused, new Dictionary<EntityUid, int>());
+            Assert.That(refused, Is.EqualTo(new[] { hidden }));
+
             entMan.DeleteEntity(box);
         });
 
@@ -165,16 +210,16 @@ public sealed class SafetyDepositAllowListTest
             var storage = entMan.System<SharedStorageSystem>();
             var stacks = entMan.System<SharedStackSystem>();
             var solutions = entMan.System<SharedSolutionContainerSystem>();
-            var box = entMan.SpawnEntity(BoxProto, map.GridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
             var allowList = entMan.GetComponent<SafetyDepositAllowListComponent>(box);
             var limit = allowList.Allowances.Single(a => a.Limit != null).Limit!.Value;
 
-            var bag = entMan.SpawnEntity(BagProto, map.GridCoords);
-            Assert.That(storage.Insert(bag, entMan.SpawnEntity(LimitedProto, map.GridCoords), out _, playSound: false),
+            var bag = entMan.SpawnAttachedTo(BagProto, map.GridCoords);
+            Assert.That(storage.Insert(bag, entMan.SpawnAttachedTo(LimitedProto, map.GridCoords), out _, playSound: false),
                 $"{LimitedProto} didn't go in the {BagProto}.");
             Assert.That(storage.Insert(box, bag, out _, playSound: false), $"The box didn't take the {BagProto}.");
 
-            var parts = entMan.SpawnEntity(LimitedProto, map.GridCoords);
+            var parts = entMan.SpawnAttachedTo(LimitedProto, map.GridCoords);
             stacks.SetCount(parts, limit);
             Assert.That(entMan.GetComponent<StackComponent>(parts).Count, Is.EqualTo(limit), $"A {LimitedProto} stack can't hold {limit}.");
             Assert.That(storage.CanInsert(box, parts, out _), Is.False,
@@ -187,7 +232,7 @@ public sealed class SafetyDepositAllowListTest
             var full = (int) (cap.Float() / 100);
             for (var i = 0; i <= full; i++)
             {
-                var beaker = entMan.SpawnEntity("LargeBeaker", map.GridCoords);
+                var beaker = entMan.SpawnAttachedTo("LargeBeaker", map.GridCoords);
                 Assert.That(solutions.TryGetSolution(beaker, "beaker", out var solution), "The beaker has no solution.");
                 Assert.That(solutions.TryAddReagent(solution!.Value, "Bicaridine", 100, out _), "Couldn't fill the beaker.");
                 Assert.That(storage.Insert(box, beaker, out _, playSound: false), Is.EqualTo(i < full),
@@ -215,18 +260,18 @@ public sealed class SafetyDepositAllowListTest
             var storage = entMan.System<SharedStorageSystem>();
             var stacks = entMan.System<SharedStackSystem>();
             var allowLists = entMan.System<SafetyDepositAllowListSystem>();
-            var box = entMan.SpawnEntity(BoxProto, map.GridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
             var allowList = entMan.GetComponent<SafetyDepositAllowListComponent>(box);
             var limit = allowList.Allowances.Single(a => a.Limit != null).Limit!.Value;
 
-            var bag = entMan.SpawnEntity(BagProto, map.GridCoords);
+            var bag = entMan.SpawnAttachedTo(BagProto, map.GridCoords);
             Assert.That(storage.Insert(box, bag, out _, playSound: false), $"The box didn't take the {BagProto}.");
-            var stored = entMan.SpawnEntity(LimitedProto, map.GridCoords);
+            var stored = entMan.SpawnAttachedTo(LimitedProto, map.GridCoords);
             stacks.SetCount(stored, limit - 1);
             Assert.That(storage.Insert(box, stored, out _, playSound: false), $"The box refused {limit - 1} {LimitedProto}.");
 
             // Put in the bag once it is in the box, which the box's own check doesn't see.
-            var tucked = entMan.SpawnEntity(LimitedProto, map.GridCoords);
+            var tucked = entMan.SpawnAttachedTo(LimitedProto, map.GridCoords);
             stacks.SetCount(tucked, 3);
             Assert.That(storage.Insert(bag, tucked, out _, playSound: false), $"{LimitedProto} didn't go in the {BagProto}.");
 
@@ -273,8 +318,8 @@ public sealed class SafetyDepositAllowListTest
         await server.WaitAssertion(() =>
         {
             var mindSys = entMan.System<SharedMindSystem>();
-            console = entMan.SpawnEntity("SafetyDepositConsole", map.GridCoords);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            console = entMan.SpawnAttachedTo("SafetyDepositConsole", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, body);
             character = server.ResolveDependency<IServerPreferencesManager>().GetPreferences(player.UserId).SelectedCharacterIndex;
             round = entMan.System<GameTicker>().RoundId;
@@ -286,26 +331,26 @@ public sealed class SafetyDepositAllowListTest
         await server.WaitAssertion(() =>
         {
             var storage = entMan.System<SharedStorageSystem>();
-            var box = entMan.SpawnEntity(BoxProto, map.GridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
             var comp = entMan.EnsureComponent<SafetyDepositBoxComponent>(box);
             comp.BoxId = record.BoxId;
             comp.OwnerId = userId;
             comp.CharacterIndex = character;
 
-            var suit = entMan.SpawnEntity(SuitProto, map.GridCoords);
+            var suit = entMan.SpawnAttachedTo(SuitProto, map.GridCoords);
             Assert.That(entMan.GetComponent<ToggleableClothingComponent>(suit).ClothingUids, Is.Not.Empty,
                 "The suit spawned without its helmet.");
-            var tank = entMan.SpawnEntity(TankProto, map.GridCoords);
+            var tank = entMan.SpawnAttachedTo(TankProto, map.GridCoords);
             Assert.That(storage.Insert(suit, tank, out _, playSound: false), "The tank didn't go in the suit's storage.");
             Assert.That(storage.Insert(box, suit, out _, playSound: false), "The box didn't take the suit.");
 
-            var bag = entMan.SpawnEntity(BagProto, map.GridCoords);
-            card = entMan.SpawnEntity(RefusedProto, map.GridCoords);
-            Assert.That(storage.Insert(bag, entMan.SpawnEntity(KeptProto, map.GridCoords), out _, playSound: false),
+            var bag = entMan.SpawnAttachedTo(BagProto, map.GridCoords);
+            card = entMan.SpawnAttachedTo(RefusedProto, map.GridCoords);
+            Assert.That(storage.Insert(bag, entMan.SpawnAttachedTo(KeptProto, map.GridCoords), out _, playSound: false),
                 $"{KeptProto} didn't go in the {BagProto}.");
             Assert.That(storage.Insert(bag, card, out _, playSound: false), $"{RefusedProto} didn't go in the {BagProto}.");
             limit = entMan.GetComponent<SafetyDepositAllowListComponent>(box).Allowances.Single(a => a.Limit != null).Limit!.Value;
-            var parts = entMan.SpawnEntity(LimitedProto, map.GridCoords);
+            var parts = entMan.SpawnAttachedTo(LimitedProto, map.GridCoords);
             entMan.System<SharedStackSystem>().SetCount(parts, limit + 2);
             Assert.That(storage.Insert(bag, parts, out _, playSound: false), $"{LimitedProto} didn't go in the {BagProto}.");
             Assert.That(storage.Insert(box, bag, out _, playSound: false), $"The box didn't take the {BagProto}.");

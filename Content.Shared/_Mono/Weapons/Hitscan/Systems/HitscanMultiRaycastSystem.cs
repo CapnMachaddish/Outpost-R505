@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._WG.ShipShields; // WOLFGATE(ShipShields)
+using Content.Shared._WG.Weapons.Ranged.Systems; // WOLFGATE(Weapons)
 using Content.Shared._Mono.Weapons.Hitscan.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Components;
@@ -19,6 +20,7 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ISharedAdminLogManager _log = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGOwnHullBeamSystem _ownHull = default!; // WOLFGATE(Weapons)
     [Dependency] private Robust.Shared.Network.INetManager _net = default!; // WOLFGATE(Weapons)
 
     [Dependency] private EntityQuery<PhysicsComponent> _physicQuery = default!;
@@ -39,6 +41,8 @@ public sealed partial class HitscanMultiRaycastSystem : EntitySystem
         var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
         // WOLFGATE(ShipShields): shield fixtures are resolved against the visible perimeter
         rayCastResults = rayCastResults.Where(hit => !HasComp<WGShipShieldVisualsComponent>(hit.HitEntity));
+        rayCastResults = _ownHull.SiftBeam(rayCastResults, args.Gun, args.Shooter); // WOLFGATE(Weapons): a ship gun's beam passes through its own ship
+        rayCastResults = EntityManager.System<Content.Shared._WG.RaceResomi.ShoulderSeat.WGShoulderPerchRulesSystem>().SiftBeam(rayCastResults, shooter, args.Target); // WOLFGATE(RaceResomi): a beam starts inside whoever rides on its shooter
         var hitDistances = new Dictionary<EntityUid, float>(); // WOLFGATE(ShipShields)
         var hitCount = 0;
         var latestDistance = ent.Comp.MaxDistance;

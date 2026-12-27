@@ -45,8 +45,8 @@ public sealed class ChimeraHivemindTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            var beast = entMan.SpawnEntity(BeastProto, map.GridCoords);
-            other = entMan.SpawnEntity(BeastProto, map.GridCoords);
+            var beast = entMan.SpawnAttachedTo(BeastProto, map.GridCoords);
+            other = entMan.SpawnAttachedTo(BeastProto, map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, beast);
         });
 

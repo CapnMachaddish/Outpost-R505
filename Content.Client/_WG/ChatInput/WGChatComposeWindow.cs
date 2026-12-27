@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Subtle;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Chat;
@@ -7,16 +8,13 @@ using Content.Shared._WG.ChatInput;
 using Content.Shared._WG.ChatLimits;
 using Content.Shared._WG.Subtle;
 using Content.Shared.Chat;
-using Content.Shared.Input;
 using Content.Shared.Radio;
 using Robust.Client.Graphics;
-using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
-using Robust.Shared.Input;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -35,19 +33,16 @@ public sealed record WGComposerDraft(string Text, ChatSelectChannel Channel, str
 /// <summary>
 /// A larger editor for long messages, opened from beside the chat input. It picks its own channel, buttons apply the
 /// emphasis, and a preview shows the message as the chat log will. For a subtle emote the channel list gives way to a
-/// target list: a Subtle, or an AGS for the people around, on the same tile, or one person in view.
+/// target list: a Subtle, or an AGS for the people around, on the same tile, or one person in view. The editor itself
+/// is a <see cref="WGComposer"/>; this window adds the channel and its checks.
 /// </summary>
 public sealed partial class WGChatComposeWindow : DefaultWindow
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IInputManager _input = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
-
-    /// <summary>The chat log allows every tag, as its wraps use more than the default ones; the preview does the same.</summary>
-    private static readonly Type[]? AllTags = null;
 
     /// <summary>The target list's entry that goes back to the channel list.</summary>
     private const int LeaveSubtleId = 100000;
@@ -59,23 +54,18 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>How often an open Subtle composer asks the server who is in view, in seconds.</summary>
     private const float TargetRefreshInterval = 3f;
 
-    private static readonly Color RefusedTint = Color.FromHex("#ff5a5a");
-
     private readonly ChatInputBox _box;
     private readonly ChatUIController _chat;
     private readonly WGSubtleClientSystem? _subtleSystem;
+    private readonly WGComposer _composer;
     private readonly TextEdit _text;
-    private readonly PanelContainer _textPanel;
     private readonly WGIconOptionButton _channelPicker;
     private readonly WGIconOptionButton _reachPicker;
     private readonly Button _refresh;
     private readonly Label _override;
     private readonly Label _note;
     private readonly Label _refusal;
-    private readonly Label _remaining;
-    private readonly RichTextLabel _preview;
-    private readonly Button _send;
-    private readonly List<Button> _formatButtons = new();
+    private readonly List<WGFormatButton> _formatButtons;
 
     /// <summary>The target list's entries, by their id in it.</summary>
     private readonly List<WGSubtleChoice> _reaches = new();
@@ -97,26 +87,20 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>Whether this window has told the typing indicator the player is writing here.</summary>
     private bool _typingShown;
 
-    /// <summary>
-    /// Enter was down when the window opened, as when a Subtle sent from the chat box opens it. Its key repeats would
-    /// type new lines here, so they are ignored until it is let go.
-    /// </summary>
-    private bool _enterHeld;
-
     /// <summary>The colour of an AGS, in the chat log and around the editor.</summary>
     public static readonly Color AgsColor = Color.FromHex("#e3a3c7");
 
     /// <summary>The frame the window opened in; the text box takes the focus a frame later, after the key that opened it.</summary>
     private uint? _openedFrame;
 
-    /// <summary>Seconds since a refused message began its flash; negative while there is none.</summary>
-    private float _flash = -1;
-
     /// <summary>The text box, for tests.</summary>
     public TextEdit Editor => _text;
 
+    /// <summary>The toolbar's formatting buttons, in order, for tests.</summary>
+    public IReadOnlyList<WGFormatButton> FormatButtons => _formatButtons;
+
     /// <summary>The markup the preview last showed; empty while there is nothing to show.</summary>
-    public string PreviewMarkup { get; private set; } = string.Empty;
+    public string PreviewMarkup => _composer.PreviewMarkup;
 
     /// <summary>Whether this is a subtle emote, with the target list in place of the channel list.</summary>
     public bool Subtle => _subtle;
@@ -143,7 +127,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     public string Refusal => _refusal.Visible ? _refusal.Text ?? string.Empty : string.Empty;
 
     /// <summary>Whether the editor is flashing at a refused message.</summary>
-    public bool Flashing => _flash >= 0;
+    public bool Flashing => _composer.Flashing;
 
     public WGChatComposeWindow(ChatInputBox box, bool subtle = false, string? text = null, WGComposeDraft? draft = null)
     {
@@ -152,16 +136,16 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         _box = box;
         _chat = UserInterfaceManager.GetUIController<ChatUIController>();
         _entities.EntitySysManager.TryGetEntitySystem(out _subtleSystem);
-        MinSize = new Vector2(480, 400);
+        MinSize = new Vector2(560, 400);
         SetSize = new Vector2(640, 540);
 
-        _text = new TextEdit
-        {
-            HorizontalExpand = true,
-            VerticalExpand = true,
-            MinHeight = 120,
-            Placeholder = new Rope.Leaf(Loc.GetString("wg-chat-compose-placeholder")),
-        };
+        _composer = new WGComposer { Hint = Loc.GetString("wg-chat-compose-hint") };
+        _text = _composer.Editor;
+        _text.Placeholder = new Rope.Leaf(Loc.GetString("wg-chat-compose-placeholder"));
+        _formatButtons = _composer.FormatButtons;
+        _composer.AddFormatButton("color", WGFormatButton.ColorIcon(_colorSwatch), _ => ShowColors());
+        _composer.AddFormatButton("gradient", _gradientSwatch, _ => ShowGradients());
+        _composer.AddFormatButton("effect", WGFontAwesome.Label("wand-magic-sparkles"), ShowEffects);
 
         _channelPicker = new WGIconOptionButton { ToolTip = Loc.GetString("wg-chat-compose-channel-tooltip"), MinWidth = 140 };
         _reachPicker = new WGIconOptionButton { ToolTip = Loc.GetString("wg-subtle-reach-tooltip"), MinWidth = 220, Visible = false };
@@ -174,94 +158,22 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         _override = new Label { Visible = false, VerticalAlignment = VAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         _note = new Label { Visible = false, ClipText = true, StyleClasses = { StyleNano.StyleClassLabelSubText } };
         _refusal = new Label { Visible = false, ClipText = true, FontColorOverride = StyleNano.DangerousRedFore };
-        _preview = new RichTextLabel { HorizontalExpand = true, Margin = new Thickness(8, 6) };
-        _remaining = new Label { VerticalAlignment = VAlignment.Center, StyleClasses = { StyleNano.StyleClassLabelSubText } };
-        _send = new Button { Text = Loc.GetString("wg-chat-compose-send"), MinWidth = 80 };
-        _textPanel = new PanelContainer
-        {
-            VerticalExpand = true,
-            SizeFlagsStretchRatio = 3,
-            StyleClasses = { StyleNano.StyleClassChatSubPanel },
-            Children = { _text },
-        };
 
-        var toolbar = new BoxContainer
+        // The composer's toolbar has its emphasis buttons on the left; where the message goes is on the right.
+        _composer.Toolbar.AddChild(_override);
+        _composer.Toolbar.AddChild(new Label
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            Children =
-            {
-                FormatButton("bold", WGChatFormatEdit.Bold, StyleBase.ButtonOpenRight),
-                FormatButton("italic", WGChatFormatEdit.Italic, StyleBase.ButtonOpenBoth),
-                FormatButton("small", WGChatFormatEdit.Small, StyleBase.ButtonOpenLeft),
-                new Control { HorizontalExpand = true },
-                _override,
-                new Label
-                {
-                    Text = Loc.GetString("wg-chat-compose-to"),
-                    VerticalAlignment = VAlignment.Center,
-                    Margin = new Thickness(0, 0, 6, 0),
-                },
-                _channelPicker,
-                _reachPicker,
-                _refresh,
-            },
-        };
-
-        var layout = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 6,
-            Children =
-            {
-                toolbar,
-                new PanelContainer
-                {
-                    VerticalExpand = true,
-                    SizeFlagsStretchRatio = 3,
-                    PanelOverride = _agsFrame,
-                    Children = { _textPanel },
-                },
-                _refusal,
-                _note,
-                new Label { Text = Loc.GetString("wg-chat-compose-preview"), StyleClasses = { StyleNano.StyleClassLabelSubText } },
-                new PanelContainer
-                {
-                    VerticalExpand = true,
-                    SizeFlagsStretchRatio = 2,
-                    MinHeight = 80,
-                    StyleClasses = { StyleNano.StyleClassChatPanel },
-                    Children =
-                    {
-                        new ScrollContainer
-                        {
-                            HScrollEnabled = false,
-                            HorizontalExpand = true,
-                            VerticalExpand = true,
-                            Children = { _preview },
-                        },
-                    },
-                },
-                new BoxContainer
-                {
-                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
-                    SeparationOverride = 8,
-                    Children =
-                    {
-                        new Label
-                        {
-                            Text = Loc.GetString("wg-chat-compose-hint"),
-                            HorizontalExpand = true,
-                            ClipText = true,
-                            VerticalAlignment = VAlignment.Center,
-                            StyleClasses = { StyleNano.StyleClassLabelSubText },
-                        },
-                        _remaining,
-                        _send,
-                    },
-                },
-            },
-        };
-        Contents.AddChild(layout);
+            Text = Loc.GetString("wg-chat-compose-to"),
+            VerticalAlignment = VAlignment.Center,
+            Margin = new Thickness(0, 0, 6, 0),
+        });
+        _composer.Toolbar.AddChild(_channelPicker);
+        _composer.Toolbar.AddChild(_reachPicker);
+        _composer.Toolbar.AddChild(_refresh);
+        _composer.Frame.PanelOverride = _agsFrame;
+        _composer.AddUnderEditor(_refusal);
+        _composer.AddUnderEditor(_note);
+        Contents.AddChild(_composer);
 
         // The channel starts as the chat box's, and is the composer's own from there. A chat box on Subtle opens a
         // subtle emote.
@@ -305,50 +217,27 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
 
         _text.TextRope = new Rope.Leaf(text ?? string.Empty);
 
-        _text.OnTextChanged += _ =>
+        // The composer counts and previews the message the text makes on its channel, without a prefix.
+        _composer.CountLetters = typed =>
+        {
+            EffectiveChannel(typed, out var body, out _, out _);
+            return body.Length;
+        };
+        _composer.MarkupFor = PreviewFor;
+        _composer.OnRefresh += ShowChannel;
+        _composer.OnTextChanged += () =>
         {
             _refusal.Visible = false;
-            Refresh();
             ShowTyping();
         };
-        _enterHeld = EnterDown();
-        _text.OnKeyBindDown += args =>
-        {
-            if (_enterHeld && args.Function == EngineKeyFunctions.TextNewline)
-            {
-                args.Handle();
-                return;
-            }
-
-            // Shift+Enter starts a new line here too, as it does in the chat box.
-            if (args.Function == ContentKeyFunctions.WGChatNewline)
-            {
-                _text.InsertAtCursor("\n");
-                args.Handle();
-                return;
-            }
-
-            if (args.Function == EngineKeyFunctions.TextWordBackspace && WGChatInputEdit.WordBackspace(_text))
-            {
-                _refusal.Visible = false;
-                Refresh();
-                args.Handle();
-                return;
-            }
-
-            if (args.Function != EngineKeyFunctions.MultilineTextSubmit)
-                return;
-
-            Send();
-            args.Handle();
-        };
-        _send.OnPressed += _ => Send();
+        _composer.OnSend += _ => Send();
         _channelPicker.OnItemSelected += args => PickEntry(args.Id);
         _reachPicker.OnItemSelected += args => PickReach(args.Id);
         _refresh.OnPressed += _ => _subtleSystem?.RequestTargets();
         if (_subtleSystem != null)
             _subtleSystem.TargetsChanged += FillReaches;
         OnClose += KeepDraft;
+        OnClose += CloseStyleWindows;
 
         SetSubtle(subtle);
     }
@@ -363,12 +252,13 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     {
         base.FrameUpdate(args);
 
-        if (_enterHeld && !EnterDown())
-            _enterHeld = false;
-
-        // Clicking away from the editor stops the typing indicator; the next key starts it again. Moving to the chat
-        // box leaves it to the chat box, which has just said it is focused.
-        if (_typingShown && !_text.HasKeyboardFocus())
+        // The typing indicator follows the editor's focus, as in the chat box. Moving to the chat box leaves it to the
+        // chat box, which has just said it is focused.
+        if (_text.HasKeyboardFocus())
+        {
+            ShowFocus();
+        }
+        else if (_typingShown)
         {
             _typingShown = false;
             if (!InChatBox(UserInterfaceManager.KeyboardFocused))
@@ -393,53 +283,14 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
                 _subtleSystem.RequestTargets();
             }
         }
-
-        if (_flash < 0)
-            return;
-
-        _flash += args.DeltaSeconds;
-        var strength = WGChatFlash.Strength(_flash);
-        if (strength <= 0)
-        {
-            _flash = -1;
-            _textPanel.Modulate = Color.White;
-            _text.Margin = default;
-            return;
-        }
-
-        _textPanel.Modulate = Color.InterpolateBetween(Color.White, RefusedTint, strength);
-        // The text keeps its width while it shakes: what the left margin adds, the right one takes back.
-        var offset = WGChatFlash.Offset(_flash);
-        _text.Margin = new Thickness(offset, 0, -offset, 0);
     }
 
-    private string Text => Rope.Collapse(_text.TextRope);
-
-    private Button FormatButton(string key, char delimiter, string styleClass)
-    {
-        var button = new Button
-        {
-            Text = Loc.GetString($"wg-chat-compose-{key}"),
-            ToolTip = Loc.GetString($"wg-chat-compose-{key}-tooltip"),
-            MinWidth = 64,
-            StyleClasses = { styleClass },
-        };
-        button.OnPressed += _ => Format(delimiter);
-        _formatButtons.Add(button);
-        return button;
-    }
+    private string Text => _composer.Text;
 
     /// <summary>Puts one kind of emphasis on the selection, or takes it off; see <see cref="WGChatFormatEdit"/>.</summary>
     public void Format(char delimiter)
     {
-        var result = WGChatFormatEdit.Toggle(Text, _text.SelectionLower.Index, _text.SelectionUpper.Index, delimiter);
-        _text.TextRope = new Rope.Leaf(result.Text);
-        // Setting the cursor collapses the selection onto it, so the cursor goes first.
-        _text.CursorPosition = new TextEdit.CursorPos(result.SelectionEnd, TextEdit.LineBreakBias.Top);
-        _text.SelectionStart = new TextEdit.CursorPos(result.SelectionStart, TextEdit.LineBreakBias.Top);
-        // The button took the focus when it was clicked.
-        _text.GrabKeyboardFocus();
-        Refresh();
+        _composer.Format(delimiter);
     }
 
     /// <summary>
@@ -704,21 +555,6 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         return new WGSubtleChoice(true, WGAgsReach.Near, NetEntity.Invalid, null);
     }
 
-    /// <summary>Whether Enter is down, by either of the functions bound to it.</summary>
-    private bool EnterDown()
-    {
-        foreach (var function in new[] { EngineKeyFunctions.TextNewline, EngineKeyFunctions.TextSubmit })
-        {
-            foreach (var binding in _input.GetKeyBindings(function))
-            {
-                if (binding.State == BoundKeyState.Down)
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>Whether <paramref name="control"/> is part of the chat box this window writes for.</summary>
     private bool InChatBox(Control? control)
     {
@@ -734,13 +570,18 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>Shows the typing indicator while the player writes here, as the chat box does.</summary>
     private void ShowTyping()
     {
-        if (!_typingShown)
-        {
-            _typingShown = true;
-            _chat.NotifyChatFocus(true);
-        }
-
+        ShowFocus();
         _chat.NotifyChatTextChange();
+    }
+
+    /// <summary>Shows that the player has the window open for writing, before the first key and between them.</summary>
+    private void ShowFocus()
+    {
+        if (_typingShown)
+            return;
+
+        _typingShown = true;
+        _chat.NotifyChatFocus(true);
     }
 
     /// <summary>Turns the composer into a subtle emote's, with the target list where the channel list was, or back.</summary>
@@ -808,11 +649,15 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
 
     private void Refresh()
     {
+        _composer.Refresh();
+    }
+
+    /// <summary>Shows where the message goes and what that channel does with it, as the composer refreshes.</summary>
+    private void ShowChannel()
+    {
         var text = Text;
         var channel = EffectiveChannel(text, out var body, out var overridden, out var radio);
-        var remaining = WGChatLimits.MaxFor(_cfg, channel) - body.Length;
-        _remaining.Text = Loc.GetString("wg-chat-compose-remaining", ("remaining", remaining));
-        _remaining.FontColorOverride = remaining < 0 ? StyleNano.DangerousRedFore : null;
+        _composer.MaxLength = WGChatLimits.MaxFor(_cfg, channel);
 
         var channelName = radio != null ? Loc.GetString(radio.Name) : ChannelSelectorButton.ChannelSelectorName(channel);
         _override.Visible = overridden;
@@ -847,41 +692,25 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
             _note.Text = Loc.GetString(id, ("channel", channelName));
         }
 
-        ShowPreview(channel, body, radio);
+        // Laid out as the chat log lays a line out: the channel's colour around the wrapped message.
+        _composer.PreviewColor = radio?.Color ?? WGChatPreview.ChannelColor(channel);
     }
 
-    private void ShowPreview(ChatSelectChannel channel, string body, RadioChannelPrototype? radio)
+    /// <summary>The preview's markup for the text, as the chat log will show it on its channel.</summary>
+    private string PreviewFor(string text)
     {
-        var preview = new FormattedMessage();
+        var channel = EffectiveChannel(text, out var body, out _, out _);
         if (string.IsNullOrWhiteSpace(body))
-        {
-            PreviewMarkup = string.Empty;
-            preview.PushColor(Color.Gray);
-            preview.AddText(Loc.GetString("wg-chat-compose-preview-empty"));
-            preview.Pop();
-            _preview.SetMessage(preview, AllTags);
-            return;
-        }
+            return string.Empty;
 
-        // Laid out as the chat log lays a line out: the channel's colour around the wrapped message.
-        var color = radio?.Color ?? WGChatPreview.ChannelColor(channel);
         try
         {
-            PreviewMarkup = WGChatPreview.Markup(channel, body, _entities, _player, _prototypes);
-            preview.PushColor(color);
-            preview.AddMarkupOrThrow(PreviewMarkup);
-            preview.Pop();
+            return WGChatPreview.Markup(channel, body, _entities, _player, _prototypes, _cfg);
         }
         catch (Exception)
         {
-            PreviewMarkup = FormattedMessage.EscapeText(body);
-            preview = new FormattedMessage();
-            preview.PushColor(color);
-            preview.AddText(body);
-            preview.Pop();
+            return FormattedMessage.EscapeText(body);
         }
-
-        _preview.SetMessage(preview, AllTags);
     }
 
     /// <summary>
@@ -908,8 +737,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>Flashes the editor red and shakes its text for a moment: the message wasn't sent, and is still here.</summary>
     public void FlashRefused()
     {
-        _flash = 0;
-        _textPanel.Modulate = RefusedTint;
+        _composer.FlashRefused();
     }
 
     /// <summary>

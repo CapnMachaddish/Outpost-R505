@@ -17,19 +17,25 @@ public abstract partial class SharedGenitalsSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] protected IGameTiming Timing = default!;
 
-    private bool _enabled = true;
+    private bool _enabled;
 
     /// <summary>The WGDefault settings prototype.</summary>
     public GenitalSettingsPrototype Settings => GenitalProfileValidator.GetSettings(_proto);
 
-    /// <summary>The replicated kill switch wg.anatomy_enabled.</summary>
+    /// <summary>The combined adult content and anatomy switches.</summary>
     public bool AnatomyEnabled => _enabled;
 
     public override void Initialize()
     {
         base.Initialize();
-        Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, value => _enabled = value, true);
+        Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, RefreshEnabled, true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, RefreshEnabled, true);
         InitializeRequests();
+    }
+
+    private void RefreshEnabled(bool value)
+    {
+        _enabled = WolfgateCVars.AllowsAnatomy(_cfg);
     }
 
     /// <summary>Server override rate-limits owner requests per session, request type and slot (-1 for none).</summary>

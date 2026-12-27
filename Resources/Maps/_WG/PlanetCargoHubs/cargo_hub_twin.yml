@@ -4,7 +4,7 @@ meta:
   engineVersion: 277.0.0
   forkId: ''
   forkVersion: ''
-  entityCount: 339
+  entityCount: 340
 maps: []
 grids:
 - 1
@@ -2062,9 +2062,17 @@ entities:
       parent: 1
       pos: 21.5,16.5
       anchored: true
-- proto: SignCargo
+- proto: WGContractBoardPlanetside
   entities:
   - uid: 276
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,18.5
+      anchored: true
+- proto: SignCargo
+  entities:
+  - uid: 277
     components:
     - type: Transform
       parent: 1
@@ -2072,13 +2080,13 @@ entities:
       anchored: true
 - proto: TableReinforced
   entities:
-  - uid: 277
+  - uid: 278
     components:
     - type: Transform
       parent: 1
       pos: 22.5,20.5
       anchored: true
-  - uid: 278
+  - uid: 279
     components:
     - type: Transform
       parent: 1
@@ -2086,7 +2094,7 @@ entities:
       anchored: true
 - proto: ComfyChair
   entities:
-  - uid: 279
+  - uid: 280
     components:
     - type: Transform
       parent: 1
@@ -2094,7 +2102,7 @@ entities:
       anchored: true
 - proto: WaterCooler
   entities:
-  - uid: 280
+  - uid: 281
     components:
     - type: Transform
       parent: 1
@@ -2102,7 +2110,7 @@ entities:
       anchored: true
 - proto: PottedPlantRandom
   entities:
-  - uid: 281
+  - uid: 282
     components:
     - type: Transform
       parent: 1
@@ -2110,43 +2118,43 @@ entities:
       anchored: true
 - proto: AlwaysPoweredLightLED
   entities:
-  - uid: 282
+  - uid: 283
     components:
     - type: Transform
       parent: 1
       pos: 15.5,26.5
       anchored: true
-  - uid: 283
+  - uid: 284
     components:
     - type: Transform
       parent: 1
       pos: 19.5,26.5
       anchored: true
-  - uid: 284
+  - uid: 285
     components:
     - type: Transform
       parent: 1
       pos: 23.5,26.5
       anchored: true
-  - uid: 335
+  - uid: 336
     components:
     - type: Transform
       parent: 1
       pos: -16.5,26.5
       anchored: true
-  - uid: 336
+  - uid: 337
     components:
     - type: Transform
       parent: 1
       pos: -8.5,26.5
       anchored: true
-  - uid: 337
+  - uid: 338
     components:
     - type: Transform
       parent: 1
       pos: -0.5,26.5
       anchored: true
-  - uid: 338
+  - uid: 339
     components:
     - type: Transform
       parent: 1
@@ -2154,289 +2162,289 @@ entities:
       anchored: true
 - proto: Rack
   entities:
-  - uid: 285
+  - uid: 286
     components:
     - type: Transform
       parent: 1
       pos: -17.5,19.5
       anchored: true
-  - uid: 286
+  - uid: 287
     components:
     - type: Transform
       parent: 1
       pos: -16.5,19.5
       anchored: true
-  - uid: 287
+  - uid: 288
     components:
     - type: Transform
       parent: 1
       pos: -15.5,19.5
       anchored: true
-  - uid: 288
+  - uid: 289
     components:
     - type: Transform
       parent: 1
       pos: -14.5,19.5
       anchored: true
-  - uid: 289
+  - uid: 290
     components:
     - type: Transform
       parent: 1
       pos: -12.5,19.5
       anchored: true
-  - uid: 290
+  - uid: 291
     components:
     - type: Transform
       parent: 1
       pos: -11.5,19.5
       anchored: true
-  - uid: 291
+  - uid: 292
     components:
     - type: Transform
       parent: 1
       pos: -10.5,19.5
       anchored: true
-  - uid: 292
+  - uid: 293
     components:
     - type: Transform
       parent: 1
       pos: -9.5,19.5
       anchored: true
-  - uid: 293
+  - uid: 294
     components:
     - type: Transform
       parent: 1
       pos: -8.5,19.5
       anchored: true
-  - uid: 294
+  - uid: 295
     components:
     - type: Transform
       parent: 1
       pos: -7.5,19.5
       anchored: true
-  - uid: 295
+  - uid: 296
     components:
     - type: Transform
       parent: 1
       pos: -5.5,19.5
       anchored: true
-  - uid: 296
+  - uid: 297
     components:
     - type: Transform
       parent: 1
       pos: -4.5,19.5
       anchored: true
-  - uid: 297
+  - uid: 298
     components:
     - type: Transform
       parent: 1
       pos: -3.5,19.5
       anchored: true
-  - uid: 298
+  - uid: 299
     components:
     - type: Transform
       parent: 1
       pos: -2.5,19.5
       anchored: true
-  - uid: 299
+  - uid: 300
     components:
     - type: Transform
       parent: 1
       pos: -1.5,19.5
       anchored: true
-  - uid: 300
+  - uid: 301
     components:
     - type: Transform
       parent: 1
       pos: -0.5,19.5
       anchored: true
-  - uid: 301
+  - uid: 302
     components:
     - type: Transform
       parent: 1
       pos: 1.5,19.5
       anchored: true
-  - uid: 302
+  - uid: 303
     components:
     - type: Transform
       parent: 1
       pos: 2.5,19.5
       anchored: true
-  - uid: 303
+  - uid: 304
     components:
     - type: Transform
       parent: 1
       pos: 3.5,19.5
       anchored: true
-  - uid: 304
+  - uid: 305
     components:
     - type: Transform
       parent: 1
       pos: 4.5,19.5
       anchored: true
-  - uid: 305
+  - uid: 306
     components:
     - type: Transform
       parent: 1
       pos: 5.5,19.5
       anchored: true
-  - uid: 306
+  - uid: 307
     components:
     - type: Transform
       parent: 1
       pos: 6.5,19.5
       anchored: true
-  - uid: 307
+  - uid: 308
     components:
     - type: Transform
       parent: 1
       pos: 8.5,19.5
       anchored: true
-  - uid: 308
+  - uid: 309
     components:
     - type: Transform
       parent: 1
       pos: 9.5,19.5
       anchored: true
-  - uid: 309
+  - uid: 310
     components:
     - type: Transform
       parent: 1
       pos: -17.5,24.5
       anchored: true
-  - uid: 310
+  - uid: 311
     components:
     - type: Transform
       parent: 1
       pos: -16.5,24.5
       anchored: true
-  - uid: 311
+  - uid: 312
     components:
     - type: Transform
       parent: 1
       pos: -15.5,24.5
       anchored: true
-  - uid: 312
+  - uid: 313
     components:
     - type: Transform
       parent: 1
       pos: -14.5,24.5
       anchored: true
-  - uid: 313
+  - uid: 314
     components:
     - type: Transform
       parent: 1
       pos: -12.5,24.5
       anchored: true
-  - uid: 314
+  - uid: 315
     components:
     - type: Transform
       parent: 1
       pos: -11.5,24.5
       anchored: true
-  - uid: 315
+  - uid: 316
     components:
     - type: Transform
       parent: 1
       pos: -10.5,24.5
       anchored: true
-  - uid: 316
+  - uid: 317
     components:
     - type: Transform
       parent: 1
       pos: -9.5,24.5
       anchored: true
-  - uid: 317
+  - uid: 318
     components:
     - type: Transform
       parent: 1
       pos: -8.5,24.5
       anchored: true
-  - uid: 318
+  - uid: 319
     components:
     - type: Transform
       parent: 1
       pos: -7.5,24.5
       anchored: true
-  - uid: 319
+  - uid: 320
     components:
     - type: Transform
       parent: 1
       pos: -5.5,24.5
       anchored: true
-  - uid: 320
+  - uid: 321
     components:
     - type: Transform
       parent: 1
       pos: -4.5,24.5
       anchored: true
-  - uid: 321
+  - uid: 322
     components:
     - type: Transform
       parent: 1
       pos: -3.5,24.5
       anchored: true
-  - uid: 322
+  - uid: 323
     components:
     - type: Transform
       parent: 1
       pos: -2.5,24.5
       anchored: true
-  - uid: 323
+  - uid: 324
     components:
     - type: Transform
       parent: 1
       pos: -1.5,24.5
       anchored: true
-  - uid: 324
+  - uid: 325
     components:
     - type: Transform
       parent: 1
       pos: -0.5,24.5
       anchored: true
-  - uid: 325
+  - uid: 326
     components:
     - type: Transform
       parent: 1
       pos: 1.5,24.5
       anchored: true
-  - uid: 326
+  - uid: 327
     components:
     - type: Transform
       parent: 1
       pos: 2.5,24.5
       anchored: true
-  - uid: 327
+  - uid: 328
     components:
     - type: Transform
       parent: 1
       pos: 3.5,24.5
       anchored: true
-  - uid: 328
+  - uid: 329
     components:
     - type: Transform
       parent: 1
       pos: 4.5,24.5
       anchored: true
-  - uid: 329
+  - uid: 330
     components:
     - type: Transform
       parent: 1
       pos: 5.5,24.5
       anchored: true
-  - uid: 330
+  - uid: 331
     components:
     - type: Transform
       parent: 1
       pos: 6.5,24.5
       anchored: true
-  - uid: 331
+  - uid: 332
     components:
     - type: Transform
       parent: 1
       pos: 8.5,24.5
       anchored: true
-  - uid: 332
+  - uid: 333
     components:
     - type: Transform
       parent: 1
@@ -2444,13 +2452,13 @@ entities:
       anchored: true
 - proto: CrateGenericSteel
   entities:
-  - uid: 333
+  - uid: 334
     components:
     - type: Transform
       parent: 1
       pos: -17.5,22.5
       anchored: true
-  - uid: 334
+  - uid: 335
     components:
     - type: Transform
       parent: 1
@@ -2458,7 +2466,7 @@ entities:
       anchored: true
 - proto: WGCargoHubBeacon
   entities:
-  - uid: 339
+  - uid: 340
     components:
     - type: Transform
       parent: 1

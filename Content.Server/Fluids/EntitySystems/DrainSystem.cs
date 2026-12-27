@@ -34,12 +34,15 @@ public sealed partial class DrainSystem : SharedDrainSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
+    [Dependency] private Content.Server._WG.Liquids.WGBasinSystem _wgBasins = default!; // WOLFGATE(Liquids)
+
     private readonly HashSet<Entity<PuddleComponent>> _puddles = new();
 
     // Mono
     private float _updateInterval = 1f;
     // private float _updateAccumulator = 0f; // WOLFGATE(Performance): each drain takes its own tick
     [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE(Performance)
+    private readonly WGTickBuckets _wgDue = new(); // WOLFGATE(Performance)
 
     public override void Initialize()
     {
@@ -129,15 +132,22 @@ public sealed partial class DrainSystem : SharedDrainSystem
         // if (_updateAccumulator < _updateInterval)
         //     return;
         // _updateAccumulator -= _updateInterval;
-        var period = WGTickSpread.Period(_wgTiming, _updateInterval);
-        var tick = _wgTiming.CurTick;
+        if (_wgDue.Begin(_wgTiming.CurTick, WGTickSpread.Period(_wgTiming, _updateInterval)))
+        {
+            var query = EntityQueryEnumerator<DrainComponent, SolutionContainerManagerComponent>();
+            while (query.MoveNext(out var drainUid, out _, out _))
+            {
+                _wgDue.Add(drainUid);
+            }
+        }
 
         var managerQuery = GetEntityQuery<SolutionContainerManagerComponent>();
 
-        var query = EntityQueryEnumerator<DrainComponent>();
-        while (query.MoveNext(out var uid, out var drain))
+        // var query = EntityQueryEnumerator<DrainComponent>();
+        // while (query.MoveNext(out var uid, out var drain))
+        foreach (var uid in _wgDue.Due)
         {
-            if (!WGTickSpread.Due(uid, tick, period) || _wgTiming.CurTime < drain.WGIdleUntil)
+            if (!TryComp(uid, out DrainComponent? drain) || Paused(uid) || _wgTiming.CurTime < drain.WGIdleUntil)
                 continue;
             // WOLFGATE END
 
@@ -157,7 +167,7 @@ public sealed partial class DrainSystem : SharedDrainSystem
             }
 
             // Remove a bit from the buffer
-            if (drain.UnitsDestroyedPerSecond > 0) // Mono
+            if (drain.UnitsDestroyedPerSecond > 0 && drainSolution.Volume > 0) // Mono // WOLFGATE(Performance): an empty buffer has nothing to lose
                 _solutionContainerSystem.SplitSolution(drain.Solution.Value, (drain.UnitsDestroyedPerSecond * _updateInterval));
 
             // This will ensure that UnitsPerSecond is per second...
@@ -165,8 +175,18 @@ public sealed partial class DrainSystem : SharedDrainSystem
 
             if (drain.AutoDrain)
             {
+                // WOLFGATE(Liquids) START: a floor drain fitted in a basin draws from its shared volume first
+                if (_wgBasins.DrawUnder(uid, FixedPoint2.Min(FixedPoint2.New(amount), drainSolution.AvailableVolume)) is { } sample)
+                {
+                    _solutionContainerSystem.ForceAddSolution(drain.Solution.Value, sample);
+                    _ambientSoundSystem.SetAmbience(uid, true);
+                    continue;
+                }
+                // WOLFGATE END
+
                 _puddles.Clear();
-                _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles);
+                if (drainSolution.Volume > 0 || WGPuddleNear(uid, drain.Range)) // WOLFGATE(Performance): most empty drains have no puddle anywhere near
+                _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles, LookupFlags.Uncontained); // WOLFGATE(Performance): puddles are never in containers
 
                 if (_puddles.Count == 0 && drainSolution.Volume <= 0)
                 {

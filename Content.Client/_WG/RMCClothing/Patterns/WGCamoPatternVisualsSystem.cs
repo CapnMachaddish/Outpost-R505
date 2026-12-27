@@ -5,7 +5,7 @@ using Robust.Shared.GameStates;
 namespace Content.Client._WG.RMCClothing.Patterns;
 
 /// <summary>Redraws camouflage clothing when its pattern changes.</summary>
-public sealed class WGCamoPatternVisualsSystem : EntitySystem
+public sealed partial class WGCamoPatternVisualsSystem : EntitySystem
 {
     [Dependency] private WGCamoPatternSystem _patterns = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -26,7 +26,7 @@ public sealed class WGCamoPatternVisualsSystem : EntitySystem
     {
         // The look is a prototype, so its sprite component has no owner.
         if (TryComp<SpriteComponent>(ent, out var sprite) &&
-            args.Look.TryGetComponent<SpriteComponent>(out var lookSprite, EntityManager.ComponentFactory))
+            args.Look.TryComp<SpriteComponent>(out var lookSprite, EntityManager.ComponentFactory))
             _sprite.CopySprite((EntityUid.Invalid, lookSprite), (ent, sprite));
     }
 }

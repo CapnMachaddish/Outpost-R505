@@ -58,9 +58,9 @@ public sealed class WolfmedPodLeftoversTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity("WolfmedLeftoversTestPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedLeftoversTestPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var slash = SProtoMan.Index<DamageTypePrototype>(SlashProto);
             SEntMan.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(slash, FixedPoint2.New(40)),
                 origin: null, targetPart: TargetBodyPart.Torso);

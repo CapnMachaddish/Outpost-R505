@@ -51,9 +51,9 @@ public sealed class JugglingOverlay : Overlay
         var screenUp = -eyeRot;
 
         var enumerator = _entities.EntityQueryEnumerator<JugglingActiveComponent, TransformComponent, MetaDataComponent>();
-        while (enumerator.MoveNext(out _, out var active, out var xform, out var clownMeta))
+        while (enumerator.MoveNext(out var clown, out var active, out var xform, out var clownMeta))
         {
-            if (xform.MapID != args.MapId || active.JuggledItems.Count == 0)
+            if (xform.MapID != args.MapId || active.JuggledItems.Count == 0 || _entities.System<GhostHide.WGGhostHideSystem>().Hides(clown))
                 continue;
 
             // A clown inside a locker or vehicle can't be seen, so neither can the items.

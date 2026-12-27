@@ -1,0 +1,11 @@
+- type: entity
+  id: WGActionAlarmSqueak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 45
+    itemIconStyle: NoItem
+    icon:
+      sprite: _RMC14/Actions/species_emotes.rsi
+      state: peep
+    event: !type:WGAlarmSqueakActionEvent

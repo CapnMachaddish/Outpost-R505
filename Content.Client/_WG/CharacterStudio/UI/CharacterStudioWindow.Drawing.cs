@@ -2,8 +2,10 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.CustomMarkings;
 using Content.Client._WG.CustomMarkings.UI;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
+using Content.Client.Stylesheets;
 using Content.Shared._WG.CustomMarkings;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -85,6 +87,8 @@ public sealed partial class CharacterStudioWindow
     private CustomMarkingIconButton _flipButton = default!;
     private CustomMarkingIconButton _mirrorButton = default!;
     private CustomMarkingIconButton _clearButton = default!;
+    private ContainerButton _lineLeft = default!;
+    private ContainerButton _lineRight = default!;
     private CheckBox _showBody = default!;
     private CheckBox _showHair = default!;
     private CheckBox _dressed = default!;
@@ -106,6 +110,9 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Whether the stroke being drawn only picks a colour or a layer.</summary>
     private bool _picking;
 
+    /// <summary>How far the mirror line was moved off the body's middle in each facing, in half pixels.</summary>
+    private readonly int[] _lineShift = new int[CustomMarkingRules.Facings];
+
     /// <summary>The frame shown and drawn on.</summary>
     private int _frame;
 
@@ -119,7 +126,8 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Whether something is picked that can be drawn on.</summary>
     private bool CanDraw => PickedPart != null && !OffLoop || PickedMarking?.Art != null;
 
-    private CustomMarkingPlacement Placement => PickedMarking?.Placement ?? CustomMarkingPlacement.Skin;
+    /// <summary>Where the picked marking is drawn in the facing shown.</summary>
+    private CustomMarkingPlacement Placement => PickedMarking?.PlacementAt(Facing) ?? CustomMarkingPlacement.Skin;
 
     /// <summary>Whether the body shown is drawn without what markings erase: a species body under 32 art, with erasing allowed.</summary>
     private bool ErasesBody => _markings.EraseEnabled && _doc.Body == null && Art.Size == CustomMarkingRules.FrameSize;
@@ -144,7 +152,7 @@ public sealed partial class CharacterStudioWindow
         // What the cursor does on the canvas, and what of a marking it does it to.
         var modeGroup = new ButtonGroup();
         var modes = Row();
-        modes.SeparationOverride = 2;
+        modes.SeparationOverride = 0;
         foreach (var mode in Enum.GetValues<StudioMode>())
         {
             var button = new Button
@@ -154,6 +162,9 @@ public sealed partial class CharacterStudioWindow
                 Group = modeGroup,
                 StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
             };
+            // Joined and small, because otherwise they are wider than the canvas on a small screen.
+            button.AddStyleClass(StyleBase.ButtonOpenBoth);
+            button.Label.AddStyleClass(StyleNano.StyleClassLabelSmall);
             button.OnPressed += _ => SetMode(mode);
             _modeButtons[mode] = button;
             modes.AddChild(button);
@@ -272,6 +283,10 @@ public sealed partial class CharacterStudioWindow
         facingTools.AddChild(_flipButton);
         facingTools.AddChild(_mirrorButton);
         facingTools.AddChild(_clearButton);
+        _lineLeft = LineButton("caret-left", "wg-character-studio-mirror-line-left", -1);
+        _lineRight = LineButton("caret-right", "wg-character-studio-mirror-line-right", 1);
+        facingTools.AddChild(_lineLeft);
+        facingTools.AddChild(_lineRight);
 
         _showBody = Check("wg-character-studio-view-body", "wg-character-studio-view-body-tooltip", true, _ => UpdateBody());
         _showHair = Check("wg-character-studio-view-hair", "wg-custom-marking-editor-show-hair-tooltip", true, _ => UpdateBody());
@@ -370,6 +385,22 @@ public sealed partial class CharacterStudioWindow
     {
         var button = new CustomMarkingIconButton(icon, Loc.GetString(loc), IconScale);
         button.OnPressed += _ => act();
+        return button;
+    }
+
+    /// <summary>A button that moves the mirror line, shown only while there is one.</summary>
+    private ContainerButton LineButton(string icon, string loc, int by)
+    {
+        var glyph = WGFontAwesome.Label(icon);
+        glyph.HorizontalAlignment = HAlignment.Center;
+        var button = new ContainerButton
+        {
+            StyleClasses = { ContainerButton.StyleClassButton, StyleWolfgate.StyleClassCreatorIconButton },
+            ToolTip = Loc.GetString(loc),
+            Visible = false,
+            Children = { glyph },
+        };
+        button.OnPressed += _ => ShiftMirror(by);
         return button;
     }
 
@@ -701,6 +732,15 @@ public sealed partial class CharacterStudioWindow
     {
         _sketch.Mirror = on;
         _symmetry.Pressed = on;
+        _lineLeft.Visible = on;
+        _lineRight.Visible = on;
+        UpdateMirror();
+    }
+
+    /// <summary>Moves the mirror line in the facing shown by so many half pixels.</summary>
+    private void ShiftMirror(int by)
+    {
+        _lineShift[Facing] += by;
         UpdateMirror();
     }
 
@@ -711,7 +751,7 @@ public sealed partial class CharacterStudioWindow
         _sideMirror.Pressed = on;
     }
 
-    /// <summary>Stands the mirror on the middle of the body in the facing shown, read off its torso.</summary>
+    /// <summary>Stands the mirror on the middle of the body in the facing shown, read off its torso, or as far beside it as it was moved.</summary>
     private void UpdateMirror()
     {
         var axis = CustomMarkingSketch.DefaultMirrorAxis + Art.Size - CustomMarkingRules.FrameSize;
@@ -719,6 +759,14 @@ public sealed partial class CharacterStudioWindow
             && _entMan.TryGetComponent(body, out SpriteComponent? sprite)
             && _markings.MirrorAxis((body, sprite), Facing, Art.Size) is { } middle)
             axis = middle;
+
+        // Without a line to see, the flip button turns the art about the body's middle.
+        if (_sketch.Mirror)
+        {
+            var moved = Math.Clamp(axis + _lineShift[Facing], 0, Art.Size * 2 - 2);
+            _lineShift[Facing] = moved - axis;
+            axis = moved;
+        }
 
         _sketch.MirrorAxis = axis;
         // The side views mirror each other about the middle of the human frame, wherever that is on the canvas.
@@ -734,6 +782,7 @@ public sealed partial class CharacterStudioWindow
         EndStroke();
         _canvas.Facing = facing;
         _sampler.Facing = facing;
+        _canvas.Placement = _sampler.Placement = Placement;
         _canvasHeading.Text = Loc.GetString(FacingNames[facing]);
         _lineEnd = null;
         if (_body is { } body)
@@ -936,20 +985,27 @@ public sealed partial class CharacterStudioWindow
     /// </summary>
     private void UpdateSections()
     {
-        byte[]? sections = null;
+        var sections = new byte[]?[CustomMarkingRules.Facings];
         var size = Art.Size;
-        if (PickedMarking != null && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
-            sections = _markings.GetSections((body, sprite), Placement, size);
+        if (PickedMarking is { } marking && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
+        {
+            for (var f = 0; f < sections.Length; f++)
+            {
+                sections[f] = f > 0 && marking.PlacementAt(f) == marking.Placement
+                    ? sections[0]
+                    : _markings.GetSections((body, sprite), marking.PlacementAt(f), size);
+            }
+        }
 
-        _canvas.Sections = sections;
+        _canvas.Sections = sections[Facing];
         foreach (var preview in _frameStrip.Previews)
         {
             SetUpPreview(preview);
         }
 
-        _sketch.Allowed = sections == null
+        _sketch.Allowed = sections[0] == null
             ? null
-            : (facing, x, y) => sections[CustomMarkingSections.Index(facing, x, y, size)] != CustomMarkingSections.None;
+            : (facing, x, y) => sections[facing]?[CustomMarkingSections.Index(facing, x, y, size)] != CustomMarkingSections.None;
     }
 
     /// <summary>

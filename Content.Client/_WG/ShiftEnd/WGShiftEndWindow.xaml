@@ -23,7 +23,7 @@
                 </PanelContainer>
 
                 <!-- Bank -->
-                <PanelContainer StyleClasses="AngleRect">
+                <PanelContainer Name="BankPanel" StyleClasses="AngleRect">
                     <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
                         <Label Text="{Loc wg-shift-end-section-bank}" StyleClasses="LabelSubHeading" />
                         <Label Name="BalanceLabel" />
@@ -44,7 +44,7 @@
                 </PanelContainer>
 
                 <!-- Deposit boxes -->
-                <PanelContainer StyleClasses="AngleRect">
+                <PanelContainer Name="BoxPanel" StyleClasses="AngleRect">
                     <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
                         <Label Text="{Loc wg-shift-end-section-boxes}" StyleClasses="LabelSubHeading" />
                         <Button Name="StoreBoxButton" HorizontalExpand="True" />
@@ -58,7 +58,7 @@
                 </PanelContainer>
 
                 <!-- Leaving -->
-                <PanelContainer StyleClasses="AngleRect">
+                <PanelContainer Name="LeavePanel" StyleClasses="AngleRect">
                     <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="4">
                         <Label Text="{Loc wg-shift-end-section-leave}" StyleClasses="LabelSubHeading" />
                         <RichTextLabel Name="CryoNote" HorizontalExpand="True" MaxWidth="520" />

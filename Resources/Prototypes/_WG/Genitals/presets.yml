@@ -38,7 +38,7 @@
 
 - type: genitalPreset
   id: WGGenitalPresetReptile
-  species: [ Reptilian, Hydrakin ]
+  species: [ Reptilian ]
   male:
     penis: { shape: WGGenitalShapePenisHemi, lengthCm: 15, sheath: Slit }
     testicles: { type: Internal }

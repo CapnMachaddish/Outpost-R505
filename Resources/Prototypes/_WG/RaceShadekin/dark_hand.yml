@@ -1,0 +1,8 @@
+# A Shadekin offers to lead someone through the dark.
+- type: alert
+  id: WGDarkHandOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/eye-low-vision.svg.192dpi.png
+  name: wg-dark-hand-alert-name
+  description: wg-dark-hand-alert-desc

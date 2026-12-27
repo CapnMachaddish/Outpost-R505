@@ -36,6 +36,12 @@ public sealed class FeedbackSystem : EntitySystem
         RaiseNetworkEvent(new FeedbackHistoryRequestEvent());
     }
 
+    /// <summary>Takes back one of the player's own open reports.</summary>
+    public void Withdraw(int id, string reason)
+    {
+        RaiseNetworkEvent(new FeedbackWithdrawEvent { Id = id, Reason = reason });
+    }
+
     /// <summary>Tells the server the player has seen the notice for these reports.</summary>
     public void MarkSeen(List<int> ids)
     {

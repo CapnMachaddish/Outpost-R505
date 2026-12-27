@@ -24,6 +24,11 @@ Clothing is drawn for plantigrade legs and moved by displacement maps:
   Starlight's own outer clothing map instead, mended the same way. A species whose own map also
   reshapes the upper body gets a map with its rows above the hip and those leg rows below, or untouched leg
   rows for a plantigrade option.
+- The foot rows of those maps are then fitted to the two feet, for clothing that draws its own boots: the
+  Reptilian map samples straight through between the feet, which smeared a suit's boots across the gap.
+  This step needs no checkout and can run alone on the maps in the repository:
+
+    python Tools/_WG/LegStyle/port.py --feet
 """
 import argparse
 import json
@@ -58,6 +63,8 @@ SHOE_ROW = 25
 HIP_ROW = 22
 # The legs shoes are drawn for.
 PLANTIGRADE = "Mobs/Species/Human/parts.rsi"
+# Suits that draw their own boots, which the foot rows of the suit maps are fitted from.
+BOOTS = ("Clothing/OuterClothing/Hardsuits", "equipped-OUTERCLOTHING")
 # The jumpsuit map made for digitigrade legs.
 DIGITIGRADE_MAP = ("_White/Mobs/Species/displacement.rsi", "jumpsuit")
 LEG_STATES = ("l_leg", "r_leg", "l_foot", "r_foot")
@@ -246,6 +253,58 @@ def _leg_rows(base, legs, body, plantigrade):
     return out
 
 
+def _fit_feet(cell, legs, boots, side):
+    """Fits one facing's foot rows: nothing between the feet and, from the side, a whole boot on each."""
+    fit = _fit(legs, boots, FOOT_ROW)
+    for y in range(FOOT_ROW, cell.height):
+        feet = _runs(legs, y)
+        for (_, last), (first, _) in zip(feet, feet[1:]):
+            for x in range(last + 1, first):
+                cell.putpixel((x, y), (128, 128, 0, 0))
+        if not side:
+            continue
+        for first, last in feet:
+            for x in range(first, last + 1):
+                cell.putpixel((x, y), fit.getpixel((x, y)))
+
+
+def _boots():
+    """The boots as one image per facing: only the pixels that every hardsuit draws."""
+    folder, state = BOOTS
+    shared = None
+    for name in sorted(os.listdir(os.path.join(TEXTURES, folder))):
+        if not os.path.exists(os.path.join(TEXTURES, folder, name, state + ".png")):
+            continue
+        cells = _cells("%s/%s" % (folder, name), [state])
+        if shared is None:
+            shared = cells
+            continue
+        for kept, cell in zip(shared, cells):
+            for y in range(FOOT_ROW, kept.height):
+                for x in range(kept.width):
+                    if cell.getpixel((x, y))[3] == 0:
+                        kept.putpixel((x, y), (0, 0, 0, 0))
+    return shared
+
+
+def fit_feet():
+    """Fits the foot rows of every suit map made from the Reptilian one, in place."""
+    maps = os.path.join(OUTPUT, "displacement.rsi")
+    boots = _boots()
+    legs = {}
+    for name, (*_, paw) in SETS.items():
+        if paw is not None:
+            legs.setdefault(paw, _cells(os.path.join(OUTPUT, name), LEG_STATES))
+    for state, (_, paw, base) in SUIT_MAPS.items():
+        if base != JUMPSUIT:
+            continue
+        cells = _cells(maps, [state])
+        for i, cell in enumerate(cells):
+            _fit_feet(cell, legs[paw][i], boots[i], i > 1)
+        _sheet(cells).save(os.path.join(TEXTURES, maps, state + ".png"))
+        print("fitted the feet of", state)
+
+
 def _suit_map(above, below):
     """One map's rows above the hip over another's leg rows; either may be left as drawn."""
     out = ss13.Image.new("RGBA", (32, 32), (128, 128, 0, 255))
@@ -397,6 +456,7 @@ def port(source, starlight):
                     *DIGITIGRADE_MAP, STARLIGHT_REPOSITORY, starlight_commit, STARLIGHT_VULPKANIN),
                 map_states, srgb=False)
     print("wrote", maps)
+    fit_feet()
 
     with open(PROTOTYPES, "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(prototypes))
@@ -405,7 +465,13 @@ def port(source, starlight):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--source", required=True, help="Meridian Rift checkout")
-    parser.add_argument("--starlight", required=True, help="Starlight checkout")
+    parser.add_argument("--source", help="Meridian Rift checkout")
+    parser.add_argument("--starlight", help="Starlight checkout")
+    parser.add_argument("--feet", action="store_true", help="only fit the foot rows of the suit maps already made")
     args = parser.parse_args()
-    port(args.source, args.starlight)
+    if args.feet:
+        fit_feet()
+    elif args.source and args.starlight:
+        port(args.source, args.starlight)
+    else:
+        parser.error("--source and --starlight are both needed, or --feet")

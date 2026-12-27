@@ -559,7 +559,7 @@ public sealed class ShipPaPlaylistTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            speaker = SEntMan.SpawnEntity("WGWallmountShipPaSpeaker", MapData.GridCoords);
+            speaker = SEntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", MapData.GridCoords);
             SEntMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
             grid = SEntMan.GetComponent<TransformComponent>(console).GridUid!.Value;
         });

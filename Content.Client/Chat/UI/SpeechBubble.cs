@@ -229,7 +229,7 @@ namespace Content.Client.Chat.UI
                 MaxWidth = SpeechMaxWidth,
             };
 
-            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor));
+            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor), WGChatFontTags.Default); // WOLFGATE(ChatFormatting): an emote's typed colours
 
             var panel = new PanelContainer
             {

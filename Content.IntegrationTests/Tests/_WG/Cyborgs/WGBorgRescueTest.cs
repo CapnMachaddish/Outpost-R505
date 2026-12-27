@@ -32,8 +32,8 @@ public sealed class WGBorgRescueTest
 
         await server.WaitAssertion(() =>
         {
-            borg = entMan.SpawnEntity("BorgChassisSelectable", map.GridCoords);
-            patient = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            borg = entMan.SpawnAttachedTo("BorgChassisSelectable", map.GridCoords);
+            patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
             buckle = entMan.GetComponent<BuckleComponent>(patient);
             strap = entMan.GetComponent<StrapComponent>(borg);
 
@@ -87,8 +87,8 @@ public sealed class WGBorgRescueTest
         BuckleComponent buckle = null!;
         await server.WaitAssertion(() =>
         {
-            borg = entMan.SpawnEntity("BorgChassisSelectable", map.GridCoords);
-            patient = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            borg = entMan.SpawnAttachedTo("BorgChassisSelectable", map.GridCoords);
+            patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
             buckle = entMan.GetComponent<BuckleComponent>(patient);
 
             var verbs = server.System<SharedVerbSystem>().GetLocalVerbs(patient, borg, typeof(InteractionVerb));
@@ -124,8 +124,8 @@ public sealed class WGBorgRescueTest
         NetEntity patientNet = default;
         await server.WaitAssertion(() =>
         {
-            borg = entMan.SpawnEntity("BorgChassisSelectable", map.GridCoords);
-            patient = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            borg = entMan.SpawnAttachedTo("BorgChassisSelectable", map.GridCoords);
+            patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
             server.System<SharedTransformSystem>().SetLocalRotation(borg, Direction.North.ToAngle());
             borgNet = entMan.GetNetEntity(borg);
             patientNet = entMan.GetNetEntity(patient);

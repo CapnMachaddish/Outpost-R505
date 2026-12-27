@@ -14,7 +14,7 @@ namespace Content.Server._WG.Vehicles.Core;
 /// A vehicle that hits something hard hurts its frame and its wheels, more the faster it was going; one it hits
 /// takes a share of that too, more from a heavier vehicle.
 /// </summary>
-public sealed class WGVehicleImpactDamageSystem : EntitySystem
+public sealed partial class WGVehicleImpactDamageSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private DamageableSystem _damageable = default!;

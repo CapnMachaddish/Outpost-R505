@@ -41,8 +41,8 @@ public sealed class AugmentSeveredTest
             Assert.That(loc.HasString("wg-augments-severed"));
             Assert.That(loc.HasString("wg-augments-destroyed"));
 
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var other = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var other = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var owner = new WGAugmentOwner(new NetUserId(Guid.NewGuid()), 0);
             var stranger = new WGAugmentOwner(new NetUserId(Guid.NewGuid()), 1);
 

@@ -284,7 +284,7 @@ public sealed partial class XenobioSmoke : EntityEffect
             return;
 
         var coords = maps.MapToGrid(gridUid, mapCoords).SnapToGrid(entMan);
-        var smoke = entMan.SpawnEntity(SmokePrototype, coords);
+        var smoke = entMan.SpawnAttachedTo(SmokePrototype, coords);
         entMan.System<SmokeSystem>().StartSmoke(smoke, Solution.Clone(), Duration, SpreadAmount);
         entMan.System<AudioSystem>().PlayPvs(Sound, args.TargetEntity);
     }

@@ -53,7 +53,7 @@ public sealed class SubstanceTest
             }
 
             mix.Temperature = temperature;
-            var beaker = server.EntMan.SpawnEntity("WGSubstanceTestBeaker", coords);
+            var beaker = server.EntMan.SpawnAttachedTo("WGSubstanceTestBeaker", coords);
             _solutions.TryGetSolution(beaker, "beaker", out var soln, out var solution);
             _solutions.TryAddSolution(soln!.Value, mix);
             return solution!;
@@ -81,7 +81,7 @@ public sealed class SubstanceTest
 
         public Solution Contents(string prototype, string solution)
         {
-            var uid = server.EntMan.SpawnEntity(prototype, coords);
+            var uid = server.EntMan.SpawnAttachedTo(prototype, coords);
             _solutions.TryGetSolution(uid, solution, out _, out var contents);
             return contents!;
         }
@@ -111,7 +111,7 @@ public sealed class SubstanceTest
                 Assert.That(protos.Index<SeedPrototype>("poppy").MutationPrototypes, Does.Contain("WGOpiumPoppy"));
 
                 var crate = protos.Index<EntityPrototype>("CrateHydroponicsSeedsExotic");
-                Assert.That(crate.TryGetComponent<StorageFillComponent>(out var fill, server.EntMan.ComponentFactory), Is.True);
+                Assert.That(crate.TryComp<StorageFillComponent>(out var fill, server.EntMan.ComponentFactory), Is.True);
                 var stock = fill!.Contents.Select(e => e.PrototypeId?.Id).ToList();
                 Assert.That(stock, Does.Contain("WGCocaSeeds").And.Contain("WGOpiumPoppySeeds"));
 
@@ -212,7 +212,7 @@ public sealed class SubstanceTest
                     "A shard set 10 K off the optimum should not be tinted.");
             });
 
-            var cut = server.EntMan.SpawnEntity("WGCrystalShardCut", map.GridCoords);
+            var cut = server.EntMan.SpawnAttachedTo("WGCrystalShardCut", map.GridCoords);
             Assert.That(appearance.TryGetData<bool>(cut, WGPurityTintVisuals.Tinted, out var cutTint) && cutTint, Is.False,
                 "Dealer-cut stock should not be tinted.");
         });
@@ -258,7 +258,7 @@ public sealed class SubstanceTest
             {
                 foreach (var id in Products)
                 {
-                    var uid = entMan.SpawnEntity(id, map.GridCoords);
+                    var uid = entMan.SpawnAttachedTo(id, map.GridCoords);
                     Assert.That(entMan.GetComponent<ContrabandComponent>(uid).Severity.Id, Is.EqualTo("Class3Chem"), id);
                     Assert.That(entMan.HasComponent<WGNarcoticStockComponent>(uid), Is.True, id);
                     Assert.That(entMan.HasComponent<ItemTaxComponent>(uid), Is.True, id);
@@ -266,7 +266,7 @@ public sealed class SubstanceTest
 
                 foreach (var id in new[] { "WGNeurowareStickWhiteline", "WGNeurowareStickWhitelineCopy" })
                 {
-                    var uid = entMan.SpawnEntity(id, map.GridCoords);
+                    var uid = entMan.SpawnAttachedTo(id, map.GridCoords);
                     Assert.That(entMan.GetComponent<ContrabandComponent>(uid).Severity.Id, Is.EqualTo("Class3Chem"), id);
                     Assert.That(entMan.HasComponent<WGNarcoticStockComponent>(uid), Is.True, id);
                     Assert.That(entMan.HasComponent<ItemTaxComponent>(uid), Is.True, id);
@@ -274,18 +274,18 @@ public sealed class SubstanceTest
 
                 foreach (var id in new[] { "WGHashBrick", "WGNeurowareStickIdle", "WGNeurowareStickIdleCopy" })
                 {
-                    var uid = entMan.SpawnEntity(id, map.GridCoords);
+                    var uid = entMan.SpawnAttachedTo(id, map.GridCoords);
                     Assert.That(entMan.HasComponent<ContrabandComponent>(uid), Is.False, $"{id} is legal.");
                     Assert.That(entMan.HasComponent<WGNarcoticStockComponent>(uid), Is.False, $"{id} is no part of a stockpile.");
                 }
 
-                var blank = entMan.SpawnEntity("WGNeurowareStick", map.GridCoords);
+                var blank = entMan.SpawnAttachedTo("WGNeurowareStick", map.GridCoords);
                 Assert.That(entMan.HasComponent<ContrabandComponent>(blank), Is.False, "A blank stick is legal.");
-                Assert.That(pricing.GetPrice(entMan.SpawnEntity("WGNeurowareStickWhitelineCopy", map.GridCoords)),
+                Assert.That(pricing.GetPrice(entMan.SpawnAttachedTo("WGNeurowareStickWhitelineCopy", map.GridCoords)),
                     Is.GreaterThan(pricing.GetPrice(blank)), "A copy sells above a blank.");
 
-                var full = pricing.GetPrice(entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords));
-                var cut = pricing.GetPrice(entMan.SpawnEntity("WGBaggieCocaineCut", map.GridCoords));
+                var full = pricing.GetPrice(entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords));
+                var cut = pricing.GetPrice(entMan.SpawnAttachedTo("WGBaggieCocaineCut", map.GridCoords));
                 Assert.That(full, Is.GreaterThan(0));
                 Assert.That(cut, Is.EqualTo(full * 0.55).Within(1), "Cut stock sells at its grade.");
             });

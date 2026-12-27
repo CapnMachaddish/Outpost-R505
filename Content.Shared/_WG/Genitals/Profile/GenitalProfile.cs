@@ -1,4 +1,5 @@
 using Content.Shared._WG.Genitals.Prototypes;
+using Content.Shared._WG.Intimacy;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -43,6 +44,59 @@ public sealed partial class GenitalProfile
     [DataField]
     public BreastsProfile? Breasts { get; private set; }
 
+    /// <summary>Fluid produced by this character when physical deposits are enabled.</summary>
+    [DataField]
+    public EjaculateType Ejaculate { get; private set; }
+
+    /// <summary>Private interaction settings for this character.</summary>
+    [DataField]
+    public InteractionPhysiology Physiology { get; private set; } = new();
+
+    /// <summary>Offer temporary attachment when initiating internal contact.</summary>
+    [DataField]
+    public bool CanKnot { get; private set; }
+
+    /// <summary>Accept offers involving temporary attachment as the recipient.</summary>
+    [DataField]
+    public bool CanBeKnotted { get; private set; }
+
+    /// <summary>Choose egg laying when receiving a successful conception attempt.</summary>
+    [DataField]
+    public bool LayEggs { get; private set; }
+
+    /// <summary>Shell colour of the eggs this character lays.</summary>
+    [DataField]
+    public EggColor EggColor { get; private set; }
+
+    /// <summary>The most eggs any server can allow in a clutch.</summary>
+    public const int MostEggs = 24;
+
+    /// <summary>Eggs in a clutch when nothing was chosen.</summary>
+    public const int DefaultEggs = 3;
+
+    /// <summary>The fewest eggs in a clutch from this character.</summary>
+    [DataField]
+    public int EggsFrom { get; private set; } = DefaultEggs;
+
+    /// <summary>The most eggs in a clutch from this character.</summary>
+    [DataField]
+    public int EggsTo { get; private set; } = DefaultEggs;
+
+    [DataField]
+    public EggSize EggSize { get; private set; } = EggSize.Medium;
+
+    /// <summary>Whether the character can cause or carry a pregnancy.</summary>
+    [DataField]
+    public bool Fertile { get; private set; }
+
+    /// <summary>The chance per confirmed attempt when receiving, in percent.</summary>
+    [DataField]
+    public int PregnancyChance { get; private set; } = 100;
+
+    /// <summary>Allowed routes when receiving. All require a womb.</summary>
+    [DataField]
+    public ConceptionRoute Routes { get; private set; }
+
     /// <summary>The character's adult description, shown on the examine card only to examiners who may read anatomy.</summary>
     [DataField]
     public string NsfwText { get; private set; } = string.Empty;
@@ -50,6 +104,10 @@ public sealed partial class GenitalProfile
     /// <summary>Image URL shown beside the adult description, to the same examiners. Empty for none.</summary>
     [DataField]
     public string NsfwHeadshotUrl { get; private set; } = string.Empty;
+
+    /// <summary>What the adult description says while the character plays a cyborg. Empty for none.</summary>
+    [DataField]
+    public string BorgNsfwText { get; private set; } = string.Empty;
 
     /// <summary>The stored column could not be fully read. The DB keeps its old text until anatomy is edited.</summary>
     /// <remarks>Load-time state: networked for the creator's warning, never written to exports.</remarks>
@@ -77,9 +135,22 @@ public sealed partial class GenitalProfile
             Testicles = Testicles?.Clone(),
             Vagina = Vagina?.Clone(),
             Womb = Womb,
+            Physiology = Physiology.Normalized(),
+            Ejaculate = Enum.IsDefined(Ejaculate) ? Ejaculate : EjaculateType.Cum,
+            CanKnot = CanKnot,
+            CanBeKnotted = CanBeKnotted,
+            LayEggs = LayEggs,
+            EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
+            Fertile = Fertile,
+            PregnancyChance = PregnancyChance,
+            Routes = Routes,
             Breasts = Breasts?.Clone(),
             NsfwText = NsfwText,
             NsfwHeadshotUrl = NsfwHeadshotUrl,
+            BorgNsfwText = BorgNsfwText,
             LoadFailed = LoadFailed,
             LegacyMarkings = LegacyMarkings == null ? null : new List<string>(LegacyMarkings),
         };
@@ -94,9 +165,22 @@ public sealed partial class GenitalProfile
         return Version == other.Version
                && RevealMode == other.RevealMode
                && Womb == other.Womb
+               && Ejaculate == other.Ejaculate
+               && Physiology == other.Physiology
+               && CanKnot == other.CanKnot
+               && CanBeKnotted == other.CanBeKnotted
+               && LayEggs == other.LayEggs
+               && EggColor == other.EggColor
+               && EggsFrom == other.EggsFrom
+               && EggsTo == other.EggsTo
+               && EggSize == other.EggSize
+               && Fertile == other.Fertile
+               && PregnancyChance == other.PregnancyChance
+               && Routes == other.Routes
                && LoadFailed == other.LoadFailed
                && NsfwText == other.NsfwText
                && NsfwHeadshotUrl == other.NsfwHeadshotUrl
+               && BorgNsfwText == other.BorgNsfwText
                && (Penis == null ? other.Penis == null : other.Penis != null && Penis.MemberwiseEquals(other.Penis))
                && (Testicles == null ? other.Testicles == null : other.Testicles != null && Testicles.MemberwiseEquals(other.Testicles))
                && (Vagina == null ? other.Vagina == null : other.Vagina != null && Vagina.MemberwiseEquals(other.Vagina))
@@ -155,6 +239,73 @@ public sealed partial class GenitalProfile
         return copy;
     }
 
+    /// <summary>Save bounded interaction preferences independently of anatomy.</summary>
+    public GenitalProfile WithPhysiology(InteractionPhysiology settings)
+    {
+        var copy = Edit();
+        copy.Physiology = settings.Normalized();
+        return copy;
+    }
+
+    /// <summary>Choose from known fluids only.</summary>
+    public GenitalProfile WithEjaculate(EjaculateType fluid)
+    {
+        var copy = Edit();
+        copy.Ejaculate = Enum.IsDefined(fluid) ? fluid : EjaculateType.Cum;
+        return copy;
+    }
+
+    /// <summary>Set the two roles independently of fertility or shape.</summary>
+    public GenitalProfile WithKnotting(bool canKnot, bool canBeKnotted)
+    {
+        var copy = Edit();
+        copy.CanKnot = canKnot;
+        copy.CanBeKnotted = canBeKnotted;
+        return copy;
+    }
+
+    /// <summary>Choose the recipient's outcome independently of the donor's preferences.</summary>
+    public GenitalProfile WithOviposition(bool enabled)
+    {
+        var copy = Edit();
+        copy.LayEggs = enabled;
+        return copy;
+    }
+
+    /// <summary>Choose from known shell colours only.</summary>
+    public GenitalProfile WithEggColor(EggColor color)
+    {
+        var copy = Edit();
+        copy.EggColor = Enum.IsDefined(color) ? color : EggColor.White;
+        return copy;
+    }
+
+    /// <summary>Choose the range a clutch's size is drawn from. A range the wrong way round becomes its lower end.</summary>
+    public GenitalProfile WithEggCount(int from, int to)
+    {
+        var copy = Edit();
+        copy.EggsFrom = Math.Clamp(from, 1, MostEggs);
+        copy.EggsTo = Math.Clamp(to, copy.EggsFrom, MostEggs);
+        return copy;
+    }
+
+    public GenitalProfile WithEggSize(EggSize size)
+    {
+        var copy = Edit();
+        copy.EggSize = Enum.IsDefined(size) ? size : EggSize.Medium;
+        return copy;
+    }
+
+    /// <summary>Replace reproductive preferences independently of the current organ preset.</summary>
+    public GenitalProfile WithFertility(bool fertile, int chance, ConceptionRoute routes)
+    {
+        var copy = Edit();
+        copy.Fertile = fertile;
+        copy.PregnancyChance = Math.Clamp(chance, 0, 100);
+        copy.Routes = routes & ConceptionRoute.All;
+        return copy;
+    }
+
     public GenitalProfile WithNsfwText(string text)
     {
         var copy = Edit();
@@ -166,6 +317,13 @@ public sealed partial class GenitalProfile
     {
         var copy = Edit();
         copy.NsfwHeadshotUrl = url;
+        return copy;
+    }
+
+    public GenitalProfile WithBorgNsfwText(string text)
+    {
+        var copy = Edit();
+        copy.BorgNsfwText = text;
         return copy;
     }
 
@@ -195,11 +353,20 @@ public sealed partial class GenitalProfile
 
     /// <summary>Validator output: keeps LoadFailed, takes the filtered legacy list, and returns this instance when nothing changed.</summary>
     internal GenitalProfile Normalised(int version, GenitalRevealMode reveal, PenisProfile? penis, TesticlesProfile? testicles,
-        VaginaProfile? vagina, bool womb, BreastsProfile? breasts, string nsfwText, string nsfwHeadshotUrl, List<string>? legacy)
+        VaginaProfile? vagina, bool womb, BreastsProfile? breasts, string nsfwText, string nsfwHeadshotUrl,
+        string borgNsfwText, List<string>? legacy)
     {
         if (version == Version
+            && Enum.IsDefined(Ejaculate)
+            && Enum.IsDefined(EggColor)
+            && Enum.IsDefined(EggSize)
+            && EggsFrom >= 1 && EggsFrom <= EggsTo && EggsTo <= MostEggs
+            && Physiology == Physiology.Normalized()
+            && PregnancyChance is >= 0 and <= 100
+            && (Routes & ~ConceptionRoute.All) == 0
             && nsfwText == NsfwText
             && nsfwHeadshotUrl == NsfwHeadshotUrl
+            && borgNsfwText == BorgNsfwText
             && reveal == RevealMode
             && ReferenceEquals(penis, Penis)
             && ReferenceEquals(testicles, Testicles)
@@ -217,9 +384,22 @@ public sealed partial class GenitalProfile
             Testicles = testicles,
             Vagina = vagina,
             Womb = womb,
+            Physiology = Physiology.Normalized(),
+            Ejaculate = Enum.IsDefined(Ejaculate) ? Ejaculate : EjaculateType.Cum,
+            CanKnot = CanKnot,
+            CanBeKnotted = CanBeKnotted,
+            LayEggs = LayEggs,
+            EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
+            Fertile = Fertile,
+            PregnancyChance = Math.Clamp(PregnancyChance, 0, 100),
+            Routes = Routes & ConceptionRoute.All,
             Breasts = breasts,
             NsfwText = nsfwText,
             NsfwHeadshotUrl = nsfwHeadshotUrl,
+            BorgNsfwText = borgNsfwText,
             LoadFailed = LoadFailed,
             LegacyMarkings = legacy,
         };
@@ -236,9 +416,22 @@ public sealed partial class GenitalProfile
             Testicles = Testicles,
             Vagina = Vagina,
             Womb = Womb,
+            Physiology = Physiology.Normalized(),
+            Ejaculate = Enum.IsDefined(Ejaculate) ? Ejaculate : EjaculateType.Cum,
+            CanKnot = CanKnot,
+            CanBeKnotted = CanBeKnotted,
+            LayEggs = LayEggs,
+            EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
+            Fertile = Fertile,
+            PregnancyChance = PregnancyChance,
+            Routes = Routes,
             Breasts = Breasts,
             NsfwText = NsfwText,
             NsfwHeadshotUrl = NsfwHeadshotUrl,
+            BorgNsfwText = BorgNsfwText,
             LoadFailed = false,
             LegacyMarkings = LegacyMarkings,
         };

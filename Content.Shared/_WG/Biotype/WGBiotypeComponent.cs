@@ -1,3 +1,4 @@
+using Content.Shared.Humanoid.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -19,3 +20,7 @@ public sealed partial class WGBiotypeComponent : Component
 /// <summary>Raised directed on the mob and broadcast after an overlay converted it.</summary>
 [ByRefEvent]
 public readonly record struct WGBiotypeAppliedEvent(EntityUid Mob, WGBiotype Biotype);
+
+/// <summary>Broadcast each time a profile's biotype and species were settled on a mob, converted or not.</summary>
+[ByRefEvent]
+public readonly record struct WGBiotypeSettledEvent(EntityUid Mob, WGBiotype Biotype, SpeciesPrototype Species);

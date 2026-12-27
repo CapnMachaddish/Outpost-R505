@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Moyo body for Wolfgate, greyscale, derived from the Space Station 14 human female body parts (ears removed, reshaded) by the Moyo SS14 art project. Moyo species design from the RimWorld mod \"Moyo - From the Depth\" by Nemonian, used with permission.",
+    "copyright": "Moyo body for Wolfgate, greyscale, derived from the Space Station 14 human female body parts (https://github.com/tgstation/tgstation/blob/8024397cc81c5f47f74cf4279e35728487d0a1a7/icons/mob/human_parts_greyscale.dmi, modified by DrSmugleaf; ears removed, reshaded) by the Moyo SS14 art project. Moyo species design from the RimWorld mod \"Moyo - From the Depth\" by Nemonian, used with permission. The male head and torso (head_m, torso_m) are derived the same way from the human male head and torso (script-drawn, reviewed and approved by Kiki).",
     "size": {
         "x": 32,
         "y": 32
@@ -13,6 +13,14 @@
         },
         {
             "name": "head_f",
+            "directions": 4
+        },
+        {
+            "name": "torso_m",
+            "directions": 4
+        },
+        {
+            "name": "head_m",
             "directions": 4
         },
         {

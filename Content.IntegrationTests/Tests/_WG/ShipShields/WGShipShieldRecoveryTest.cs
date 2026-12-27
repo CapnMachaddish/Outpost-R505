@@ -24,7 +24,7 @@ public sealed class WGShipShieldRecoveryTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var uid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var uid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             Assert.That(entities.GetComponent<TransformComponent>(uid).Anchored, Is.True, "The generator prototype spawns installed.");
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(uid);
             var receiver = entities.GetComponent<ApcPowerReceiverComponent>(uid);
@@ -72,7 +72,7 @@ public sealed class WGShipShieldRecoveryTest
         {
             var shields = entities.System<ShipShieldsSystem>();
             var grid = map.Grid.Owner;
-            var uid = entities.SpawnEntity(generator, map.GridCoords);
+            var uid = entities.SpawnAttachedTo(generator, map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(uid);
             entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
             shields.Update(1.5f);
@@ -136,7 +136,7 @@ public sealed class WGShipShieldRecoveryTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var slowUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var slowUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             // Nothing new bolts down beside a generator; a hull saved with two still carries both.
             var fastUid = WGShipShieldLimitTest.SpawnSavedGenerator(entities, "ShieldGeneratorSmall", map.GridCoords);
             Assert.That(entities.GetComponent<TransformComponent>(slowUid).Anchored, Is.True);
@@ -159,7 +159,7 @@ public sealed class WGShipShieldRecoveryTest
             Assert.That(state.RecoverySeconds, Is.EqualTo(4));
             Assert.That(state.Health, Is.EqualTo(ShipShieldsSystem.GetWolfgateShieldHealth(fast)));
             Assert.That(state.Stats!.BasePowerWatts, Is.EqualTo(fast.BaseDraw), "Offline stats belong to the earliest recovery emitter.");
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ui = entities.System<SharedUserInterfaceSystem>();
             ui.OpenUi(fastUid, WGShipShieldUiKey.Key, actor);
             Assert.That(ui.TryGetUiState<WGShipShieldGeneratorUiState>(fastUid, WGShipShieldUiKey.Key, out var opened), Is.True);

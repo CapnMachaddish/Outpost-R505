@@ -78,6 +78,13 @@ public static class WGGaugeScale
         return (panel, UIBox2.FromDimensions(new Vector2(panel.Left, panel.Bottom + 2 * scale), new Vector2(side, band - 4 * scale)));
     }
 
+    /// <summary>A box whose far edges never fall short of its near ones: empty, not inverted, in a control squeezed too small.</summary>
+    public static UIBox2 Box(float left, float top, float right, float bottom) =>
+        new(left, top, MathF.Max(left, right), MathF.Max(top, bottom));
+
+    /// <summary>A box drawn in from another's edges on every side: empty, not inverted, when there is no room.</summary>
+    public static UIBox2 Inset(UIBox2 box, float by) => Box(box.Left + by, box.Top + by, box.Right - by, box.Bottom - by);
+
     /// <summary>Centres a linear instrument's fixed-height content in a control that may be taller than it.</summary>
     public static float StripOffset(float height, float content) => MathF.Max(0, (height - content) / 2);
 

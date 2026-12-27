@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._Shitmed.Medical.Surgery.Conditions;
@@ -110,6 +111,7 @@ public sealed partial class WolfmedSurgeryConditionSystem : EntitySystem
         HasComp<WolfmedSurgeryWoundConditionComponent>(surgery) ||
         HasComp<WolfmedSurgeryFractureConditionComponent>(surgery) ||
         HasComp<WolfmedSurgeryOrganDamagedConditionComponent>(surgery) ||
+        HasComp<WGSurgeryHurtOrgansConditionComponent>(surgery) ||
         HasComp<WolfmedSurgeryEmbeddedConditionComponent>(surgery) ||
         HasComp<WolfmedSurgeryNecrosisConditionComponent>(surgery);
 

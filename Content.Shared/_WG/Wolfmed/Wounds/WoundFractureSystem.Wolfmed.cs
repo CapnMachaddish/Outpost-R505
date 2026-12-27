@@ -1,3 +1,5 @@
+using Content.Shared._WG.InnateOrgans;
+using Content.Shared.Body.Part;
 using Content.Shared.FixedPoint;
 
 namespace Content.Shared._Onyx.Wounds;
@@ -5,6 +7,14 @@ namespace Content.Shared._Onyx.Wounds;
 // A fracture made outright rather than rolled from a hit: an execution breaks the skull every time.
 public sealed partial class WoundFractureSystem
 {
+    /// <summary>How much harder a hit is on the bones of a part's body.</summary>
+    private float WgBrittleness(EntityUid part)
+    {
+        return CompOrNull<BodyPartComponent>(part)?.Body is { } body && TryComp(body, out WGGlassBonesComponent? bones)
+            ? bones.Trauma
+            : 1f;
+    }
+
     /// <summary>
     /// Breaks the part's bone at this grade, or worsens the break it has up to it. Null where the part has no
     /// bones to break (slime, plant, chassis) or its profile has no such grade.

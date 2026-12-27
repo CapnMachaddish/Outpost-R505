@@ -27,7 +27,7 @@ public partial class RadiationSystem
         AddTile(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (component.Enabled)
             return;

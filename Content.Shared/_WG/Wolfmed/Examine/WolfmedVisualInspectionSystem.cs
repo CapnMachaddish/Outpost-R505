@@ -124,8 +124,9 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
     /// <summary>
     /// LOOK2: everything one examiner can see on one patient, head to foot, with only the parts that have
     /// something to show. Public so tests and any other presentation read the findings rather than markup.
+    /// With <paramref name="throughClothes"/> clothing hides nothing, but what only the patient feels stays theirs.
     /// </summary>
-    public WolfmedLookReport? GetLook(EntityUid examined, EntityUid examiner, bool detailed)
+    public WolfmedLookReport? GetLook(EntityUid examined, EntityUid examiner, bool detailed, bool throughClothes = false)
     {
         var self = examined == examiner;
         detailed |= self;
@@ -145,7 +146,7 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
             .ThenBy(part => (int) part.Component.Symmetry)
             .ToList();
 
-        var coverage = self ? null : GetCoverage(examined, profile);
+        var coverage = self || throughClothes ? null : GetCoverage(examined, profile);
         var hidden = false;
         var lines = 0;
 
@@ -306,6 +307,24 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
         {
             report.Notes.Add(Loc.GetString("wolfmed-look-lifeless-other", ("target", identity)));
             added++;
+        }
+
+        if (!dead && !arrested && vitals != null && (detailed || !HasComp<WolfmedPlayingDeadComponent>(examined)))
+        {
+            var sign = vitals.Reading.Condition switch
+            {
+                WolfmedCondition.KnockedOut => "wolfmed-look-knockout",
+                WolfmedCondition.Incapacitated => "wolfmed-look-held",
+                WolfmedCondition.Downed when !detailed || machine => "wolfmed-look-downed",
+                WolfmedCondition.Rebooting => "wolfmed-look-reboot",
+                WolfmedCondition.Offline => "wolfmed-look-offline",
+                _ => null,
+            };
+            if (sign != null)
+            {
+                report.Notes.Add(Loc.GetString(sign, ("target", identity)));
+                added++;
+            }
         }
 
         if (machine || !detailed || dead || vitals == null)

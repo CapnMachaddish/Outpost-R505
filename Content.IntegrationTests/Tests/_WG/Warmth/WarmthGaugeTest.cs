@@ -35,7 +35,7 @@ public sealed class WarmthGaugeTest
         var map = await pair.CreateTestMap();
         EntityUid mob = default;
 
-        await server.WaitPost(() => mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+        await server.WaitPost(() => mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         await pair.RunTicksSync(pair.SecondsToTicks(2f));
 
         await server.WaitAssertion(() =>
@@ -70,7 +70,7 @@ public sealed class WarmthGaugeTest
         var map = await pair.CreateTestMap();
         EntityUid mob = default;
 
-        await server.WaitPost(() => mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+        await server.WaitPost(() => mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         await pair.RunTicksSync(pair.SecondsToTicks(2f));
 
         await server.WaitAssertion(() =>
@@ -131,7 +131,7 @@ public sealed class WarmthGaugeTest
                 Seed = 1,
             });
 
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -166,7 +166,7 @@ public sealed class WarmthGaugeTest
             coldRaw = entMan.GetComponent<WGWarmthComponent>(mob).LastGauge;
             coldCore = bodyTemperature.GetCore(mob) ?? 0f;
             coldSkin = Skin();
-            entMan.SpawnEntity("Bonfire", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("Bonfire", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
         });
 
         var warming = false;

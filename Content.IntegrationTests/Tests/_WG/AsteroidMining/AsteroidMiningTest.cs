@@ -57,7 +57,7 @@ public sealed class AsteroidMiningTest
     {
         var em = pair.Server.EntMan;
         var mapUid = pair.Server.System<SharedMapSystem>().GetMap(map);
-        var grid = em.SpawnEntity(proto, new EntityCoordinates(mapUid, position));
+        var grid = em.SpawnAttachedTo(proto, new EntityCoordinates(mapUid, position));
         return em.GetComponent<WGAsteroidGridComponent>(grid).RockUid!.Value;
     }
 
@@ -160,7 +160,7 @@ public sealed class AsteroidMiningTest
                 new("NFOreSteel", 0.4f, Color.Brown, 0f),
                 new("NFOreCoal", 0.2f, Color.DarkGray, 0f),
             };
-            passenger = em.SpawnEntity("Crowbar", new EntityCoordinates(grid, 4.5f, 0.5f));
+            passenger = em.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, 4.5f, 0.5f));
             comp.BaseCharge = 0.5f;
             asteroids.QueueCrack(rock, WGAsteroidCrack.Clean);
         });
@@ -413,9 +413,11 @@ public sealed class AsteroidMiningTest
         await server.WaitAssertion(() =>
         {
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            marker = em.SpawnEntity("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
+            marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
             var cluster = em.GetComponent<WGAsteroidClusterComponent>(marker);
+            // Any rock may roll metallic instead, and the chance grows with the distance from the sector centre.
             cluster.RareChance = 0f;
+            cluster.RareChancePerKm = 0f;
             budget = cluster.Mass;
         });
         await server.WaitRunTicks(10); // Rocks spawn a few per tick.
@@ -428,7 +430,7 @@ public sealed class AsteroidMiningTest
                 Assert.That(em.Deleted(marker), Is.True, "The marker should remove itself once it has spawned its rocks.");
                 Assert.That(rocks, Has.Count.GreaterThan(1), "The cluster should spawn several rocks.");
                 Assert.That(rocks.All(r => r.CompositionId?.Id == "WGAsteroidRock" && r.Mass > 0f), Is.True,
-                    "Every rock should roll from the cluster's composition.");
+                    $"Every rock should roll from the cluster's composition. Rolled {string.Join(", ", rocks.Select(r => $"{r.CompositionId?.Id ?? "nothing"} of {r.Mass:0.0}"))}.");
                 Assert.That(rocks.Sum(r => r.Mass), Is.InRange(budget * 0.7f, budget * 1.05f),
                     "The rocks should add up to about the cluster's budget.");
             });
@@ -450,9 +452,9 @@ public sealed class AsteroidMiningTest
         {
             // Stands in for a worldgen chunk, owning the marker as debris the way the placer does when it spawns one.
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            var chunk = em.SpawnEntity(null, new EntityCoordinates(mapUid, Vector2.Zero));
+            var chunk = em.SpawnAttachedTo(null, new EntityCoordinates(mapUid, Vector2.Zero));
             placer = em.AddComponent<DebrisFeaturePlacerControllerComponent>(chunk);
-            var marker = em.SpawnEntity("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
+            var marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
             em.GetComponent<WGAsteroidClusterComponent>(marker).RareChance = 0f;
             server.System<DebrisFeaturePlacerSystem>().AdoptDebris(chunk, marker);
             Assert.That(placer.OwnedDebris[ShipPos], Is.EqualTo(marker));
@@ -492,9 +494,9 @@ public sealed class AsteroidMiningTest
             // A rock already on the marker's spot, such as one from a neighbouring cluster, keeps the first rock off it.
             SpawnAsteroid(pair, map.MapId, "WGAsteroidMedium", ShipPos);
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            var chunk = em.SpawnEntity(null, new EntityCoordinates(mapUid, Vector2.Zero));
+            var chunk = em.SpawnAttachedTo(null, new EntityCoordinates(mapUid, Vector2.Zero));
             placer = em.AddComponent<DebrisFeaturePlacerControllerComponent>(chunk);
-            var marker = em.SpawnEntity("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
+            var marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
             server.System<DebrisFeaturePlacerSystem>().AdoptDebris(chunk, marker);
         });
         await server.WaitRunTicks(10); // Rocks spawn a few per tick.
@@ -521,7 +523,7 @@ public sealed class AsteroidMiningTest
         await server.WaitAssertion(() =>
         {
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            var marker = em.SpawnEntity("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
+            var marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, ShipPos));
             em.GetComponent<WGAsteroidClusterComponent>(marker).RareChance = 1f;
         });
         await server.WaitRunTicks(3);
@@ -558,7 +560,7 @@ public sealed class AsteroidMiningTest
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
             foreach (var position in new[] { Vector2.Zero, far })
             {
-                var marker = em.SpawnEntity("WGAsteroidClusterRock", new EntityCoordinates(mapUid, position));
+                var marker = em.SpawnAttachedTo("WGAsteroidClusterRock", new EntityCoordinates(mapUid, position));
                 var cluster = em.GetComponent<WGAsteroidClusterComponent>(marker);
                 cluster.RareChance = 0f;
                 cluster.RareChancePerKm = 0.4f;
@@ -603,7 +605,7 @@ public sealed class AsteroidMiningTest
         await server.WaitAssertion(() =>
         {
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            boulder = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(mapUid, ShipPos + new Vector2(0f, 10f)));
+            boulder = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(mapUid, ShipPos + new Vector2(0f, 10f)));
             server.System<WGAsteroidSystem>().Roll(boulder, "WGAsteroidRock");
         });
         await server.WaitRunTicks(2);
@@ -634,8 +636,8 @@ public sealed class AsteroidMiningTest
         {
             ship = DrydockTest.CreateShip(pair, map.MapId, ShipPos);
             DrydockTest.SetFloor(pair, ship, 5);
-            mined = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(ship, 1.5f, 1.5f));
-            beamed = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(ship, 3.5f, 3.5f));
+            mined = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(ship, 1.5f, 1.5f));
+            beamed = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(ship, 3.5f, 3.5f));
             asteroids.Roll(mined, "WGAsteroidRock");
             asteroids.Roll(beamed, "WGAsteroidRock");
             Assert.That(em.GetComponent<TransformComponent>(mined).GridUid, Is.EqualTo(ship), "The boulder should be aboard.");
@@ -674,7 +676,7 @@ public sealed class AsteroidMiningTest
             rock = SpawnAsteroid(pair, map.MapId, "WGAsteroidLarge", ShipPos);
             grid = em.GetComponent<TransformComponent>(rock).GridUid!.Value;
             // Where a crack's boulders land when every open spot near it is taken by its fragments.
-            boulder = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(grid, 1.5f, 0.5f));
+            boulder = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(grid, 1.5f, 0.5f));
             Assert.That(em.GetComponent<TransformComponent>(boulder).GridUid, Is.EqualTo(grid),
                 "The boulder should sit on the asteroid's grid.");
 
@@ -714,7 +716,7 @@ public sealed class AsteroidMiningTest
         {
             var ship = DrydockTest.CreateShip(pair, map.MapId, ShipPos);
             DrydockTest.SetFloor(pair, ship, 5);
-            var boulder = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(ship, 2.5f, 2.5f));
+            var boulder = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(ship, 2.5f, 2.5f));
             server.System<WGAsteroidSystem>().Roll(boulder, "WGAsteroidMetallic");
             saved = em.GetComponent<WGAsteroidComponent>(boulder);
             Assert.That(shipyard.TrySaveShip(ship, out data), Is.True, "The ship should save.");
@@ -798,7 +800,7 @@ public sealed class AsteroidMiningTest
         await server.WaitAssertion(() =>
         {
             var (gun, rock) = SetUpBeam(pair, map.MapId);
-            var pulse = em.SpawnEntity("WGMiningBeamPulse", MapCoordinates.Nullspace);
+            var pulse = em.Spawn("WGMiningBeamPulse", MapCoordinates.Nullspace);
             var hits = new HashSet<EntityUid> { rock };
             var fired = new HitscanRaycastFiredEvent
             {
@@ -820,7 +822,7 @@ public sealed class AsteroidMiningTest
                     "The rock should take no damage from the pulse.");
             });
 
-            var boulder = em.SpawnEntity("WGAsteroidBoulder", new MapCoordinates(ShipPos + new Vector2(-3f, 10f), map.MapId));
+            var boulder = em.Spawn("WGAsteroidBoulder", new MapCoordinates(ShipPos + new Vector2(-3f, 10f), map.MapId));
             var boulderHits = new HashSet<EntityUid> { boulder };
             var boulderFired = fired with { HitEntities = boulderHits };
             em.EventBus.RaiseLocalEvent(pulse, ref boulderFired);
@@ -1040,7 +1042,7 @@ public sealed class AsteroidMiningTest
             em.RemoveComponent<AccessReaderComponent>(console);
             var power = em.GetComponent<ApcPowerReceiverComponent>(console);
             power.Powered = true;
-            var actor = em.SpawnEntity("MobHuman", new EntityCoordinates(ship, 2.5f, 3.5f));
+            var actor = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 2.5f, 3.5f));
             em.System<SharedUserInterfaceSystem>().OpenUi(console, FireControlConsoleUiKey.Key, actor);
 
             Send(0.9f);
@@ -1194,7 +1196,7 @@ public sealed class AsteroidMiningTest
             ship = DrydockTest.CreateShip(pair, map.MapId, ShipPos);
             DrydockTest.SetFloor(pair, ship, 10);
             em.EnsureComponent<ShuttleComponent>(ship);
-            em.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
             var rock = SpawnAsteroid(pair, map.MapId, "WGAsteroidMedium", ShipPos + new Vector2(150f, 5f));
             grid = em.GetComponent<TransformComponent>(rock).GridUid!.Value;
         });
@@ -1234,7 +1236,7 @@ public sealed class AsteroidMiningTest
             DrydockTest.SetFloor(pair, ship, 5);
             gun = DrydockTest.SpawnAnchored(pair, ship, "WGWeaponTurretMiningLaserSmall", new Vector2i(2, 2));
             var mapUid = server.System<SharedMapSystem>().GetMap(map.MapId);
-            boulder = em.SpawnEntity("WGAsteroidBoulder", new EntityCoordinates(mapUid, ShipPos + new Vector2(2f, 15f)));
+            boulder = em.SpawnAttachedTo("WGAsteroidBoulder", new EntityCoordinates(mapUid, ShipPos + new Vector2(2f, 15f)));
             // The toughest rock there is, at the default power.
             server.System<WGAsteroidSystem>().Roll(boulder, "WGAsteroidMetallic");
             Assert.That(em.GetComponent<WGAsteroidComponent>(boulder).Resistance, Is.EqualTo(0f),

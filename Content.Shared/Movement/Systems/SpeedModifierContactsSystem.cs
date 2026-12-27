@@ -65,7 +65,7 @@ public sealed partial class SpeedModifierContactsSystem : EntitySystem
         _toUpdate.UnionWith(_physics.GetContactingEntities(uid));
     }
 
-    private void OnShutdown(EntityUid uid, SpeedModifierContactsComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, SpeedModifierContactsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp(uid, out PhysicsComponent? phys))
             return;
@@ -95,6 +95,14 @@ public sealed partial class SpeedModifierContactsSystem : EntitySystem
 
                 walkSpeed += slowContactsComponent.WalkSpeedModifier;
                 sprintSpeed += slowContactsComponent.SprintSpeedModifier;
+                // WOLFGATE(CharacterSize) START: CE ladders use speed contacts for traversal
+                if (HasComp<Content.Shared._CE.ZLevels.Core.Components.CEZLevelHighGroundComponent>(ent))
+                {
+                    var extra = 1f / EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Motion(uid).Effort - 1f;
+                    walkSpeed += slowContactsComponent.WalkSpeedModifier * extra;
+                    sprintSpeed += slowContactsComponent.SprintSpeedModifier * extra;
+                }
+                // WOLFGATE END
                 speedModified = true;
             }
 

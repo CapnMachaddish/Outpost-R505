@@ -177,6 +177,8 @@
   - WGRMCLoadoutGlovesLeatherBlack
   - WGRMCLoadoutGlovesVeteran
   # WOLFGATE END
+  # WOLFGATE(MeridianClothing): characters who sign keep their radio voice in any faction
+  - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - TsfmcCombatGloves
 
@@ -197,6 +199,8 @@
   - WGRMCLoadoutGlovesLeatherBlack
   - WGRMCLoadoutGlovesVeteran
   # WOLFGATE END
+  # WOLFGATE(MeridianClothing): characters who sign keep their radio voice in any faction
+  - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - TsfmcNitrileGloves
 
@@ -352,6 +356,7 @@
   hidden: false # WOLFGATE(RMCClothing): ported RMC-14 clothing gives this slot a choice
   loadouts:
   - TsfmcHud
+  - WGLoadoutGlassesSecurityPrescription # WOLFGATE(Feedback): for marines who need glasses
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
   - WGRMCLoadoutGogglesBallisticGoggles
   - WGRMCLoadoutGogglesM1A1BallisticGoggles
@@ -361,6 +366,7 @@
   - WGRMCLoadoutGogglesBallisticGogglesRcmTint
   - WGRMCLoadoutGogglesSwatgoggles
   # WOLFGATE END
+  - WGLoadoutClothingEyesGlassesTsfmcPrescription # WOLFGATE(Clothing): Adding TSFMC prescription glasses to their loadouts
   fallbacks:
   - TsfmcHud
 
@@ -657,15 +663,18 @@
   - WGRMCLoadoutPatchPeace
   # WOLFGATE END
 
+  # WOLFGATE(Clothing) START: Modifying Brigmedic group to include prescription glasses.
 - type: loadoutGroup
   id: TsfmcBrigmedicGlasses
   name: loadout-group-contractor-glasses
-  hidden: true # No point in showing this, it gets auto-selected.
+  hidden: false # WOLFGATE(Feedback): there is a choice now
   minLimit: 1
   loadouts:
   - TsfmcMedSec
+  - WGLoadoutGlassesMedicalPrescription # WOLFGATE(Feedback): for corpsmen who need glasses
   fallbacks:
   - TsfmcMedSec
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: TsfmcHead
@@ -823,7 +832,8 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - TsfmcClothingOuterHardsuitM86
+  #- TsfmcClothingOuterHardsuitM86 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  - TsfmcClothingOuterHardsuitM82c #WOLFGATE(ArmorBalance): T1 suit in loadout.
   - TsfmcClothingOuterArmorBPVestLight
   - TsfmcClothingOuterArmorBPVestMedium
   - TsfmcClothingOuterArmorWintercoat
@@ -857,7 +867,48 @@
   - WGRMCLoadoutCoatWindbreakerExpedition
   # WOLFGATE END
   fallbacks:
-  - TsfmcClothingOuterHardsuitM86
+  - TsfmcClothingOuterHardsuitM82c #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+
+#WOLFGATE(ArmorBalance) START: Making separate group for corpsman.
+- type: loadoutGroup
+  id: TsfmcBrigmedicOuterClothing
+  name: loadout-group-contractor-outerclothing
+  minLimit: 1
+  loadouts:
+  - TsfmcClothingOuterHardsuitM82b
+  - TsfmcClothingOuterArmorBPVestLight
+  - TsfmcClothingOuterArmorBPVestMedium
+  - TsfmcClothingOuterArmorWintercoat
+  - WGRMCLoadoutArmorM3
+  - WGRMCLoadoutArmorM3L
+  - WGRMCLoadoutArmorM3EOD
+  - WGRMCLoadoutArmorM3T
+  - WGRMCLoadoutArmorB12
+  - WGRMCLoadoutArmorM3G4
+  - WGRMCLoadoutArmorM35
+  - WGRMCLoadoutArmorML66A
+  - WGRMCLoadoutArmorXM4
+  - WGRMCLoadoutArmorM3XL
+  - WGRMCLoadoutArmorM3Scout
+  - WGRMCLoadoutArmorM70Flak
+  - WGRMCLoadoutArmorM3Officer
+  - WGRMCLoadoutCoatService
+  - WGRMCLoadoutCoatTanker
+  - WGRMCLoadoutCoatPilot
+  - WGRMCLoadoutCoatDressEnlisted
+  - WGRMCLoadoutCoatDressSenior
+  - WGRMCLoadoutGhillie
+  - WGRMCLoadoutGhillieUDEP
+  - WGRMCLoadoutCoatSnow
+  - WGRMCLoadoutCoatSnowGreen
+  - WGRMCLoadoutCoatSnowNavy
+  - WGRMCLoadoutCoatWindbreaker
+  - WGRMCLoadoutCoatWindbreakerBrown
+  - WGRMCLoadoutCoatWindbreakerGrey
+  - WGRMCLoadoutCoatWindbreakerExpedition
+  fallbacks:
+  - TsfmcClothingOuterHardsuitM82b
+  #WOLFGATE END
 
 - type: loadoutGroup
   id: TsfmcOuterClothingInfantry

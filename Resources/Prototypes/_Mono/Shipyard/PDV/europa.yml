@@ -18,7 +18,7 @@
   - Brawler
   - Frigate
   engine:
-  - AME
+  - NFR # WOLFGATE: was AME, but the Europa flies on a fission reactor
 
 - type: gameMap
   id: Europa

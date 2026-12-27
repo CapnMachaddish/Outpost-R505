@@ -77,7 +77,7 @@ public sealed partial class WGShipRefitSystem : EntitySystem
     public int NextTier(EntityUid ship, WGShipRefitPrototype refit, out WGRefitSurvey? survey)
     {
         survey = null;
-        for (var tier = GetRefit(ship, refit.ID).Tier + 1; tier <= refit.Tiers.Count; tier++)
+        for (var tier = refit.Effect.Owned ? GetRefit(ship, refit.ID).Tier + 1 : 1; tier <= refit.Tiers.Count; tier++)
         {
             survey = Survey(ship, refit, tier);
             if (survey.Below.Count > 0)

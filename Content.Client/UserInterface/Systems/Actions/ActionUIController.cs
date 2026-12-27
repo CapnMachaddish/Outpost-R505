@@ -364,6 +364,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             return;
         }
 
+        WgNoteUse(baseAction, false); // WOLFGATE(UserInterface): a wheel opened by hotkey opens at the mouse
+
         if (baseAction is BaseTargetActionComponent action)
             ToggleTargeting(actionId.Value, action);
         else
@@ -650,6 +652,24 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (args.Function != EngineKeyFunctions.UIClick && args.Function != EngineKeyFunctions.Use)
             return;
 
+        // WOLFGATE START: a click that isn't a drag uses the action, as on the hotbar
+        if (!_menuDragHelper.IsDragging && _menuDragHelper.Dragged == dragged)
+        {
+            _menuDragHelper.EndDrag();
+            args.Handle();
+            if (_actionsSystem == null || dragged.ActionId is not { } actionId ||
+                !_actionsSystem.TryGetActionData(actionId, out var clicked))
+                return;
+
+            WgNoteUse(clicked, true);
+            if (clicked is BaseTargetActionComponent target)
+                ToggleTargeting(actionId, target);
+            else
+                _actionsSystem.TriggerAction(actionId, clicked);
+            return;
+        }
+        // WOLFGATE END
+
         DragAction();
         args.Handle();
     }
@@ -701,6 +721,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
 
         if (!_actionsSystem.TryGetActionData(button.ActionId, out var baseAction))
             return;
+
+        WgNoteUse(baseAction, true); // WOLFGATE(UserInterface): a wheel opened from its button opens in the middle
 
         if (baseAction is not BaseTargetActionComponent action)
         {

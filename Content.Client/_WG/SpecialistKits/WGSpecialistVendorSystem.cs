@@ -6,7 +6,7 @@ using Robust.Client.GameObjects;
 namespace Content.Client._WG.SpecialistKits;
 
 /// <summary>Redraws an open specialist rack when the server's count of slots left changes.</summary>
-public sealed class WGSpecialistVendorSystem : EntitySystem
+public sealed partial class WGSpecialistVendorSystem : EntitySystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
 

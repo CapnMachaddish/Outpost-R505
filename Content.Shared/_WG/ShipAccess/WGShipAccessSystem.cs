@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.Cyborgs;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -32,6 +33,7 @@ public sealed partial class WGShipAccessSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private WGBorgIdCardSystem _borgCards = default!;
+    [Dependency] private WGAiDeedSystem _aiDeeds = default!;
 
     /// <summary>Whether the rule lets a code open the door.</summary>
     public static bool TakesCode(WGDoorAccessRule rule)
@@ -66,7 +68,7 @@ public sealed partial class WGShipAccessSystem : EntitySystem
         return TryComp<WGDoorAccessRuleComponent>(door, out var rule) ? rule.Rule : WGDoorAccessRule.Default;
     }
 
-    /// <summary>The card a person would swipe: the one in their active hand, else the one they wear or, for a cyborg, were issued. False when they carry none.</summary>
+    /// <summary>The card a person would swipe: the one in their active hand, else the one they wear or, for a cyborg, were issued, or for an AI, is kept in its core. False when they carry none.</summary>
     public bool TryGetCard(EntityUid user, out EntityUid card)
     {
         if (_idCard.TryFindIdCard(user, out var idCard))
@@ -75,7 +77,13 @@ public sealed partial class WGShipAccessSystem : EntitySystem
             return true;
         }
 
-        return _borgCards.TryGetCard(user, out card);
+        return TryGetIssued(user, out card);
+    }
+
+    /// <summary>The card of someone with no id slot: a cyborg's issued one, or the deed card in an AI's core.</summary>
+    private bool TryGetIssued(EntityUid user, out EntityUid card)
+    {
+        return _borgCards.TryGetCard(user, out card) || _aiDeeds.TryGetCard(user, out card);
     }
 
     /// <summary>
@@ -149,7 +157,7 @@ public sealed partial class WGShipAccessSystem : EntitySystem
 
     /// <summary>
     /// Whether the user holds this grid's deed: on an ID card in their hands or id slot, directly or in a PDA, on a
-    /// voucher in their hands, as Mono's own deed checks count it, or on a cyborg's issued card.
+    /// voucher in their hands, as Mono's own deed checks count it, on a cyborg's issued card or on the one in an AI's core.
     /// </summary>
     public bool HasDeedFor(EntityUid user, EntityUid grid)
     {
@@ -162,8 +170,8 @@ public sealed partial class WGShipAccessSystem : EntitySystem
         if (_inventory.TryGetSlotEntity(user, "id", out var worn) && HoldsDeedFor(worn.Value, grid))
             return true;
 
-        // A cyborg's issued card counts as worn while it is stowed.
-        return _borgCards.TryGetCard(user, out var issued) && IsDeedFor(issued, grid);
+        // A cyborg's issued card counts as worn while it is stowed, and so does the one in an AI's core.
+        return TryGetIssued(user, out var issued) && IsDeedFor(issued, grid);
     }
 
     private bool HoldsDeedFor(EntityUid item, EntityUid grid)
@@ -185,6 +193,10 @@ public sealed partial class WGShipAccessSystem : EntitySystem
     /// </summary>
     public bool IsOwner(EntityUid user, EntityUid grid)
     {
+        // Whoever has a body on loan opens its doors, and answers for none of its ships.
+        if (HasComp<RaceDiona.WGBorrowedBodyComponent>(user))
+            return false;
+
         if (HasDeedFor(user, grid))
             return true;
 
@@ -220,7 +232,7 @@ public sealed partial class WGShipAccessSystem : EntitySystem
         if (_inventory.TryGetSlotEntity(user, "id", out var worn) && IsOwnerCard(worn.Value, comp))
             return true;
 
-        return _borgCards.TryGetCard(user, out var issued) && IsOwnerCard(issued, comp);
+        return TryGetIssued(user, out var issued) && IsOwnerCard(issued, comp);
     }
 
     private bool IsOwnerCard(EntityUid item, WGShipAccessComponent comp)
@@ -231,8 +243,8 @@ public sealed partial class WGShipAccessSystem : EntitySystem
     }
 
     /// <summary>
-    /// The ID card in the user's id slot, directly or in a PDA, or the one a cyborg was issued: their own, as opposed
-    /// to one they happen to hold.
+    /// The ID card in the user's id slot, directly or in a PDA, the one a cyborg was issued or the one in an AI's core:
+    /// their own, as opposed to one they happen to hold.
     /// </summary>
     public bool TryGetWornCard(EntityUid user, out EntityUid card)
     {
@@ -242,7 +254,7 @@ public sealed partial class WGShipAccessSystem : EntitySystem
             return true;
         }
 
-        return _borgCards.TryGetCard(user, out card);
+        return TryGetIssued(user, out card);
     }
 
     /// <summary>The ID card in an item the user holds in hand, directly or in a PDA, so a card can be added without its owner present.</summary>

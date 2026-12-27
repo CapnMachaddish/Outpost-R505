@@ -1,11 +1,40 @@
 using System.Linq;
 using Content.Shared.Stacks;
+using Content.Shared.Tools.Components;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Lathe;
 
 public abstract partial class SharedFabricationSiloSystem
 {
+    /// <summary>
+    /// Whether a silo has no room for another part; a silo that isn't for parts never has.
+    /// </summary>
+    public bool IsPartsFull(Entity<FabricationSiloComponent> silo)
+    {
+        return silo.Comp.Parts is not { } parts || parts.ContainedEntities.Count >= silo.Comp.PartsLimit;
+    }
+
+    /// <summary>
+    /// Whether a parts silo's magnet or arm may store an item: a part it accepts, with room for it. Not a tool, as by hand.
+    /// </summary>
+    public bool CanStorePart(Entity<FabricationSiloComponent> silo, EntityUid item)
+    {
+        return !IsPartsFull(silo) && !HasComp<ToolComponent>(item) && IsAcceptedPart(item);
+    }
+
+    /// <summary>
+    /// Stores an item in a parts silo if it accepts the item and has room.
+    /// </summary>
+    public bool TryStorePart(Entity<FabricationSiloComponent> silo, EntityUid item)
+    {
+        if (!CanStorePart(silo, item) || !_container.Insert(item, silo.Comp.Parts!))
+            return false;
+
+        RefreshClients(silo.Comp);
+        return true;
+    }
+
     /// <summary>
     /// Whether an item counts as a recipe part: the part itself, a recolour or child of it, or a stack of the same kind.
     /// </summary>

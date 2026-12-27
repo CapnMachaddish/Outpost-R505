@@ -21,21 +21,20 @@ public sealed partial class WGCrewTest
     [Test]
     public async Task DownedPilotHandsTheHelmToACrewmate()
     {
-        var deck = await CreateDeck(new Vector2(2200, 2000), 7, gravity: true);
+        var (deck, pilot, _) = await PoweredNavigationShip(new Vector2(2200, 2000));
         await Server.WaitAssertion(() =>
         {
-            var pilot = ConvoyCrew(deck, "WGCrewPilot", "succession", new Vector2(2.5f, 3.5f));
             var deckhand = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Deckhand,
-                new EntityCoordinates(deck, new Vector2(4.5f)), "succession")!.Value;
+                new EntityCoordinates(deck, new Vector2(4.5f)), "navigation")!.Value;
             var objectives = Server.System<WGCrewObjectiveSystem>();
-            Assert.That(objectives.SetQueue(deck, "succession", new()
+            Assert.That(objectives.SetQueue(deck, "navigation", new()
             {
                 new WGCrewObjective { Kind = WGCrewObjectiveKind.Hold, Duration = 100 },
             }), Is.True);
             Server.System<MobStateSystem>().ChangeMobState(pilot, MobState.Dead);
             objectives.Update(.5f);
 
-            Assert.That(objectives.QueueStatus(deck, "succession"), Is.EqualTo("awaiting-helm"));
+            Assert.That(objectives.QueueStatus(deck, "navigation"), Is.EqualTo("awaiting-helm"));
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(deckhand).Duty, Is.EqualTo(WGCrewDuties.Pilot));
             Assert.That(SEntMan.HasComponent<WGPilotDutyComponent>(deckhand), Is.True);
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(pilot).Duty, Is.EqualTo(WGCrewDuties.Guard),

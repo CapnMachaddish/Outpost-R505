@@ -28,5 +28,6 @@ speech-voice-filter-alien = Alien
 speech-voice-filter-insect = Insect
 speech-voice-filter-ghost = Ghost
 
-ui-options-speech-voices = Play character voices (off: everyone uses message sounds)
-ui-options-speech-voices-volume = Character voices
+ui-options-speech-voices = Play Character Voices (off: everyone uses message sounds)
+ui-options-speech-voices-radio = Voices Over the Radio
+ui-options-speech-voices-volume = Character Voices

@@ -302,6 +302,7 @@ public sealed partial class ExecutionSystem : EntitySystem
             return;
         }
 
+        _wgFights.Executed(victim); // WOLFGATE(BalanceStats): an execution is no win for any weapon
         // Gun successfully fired, deal damage
         // WOLFGATE(Wolfmed) START: a lethal round kills a wound host and leaves its tier's gore; anything else takes the old hit
         // A shot at oneself is a suicide there: the ghost leaves first and cannot return.

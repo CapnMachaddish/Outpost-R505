@@ -26,7 +26,7 @@ namespace Content.Server._WG.Remade.Counterplay;
 /// harms it, it carries a sector bounty and it sings a verse every ten minutes while it stands. When any Monolith is destroyed it leaves a husk and its Remade go feral, and a Prime pays
 /// its bounty to the players who brought it down.
 /// </summary>
-public sealed class WGPrimeSystem : EntitySystem
+public sealed partial class WGPrimeSystem : EntitySystem
 {
     [Dependency] private BountyContractSystem _board = default!;
     [Dependency] private ChatSystem _chat = default!;
@@ -203,7 +203,7 @@ public sealed class WGPrimeSystem : EntitySystem
     {
         var prime = CompOrNull<WGPrimeComponent>(ent);
         var coordinates = Transform(ent).Coordinates;
-        Spawn(prime != null ? PrimeHusk : Husk, coordinates);
+        SpawnAttachedTo(prime != null ? PrimeHusk : Husk, coordinates);
         var freed = _feral.Release(ent);
 
         if (prime == null)
@@ -221,7 +221,7 @@ public sealed class WGPrimeSystem : EntitySystem
     }
 
     /// <summary>
-    /// Splits a pool by what each player dealt. The pool is rounded down, with the odd spesos going to whoever dealt most.
+    /// Splits a pool by what each player dealt. The pool is rounded down, with the odd thaler going to whoever dealt most.
     /// </summary>
     public static Dictionary<NetUserId, int> Split(int pool, Dictionary<NetUserId, float> hits)
     {
@@ -251,9 +251,10 @@ public sealed class WGPrimeSystem : EntitySystem
     private void Pay(Entity<WGMonolithComponent> ent, WGPrimeComponent prime)
     {
         var owed = 0;
+        var note = Loc.GetString("wg-prime-bounty-name");
         foreach (var (user, amount) in Split(prime.Reward, prime.Hits))
         {
-            if (_players.TryGetSessionById(user, out var session) && _payout.Payable(session) && _payout.Deposit(session, amount))
+            if (_players.TryGetSessionById(user, out var session) && _payout.Payable(session) && _payout.Deposit(session, amount, note))
                 Tell(session, amount);
             else
                 owed += amount;
@@ -275,7 +276,7 @@ public sealed class WGPrimeSystem : EntitySystem
         var share = owed / near.Count;
         foreach (var session in near)
         {
-            if (share > 0 && _payout.Deposit(session, share))
+            if (share > 0 && _payout.Deposit(session, share, note))
                 Tell(session, share);
         }
     }

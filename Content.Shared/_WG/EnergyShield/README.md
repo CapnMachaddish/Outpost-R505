@@ -28,8 +28,12 @@ A body runs one field at a time, and any emitter forms over any armour:
   shots, beams and thrown objects (a thrown baton counts as thrown), but not from blows or shoves, and nothing lethal.
 - An EMP collapses a field or drains it to its `empRetention`. Mono's shield-breaker rounds shatter it outright.
 - Explosions and other hits without a ranged tool pass through; shrapnel is projectiles and is stopped.
-- The field sits outside the armour: a round it would stop meets it before ricochet plating (`ArmorDeflection`), which
-  only turns rounds once the field is down (`MeetsShot`).
+- The field sits outside everything worn, held or implanted. A shot it would stop meets it before ricochet plating
+  (`ArmorDeflection`), reflective vests, anything held that reflects (a raised shield included) and the Zaslon hand
+  shield augment (`MeetsShot`, hooked into `ReflectSystem` by `ReflectSystem.EnergyShield.cs` and called by
+  `SharedWGHandShieldSystem`). Those only turn shots once the field is down or for shots
+  it lets through, and a hit too big for the charge left lands its remainder without a reflection roll. Damage it stops
+  never reaches armour, plates or a shield's block; what gets past meets them as usual.
 - A blow the field lets through puts off its recharge as a hit would, plays a muffled ripple, and flashes the field red
   where it parted open.
 
@@ -42,6 +46,7 @@ A body runs one field at a time, and any emitter forms over any armour:
   off and bursting always show. The server
   sends the limb in `WGEnergyShieldHitEvent`; `WGEnergyShieldSkinSystem` (client) runs the `WGEnergyShieldSkin`
   shader as a post-shader pass on the wearer's sprite, for every personal shield. Mono's bubble overlay is off.
+  `PlaceSprite` is public: the Moyo's cooling field draws its rim with the same shader under its own pass.
 - On a custom body (`BodyRig`) a ripple lands on the part the hit would have struck, picked as wound routing picks
   it, and spreads by that part's size: the server sends the limb's part number and the client finds where that part
   shows in the facing and frame drawn (`BodyRigSystem.TryGetPartPlace`). Any other body ripples where a human has the
@@ -86,6 +91,7 @@ CC-BY-SA-3.0.
 
 ### Shared
 
+- [`Content.Shared/_WG/EnergyShield/ReflectSystem.EnergyShield.cs`](ReflectSystem.EnergyShield.cs)
 - [`Content.Shared/_WG/EnergyShield/WGEnergyShieldComponent.cs`](WGEnergyShieldComponent.cs)
 - [`Content.Shared/_WG/EnergyShield/WGEnergyShieldEvents.cs`](WGEnergyShieldEvents.cs)
 - [`Content.Shared/_WG/EnergyShield/WGEnergyShieldLockoutComponent.cs`](WGEnergyShieldLockoutComponent.cs)
@@ -135,7 +141,12 @@ CC-BY-SA-3.0.
 - [`Content.Shared/_Mono/PersonalShield/SharedPersonalShieldSystem.cs`](../../_Mono/PersonalShield/SharedPersonalShieldSystem.cs)
   - WGEnergyShieldSystem decides what a Wolfgate energy shield stops.
   - a field spins up to no more than its cap, so energy shields start empty
+- [`Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs`](../../Weapons/Hitscan/Systems/HitscanReflectSystem.cs): names the beam, so a running field meets it first
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanStunSystem.cs`](../../Weapons/Hitscan/Systems/HitscanStunSystem.cs): name the beam, so a deflector can tell it from a shove
+- [`Content.Shared/Weapons/Ranged/Events/HitScanReflectAttempt.cs`](../../Weapons/Ranged/Events/HitScanReflectAttempt.cs): the beam itself, so a running energy field can meet it before a reflector does
+- [`Content.Shared/Weapons/Reflect/ReflectSystem.cs`](../../Weapons/Reflect/ReflectSystem.cs)
+  - a running energy field meets the beam before anything worn or held turns it
+  - a running energy field meets the round before anything worn or held turns it
 - [`Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/uplink-catalog.ftl): suit shields are retired; it carries trauma gel instead.
 - [`Resources/migration.yml`](../../../Resources/migration.yml): suit-integrated shields gave way to worn energy shield emitters
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/phaethon_dynasty.yml)

@@ -413,7 +413,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 
 
 
-        private class CheatInfo
+        private sealed class CheatInfo
         {
             public readonly string Code;
             public readonly Action<Cheat, string> Action;

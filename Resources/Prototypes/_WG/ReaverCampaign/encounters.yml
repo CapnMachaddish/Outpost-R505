@@ -56,6 +56,7 @@
     skill: Regular
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 1500
     attackRange: 900
     zoneLines: wg-encounter-pirate-zone
@@ -93,6 +94,7 @@
     skill: Veteran
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 2000
     attackRange: 1200
     zoneLines: wg-encounter-pirate-zone
@@ -103,7 +105,8 @@
 
 # A gun battery: a gunboat that holds station round a fortified hub (the first stronghold, a regrouped one and the
 # citadel) and turns its guns on what comes near. The campaign places one per slot of the population bracket and
-# rebuilds a lost one each reinforcement interval; while any stands, the hub's shield heals faster.
+# rebuilds a lost one each reinforcement interval; while any stands, the hub's shield heals faster. Its Bastion
+# doctrine (ShipTactics) shifts it round the hub into the line of fire of the ship hitting the hub hardest.
 - type: wgEncounter
   id: WGReaverBattery
   name: wg-reaver-name-battery
@@ -142,6 +145,7 @@
     skill: Regular
     evades: false
     platform: true
+    traits: [ WGShipDoctrineBastion ]
     warnRange: 1200
     attackRange: 800
     zoneLines: wg-encounter-pirate-zone
@@ -261,26 +265,26 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [Horsefly, Tick, Svinya, Strayk]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -350,26 +354,26 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [Horsefly, Tick, Svinya, Strayk]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -440,26 +444,26 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [Horsefly, Tick, Svinya, Strayk]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0
@@ -569,26 +573,26 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [Horsefly, Tick, Svinya, Strayk]
+    vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
     tiers:
     - minTier: 0
-      vessels: [ Horsefly, Tick ]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt ]
       skills: [ Green ]
       retrofit: WGPirateRetrofitLight
     - minTier: 2
-      vessels: [Horsefly, Tick, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta ]
       skills: [ Green, Regular ]
       retrofit: WGPirateRetrofitMedium
     - minTier: 3
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly ]
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [Horsefly, Tick, Svinya, Strayk]
+      vessels: [ Horsefly, Tick, QJ490, Bazalt, Strayk, Kresta, Svinya, Gadfly, Kynda ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 0

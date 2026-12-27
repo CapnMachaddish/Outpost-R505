@@ -1,14 +1,10 @@
+# WOLFGATE(Weapons): armor-piercing rounds were removed
 #Speedloaders
 
 - type: latheRecipe
   parent: BaseAmmoFMJIntermediateSpeedloaderRecipe
   id: SpeedLoader357_magnumFMJ
   result: SpeedLoader357_magnumFMJ
-
-- type: latheRecipe
-  parent: BaseAmmoPlasteelAPIntermediateSpeedloaderRecipe
-  id: SpeedLoader357_magnumPlasteelAP
-  result: SpeedLoader357_magnumPlasteelAP
 
 - type: latheRecipe
   parent: BaseAmmoRubberIntermediateSpeedloaderRecipe
@@ -53,11 +49,6 @@
   result: AmmoBox357_magnumFMJ
 
 - type: latheRecipe
-  parent: BaseAmmoPlasteelAPIntermediateMagazineRecipe
-  id: AmmoBox357_magnumPlasteelAP
-  result: AmmoBox357_magnumPlasteelAP
-
-- type: latheRecipe
   parent: BaseAmmoRubberIntermediateMagazineRecipe
   id: AmmoBox357_magnumRubber
   result: AmmoBox357_magnumRubber
@@ -76,11 +67,6 @@
   parent: BaseAmmoUraniumIntermediateMagazineRecipe
   id: AmmoBox357_magnumUranium
   result: AmmoBox357_magnumUranium
-
-- type: latheRecipe
-  parent: BaseAmmoFMJIntermediateMagazineRecipe
-  id: AmmoBox357_magnumAP
-  result: AmmoBox357_magnumAP
 
 - type: latheRecipe
   parent: BaseAmmoHPIntermediateMagazineRecipe

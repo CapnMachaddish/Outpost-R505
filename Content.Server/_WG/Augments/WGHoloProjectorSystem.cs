@@ -189,7 +189,7 @@ public sealed partial class WGHoloProjectorSystem : EntitySystem
             return false;
 
         // An open door is still the way out of the room.
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
         while (anchored.MoveNext(out var anchoredUid))
         {
             if (_doorQuery.HasComp(anchoredUid) || _airtightQuery.HasComp(anchoredUid))

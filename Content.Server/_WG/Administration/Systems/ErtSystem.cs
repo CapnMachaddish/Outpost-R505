@@ -449,7 +449,7 @@ public sealed partial class ErtSystem : EntitySystem
         if (_idCard.TryFindIdCard(mob, out _))
             return;
 
-        var card = Spawn(FallbackIdPrototype, Transform(mob).Coordinates);
+        var card = SpawnAttachedTo(FallbackIdPrototype, Transform(mob).Coordinates);
         _access.TrySetTags(card, Array.Empty<ProtoId<AccessLevelPrototype>>());
         if (TryWearId(mob, card))
             return;

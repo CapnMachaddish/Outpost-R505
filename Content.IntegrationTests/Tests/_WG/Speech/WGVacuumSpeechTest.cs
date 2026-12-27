@@ -27,7 +27,7 @@ public sealed class WGVacuumSpeechTest
             var prototypes = server.ResolveDependency<IPrototypeManager>();
             var spoken = prototypes.Index<LanguagePrototype>("TauCetiBasic");
             var sign = prototypes.Index<LanguagePrototype>("Sign");
-            var mob = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(chat.WgSpeechMuffledByVacuum(mob, spoken), Is.True, "With no air a voice only reaches whisper range.");
             Assert.That(chat.WgSpeechMuffledByVacuum(mob, sign), Is.False, "Sign needs no air.");
 

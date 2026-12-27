@@ -31,6 +31,7 @@ public sealed partial class AccessReaderSystem : EntitySystem
     [Dependency] private SharedHandsSystem _handsSystem = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private SharedStationRecordsSystem _recordsSystem = default!;
+    [Dependency] private Content.Shared._WG.LazyParts.SharedWGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     private static readonly ProtoId<TagPrototype> PreventAccessLoggingTag = "PreventAccessLogging";
 
@@ -144,6 +145,8 @@ public sealed partial class AccessReaderSystem : EntitySystem
         if (ent.Value.Comp.ContainerAccessProvider == null)
             return true;
 
+        _wgLazyParts.Make(uid); // WOLFGATE(LazyParts): whoever asks for the reader may change it
+
         if (!_containerSystem.TryGetContainer(uid, ent.Value.Comp.ContainerAccessProvider, out var container))
             return true;
 
@@ -190,6 +193,19 @@ public sealed partial class AccessReaderSystem : EntitySystem
             if (IsAllowed(access, stationKeys, entity, containedReader))
                 return true;
         }
+
+        // WOLFGATE(LazyParts) START: electronics never made ask for what their prototype does
+        if (_wgLazyParts.TryGetWaitingBoards(target, reader.ContainerAccessProvider, out var wgBoards))
+        {
+            foreach (var wgBoard in wgBoards)
+            {
+                if (_prototype.TryIndex<EntityPrototype>(wgBoard, out var wgProto)
+                    && wgProto.TryComp<AccessReaderComponent>(out var wgReader, Factory)
+                    && IsAllowedInternal(access, stationKeys, wgReader))
+                    return true;
+            }
+        }
+        // WOLFGATE END
 
         return false;
     }

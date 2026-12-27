@@ -118,7 +118,7 @@ public sealed partial class SalvageSystem
         component.SelectedSong = _audio.ResolveSound(component.Sound);
     }
 
-    private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ComponentShutdown args)
+    private void OnExpeditionShutdown(EntityUid uid, SalvageExpeditionComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         component.Stream = _audio.Stop(component.Stream);
 
@@ -310,7 +310,10 @@ public sealed partial class SalvageSystem
     {
         var missions = component.Missions.Values.ToList();
         //return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.ActiveMission, missions);
-        return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.CanFinish, component.ActiveMission, missions); // Frontier
+        return new SalvageExpeditionConsoleState(component.NextOffer, component.Claimed, component.Cooldown, component.CanFinish, component.ActiveMission, missions) // Frontier
+        {
+            WgNoSites = missions.Count == 0 && WgPlanetExpeditionsOn(), // WOLFGATE(PlanetExpeditions): the console says no site is free
+        };
     }
 
     private void SpawnMission(SalvageMissionParams missionParams, EntityUid station, EntityUid? coordinatesDisk)

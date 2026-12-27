@@ -225,7 +225,7 @@ public sealed partial class WGDrydockSystem
             for (var i = 0; i < amount; i++)
             {
                 // Left at the crane when no silo takes it.
-                var part = Spawn(id, coords);
+                var part = SpawnAttachedTo(id, coords);
                 foreach (var (_, crane) in silos)
                 {
                     if (_fabricationSilo.ReturnPart(crane, part))

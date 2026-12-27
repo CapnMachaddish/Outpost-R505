@@ -176,7 +176,14 @@ public sealed partial class SolutionTransferSystem : EntitySystem
         }
 
         var sourceSolution = source.Comp.Solution;
-        if (sourceSolution.Volume == 0)
+        // WOLFGATE(Cooking) START: a source can keep some of its reagents back from the pour
+        var kept = transferAttempt.Kept ?? Array.Empty<string>();
+        var pourable = sourceSolution.Volume;
+        foreach (var reagent in kept)
+            pourable -= sourceSolution.GetTotalPrototypeQuantity(reagent);
+
+        if (pourable <= 0)
+        // WOLFGATE END
         {
             _popup.PopupClient(Loc.GetString("comp-solution-transfer-is-empty", ("target", sourceEntity)), sourceEntity, user);
             return FixedPoint2.Zero;
@@ -197,9 +204,13 @@ public sealed partial class SolutionTransferSystem : EntitySystem
             return FixedPoint2.Zero;
         }
 
-        var actualAmount = FixedPoint2.Min(amount, FixedPoint2.Min(sourceSolution.Volume, targetSolution.AvailableVolume));
+        // WOLFGATE(Cooking) START: what the source keeps stays in it
+        var actualAmount = FixedPoint2.Min(amount, FixedPoint2.Min(pourable, targetSolution.AvailableVolume));
 
-        var solution = _solution.SplitSolution(source, actualAmount);
+        var solution = kept.Length == 0
+            ? _solution.SplitSolution(source, actualAmount)
+            : _solution.SplitSolutionWithout(source, actualAmount, kept);
+        // WOLFGATE END
         _solution.AddSolution(target, solution);
 
         var ev = new SolutionTransferredEvent(sourceEntity, targetEntity, user, actualAmount);
@@ -220,6 +231,9 @@ public sealed partial class SolutionTransferSystem : EntitySystem
 [ByRefEvent]
 public record struct SolutionTransferAttemptEvent(EntityUid From, EntityUid To, string? CancelReason = null)
 {
+    /// <summary>Reagents the source keeps back while the rest is poured; only the source may set it.</summary>
+    public string[]? Kept; // WOLFGATE(Cooking): a kettle keeps its steeping powder
+
     /// <summary>
     /// Cancels the transfer.
     /// </summary>

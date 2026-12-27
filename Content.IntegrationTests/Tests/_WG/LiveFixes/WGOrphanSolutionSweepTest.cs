@@ -22,8 +22,8 @@ public sealed class WGOrphanSolutionSweepTest
 
         await server.WaitAssertion(() =>
         {
-            beaker = entMan.SpawnEntity("Beaker", new MapCoordinates(0, 0, map.MapId));
-            var owner = entMan.SpawnEntity(null, new MapCoordinates(0, 0, map.MapId));
+            beaker = entMan.Spawn("Beaker", new MapCoordinates(0, 0, map.MapId));
+            var owner = entMan.Spawn(null, new MapCoordinates(0, 0, map.MapId));
             kept = Solution(beaker);
             orphan = Solution(owner);
             entMan.DeleteEntity(owner);
@@ -45,7 +45,7 @@ public sealed class WGOrphanSolutionSweepTest
         // A loose solution entity, as one left outside its owner's container would be.
         EntityUid Solution(EntityUid owner)
         {
-            var uid = entMan.SpawnEntity(null, new MapCoordinates(5, 0, map.MapId));
+            var uid = entMan.Spawn(null, new MapCoordinates(5, 0, map.MapId));
             var solution = entMan.AddComponent<ContainedSolutionComponent>(uid);
 #pragma warning disable RA0002 // The test points the solution at its owner directly.
             solution.Container = owner;

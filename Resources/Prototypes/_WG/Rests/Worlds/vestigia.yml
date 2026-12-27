@@ -1,0 +1,192 @@
+# Vestigia: the unraised world, alone in its pocket. Asclepiu as it would be had the Lattice never been built:
+# the same grassland gone grey, with Aerumna's shadow growth spreading through it. Built the first time a ship comes.
+
+# Ash and dead grass: the sector's saturation shift is too slight to grey a living palette.
+- type: planetPalette
+  id: WGPaletteVestigia
+  color1: '#2E302B'
+  color2: '#4F5447'
+  color3: '#85867A'
+  color4: '#E4E6E1'
+
+- type: planetType
+  id: WGPlanetVestigia
+  name: Vestigia
+  # The rocky planet shader with a closer look (Resources/Textures/_WG/Rests/Shaders/rocky_planet.swsl).
+  shader: WGRockyPlanet
+  earthMass: 1.0
+  rotation: 0.5
+  palette: WGPaletteVestigia
+  atmosphere: StandardAtmosphere
+  liquid: LiquidWater
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.75
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 3.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.1
+
+- type: wgPlanetSurface
+  id: WGSurfaceVestigia
+  planetType: WGPlanetVestigia
+  ground: WGVestigiaSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisVestigia
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-vestigia
+  hazards:
+  - wg-planet-scan-hazard-thunderstorms
+  - wg-planet-scan-hazard-wildlife
+  gravity: 1.0
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 286.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#9aa7a0"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGVestigiaSurface
+  biome: WGBiomeVestigia
+  mapName: wg-planet-vestigia-surface
+  mapLight: "#aab4ae"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 286.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGBiomeVestigia
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorPlanetGrass
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGTemperatePlains
+  # Where the Unmooring got in: shadow ground in wide blots, and the groves that grow on it.
+  - !type:BiomeMetaLayer
+    template: WGShadowClearings
+    threshold: 0.55
+    noise: { seed: 431, noiseType: OpenSimplex2, frequency: 0.004 }
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGShadowGrove
+  # Its own animals (Rests/life.yml): carrion birds, bats, and deer gone the grey of the grass.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt, WGFloorVerdaMeadowGrass, WGFloorVerdaForestGrass]
+    entities: [WGFaunaVestigia]
+    threshold: 0.96
+    noise: { seed: 463, noiseType: OpenSimplex2, frequency: 3 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherVestigia
+  planetType: WGPlanetVestigia
+  storms:
+  - main: WGRainLow
+  - telegraph: WGRainLow
+    main: WGRainMed
+    end: WGRainEnd
+  - telegraph: WGRainLow
+    main: WGRainHigh
+    end: WGRainEnd
+  wolfWeathers:
+    WGRainLow: WGRainLight
+    WGRainEnd: WGRainLight
+    WGRainMed: WGRainModerate
+    WGRainHigh: WGThunderstorm
+  initialHour: 17
+  dayTemperatureSwing: 5
+  weatherTemperature:
+    WGRainLow: -1
+    WGRainEnd: -1
+    WGRainMed: -2
+    WGRainHigh: -4
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceVestigia
+  planetType: WGPlanetVestigia
+  loops:
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_ambience_loop_1.ogg
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_ambience_loop_3.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/xen_outdoor1_mix.ogg
+  oneShots:
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_random_sound_1.ogg
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_random_sound_3.ogg
+  loopVolume: -8
+  hullVolumeOffset: -6
+  oneShotVolume: -9
+  minInterval: 50
+  maxInterval: 120
+
+# Under it: the Unlit Cellars, cut like Asclepiu's caverns.
+- type: wgCavern
+  id: WGCavernVestigia
+  surface: WGSurfaceVestigia
+  name: wg-cavern-vestigia-name
+  level: WGCavernVestigiaLevel
+  seedOffset: 8039
+  roofColor: "#070a08"
+  ambience: WGCavernAmbienceAsclepiu
+  shaftLight: 0.5
+  mouths:
+    style: Blob
+    minTiles: 14
+    maxTiles: 30
+    elongation: 1.6
+    roughness: 0.35
+    # Few mouths, far apart: the fallen fortress needs a stretch of ground with none in it.
+    cellSize: 176
+    groundTiles: [FloorPlanetGrass, FloorPlanetDirt, WGFloorVerdaMeadowGrass, WGFloorVerdaForestGrass, FloorChromite, WGFloorAerumnaClay, WGFloorAerumnaDusk]
+    avoid: [MonoFloorWaterEntity, MonoPlanetmapOreBase, MonoPlanetmapOreChromite]
+    landingTile: WGCavernFloorPoolbed
+    landingEntity: MonoFloorWaterEntity
+    shade: WGCavernShadeAsclepiu
+    stairs: WGCavernStairsAsclepiu
+    rim: [FloraRockSolid]
+    rimCount: 2
+
+- type: planet
+  id: WGCavernVestigiaLevel
+  biome: WGCavernBiomeVestigia
+  mapName: wg-cavern-vestigia-map
+  mapLight: "#6f8f86"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 285.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGCavernBiomeVestigia
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeAsclepiu

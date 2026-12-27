@@ -80,7 +80,7 @@ public sealed partial class WGCodaSiteSystem
         while (houses.MoveNext(out var grid, out var house, out var gridComp))
         {
             if (house.Lamp == null || TerminatingOrDeleted(house.Lamp.Value))
-                house.Lamp = Spawn(LampProto, LampSpot(grid, gridComp));
+                house.Lamp = SpawnAttachedTo(LampProto, LampSpot(grid, gridComp));
 
             if (now < house.NextBlink || !TryComp<RadarBlipComponent>(house.Lamp, out var blip))
                 continue;
@@ -143,7 +143,7 @@ public sealed partial class WGCodaSiteSystem
         }
 
         // On the deck where they are, never inside the seat they are strapped to.
-        var flare = Spawn(ent.Comp.Gift, _transform.GetMoverCoordinates(args.User));
+        var flare = SpawnAttachedTo(ent.Comp.Gift, _transform.GetMoverCoordinates(args.User));
         _hands.TryPickupAnyHand(args.User, flare);
         _driftMind.Calm(args.User, ent.Comp.Calm);
         _chat.TrySendInGameICMessage(ent, Loc.GetString("wg-codasite-keeper-gives"), InGameICChatType.Speak, false);
@@ -249,6 +249,36 @@ public sealed partial class WGCodaSiteSystem
         args.PushMarkup(Loc.GetString("wg-codasite-hospice-marked"));
     }
 
+    /// <summary>How long after it is set up the Hospice keeps looking for the hospital map's gang.</summary>
+    private static readonly TimeSpan HospiceSweepFor = TimeSpan.FromMinutes(3);
+
+    private readonly Dictionary<EntityUid, TimeSpan> _hospiceSweeps = new();
+
+    private static bool IsHospiceGang(string? id)
+    {
+        return id != null && (id.StartsWith("MobPunk", StringComparison.Ordinal)
+                              || id.StartsWith("SpawnMobPunk", StringComparison.Ordinal));
+    }
+
+    /// <summary>Takes out any of the hospital map's gang, and the spawners that leave them, that turned up since.</summary>
+    private void SweepHospiceGang(TimeSpan now)
+    {
+        foreach (var (grid, until) in _hospiceSweeps.ToList())
+        {
+            if (now >= until || TerminatingOrDeleted(grid))
+            {
+                _hospiceSweeps.Remove(grid);
+                continue;
+            }
+
+            foreach (var uid in GridEntities(grid))
+            {
+                if (IsHospiceGang(MetaData(uid).EntityPrototype?.ID) && !HasComp<ActorComponent>(uid))
+                    QueueDel(uid);
+            }
+        }
+    }
+
     /// <summary>
     /// Makes a planetside hospital into the Hospice: sealed against space round its whole edge with a docking airlock on
     /// each side, its beds made into cots with attendants among them, and its cabinets of charts kept. It is
@@ -292,12 +322,12 @@ public sealed partial class WGCodaSiteSystem
             var at = _map.GridTileToLocal(grid, gridComp, tile);
             if (docks.TryGetValue(tile, out var rotation))
             {
-                var dock = Spawn("AirlockGlassShuttle", at);
+                var dock = SpawnAttachedTo("AirlockGlassShuttle", at);
                 Transform(dock).LocalRotation = rotation;
             }
             else
             {
-                Spawn("WallReinforced", at);
+                SpawnAttachedTo("WallReinforced", at);
             }
         }
 
@@ -317,8 +347,7 @@ public sealed partial class WGCodaSiteSystem
                 swap.Add((uid, xform.Coordinates, xform.LocalRotation));
             else if (id is "CMFilingcabinetDouble" or "CMFilingcabinetChestdrawerDouble")
                 EnsureComp<WGHospiceLedgerComponent>(uid);
-            else if (id != null && (id.StartsWith("MobPunk", StringComparison.Ordinal)
-                                    || id.StartsWith("SpawnMobPunk", StringComparison.Ordinal)))
+            else if (IsHospiceGang(id))
                 gang.Add(uid);
         }
 
@@ -328,7 +357,7 @@ public sealed partial class WGCodaSiteSystem
         foreach (var (uid, at, rotation) in swap)
         {
             QueueDel(uid);
-            var cot = Spawn("WGHospiceCot", at);
+            var cot = SpawnAttachedTo("WGHospiceCot", at);
             Transform(cot).LocalRotation = rotation;
             cots.Add(at);
         }
@@ -336,8 +365,10 @@ public sealed partial class WGCodaSiteSystem
         // An attendant by each of two cots, on clear floor beside it, never in the wall the cot stands against.
         _random.Shuffle(cots);
         for (var i = 0; i < cots.Count && i < Attendants.Length; i++)
-            Spawn(Attendants[i], SafeSpot(cots[i].Offset(new Vector2(1f, 0f))));
+            SpawnAttachedTo(Attendants[i], SafeSpot(cots[i].Offset(new Vector2(1f, 0f))));
 
+        // Placed before its map has started, the spawners roll afterwards: look again for a while.
+        _hospiceSweeps[grid] = _timing.CurTime + HospiceSweepFor;
         Log.Info($"The Hospice: sealed {edge.Count} edge tiles with {docks.Count} docks, made {cots.Count} cots, cleared {gang.Count} of the punk gang.");
     }
 
@@ -458,7 +489,7 @@ public sealed partial class WGCodaSiteSystem
     {
         // On clear floor where there is any: never inside a wall, and not out past the hull of the ship they are on.
         var at = SafeSpot(Transform(mob).Coordinates.Offset(_random.NextAngle().ToVec() * _random.NextFloat(2f, 3.5f)));
-        var figure = Spawn(WaitingFigureProto, at);
+        var figure = SpawnAttachedTo(WaitingFigureProto, at);
         _rotate.TryFaceCoordinates(figure, _transform.GetWorldPosition(mob));
         _popup.PopupEntity(Loc.GetString("wg-codasite-waiting-behind"), mob, session, PopupType.MediumCaution);
     }

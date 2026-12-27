@@ -36,9 +36,9 @@ public sealed class WGFeedbackBatch1105Test
             var factory = server.ResolveDependency<IComponentFactory>();
             var missing = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
                 .Where(p => !p.Abstract
-                            && p.TryGetComponent<MobStateComponent>(out _, factory)
-                            && p.TryGetComponent<InputMoverComponent>(out _, factory)
-                            && !p.TryGetComponent<CEZPhysicsComponent>(out _, factory))
+                            && p.TryComp<MobStateComponent>(out _, factory)
+                            && p.TryComp<InputMoverComponent>(out _, factory)
+                            && !p.TryComp<CEZPhysicsComponent>(out _, factory))
                 .Select(p => p.ID)
                 .ToList();
             Assert.That(missing, Is.Empty, "these mobs can't walk up stairs");
@@ -61,7 +61,7 @@ public sealed class WGFeedbackBatch1105Test
 
         await server.WaitAssertion(() =>
         {
-            var avali = em.SpawnEntity("MobAvali", map.GridCoords);
+            var avali = em.SpawnAttachedTo("MobAvali", map.GridCoords);
             em.AddComponent<PrybarProstheticsComponent>(avali);
             em.AddComponent<BionicLegsComponent>(avali);
 
@@ -96,7 +96,7 @@ public sealed class WGFeedbackBatch1105Test
             profile = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(markings
                 .Select(id => new Marking(id, new List<Color> { Color.White })).ToList()));
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>("Resomi");
-            var doll = em.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = em.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             em.System<Content.Client.Humanoid.HumanoidAppearanceSystem>().LoadProfile(doll, profile);
 
             var humanoid = em.GetComponent<HumanoidAppearanceComponent>(doll);
@@ -114,7 +114,7 @@ public sealed class WGFeedbackBatch1105Test
             em.DeleteEntity(doll);
 
             // In game the hands and feet, which carry the lights and visor, draw over the arms and legs, as on the doll.
-            var mob = em.SpawnEntity("MobResomi", MapCoordinates.Nullspace);
+            var mob = em.Spawn("MobResomi", MapCoordinates.Nullspace);
             var mobSprite = em.GetComponent<SpriteComponent>(mob);
             Assert.That(sprites.LayerMapTryGet((mob, mobSprite), HumanoidVisualLayers.LLeg, out var leg, false), Is.True);
             Assert.That(sprites.LayerMapTryGet((mob, mobSprite), HumanoidVisualLayers.LArm, out var arm, false), Is.True);

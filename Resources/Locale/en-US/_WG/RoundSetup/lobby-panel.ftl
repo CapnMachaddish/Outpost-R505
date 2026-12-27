@@ -2,10 +2,10 @@ wg-round-setup-panel-title = Active crews
 wg-round-setup-panel-setup = Set up lobby
 wg-round-setup-panel-mine = My lobby
 wg-round-setup-panel-refresh = Refresh
-wg-round-setup-panel-refresh-help = Refresh the player lobby list.
-wg-round-setup-panel-loading = Loading player lobbies…
+wg-round-setup-panel-refresh-help = Refresh crew list
+wg-round-setup-panel-loading = Loading crews…
 wg-round-setup-panel-empty = No crews yet.
-wg-round-setup-panel-empty-help = Create a crew above, then choose a scenario and add openings.
+wg-round-setup-panel-empty-help = Create a crew, choose a scenario and add open roles.
 wg-round-setup-panel-host = Host: { $host }
 wg-round-setup-panel-members = { $count } / { $max } { $count ->
     [one] player
@@ -26,4 +26,4 @@ wg-round-setup-panel-openings = { $count ->
     [one] { $count } open crew slot
     *[other] { $count } open crew slots
     }
-wg-round-setup-panel-invited = You are invited — open this crew to respond.
+wg-round-setup-panel-invited = You've been invited. Open this crew to respond.

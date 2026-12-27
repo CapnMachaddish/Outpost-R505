@@ -1,6 +1,7 @@
 # How each faction's fights end (WGNpcIntentSystem). Every engagement rolls one endpoint by weight. HoldUp only comes up
-# for a brain with the hold branch (WGIntentHold) and a hold-up that is refused turns into `refusal`. Kinds: HoldUp, Mug,
-# BeatDown, Harvest, WarnOff, Lethal. Anything with no WGNpcIntent keeps fighting to the death.
+# for a brain that runs the intent tree (WGIntentCompound in htn.yml, `holds: true`) and a hold-up that is refused turns
+# into `refusal`. Kinds: HoldUp, Mug, BeatDown, Harvest, WarnOff, Lethal. Anything with no WGNpcIntent keeps fighting to
+# the death.
 
 # Scavengers living off what miners leave behind: mostly want the cash, rarely the kill.
 - type: wgNpcIntentSet

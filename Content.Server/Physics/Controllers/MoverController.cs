@@ -35,7 +35,8 @@ public sealed partial class MoverController : SharedMoverController
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrusterSystem _thruster = default!;
 
-    private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
+    // WOLFGATE(Performance): HandleShuttlePilot no longer collects the pilots
+    // private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
 
     [Dependency] private EntityQuery<ActiveInputMoverComponent> _activeQuery = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _wgDormancy = default!; // WOLFGATE(Dormancy): skips movers at rest nobody is near
@@ -229,6 +230,13 @@ public sealed partial class MoverController : SharedMoverController
             {
                 _wgIdleSkipped++;
                 WGQueuePark(uid);
+                continue;
+            }
+
+            // A player at rest is skipped too, but stays on the list: turning the camera wakes nothing.
+            if (activeComp.RelayedFrom == null && WGTryRest((uid, moverComp)))
+            {
+                _wgIdleSkipped++;
                 continue;
             }
             // WOLFGATE END
@@ -448,6 +456,14 @@ public sealed partial class MoverController : SharedMoverController
     /// </summary>
     public Vector2 GetDirectionThrust(Vector2 dir, ShuttleComponent shuttle, PhysicsComponent body, TransformComponent xform)
     {
+        // WOLFGATE(Performance) START: what holds for every direction can be looked up once and passed in
+        return dir.Length() == 0f ? Vector2.Zero : GetDirectionThrust(dir, shuttle, body, xform, WgGetThrustFactors(xform.Owner));
+    }
+
+    /// <summary>Shuttle thrust force in a given local direction, with the ship's thrust factors already looked up.</summary>
+    public Vector2 GetDirectionThrust(Vector2 dir, ShuttleComponent shuttle, PhysicsComponent body, TransformComponent xform, in WgThrustFactors factors)
+    {
+        // WOLFGATE END
         if (dir.Length() == 0f)
             return Vector2.Zero;
 
@@ -472,15 +488,15 @@ public sealed partial class MoverController : SharedMoverController
         {
             var velLenSq = localVel.LengthSquared();
             var dirCompVel = localVel * dot / velLenSq;
-            var velRatio = localVel.Length() / shuttle.BaseMaxLinearVelocity;
+            var velRatio = localVel.Length() / (shuttle.BaseMaxLinearVelocity * factors.TopSpeed); // WOLFGATE(ShipModules): a ship module moves the speed thrust falls off at
             // less effect at lower velocities
             var exponent = velRatio * MathF.Pow(velRatio / (1f + velRatio), 3f);
             var scaledComp = dirCompVel / MathF.Pow(2f, exponent);
             dir = dir - dirCompVel + scaledComp;
         }
 
-        dir *= WgShieldThrustFactor(xform.Owner); // WOLFGATE(ShipShields): a raised shield field cuts linear thrust
-        return dir * shuttle.AccelerationMultiplier * WgAtmosphereManeuvering(xform.Owner); // WOLFGATE(Planets): planet lift and cargo load scale thrust
+        dir *= factors.Thrust; // WOLFGATE(ShipShields): a raised shield field cuts linear thrust
+        return dir * shuttle.AccelerationMultiplier * factors.Maneuvering; // WOLFGATE(Planets): planet lift and cargo load scale thrust
     }
 
     /// <summary>
@@ -851,6 +867,7 @@ public sealed partial class MoverController : SharedMoverController
                 // edge onto the cap over and over.
                 var torqueMul = body.InvI * frameTime;
 
+                torque = WgLimitTurn(uid, shuttle, body, torque, torqueMul); // WOLFGATE(Shuttles): the helm's turn rate limit holds for every pilot and the autopilot
                 torque = Math.Clamp(torque,
                     (-ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul,
                     (ShuttleComponent.MaxAngularVelocity - body.AngularVelocity) / torqueMul);
@@ -868,7 +885,8 @@ public sealed partial class MoverController : SharedMoverController
 
     private void HandleShuttlePilot(float frameTime)
     {
-        var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
+        // WOLFGATE(Performance): a dictionary and lists were allocated each step only to call AddPilot
+        // var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
 
         // We just mark off their movement and the shuttle itself does its own movement
         var activePilotQuery = EntityQueryEnumerator<PilotComponent, InputMoverComponent>();
@@ -890,27 +908,30 @@ public sealed partial class MoverController : SharedMoverController
                 !shuttleComponent.Enabled)
                 continue;
 
-            if (!newPilots.TryGetValue(gridId.Value, out var pilots))
-            {
-                pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
-                newPilots[gridId.Value] = pilots;
-            }
-
-            pilots.Item2.Add((uid, pilot, mover, xform));
+            // WOLFGATE(Performance) START: registered here instead of through a dictionary of lists
+            // if (!newPilots.TryGetValue(gridId.Value, out var pilots))
+            // {
+            //     pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
+            //     newPilots[gridId.Value] = pilots;
+            // }
+            //
+            // pilots.Item2.Add((uid, pilot, mover, xform));
+            AddPilot(gridId.Value, uid);
         }
 
-        _shuttlePilots = newPilots;
-
-
-        // Collate all of the linear / angular velocites for a shuttle
-        // then do the movement input once for it.
-        foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
-        {
-            foreach (var (pilotUid, _, _, _) in pilots)
-            {
-                AddPilot(shuttleUid, pilotUid);
-            }
-        }
+        // _shuttlePilots = newPilots;
+        //
+        //
+        // // Collate all of the linear / angular velocites for a shuttle
+        // // then do the movement input once for it.
+        // foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
+        // {
+        //     foreach (var (pilotUid, _, _, _) in pilots)
+        //     {
+        //         AddPilot(shuttleUid, pilotUid);
+        //     }
+        // }
+        // WOLFGATE END
     }
 
     /// <summary>

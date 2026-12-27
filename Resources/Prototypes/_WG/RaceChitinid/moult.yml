@@ -1,0 +1,74 @@
+- type: entity
+  id: WGActionMoult
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: _DV/Mobs/Species/Chitinid/parts.rsi, state: full }
+    iconColor: "#c8b48c"
+    event: !type:WGMoultActionEvent
+
+# The new shell is still soft.
+- type: alert
+  id: WGSoftShell
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/shield-halved.svg.192dpi.png
+  name: wg-chitinid-soft-alert-name
+  description: wg-chitinid-soft-alert-desc
+
+# What a moult leaves standing, coloured in game like the one who climbed out (WGEmptyShell). It has no parent and no body
+# components on purpose: nothing that looks for a person, a mob or a target may find one here, and nothing can be put in it.
+- type: entity
+  id: WGEmptyChitinidShell
+  save: false
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+    drawdepth: SmallMobs
+    sprite: _DV/Mobs/Species/Chitinid/parts.rsi
+    layers:
+    - state: torso_m
+      map: [ "torso" ]
+    - state: head_m
+      map: [ "head" ]
+    - state: r_arm
+    - state: l_arm
+    - state: r_leg
+    - state: l_leg
+    - state: l_foot
+    - state: r_foot
+    - state: l_hand
+    - state: r_hand
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        # A sensor: shots touch it and rays don't see it, so it is never cover.
+        hard: false
+        mask:
+        - MobLayer
+        layer:
+        - BulletImpassable
+  - type: WGEmptyShell
+  - type: StaticPrice
+    price: 0
+  - type: TimedDespawn
+    lifetime: 2700
+  - type: Damageable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

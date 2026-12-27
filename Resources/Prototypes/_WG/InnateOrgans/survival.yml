@@ -1,0 +1,107 @@
+# What characters with plasma lungs are issued. No species breathes plasma, so nothing else in the game has these.
+
+- type: entity
+  parent: DoubleEmergencyOxygenTank
+  id: WGDoubleEmergencyPlasmaTank
+  name: double emergency plasma tank
+  description: A dual-tank emergency life support container for those who breathe plasma. Poison to everyone else, and it burns. It can hold 2.5 L of gas.
+  components:
+  - type: Sprite
+    sprite: Objects/Tanks/plasmaman.rsi
+  - type: Item
+    sprite: Objects/Tanks/plasmaman.rsi
+  - type: Clothing
+    sprite: Objects/Tanks/plasmaman.rsi
+
+- type: entity
+  parent: WGDoubleEmergencyPlasmaTank
+  id: WGDoubleEmergencyPlasmaTankFilled
+  suffix: Filled
+  components:
+  - type: GasTank
+    outputPressure: 21.3
+    air:
+      # 15 minutes
+      volume: 2.5
+      moles:
+        Plasma: 1.025689525
+      temperature: 293.15
+
+- type: entity
+  parent: PlasmaTankFilled
+  id: WGPlasmaTankBreathing
+  suffix: Filled, Breathing
+  components:
+  - type: GasTank
+    outputPressure: 21.3 # 62 minutes
+
+- type: entity
+  parent: BoxBaseSurvivalMono
+  id: WGBoxSurvivalPlasma
+  suffix: Plasma
+  components:
+  - type: StorageFill
+    contents:
+    - id: WGDoubleEmergencyPlasmaTankFilled
+    - id: SpaceMedipen
+    - id: EmergencyMedipen
+    - id: Flare
+    - id: SignalFlareGreen
+    - id: SignalFlareWhite
+    - id: WeaponFlareGun
+    - id: MonoMRE
+    - id: CrowbarPocket
+    - id: HandHeldMassScanner
+
+- type: loadoutEffectGroup
+  id: WGPlasmaBreather
+  effects:
+  - !type:WGBreathesLoadoutEffect
+    gas: Plasma
+    species: []
+  - !type:WGBiotypeLoadoutEffect
+    biotypes:
+    - Organic
+
+- type: loadout
+  id: WGEmergencyPlasma
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WGPlasmaBreather
+  storage:
+    back:
+    - WGBoxSurvivalPlasma
+
+- type: loadout
+  id: WGContractorBoxSurvivalPlasma
+  name: extended-plasma survival box
+  hideEffects:
+  - !type:GroupLoadoutEffect
+    proto: WGPlasmaBreather
+  storage:
+    back:
+    - WGBoxSurvivalPlasma
+
+- type: loadout
+  id: WGPrisonerEmergencyPlasmaTank
+  hideEffects:
+  - !type:GroupLoadoutEffect
+    proto: WGPlasmaBreather
+  equipment:
+    pocket2: WGDoubleEmergencyPlasmaTankFilled
+
+- type: loadout
+  id: WGLoadoutSpeciesEVAPlasma
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WGPlasmaBreather
+  equipment:
+    suitstorage: WGPlasmaTankBreathing
+
+- type: loadout
+  id: WGLoadoutSpeciesPocketDoublePlasma
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WGPlasmaBreather
+  equipment:
+    pocket1: WGDoubleEmergencyPlasmaTankFilled

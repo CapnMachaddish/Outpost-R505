@@ -1,4 +1,5 @@
-# The Coda's sites, placed at round start by WGCodaSiteSystem.
+# The Coda's sites, placed at round start by WGCodaSiteSystem. `song` is the source of the wgCodaSong pieces a site
+# sings; `songTurned` is how wrong its singers already are, 0 to 1.
 
 - type: wgCodaSite
   id: WGCodaSiteLighthouse
@@ -7,34 +8,46 @@
   kind: Lighthouse
   minDistance: 92000
   maxDistance: 100000
+  song: site-mercy
 
 - type: wgCodaSite
   id: WGCodaSiteLastAnchor
   map: /Maps/_WG/CodaSites/last_anchor.yml
+  song: site-mercy
 
 - type: wgCodaSite
   id: WGCodaSiteHospice
   # The planetside hospital, sealed against space and made a hospice as it is placed.
   map: /Maps/_WG/PlanetPois/planetary_hospital.yml
   kind: Hospice
+  song: site-mercy
+  songTurned: 0.2
 
 - type: wgCodaSite
   id: WGCodaSiteOrchard
   map: /Maps/_WG/CodaSites/orchard.yml
   minDistance: 105000
   maxDistance: 130000
+  song: site-fear
+  songTurned: 0.35
 
 - type: wgCodaSite
   id: WGCodaSiteGraveyard
   map: /Maps/_WG/CodaSites/graveyard.yml
+  song: site-fear
+  songTurned: 0.35
 
 - type: wgCodaSite
   id: WGCodaSiteWaitingRoom
   map: /Maps/_WG/CodaSites/waiting_room.yml
+  song: site-fear
+  songTurned: 0.35
 
 - type: wgCodaSite
   id: WGCodaSiteBroadcastTower
   map: /Maps/_WG/CodaSites/broadcast_tower.yml
+  song: site-fear
+  songTurned: 0.35
 
 # Caelestinus Central, loaded again in the Coda and decayed (WGCodaSiteSystem.Echo.cs).
 - type: wgCodaSite
@@ -45,3 +58,26 @@
   minDistance: 108000
   maxDistance: 122000
   clearance: 4000
+  song: site-fear
+  songTurned: 0.5
+
+# Fallowstone, the Federation colony that went dark: one piece of it each round, never the whole and never the people.
+# Its transponder still calls on the Federation's channel with a bearing and no range; its papers are LostWorlds
+# records, and the plans on its table are the only way to a survey array (Asf).
+- type: wgCodaSite
+  id: WGCodaSiteFallowstone
+  # The schoolhouse and the landing ground are drawn for it. The rest are homes that stand on the sector's worlds,
+  # taken as they are and set on a slab of ground as they are placed (PrepareFallowstone).
+  map: /Maps/_WG/CodaSites/fallowstone_school.yml
+  variants:
+  - /Maps/_WG/CodaSites/fallowstone_landing.yml
+  - /Maps/_WG/PlanetPois/verda_house_1.yml
+  - /Maps/_WG/PlanetPois/verda_small_house.yml
+  - /Maps/_WG/PlanetPois/verda_corner_house.yml
+  - /Maps/_WG/PlanetPois/atalis_house.yml
+  - /Maps/_WG/PlanetPois/roadside_inn.yml
+  kind: Fallowstone
+  minDistance: 98000
+  maxDistance: 126000
+  song: site-mercy
+  songTurned: 0.2

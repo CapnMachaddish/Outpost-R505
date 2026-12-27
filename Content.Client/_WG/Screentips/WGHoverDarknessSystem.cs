@@ -9,7 +9,7 @@ namespace Content.Client._WG.Screentips;
 /// <summary>
 /// Decides whether a hovered player or mob is hidden by darkness, so the screentip and hover outline skip it.
 /// </summary>
-public sealed class WGHoverDarknessSystem : EntitySystem
+public sealed partial class WGHoverDarknessSystem : EntitySystem
 {
     [Dependency] private ILightManager _lightManager = default!;
     [Dependency] private LightLevelSystem _light = default!;

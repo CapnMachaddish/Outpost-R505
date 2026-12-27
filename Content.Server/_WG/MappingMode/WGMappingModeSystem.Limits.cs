@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.MappingTools;
@@ -19,7 +20,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -406,129 +407,215 @@ public sealed partial class WGMappingModeSystem
     }
 
     /// <summary>
-    /// The engine placement gate for mappers: placing, laying tiles and erasing, only on their session's maps and
-    /// within its limits. Admins are let through before this by the sandbox's own check.
+    /// Whether a mapper's placement request may be checked at all: mapping is on, they are a present session member,
+    /// and they aren't testing their map.
     /// </summary>
-    public bool AllowPlacement(ICommonSession player, MsgPlacement msg)
+    private bool TryGetPlacementSession(ICommonSession player, bool refuseTesting, [NotNullWhen(true)] out WGMappingSession? session)
     {
-        if (!Enabled || !TryGetPresent(player, out var session))
-            return false;
-
-        if (IsTesting(player))
+        if (!Enabled || !TryGetPresent(player, out session))
         {
-            Log.Debug($"Refused a placement from {player} while they test their map");
-            if (msg.PlaceType is PlacementManagerMessage.RequestPlacement or PlacementManagerMessage.RequestEntRemove)
-                Refuse(player, "wg-mapping-test-no-edit");
-
+            session = null;
             return false;
         }
 
-        switch (msg.PlaceType)
-        {
-            case PlacementManagerMessage.StartPlacement:
-            case PlacementManagerMessage.CancelPlacement:
-                return true;
-            case PlacementManagerMessage.RequestPlacement:
-                return TryThrottle(_editThrottle, player, "placement") && AllowPlace(player, session, msg);
-            case PlacementManagerMessage.RequestEntRemove:
-                return TryThrottle(_editThrottle, player, "erase") && AllowErase(player, session, msg);
-            case PlacementManagerMessage.RequestRectRemove:
-                // The engine's area erase takes everything in the box but players, ghosts and observers included;
-                // mappers erase areas through Erase mode's tools request instead.
-                Log.Debug($"Refused an engine area erase from {player}");
-                Refuse(player, "wg-mapping-mode-erase-area-tools");
-                return false;
-            default:
-                return false;
-        }
+        if (!IsTesting(player))
+            return true;
+
+        Log.Debug($"Refused a placement from {player} while they test their map");
+        if (refuseTesting)
+            Refuse(player, "wg-mapping-test-no-edit");
+
+        session = null;
+        return false;
     }
 
-    private bool AllowPlace(ICommonSession player, WGMappingSession session, MsgPlacement msg)
+    /// <summary>
+    /// The coordinates of a placement on one of the mapper's session maps and inside its area, or a refusal through
+    /// <paramref name="fail"/>.
+    /// </summary>
+    private bool TryGetPlacementTarget(
+        ICommonSession player,
+        WGMappingSession session,
+        NetCoordinates netCoords,
+        Action<string, (string, object)[]> fail,
+        out EntityUid map,
+        out EntityCoordinates coords,
+        out MapCoordinates mapCoords)
     {
-        var coords = GetCoordinates(msg.NetCoordinates);
-        if (!coords.IsValid(EntityManager) || _transform.GetMap(coords) is not { } map || !IsSessionMap(map, session))
+        map = default;
+        mapCoords = default;
+        coords = GetCoordinates(netCoords);
+        if (!coords.IsValid(EntityManager) || _transform.GetMap(coords) is not { } found || !IsSessionMap(found, session))
         {
-            Log.Info($"Dropped a placement from {player} at {msg.NetCoordinates}, off their session's maps");
-            Refuse(player, "wg-mapping-mode-not-your-map");
+            Log.Info($"Dropped a placement from {player} at {netCoords}, off their session's maps");
+            fail("wg-mapping-mode-not-your-map", []);
             return false;
         }
 
-        var mapCoords = _transform.ToMapCoordinates(coords);
-        if (!InBounds(mapCoords.Position))
-        {
-            Refuse(player, "wg-mapping-mode-limit-area", ("size", MapSize));
-            return false;
-        }
+        map = found;
+        mapCoords = _transform.ToMapCoordinates(coords);
+        if (InBounds(mapCoords.Position))
+            return true;
 
-        EntityUid? gridUid = null;
-        MapGridComponent? grid = null;
+        fail("wg-mapping-mode-limit-area", [("size", MapSize)]);
+        return false;
+    }
+
+    /// <summary>The grid a placement lands on, resolved the way the engine's placement resolves it.</summary>
+    private bool TryGetPlacementGrid(EntityCoordinates coords, MapCoordinates mapCoords, out Entity<MapGridComponent> grid)
+    {
         if (TryComp(coords.EntityId, out MapGridComponent? own))
-            (gridUid, grid) = (coords.EntityId, own);
-        else if (_map.TryFindGridAt(mapCoords, out var found, out var foundGrid))
-            (gridUid, grid) = (found, foundGrid);
-
-        if (msg.IsTile)
         {
-            if (!_tileDefs.TryGetDefinition(msg.TileType, out _))
-            {
-                Refuse(player, "wg-mapping-mode-bad-tile");
-                return false;
-            }
-
-            if (gridUid == null && msg.TileType != 0)
-            {
-                RouteOffGridTile(player, map, mapCoords, msg);
-                if (TryComp<MapGridComponent>(GetCoordinates(msg.NetCoordinates).EntityId, out _))
-                    return true;
-
-                var cap = GridCap(session);
-                if (CountGrids(session) >= cap)
-                {
-                    Refuse(player, "wg-mapping-mode-limit-grids", ("max", cap));
-                    return false;
-                }
-            }
-
+            grid = (coords.EntityId, own);
             return true;
         }
 
-        if (!_prototypes.TryIndex<EntityPrototype>(msg.EntityTemplateName ?? string.Empty, out var prototype) ||
-            IsDenied(prototype))
+        if (_map.TryFindGridAt(mapCoords, out var found, out var foundGrid))
+        {
+            grid = (found, foundGrid);
+            return true;
+        }
+
+        grid = default;
+        return false;
+    }
+
+    /// <summary>A refusal sent once per request, however many of its coordinates fail.</summary>
+    private Action<string, (string, object)[]> RefuseOnce(ICommonSession player)
+    {
+        var refused = false;
+        return (key, args) =>
+        {
+            if (refused)
+                return;
+
+            refused = true;
+            Refuse(player, key, args);
+        };
+    }
+
+    /// <summary>
+    /// The engine placement gate for a mapper's entities: only on their session's maps, on a grid and within its
+    /// limits. Coordinates that fail are taken out of the request; false when none are left. Admins are let through
+    /// before this by the sandbox's own check.
+    /// </summary>
+    public bool AllowPlacement(ICommonSession player, RequestPlaceEntitiesEvent ev)
+    {
+        if (!TryGetPlacementSession(player, true, out var session) || !TryThrottle(_editThrottle, player, "placement"))
+            return false;
+
+        if (!_prototypes.TryIndex<EntityPrototype>(ev.Prototype, out var prototype) || IsDenied(prototype))
         {
             Refuse(player, "wg-mapping-mode-limit-prototype");
             return false;
         }
 
+        var fail = RefuseOnce(player);
         var maxEntities = _cfg.GetCVar(WGMappingModeCVars.MaxEntities);
-        if (EntityCount(session) + 1 > maxEntities)
-        {
-            Refuse(player, "wg-mapping-mode-limit-entities", ("max", maxEntities));
-            return false;
-        }
-
-        // Mappers build on grids; an entity in space would escape the per-tile count.
-        if (gridUid is not { } g || grid == null)
-        {
-            Refuse(player, "wg-mapping-mode-limit-off-grid");
-            return false;
-        }
-
         var maxPerTile = _cfg.GetCVar(WGMappingModeCVars.MaxEntitiesPerTile);
-        var cell = _map.TileIndicesFor(g, grid, mapCoords);
-        if (EntitiesOnTile(g, cell) >= maxPerTile)
+        var added = new Dictionary<(EntityUid, Vector2i), int>();
+        var kept = new List<NetCoordinates>(ev.Coordinates.Count);
+
+        foreach (var netCoords in ev.Coordinates)
         {
-            Refuse(player, "wg-mapping-mode-limit-entities-per-tile", ("max", maxPerTile));
-            return false;
+            if (!TryGetPlacementTarget(player, session, netCoords, fail, out _, out var coords, out var mapCoords))
+                continue;
+
+            if (EntityCount(session) + 1 > maxEntities)
+            {
+                fail("wg-mapping-mode-limit-entities", [("max", maxEntities)]);
+                continue;
+            }
+
+            // Mappers build on grids; an entity in space would escape the per-tile count.
+            if (!TryGetPlacementGrid(coords, mapCoords, out var grid))
+            {
+                fail("wg-mapping-mode-limit-off-grid", []);
+                continue;
+            }
+
+            var cell = _map.TileIndicesFor(grid, grid.Comp, mapCoords);
+            added.TryGetValue((grid.Owner, cell), out var already);
+            if (EntitiesOnTile(grid, cell) + already >= maxPerTile)
+            {
+                fail("wg-mapping-mode-limit-entities-per-tile", [("max", maxPerTile)]);
+                continue;
+            }
+
+            added[(grid.Owner, cell)] = already + 1;
+            session.EntityCount++;
+            kept.Add(netCoords);
         }
 
-        session.EntityCount++;
+        ev.Coordinates = kept;
+        if (kept.Count == 0)
+            return false;
+
         WarnUnsaved(player, prototype.ID);
         return true;
     }
 
-    private bool AllowErase(ICommonSession player, WGMappingSession session, MsgPlacement msg)
+    /// <summary>
+    /// The engine placement gate for a mapper's tiles: only on their session's maps and inside their area. Tiles off
+    /// every grid go onto the nearest grid, or start a new one if the session has room for it. Coordinates that fail
+    /// are taken out of the request; false when none are left.
+    /// </summary>
+    public bool AllowPlacement(ICommonSession player, RequestPlaceTilesEvent ev)
     {
-        if (!TryGetEntity(msg.EntityUid, out var target) || TerminatingOrDeleted(target))
+        if (!TryGetPlacementSession(player, true, out var session) || !TryThrottle(_editThrottle, player, "placement"))
+            return false;
+
+        if (!_tileDefs.TryGetDefinition(ev.TileType, out _))
+        {
+            Refuse(player, "wg-mapping-mode-bad-tile");
+            return false;
+        }
+
+        var fail = RefuseOnce(player);
+        var kept = new List<NetCoordinates>(ev.Coordinates.Count);
+        var newGrid = new List<NetCoordinates>();
+        var newGridMaps = new HashSet<EntityUid>();
+
+        foreach (var netCoords in ev.Coordinates)
+        {
+            if (!TryGetPlacementTarget(player, session, netCoords, fail, out var map, out var coords, out var mapCoords))
+                continue;
+
+            if (ev.TileType == 0 || TryGetPlacementGrid(coords, mapCoords, out _))
+            {
+                kept.Add(netCoords);
+                continue;
+            }
+
+            var routed = RouteOffGridTile(player, map, mapCoords, newGridMaps);
+            if (HasComp<MapGridComponent>(routed.EntityId))
+                kept.Add(GetNetCoordinates(routed));
+            else
+                newGrid.Add(GetNetCoordinates(routed));
+        }
+
+        // The engine makes one grid per map for a request's tiles off every grid; a drag adds to the grid it began,
+        // and the guard removes any grid past the cap that gets through.
+        if (newGrid.Count > 0)
+        {
+            var cap = GridCap(session);
+            if (!ev.ContinueDrag && CountGrids(session) + newGridMaps.Count > cap)
+                fail("wg-mapping-mode-limit-grids", [("max", cap)]);
+            else
+                kept.AddRange(newGrid);
+        }
+
+        ev.Coordinates = kept;
+        return kept.Count > 0;
+    }
+
+    /// <summary>The engine placement gate for a mapper's erase: one entity on their session's maps that they may touch.</summary>
+    public bool AllowPlacement(ICommonSession player, RequestEraseEntityEvent ev)
+    {
+        if (!TryGetPlacementSession(player, true, out var session) || !TryThrottle(_editThrottle, player, "erase"))
+            return false;
+
+        if (!TryGetEntity(ev.Entity, out var target) || TerminatingOrDeleted(target))
             return false;
 
         if (Transform(target.Value).MapUid is not { } map || !IsSessionMap(map, session))
@@ -545,5 +632,19 @@ public sealed partial class WGMappingModeSystem
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The engine's area erase takes everything in the box but players, ghosts and observers included; mappers erase
+    /// areas through Erase mode's tools request instead.
+    /// </summary>
+    public bool AllowPlacement(ICommonSession player, RequestEraseRectEvent ev)
+    {
+        if (!TryGetPlacementSession(player, false, out _))
+            return false;
+
+        Log.Debug($"Refused an engine area erase from {player}");
+        Refuse(player, "wg-mapping-mode-erase-area-tools");
+        return false;
     }
 }

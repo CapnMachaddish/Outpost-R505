@@ -30,7 +30,7 @@ public sealed class UsedShipContainedUnsavableTest
         await server.WaitAssertion(() =>
         {
             var grid = CreateGrid(entMan, map);
-            entMan.SpawnEntity(Crate, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            entMan.SpawnAttachedTo(Crate, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             var equipment = CountEquipment(entMan, MechsAboard(entMan, grid));
 
             var loaded = CopyAsSold(entMan, grid);
@@ -57,9 +57,9 @@ public sealed class UsedShipContainedUnsavableTest
         {
             var grid = CreateGrid(entMan, map);
             var coords = new EntityCoordinates(grid, new Vector2(0.5f, 0.5f));
-            var mech = entMan.SpawnEntity(Mech, coords);
+            var mech = entMan.SpawnAttachedTo(Mech, coords);
             var container = containers.EnsureContainer<Container>(mech, "wg_test");
-            var inner = entMan.SpawnEntity(Mech, coords);
+            var inner = entMan.SpawnAttachedTo(Mech, coords);
             Assert.That(containers.Insert(inner, container));
             // Both share a prototype, so the copy alone wouldn't show the inner mech was found.
             Assert.That(entMan.System<UsedShipMarketSystem>().GetUnsavableAboard(grid), Does.Contain(inner));

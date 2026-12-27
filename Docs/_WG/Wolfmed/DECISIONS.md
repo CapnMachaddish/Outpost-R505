@@ -1976,7 +1976,7 @@ thermal shutdown). Branch `Wolfmed-m4`, from `7baf456a14`.
   any range: "is smoking, too hot to touch". The alert `WolfmedOutCoreHeat`. Coming out: "Core temperature back under the
   line. Systems online.", or "… Still down: {cause}." when something else holds the chassis. The card's bar (for a
   player who turned the readout off) is what is left of the core.
-- **Organ data (plan §9.2).** Marked parent edits: A′ lungs (Feroxi, Harpy, Goblin, Hydrakin); B hearts (`OrganAnimalHeart`,
+- **Organ data (plan §9.2).** Marked parent edits: A′ lungs (Feroxi, Harpy, Goblin); B hearts (`OrganAnimalHeart`,
   `OrganArachnidHeart`) and the arachnid's `OrganAnimalLungs`; C brains, hearts and lungs (protogen, which covers every
   Proto- subspecies and ProtoThaven; skrell; the diona's nymph brain and lungs; the slime's `SentientSlimeCore` as its brain,
   and its gas sacs). **A balance change to announce:** moths, reptilians, vulpkanin, canines, felionoids, tajaran, rodentia,
@@ -3410,7 +3410,7 @@ Measured (`WolfmedMacheteTest`): organs held 15 under `wolfmed.organ_hit_cap` 5,
 died on the third of them. A human chest shares the reach damage across five organs by a roll, so three hits cost it
 the lungs and liver and left the heart at 7.7; a Skrell's torso carries Wolfmed data on its heart and lungs only, so
 the same damage fell on two organs at the full cap each and the heart went on hit 3. About eighty-five species organ
-prototypes (Vox, Thaven, Resomi, Shadekin, Hydrakin, Goblin, Avali, Arachnid, Dwarf, Yowie, Synth, the Protogen
+prototypes (Vox, Thaven, Resomi, Shadekin, Goblin, Avali, Arachnid, Dwarf, Yowie, Synth, the Protogen
 subspecies and more) lack the data the same way. The owner chose balance over parity: species are allowed to differ,
 but no torso should fall to three hits. The Wolfmed torso bases (`WGWolfmedOrganHeart`, `Lungs`, `Liver`, `Stomach`,
 `Kidneys`) now set 25, and `wolfmed.organ_hit_cap` is 3 (was 5), so a heavy hit needs nine of its kind to fail the
@@ -3623,7 +3623,7 @@ the centre of the species' part sprite and the human one over the four direction
 Only y is measured, because a layer offset applies in every direction and a sideways shift flips between south and
 north. All 41 round-start species are listed; 16 are zero, among them human, dwarf, goblin, oni, IPC, Rodentia,
 Vulpkanin and WGCanine. The largest shifts: Resomi (and ProtoResomi) head, chest and arms down 3, hands
-down 2; Diona arms down 3; Hydrakin arms and hands down 2, legs up 2; Thaven head up 2.
+down 2; Diona arms down 3; Thaven head up 2.
 ## Playtest 4, IV (2026-09-27)
 
 "We need to add IVs ... It should act exactly like the one on Nova code. SAM should also have a blood reservoir." Nova's
@@ -5336,3 +5336,13 @@ armoured columns are the ones that matter: penetration and the artery line (a ra
 through a T3 suit, a warrior's does not) do most of the work there. A Downed body a xeno or fleshbeast is pulling can't
 struggle free (`WolfmedInescapableGripComponent` on the puller makes `WolfmedGrabResistSystem` refuse the struggle):
 the struggle's chance to break a grip let a downed marine slip a xeno dragging them to the nest.
+
+## Cryoxadone closes bleeds (2026-12-22)
+
+Suggestions 133 and 2086: a cryogenics patient had to be sutured first or bled out. Cryoxadone's brute healing already
+closed ordinary wounds ("Healing chemicals close wounds"), but not a pumping artery or a systemic bleed.
+`WolfmedSealBleeds` takes 0.1 a tick off the body's bleed rate while the patient is cold enough for the drug, worst bleed
+first, with no coagulant floor on an artery: a severity 30 artery stops in about a minute, and the brute healing then
+closes the wound. Internal bleeding stays surgery's. A wound no topical closes (`healingMultiplier: 0`, the
+eviscerations) keeps its floor, a chassis is left alone, and lost blood and limbs don't come back.
+`WolfmedReagentBleedingTest.CryoxadoneClosesArteriesTest`.

@@ -148,6 +148,7 @@ public sealed partial class BorgSystem
 
         var ev = new BorgModuleSelectedEvent(chassis);
         RaiseLocalEvent(moduleUid, ref ev);
+        WgSelectFirstTool(chassis, moduleUid); // WOLFGATE(Cyborgs): start on a tool, not on an empty gripper hand
         chassisComp.SelectedModule = moduleUid;
         Dirty(chassis, chassisComp);
     }
@@ -189,6 +190,8 @@ public sealed partial class BorgSystem
 
         if (!TryComp<HandsComponent>(chassis, out var hands))
             return;
+
+        WgReplaceOldItems(chassis, uid, component); // WOLFGATE(Cyborgs): a module from an older ship save can hold items it no longer lists
 
         var xform = Transform(chassis);
         foreach (var itemProto in component.Items)

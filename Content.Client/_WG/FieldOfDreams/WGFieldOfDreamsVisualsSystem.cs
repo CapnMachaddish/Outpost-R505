@@ -15,7 +15,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.FieldOfDreams;
 
 /// <summary>The Field of Dreams' look while the player is on its map: the shader, flakes shed by its trees, motes and its banner.</summary>
-public sealed class WGFieldOfDreamsVisualsSystem : EntitySystem
+public sealed partial class WGFieldOfDreamsVisualsSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -203,7 +203,7 @@ public sealed class WGFieldOfDreamsVisualsSystem : EntitySystem
 }
 
 /// <summary>The Field's picture: two teals rising softly to white, pink and blue left alone, a glow, a mist; taking hold over a couple of seconds.</summary>
-public sealed class WGFieldOfDreamsOverlay : Overlay
+public sealed partial class WGFieldOfDreamsOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;

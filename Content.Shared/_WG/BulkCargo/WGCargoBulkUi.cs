@@ -23,9 +23,14 @@ public sealed class WGCargoBulkProduct
 {
     public string Id = string.Empty;
     public int UnitPrice;
+
+    /// <summary>How many crates one cart may take: what the shelf has, or <see cref="OrderLimit"/> where that is set.</summary>
     public int Stock;
 
-    /// <summary>True for a finite trade crate; false for an ordinary supply the vendor still vends one at a time.</summary>
+    /// <summary>For a crate that never runs out: the most of it one order takes. 0 for one sold from the shelf.</summary>
+    public int OrderLimit;
+
+    /// <summary>True for a trade crate; false for an ordinary supply the vendor still vends one at a time.</summary>
     public bool Crate = true;
 
     public InventoryType Type = InventoryType.Regular;

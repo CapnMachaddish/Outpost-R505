@@ -67,13 +67,20 @@ public sealed class MsgWGGameData : NetMessage
 
 /// <summary>The player started or changed their game's music on a cabinet or PDA. Null stops broadcasting.</summary>
 [Serializable, NetSerializable]
-public sealed class WGGameBroadcastEvent(NetEntity source, string game, string? track, bool loop, bool stopped) : EntityEventArgs
+public sealed class WGGameBroadcastEvent(
+    NetEntity source,
+    string game,
+    string? track,
+    bool loop,
+    bool stopped,
+    byte volume = byte.MaxValue) : EntityEventArgs
 {
     public readonly NetEntity Source = source;
     public readonly string Game = game;
     public readonly string? Track = track;
     public readonly bool Loop = loop;
     public readonly bool Stopped = stopped;
+    public readonly byte Volume = volume;
 }
 
 /// <summary>A sound the player's game made, for the server to pass on to people nearby.</summary>

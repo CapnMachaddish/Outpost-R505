@@ -42,6 +42,7 @@ public sealed partial class ShipyardSystem
     /// <param name="cardFaction">False leaves the hull's faction as the caller set it; a purchase takes the card's.</param>
     public bool TryAssignDeed(EntityUid shuttleUid, EntityUid idCard, ICommonSession owner, VesselPrototype? vessel, string? shipName = null, EntityUid? existingStation = null, bool cardFaction = true)
     {
+        _wgStasis.Wake(shuttleUid);
         if (!HasComp<ShuttleComponent>(shuttleUid) || !TryComp<IdCardComponent>(idCard, out var card))
             return false;
 
@@ -165,20 +166,17 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryRenameVessel(EntityUid shuttleUid, string newName)
     {
-        var station = _station.GetOwningStation(shuttleUid);
-
-        // TryRenameShuttle needs the ship's station, so a deeded ship without one only renames its grid.
-        if (station != null && TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
+        if (TryComp<ShuttleDeedComponent>(shuttleUid, out var deed) && deed.ShuttleUid == shuttleUid)
         {
             var suffix = deed.ShuttleNameSuffix;
             return TryRenameShuttle(shuttleUid, deed, newName, suffix);
         }
 
         _metaData.SetEntityName(shuttleUid, newName);
-        if (station != null)
+        if (_station.GetOwningStation(shuttleUid) is { } station)
         {
-            _station.RenameStation(station.Value, newName, loud: false);
-            _metaData.SetEntityName(station.Value, newName);
+            _station.RenameStation(station, newName, loud: false);
+            _metaData.SetEntityName(station, newName);
         }
 
         return true;

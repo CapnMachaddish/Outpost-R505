@@ -500,7 +500,7 @@
       damage:
         types:
           Slash: 5
-          Pierce: 3
+          Piercing: 3 # WOLFGATE(LiveFixes): Pierce isn't a damage type, so it did nothing
           Heat: 3
           Structural: 30
       altDisarm: false

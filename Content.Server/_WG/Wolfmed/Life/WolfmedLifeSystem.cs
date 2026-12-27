@@ -107,6 +107,7 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private Content.Server._WG.InnateOrgans.OrganDrawbackSystem _drawbacks = default!;
 
     private readonly WGTickBuckets _due = new();
 
@@ -123,6 +124,12 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     private Entity<WolfmedOrganComponent>? _tickBrainOrgan;
     private readonly List<EntityUid> _tickHearts = new();
     private readonly List<EntityUid> _tickLungs = new();
+
+    private EntityQuery<WolfmedBrainComponent> _brainClockQuery;
+    private EntityQuery<BrainComponent> _brainQuery;
+    private EntityQuery<HeartComponent> _heartQuery;
+    private EntityQuery<LungComponent> _lungQuery;
+    private EntityQuery<WolfmedOrganComponent> _organQuery;
 
     // Cached cvars, kept current by Subs.CVar.
     private float _arrestBlood;
@@ -169,6 +176,11 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _brainClockQuery = GetEntityQuery<WolfmedBrainComponent>();
+        _brainQuery = GetEntityQuery<BrainComponent>();
+        _heartQuery = GetEntityQuery<HeartComponent>();
+        _lungQuery = GetEntityQuery<LungComponent>();
+        _organQuery = GetEntityQuery<WolfmedOrganComponent>();
         Subs.CVar(_cfg, WolfmedCVars.ArrestBlood, value => _arrestBlood = value, true);
         Subs.CVar(_cfg, WolfmedCVars.ArrestCauseMemorySeconds, value => _arrestCauseMemorySeconds = value, true);
         Subs.CVar(_cfg, WolfmedCVars.ArrestCollapseSeconds, value => _arrestCollapseSeconds = value, true);
@@ -361,12 +373,20 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     /// <summary>Passive bleeding multiplier. A stopped heart is not pushing anything out of a wound.</summary>
     public float BleedFactor(EntityUid body) => InArrest(body) ? ArrestBleedFactor : 1f;
 
-    // The solution check comes first: a body being torn down (a spawn-all test deletes its blood before its heart)
+    // The solution is checked first: a body being torn down (a spawn-all test deletes its blood before its heart)
     // still raises organ events, and the bloodstream asserts on a cached solution that is gone.
-    public float GetBlood(EntityUid body) =>
-        TryComp(body, out BloodstreamComponent? blood) && _solutions.TryGetSolution(body, blood.BloodSolutionName, out _)
+    public float GetBlood(EntityUid body)
+    {
+        if (!TryComp(body, out BloodstreamComponent? blood))
+            return 1f;
+
+        if (blood.BloodSolution is { } cached && !TerminatingOrDeleted(cached.Owner))
+            return cached.Comp.Solution.FillFraction;
+
+        return _solutions.TryGetSolution(body, blood.BloodSolutionName, out _)
             ? _bloodstream.GetBloodLevelPercentage(body, blood)
             : 1f;
+    }
 
     /// <summary>Somebody's hands are on the chest right now.</summary>
     public bool InCpr(EntityUid body) =>
@@ -475,19 +495,18 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         _tickHasBody = TryComp(body, out BodyComponent? bodyComp);
         if (_tickHasBody)
         {
-            foreach (var (organ, _) in _body.GetBodyOrgans(body, bodyComp))
+            foreach (var (organ, _) in _body.WGKeptOrgans((body, bodyComp!)))
             {
-                if (_tickBrain == null && TryComp(organ, out WolfmedBrainComponent? brain))
+                if (_tickBrain == null && _brainClockQuery.TryComp(organ, out var brain))
                     _tickBrain = (organ, brain);
 
-                if (_tickBrainOrgan == null && HasComp<BrainComponent>(organ) &&
-                    TryComp(organ, out WolfmedOrganComponent? health))
+                if (_tickBrainOrgan == null && _brainQuery.HasComp(organ) && _organQuery.TryComp(organ, out var health))
                     _tickBrainOrgan = (organ, health);
 
-                if (HasComp<HeartComponent>(organ))
+                if (_heartQuery.HasComp(organ))
                     _tickHearts.Add(organ);
 
-                if (HasComp<LungComponent>(organ))
+                if (_lungQuery.HasComp(organ))
                     _tickLungs.Add(organ);
             }
         }
@@ -661,6 +680,28 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     public float DrainRate(EntityUid body, Entity<WolfmedBrainComponent> brain, out WolfmedCauseSource source)
     {
         var cpr = InCpr(body);
+        var rate = DrainRate(body, brain, cpr, false, out source);
+        if (rate <= 0f)
+            return rate;
+
+        var ev = new WolfmedBrainHoldEvent();
+        RaiseLocalEvent(body, ref ev);
+        if (ev.Factor >= 1f)
+            return rate;
+
+        // A hold never adds up with CPR, a cold brain or a stimulant: it is measured against the drain with none of them,
+        // and the slower of the two counts.
+        var held = DrainRate(body, brain, false, true, out var heldSource) * ev.Factor;
+        if (held >= rate)
+            return rate;
+
+        source = heldSource;
+        return held;
+    }
+
+    /// <summary>The drain with or without CPR. A bare one leaves out what cold and stimulants take off it as well.</summary>
+    private float DrainRate(EntityUid body, Entity<WolfmedBrainComponent> brain, bool cpr, bool bare, out WolfmedCauseSource source)
+    {
         var breaths = cpr && InCprWithBreaths(body);
         var worst = 0f;
         var airway = 0f; // What chest compressions alone cannot slow.
@@ -766,6 +807,9 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
 
         if (worst <= 0f)
             return 0f;
+
+        if (bare)
+            return worst;
 
         var cold = ColdFactor(brain, body);
         worst *= cold;
@@ -1012,14 +1056,20 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     /// </summary>
     public float BloodRegenFactor(EntityUid body)
     {
+        if (_drawbacks.IsLeaking(body)) // a leaky pump makes no fluid while it loses it
+            return 0f;
+
         if (!OwnsDeath(body))
             return 1f;
 
         var factor = 1f;
-        foreach (var (organ, _) in _body.GetBodyOrgans(body))
+        if (TryComp(body, out BodyComponent? bodyComp))
         {
-            if (TryComp(organ, out WolfmedOrganComponent? health) && health.Band == WolfmedOrganBand.Impaired)
-                factor *= Math.Clamp(health.ImpairedRegenFactor, 0f, 1f);
+            foreach (var (organ, _) in _body.WGKeptOrgans((body, bodyComp)))
+            {
+                if (_organQuery.TryComp(organ, out var health) && health.Band == WolfmedOrganBand.Impaired)
+                    factor *= Math.Clamp(health.ImpairedRegenFactor, 0f, 1f);
+            }
         }
 
         // M5 (plan §3.9): past wolfmed.rad_marrow_stop the marrow makes nothing.
@@ -1313,6 +1363,8 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("wolfmed-arrest-collapse-start"), body, body, PopupType.LargeCaution);
 
         UpdateCollapse(body, false, 0f);
+        if (arrest.CollapseSeconds > 0f)
+            _consciousness.Refresh(body);
         return true;
     }
 
@@ -1387,6 +1439,7 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         RemComp<WolfmedCardiacArrestComponent>(body);
         _dyingActions.Revoke(body);
         _consciousness.SetExternalPressure(body, ArrestPressure, 0f);
+        _consciousness.Refresh(body);
         _movement.RefreshMovementSpeedModifiers(body);
         _bleeding.RefreshBody(body);
         UpdateVitalSigns(body);

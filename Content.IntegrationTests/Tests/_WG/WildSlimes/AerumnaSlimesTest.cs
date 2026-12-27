@@ -46,7 +46,7 @@ public sealed class AerumnaSlimesTest
         {
             var onGround = slimes.First(s => entMan.GetComponent<TransformComponent>(s).MapUid == formed.World.Ground);
             var at = entMan.GetComponent<TransformComponent>(onGround).Coordinates.Position + new Vector2(1f, 0f);
-            xeno = entMan.SpawnEntity("MobXenoRunner", new EntityCoordinates(formed.World.Ground, at));
+            xeno = entMan.SpawnAttachedTo("MobXenoRunner", new EntityCoordinates(formed.World.Ground, at));
         });
 
         await server.WaitRunTicks(2);

@@ -27,26 +27,26 @@ public sealed class WGShipShieldLimitTest
         {
             var entities = server.EntMan;
             var transform = entities.System<SharedTransformSystem>();
-            var first = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var first = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var firstXform = entities.GetComponent<TransformComponent>(first);
             Assert.That(firstXform.Anchored, Is.True);
 
             // Unpacked from a flatpack or built from a board, it spawns bolted down and comes loose at once.
-            var second = entities.SpawnEntity("WGShieldGeneratorDeflector", map.GridCoords);
+            var second = entities.SpawnAttachedTo("WGShieldGeneratorDeflector", map.GridCoords);
             var secondXform = entities.GetComponent<TransformComponent>(second);
             Assert.That(secondXform.Anchored, Is.False, "A second generator must not bolt down beside the first.");
             Assert.That(entities.GetComponent<WGHullBondComponent>(second).Hull, Is.Null,
                 "A generator turned away must not bond to the hull, or it could never be installed anywhere.");
             Assert.That(firstXform.Anchored, Is.True, "The installed generator stays.");
 
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var attempt = new AnchorAttemptEvent(user, user);
             entities.EventBus.RaiseLocalEvent(second, attempt);
             Assert.That(attempt.Cancelled, Is.True, "A wrench is refused before it starts.");
             transform.AnchorEntity((second, secondXform));
             Assert.That(secondXform.Anchored, Is.False, "Bolted down by anything else, it comes loose again.");
 
-            var outpost = entities.SpawnEntity("ShieldGeneratorPOI", map.GridCoords);
+            var outpost = entities.SpawnAttachedTo("ShieldGeneratorPOI", map.GridCoords);
             Assert.That(entities.GetComponent<TransformComponent>(outpost).Anchored, Is.True, "Outpost generators are not ship generators.");
             entities.DeleteEntity(outpost);
 

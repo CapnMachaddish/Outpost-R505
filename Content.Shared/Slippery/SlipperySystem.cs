@@ -93,6 +93,10 @@ public sealed partial class SlipperySystem : EntitySystem
 
     public void TrySlip(EntityUid uid, SlipperyComponent component, EntityUid other, bool requiresContact = true)
     {
+        // WOLFGATE(LiveFixes): ending a collision during deletion can no longer add a knockdown to the mob
+        if (TerminatingOrDeleted(other))
+            return;
+
         if (HasComp<KnockedDownComponent>(other) && !component.SlipData.SuperSlippery)
             return;
 
@@ -114,7 +118,11 @@ public sealed partial class SlipperySystem : EntitySystem
 
         if (TryComp(other, out PhysicsComponent? physics) && !HasComp<SlidingComponent>(other))
         {
-            _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier, body: physics);
+            // WOLFGATE(CharacterSize) START: adjust the launch without changing the surface or knockdown duration
+            // _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier, body: physics);
+            var momentum = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().SlipMomentum(other);
+            _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier * momentum, body: physics);
+            // WOLFGATE END
 
             if (component.SlipData.SuperSlippery && requiresContact)
             {

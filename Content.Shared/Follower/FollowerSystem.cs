@@ -164,6 +164,11 @@ public sealed partial class FollowerSystem : EntitySystem
     {
         foreach (var follower in entity.Comp.Following)
         {
+            // WOLFGATE(GhostEvents) START: tells a ghost's auto-observer that this follow isn't its player's doing
+            var carryOver = new Content.Shared._WG.GhostEvents.WGFollowCarryOverEvent(entity, args.NewEntity);
+            RaiseLocalEvent(follower, ref carryOver);
+            // WOLFGATE END
+
             // Stop following the target's old entity and start following the new one
             StartFollowingEntity(follower, args.NewEntity);
         }

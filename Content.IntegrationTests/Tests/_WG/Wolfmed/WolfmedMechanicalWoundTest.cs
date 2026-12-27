@@ -90,8 +90,8 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var traits = entities.System<WolfmedWoundTraitSystem>();
 
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var flesh = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var flesh = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var chassis = Part(entities, machine, BodyPartType.Torso);
             var torso = Part(entities, flesh, BodyPartType.Torso);
 
@@ -169,7 +169,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             var routing = entities.System<WoundDamageRoutingSystem>();
             var embedded = entities.System<WolfmedEmbeddedObjectSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var chassis = Part(entities, body, BodyPartType.Torso);
 
             // severityMultiplier 0.9: 20 Blunt is an 18-severity dent, short of the 30 the penalty starts at.
@@ -198,9 +198,9 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
 
             // A round keeps the chassis shut: W1's embedded machinery on an ordinary breach, so the repair
             // is refused until the object is out rather than needing a mechanical lodged-round wound.
-            var shot = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var shot = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var shotChassis = Part(entities, shot, BodyPartType.Torso);
-            var round = entities.SpawnEntity("BulletMinigun", map.GridCoords);
+            var round = entities.SpawnAttachedTo("BulletMinigun", map.GridCoords);
             // A chassis round lodges on the flesh odds, so force the roll to test what a lodged one does.
             var rules = entities.System<WolfmedWoundRuleSystem>();
             rules.ForcedRoll = 0f;
@@ -247,7 +247,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             var traits = entities.System<WolfmedWoundTraitSystem>();
             var prototypes = server.ResolveDependency<IPrototypeManager>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var chassis = Part(entities, body, BodyPartType.Torso);
 
             // The IPC modifier set multiplies Shock by 1.6 before routing (Synthetics playtest: was 2.5), so 12 reaches
@@ -298,7 +298,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
                 Assert.That(prototypes.HasIndex(WGSurgeryReplaceServoProto));
                 Assert.That(prototypes.HasIndex(WGSurgeryStepReplaceServoProto));
                 Assert.That(entities.HasComponent<WolfmedServoKitComponent>(
-                    entities.SpawnEntity("CableApcStack", map.GridCoords)), Is.True,
+                    entities.SpawnAttachedTo("CableApcStack", map.GridCoords)), Is.True,
                     "and the coil a mechanic already carries is the step's tool.");
             });
 
@@ -327,7 +327,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             var overheating = entities.System<WolfmedOverheatingSystem>();
             var traits = entities.System<WolfmedWoundTraitSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             // The IPC modifier set multiplies Heat by 1.1 (Synthetics playtest: was 1.5), so 55 reaches the part as 60.5;
@@ -390,8 +390,8 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             var infection = entities.System<WolfmedInfectionSystem>();
             var necrosis = entities.System<WolfmedNecrosisSystem>();
 
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var flesh = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var flesh = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var chassis = Part(entities, machine, BodyPartType.Torso);
             var torso = Part(entities, flesh, BodyPartType.Torso);
 
@@ -448,8 +448,8 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.RemoveComponent<BarotraumaComponent>(body);
             entities.RemoveComponent<BarotraumaComponent>(user);
             entities.RemoveComponent<TemperatureComponent>(body);
@@ -460,7 +460,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             Assert.That(Prototypes(entities, entities.System<WoundSystem>(), part),
                 Does.Contain("WGWolfmedDentWound"));
 
-            var tool = entities.SpawnEntity("Wrench", map.GridCoords);
+            var tool = entities.SpawnAttachedTo("Wrench", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.LeftLeg;
 
@@ -500,7 +500,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
 
             // Separate parts: W4's cautery seals a bleed on whatever part the heat lands on, chassis
             // included, so a torso that is both cut and burned would not be leaking by the time it is read.
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Damage(entities, machine, TargetBodyPart.Torso, "Slash", 20);
             Damage(entities, machine, TargetBodyPart.LeftArm, "Heat", 40);
 
@@ -509,7 +509,7 @@ public sealed class WolfmedMechanicalWoundTest : WolfmedGameTest
             Assert.That(diagnostics!.Parts.TryGetValue(TargetBodyPart.Torso, out var chassis));
             Assert.That(diagnostics.Parts.TryGetValue(TargetBodyPart.LeftArm, out var hot));
 
-            var flesh = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var flesh = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, flesh, TargetBodyPart.Torso, "Slash", 20);
             var human = analyzer.BuildWoundDiagnostics(flesh)!.Parts[TargetBodyPart.Torso];
 

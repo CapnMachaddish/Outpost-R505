@@ -19,6 +19,11 @@ public sealed partial class StationRadioReceiverComponent : Component
     public bool Active = true;
 
     /// <summary>
+    /// The vinyl player this radio plays, so that only that one stops it.
+    /// </summary>
+    [ViewVariables] public EntityUid? WGSource; // WOLFGATE: any rig used to stop every radio in the game
+
+    /// <summary>
     /// Default audio params for the played audio.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]

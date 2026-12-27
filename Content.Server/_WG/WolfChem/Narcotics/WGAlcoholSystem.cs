@@ -11,7 +11,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// Drunkenness that follows the alcohol in the blood: each metabolism tick holds the drunk timer at the units left
 /// times a strength, so a body sobers up as the alcohol clears instead of on a timer of its own.
 /// </summary>
-public sealed class WGAlcoholSystem : EntitySystem
+public sealed partial class WGAlcoholSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -22,9 +22,9 @@ public sealed class WGAlcoholSystem : EntitySystem
     private static readonly TimeSpan SlurTime = TimeSpan.FromSeconds(2.5);
 
     /// <summary>Seconds of drunkenness left that count as tipsy, drunk and blind drunk: 2, 6 and 12 u of ethanol.</summary>
-    public const float LightSeconds = 40f;
-    public const float HeavySeconds = 120f;
-    public const float OverdoseSeconds = 240f;
+    public const float LightSeconds = WGDrunkWalkSystem.LightSeconds;
+    public const float HeavySeconds = WGDrunkWalkSystem.HeavySeconds;
+    public const float OverdoseSeconds = WGDrunkWalkSystem.OverdoseSeconds;
 
     /// <summary>How drunk a body is, in the phases drugs use, from the time left on its drunk timer.</summary>
     public WGDrugPhase DrunkPhase(EntityUid uid)
@@ -54,5 +54,12 @@ public sealed class WGAlcoholSystem : EntitySystem
         _status.TryAddStatusEffect<DrunkComponent>(uid, SharedDrunkSystem.DrunkKey, TimeSpan.FromSeconds(seconds), true, status);
         if (slur)
             _status.TryAddStatusEffect<SlurredAccentComponent>(uid, SlurKey, SlurTime, true, status);
+    }
+
+    /// <summary>Ends drunkenness and its slur at once, as a chassis reboot does.</summary>
+    public void Sober(EntityUid uid)
+    {
+        _status.TryRemoveStatusEffect(uid, SharedDrunkSystem.DrunkKey);
+        _status.TryRemoveStatusEffect(uid, SlurKey);
     }
 }

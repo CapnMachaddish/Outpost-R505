@@ -13,6 +13,7 @@ using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
+using Content.Shared._WG.StartupPopups;
 using Content.Shared.Input;
 using Content.Shared.Preferences;
 using JetBrains.Annotations;
@@ -69,6 +70,7 @@ public sealed partial class AnatomyUIController : UIController, IOnStateEntered<
 
         _consentManager.OnServerDataLoaded += OnConsentLoaded;
         _cfg.OnValueChanged(WolfgateCVars.AnatomyEnabled, _ => UpdateButtons());
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyNsfwEnabled, _ => UpdateButtons());
         _player.LocalPlayerAttached += OnLocalPlayerChanged;
         _player.LocalPlayerDetached += OnLocalPlayerChanged;
     }
@@ -147,6 +149,7 @@ public sealed partial class AnatomyUIController : UIController, IOnStateEntered<
         }
 
         _pendingArousal = null;
+        _notice?.Close();
         if (_window == null)
             return;
 
@@ -160,7 +163,7 @@ public sealed partial class AnatomyUIController : UIController, IOnStateEntered<
     /// <remarks>Reads the CVar, not the system's copy: this also runs from the CVar's own change callback.</remarks>
     private bool IsOptedIn()
     {
-        return _cfg.GetCVar(WolfgateCVars.AnatomyEnabled)
+        return WolfgateCVars.AllowsAnatomy(_cfg)
                && EntityManager.EntitySysManager.TryGetEntitySystem(out ClientGenitalConsentSystem? consent)
                && consent.ViewerHasMaster();
     }
@@ -350,8 +353,11 @@ public sealed partial class AnatomyUIController : UIController, IOnStateEntered<
     /// <summary>Shows the adult content notice once the saved master switch is on and this client has not acknowledged it.</summary>
     private void TryShowNotice()
     {
-        if (_noticeShown || !IsOptedIn() || _cfg.GetCVar(WolfgateCVars.AnatomyNoticeSeen) >= NoticeVersion)
+        if (_noticeShown || !IsOptedIn() || _cfg.GetCVar(WolfgateCVars.AnatomyNoticeSeen) >= NoticeVersion ||
+            !WGStartupPopups.Allowed(_cfg))
+        {
             return;
+        }
 
         _noticeShown = true;
         _notice = UIManager.CreateWindow<AdultContentNoticeWindow>();

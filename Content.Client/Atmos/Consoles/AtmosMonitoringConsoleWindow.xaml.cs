@@ -61,7 +61,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
                 stationName = stationMetaData.EntityName;
 
             var msg = new FormattedMessage();
-            msg.TryAddMarkup(Loc.GetString("atmos-monitoring-window-station-name", ("stationName", stationName)), out _);
+            msg.TryAddMarkup(Loc.GetString("atmos-monitoring-window-station-name", ("stationName", FormattedMessage.EscapeText(stationName))), out _); // WOLFGATE(MarkupTags): a ship's name shows as typed
 
             StationName.SetMessage(msg);
         }

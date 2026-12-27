@@ -1,0 +1,222 @@
+# Stone ale: a lump of ore and an empty glass bottle, 15 minutes in a brewing keg. A dwarf's stomach gets a tea's worth of
+# good out of it, in the slot hot drinks use (WGStoneAle). Anyone else gets drunk and spits grit. A bottle sells for less than
+# the cheapest ore that goes in, and the ale in it for nothing.
+
+- type: reagent
+  parent: BaseDrink
+  id: WGStoneAleBase
+  abstract: true
+  flavor: metallic
+  physicalDesc: reagent-physical-desc-bubbly
+  fizziness: 0.4
+  pricePerUnit: 0
+
+- type: entity
+  parent: [DrinkBottleVisualsAll, DrinkBottleGlassBaseFull]
+  id: WGStoneAleBottleBase
+  abstract: true
+  components:
+  - type: Item
+    size: Small
+  - type: Openable
+    closeable: false
+  # Leaves no broken bottle, which would sell for more than the whole one.
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+      - !type:SpillBehavior { }
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: PhysicalComposition
+    materialComposition:
+      Glass: 10
+  - type: StaticPrice
+    price: 1
+- type: reagent
+  parent: WGStoneAleBase
+  id: WGStoneAleIron
+  name: reagent-name-wg-stone-ale-iron
+  desc: reagent-desc-wg-stone-ale-iron
+  color: "#2f2420"
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:WGStoneAle
+        traits: [ Hearty ]
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.2
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+      - !type:PopupMessage
+        type: Local
+        messages: [ "wg-stone-ale-grit" ]
+        probability: 0.15
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+
+- type: entity
+  parent: WGStoneAleBottleBase
+  id: WGStoneAleIronBottle
+  name: iron stout bottle
+  description: Black, heavy and gritty. It fills a dwarf like a meal.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGStoneAleIron
+          Quantity: 30
+  - type: Label
+    currentLabel: reagent-name-wg-stone-ale-iron
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/alebottle.rsi
+    color: "#8a8f98"
+
+- type: wgProcessRecipe
+  id: WGKegStoneAleIron
+  machine: Keg
+  inputs: [ SteelOre1, SteelOre5, SteelOre15, SteelOre ]
+  needs: WGGlassBottle
+  minutes: 15
+  keepQuality: false
+  outputs:
+  - id: WGStoneAleIronBottle
+
+- type: reagent
+  parent: WGStoneAleBase
+  id: WGStoneAleSilver
+  name: reagent-name-wg-stone-ale-silver
+  desc: reagent-desc-wg-stone-ale-silver
+  color: "#c9d0d6"
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:WGStoneAle
+        traits: [ ClearHeaded ]
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.2
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+      - !type:PopupMessage
+        type: Local
+        messages: [ "wg-stone-ale-grit" ]
+        probability: 0.15
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+
+- type: entity
+  parent: WGStoneAleBottleBase
+  id: WGStoneAleSilverBottle
+  name: silver ale bottle
+  description: Pale and sharp, with a shimmer in it. It clears a dwarf's blood of poison, slowly.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGStoneAleSilver
+          Quantity: 30
+  - type: Label
+    currentLabel: reagent-name-wg-stone-ale-silver
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/alebottle.rsi
+    color: "#dfe7ee"
+
+- type: wgProcessRecipe
+  id: WGKegStoneAleSilver
+  machine: Keg
+  inputs: [ SilverOre1, SilverOre5, SilverOre15, SilverOre ]
+  needs: WGGlassBottle
+  minutes: 15
+  keepQuality: false
+  outputs:
+  - id: WGStoneAleSilverBottle
+
+- type: reagent
+  parent: WGStoneAleBase
+  id: WGStoneAleGold
+  name: reagent-name-wg-stone-ale-gold
+  desc: reagent-desc-wg-stone-ale-gold
+  color: "#d9a521"
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:WGStoneAle
+        traits: [ Numbed ]
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.2
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+      - !type:PopupMessage
+        type: Local
+        messages: [ "wg-stone-ale-grit" ]
+        probability: 0.15
+        conditions:
+        - !type:OrganType
+          type: Dwarf
+          shouldHave: false
+
+- type: entity
+  parent: WGStoneAleBottleBase
+  id: WGStoneAleGoldBottle
+  name: gold ale bottle
+  description: Thick and golden. It dulls a dwarf's aches.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGStoneAleGold
+          Quantity: 30
+  - type: Label
+    currentLabel: reagent-name-wg-stone-ale-gold
+  - type: Sprite
+    sprite: Objects/Consumable/Drinks/alebottle.rsi
+    color: "#ffd45e"
+
+- type: wgProcessRecipe
+  id: WGKegStoneAleGold
+  machine: Keg
+  inputs: [ GoldOre1, GoldOre5, GoldOre15, GoldOre ]
+  needs: WGGlassBottle
+  minutes: 15
+  keepQuality: false
+  outputs:
+  - id: WGStoneAleGoldBottle

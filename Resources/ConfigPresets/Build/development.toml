@@ -43,3 +43,28 @@ company_whitelist = false
 [wg]
 planet_networks = true
 # WOLFGATE END
+
+# WOLFGATE(Intimacy) START: expose opt-in interaction settings on development servers
+intimacy_enabled = true
+intimacy_positions = true
+intimacy_reactions = true
+intimacy_species = true
+intimacy_pairing = true
+intimacy_continuity = true
+intimacy_physiology = true
+intimacy_equipment = true
+intimacy_lust_vendor = true
+intimacy_urination_enabled = true
+intimacy_leaks = true
+intimacy_aphrodisiacs_enabled = true
+intimacy_climax_enabled = true
+intimacy_fluids = true
+intimacy_knotting_enabled = true
+intimacy_reproduction_enabled = true
+intimacy_oviposition_enabled = true
+# WOLFGATE END
+
+# WOLFGATE(StartupPopups) START: no window opens by itself on joining, in the lobby or at round start
+[wg.startup]
+popups = false
+# WOLFGATE END

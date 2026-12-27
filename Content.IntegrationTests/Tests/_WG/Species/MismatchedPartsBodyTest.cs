@@ -56,7 +56,7 @@ public sealed class MismatchedPartsBodyTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            var clone = SEntMan.SpawnEntity(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var clone = SEntMan.SpawnAttachedTo(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             humanoids.CloneAppearance(SPlayer, clone);
             var humanoid = SEntMan.GetComponent<HumanoidAppearanceComponent>(clone);
 

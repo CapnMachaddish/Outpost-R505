@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.Performance;
+using Content.Server._WG.RaceArachnid;
 using Robust.Shared.Serialization.Markdown.Mapping;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
@@ -287,6 +288,9 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
         if (carry.Count > 0)
             Log.Info($"Copying {ToPrettyString(shuttle)} for resale with {carry.Count} crew or machines aboard.");
 
+        // Before the hull is parked: undocking rebuilds the pipe networks at its docks.
+        _reinit.StorePipeGas(shuttle);
+
         // A docked hull's joints and docks point at the station; the copy cannot carry them and a
         // dangling reference makes the whole load fail. Retiring undocks it first.
         var writing = _retire.RetireWithCopy(shuttle, carry);
@@ -354,12 +358,12 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether an entity is aboard only for a moment: a playing sound or a timed effect. Every
+    /// Whether an entity is aboard only for a moment: a playing sound, a timed effect or an Arachnid's web. Every
     /// humming computer parents an unsavable audio stream to the grid, and nobody can carry one off.
     /// </summary>
     private bool IsTransient(EntityUid uid)
     {
-        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid);
+        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid) || HasComp<WGSilkWebComponent>(uid);
     }
 
     #endregion

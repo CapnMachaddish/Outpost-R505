@@ -56,7 +56,7 @@ public sealed partial class WGMapScopedPvsTest
                 maps.SetTiles(grid, grid.Comp, tiles);
             }
 
-            server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, home.MapId)));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, home.MapId)));
         });
         await pair.RunTicksSync(10);
 

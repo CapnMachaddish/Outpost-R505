@@ -5,11 +5,13 @@ An emergency shift end for when a round has to stop early. An admin calls it wit
 already running), pays every station role its partial payday (`WGStationSalarySystem.SettleDuty`), calls off live
 contracts with their deposits back (`WGContractSystem.VoidAllActive`), and opens a panel for every player in a body
 with a bank account. Players who join or re-enter a body while it is called get the panel too, and an action reopens
-it. `wg_shiftend cancel` calls it off and recalls the countdown it started; `wg_shiftend status` reports.
+it. An AI gets no panel, in its core or driving a cyborg, but for the one that bought its ship, which can only sell
+the ship there ([ShipAi](../ShipAi/README.md)); a cyborg with a player of its own gets the whole panel. `wg_shiftend cancel` calls it off and recalls the countdown it started; `wg_shiftend status` reports.
 
 From the panel, from anywhere, a player can:
 
-- sell the ship on their deed to the main station's shipyard (`ComputerShipyard`). The ship needn't be docked: everyone
+- sell the ship on their deed to the main station's shipyard (`ComputerShipyard`, or the dealer who fronts it, as at
+  Caelestinus Central). The ship needn't be docked: everyone
   aboard is moved to a latejoin spawn on that station first. The sale is the console's own, run on a hidden stand-in
   (`WGShiftEndShipyardHost`) through `ShipyardSystem.TryHostedSell`; a marked hook in `TrySellShuttle` skips the dock
   check for it. Ironmen are paid in cash, into their hands;

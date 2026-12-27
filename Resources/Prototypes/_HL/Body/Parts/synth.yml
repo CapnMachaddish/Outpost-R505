@@ -44,6 +44,7 @@
   - type: Sprite
     sprite: _HL/Mobs/Species/Synth/parts.rsi
     state: "torso"
+  - type: WGSynthFrame # WOLFGATE(RaceSynth): the spare bay, energy coil and converter work in this torso only
   - type: Extractable
     juiceSolution:
       reagents:

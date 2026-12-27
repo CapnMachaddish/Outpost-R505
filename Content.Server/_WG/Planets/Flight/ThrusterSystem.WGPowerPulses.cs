@@ -1,4 +1,5 @@
 using Content.Server._WG.Planets.Flight;
+using Content.Server._WG.ShipModules;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
@@ -13,17 +14,17 @@ public sealed partial class ThrusterSystem
     public static readonly TimeSpan WgOverloadRest = TimeSpan.FromSeconds(2);
     public static readonly TimeSpan WgOverloadBurst = TimeSpan.FromSeconds(1);
 
+    /// <summary>Whether a thruster has to stay off: resting from an overload, or cut out by a redline reactor.</summary>
     private bool WgCooling(EntityUid uid) =>
-        TryComp<WGAtmosphereThrusterComponent>(uid, out var state) && state.Cooling;
+        TryComp<WGAtmosphereThrusterComponent>(uid, out var state) && state.Cooling || HasComp<WGShipPartFaultComponent>(uid);
 
     /// <summary>Snapshot whole electrical networks before changing any loads, including docked engines.</summary>
     private void WgUpdatePowerPulses()
     {
         var groups = new Dictionary<PowerState.Network, List<(EntityUid Uid, ThrusterComponent Engine, ApcPowerReceiverComponent Receiver)>>();
-        var query = EntityQueryEnumerator<ThrusterComponent, ApcPowerReceiverComponent>();
-        while (query.MoveNext(out var uid, out var engine, out var receiver))
+        foreach (var (uid, engine) in _wgAtmosphereThrusters)
         {
-            if (engine.Type != ThrusterType.Linear)
+            if (!TryComp<ApcPowerReceiverComponent>(uid, out var receiver))
                 continue;
             var xform = Transform(uid);
             if (engine.Enabled && xform.Anchored && xform.GridUid is { } grid && WgInAtmosphere(grid) && !WgRestingWreck(grid)

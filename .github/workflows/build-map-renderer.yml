@@ -47,7 +47,7 @@ jobs:
 
     steps:
       - name: Checkout Master
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
 
       - name: Setup Submodule
         run: |
@@ -62,18 +62,22 @@ jobs:
           git submodule update --init --recursive
 
       - name: Setup .NET Core
-        uses: actions/setup-dotnet@v4.1.0
+        uses: actions/setup-dotnet@v5 # WOLFGATE(Ci): v4.1.0 runs on a Node version GitHub dropped
         with:
           dotnet-version: 10.0.x
 
       - name: Install dependencies
         run: dotnet restore
 
+      # WOLFGATE(Ci) START: build Debug once; the run step used to build Debug again after a Release build nothing ran
       - name: Build Project
-        run: dotnet build Content.MapRenderer --configuration Release --no-restore /p:WarningsAsErrors=nullable /m
+        # run: dotnet build Content.MapRenderer --configuration Release --no-restore /p:WarningsAsErrors=nullable /m
+        run: dotnet build Content.MapRenderer --configuration Debug --no-restore /p:WarningsAsErrors=nullable /m
 
       - name: Run Map Renderer
-        run: dotnet run --project Content.MapRenderer Dev
+        # run: dotnet run --project Content.MapRenderer Dev
+        run: dotnet run --project Content.MapRenderer --configuration Debug --no-build Dev
+      # WOLFGATE END
 
   # WOLFGATE(Ci) START: a placeholder job that took a runner and reused the main test workflow's check name
   # ci-success:

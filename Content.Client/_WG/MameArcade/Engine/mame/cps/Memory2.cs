@@ -569,7 +569,7 @@ namespace Content.Client._WG.MameArcade.Engine
             else if (address >= 0x800018 && address + 1 <= 0x80001f)
             {
                 int offset = (address - 0x800018) / 2;
-                result = (short)(((ushort)(cps1_dsw_r(offset)) << 8) | (ushort)cps1_dsw_r(offset));
+                result = (short)(((byte)(cps1_dsw_r(offset)) << 8) | (byte)cps1_dsw_r(offset));
             }
             else if (address >= 0x800020 && address + 1 <= 0x800021)
             {

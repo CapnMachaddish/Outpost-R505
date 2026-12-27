@@ -44,6 +44,10 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         if (!headset.Enabled || MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)
             return;
 
+        // WOLFGATE(BuiltInRadio): a headset on a map being edited stays as its prototype has it, whatever is built in
+        if (MetaData(uid).EntityLifeStage < EntityLifeStage.MapInitialized)
+            return;
+
         if (!Resolve(uid, ref keyHolder))
             return;
 
@@ -126,7 +130,13 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
             {
                 Message = canUnderstand ? args.OriginalChatMsg : args.LanguageObfuscatedChatMsg
             };
-            _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
+            // WOLFGATE(StaffMentions) START: a pinged wearer gets their own copy; the event below keeps the plain one
+            // _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
+            var wgOwn = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().ForRecipient(msg.Message, actor.PlayerSession.UserId);
+            var wgFirst = _radio.WgFirstTime(args.OriginalChatMsg, actor.PlayerSession.UserId); // WOLFGATE(Trinary): not again after the radio in their body
+            if (wgFirst)
+                _netMan.ServerSendMessage(ReferenceEquals(wgOwn, msg.Message) ? msg : new MsgChatMessage { Message = wgOwn }, actor.PlayerSession.Channel);
+            // WOLFGATE END
 
             // Einstein Engines - Language end
 
@@ -134,6 +144,9 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
             var ev = new RadioMessageHeardEvent(uid, msg, args.Channel);
             RaiseLocalEvent(Transform(uid).ParentUid, ref ev);
             // Mono - Borers end
+
+            if (!wgFirst) // WOLFGATE(Trinary): the noise once too
+                return;
 
             // Send radio noise event to client
             var radioNoiseEvent = new RadioNoiseEvent(GetNetEntity(uid), args.Channel.ID);

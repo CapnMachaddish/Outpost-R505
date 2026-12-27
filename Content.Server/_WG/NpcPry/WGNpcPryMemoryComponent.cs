@@ -16,4 +16,8 @@ public sealed partial class WGNpcPryMemoryComponent : Component
     /// <summary>The NPC won't pry <see cref="Door"/> again before this time.</summary>
     [ViewVariables]
     public TimeSpan GiveUpUntil;
+
+    /// <summary>Whether it gave up with no prying tool in hand, so one in hand lets it try again.</summary>
+    [ViewVariables]
+    public bool GaveUpBare;
 }

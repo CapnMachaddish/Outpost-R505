@@ -5,6 +5,7 @@ using Content.Server._WG.ShipMissiles;
 using Content.Shared._WG.LockOn;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._WG.LockOn;
 
@@ -51,11 +52,11 @@ public sealed partial class WGLockOnSystem
         if (!TryComp<WGLockOnShotComponent>(weapon, out var shot) ||
             shot.Target is not { } target ||
             TerminatingOrDeleted(target) ||
-            !TryComp<TransformComponent>(target, out var targetXform) ||
+            !TryComp(target, out TransformComponent? targetXform) ||
             targetXform.MapID == MapId.Nullspace)
             return;
 
-        var targetMap = targetXform.MapPosition;
+        var targetMap = TargetCenterMap(target, targetXform);
         var targetCoords = _transform.ToCoordinates(targetMap);
 
         foreach (var projectile in args.FiredProjectiles)
@@ -87,9 +88,26 @@ public sealed partial class WGLockOnSystem
             TerminatingOrDeleted(target))
             return null;
 
-        if (!TryComp<TransformComponent>(target, out var targetXform))
+        if (!TryComp(target, out TransformComponent? targetXform))
             return null;
 
-        return _transform.ToCoordinates(targetXform.MapPosition);
+        return _transform.ToCoordinates(TargetCenterMap(target, targetXform));
+    }
+
+    /// <summary>
+    /// Returns the map position of an entity's centre: for a grid this is the centre of its AABB,
+    /// for anything else it is the transform's world position.  Aiming at the grid origin (0,0)
+    /// frequently sends missiles into empty space, so grids are resolved to their innermost
+    /// central tile instead.
+    /// </summary>
+    internal MapCoordinates TargetCenterMap(EntityUid target, TransformComponent targetXform)
+    {
+        if (TryComp<MapGridComponent>(target, out var grid))
+        {
+            var center = _transform.ToMapCoordinates(new EntityCoordinates(target, grid.LocalAABB.Center));
+            return new MapCoordinates(center.Position, targetXform.MapID);
+        }
+
+        return targetXform.MapPosition;
     }
 }

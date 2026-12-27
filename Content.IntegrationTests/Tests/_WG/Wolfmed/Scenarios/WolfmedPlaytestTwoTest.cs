@@ -90,8 +90,8 @@ public sealed class WolfmedPlaytestTwoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -183,9 +183,9 @@ public sealed class WolfmedPlaytestTwoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            item = SEntMan.SpawnEntity("WGWolfmedAnalgesicPen", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            item = SEntMan.SpawnAttachedTo("WGWolfmedAnalgesicPen", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -249,6 +249,8 @@ public sealed class WolfmedPlaytestTwoTest : WolfmedGameTest
     public async Task CrawlFloorTest()
     {
         await Pin();
+        // Keep the all-limbs-disabled patient conscious to measure voluntary crawl speed.
+        await OverrideCVar(Side.Server, WolfmedCVars.TraumaThreshold, 600f);
         await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessPainOut, 0f);
         await OverrideCVar(Side.Server, WolfmedCVars.PainShockThreshold, 100000f);
         var map = await CreateTestMap();
@@ -259,8 +261,8 @@ public sealed class WolfmedPlaytestTwoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 

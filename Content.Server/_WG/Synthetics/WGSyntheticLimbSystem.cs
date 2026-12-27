@@ -102,10 +102,13 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
             return true;
         }
 
+        var refit = new WGLimbRefitEvent(body);
+        RaiseLocalEvent(limb, ref refit);
+
         // NeedHand: a body putting its own arm back on needs a working hand to do it with.
         var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
             user,
-            user == body ? ReattachDelay * SelfMultiplier : ReattachDelay,
+            (user == body ? ReattachDelay * SelfMultiplier : ReattachDelay) * refit.DelayMultiplier,
             new WGLimbReattachDoAfterEvent(GetNetEntity(limb), GetNetEntity(parent), slot),
             body,
             body,
@@ -227,11 +230,15 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
         var attached = new BodyPartAttachedEvent((limb, part));
         RaiseLocalEvent(body, ref attached);
 
-        if (_wounds.CreateOrMergeWound(limb, LooseCouplingWound, LooseSeverity) != null)
+        var refit = new WGLimbRefitEvent(body);
+        RaiseLocalEvent(limb, ref refit);
+        if (refit.Loose && _wounds.CreateOrMergeWound(limb, LooseCouplingWound, LooseSeverity) != null)
             EnsureComp<WGLooseLimbComponent>(limb);
 
         _audio.PlayPvs(ReattachSound, body);
         _popup.PopupEntity(Loc.GetString("wg-synthetic-limb-reattached", ("limb", limb)), body, user);
+        var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Refitted, limb);
+        RaiseLocalEvent(body, ref repaired);
         return true;
     }
 

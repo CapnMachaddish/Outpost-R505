@@ -1,0 +1,135 @@
+# Emotes any character can pick in the creator on top of their species' own, up to EmoteVoiceRules.MaxExtras.
+# Each lets the character use the emote and gives it a sound. All sounds are ones a species already uses.
+
+- type: emoteVoice
+  id: WGExtraTrillBird
+  emote: Trill
+  name: emote-voice-extra-trill-bird
+  sound:
+    collection: ResomiTrills
+
+- type: emoteVoice
+  id: WGExtraTrillCat
+  emote: Trill
+  name: emote-voice-extra-trill-cat
+  sound:
+    collection: FelionoidTrills
+
+- type: emoteVoice
+  id: WGExtraChirp
+  emote: Chirp
+  name: emote-voice-extra-chirp
+  sound:
+    collection: ResomiChirp
+
+- type: emoteVoice
+  id: WGExtraSquawk
+  emote: Squawk
+  name: emote-voice-extra-squawk
+  sound:
+    collection: ResomiSquawk
+
+- type: emoteVoice
+  id: WGExtraWarble
+  emote: Warble
+  name: emote-voice-extra-warble
+  sound:
+    collection: Warble
+
+- type: emoteVoice
+  id: WGExtraPurr
+  emote: Purr
+  name: emote-voice-extra-purr
+  sound:
+    collection: FelinidPurrs
+
+- type: emoteVoice
+  id: WGExtraMeow
+  emote: Meow
+  name: emote-voice-extra-meow
+  sound:
+    collection: FelinidMeows
+
+- type: emoteVoice
+  id: WGExtraMew
+  emote: Mew
+  name: emote-voice-extra-mew
+  sound:
+    collection: FelinidMews
+
+- type: emoteVoice
+  id: WGExtraHiss
+  emote: Hiss
+  name: emote-voice-extra-hiss
+  sound:
+    collection: FelinidHisses
+
+- type: emoteVoice
+  id: WGExtraGrowl
+  emote: Growl
+  name: emote-voice-extra-growl
+  sound:
+    collection: VulpkaninGrowls
+
+- type: emoteVoice
+  id: WGExtraBark
+  emote: Bark
+  name: emote-voice-extra-bark
+  sound:
+    collection: VulpkaninBarks
+
+- type: emoteVoice
+  id: WGExtraYip
+  emote: Yip
+  name: emote-voice-extra-yip
+  sound:
+    collection: VulpkaninYips
+
+- type: emoteVoice
+  id: WGExtraWhine
+  emote: Whine
+  name: emote-voice-extra-whine
+  sound:
+    collection: VulpkaninWhines
+
+- type: emoteVoice
+  id: WGExtraHowl
+  emote: Howl
+  name: emote-voice-extra-howl
+  sound:
+    collection: VulpkaninHowls
+
+- type: emoteVoice
+  id: WGExtraChitterMoth
+  emote: Chitter
+  name: emote-voice-extra-chitter-moth
+  sound:
+    path: /Audio/Voice/Moth/moth_chitter.ogg
+
+- type: emoteVoice
+  id: WGExtraChitterSpider
+  emote: Chitter
+  name: emote-voice-extra-chitter-spider
+  sound:
+    path: /Audio/Voice/Arachnid/arachnid_chitter.ogg
+
+- type: emoteVoice
+  id: WGExtraSqueakMoth
+  emote: Squeak
+  name: emote-voice-extra-squeak-moth
+  sound:
+    path: /Audio/Voice/Moth/moth_squeak.ogg
+
+- type: emoteVoice
+  id: WGExtraSqueakMouse
+  emote: Squeak
+  name: emote-voice-extra-squeak-mouse
+  sound:
+    path: /Audio/Animals/mouse_squeak.ogg
+
+- type: emoteVoice
+  id: WGExtraClick
+  emote: Click
+  name: emote-voice-extra-click
+  sound:
+    path: /Audio/Voice/Arachnid/arachnid_click.ogg

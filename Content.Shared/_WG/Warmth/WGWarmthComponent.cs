@@ -33,6 +33,9 @@ public sealed partial class WGWarmthComponent : Component
     [DataField, AutoNetworkedField]
     public float Wetness;
 
+    /// <summary>Rain and snow have soaked the body through.</summary>
+    public bool Soaked => Wetness >= 0.6f;
+
     /// <summary>Where the body sits between the cold harm line (0) and the heat harm line (100), in 5% steps.</summary>
     [DataField, AutoNetworkedField]
     public byte Gauge = 50;
@@ -62,6 +65,17 @@ public sealed partial class WGWarmthComponent : Component
     /// <summary>What others see of the body as the heat closes in. Takes <c>$target</c>.</summary>
     [DataField]
     public LocId SweatOthers = "wg-warmth-sweat-others";
+
+    /// <summary>
+    /// For a body that cooks in its own heat (the Moyo): what clothing letting through less than
+    /// <see cref="OwnHeatBelow"/> of its heat says on examine to it, in place of the heat lines. Null for none.
+    /// </summary>
+    [DataField]
+    public LocId? OwnHeatTrapped;
+
+    /// <summary>The share of the body's heat clothing must let through to escape <see cref="OwnHeatTrapped"/>.</summary>
+    [DataField]
+    public float OwnHeatBelow = 0.5f;
 
     /// <summary>The share of the way to harm from the cold, as the last body feel read it.</summary>
     [ViewVariables]

@@ -1,0 +1,23 @@
+# What an Oni's body is good for, on top of MobOniBase.
+- type: entity
+  id: WGOniBody
+  parent: WGOniFeatBody
+  abstract: true
+  components:
+  - type: WGShoulderLifter
+  - type: WGOneArmCarrier
+  - type: WGDoorHolder
+  - type: WGTripod
+  - type: WGHeavyGunner
+  - type: WGOpenHands
+  - type: WGHandSchools
+  - type: WGHorns
+  - type: WGKata
+  - type: WGTwoPalms
+  - type: WGGuardian
+  - type: WGOniBreath
+  - type: WGOniArms
+  - type: WGSakeDrinker
+  - type: WGSakeHost
+  - type: WGArmWrestler
+  - type: WGFeastHost

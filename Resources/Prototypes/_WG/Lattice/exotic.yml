@@ -87,7 +87,7 @@
   - type: Stack
     count: 1
 
-# While powered, keeps most Drift gain off the ship it is bolted to and stops the Coda's rot and new flesh nodes;
+# While powered, keeps all Drift gain off the ship it is bolted to and stops the Coda's rot and new flesh nodes;
 # flesh that took root before keeps growing.
 - type: entity
   parent: [ BaseStructure, BaseMachinePowered ]
@@ -154,6 +154,7 @@
   - type: StaticPrice
     price: 6000
   - type: WGLatticeStabiliser
+    shelter: 1
 
 - type: entity
   parent: BaseFlatpack
@@ -189,6 +190,7 @@
   - WGLatticeCharm
   - WGFlatpackLatticeRelay
   - WGDriftLogger
+  - WGSurveyLogger
   - WGLatticeStatusCartridge
   - WGFlatpackLatticeStatusConsole
 

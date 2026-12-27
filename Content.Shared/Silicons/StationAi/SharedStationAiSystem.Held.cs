@@ -115,15 +115,32 @@ public abstract partial class SharedStationAiSystem
         if (!TryGetEntity(ev.Entity, out var target))
             return;
 
+        // WOLFGATE(Cyborgs) START: door menu commands are the AI's
+        if (!TryComp(ev.Actor, out StationAiHeldComponent? aiComp))
+            return;
+        // WOLFGATE END
+
         // Validate AI core can interact.
-        if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) && !ValidateAi((ev.Actor, aiComp)))
+        if (!ValidateAi((ev.Actor, aiComp)))
         {
             ShowDeviceNotRespondingPopup(ev.Actor);
             return;
         }
 
+        // WOLFGATE(Cyborgs) START: another ship's door gives an AI emergency access alone, and slowly; every change is logged
+        if (!WGDoorActionNow(ev.Actor, target.Value, ev.Event))
+            return;
+
+        var before = WGReadDoor(target.Value);
+        // WOLFGATE END
+
         ev.Event.User = ev.Actor;
         RaiseLocalEvent(target.Value, (object) ev.Event);
+
+        // WOLFGATE(Cyborgs) START: every change is logged
+        if (WGReadDoor(target.Value) is var after && after != before)
+            WGLogDoorChange(ev.Actor, target.Value, before, after);
+        // WOLFGATE END
     }
 
     private void OnMessageAttempt(ref BoundUserInterfaceMessageAttempt ev) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
@@ -140,7 +157,19 @@ public abstract partial class SharedStationAiSystem
                 ShowDeviceNotRespondingPopup(ev.Actor);
             }
             ev.Cancel();
+            return;
         }
+
+        // WOLFGATE(Cyborgs) START: an AI works only what its own ship or station carries
+        if (aiComp != null
+            && TryComp(ev.Target, out StationAiWhitelistComponent? machine)
+            && !WGInReach(ev.Actor, (ev.Target, machine), ev.UiKey))
+        {
+            ev.Cancel();
+            if (_net.IsServer)
+                _uiSystem.CloseUi(ev.Target, ev.UiKey, ev.Actor);
+        }
+        // WOLFGATE END
     }
 
     private void OnHeldInteraction(Entity<StationAiHeldComponent> ent, ref InteractionAttemptEvent args)
@@ -186,6 +215,11 @@ public abstract partial class SharedStationAiSystem
         var user = args.User;
 
         var target = args.Target;
+
+        // WOLFGATE(Cyborgs) START: another ship's door only opens its menu beside the crewmate the AI is watching
+        if (!WGDoorInReach(user, target))
+            return;
+        // WOLFGATE END
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 

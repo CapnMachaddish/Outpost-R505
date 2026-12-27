@@ -13,12 +13,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 
-/// <summary>Nanite Repair Drones close a chassis breach; they only mended flesh, so on a synth they did nothing.</summary>
+/// <summary>Repair nanites close a chassis breach; they only mended flesh, so on a synth they did nothing.</summary>
 [TestFixture]
 [TestOf(typeof(PlateletFactoriesSystem))]
 public sealed class WolfmedNaniteDronesTest
 {
-    private static readonly ProtoId<TraitPrototype> NaniteRepairDronesProto = "NaniteRepairDrones";
+    private static readonly EntProtoId NaniteHive = "WGOrganRepairNanites";
 
     [Test]
     public async Task NaniteDronesCloseAChassisBreachTest()
@@ -34,11 +34,11 @@ public sealed class WolfmedNaniteDronesTest
         {
             // Vacuum damage outpaces the drones' 0.3 a second and reopens the breach.
             em.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var body = em.SpawnEntity("MobIPC", map.GridCoords);
+            var body = em.SpawnAttachedTo("MobIPC", map.GridCoords);
             torso = em.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
             breach = em.System<WoundSystem>().CreateOrMergeWound(torso, "WGWolfmedBreachWound", 5)!.Value;
-            em.AddComponents(body, server.ProtoMan.Index<TraitPrototype>(NaniteRepairDronesProto).Components, false);
+            InsertHive(em, body);
         });
 
         // The drones mend 0.3 severity a second: a severity-5 breach closes in under 20 s.
@@ -68,11 +68,11 @@ public sealed class WolfmedNaniteDronesTest
         await server.WaitAssertion(() =>
         {
             em.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            body = em.SpawnEntity("MobIPC", map.GridCoords);
+            body = em.SpawnAttachedTo("MobIPC", map.GridCoords);
             var heat = new DamageSpecifier(server.ProtoMan.Index<DamageTypePrototype>("Heat"), dealt);
             em.System<DamageableSystem>().TryChangeDamage(body, heat, true);
             Assert.That(em.GetComponent<DamageableComponent>(body).Damage.DamageDict["Heat"], Is.EqualTo(dealt));
-            em.AddComponents(body, server.ProtoMan.Index<TraitPrototype>(NaniteRepairDronesProto).Components, false);
+            InsertHive(em, body);
         });
 
         await server.WaitRunTicks(server.Timing.TickRate * 10);
@@ -85,5 +85,13 @@ public sealed class WolfmedNaniteDronesTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    private static void InsertHive(IEntityManager em, EntityUid body)
+    {
+        var bodies = em.System<SharedBodySystem>();
+        var torso = bodies.GetBodyChildrenOfType(body, BodyPartType.Torso).Single().Id;
+        Assert.That(bodies.TryCreateOrganSlot(torso, "wg_innate_nanites", out _), Is.True);
+        Assert.That(bodies.InsertOrgan(torso, em.SpawnAttachedTo(NaniteHive, em.GetComponent<TransformComponent>(body).Coordinates), "wg_innate_nanites"), Is.True);
     }
 }

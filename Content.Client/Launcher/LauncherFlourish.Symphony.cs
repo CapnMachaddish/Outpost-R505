@@ -143,7 +143,7 @@ public sealed class SymphonyMoproach : Control
 
     private static Vector2 Heading(float angle) => new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * Speed;
 
-    private float Size => 32 * Scale * UIScale;
+    private new float Size => 32 * Scale * UIScale;
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {

@@ -14,6 +14,8 @@ namespace Content.Server.Destructible.Thresholds.Behaviors
 
         public void Execute(EntityUid owner, DestructibleSystem system, EntityUid? cause = null)
         {
+            system.EntityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(owner); // WOLFGATE(LazyParts): parts still left as data drop too
+
             if (!system.EntityManager.TryGetComponent<ContainerManagerComponent>(owner, out var containerManager))
                 return;
 

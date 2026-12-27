@@ -47,7 +47,8 @@ public sealed class EmoteSpeechTest
                     "The quoted words should be in the speech colour, in quotes.");
                 Assert.That(spoken.WrappedMessage, Does.Contain("leans in"), "The narration should stay.");
                 Assert.That(spoken.WrappedMessage, Does.Not.Contain("[waves]"), "Typed markup in the narration must not be a tag.");
-                Assert.That(plain!.WrappedMessage, Does.Not.Contain("[color=#"), "An emote without quotes stays as it was.");
+                Assert.That(plain!.WrappedMessage[plain.WrappedMessage.IndexOf("[/bolditalic]", StringComparison.Ordinal)..], Does.Not.Contain("[color=#"),
+                    "An emote without quotes colours only the name.");
             });
         });
 

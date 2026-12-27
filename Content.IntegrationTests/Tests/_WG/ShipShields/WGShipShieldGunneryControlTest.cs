@@ -29,18 +29,18 @@ public sealed class WGShipShieldGunneryControlTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             var shields = entities.System<ShipShieldsSystem>();
             var controls = entities.System<WGShipShieldShuntSystem>();
             shields.Update(1.5f);
             Assert.That(entities.HasComponent<ShipShieldedComponent>(map.Grid.Owner), Is.True, "The ship needs its shield up to start.");
 
-            var console = entities.SpawnEntity("ComputerGunneryConsole", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
             entities.RemoveComponent<AccessReaderComponent>(console);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(console);
             power.Powered = true;
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.System<SharedUserInterfaceSystem>().OpenUi(console, FireControlConsoleUiKey.Key, actor);
 
             Send(new WGShipShieldSetShuntMessage(0.6f, 0.5f, 1.2f));

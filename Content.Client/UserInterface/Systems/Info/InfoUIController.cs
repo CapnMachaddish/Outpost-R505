@@ -79,7 +79,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
 
     private void OnQuitPressed()
     {
-        _consoleHost.ExecuteCommand("quit");
+        IoCManager.Resolve<Content.Client._WG.JoinSteps.LeaveManager>().Quit(); // WOLFGATE(JoinSteps): was the quit command
     }
 
     private void OnAcceptPressed()

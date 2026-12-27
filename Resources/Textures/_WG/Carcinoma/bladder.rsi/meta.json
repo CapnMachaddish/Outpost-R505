@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original pixel art for Wolfgate, authored with Codex in Aseprite.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "bud1" },
+    { "name": "bud2" },
+    { "name": "bud3" },
+    { "name": "bud4" },
+    { "name": "bud5" },
+    { "name": "bladder" },
+    { "name": "drained" },
+    { "name": "inhand-left", "directions": 4 },
+    { "name": "inhand-right", "directions": 4 }
+  ]
+}

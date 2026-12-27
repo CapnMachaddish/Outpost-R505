@@ -48,7 +48,7 @@ public sealed partial class DrugOverlaySystem : EntitySystem
             _overlayMan.AddOverlay(_overlay);
     }
 
-    private void OnShutdown(EntityUid uid, SeeingRainbowsComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, SeeingRainbowsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (_player.LocalEntity == uid)
         {

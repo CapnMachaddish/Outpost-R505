@@ -1,0 +1,7 @@
+- type: alert
+  id: DefenderCrest
+  icons:
+  - sprite: /Textures/_WG/Xenonids/Interface/Alerts/xeno_abilities.rsi
+    state: defender_crest
+  name: rmc-alert-xeno-crest-lowered
+  description: rmc-alert-xeno-crest-lowered-desc

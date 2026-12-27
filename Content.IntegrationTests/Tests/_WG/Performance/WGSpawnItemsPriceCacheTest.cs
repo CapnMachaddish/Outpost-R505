@@ -24,13 +24,13 @@ public sealed class WGSpawnItemsPriceCacheTest
 
         await server.WaitAssertion(() =>
         {
-            var bushel = entMan.SpawnEntity("MeatwheatBushel", MapCoordinates.Nullspace);
+            var bushel = entMan.Spawn("MeatwheatBushel", MapCoordinates.Nullspace);
             var first = pricing.GetPrice(bushel);
 
             // Entity ids are handed out in order, so a sample spawned between the two probes would leave a gap.
-            var before = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var before = entMan.Spawn(null, MapCoordinates.Nullspace);
             var second = pricing.GetPrice(bushel);
-            var after = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var after = entMan.Spawn(null, MapCoordinates.Nullspace);
 
             Assert.That(second, Is.EqualTo(first), "The kept price changed.");
             Assert.That(after.Id, Is.EqualTo(before.Id + 1), "The second pricing spawned a sample.");

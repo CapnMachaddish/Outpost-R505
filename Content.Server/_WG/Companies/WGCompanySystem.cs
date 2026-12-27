@@ -5,12 +5,14 @@ using Content.Server.GameTicking;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Companies;
+using Content.Shared._WG.FactionLock;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -39,6 +41,10 @@ public sealed partial class WGCompanySystem : EntitySystem
     private readonly Dictionary<NetUserId, Dictionary<int, int>> _profileIds = new();
     /// <summary>The slot each player spawned this round, so the window acts as the character being played.</summary>
     private readonly Dictionary<NetUserId, int> _spawnedSlots = new();
+    /// <summary>Players whose spawn this round is in a faction job, which suspends their company perks.</summary>
+    private readonly HashSet<NetUserId> _factionSpawns = new();
+    /// <summary>Characters whose last spawn this round was into a faction job; kept by profile so a disconnect doesn't lift it.</summary>
+    private readonly HashSet<int> _factionProfiles = new();
     /// <summary>The mind each spawned character was given.</summary>
     private readonly Dictionary<NetUserId, EntityUid> _spawnedMinds = new();
     private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
@@ -71,18 +77,23 @@ public sealed partial class WGCompanySystem : EntitySystem
         /// <summary>The owner's own title, base job and icon; its id is the company id negated.</summary>
         public Rank OwnerRank = new();
         public readonly List<Licence> Licences = new();
-        /// <summary>Highest first.</summary>
+        /// <summary>Level by level from the owner, siblings in the company's order; see <see cref="SortRanks"/>.</summary>
         public readonly List<Rank> Ranks = new();
         public readonly Dictionary<int, Member> Members = new();
         /// <summary>Newest first, capped at <see cref="WGStoredCompany.LedgerCache"/>.</summary>
         public readonly List<WolfgateCompanyLedger> Ledger = new();
         public readonly HashSet<int> Invitations = new();
         public readonly Dictionary<int, Applicant> Applications = new();
+        /// <summary>Staff warnings and lock reasons, newest first.</summary>
+        public readonly List<WolfgateCompanyNotice> Notices = new();
     }
 
     private sealed class Rank
     {
+        /// <summary>Zero until the database has given a new rank its id.</summary>
         public int Id;
+        /// <summary>The rank this one answers to; null for directly under the owner.</summary>
+        public int? Parent;
         public string Title = string.Empty;
         public WGCompanyPermissions Permissions;
         public int Wage;
@@ -150,6 +161,9 @@ public sealed partial class WGCompanySystem : EntitySystem
     public async Task Reload()
     {
         Loaded = false;
+        // A staff action works on the companies in memory, so it finishes first.
+        while (_staffActions > 0)
+            await Task.Delay(50);
         await Task.WhenAll(_pendingWrites.ToArray());
         _pendingWrites.Clear();
         List<WGStoredCompany> stored;
@@ -187,17 +201,18 @@ public sealed partial class WGCompanySystem : EntitySystem
             company.OwnerRank = new Rank
             {
                 Id = -row.Id, Title = row.OwnerTitle.Length > 0 ? row.OwnerTitle : Loc.GetString("wg-company-owner"),
-                BaseJob = row.OwnerJob.Length > 0 ? row.OwnerJob : "Contractor", Permissions = WGCompanyPermissions.All,
+                BaseJob = row.OwnerJob.Length > 0 && IsVagrantJob(row.OwnerJob) ? row.OwnerJob : "Contractor", Permissions = WGCompanyPermissions.All,
                 Icon = row.OwnerIcon?.Length == WGCompanyPolicy.IconBytes ? row.OwnerIcon : null, IconVersion = row.OwnerIconVersion,
                 Loadout = SplitLoadout(row.OwnerLoadout),
             };
-            foreach (var rank in row.Ranks.OrderBy(rank => rank.Order))
+            foreach (var rank in row.Ranks.OrderBy(rank => rank.Order).ThenBy(rank => rank.Id))
             {
-                company.Ranks.Add(new Rank { Id = rank.Id, Title = rank.Title, Permissions = (WGCompanyPermissions) rank.Permissions,
-                    Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+                company.Ranks.Add(new Rank { Id = rank.Id, Parent = rank.ParentRankId, Title = rank.Title,
+                    Permissions = (WGCompanyPermissions) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = IsVagrantJob(rank.BaseJob) ? rank.BaseJob : "Contractor",
                     Icon = rank.Icon?.Length == WGCompanyPolicy.IconBytes ? rank.Icon : null, IconVersion = rank.IconVersion,
                     Loadout = SplitLoadout(rank.Loadout) });
             }
+            MendRanks(company);
             foreach (var member in entry.Members)
             {
                 company.Members[member.ProfileId] = new Member
@@ -209,6 +224,7 @@ public sealed partial class WGCompanySystem : EntitySystem
                 _memberCompany[member.ProfileId] = company.Id;
             }
             company.Ledger.AddRange(entry.Ledger);
+            company.Notices.AddRange(entry.Notices);
             foreach (var licence in entry.Licences)
                 company.Licences.Add(new Licence { Id = licence.Id, Vessel = CurrentVesselId(licence.Vessel), ShipName = licence.ShipName });
             foreach (var application in entry.Applications)
@@ -222,6 +238,7 @@ public sealed partial class WGCompanySystem : EntitySystem
         Loaded = true;
         foreach (var session in _players.Sessions)
             SendState(session);
+        RemindWaiting();
     }
 
     /// <summary>A deleted owner passes the company to the highest-ranked member; an empty company is disbanded.</summary>
@@ -238,7 +255,9 @@ public sealed partial class WGCompanySystem : EntitySystem
         }
         if (company.Members.Count == 0)
         {
-            RemoveCompany(company);
+            // Deleting every character must not wipe a locked company's money and ledger.
+            if (!company.Frozen)
+                RemoveCompany(company);
             return;
         }
         var heir = company.Members.Values.OrderBy(member => RankOrder(company, member) ?? -1).ThenBy(member => member.Profile).First();
@@ -254,6 +273,8 @@ public sealed partial class WGCompanySystem : EntitySystem
         // Saved on the next update: a write started here would still be running when the restart adds the new round.
         _nextSave = TimeSpan.Zero;
         _spawnedSlots.Clear();
+        _factionSpawns.Clear();
+        _factionProfiles.Clear();
         _spawnedMinds.Clear();
         _rankJoins.Clear();
         _newRecords.Clear();
@@ -283,14 +304,42 @@ public sealed partial class WGCompanySystem : EntitySystem
         else
             _spawnedMinds.Remove(args.Player.UserId);
         EnsureComp<WGCompanyRankHudComponent>(args.Mob);
+        int? profile = _profileIds.TryGetValue(args.Player.UserId, out var ids) && ids.TryGetValue(slot, out var id) ? id : null;
+        if (!IsVagrantJob(args.JobId))
+        {
+            _factionSpawns.Add(args.Player.UserId);
+            _rankJoins.Remove(args.Player.UserId);
+            if (profile is { } suspended)
+            {
+                _factionProfiles.Add(suspended);
+                // A respawn under the same name reuses the ID's record key, so a key captured on a Vagrant spawn would still open company doors.
+                if (_memberKeys.Remove(suspended))
+                    _nextAccessSync = TimeSpan.Zero;
+            }
+            return;
+        }
+        _factionSpawns.Remove(args.Player.UserId);
+        if (profile is { } resumed)
+            _factionProfiles.Remove(resumed);
         ApplyMemberIdentity(args.Player, args.Mob, slot, args.JobId, records);
         IssueRankLoadout(args.Player, args.Mob, slot);
     }
 
+    /// <summary>Whether a job is strictly Vagrant (no faction), so player company perks apply.</summary>
+    private bool IsVagrantJob(string? jobId) =>
+        string.IsNullOrEmpty(jobId) ||
+        _prototypes.TryIndex<JobPrototype>(jobId, out var job) && WGFactionLockPolicy.IsVagrant(job.AssignedCompany.Id);
+
+    /// <summary>Whether a spawned session is currently playing a Vagrant job (or hasn't spawned yet).</summary>
+    private bool IsPlayingVagrant(ICommonSession session) => !_factionSpawns.Contains(session.UserId);
+
+    /// <summary>Whether this round's last spawn of the character was into a faction job, which suspends its company.</summary>
+    private bool IsFactionProfile(int profileId) => _factionProfiles.Contains(profileId);
+
     private void OnPlayerStatus(object? sender, SessionStatusEventArgs args)
     {
         if (args.NewStatus == SessionStatus.InGame)
-            Track(RefreshProfileIds(args.Session.UserId));
+            Track(RefreshAndRemind(args.Session));
         else if (args.NewStatus == SessionStatus.Disconnected)
         {
             foreach (var member in _unsavedTime.Where(member => member.User == args.Session.UserId).ToArray())
@@ -301,6 +350,7 @@ public sealed partial class WGCompanySystem : EntitySystem
             _profileIds.Remove(args.Session.UserId);
             _nextRequest.Remove(args.Session.UserId);
             _nextProfileRefresh.Remove(args.Session.UserId);
+            _remindLater.Remove(args.Session.UserId);
         }
     }
 
@@ -375,9 +425,58 @@ public sealed partial class WGCompanySystem : EntitySystem
     private static Rank? RankOf(Company company, Member member) =>
         member.Rank is { } id ? company.Ranks.FirstOrDefault(rank => rank.Id == id) : null;
 
-    /// <summary>Null for the owner; otherwise the rank's place, highest first.</summary>
+    /// <summary>Null for the owner; otherwise the rank's place in the list, for sorting. <see cref="Outranks"/> decides authority.</summary>
     private static int? RankOrder(Company company, Member member) =>
         member.Profile == company.Owner ? null : company.Ranks.FindIndex(rank => rank.Id == member.Rank) is >= 0 and var index ? index : int.MaxValue;
+
+    /// <summary>The rank each saved rank answers to, by id.</summary>
+    private static Dictionary<int, int?> RankParents(Company company)
+    {
+        var parents = new Dictionary<int, int?>();
+        foreach (var rank in company.Ranks)
+        {
+            if (rank.Id != 0)
+                parents[rank.Id] = rank.Parent;
+        }
+        return parents;
+    }
+
+    /// <summary>A member's place in the rank tree: null for the owner, otherwise their rank's id.</summary>
+    private static int? RankPlace(Company company, Member member) =>
+        member.Profile == company.Owner ? null : RankOf(company, member)?.Id ?? WGCompanyPolicy.NoRank;
+
+    /// <summary>Whether a member's rank manages another member's.</summary>
+    private static bool Outranks(Company company, Member you, Member other) =>
+        WGCompanyPolicy.Outranks(RankParents(company), RankPlace(company, you), RankPlace(company, other));
+
+    /// <summary>The company's rank with this id, if the member's own rank manages it.</summary>
+    private static Rank? ManagedRank(Company company, Member you, int? id) =>
+        id is { } wanted && WGCompanyPolicy.Outranks(RankParents(company), RankPlace(company, you), wanted)
+            ? company.Ranks.FirstOrDefault(rank => rank.Id == wanted)
+            : null;
+
+    /// <summary>Puts ranks back in level order after one was added, moved or removed.</summary>
+    private static void SortRanks(Company company)
+    {
+        var order = WGCompanyPolicy.LevelOrder(company.Ranks.Select(rank => (rank.Id, rank.Parent)).ToArray());
+        var sorted = order.Select(index => company.Ranks[index]).ToArray();
+        company.Ranks.Clear();
+        company.Ranks.AddRange(sorted);
+    }
+
+    /// <summary>Puts a loaded rank directly under the owner if its parent isn't in the company or closes a loop.</summary>
+    private void MendRanks(Company company)
+    {
+        var parents = WGCompanyPolicy.MendParents(company.Ranks.Select(rank => (rank.Id, rank.Parent)).ToArray());
+        foreach (var rank in company.Ranks)
+        {
+            if (rank.Parent == parents[rank.Id])
+                continue;
+            _log.Warning($"Rank {rank.Title} ({rank.Id}) of {company.Name} ({company.Id}) had a bad parent {rank.Parent}; it now answers to the owner.");
+            rank.Parent = parents[rank.Id];
+        }
+        SortRanks(company);
+    }
 
     /// <summary>A member's title: their rank's, or the owner rank's for the owner.</summary>
     private static string TitleOf(Company company, Member member) =>
@@ -420,11 +519,14 @@ public sealed partial class WGCompanySystem : EntitySystem
         for (var order = 0; order < company.Ranks.Count; order++)
         {
             var rank = company.Ranks[order];
+            // Still being added; AddRankRow saves every rank again once it has its id.
+            if (rank.Id == 0)
+                continue;
             Track(_db.SaveCompanyRankAsync(new WolfgateCompanyRank
             {
-                Id = rank.Id, CompanyId = company.Id, Order = order, Title = rank.Title, Permissions = (int) rank.Permissions,
-                Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob, Icon = rank.Icon, IconVersion = rank.IconVersion,
-                Loadout = string.Join(',', rank.Loadout),
+                Id = rank.Id, CompanyId = company.Id, ParentRankId = rank.Parent, Order = order, Title = rank.Title,
+                Permissions = (int) rank.Permissions, Wage = rank.Wage, WithdrawCap = rank.WithdrawCap, BaseJob = rank.BaseJob,
+                Icon = rank.Icon, IconVersion = rank.IconVersion, Loadout = string.Join(',', rank.Loadout),
             }));
         }
     }
@@ -435,21 +537,33 @@ public sealed partial class WGCompanySystem : EntitySystem
     {
         if (company.Frozen && !ignoreFrozen || company.Balance + amount < 0)
             return false;
-        CountTransaction(company, kind, amount);
         company.Balance += amount;
-        var entry = new WolfgateCompanyLedger
-        {
-            CompanyId = company.Id, Time = DateTime.UtcNow, Kind = (int) kind, Amount = amount, BalanceAfter = company.Balance,
-            ActorProfileId = actor, ActorName = actorName.Length > 64 ? actorName[..64] : actorName,
-            Note = note.Length > 128 ? note[..128] : note,
-        };
+        var entry = LedgerEntry(company, kind, amount, actor, actorName, note);
+        AddToLedger(company, entry);
+        Track(_db.RecordCompanyTransactionAsync(entry));
+        return true;
+    }
+
+    /// <summary>The row for a change the balance already carries.</summary>
+    private static WolfgateCompanyLedger LedgerEntry(Company company, WGCompanyLedgerKind kind, long amount, int? actor, string actorName,
+        string note) => new()
+    {
+        CompanyId = company.Id, Time = DateTime.UtcNow, Kind = (int) kind, Amount = amount, BalanceAfter = company.Balance,
+        ActorProfileId = actor, ActorName = actorName.Length > 64 ? actorName[..64] : actorName,
+        Note = note.Length > 128 ? note[..128] : note,
+    };
+
+    /// <summary>Puts a row in the cached ledger, the round's figures and the logs.</summary>
+    private void AddToLedger(Company company, WolfgateCompanyLedger entry)
+    {
+        var kind = (WGCompanyLedgerKind) entry.Kind;
+        CountTransaction(company, kind, entry.Amount);
         company.Ledger.Insert(0, entry);
+        _economyDump.Company(company.Id, company.Name, entry);
         if (company.Ledger.Count > WGStoredCompany.LedgerCache)
             company.Ledger.RemoveAt(company.Ledger.Count - 1);
-        Track(_db.RecordCompanyTransactionAsync(entry));
         _adminLog.Add(Shared.Database.LogType.Action, Shared.Database.LogImpact.Low,
-            $"Company {company.Name} ({company.Id}) {kind} {amount:+#;-#;0} by {actorName}, balance {company.Balance}{(note.Length > 0 ? $": {note}" : "")}");
-        return true;
+            $"Company {company.Name} ({company.Id}) {kind} {entry.Amount:+#;-#;0} by {entry.ActorName}, balance {entry.BalanceAfter}{(entry.Note.Length > 0 ? $": {entry.Note}" : "")}");
     }
 
     private void RemoveCompany(Company company)
@@ -481,7 +595,8 @@ public sealed partial class WGCompanySystem : EntitySystem
     private WGCompanyListing Listing(Company company) => new(company.Id, company.Name, company.Tag, company.Description,
         company.Colour, company.Members.TryGetValue(company.Owner, out var owner) ? owner.Name : string.Empty,
         company.Members.Count, company.Recruiting, company.Logo == null ? 0 : company.LogoVersion, CompanyValue(company),
-        company.Ranks.Select(rank => new WGCompanyOpenRank(rank.Id, rank.Title, rank.BaseJob)).ToArray(), OpenRankOf(company), company.Private);
+        company.Ranks.Where(rank => rank.Id != 0).Select(rank => new WGCompanyOpenRank(rank.Id, rank.Title, rank.BaseJob)).ToArray(),
+        OpenRankOf(company), company.Private);
 
     /// <summary>The open-access rank, if it still exists.</summary>
     private static int? OpenRankOf(Company company) =>
@@ -551,15 +666,15 @@ public sealed partial class WGCompanySystem : EntitySystem
         }
         return new WGCompanyDetail
         {
-            Id = company.Id, Name = company.Name, Tag = company.Tag, Description = company.Description, Colour = company.Colour,
+            Id = company.Id, Name = company.Name, Tag = company.Tag, Description = company.Description, Colour = company.Colour, Players = PlayerCount(company),
             OwnerProfile = company.Owner, OwnerName = company.Members.TryGetValue(company.Owner, out var owner) ? owner.Name : string.Empty,
             Balance = company.Balance, Cut = company.Cut, Recruiting = company.Recruiting, Frozen = company.Frozen,
             ArtLocked = company.ArtLocked, LogoVersion = company.Logo == null ? 0 : company.LogoVersion,
             LaunchFee = company.LaunchFee, OpenRankId = OpenRankOf(company), Private = company.Private, LaunchedThisRound = LaunchedCount(company), Licences = SnapshotLicences(company),
-            LicenceOffers = you.Profile == company.Owner ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
-            Ranks = company.Ranks.Select((rank, order) => new WGCompanyRank(rank.Id, order, rank.Title, rank.Permissions, rank.Wage,
-                rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray())).ToArray(),
-            OwnerRank = new WGCompanyRank(company.OwnerRank.Id, -1, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,
+            LicenceOffers = (permissions & WGCompanyPermissions.ManageHangar) != 0 ? LicenceOffers(company) : Array.Empty<WGCompanyLicenceOffer>(),
+            Ranks = company.Ranks.Where(rank => rank.Id != 0).Select(rank => new WGCompanyRank(rank.Id, rank.Title, rank.Permissions, rank.Wage,
+                rank.WithdrawCap, rank.BaseJob, rank.Icon == null ? 0 : rank.IconVersion, rank.Loadout.ToArray(), rank.Parent)).ToArray(),
+            OwnerRank = new WGCompanyRank(company.OwnerRank.Id, company.OwnerRank.Title, WGCompanyPermissions.All, 0, 0,
                 company.OwnerRank.BaseJob, company.OwnerRank.Icon == null ? 0 : company.OwnerRank.IconVersion, company.OwnerRank.Loadout.ToArray()),
             Members = company.Members.Values.OrderBy(member => RankOrder(company, member) ?? -1).ThenBy(member => member.Name)
                 .Select(member => new WGCompanyMember(member.Profile, member.Name, member.Rank,
@@ -567,8 +682,9 @@ public sealed partial class WGCompanySystem : EntitySystem
             Applications = (permissions & WGCompanyPermissions.Invite) != 0
                 ? company.Applications.Select(pair => new WGCompanyApplicant(pair.Key, pair.Value.Name, pair.Value.RankId, pair.Value.Message)).ToArray()
                 : Array.Empty<WGCompanyApplicant>(),
+            Notices = ShownNotices(company),
             YourProfile = you.Profile, YourRank = you.Rank, YourPermissions = permissions,
-            WithdrawnToday = you.WithdrawDay == DateTime.UtcNow.Date ? you.WithdrawnToday : 0,
+            WithdrawnToday = WithdrawnToday(company, you.User),
             UnpaidSeconds = you.UnpaidSeconds,
             Ledger = company.Ledger.Where(entry => seesLedger || entry.ActorProfileId == you.Profile).Take(WGCompanyPolicy.LedgerPage)
                 .Select(entry => new WGCompanyLedgerEntry(entry.Time, (WGCompanyLedgerKind) entry.Kind, entry.Amount, entry.BalanceAfter,
@@ -589,7 +705,7 @@ public sealed partial class WGCompanySystem : EntitySystem
                 RefreshProfileIdsLater(session.UserId);
             if (session.Status != SessionStatus.InGame || CurrentCharacter(session) is not { } character ||
                 CompanyOf(character.ProfileId) != null || IsIronman(character.Profile) || company.Invitations.Contains(character.ProfileId) ||
-                HasPlayer(company, session.UserId))
+                AtCharacterLimit(company, session.UserId))
                 continue;
             targets.Add(new WGCompanyPlayer(session.UserId, character.Profile.Name));
         }

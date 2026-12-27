@@ -18,7 +18,8 @@ public sealed partial class WGGearMountVisualsSystem : EntitySystem
 
     private void OnGetVisuals(Entity<WGMountGearComponent> ent, ref GetEquipmentVisualsEvent args)
     {
-        if (!_inventory.TryGetSlot(args.Equipee, args.Slot, out var slot) || !slot.WgIsMount
+        // What is in a pocket isn't seen, mount gear included.
+        if (!_inventory.TryGetSlot(args.Equipee, args.Slot, out var slot) || !slot.WgIsMount || slot.SlotFlags == SlotFlags.POCKET
             || !TryComp<SpriteComponent>(ent, out var sprite) || sprite.BaseRSI is not { } rsi)
         {
             return;

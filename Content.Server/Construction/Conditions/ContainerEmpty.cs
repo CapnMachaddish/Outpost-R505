@@ -29,7 +29,8 @@ namespace Content.Server.Construction.Conditions
             if (!containerSystem.TryGetContainer(uid, Container, out var container))
                 return false;
 
-            return container.ContainedEntities.Count == 0;
+            return container.ContainedEntities.Count == 0
+                   && !entityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Waits(uid, Container); // WOLFGATE(LazyParts): parts never made count as in it
         }
 
         public bool DoExamine(ExaminedEvent args)
@@ -43,7 +44,8 @@ namespace Content.Server.Construction.Conditions
             if (!entityManager.TryGetComponent(entity, out ContainerManagerComponent? containerManager) ||
                 !entityManager.System<SharedContainerSystem>().TryGetContainer(entity, Container, out var container, containerManager)) return false;
 
-            if (container.ContainedEntities.Count == 0)
+            if (container.ContainedEntities.Count == 0
+                && !entityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Waits(entity, Container)) // WOLFGATE(LazyParts)
                 return false;
 
             args.PushMarkup(Loc.GetString(ExamineText));

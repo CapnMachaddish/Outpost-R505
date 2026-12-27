@@ -27,4 +27,8 @@ public sealed partial class DropOriginalBodyOnDeathComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan TurnCooldown = TimeSpan.FromMinutes(3);
+
+    /// <summary>The mind that last left the mob, which goes into its brain when it loses its head.</summary>
+    [ViewVariables]
+    public EntityUid? LastMind;
 }

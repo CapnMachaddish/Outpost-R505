@@ -49,7 +49,7 @@ public sealed class PlanetEcologyLifecycleTest
             spawner.SpawnDelay = 0;
             em.InitializeAndStartEntity(sack);
             Assert.That(em.HasComponent<Content.Server.Spawners.Components.TimedSpawnerComponent>(sack), Is.False);
-            var forest = em.SpawnEntity("WGCarcinomaTendons", new EntityCoordinates(ground, new Vector2(4.5f)));
+            var forest = em.SpawnAttachedTo("WGCarcinomaTendons", new EntityCoordinates(ground, new Vector2(4.5f)));
             Assert.That(em.HasComponent<Content.Server.Spreader.KudzuComponent>(forest), Is.False);
             var viewers = new[] { new EntityCoordinates(ground, new Vector2(10, 0)) };
             for (var i = 0; i < 12; i++) server.System<WGPlanetFaunaSystem>().RefreshPopulation(viewers);
@@ -92,7 +92,7 @@ public sealed class PlanetEcologyLifecycleTest
             foreach (var x in new[] { 0, 8, 16, 24, 32, 40, 48, 1000 })
             {
                 maps.SetTile(ground, grid, new Vector2i(x, 0), new Tile(tileId));
-                em.SpawnEntity("WGFaunaAsclepiu", new EntityCoordinates(ground, new Vector2(x, 0)));
+                em.SpawnAttachedTo("WGFaunaAsclepiu", new EntityCoordinates(ground, new Vector2(x, 0)));
             }
             var ecology = server.System<WGPlanetFaunaSystem>();
             var viewer = new[] { new EntityCoordinates(ground, new Vector2(20, 40)) };
@@ -158,12 +158,12 @@ public sealed class PlanetEcologyLifecycleTest
             var reagentId = "NaturalLetoferol";
             var used = reaction.TileReact(map.GetTileRef(ground, grid, Vector2i.Zero), proto.Index<ReagentPrototype>(reagentId), FixedPoint2.New(100), em, null);
             Assert.That(used, Is.EqualTo(FixedPoint2.Zero));
-            refused = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(ground, Vector2.Zero));
+            refused = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(ground, Vector2.Zero));
             // Plain space map has no WG planet marker. Original chimera gameplay is unchanged there.
             var ordinaryMap = map.CreateMap();
             layers.Add(ordinaryMap);
-            ordinary = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(ordinaryMap, Vector2.Zero));
-            var terrain = em.SpawnEntity(null, new EntityCoordinates(ordinaryMap, Vector2.Zero));
+            ordinary = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(ordinaryMap, Vector2.Zero));
+            var terrain = em.SpawnAttachedTo(null, new EntityCoordinates(ordinaryMap, Vector2.Zero));
             em.AddComponent<WGDetachedTerrainComponent>(terrain);
             Assert.That(server.System<WGPlanetBiomassSystem>().IsPlanet(terrain), Is.True);
             em.DeleteEntity(terrain);

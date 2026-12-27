@@ -163,6 +163,9 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
             return;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.Args.User, args.Args.Target.Value)) // WOLFGATE(CharacterSize): a ride can start meanwhile
+            return;
+
         AfterInsert(uid, component, args.Args.Target.Value, args.Args.User, doInsert: true);
 
         args.Handled = true;
@@ -526,6 +529,9 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (!CanInsert(unitId, unit, toInsertId))
             return false;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(userId, toInsertId)) // WOLFGATE(CharacterSize): not by choice with someone on your shoulders
+            return false;
+
         bool insertingSelf = userId == toInsertId;
 
         var delay = insertingSelf ? unit.EntryDelay : unit.DraggedEntryDelay;
@@ -820,6 +826,11 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
 
         foreach (var entity in args.DumpQueue)
         {
+            // WOLFGATE(Asf) START: a dumped bag keeps what the unit doesn't take
+            if (_whitelistSystem.IsBlacklistPass(ent.Comp.Blacklist, entity) || _whitelistSystem.IsWhitelistFail(ent.Comp.Whitelist, entity))
+                continue;
+            // WOLFGATE END
+
             DoInsertDisposalUnit(ent, entity, args.User);
         }
     }

@@ -14,6 +14,8 @@ namespace Content.Server.Construction.Completions
         {
             if (string.IsNullOrEmpty(Container))
                 return;
+            entityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid); // WOLFGATE(LazyParts): or parts still left as data turn up later
+
             var containerSys = entityManager.EntitySysManager.GetEntitySystem<ContainerSystem>();
 
             if (!containerSys.TryGetContainer(uid, Container, out var container))

@@ -12,6 +12,11 @@ The Escalation preset (`WGEscalation`) runs the same cold war for three hours, b
 30 minutes in, with warnings at 10 minutes and 1 minute out. The level goes HOT and the declarators refuse to offer
 a ceasefire for the rest of the round. Only an admin can set it back.
 
+While the level is COLD, no fire can bring down the shields of the Halcyon and the Helios (`WGPeaceShield` on their
+grids): the generator is never worn past half its capacity. A generator that loses power still drops its field. Admins
+switch this for the round with `wgpeaceshields auto|hold|release`. The Hyperwar versions of both bases don't have it.
+`WGPeaceShieldSystem` decides, `ShipShieldsSystem.PeaceShield.cs` applies it and `PeaceShieldTest` covers it.
+
 Entry points: `ManualPortstrikeRuleSystem.WgUseDeclarator`, a partial hooked into Monolith's declarator handler, and
 `WGColdWarComponent` on the `ManualPortstrikeTsfPdv` rule for the cooldown and announcement timings, and
 `WGEscalationRuleSystem` for the timed break. Encounters reads
@@ -25,14 +30,19 @@ the same level through `declaredWar` in `wgStanding` and `requiresWar` on its en
 ### Server
 
 - [`Content.Server/_WG/ColdWar/ManualPortstrikeRuleSystem.ColdWar.cs`](ManualPortstrikeRuleSystem.ColdWar.cs)
+- [`Content.Server/_WG/ColdWar/ShipShieldsSystem.PeaceShield.cs`](ShipShieldsSystem.PeaceShield.cs)
 - [`Content.Server/_WG/ColdWar/WGColdWarComponent.cs`](WGColdWarComponent.cs)
 - [`Content.Server/_WG/ColdWar/WGEscalationRuleComponent.cs`](WGEscalationRuleComponent.cs)
 - [`Content.Server/_WG/ColdWar/WGEscalationRuleSystem.cs`](WGEscalationRuleSystem.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldComponent.cs`](WGPeaceShieldComponent.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldsCommand.cs`](WGPeaceShieldsCommand.cs)
+- [`Content.Server/_WG/ColdWar/WGPeaceShieldSystem.cs`](WGPeaceShieldSystem.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ColdWar/ColdWarDeclaratorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/ColdWarDeclaratorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ColdWar/EscalationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/EscalationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ColdWar/PeaceShieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ColdWar/PeaceShieldTest.cs)
 
 ### Prototypes
 
@@ -46,8 +56,8 @@ the same level through `declaredWar` in `wgStanding` and `requiresWar` on its en
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.xml`](../../../Resources/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.xml)
-- [`Resources/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.xml`](../../../Resources/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.xml)
+- [`Resources/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.md`](../../../Resources/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.md)
+- [`Resources/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.md`](../../../Resources/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.md)
 
 ## Non-modular edits
 
@@ -70,24 +80,8 @@ the same level through `declaredWar` in `wgStanding` and `requiresWar` on its en
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/faction_war_declarator.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/faction_war_declarator.yml): the declarator also withdraws a declaration and calls a war off
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml): the Vanguard's standing orders page
 - [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml)
+- [`Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/pdvhelios.yml): the shield can't be shot down while the war level is COLD
+- [`Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml): the shield can't be shot down while the war level is COLD
 - [`Resources/Prototypes/_NF/Datasets/tips.yml`](../../../Resources/Prototypes/_NF/Datasets/tips.yml): three cold war tips
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml)
-  - Vanguard ships answer hails under the Accord; was "you may choose to hail or immediately open fire" at all times
-  - conduct toward the Vanguard under the Caelestinus Accord, and if it breaks
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml)
-  - the announcement is the war level going HOT
-  - mobile bases are still covered by the ceasefire
-  - a rescue does not lift the ceasefire
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/One_RandomDeathmatch.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/One_RandomDeathmatch.xml): faction conflict follows the war level; was "allowed at all times, due to the RP reason of active war"
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Three_FairPlay.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Three_FairPlay.xml)
-  - the factions give each other the same time while the war level is COLD
-  - stopping a ship for contraband is a demand
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Two_NewLife.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Two_NewLife.xml): the faction exemption only applies while the war level is HOT
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml): the war declaration rule
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Eight_FactionRoles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Eight_FactionRoles.xml): talking to the other faction is not abandonment; was "As PDV, willingly working with TSF despite no circumstances that would require it"
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml): a declaration of war needs a cause
-- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml)
-  - was "will fund the Phaethon Dynasty Vanguard's insurgency"
-  - was "Those supporting the bloody massacre carried out by the Phaethon Dynasty"
 
 <!-- WOLFGATE-GENERATED END -->

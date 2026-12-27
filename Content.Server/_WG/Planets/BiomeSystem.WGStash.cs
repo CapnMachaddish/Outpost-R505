@@ -86,7 +86,7 @@ public sealed partial class BiomeSystem
 
             if (!TryGetBiomeTile(tile, biome.Layers, biome.Seed, null, out var grown)
                 || !_mapSystem.TryGetTileRef(map, grid, tile, out var current)
-                || current.Tile != grown.Value)
+                || !WgNaturalTile(biome, tile, grown.Value, current.Tile))
                 modified.Add(tile);
         }
     }

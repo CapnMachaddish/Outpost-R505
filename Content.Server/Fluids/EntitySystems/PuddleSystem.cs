@@ -78,6 +78,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
      * This would then evaporate into the puddle tile below
      */
 
+    [Dependency] private Content.Server._WG.Liquids.WGSplashSystem _wgSplash = default!; // WOLFGATE(Liquids)
+    [Dependency] private Content.Server._WG.Liquids.WGSeaSpillSystem _wgSea = default!; // WOLFGATE(Liquids)
+    [Dependency] private Content.Server._WG.Liquids.WGBasinSystem _wgBasins = default!; // WOLFGATE(Liquids)
+
     /// <inheritdoc/>
     public override void Initialize()
     {
@@ -94,11 +98,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         SubscribeLocalEvent<EvaporationComponent, MapInitEvent>(OnEvaporationMapInit);
 
         InitializeTransfers();
+        WGInitializeEnclosed(); // WOLFGATE(Performance): new floor wakes a puddle that had nowhere to go
     }
 
     // Mono - logic substantially modified
     private void OnPuddleSpread(Entity<PuddleComponent> entity, ref SpreadNeighborsEvent args)
     {
+        _wgEnclosed.Remove(entity.Owner); // WOLFGATE(Performance): awake
+
         // Mono
         if (!_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution))
         {
@@ -112,6 +119,15 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
             return;
         }
+
+        // WOLFGATE(Performance) START: walled in and alone, it split off its overflow and took it back for ever; a wall or door that opens, or floor laid beside it, wakes it
+        if (args.NeighborFreeTiles.Count == 0 && args.Neighbors.Count == 0)
+        {
+            _wgEnclosed.Add(entity.Owner);
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
+            return;
+        }
+        // WOLFGATE END
 
         // Overflow is the source of the overflowing liquid. This contains the excess fluid above overflow limit (20u)
         var overflow = GetOverflowSolution(entity.Owner, entity.Comp);
@@ -272,6 +288,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         _deletionQueue.Clear();
 
         TickEvaporation();
+        DryBlood(); // WOLFGATE(BloodTrail): retire small traces without scanning puddles
     }
 
     private void OnSolutionUpdate(Entity<PuddleComponent> entity, ref SolutionContainerChangedEvent args)
@@ -279,6 +296,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (args.SolutionId != entity.Comp.SolutionName)
             return;
 
+        ScheduleBlood(entity, args.Solution); // WOLFGATE(BloodTrail): restart drying when the mixture changes
         if (args.Solution.Volume <= 0)
         {
             _deletionQueue.Add(entity);
@@ -560,6 +578,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         if (solution.Volume == 0)
             return false;
 
+        // WOLFGATE(Liquids) START: split a single impact across reachable surfaces and targets
+        if (_wgSplash.TryImpact(uid, coordinates, solution, user, sound, out puddleUid, out var created))
+            return created;
+        // WOLFGATE END
+
         var targets = new List<EntityUid>();
         var reactive = new HashSet<Entity<ReactiveComponent>>();
         _lookup.GetEntitiesInRange(coordinates, 1.0f, reactive);
@@ -663,6 +686,22 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             puddleUid = EntityUid.Invalid;
             return false;
         }
+
+        // WOLFGATE(Liquids) START: retained liquid has no puddle that callers can modify or delete
+        // SpillTileReaction recursively requests a puddle. Leave the reagent in the outer mix for a single transfer.
+        if (!tileReact && _turf.GetContentTileDefinition(tileRef) is { WGLiquidDepth: > 0 } or { WGBedDepth: > 0 } or { WGBasinDepth: > 0 })
+        {
+            puddleUid = EntityUid.Invalid;
+            return false;
+        }
+        if (_wgSea.Absorb(tileRef, solution) || _wgBasins.TryPour(tileRef, solution))
+        {
+            puddleUid = EntityUid.Invalid;
+            return false;
+        }
+        // WOLFGATE END
+
+        _wgSplash.CollectFilm(tileRef, solution); // WOLFGATE(Liquids): merge residual mist into this puddle once
 
         // Get normalized co-ordinate for spill location and spill it in the centre
         // TODO: Does SnapGrid or something else already do this?

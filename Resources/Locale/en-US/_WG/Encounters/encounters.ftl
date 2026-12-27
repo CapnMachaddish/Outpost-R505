@@ -25,16 +25,16 @@ wg-encounter-distress-adrift = Mayday, mayday. This is {$name}, adrift at {$x}, 
 }
 wg-encounter-zone-warn-label = WARNING ZONE
 wg-encounter-zone-attack-label = ATTACK ZONE
-wg-encounter-zone-warn-1 = {$intruder}, you are {$distance} metres off a restricted vessel. Divert your course and open the range now.
-wg-encounter-zone-warn-2 = {$intruder}, you are inside our warning zone. Turn away immediately or you will be fired upon.
-wg-encounter-zone-warn-3 = Vessel {$intruder}, this is your warning. Alter course away from us. Do not approach.
+wg-encounter-zone-warn-1 = {$intruder}, you're {$distance} metres from a restricted vessel. Turn away.
+wg-encounter-zone-warn-2 = {$intruder}, clear the area or we'll open fire.
+wg-encounter-zone-warn-3 = {$intruder}, you're too close. Change course now.
 wg-encounter-zone-attack = {$intruder}, you were warned. Weapons free.
 wg-encounter-zone-unknown = Unidentified vessel
-wg-encounter-zone-identify = Unidentified vessel at {$distance} metres, you are in a restricted zone with no IFF showing. Show your IFF or turn away now. Those were warning shots; the next will not be.
-wg-encounter-zone-seized = {$intruder}, your codes are dead. Who is flying that ship? Heave to and answer, or we open fire.
+wg-encounter-zone-identify = Unidentified ship at {$distance} metres, we can't read your IFF. Switch it on or turn back. Those were warning shots.
+wg-encounter-zone-seized = {$intruder}, your codes are invalid. Stop and identify yourself or we'll fire.
 wg-encounter-pirate-zone-warn-1 = {$intruder}, cut your engines and stay right where you are. We are coming alongside.
-wg-encounter-pirate-zone-warn-2 = You there, {$intruder}. Heave to and open your hold, and nobody has to get hurt.
-wg-encounter-pirate-zone-warn-3 = {$intruder}, you are {$distance} metres into our hunting ground. Kill your drive.
+wg-encounter-pirate-zone-warn-2 = {$intruder}, stop and open the hold. We're coming aboard.
+wg-encounter-pirate-zone-warn-3 = {$intruder}, we have you at {$distance} metres. Cut your engines.
 wg-encounter-pirate-zone-attack = Too slow, {$intruder}. Light them up.
 wg-encounter-name-pirates = Unidentified raiders {$designation}
 wg-encounter-name-boarders = Pirate boarders {$designation}
@@ -57,10 +57,10 @@ wg-encounter-announce-trader = {$name} is passing through the sector, open for b
 wg-encounter-name-ambush = Hauler {$designation} under attack
 wg-encounter-name-station-blockade = Raider blockade {$designation}
 wg-encounter-announce-station-blockade = All traffic: raiders are holding the approaches to {$origin}. Supply lines are cut and freighters are turning back. Any armed vessel able to drive them off will be paid for it.
-wg-encounter-blockade-zone-warn-1 = {$intruder}, you are {$distance} metres off our line. Nothing goes in or out of this station. Turn back.
+wg-encounter-blockade-zone-warn-1 = {$intruder}, you're {$distance} metres from us. This station is under blockade. Turn back.
 wg-encounter-blockade-zone-warn-2 = {$intruder}, this lane is closed. Come about now.
-wg-encounter-blockade-zone-warn-3 = Last warning, {$intruder}. Nobody runs this blockade.
-wg-encounter-blockade-zone-attack = {$intruder}, you wanted to run it. Open fire.
+wg-encounter-blockade-zone-warn-3 = Last warning, {$intruder}. Turn back from the blockade.
+wg-encounter-blockade-zone-attack = {$intruder} is running the blockade. Open fire!
 wg-encounter-sender-traffic = Sector traffic control
 wg-encounter-announce-freighter = {$name} is entering the sector at {$origin}, inbound to {$destination} with general cargo.
 wg-encounter-announce-ambush = Mayday, mayday, mayday. {$name}. Raiders have jumped us and we can't outrun them. Any vessel in range, we need guns out here. Please hurry.
@@ -180,6 +180,7 @@ wg-encounter-admin-order-failed = The ship could not take that order.
 wg-encounter-admin-order-not-extorter = Only an extorter can extort.
 wg-encounter-admin-order-boarding = It is boarding a ship already.
 wg-encounter-admin-order-not-hunter = Only a boarding ship can board.
+wg-encounter-admin-order-newbie = That is a new player's ship, marked (L). NPC ships don't board those.
 wg-encounter-admin-order-not-here = You need to be on the ship's map.
 wg-encounter-admin-order-not-simulated = That ship is already spawned.
 
@@ -278,24 +279,24 @@ wg-encounter-reward-thanks-skirmish-corsairs = RedSail remembers a favour. Take 
 # Black market transport. Only a rumour goes out, once someone has fought it.
 wg-encounter-name-blackmarket = Unregistered transport {$designation}
 wg-encounter-announce-blackmarket = Sector traffic control has unconfirmed reports of weapons fire around {$name}, a vessel on no manifest. Whatever it carries, it isn't licensed. Keep your distance.
-wg-encounter-blackmarket-zone-warn-1 = {$intruder}, you are {$distance} metres off a private vessel. Turn around. We won't ask twice.
-wg-encounter-blackmarket-zone-warn-2 = {$intruder}, this is private cargo, and whatever you think you saw, you didn't. Open the range.
-wg-encounter-blackmarket-zone-warn-3 = You are drifting into something that is none of your business, {$intruder}. Fly on.
+wg-encounter-blackmarket-zone-warn-1 = {$intruder}, you're {$distance} metres from a private vessel. Back off.
+wg-encounter-blackmarket-zone-warn-2 = {$intruder}, this is a private delivery. Keep your distance.
+wg-encounter-blackmarket-zone-warn-3 = We're not expecting company, {$intruder}. Move along.
 wg-encounter-blackmarket-zone-attack = {$intruder}, that was your last chance. Open fire.
 
 # Phaethon Dynasty navy. Its zone lines name nobody, because the hostile skirmishes use them on every ship.
 wg-encounter-name-pdv-patrol = Dynasty patrol {$designation}
 wg-encounter-name-pdv-transport = Dynasty supply convoy {$designation}
 wg-encounter-announce-pdv-transport = All vessels, this is {$name}, a Phaethon Dynasty supply convoy under Vanguard escort, inbound to {$destination}. All vessels, stay outside one kilometre. You will not be warned twice.
-wg-encounter-pdv-zone-warn-1 = {$intruder}, you are {$distance} metres off a Vanguard vessel. Open the range now, in the Sultan's name.
-wg-encounter-pdv-zone-warn-2 = {$intruder}, you are inside the Vanguard's warning zone. Turn away at once or be fired upon.
-wg-encounter-pdv-zone-warn-3 = Vessel {$intruder}, this is the Vanguard. Alter course and stay clear of us. This is your last courtesy.
-wg-encounter-pdv-zone-attack = {$intruder}, you were warned. The Sultan's guns are loose.
+wg-encounter-pdv-zone-warn-1 = {$intruder}, this is the Vanguard. You're {$distance} metres from our ship. Turn away.
+wg-encounter-pdv-zone-warn-2 = {$intruder}, clear the Vanguard patrol zone or we will fire.
+wg-encounter-pdv-zone-warn-3 = {$intruder}, by order of the Sultan, keep clear of this vessel.
+wg-encounter-pdv-zone-attack = Vanguard to all stations, engage {$intruder}.
 wg-encounter-name-pdv-backup = Dynasty patrol {$designation} under attack
 wg-encounter-announce-pdv-backup = Any vessel, any vessel, this is {$name}. Federation fighters have jumped us and we are outgunned. Requesting immediate backup. The Vanguard repays its debts, and with interest.
 wg-encounter-reward-thanks-pdv = All vessels that answered our call: the Vanguard thanks you, and the Sultan remembers. Payment has been made.
 wg-encounter-announce-pdv-backup-reavers = Any vessel, any vessel, this is {$name}. Reaver raiders have jumped us and we are outgunned. Requesting immediate backup. The Vanguard repays its debts, and with interest.
-wg-encounter-announce-pdv-frigate-reavers = All vessels, all vessels, this is {$name}. A Reaver pack is on us from every side and we are taking hits faster than we can answer them. Any armed vessel, engage the Reavers. The Vanguard repays its debts, and with interest.
+wg-encounter-announce-pdv-frigate-reavers = All vessels, all vessels, this is {$name}. A Reaver pack is on us from every side and we are taking hits faster than we can answer them. Any armed vessel, engage the Reavers.
 wg-encounter-announce-pdv-capital-reavers = All vessels, all vessels, this is {$name}. A Reaver war band has thrown itself at us and our screens are failing. Any armed vessel, engage the Reavers. The Sultan does not forget a debt.
 wg-encounter-name-skirmish-navies = Rival patrols {$designation}
 wg-encounter-announce-skirmish-navies = Traffic control to all vessels: {$name}. A TSF patrol and a Dynasty patrol have met in open space and are about to trade fire. Neither is taking calls. Keep clear, unless you mean to take a side.
@@ -316,10 +317,10 @@ wg-encounter-name-pdv-patrol-heavy = Dynasty heavy patrol {$designation}
 wg-encounter-announce-pdv-patrol-heavy = Traffic control to all vessels: {$name}. A Vanguard gunboat and escort are holding station off {$destination} for the next while. All traffic is advised to keep its distance.
 wg-encounter-name-ussp-patrol = Union remnant {$designation}
 wg-encounter-announce-ussp-patrol = Traffic control to all vessels: {$name}. Union warships are holding a position in open space and answering nobody's hails. All traffic is advised to give them a wide berth.
-wg-encounter-ussp-zone-warn-1 = {$intruder}, you are {$distance} metres inside Union space. There is no Union space on your charts. There is on ours. Turn around.
-wg-encounter-ussp-zone-warn-2 = Vessel {$intruder}, this is a warship of the Union. Your company means nothing here. Alter course away from us.
-wg-encounter-ussp-zone-warn-3 = {$intruder}, we have not surrendered and we are not negotiating. Open the range.
-wg-encounter-ussp-zone-attack = {$intruder}, for the Union. Fire.
+wg-encounter-ussp-zone-warn-1 = {$intruder}, range {$distance} metres. You're in Union space. Turn back.
+wg-encounter-ussp-zone-warn-2 = {$intruder}, this is a Union warship. Change course and clear our patrol area.
+wg-encounter-ussp-zone-warn-3 = {$intruder}, your clearance isn't valid in Union space. Turn around.
+wg-encounter-ussp-zone-attack = {$intruder} ignored our warning. Open fire.
 
 # Capital fleet battle
 wg-encounter-name-fleet-battle = Capital fleet action {$designation}
@@ -327,7 +328,7 @@ wg-encounter-announce-fleet-battle = GAMMA ALERT. Traffic control to all vessels
 
 # Capitals under attack
 wg-encounter-name-capital = TSF capital ship {$designation} under attack
-wg-encounter-announce-capital = Mayday, mayday, all vessels, this is {$name}. A pirate flotilla has us surrounded, raiders and fighters from every quarter, and they are boarding our wounded sections. Any armed vessel in the sector, engage the pirates. The Federation will remember who came.
+wg-encounter-announce-capital = Mayday, mayday, all vessels, this is {$name}. A pirate flotilla has us surrounded, raiders and fighters from every quarter, and they are boarding our wounded sections. Any armed vessel in the sector, engage the pirates.
 wg-encounter-name-pdv-capital = Dynasty capital ship {$designation} under attack
 wg-encounter-announce-pdv-capital = All vessels, all vessels, this is {$name}. A Federation strike wing has thrown itself at us and our screens are failing. Any armed vessel, engage the Federation. The Sultan does not forget a debt.
 
@@ -335,7 +336,7 @@ wg-encounter-announce-pdv-capital = All vessels, all vessels, this is {$name}. A
 wg-encounter-name-supercapital = TSF supercapital {$designation} under attack
 wg-encounter-announce-supercapital = Mayday, mayday, all vessels, this is {$name}. The whole pirate flotilla has fallen on the Chengdu: heavies, raiders and fighters from every quarter, and our screens are going. This is the Federation's last carrier. Every armed vessel in the sector, engage the pirates. The Federation will not forget who came.
 wg-encounter-name-pdv-supercapital = Dynasty supercapital {$designation} under attack
-wg-encounter-announce-pdv-supercapital = All vessels, all vessels, this is {$name}. A Federation strike force has fallen on the Jupiter with everything it has and our screens are failing. This is the Vanguard's flagship. Every armed vessel in the sector, engage the Federation. The Sultan does not forget a debt, and she will not forget this.
+wg-encounter-announce-pdv-supercapital = All vessels, all vessels, this is {$name}. A Federation strike force has fallen on the Jupiter with everything it has and our screens are failing. This is the Vanguard's flagship. Every armed vessel in the sector, engage the Federation.
 
 # Supercapital fleet battle
 wg-encounter-name-fleet-battle-large = Grand fleet action {$designation}

@@ -62,7 +62,7 @@ public sealed partial class FaunaMeleeProcSystem : EntitySystem
             ent.Comp.Spawned.RemoveAll(spawned => TerminatingOrDeleted(spawned) || _mobState.IsDead(spawned));
             if (ent.Comp.MaxSpawned <= 0 || ent.Comp.Spawned.Count < ent.Comp.MaxSpawned)
             {
-                ent.Comp.Spawned.Add(Spawn(proto, Transform(ent).Coordinates));
+                ent.Comp.Spawned.Add(SpawnAttachedTo(proto, Transform(ent).Coordinates));
                 if (ent.Comp.SpawnSpeech is { } speech)
                 {
                     _chat.TrySendInGameICMessage(ent, Loc.GetString(speech), InGameICChatType.Speak, hideChat: true,

@@ -84,7 +84,7 @@ public sealed class WGMeleeOverlay : Overlay
         var fighters = _entities.EntityQueryEnumerator<WGMeleeCombatantComponent, TransformComponent>();
         while (fighters.MoveNext(out var uid, out var combatant, out var xform))
         {
-            if (!combatant.Guarding && combatant.WindupWeapon == null || xform.MapID != map)
+            if (!combatant.Guarding && combatant.WindupWeapon == null || xform.MapID != map || _entities.System<GhostHide.WGGhostHideSystem>().Hides(uid))
                 continue;
 
             var (position, rotation) = _transform.GetWorldPositionRotation(xform);
@@ -123,6 +123,22 @@ public sealed class WGMeleeOverlay : Overlay
                 var (arc, reach, mode) = SwingShape(_entities, _combat, uid, windup);
 
                 var committed = _combat.Committed(uid, combatant, windup);
+                var split = _combat.SplitOffset(uid, combatant, windup);
+                if (split != Angle.Zero)
+                {
+                    // The false one of two: the same wedge on the other side, with nothing inside it.
+                    var decoy = _telegraphs.Next();
+                    decoy.SetParameter("kind", 0f);
+                    decoy.SetParameter("progress", _combat.WindupShare(combatant));
+                    decoy.SetParameter("commit", _combat.Stat(uid, windup, WGMeleeStat.WindupCommitShare));
+                    decoy.SetParameter("mode", (float) WGMeleeModeMark.None);
+                    decoy.SetParameter("fill_color", committed ? CommittedFill : WindupFill);
+                    decoy.SetParameter("rim_color", WindupRim);
+                    decoy.SetParameter("mode_color", Color.Transparent);
+                    WGMeleeTelegraphShaders.Draw(handle, decoy, position, (rotation - split).ToWorldVec(), arc, reach, time);
+                    facing = (rotation + split).ToWorldVec();
+                }
+
                 var shader = _telegraphs.Next();
                 shader.SetParameter("kind", 0f);
                 shader.SetParameter("progress", _combat.WindupShare(combatant));
@@ -130,7 +146,7 @@ public sealed class WGMeleeOverlay : Overlay
                 shader.SetParameter("mode", (float) mode.Mark);
                 shader.SetParameter("fill_color", committed ? CommittedFill : WindupFill);
                 shader.SetParameter("rim_color", WindupRim);
-                shader.SetParameter("mode_color", mode.Color.WithAlpha(0.95f));
+                shader.SetParameter("mode_color", _combat.DisplayColor(windup, mode).WithAlpha(0.95f));
                 WGMeleeTelegraphShaders.Draw(handle, shader, position, facing, arc, reach, time);
             }
         }

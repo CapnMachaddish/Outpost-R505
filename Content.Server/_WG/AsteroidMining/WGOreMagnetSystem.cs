@@ -35,6 +35,9 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
     /// <summary>How far past its range the sight check in <see cref="ExamineSystemShared"/> still counts as in range.</summary>
     private const float RangeSlack = 0.01f;
 
+    /// <summary>Ticks between walks of the magnets.</summary>
+    private const int WalkTicks = 3;
+
     private readonly List<EntityUid> _done = new();
     private readonly HashSet<Entity<ItemComponent>> _nearby = new();
     /// <summary>Stack types the scanning magnet holds a stack of with room left.</summary>
@@ -56,6 +59,11 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // Locks and scans go by the clock, so a walk every third tick only makes each up to two ticks late.
+        if (_timing.CurTick.Value % WalkTicks != 0)
+            return;
+
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<WGOreMagnetComponent, StorageComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var magnet, out var storage, out var xform))

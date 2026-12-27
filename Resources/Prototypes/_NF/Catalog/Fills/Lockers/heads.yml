@@ -46,7 +46,7 @@
       - id: CommsComputerCircuitboard # Frontier
       - id: MedalCase # Frontier
       - id: Demag # Frontier
-      - id: WeaponEnergyShotgunOverseer # Mono
+      - id: WeaponEnergyShotgunDignity # WOLFGATE(Prototypes): rename the energy shotgun prototype
       - id: WeaponOverseerMace # Mono
       - id: PhoneInstrumentHigh # Mono
       - id: WeaponCaseShortBombCollar # Mono
@@ -68,6 +68,9 @@
       - id: SpeedLoader357_magnumFMJ # Mono
       - id: RadioHandheldNF # Mono
       - id: NfsdTechFabFlatpack
+      # WOLFGATE(RaceSynth): a program for machine people
+      - id: WGProgramStickHeatRouting
+        prob: 0.3
       - id: PhoneInstrumentHigh # Mono
 
 - type: entity

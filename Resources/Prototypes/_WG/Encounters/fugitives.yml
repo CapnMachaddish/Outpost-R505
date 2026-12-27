@@ -38,6 +38,8 @@
 # The hard cases: armour and rifles on the hands as well as the guards.
 - type: wgCrewProfile
   id: WGCrewProfileFugitiveArmed
+  # Numob: armed fugitives keep their distance (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineSkirmisher ]
   bodies:
   - WGMobCrewBodyHuman
   - WGMobCrewBodyHuman

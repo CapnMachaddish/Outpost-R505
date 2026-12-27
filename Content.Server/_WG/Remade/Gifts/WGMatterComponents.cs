@@ -23,7 +23,12 @@ public sealed partial class WGMatterPrintComponent : Component;
 
 /// <summary>Worth nothing to any buyer.</summary>
 [RegisterComponent]
-public sealed partial class WGNoResaleComponent : Component;
+public sealed partial class WGNoResaleComponent : Component
+{
+    /// <summary>What examining it says about why.</summary>
+    [DataField]
+    public Robust.Shared.Localization.LocId Examine = "wg-noresale-examine";
+}
 
 /// <summary>Raised by the material storage's eject handler before it takes material out, so Monolith-made stock can refuse.</summary>
 [ByRefEvent]

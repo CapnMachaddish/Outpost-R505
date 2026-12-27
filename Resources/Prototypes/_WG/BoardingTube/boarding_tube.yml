@@ -1,0 +1,204 @@
+# The boarding tube: a docking umbilical that ends in a cutting head. Nothing here is sold in ordinary vendors.
+- type: entity
+  parent: WGDockingTubeBase
+  id: WGBoardingTube
+  components:
+  - type: Sprite
+    layers:
+    - state: closed
+      sprite: Structures/Doors/Airlocks/Standard/shuttle-syndicate.rsi
+      map: [ "enum.DoorVisualLayers.Base" ]
+    - state: panel_open
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      visible: false
+  - type: WGDockingTube
+    port: WGBoardingTubeHead
+    tearPull: 1.5
+  - type: WGDockingTubeVisuals
+    style: WGDockingTubeStyleBoarding
+    piece: Hatch
+  - type: WGBoardingTube
+  - type: ApcPowerReceiver
+    powerLoad: 5000
+  - type: Machine
+    board: WGBoardingTubeMachineCircuitboard
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: WGBoardingTubeMachineCircuitboard
+  components:
+  - type: Sprite
+    state: engineering
+  - type: MachineBoard
+    prototype: WGBoardingTube
+    requirements:
+      Manipulator: 4
+      Capacitor: 4
+    stackRequirements:
+      Plasteel: 20
+      Plastic: 10
+      Cable: 10
+
+- type: entity
+  parent: BaseFlatpack
+  id: WGBoardingTubeFlatpack
+  components:
+  - type: Flatpack
+    entity: WGBoardingTube
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#b02020"
+    - state: icon-default
+  - type: StaticPrice
+    price: 500
+
+# The end of its passage. It is no docking port: it opens on to the hole it has cut, or by hand from a passage that is tearing.
+- type: entity
+  id: WGBoardingTubeHead
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Doors/Airlocks/Glass/shuttle-syndicate.rsi
+    snapCardinals: false
+    layers:
+    - state: closed
+      map: [ "enum.DoorVisualLayers.Base" ]
+  - type: PointLight
+    enabled: false
+    netsync: false
+    castShadows: false
+  - type: AnimationPlayer
+  - type: Appearance
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.39,-0.49,0.39,0.49"
+        density: 15
+        mask:
+        - FullTileMask
+        layer:
+        - GlassAirlockLayer
+  - type: Door
+    bumpOpen: false
+    clickOpen: false
+    canPry: false
+    occludes: false
+    crushDamage:
+      types:
+        Blunt: 15
+    openSound:
+      path: /Audio/Effects/docking.ogg
+    closeSound:
+      path: /Audio/Effects/docking.ogg
+  - type: Airtight
+    fixVacuum: false
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: WGDockingTubePassage
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 160
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Tag
+    tags:
+    - ForceNoFixRotations
+  - type: WGDockingTubePart
+
+# On the wall of the ship it holds, facing in: where the crew sees it come through and can pry it off.
+- type: entity
+  id: WGBoardingTubeCut
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: WallMount
+  - type: Sprite
+    drawdepth: WallMountedItems
+  - type: PointLight
+    enabled: false
+    netsync: false
+    castShadows: false
+  - type: WGBoardingMark
+
+# In the hole, facing out: it keeps the air in for as long as the passage is there.
+- type: entity
+  id: WGBoardingTubeCollar
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    drawdepth: BelowFloor
+  - type: PointLight
+    enabled: false
+    netsync: false
+    castShadows: false
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Airtight
+    fixVacuum: true
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+  - type: WGBoardingMark
+
+# In the hole in the outer of two walls. It closes the sides as well, where the hull may have nothing beside it.
+- type: entity
+  parent: WGBoardingTubeCollar
+  id: WGBoardingTubeSleeve
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Airtight
+    fixVacuum: true
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+    - East
+    - West
+
+# In the hole in the inner one, open to the sleeve.
+- type: entity
+  parent: WGBoardingTubeCollar
+  id: WGBoardingTubeLiner
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Airtight
+    fixVacuum: true
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - East
+    - West

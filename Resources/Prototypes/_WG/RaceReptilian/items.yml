@@ -1,0 +1,96 @@
+# What a Reptilian leaves behind, tinted in game to the colours of the one it came off (WGSkinTint).
+- type: entity
+  parent: BaseItem
+  id: WGDroppedTail
+  name: dropped tail
+  description: A lizard's tail, let go in a hurry. It twitches for a while before it gives up.
+  components:
+  - type: Sprite
+    sprite: Mobs/Customization/reptilian_parts.rsi
+    noRot: true
+    enableOverrideDir: true
+    overrideDir: North
+    offset: 0, 0.3
+    layers:
+    - state: tail_large
+      map: [ "tail" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGDroppedTailVisuals.Twitching:
+        tail:
+          True: { state: tail_large_wagging }
+          False: { state: tail_large }
+  - type: WGSkinTint
+  - type: WGTwitchingTail
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: BaseItem
+  id: WGShedSkin
+  name: shed skin
+  description: A lizard's old skin, papery and whole down to the tail. Hang it on a wall, or tan it into a piece of leather on a tanning rack.
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Reptilian/parts.rsi
+    state: full
+  - type: WGSkinTint
+  - type: WGHangableSkin
+    hung: WGShedSkinHung
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 10
+
+# Not a BaseSign: its ShipRepairable would let a ship repair make a second skin.
+- type: entity
+  id: WGShedSkinHung
+  name: hung shed skin
+  description: A lizard's old skin, pinned to the wall. An empty hand takes it down.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: WallMount
+    arc: 360
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb {}
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: Mobs/Species/Reptilian/parts.rsi
+    state: full
+    snapCardinals: true
+  - type: WGSkinTint
+  - type: WGHungSkin
+    item: WGShedSkin
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# One skin, one leather: an animal hide gives two.
+- type: wgProcessRecipe
+  id: WGTanShedSkin
+  machine: TanningRack
+  inputs: [ WGShedSkin ]
+  minutes: 12
+  keepQuality: false
+  outputs:
+  - id: WGLeather

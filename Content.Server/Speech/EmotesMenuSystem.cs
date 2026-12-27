@@ -1,4 +1,4 @@
-﻿using Content.Server.Chat.Systems;
+using Content.Server.Chat.Systems;
 using Content.Shared.Chat;
 using Robust.Shared.Prototypes;
 
@@ -23,6 +23,9 @@ public sealed partial class EmotesMenuSystem : EntitySystem
             return;
 
         if (!_prototypeManager.TryIndex(msg.ProtoId, out var proto) || proto.ChatTriggers.Count == 0)
+            return;
+
+        if (!_chat.WgMayEmote(player.Value, proto)) // WOLFGATE(RaceHarpy): a voice that just made a learned sound rests first
             return;
 
         _chat.TryEmoteWithChat(player.Value, msg.ProtoId);

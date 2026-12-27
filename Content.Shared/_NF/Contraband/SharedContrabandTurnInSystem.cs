@@ -16,6 +16,7 @@ public enum ContrabandPalletConsoleUiKey : byte
 public abstract partial class SharedContrabandTurnInSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prot = default!;
+    [Dependency] private Content.Shared._WG.LazyParts.SharedWGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     public void ClearContrabandValue(EntityUid item)
     {
@@ -27,6 +28,8 @@ public abstract partial class SharedContrabandTurnInSystem : EntitySystem
                 contraband.TurnInValues[valueKey] = 0;
             }
         }
+
+        _wgLazyParts.Make(item); // WOLFGATE(LazyParts): parts still left as data lose their value too
 
         // Recurse into contained entities
         if (TryComp<ContainerManagerComponent>(item, out var containers))
@@ -71,6 +74,8 @@ public abstract partial class SharedContrabandTurnInSystem : EntitySystem
                 contraband.TurnInValues[valueKey] = 0;
             }
         }
+
+        _wgLazyParts.Make(item); // WOLFGATE(LazyParts): parts still left as data lose their value too
 
         // Recurse into contained entities
         if (TryComp<ContainerManagerComponent>(item, out var containers))

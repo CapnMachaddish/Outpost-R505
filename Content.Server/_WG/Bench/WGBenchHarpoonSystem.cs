@@ -17,7 +17,7 @@ public sealed partial class WGBenchHarpoonComponent : Component
 }
 
 /// <summary>Refills Bench harpoons one dart at a time up to capacity.</summary>
-public sealed class WGBenchHarpoonSystem : EntitySystem
+public sealed partial class WGBenchHarpoonSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private GunSystem _gun = default!;

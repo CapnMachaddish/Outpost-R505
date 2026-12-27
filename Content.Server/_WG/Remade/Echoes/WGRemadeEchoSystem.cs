@@ -15,7 +15,7 @@ namespace Content.Server._WG.Remade.Echoes;
 /// Echoes. A crewman who dies near a Monolith calls on their own headset a minute or two later, in their own name, asking for
 /// help somewhere near their body. Whoever goes finds the Director has laid a fake body there. Once per corpse, and rarely.
 /// </summary>
-public sealed class WGRemadeEchoSystem : EntitySystem
+public sealed partial class WGRemadeEchoSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

@@ -10,6 +10,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Remade.Betrayal;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Corruption;
 using Content.Server._WG.Remade.Director;
@@ -17,6 +18,7 @@ using Content.Server._WG.Remade.Garrison;
 using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Remade.Structures;
 using Content.Server._WG.Remade.Sector;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -26,6 +28,7 @@ using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.Remade;
 using Content.Shared._WG.Remade.Sector;
 using Content.Shared._WG.Remade.Structures;
+using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -37,6 +40,7 @@ using Robust.Shared.Localization;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -252,7 +256,7 @@ public sealed class SectorTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            scion = entMan.SpawnEntity("WGMonolithScion", WGRemadeDirectorTest.At(map, 6, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", WGRemadeDirectorTest.At(map, 6, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             var signal = entMan.EnsureComponent<WGScionSignalComponent>(scion);
             signal.Wild = true;
@@ -260,7 +264,7 @@ public sealed class SectorTest
             transforms.AnchorEntity(scion);
 
             // A Scion nobody moved but somebody draws on hard shows all the same.
-            drawn = entMan.SpawnEntity("WGMonolithScion", WGRemadeDirectorTest.At(map, -6, 0));
+            drawn = entMan.SpawnAttachedTo("WGMonolithScion", WGRemadeDirectorTest.At(map, -6, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(drawn).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(drawn).Draw = 0.5f;
         });
@@ -412,12 +416,21 @@ public sealed class SectorTest
         List<EntityUid> gear = new();
         await server.WaitPost(() =>
         {
-            victim = entMan.AllEntities<WGCrewComponent>().Select(crew => crew.Owner).First();
+            victim = entMan.AllEntities<WGCrewComponent>().Select(crew => crew.Owner)
+                .First(uid => entMan.GetComponent<TransformComponent>(uid).ParentUid == grid && mobs.IsAlive(uid));
             gear = inventory.GetHandOrInventoryEntities(victim).ToList();
             Assert.That(gear, Is.Not.Empty, "the crewman carries nothing.");
             var tile = monolith.Corruption.First();
             transforms.SetCoordinates(victim, entMan.GetComponent<TransformComponent>(tile).Coordinates);
-            mobs.ChangeMobState(victim, MobState.Dead);
+            // A forced mob state can revert during incubation. Removing the brain keeps the head intact for conversion.
+            var brain = entMan.System<WolfmedLifeSystem>().GetBrainOrgan(victim);
+            Assert.That(brain, Is.Not.Null);
+            Assert.That(entMan.System<SharedBodySystem>().RemoveOrgan(brain!.Value), Is.True);
+            Assert.That(mobs.IsDead(victim), Is.True);
+
+            // A body moved off the corruption starts its 90 seconds over, and the Scion on that tile and the restless dead move bodies.
+            entMan.System<SharedPhysicsSystem>().SetCanCollide(victim, false);
+            entMan.EnsureComponent<WGRestlessCorpseComponent>(victim).Moves = WGRestlessCorpseSystem.MovesPerCorpse;
         });
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.HasComponent<WGRemadeIncubatingComponent>(victim), 30);
         await server.WaitPost(() =>
@@ -428,7 +441,9 @@ public sealed class SectorTest
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.Deleted(victim), 45);
         await server.WaitAssertion(() =>
         {
-            Assert.That(entMan.Deleted(victim), Is.True, "the crewman never turned.");
+            Assert.That(entMan.Deleted(victim), Is.True, () => "the crewman never turned: "
+                + $"dead {mobs.IsDead(victim)}, on corruption {entMan.System<WGCorruptionSystem>().IsOnCorruption(victim)}, "
+                + $"incubating {entMan.HasComponent<WGRemadeIncubatingComponent>(victim)}, turning {entMan.HasComponent<WGRemadeConvertingComponent>(victim)}.");
             Assert.That(entMan.EntityQuery<WGRemadeComponent>().Any(remade => remade.Source == scion), Is.True, "nothing rose, or it answers to no Monolith.");
             Assert.That(gear.All(item => !entMan.Deleted(item)), Is.True, "the crewman's gear went with him.");
         });
@@ -474,6 +489,7 @@ public sealed class SectorTest
         var shuttles = entMan.System<ShuttleSystem>();
         var timing = server.ResolveDependency<IGameTiming>();
         var growths = entMan.System<WGGrowthSystem>();
+        var directors = entMan.System<WGRemadeDirectorSystem>();
         var shuttle = source.Grid.Owner;
         EntityUid scion = default, node = default;
         var before = 0;
@@ -485,7 +501,7 @@ public sealed class SectorTest
             server.CfgMan.SetCVar(WGGarrisonCVars.Enabled, false);
             WGRemadeDirectorTest.LayDeck(pair, source);
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(source, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", WGRemadeDirectorTest.At(source, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", WGRemadeDirectorTest.At(source, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
@@ -531,16 +547,19 @@ public sealed class SectorTest
             Assert.That(entMan.GetComponent<TransformComponent>(node).GridUid, Is.EqualTo(shuttle), "the node was left behind.");
             Assert.That(nodeComp.Tiles.Count, Is.GreaterThanOrEqualTo(fed), "the node's tiles were lost in the jump.");
             Assert.That(entMan.GetComponent<WGGrowthComponent>(node).Active, Is.True, "the node went dormant after the jump.");
-            entMan.SpawnEntity("GasVentPump", WGRemadeDirectorTest.At(source, 20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", WGRemadeDirectorTest.At(source, 20, 0));
+            // The Director may have looked for vents a moment ago, for a wave of its own, and found none.
+            directors.ForgetVents();
             director.Phase = WGRemadeDirectorPhase.Stalk;
             director.PhaseEnd = timing.CurTime;
+            director.NoWaySince = null;
         });
 
         // And the Director still plays: it sends a wave in out of sight.
         await WGRemadeDirectorTest.RunUntil(pair, () => director.Horde.Count > 0, 30);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, "the Director sent nothing after the jump.");
+            Assert.That(director.Horde, Is.Not.Empty, $"the Director sent nothing after the jump: {directors.DescribeWave(scion)}.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
         await pair.CleanReturnAsync();
@@ -559,7 +578,7 @@ public sealed class SectorTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            scion = entMan.SpawnEntity("WGMonolithScion", WGRemadeDirectorTest.At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", WGRemadeDirectorTest.At(map, 0, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
@@ -601,9 +620,9 @@ public sealed class SectorTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            var choirist = entMan.SpawnEntity("WGMobChoirist", WGRemadeDirectorTest.At(map, 10, 10));
-            var remade = entMan.SpawnEntity("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 14, 10));
-            var human = entMan.SpawnEntity("MobHuman", WGRemadeDirectorTest.At(map, 18, 10));
+            var choirist = entMan.SpawnAttachedTo("WGMobChoirist", WGRemadeDirectorTest.At(map, 10, 10));
+            var remade = entMan.SpawnAttachedTo("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 14, 10));
+            var human = entMan.SpawnAttachedTo("MobHuman", WGRemadeDirectorTest.At(map, 18, 10));
             Assert.That(factions.IsEntityFriendly(choirist, remade), Is.True, "the Choir would shoot the Remade.");
             Assert.That(factions.IsEntityFriendly(remade, choirist), Is.True, "the Remade would tear into the Choir.");
             Assert.That(factions.IsEntityFriendly(choirist, human), Is.False, "the Choir would let a player pass.");
@@ -671,7 +690,7 @@ public sealed class SectorTest
             config.SetCVar(WGRemadeSectorCVars.HuntChance, 1f);
             WGRemadeDirectorTest.LayDeck(pair, map);
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", WGRemadeDirectorTest.At(map, 6, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", WGRemadeDirectorTest.At(map, 6, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             // It started somewhere else, so this deck is carrying it.
             entMan.EnsureComponent<WGScionSignalComponent>(scion).Home = map.MapUid;

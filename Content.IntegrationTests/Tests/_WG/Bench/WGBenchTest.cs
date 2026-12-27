@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Client.Lobby;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._NF.Bank;
 using Content.Server._WG.Bench;
@@ -59,7 +60,7 @@ public sealed class WGBenchTest : InteractionTest
         await PoolManager.WaitUntil(Server, () => save.IsCompleted, maxTicks: 300);
 
         EntityUid judge = default;
-        await Server.WaitPost(() => judge = SEntMan.SpawnEntity(Judge, SEntMan.GetCoordinates(PlayerCoords)));
+        await Server.WaitPost(() => judge = SEntMan.SpawnAttachedTo(Judge, SEntMan.GetCoordinates(PlayerCoords)));
 
         int Balance()
         {
@@ -132,6 +133,26 @@ public sealed class WGBenchTest : InteractionTest
             Assert.That(Balance(), Is.EqualTo(24_000));
         });
 
+        // An offender pays what is left early, from the bank and then from the thalers in hand.
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(bench.Issue(judge, SPlayer, Charges(("WGLawDeepTrespass", 60_000)), "", "", out var owing), Is.Null);
+            Assert.That(owing!.Owed, Is.EqualTo(36_000));
+            Assert.That(bench.PayDebt(SPlayer, out var none), Is.EqualTo(36_000));
+            Assert.That(none, Is.Zero, "An empty bank and empty hands paid something.");
+
+            var cash = SEntMan.SpawnAttachedTo("SpaceCash", SEntMan.GetCoordinates(PlayerCoords));
+            SEntMan.System<Content.Server.Stack.StackSystem>().SetCount(cash, 40_000);
+            Assert.That(SEntMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(SPlayer, cash, checkActionBlocker: false), Is.True);
+            Assert.That(bench.PayDebt(SPlayer, out var paid), Is.Zero);
+            Assert.That(paid, Is.EqualTo(36_000));
+            Assert.That(SEntMan.GetComponent<Content.Shared.Stacks.StackComponent>(cash).Count, Is.EqualTo(4_000), "It took more than was owed.");
+            Assert.That(owing.Status, Is.EqualTo(WGBenchTicketStatus.Paid));
+            Assert.That(bench.Pardon(owing.Number, "test"), Is.True);
+            Assert.That(bank.TryBankWithdraw(SPlayer, 36_000), Is.True);
+            SEntMan.DeleteEntity(cash);
+        });
+
         // With no deadline, a ticket the bank can't cover turns overdue on the next update.
         WGBenchTicket? late = null;
         await Server.WaitAssertion(() =>
@@ -170,6 +191,92 @@ public sealed class WGBenchTest : InteractionTest
         });
     }
 
+    /// <summary>
+    /// Money paid to any of a debtor's characters is garnished from the selected one, and switching to a richer
+    /// character is no gain.
+    /// </summary>
+    [Test]
+    public async Task GarnishCountsEveryCharacterTest()
+    {
+        var bench = SEntMan.System<WGBenchSystem>();
+        var bank = SEntMan.System<BankSystem>();
+        var prefs = Server.ResolveDependency<IServerPreferencesManager>();
+        var clientPrefs = Client.ResolveDependency<IClientPreferencesManager>();
+        var user = ServerSession.UserId;
+        HumanoidCharacterProfile Character(int slot) => (HumanoidCharacterProfile) prefs.GetPreferences(user).Characters[slot];
+
+        var selected = prefs.GetPreferences(user).SelectedCharacterIndex;
+        var other = prefs.GetPreferences(user).Characters.Keys.Max() + 1;
+        var original = Character(selected);
+
+        async Task Save(int slot, HumanoidCharacterProfile profile)
+        {
+            var save = Task.CompletedTask;
+            await Server.WaitPost(() => save = prefs.SetProfile(user, slot, profile));
+            await PoolManager.WaitUntil(Server, () => save.IsCompleted, maxTicks: 300);
+            await save;
+        }
+
+        async Task PayOther(int amount)
+        {
+            await Server.WaitAssertion(() =>
+                Assert.That(bank.TryBankDeposit(ServerSession, prefs.GetPreferences(user), Character(other), amount, out _), Is.True));
+            await RunSeconds(3);
+        }
+
+        async Task Select(int slot)
+        {
+            await Client.WaitPost(() => clientPrefs.SelectCharacter(slot));
+            await PoolManager.WaitUntil(Server, () => prefs.GetPreferences(user).SelectedCharacterIndex == slot, maxTicks: 300);
+        }
+
+        await Save(selected, original.WithBankBalance(20_000));
+        await Save(other, original.WithName("Alex Morgan").WithBankBalance(500_000));
+
+        WGBenchTicket? ticket = null;
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EnsureComponent<BankAccountComponent>(SPlayer);
+            var judge = SEntMan.SpawnAttachedTo(Judge, SEntMan.GetCoordinates(PlayerCoords));
+            var charges = new List<WGBenchChargeRequest>
+            {
+                new() { Law = "WGLawTrespass", Fine = 10_000 },
+                new() { Law = "WGLawFalseDistress", Fine = 15_000 },
+            };
+            Assert.That(bench.Issue(judge, SPlayer, charges, "", "", out ticket), Is.Null);
+            Assert.That(ticket!.Owed, Is.EqualTo(5_000));
+            Assert.That(Character(selected).BankBalance, Is.Zero);
+        });
+
+        // The selected account is empty, so the cut can't be taken.
+        await PayOther(1_000);
+        Assert.That(ticket!.Owed, Is.EqualTo(5_000));
+        Assert.That(Character(other).BankBalance, Is.EqualTo(501_000));
+
+        // Half of what the other character is paid comes out of the selected account.
+        await Save(selected, Character(selected).WithBankBalance(10_000));
+        await PayOther(4_000);
+        Assert.That(ticket.Owed, Is.EqualTo(3_000));
+        Assert.That(Character(selected).BankBalance, Is.EqualTo(8_000));
+        Assert.That(Character(other).BankBalance, Is.EqualTo(505_000));
+
+        // Playing the richer character, only the 2,000 paid to it counts.
+        await Server.WaitPost(() => prefs.ResendPreferences(user));
+        await RunTicks(5);
+        await Select(other);
+        await Server.WaitAssertion(() => Assert.That(bank.TryBankDeposit(SPlayer, 2_000, tax: false), Is.True));
+        await RunSeconds(3);
+        Assert.That(ticket.Owed, Is.EqualTo(2_000));
+        Assert.That(Character(other).BankBalance, Is.EqualTo(506_000));
+        Assert.That(Character(selected).BankBalance, Is.EqualTo(8_000));
+
+        await Server.WaitAssertion(() => Assert.That(bench.Pardon(ticket.Number, "test"), Is.True));
+        await Select(selected);
+        await Client.WaitPost(() => clientPrefs.DeleteCharacter(other));
+        await PoolManager.WaitUntil(Server, () => !prefs.GetPreferences(user).Characters.ContainsKey(other), maxTicks: 300);
+        await Save(selected, original);
+    }
+
     /// <summary>A judge's disabler harpoon starts loaded and draws a fresh dart after its interval once emptied.</summary>
     [Test]
     public async Task HarpoonRearmsTest()
@@ -177,7 +284,7 @@ public sealed class WGBenchTest : InteractionTest
         EntityUid gun = default;
         await Server.WaitPost(() =>
         {
-            gun = SEntMan.SpawnEntity("WGBenchHarpoonGun", MapCoordinates.Nullspace);
+            gun = SEntMan.Spawn("WGBenchHarpoonGun", MapCoordinates.Nullspace);
             SEntMan.GetComponent<WGBenchHarpoonComponent>(gun).Interval = System.TimeSpan.FromSeconds(1);
         });
         await RunTicks(1);

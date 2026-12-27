@@ -101,6 +101,15 @@ public sealed partial class WGAvatarBodySystem : EntitySystem
         var dressed = preset.OutfitLayout != null || preset.Outfit != null;
         var body = _spawning.SpawnPlayerMob(Transform(observer).Coordinates, dressed ? null : DefaultJob(profile), look, null);
 
+        // One that breathes no oxygen starts with a tank and a mask, which are no part of the outfit.
+        if (dressed)
+        {
+            foreach (var item in _inventory.GetHandOrInventoryEntities(body).ToList())
+            {
+                Del(item);
+            }
+        }
+
         if (preset.OutfitLayout != null)
             _kit.Restore(body, preset.OutfitLayout);
         else if (preset.Outfit != null)

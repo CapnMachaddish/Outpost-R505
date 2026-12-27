@@ -36,8 +36,8 @@ public sealed class GroundCoverVehicleTest
         {
             GroundCoverTest.LayOpenGround(pair, map.Grid);
             entMan.EnsureComponent<WGGroundWeatherComponent>(map.MapUid);
-            vehicle = entMan.SpawnEntity(Chassis, new EntityCoordinates(map.Grid, VehicleSpot));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, VehicleSpot + new Vector2(1f, 0f)));
+            vehicle = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(map.Grid, VehicleSpot));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, VehicleSpot + new Vector2(1f, 0f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<WGGroundCoverSystem>().SetDepth(map.Grid, Beside, 150);
         });

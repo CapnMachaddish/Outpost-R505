@@ -5,11 +5,10 @@
 # take any of it (WGMoyoRejectionSystem). The deep-core is not grown: it is the patient.
 
 # A macrochondria that has yet to run: its fuel store is empty, so a grinder gets no plasma out of biomass. Name and
-# description are the macrochondria's own.
+# description are the macrochondria's own (Locale/en-US/_WG/Moyo/moyo.ftl).
 - type: entity
   id: WGOrganMoyoMacrochondriaGrown
   parent: WGOrganMoyoMacrochondria
-  suffix: "moyo, grown"
   components:
   # A child's solutions map replaces the parent's, so the organ and food solutions are restated.
   - type: SolutionContainerManager

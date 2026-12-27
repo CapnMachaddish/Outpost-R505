@@ -58,9 +58,9 @@ public sealed partial class WGShipSquatterSystem
         {
             var at = _maps.GridTileToLocal(comp.Ship, grid, _random.Pick(bare));
             if (roll < 0.5f && comp.Litter.Count > 0)
-                comp.Mess.Add(Spawn(_random.Pick(comp.Litter), at.Offset(_random.NextVector2(0.3f))));
+                comp.Mess.Add(SpawnAttachedTo(_random.Pick(comp.Litter), at.Offset(_random.NextVector2(0.3f))));
             else
-                Spawn(comp.Graffiti, at);
+                SpawnAttachedTo(comp.Graffiti, at);
         }
 
         comp.MessCount++;
@@ -70,7 +70,7 @@ public sealed partial class WGShipSquatterSystem
     private bool IsBare(WGShipSquatterComponent comp, MapGridComponent grid, Vector2i tile)
     {
         // Puddles are anchored too, but they are his own and mop off.
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(comp.Ship, grid, tile);
+        var anchored = _maps.GetAnchoredEntities(comp.Ship, grid, tile);
         while (anchored.MoveNext(out var thing))
         {
             if (!HasComp<PuddleComponent>(thing))

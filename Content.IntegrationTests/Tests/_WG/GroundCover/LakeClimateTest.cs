@@ -272,11 +272,11 @@ public sealed class LakeClimateTest
                 foreach (var id in WaterOf(server, biome.Layers))
                 {
                     var entity = proto.Index<EntityPrototype>(id);
-                    var pool = entity.TryGetComponent<SolutionContainerManagerComponent>(out var solutions, factory)
+                    var pool = entity.TryComp<SolutionContainerManagerComponent>(out var solutions, factory)
                         ? solutions.Solutions?.GetValueOrDefault("pool")
                         : null;
                     var water = pool != null && pool.Contents.All(r => r.Reagent.Prototype == "Water");
-                    var freezable = entity.TryGetComponent<WGFreezableWaterComponent>(out var kind, factory);
+                    var freezable = entity.TryComp<WGFreezableWaterComponent>(out var kind, factory);
                     if (water)
                     {
                         Assert.That(freezable, Is.True, $"{surface.ID}'s {id} is water that can't freeze.");
@@ -404,6 +404,39 @@ public sealed class LakeClimateTest
         return found;
     }
 
+    /// <summary>Terrain freezes in place and thaws back to its own type without legacy water entities.</summary>
+    [TestCase("WGLake", "WGLakeIce")]
+    [TestCase("WGPolarLake", "WGPolarLakeIce")]
+    public async Task TerrainLakeChangesPhase(string liquid, string ice)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var tiles = server.ResolveDependency<ITileDefinitionManager>();
+        await server.WaitAssertion(() =>
+        {
+            GroundCoverTest.LayOpenGround(pair, map.Grid);
+            var grid = server.EntMan.GetComponent<MapGridComponent>(map.Grid);
+            maps.SetTile(map.Grid, grid, Centre, new Tile(tiles[liquid].TileId));
+            var cover = server.System<WGGroundCoverSystem>();
+            SetAir(pair, map, Atmospherics.T0C - 8f);
+            cover.UpdateIceChunk(map.Grid, Chunk);
+            Run(server, cover, map.Grid, TimeSpan.FromHours(2));
+            Assert.That(maps.GetTileRef(map.Grid, grid, Centre).Tile.TypeId, Is.EqualTo(tiles[ice].TileId));
+            Assert.That(cover.GetIceChunk(map.Grid, Centre)!.Waters, Is.Empty);
+            Assert.That(cover.BreakTerrainHole(map.Grid, Centre), Is.True);
+            Assert.That(maps.GetTileRef(map.Grid, grid, Centre).Tile.TypeId, Is.EqualTo(tiles[liquid].TileId));
+            Run(server, cover, map.Grid, WGGroundCoverSystem.HoleTime + TimeSpan.FromMinutes(1));
+            Assert.That(maps.GetTileRef(map.Grid, grid, Centre).Tile.TypeId, Is.EqualTo(tiles[ice].TileId));
+
+            SetAir(pair, map, Atmospherics.T0C + 12f);
+            Run(server, cover, map.Grid, TimeSpan.FromHours(3));
+            Assert.That(maps.GetTileRef(map.Grid, grid, Centre).Tile.TypeId, Is.EqualTo(tiles[liquid].TileId));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static Dictionary<Vector2i, EntityUid> LayPond(TestPair pair, EntityUid grid, string lake)
     {
         var entMan = pair.Server.EntMan;
@@ -424,7 +457,7 @@ public sealed class LakeClimateTest
             for (var y = PondMin.Y; y < PondMin.Y + 7; y++)
             {
                 var at = new Vector2i(x, y);
-                waters[at] = entMan.SpawnEntity(lake, new EntityCoordinates(grid, at + new Vector2(0.5f, 0.5f)));
+                waters[at] = entMan.SpawnAttachedTo(lake, new EntityCoordinates(grid, at + new Vector2(0.5f, 0.5f)));
             }
         }
 

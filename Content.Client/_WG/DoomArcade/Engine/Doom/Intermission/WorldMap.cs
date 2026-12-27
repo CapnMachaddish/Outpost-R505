@@ -71,7 +71,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 
 
 
-        public class Point
+        public sealed class Point
         {
             private int x;
             private int y;

@@ -3,18 +3,5 @@
 
 - type: wgAugmentTraitSlots
   id: PrybarProsthetics
+  cybernetic: true
   slots: [ LeftArm, RightArm ]
-
-# The tumor replaces the heart.
-- type: wgAugmentTraitSlots
-  id: WGHemophagia
-  slots: [ Heart ]
-
-- type: wgAugmentTraitSlots
-  id: WGHemophagiaMasquerade
-  slots: [ Heart ]
-
-# The dwarf liver replaces the liver.
-- type: wgAugmentTraitSlots
-  id: LiquorLifeline
-  slots: [ Liver ]

@@ -51,8 +51,8 @@ everyone; Staff: the staff list or better; Locked and Sealed: officers or better
 that mode's response (Warn by default, Hostile in a Sealed zone). Warn is NpcCrew's: a warning, then the fighters
 after 30 seconds, forgotten once the visitor is somewhere they may be, since the crew's one-second sweep asks again.
 There is no escort out yet. The crew take a blow, a shove or a pickpocketing from the Boss (`IsBoss`: the owner,
-officers, and admins as `Welcome` counts them) without a fight, through NpcCrew's `WGCrewForgiveEvent`; CrewBarks has
-them thank him for it. Docking ships are welcome while `DocksWelcome`. The crew's own cards get Staff and
+officers, and admins as `Welcome` counts them) without a fight, through NpcCrew's `WGCrewForgiveEvent`, and never go
+after him (numob's `MobJudgeHostileEvent`); CrewBarks has them thank him for it. Docking ships are welcome while `DocksWelcome`. The crew's own cards get Staff and
 Locked keys, so they walk those zones.
 
 ## Prices and the service log
@@ -62,9 +62,13 @@ commanded ship, decided by the service's grid: the owner and admins pay nothing 
 `AdminsServedFree` are on; otherwise the lowest multiplier among the enabled `PriceRules` that cover the customer
 (everyone, the staff list or better, officers or better, one person, one company) and the service kind applies, or
 the usual price if none does. `Record` writes one `WGShipService` admin log line, linked to the customer, and one
-entry in the grid's round ledger (`WGShipServiceLedgerComponent`, the last 500). Off a commanded ship both do
-nothing, so hooks are safe everywhere. Hooked so far: vending machines (marked lines into
-`VendingMachineSystem.ShipCommand.cs`; the client still shows the usual price), the trader shop (each catalogue line
+entry in the grid's round ledger (`WGShipServiceLedgerComponent`, the last 500). Off a commanded ship `Quote` and
+`Refuses(service, customer, kind)` raise `WGServiceTermsEvent` for other systems' terms (the Contracts module prices by
+standing), and `Record` raises `WGServiceChargedEvent` instead of logging. Hooked so far: vending machines (marked lines
+into `VendingMachineSystem.ShipCommand.cs`; the menu shows each customer's own price: it asks
+`WGVendorTermsSystem` with `WGVendorTermsRequestMessage` whenever it fills, and the answer lists the items that differ
+from the list, quoted through `WgListPrice` and `Quote`, with a line saying why or that the machine refuses them), the
+trader shop (each catalogue line
 quoted, and the basket charged the sum of the lines shown), the drydock (repairs, refits, drift cleaning, bookings, each
 viewer shown their own price; refunds scale with the share paid), the vehicle terminal (sales and repairs, each
 customer sent their own prices), safety deposit boxes and the shipyard consoles (`ShipyardSystem.ShipCommand.cs`; the
@@ -244,6 +248,7 @@ sector, no mass penalty and short timings.
 - [`Content.Server/_WG/ShipCommand/WGOfficerHelmComponent.cs`](WGOfficerHelmComponent.cs)
 - [`Content.Server/_WG/ShipCommand/WGRecoveryPadComponent.cs`](WGRecoveryPadComponent.cs)
 - [`Content.Server/_WG/ShipCommand/WGRecoveryPadSystem.cs`](WGRecoveryPadSystem.cs)
+- [`Content.Server/_WG/ShipCommand/WGServiceTermsEvent.cs`](WGServiceTermsEvent.cs)
 - [`Content.Server/_WG/ShipCommand/WGShipBehaviourSystem.cs`](WGShipBehaviourSystem.cs)
 - [`Content.Server/_WG/ShipCommand/WGShipCommandConsole.cs`](WGShipCommandConsole.cs)
 - [`Content.Server/_WG/ShipCommand/WGShipCommandSystem.Crew.cs`](WGShipCommandSystem.Crew.cs)
@@ -271,6 +276,7 @@ sector, no mass penalty and short timings.
 - [`Content.Server/_WG/ShipCommand/WGShipServiceSystem.cs`](WGShipServiceSystem.cs)
 - [`Content.Server/_WG/ShipCommand/WGShipShieldControlSystem.cs`](WGShipShieldControlSystem.cs)
 - [`Content.Server/_WG/ShipCommand/WGShipZoneCommand.cs`](WGShipZoneCommand.cs)
+- [`Content.Server/_WG/ShipCommand/WGVendorTermsSystem.cs`](WGVendorTermsSystem.cs)
 
 ### Shared
 
@@ -285,9 +291,12 @@ sector, no mass penalty and short timings.
 - [`Content.Shared/_WG/ShipCommand/WGShipPricing.cs`](../../../Content.Shared/_WG/ShipCommand/WGShipPricing.cs)
 - [`Content.Shared/_WG/ShipCommand/WGShipZonesComponent.cs`](../../../Content.Shared/_WG/ShipCommand/WGShipZonesComponent.cs)
 - [`Content.Shared/_WG/ShipCommand/WGStackMergeEvent.cs`](../../../Content.Shared/_WG/ShipCommand/WGStackMergeEvent.cs)
+- [`Content.Shared/_WG/ShipCommand/WGVendorTerms.cs`](../../../Content.Shared/_WG/ShipCommand/WGVendorTerms.cs)
 
 ### Client
 
+- [`Content.Client/_WG/ShipCommand/VendingMachineBoundUserInterface.ShipCommand.cs`](../../../Content.Client/_WG/ShipCommand/VendingMachineBoundUserInterface.ShipCommand.cs)
+- [`Content.Client/_WG/ShipCommand/VendingMachineMenu.ShipCommand.cs`](../../../Content.Client/_WG/ShipCommand/VendingMachineMenu.ShipCommand.cs)
 - [`Content.Client/_WG/ShipCommand/WGRecoveryPadBoundUserInterface.cs`](../../../Content.Client/_WG/ShipCommand/WGRecoveryPadBoundUserInterface.cs)
 - [`Content.Client/_WG/ShipCommand/WGRecoveryPadWindow.cs`](../../../Content.Client/_WG/ShipCommand/WGRecoveryPadWindow.cs)
 - [`Content.Client/_WG/ShipCommand/WGShipCommandClientSystem.cs`](../../../Content.Client/_WG/ShipCommand/WGShipCommandClientSystem.cs)
@@ -327,6 +336,12 @@ sector, no mass penalty and short timings.
 ## Non-modular edits
 
 - [`Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs`](../../../Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs): a commanded ship's price rules
+- [`Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs`](../../../Content.Client/VendingMachines/UI/VendingMachineMenu.xaml.cs)
+  - say why the viewer's prices differ, if they do
+  - the viewer's own price, from their standing or a ship's rules, where it differs
+- [`Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs`](../../../Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs)
+  - partial, for the viewer's own prices in _WG/ShipCommand
+  - ask what the viewer pays here, which may differ from the list
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - players' ship presets
   - one preset per player, vessel design and name

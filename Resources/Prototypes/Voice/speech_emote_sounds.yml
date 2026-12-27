@@ -116,6 +116,8 @@
       collection: DeathGasp
     Belch: # Frontier
       collection: Belch # Frontier
+    Purr: # WOLFGATE(Species)
+      path: /Audio/_RMC14/Voice/Reptilian/lizard_purr.ogg
 
 - type: emoteSounds
   id: FemaleReptilian
@@ -146,6 +148,8 @@
       collection: FemaleDeathGasp
     Belch: # Frontier
       collection: Belch # Frontier
+    Purr: # WOLFGATE(Species)
+      path: /Audio/_RMC14/Voice/Reptilian/lizard_purr.ogg
 
 - type: emoteSounds
   id: MaleSlime

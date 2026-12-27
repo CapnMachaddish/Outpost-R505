@@ -168,7 +168,7 @@ public sealed partial class WGEncounterTest
             Assert.That(scene.Extort.Mark, Is.EqualTo(scene.PlayerShip));
             station = ClampDeck(at + new Vector2(0f, 10f));
             SEntMan.EnsureComponent<StationMemberComponent>(station.Grid);
-            shipDock = SEntMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 2.5f)));
+            shipDock = SEntMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 2.5f)));
         });
         await RunTicks(20);
         await Server.WaitAssertion(() =>

@@ -65,7 +65,7 @@ public sealed partial class WGShipAdminWindow : DefaultWindow
     public readonly WGShipAdminOwnershipTab Ownership = new();
 
     /// <summary>The access tab, for tests.</summary>
-    public readonly WGShipAdminAccessTab Access = new();
+    public new readonly WGShipAdminAccessTab Access = new();
 
     /// <summary>The repair tab, for tests.</summary>
     public readonly WGShipAdminRepairTab Repair = new();

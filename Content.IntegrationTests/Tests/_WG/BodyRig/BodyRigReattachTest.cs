@@ -5,7 +5,10 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Shitmed.Medical.Surgery;
 using Content.Server._WG.BodyRig;
 using Content.Server._WG.Synthetics;
+using Content.Server.Administration.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._Shitmed.Medical.Surgery.Steps.Parts;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared.Body.Components;
@@ -66,8 +69,8 @@ public sealed class BodyRigReattachTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            _surgeon = SEntMan.SpawnEntity("MobHuman", at);
-            _tool = SEntMan.SpawnEntity(Tool, at);
+            _surgeon = SEntMan.SpawnAttachedTo("MobHuman", at);
+            _tool = SEntMan.SpawnAttachedTo(Tool, at);
             Assert.That(_hands.TryPickupAnyHand(_surgeon, _tool, checkActionBlocker: false), Is.True);
         });
     }
@@ -272,6 +275,29 @@ public sealed class BodyRigReattachTest : InteractionTest
         });
     }
 
+    /// <summary>A heal by staff between putting a limb on and sealing it closes the surgery, so it switches the limb on itself.</summary>
+    [Test]
+    public async Task AStaffHealFinishesAHalfDoneReattach()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var rig = Fit(Much());
+            var arm = Limbs.Shows[Find(rig, BodyRigKind.Arm, BodyRigSide.Left, 1)];
+            var off = new BodyPartEnableChangedEvent(false);
+            SEntMan.EventBus.RaiseLocalEvent(arm, ref off);
+            SEntMan.EnsureComponent<BodyPartReattachedComponent>(arm);
+            Assert.That(SEntMan.GetComponent<BodyPartComponent>(arm).Enabled, Is.False, "Precondition: the limb waits for its seal.");
+
+            SEntMan.System<RejuvenateSystem>().PerformRejuvenate(SPlayer);
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<BodyPartReattachedComponent>(arm), Is.False);
+                Assert.That(SEntMan.GetComponent<BodyPartComponent>(arm).Enabled, Is.True);
+                Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Count, Is.EqualTo(4));
+            });
+        });
+    }
+
     [Test]
     public async Task AnotherLimbTakesItsPlace()
     {
@@ -285,7 +311,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             CutOff(arm);
             Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Count, Is.EqualTo(3));
 
-            var other = SEntMan.SpawnEntity(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var other = SEntMan.SpawnAttachedTo(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             PutBack(Torso, other);
             Assert.Multiple(() =>
             {
@@ -349,8 +375,8 @@ public sealed class BodyRigReattachTest : InteractionTest
             CutOff(Limbs.Shows[index]);
             Assert.That(Attached(lost), Is.False);
 
-            PutBack(Torso, SEntMan.SpawnEntity(tail, at));
-            var made = SEntMan.SpawnEntity(segment, at);
+            PutBack(Torso, SEntMan.SpawnAttachedTo(tail, at));
+            var made = SEntMan.SpawnAttachedTo(segment, at);
             PutBack(front, made);
             PutBack(made, lost);
             Assert.Multiple(() =>
@@ -386,7 +412,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             }
 
             // A limb that was never its own takes the first that is free.
-            var other = SEntMan.SpawnEntity("LeftLegIPC", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var other = SEntMan.SpawnAttachedTo("LeftLegIPC", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(limbs.TryFindSocket(SPlayer, (other, SEntMan.GetComponent<BodyPartComponent>(other)), out _, out _), Is.True);
         });
     }
@@ -405,7 +431,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             var slots = Slots();
             CutOff(Limbs.Shows[part]);
 
-            var arm = SEntMan.SpawnEntity(CyberArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var arm = SEntMan.SpawnAttachedTo(CyberArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             PutBack(Torso, arm);
             Assert.Multiple(() =>
             {
@@ -425,7 +451,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             rig.Parts[rig.Parts.FindIndex(p => p.Parent == part && p.Kind == BodyRigKind.Hand)].Kind = BodyRigKind.None;
             Fit(rig);
             CutOff(Limbs.Shows[part]);
-            PutBack(Torso, SEntMan.SpawnEntity(CyberArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
+            PutBack(Torso, SEntMan.SpawnAttachedTo(CyberArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
             Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Count, Is.EqualTo(1));
         });
     }
@@ -441,7 +467,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             CutOff(arm);
             Assert.That(Operate(TreatStump, Torso), Is.True);
 
-            var other = SEntMan.SpawnEntity(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var other = SEntMan.SpawnAttachedTo(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.Multiple(() =>
             {
                 Assert.That(Operate(Reattach, Torso, other), Is.False, "The other side's arm goes on.");
@@ -479,7 +505,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             var part = Find(rig, BodyRigKind.Arm, BodyRigSide.Left);
             CutOff(arm);
             Assert.That(Operate(TreatStump, Torso), Is.True);
-            var other = SEntMan.SpawnEntity(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var other = SEntMan.SpawnAttachedTo(LeftArm, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.Multiple(() =>
             {
                 Assert.That(Operate(AttachLeftArm, Torso, other), Is.True);
@@ -504,7 +530,7 @@ public sealed class BodyRigReattachTest : InteractionTest
             Paint(theirs, StudioBody.Add(theirs, 0, "Front"), BodyRigKind.Segment);
             var theirIndex = StudioBody.Add(theirs, 0, "Other");
             Paint(theirs, theirIndex, BodyRigKind.Tail);
-            var other = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             SEntMan.GetComponent<HumanoidAppearanceComponent>(other).BodyRig = ServerBodyRigSystem.Hash(theirs);
             _server.FitLimbs(other, ServerBodyRigSystem.Hash(theirs), theirs);
             var otherTorso = SEntMan.GetComponent<BodyComponent>(other).RootContainer.ContainedEntity!.Value;

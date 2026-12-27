@@ -41,7 +41,7 @@ public sealed class ApcFaceFreeTest
 
             foreach (var proto in new[] { "APCFrame", "APCConstructed", "APCHyperCapacity" })
             {
-                var apc = entMan.SpawnEntity(proto, map.GridCoords);
+                var apc = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 xforms.SetLocalRotation(apc, Direction.East.ToAngle());
 
                 Assert.Multiple(() =>
@@ -103,9 +103,9 @@ public sealed class ApcFaceFreeTest
 
         await server.WaitAssertion(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<SharedGodmodeSystem>().EnableGodmode(user);
-            rcd = entMan.SpawnEntity("RCD", map.GridCoords);
+            rcd = entMan.SpawnAttachedTo("RCD", map.GridCoords);
             comp = entMan.GetComponent<RCDComponent>(rcd);
             Set(nameof(RCDComponent.ProtoId), RcdApc);
             entMan.System<RCDSystem>().UpdateCachedPrototype(rcd, comp);

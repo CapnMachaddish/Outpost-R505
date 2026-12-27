@@ -25,7 +25,7 @@ public static class WGMappingMapLint
     {
         "WallPlastitaniumIndestructible", "WallPlastitaniumDiagonalIndestructible",
         "PlastititaniumWindowIndestructible", "PlastititaniumWindowDiagonalIndestructible",
-        "ClosetMaintenanceFilledRandom", "ClosetWallMaintenanceFilledRandom",
+        "ClosetMaintenanceFilledRandom", "CabinetWallMaintenanceFilledRandom",
     };
 
     /// <summary>Whether CI refuses a prototype in a map file, a point of interest's or any other.</summary>

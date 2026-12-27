@@ -4,10 +4,14 @@
   name: microwave
   description: It's magic.
   components:
-  - type: Microwave
-    capacity: 10
-    canMicrowaveIdsSafely: false # Frontier: true<false
-    explosionChance: 1 # Frontier: 0.3<1
+  # WOLFGATE(Cooking) START: the microwave cooks hands-on as an oven-only hearth (Cooking module)
+  # - type: Microwave
+  #   capacity: 10
+  #   canMicrowaveIdsSafely: false # Frontier: true<false
+  #   explosionChance: 1 # Frontier: 0.3<1
+  - type: WGHearth
+    hob: false
+  # WOLFGATE END
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -34,8 +38,10 @@
         enum.MicrowaveVisualizerLayers.BaseUnlit:
           True: { visible: true }
           False: { visible: false }
-  - type: ActivatableUI
-    key: enum.MicrowaveUiKey.Key
+  # WOLFGATE(Cooking) START: no microwave screen; it cooks by hand
+  # - type: ActivatableUI
+  #   key: enum.MicrowaveUiKey.Key
+  # WOLFGATE END
   - type: DeviceLinkSink
     ports:
     - On
@@ -44,10 +50,16 @@
     receiveFrequencyId: BasicDevice
   - type: WirelessNetworkConnection
     range: 200
+  # WOLFGATE(Cooking) START: no microwave screen; it cooks by hand, with the hearth window to watch and tend the bake
+  # - type: UserInterface
+  #   interfaces:
+  #     enum.MicrowaveUiKey.Key:
+  #       type: MicrowaveBoundUserInterface
   - type: UserInterface
     interfaces:
-      enum.MicrowaveUiKey.Key:
-        type: MicrowaveBoundUserInterface
+      enum.WGHearthUiKey.Key:
+        type: WGHearthBoundUserInterface
+  # WOLFGATE END
   - type: Physics
   - type: Fixtures
     fixtures:
@@ -113,16 +125,25 @@
       microwave_entity_container: !type:Container
       machine_board: !type:Container
       machine_parts: !type:Container
+      # WOLFGATE(Cooking): the hearth's hob and oven, declared so spawning doesn't add them
+      wg-hob: !type:ContainerSlot
+      wg-oven: !type:Container
   - type: AutomationSlots # Goobstation
     slots:
     - !type:AutomatedContainer
       input: AutomationSlotInput
       output: AutomationSlotInput
-      containerId: microwave_entity_container
-      maxItems: 10 # have to manually keep it in sync with capacity on Microwave at the top
+      # WOLFGATE(Cooking) START: automation feeds the hearth's oven; nothing cooks in the old microwave container
+      # containerId: microwave_entity_container
+      # maxItems: 10 # have to manually keep it in sync with capacity on Microwave at the top
+      containerId: wg-oven
+      maxItems: 4 # WGHearth ovenCapacity
+      # WOLFGATE END
   - type: EmptyOnMachineDeconstruct
     containers:
     - microwave_entity_container
+    # WOLFGATE(Cooking): taken apart, the microwave drops what was in its oven
+    - wg-oven
   - type: GuideHelp
     guides:
     - Chef
@@ -170,11 +191,16 @@
   name: donk co. microwave
   description: So advanced, it can cook donk-pockets in a mere 2.5 seconds!
   components:
-  - type: Microwave
-    cookTimeMultiplier: 0.5
-    capacity: 10
-    canMicrowaveIdsSafely: false
-    explosionChance: 1 # Frontier 0.3<1
+  # WOLFGATE(Cooking) START: a faster oven-only hearth like its parent; it alone bakes its secret recipes
+  # - type: Microwave
+  #   cookTimeMultiplier: 0.5
+  #   capacity: 10
+  #   canMicrowaveIdsSafely: false
+  #   explosionChance: 1 # Frontier 0.3<1
+  - type: WGHearth
+    hob: false
+    heat: 2
+  # WOLFGATE END
   - type: Sprite
     sprite: Structures/Machines/microwave_syndie.rsi
     drawdepth: SmallObjects

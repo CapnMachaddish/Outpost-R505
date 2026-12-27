@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Roles;
 using Content.Shared.StatusIcon;
 using Robust.Client.GameObjects;
@@ -28,6 +29,8 @@ public sealed class WGRoundSetupCrewRow : Button
         var living = WGCrewStatusPolicy.Living(statuses);
         var deployed = WGCrewStatusPolicy.Deployed(statuses);
         var warning = WGCrewStatusPolicy.NeedsJoinWarning(lobby.Started, statuses, lobby.ShipCondition);
+        if (lobby.HostJob == WGShipAiRules.Job)
+            ToolTip += "\n" + Loc.GetString("wg-round-setup-ai-leader");
         if (lobby.Recruiting)
             ToolTip += "\n" + Loc.GetString("wg-round-setup-row-recruiting-tooltip");
         if (lobby.Started)

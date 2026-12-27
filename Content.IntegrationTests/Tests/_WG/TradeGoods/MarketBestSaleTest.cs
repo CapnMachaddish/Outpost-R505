@@ -39,13 +39,13 @@ public sealed class MarketBestSaleTest
 
             EntityUid Holder(string company)
             {
-                var holder = entMan.SpawnEntity(null, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
                 entMan.EnsureComponent<CompanyComponent>(holder).CompanyName = company;
                 return holder;
             }
 
             var lawful = Holder("TSFCivilian");
-            var underground = Holder("WGUnderground");
+            var underground = Holder("PDV");
 
             // A glut at the mall leaves the depot paying most for an ordinary hauled crate.
             market.SetVendorStock(map.Grid.Owner, Fabric, 170);

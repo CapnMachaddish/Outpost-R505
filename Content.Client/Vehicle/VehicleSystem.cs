@@ -31,7 +31,7 @@ public sealed partial class VehicleSystem : SharedVehicleSystem
         }
     }
 
-    private void OnRiderShutdown(EntityUid uid, RiderComponent component, ComponentShutdown args)
+    private void OnRiderShutdown(EntityUid uid, RiderComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // reset the riders eye centering.
         if (TryComp(uid, out EyeComponent? eyeComp))

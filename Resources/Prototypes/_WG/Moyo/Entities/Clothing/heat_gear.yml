@@ -1,0 +1,125 @@
+# Heat gear for the Hot exped tier (50 C), open to every species. Art: the Moyo SS14 art project, approved by Kiki
+# 2026-12-12 (Textures/_WG/Moyo/Clothing/Uniforms/cold_suit.rsi and Neck/cooling_field_emitter.rsi). Names and
+# descriptions: Locale/en-US/_WG/Moyo/moyo.ftl.
+
+# The cold suit: a body glove with coolant lines. Its feed works from the jumpsuit slot: while a Moyo's internals draw
+# on a tank of water vapour it tops up thirst and takes the body's heat out, in open air and under any outer suit. It
+# holds no pressure and leaves the skin's exchange with the air alone, so air hotter than the Hot tier overwhelms it.
+# On any other species it is only clothing: the feed needs a sealed membrane.
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformMoyoColdSuit
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/cold_suit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#4b5a72"
+    - state: icon-2-c3
+      color: "#9aa3b0"
+    - state: icon-3-c2
+      color: "#5ae2ff"
+      shader: unshaded
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left-1-c1
+        color: "#4b5a72"
+      right:
+      - state: inhand-right-1-c1
+        color: "#4b5a72"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/cold_suit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#4b5a72"
+      - state: equipped-INNERCLOTHING-2-c3
+        color: "#9aa3b0"
+      - state: equipped-INNERCLOTHING-3-c2
+        color: "#5ae2ff"
+        shader: unshaded
+  - type: WGGags
+    colors:
+    - "#4b5a72" # fabric
+    - "#5ae2ff" # coolant lines
+    - "#9aa3b0" # fittings
+  - type: WGMoyoWaterFeed
+    slot: jumpsuit
+    insulates: false
+  - type: StaticPrice
+    price: 250
+
+- type: entity
+  id: WGActionToggleMoyoCoolingField
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    event: !type:ToggleActionEvent
+    itemIconStyle: BigAction
+    icon:
+      sprite: _WG/Moyo/Clothing/Neck/cooling_field_emitter.rsi
+      state: icon-2-c2
+    iconColor: "#7fe8ff"
+    useDelay: 1
+
+# The cooling field emitter: a pendant that runs on a small power cell. Switched on it holds off most of the heat the
+# air brings in and takes some of the body's own heat out, enough for the Hot tier and not for Burning
+# (WGMoyoCoolingField). It refuses to form inside a suit that holds pressure or beside a running energy shield.
+- type: entity
+  parent: [ ClothingNeckBase, PowerCellSlotSmallItem, BaseToggleClothing ]
+  id: WGClothingNeckMoyoCoolingField
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Neck/cooling_field_emitter.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#b8c4d6"
+    - state: icon-2-c2
+      color: "#7fe8ff"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Neck/cooling_field_emitter.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK-1-c1
+        color: "#b8c4d6"
+      - state: equipped-NECK-2-c2
+        color: "#7fe8ff"
+  - type: WGGags
+    colors:
+    - "#b8c4d6" # metal
+    - "#7fe8ff" # gem
+    - "#7fe8ff" # field: its shimmer and light
+  - type: Item
+    size: Small
+  - type: ItemToggle
+    onUse: false
+    onActivate: false
+    predictable: false # the field refuses on server-only checks (a sealed suit)
+    soundActivate:
+      path: /Audio/_WG/EnergyShield/field_up.ogg
+      params:
+        volume: -8
+    soundDeactivate:
+      path: /Audio/_WG/EnergyShield/field_down.ogg
+      params:
+        volume: -8
+    soundFailToActivate:
+      path: /Audio/Machines/button.ogg
+      params:
+        variation: 0.250
+  - type: ToggleClothing
+    action: WGActionToggleMoyoCoolingField
+    disableOnUnequip: true
+  - type: Appearance
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 0.8
+    color: "#7fe8ff"
+  - type: PowerCellDraw
+    drawRate: 0.5 # 12 minutes on the small cell it comes with
+  - type: ToggleCellDraw
+  - type: WGMoyoCoolingField
+  - type: StaticPrice
+    price: 400

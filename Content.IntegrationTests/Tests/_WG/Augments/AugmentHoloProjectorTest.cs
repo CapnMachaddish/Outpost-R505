@@ -48,9 +48,9 @@ public sealed class AugmentHoloProjectorTest
             maps.SetTile(grid, grid, new Vector2i(20, 0), plating);
 
             for (var y = -3; y <= 3; y++)
-                entities.SpawnEntity(y == 0 ? "Firelock" : "WallSolid", maps.GridTileToLocal(grid, grid, new Vector2i(2, y)));
+                entities.SpawnAttachedTo(y == 0 ? "Firelock" : "WallSolid", maps.GridTileToLocal(grid, grid, new Vector2i(2, y)));
 
-            body = entities.SpawnEntity("MobHuman", maps.GridTileToLocal(grid, grid, Vector2i.Zero));
+            body = entities.SpawnAttachedTo("MobHuman", maps.GridTileToLocal(grid, grid, Vector2i.Zero));
             entities.RemoveComponent<BarotraumaComponent>(body);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(body,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugmentImplants(["WGAugmentHoloProjector"]));

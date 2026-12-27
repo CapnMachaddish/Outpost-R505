@@ -39,7 +39,7 @@ public sealed class VehicleSeatPrototypeTest
             {
                 foreach (var id in seatIds)
                 {
-                    var seat = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 1.5f, 1.5f));
+                    var seat = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 1.5f, 1.5f));
                     Assert.That(ui.HasUi(seat, VehicleWeaponsUiKey.Key), $"{id}: a weapons seat needs the VehicleWeaponsUiKey.Key interface.");
                     entMan.DeleteEntity(seat);
                 }

@@ -127,7 +127,7 @@ namespace Content.IntegrationTests.Tests
 
             async Task WaitForEvent()
             {
-                var timeout = Task.Delay(TimeSpan.FromSeconds(10));
+                var timeout = Task.Delay(TimeSpan.FromSeconds(30)); // WOLFGATE(Testing): a busy CI runner can stall past 10 s
                 var currentCount = Thread.VolatileRead(ref sys.RoundCount);
                 while (currentCount == Thread.VolatileRead(ref sys.RoundCount) && !timeout.IsCompleted)
                 {

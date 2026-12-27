@@ -7933,7 +7933,7 @@ entities:
     - type: Transform
       pos: 11.5,24.5
       parent: 1
-- proto: Cartridge9x19mmPlasteelAP
+- proto: Cartridge9x19mmFMJ
   entities:
   - uid: 1140
     components:
@@ -8775,7 +8775,7 @@ entities:
     - type: Transform
       pos: 3.5,36.5
       parent: 1
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 1285
     components:
@@ -17526,18 +17526,6 @@ entities:
       parent: 1
     - type: DeltaPressure
       gridUid: 1
-- proto: ResearchAndDevelopmentServer
-  entities:
-  - uid: 2568
-    components:
-    - type: Transform
-      pos: 2.5,19.5
-      parent: 1
-  - uid: 2569
-    components:
-    - type: Transform
-      pos: -7.5,47.5
-      parent: 1
 - proto: ResearchDisk10000
   entities:
   - uid: 2570
@@ -22670,6 +22658,18 @@ entities:
     components:
     - type: Transform
       pos: 9.27152,20.895964
+      parent: 1
+- proto: WGResearchServerBolted
+  entities:
+  - uid: 3462
+    components:
+    - type: Transform
+      pos: 2.5,19.5
+      parent: 1
+  - uid: 3463
+    components:
+    - type: Transform
+      pos: -7.5,47.5
       parent: 1
 - proto: WindoorSecure
   entities:

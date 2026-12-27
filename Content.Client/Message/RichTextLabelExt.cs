@@ -1,3 +1,4 @@
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 
@@ -15,7 +16,7 @@ public static class RichTextLabelExt
      /// </remarks>
     public static RichTextLabel SetMarkup(this RichTextLabel label, string markup)
     {
-        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup));
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow(markup).DropStrayClosings()); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
         return label;
     }
 
@@ -25,7 +26,7 @@ public static class RichTextLabelExt
      /// </summary>
     public static RichTextLabel SetMarkupPermissive(this RichTextLabel label, string markup)
     {
-        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup));
+        label.SetMessage(FormattedMessage.FromMarkupPermissive(markup).DropStrayClosings()); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
         return label;
     }
 }

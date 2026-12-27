@@ -23,6 +23,7 @@
     NaniteApplicator: 4294967295 # Mono
     AirGrenade: 4294967295 #Mono
     ConstructionBag: 4294967295 # Mono
+    WGComponentBag: 4294967295 # WOLFGATE(TradeGoods): the component bag is sold beside the construction bag (#33)
     ClothingHeadHatCone: 10
   contrabandInventory: # For consistency
     CowToolboxFilled: 1

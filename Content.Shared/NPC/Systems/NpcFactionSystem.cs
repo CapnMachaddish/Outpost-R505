@@ -40,7 +40,6 @@ public sealed partial class NpcFactionSystem : EntitySystem
     private void OnFactionStartup(Entity<NpcFactionMemberComponent> ent, ref ComponentStartup args)
     {
         RefreshFactions(ent);
-        WgMemberStarted(ent); // WOLFGATE(Performance): searches see it before everyone is filed again
     }
 
     /// <summary>
@@ -69,6 +68,11 @@ public sealed partial class NpcFactionSystem : EntitySystem
         {
             ent.Comp.HostileFactions.UnionWith(ent.Comp.AddHostileFactions);
         }
+
+        // WOLFGATE(Numob): lets numob pick a mob's family again when its factions change
+        var changed = new Content.Shared._WG.Numob.NpcFactionsChangedEvent();
+        RaiseLocalEvent(ent, ref changed);
+        WgMemberStarted(ent); // WOLFGATE(Performance): searches see a new or changed member before everyone is filed again
     }
 
     /// <summary>
@@ -117,6 +121,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -139,6 +145,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -160,6 +168,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     /// <summary>
@@ -174,6 +184,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
         if (dirty)
             RefreshFactions((ent, ent.Comp));
+        else
+            WgFactionsChanged((ent, ent.Comp)); // WOLFGATE(Performance): searches keep what they read of a member's factions
     }
 
     public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)
@@ -214,7 +226,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
         _wgNearbyScratch.Clear();
         // With no hostile factions nobody found could be hostile, so there is nothing to look for.
         if (hostileFactions.Count > 0)
-            WgGetNearbyMembers(ent.Owner, range, _wgNearbyScratch);
+            WgGetNearbyMembers(ent.Owner, range, _wgNearbyScratch, hostileFactions);
         foreach (var other in _wgNearbyScratch)
         {
             if (other.Owner == ent.Owner)
@@ -236,7 +248,8 @@ public sealed partial class NpcFactionSystem : EntitySystem
             result.Add(other.Owner);
         }
 
-        _wgNearbyScratch.Clear();
+        // A grid-wide search fills it far past a sense pass's, so it is trimmed or every later clear wipes that size.
+        Content.Shared._WG.Performance.WGCollectionExtensions.ClearAndTrim(_wgNearbyScratch);
 
         if (!hasException)
             return;

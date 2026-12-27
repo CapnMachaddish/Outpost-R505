@@ -167,8 +167,8 @@ public sealed class CavernFlightTest
             entMan.GetComponent<WGPlanetLayerComponent>(world.Cavern).Gravity = 1f;
             entMan.GetComponent<WGPlanetLayerComponent>(world.Ground).Gravity = 1f;
 
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(world.Cavern, TileCentre(index)));
-            pack = entMan.SpawnEntity(Pack, new EntityCoordinates(world.Cavern, TileCentre(index)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(world.Cavern, TileCentre(index)));
+            pack = entMan.SpawnAttachedTo(Pack, new EntityCoordinates(world.Cavern, TileCentre(index)));
             worn = server.System<InventorySystem>().TryEquip(mob, pack, "back", force: true);
         });
         await server.WaitRunTicks(pair.SecondsToTicks(1f));

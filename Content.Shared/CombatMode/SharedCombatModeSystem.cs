@@ -14,6 +14,7 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
     [Dependency] private   SharedActionsSystem _actionsSystem = default!;
     [Dependency] private   SharedPopupSystem _popup = default!;
     [Dependency] private   SharedMindSystem  _mind = default!;
+    [Dependency] private   Content.Shared._WG.LazyActions.SharedWGLazyActionsSystem _wgLazyActions = default!; // WOLFGATE(LazyActions)
 
     public override void Initialize()
     {
@@ -26,11 +27,14 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
 
     private void OnMapInit(EntityUid uid, CombatModeComponent component, MapInitEvent args)
     {
+        if (_wgLazyActions.TryLeave(uid)) // WOLFGATE(LazyActions): a body gets its actions with its player
+            return;
+
         _actionsSystem.AddAction(uid, ref component.CombatToggleActionEntity, component.CombatToggleAction);
         Dirty(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, CombatModeComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, CombatModeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _actionsSystem.RemoveAction(uid, component.CombatToggleActionEntity);
 

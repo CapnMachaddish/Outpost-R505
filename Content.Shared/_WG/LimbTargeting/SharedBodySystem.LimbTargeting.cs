@@ -8,6 +8,12 @@ namespace Content.Shared.Body.Systems;
 // The status dolls have one picture per zone: where several limbs share one it shows the worst of those attached.
 public partial class SharedBodySystem
 {
+    /// <summary>Whether hits on a body land on its limbs. Having a target to aim at isn't enough: a cyborg only aims.</summary>
+    public bool TakesLimbHits(EntityUid body)
+    {
+        return _queryTargeting.TryComp(body, out var targeting) && targeting.TakesLimbHits;
+    }
+
     /// <summary>Replaces the status of every zone that holds limbs of a custom body with the worst of them.</summary>
     public void WgShareZones(EntityUid body, Dictionary<TargetBodyPart, TargetIntegrity> status, EntityUid? lost = null)
     {

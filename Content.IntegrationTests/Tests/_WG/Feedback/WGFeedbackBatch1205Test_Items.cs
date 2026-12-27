@@ -83,7 +83,7 @@ public sealed class WGFeedbackBatch1205ItemsTest
             Assert.That(server.ProtoMan.Index<EntityPrototype>("SpawnLootTechDiskPrinter")
                 .TryGetComponent<RandomSpawnerComponent>(out var spawner, server.EntMan.ComponentFactory)
                 && spawner.DeleteSpawnerAfterSpawn, Is.True);
-            marker = server.EntMan.SpawnEntity("SpawnLootTechDiskPrinter", map.GridCoords);
+            marker = server.EntMan.SpawnAttachedTo("SpawnLootTechDiskPrinter", map.GridCoords);
         });
         await server.WaitRunTicks(2);
 
@@ -106,12 +106,12 @@ public sealed class WGFeedbackBatch1205ItemsTest
         EntityUid plate = default;
         await server.WaitAssertion(() =>
         {
-            plate = em.SpawnEntity("ArmorPlateEconomy3", map.GridCoords);
+            plate = em.SpawnAttachedTo("ArmorPlateEconomy3", map.GridCoords);
             var doAfter = server.System<SharedDoAfterSystem>();
             for (var i = 0; i < 2; i++)
             {
-                var user = em.SpawnEntity("MobHuman", map.GridCoords);
-                var knife = em.SpawnEntity("KitchenKnife", map.GridCoords);
+                var user = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var knife = em.SpawnAttachedTo("KitchenKnife", map.GridCoords);
                 Assert.That(doAfter.TryStartDoAfter(
                     new DoAfterArgs(em, user, 0.5f, new SharpDoAfterEvent(), knife, target: plate, used: knife)), Is.True);
             }
@@ -147,12 +147,12 @@ public sealed class WGFeedbackBatch1205ItemsTest
         await server.WaitAssertion(() =>
         {
             // A tile off: spawned inside the static magnet, physics pushes the borg out and breaks the do-after on move.
-            var borg = em.SpawnEntity("BorgChassisSelectable", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            var borg = em.SpawnAttachedTo("BorgChassisSelectable", map.GridCoords.Offset(new Vector2(1f, 0f)));
             // The bare test chassis (no brain, no cell) loses its interaction checks between ticks, so the dump runs
             // instantly here; it must still start, which before #1790 it didn't for a user with no hands.
             server.System<TagSystem>().AddTag(borg, "InstantDoAfters");
-            var magnet = em.SpawnEntity("MachineOreMagnet", map.GridCoords);
-            var ore = em.SpawnEntity("SteelOre1", map.GridCoords);
+            var magnet = em.SpawnAttachedTo("MachineOreMagnet", map.GridCoords);
+            var ore = em.SpawnAttachedTo("SteelOre1", map.GridCoords);
             Assert.That(em.GetComponent<HandsComponent>(borg).Count, Is.Zero);
             Assert.That(server.System<SharedStorageSystem>().Insert(magnet, ore, out _, playSound: false), Is.True);
 
@@ -180,8 +180,8 @@ public sealed class WGFeedbackBatch1205ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = em.SpawnEntity("MobHuman", map.GridCoords);
-            var flare = em.SpawnEntity("Flare", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var flare = em.SpawnAttachedTo("Flare", map.GridCoords.Offset(new Vector2(1f, 0f)));
             var before = shadekin.GetLightExposure(mob);
 
             Assert.That(server.System<ExpendableLightSystem>()
@@ -204,11 +204,11 @@ public sealed class WGFeedbackBatch1205ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var box = em.SpawnEntity("SafetyDepositBoxLarge", map.GridCoords);
+            var box = em.SpawnAttachedTo("SafetyDepositBoxLarge", map.GridCoords);
             var allowList = em.GetComponent<SafetyDepositAllowListComponent>(box);
             var system = server.System<SafetyDepositAllowListSystem>();
 
-            bool Refused(string id) => system.IsRefused((box, allowList), em.SpawnEntity(id, map.GridCoords));
+            bool Refused(string id) => system.IsRefused((box, allowList), em.SpawnAttachedTo(id, map.GridCoords));
 
             Assert.Multiple(() =>
             {
@@ -248,10 +248,10 @@ public sealed class WGFeedbackBatch1205ItemsTest
             {
                 foreach (var kitId in new[] { "Medkit", "MedkitCombat" })
                 {
-                    var kit = em.SpawnEntity(kitId, map.GridCoords);
-                    Assert.That(storage.CanInsert(kit, em.SpawnEntity("Scalpel", map.GridCoords), out _), Is.True,
+                    var kit = em.SpawnAttachedTo(kitId, map.GridCoords);
+                    Assert.That(storage.CanInsert(kit, em.SpawnAttachedTo("Scalpel", map.GridCoords), out _), Is.True,
                         $"a scalpel doesn't go in a {kitId}.");
-                    Assert.That(storage.CanInsert(kit, em.SpawnEntity("KitchenKnife", map.GridCoords), out _), Is.False,
+                    Assert.That(storage.CanInsert(kit, em.SpawnAttachedTo("KitchenKnife", map.GridCoords), out _), Is.False,
                         $"a kitchen knife goes in a {kitId}.");
                 }
             });
@@ -271,8 +271,8 @@ public sealed class WGFeedbackBatch1205ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var press = em.SpawnEntity("IndustrialPressEconomyElectronics", map.GridCoords);
-            var part = em.SpawnEntity("MatterBinEconomy1", map.GridCoords);
+            var press = em.SpawnAttachedTo("IndustrialPressEconomyElectronics", map.GridCoords);
+            var part = em.SpawnAttachedTo("MatterBinEconomy1", map.GridCoords);
             var slots = em.GetComponent<AutomationSlotsComponent>(press).Slots;
 
             Assert.That(slots.OfType<AutomatedMaterialStorage>().Any(), Is.True, "the press lost its material input.");
@@ -300,7 +300,7 @@ public sealed class WGFeedbackBatch1205ItemsTest
         NetEntity net = default;
         await server.WaitPost(() =>
         {
-            barricade = em.SpawnEntity("CMBarricadeMetal", map.GridCoords);
+            barricade = em.SpawnAttachedTo("CMBarricadeMetal", map.GridCoords);
             net = em.GetNetEntity(barricade);
         });
         await pair.RunTicksSync(10);

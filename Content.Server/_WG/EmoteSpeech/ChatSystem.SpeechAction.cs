@@ -25,6 +25,8 @@ public sealed partial class ChatSystem
             return;
 
         // The action is seen rather than heard, so it is never garbled or accented; the words are.
+        var typed = message.Trim();
+        WgStyleFrom(source, typed, (typed.StartsWith(WGSpeechAction.Marker) ? typed.IndexOf(WGSpeechAction.Marker, 1) : typed.IndexOf(WGSpeechAction.Marker)) + 1);
         message = WGSpeechAction.Capitalize(speech);
         _wgSpeechAction = (source, $"[italic]{WgSafeSpeech(action, italic: true)}[/italic]");
 

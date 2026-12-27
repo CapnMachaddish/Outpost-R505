@@ -76,7 +76,7 @@ public sealed partial class FaunaBlastSystem : EntitySystem
         };
 
         if (telegraph != null)
-            Spawn(telegraph, Transform(ent).Coordinates);
+            SpawnAttachedTo(telegraph, Transform(ent).Coordinates);
 
         switch (comp.Shape)
         {
@@ -159,7 +159,7 @@ public sealed partial class FaunaBlastSystem : EntitySystem
                     || _turf.IsTileBlocked(grid, tile, CollisionGroup.Impassable, gridComp))
                     continue;
 
-                Spawn(comp.Effect, _map.GridTileToLocal(grid, gridComp, tile));
+                SpawnAttachedTo(comp.Effect, _map.GridTileToLocal(grid, gridComp, tile));
             }
 
             if (comp.Pending.Count == 0)

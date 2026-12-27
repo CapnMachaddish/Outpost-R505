@@ -58,7 +58,7 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(pool.Floor.Grid.Owner))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) centre + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) centre + new Vector2(0.5f))));
                 }
             }
 
@@ -74,7 +74,7 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(pool.Floor.Grid.Owner))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) near + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(pool.Floor.Grid.Owner, (Vector2) near + new Vector2(0.5f))));
                 }
             }
         }

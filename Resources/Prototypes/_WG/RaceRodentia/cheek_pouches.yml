@@ -1,0 +1,107 @@
+- type: entity
+  id: WGActionCheekPouches
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: Mobs/Animals/mouse.rsi
+      state: icon-0
+    event: !type:WGCheeksActionEvent
+
+# The room in a Rodentia's cheeks. It sits inside the body, out of anyone's reach but the action's and a search's.
+- type: entity
+  id: WGRodentiaCheekPouch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Storage
+    clickInsert: false
+    openOnActivate: false
+    grid:
+    - 0,0,1,1
+    maxItemSize: Small
+    # The rest of what is refused is on WGCheekPouch, which also looks inside things. The client knows only this much.
+    blacklist:
+      components:
+      - MindContainer
+      - MobState
+      - Gun
+      - IdCard
+      - Storage
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: [ ]
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: WGCheekPouch
+    blacklist:
+      components:
+      # Weapons and what goes in them
+      - Sharp
+      - Gun
+      - BallisticAmmoProvider
+      - Ammo
+      - CartridgeAmmo
+      - Projectile
+      - EmbeddableProjectile
+      - Flash
+      - Stunbaton
+      - StunProvider
+      - EnergySword
+      # Things that go off, or burn
+      - Explosive
+      - OnUseTimerTrigger
+      - LandMine
+      - ChemicalPayload
+      - SmokeOnTrigger
+      - FlashOnTrigger
+      - ExpendableLight
+      - IgnitionSource
+      # Medicine, and vessels that would spill
+      - Healing
+      - Hypospray
+      - Injector
+      - Implanter
+      - Pill
+      - SurgeryTool
+      - WolfmedKitItem
+      - Tourniquet
+      - WolfmedTourniquet
+      - WolfmedMakeshiftTourniquet
+      - WolfmedServoKit
+      - FitsInDispenser
+      - Drink
+      # Ways out of a cell, or to call for one
+      - Tool
+      - ToolTileCompatible
+      - NetworkConfigurator
+      - Emag
+      - DoorRemote
+      - Signaller
+      - HandTeleporter
+      - RandomTeleportOnUse
+      - Uplink
+      - Headset
+      - RadioMicrophone
+      - Handcuff
+      # What is in these is nobody's business, and a refusal would give it away
+      - Storage
+      - SecretStash
+      # Valuables, papers of identity, what a thief is sent for, and parts of people
+      - NukeDisk
+      - Nuke
+      - StealTarget
+      - Access
+      - IdCard
+      - Pda
+      - Cash
+      - Currency
+      - EncryptionKey
+      - ShuttleDeed
+      - ShipyardVoucher
+      - BodyPart
+      - Organ

@@ -129,7 +129,7 @@ public sealed partial class WGFleshPustuleSystem : EntitySystem
         var coordinates = Transform(ent).Coordinates;
         for (var i = 0; hasCapacity && i < TicksPerBurst; i++)
         {
-            var tick = Spawn(TickPrototype, coordinates);
+            var tick = SpawnAttachedTo(TickPrototype, coordinates);
             EnsureComp<WGFleshPustuleSpawnedTickComponent>(tick).Ground = ground;
             _ticks[tick] = ground;
         }
@@ -177,7 +177,7 @@ public sealed partial class WGFleshPustuleSystem : EntitySystem
             return false;
         }
 
-        Spawn(pustulePrototype ?? PustulePrototype, center);
+        SpawnAttachedTo(pustulePrototype ?? PustulePrototype, center);
         return true;
     }
 

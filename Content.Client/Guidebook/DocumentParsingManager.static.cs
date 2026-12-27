@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Guidebook.Controls;
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
 using Pidgin;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -83,7 +84,7 @@ public sealed partial class DocumentParsingManager
                     }
 
                     msg.Pop();
-                    rt.SetMessage(msg, tagsAllowed: null);
+                    rt.SetMessage(msg.DropStrayClosings(), tagsAllowed: null); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
                     return rt;
                 },
                 TextParser)

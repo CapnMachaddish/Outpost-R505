@@ -43,6 +43,7 @@ xeno-vacuum-suction-succeed-popup = You suction the {$ent}!
 xeno-vacuum-suction-fail-no-tank-popup = You do not have a tank attached!
 xeno-vacuum-suction-fail-invalid-entity-popup = You cannot suction {$ent}!
 xeno-vacuum-suction-fail-tank-full-popup = Your tank is full!
+xeno-vacuum-suction-fail-alive-popup = {CAPITALIZE(THE($ent))} is still alive!
 
 ## Floors
 

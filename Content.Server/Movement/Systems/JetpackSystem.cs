@@ -64,7 +64,7 @@ public sealed partial class JetpackSystem : SharedJetpackSystem
     /// <summary>
     /// Removes radar blip from jetpacks when they are deactivated - Mono
     /// </summary>
-    private void OnJetpackDeactivated(EntityUid uid, ActiveJetpackComponent component, ComponentShutdown args)
+    private void OnJetpackDeactivated(EntityUid uid, ActiveJetpackComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         RemComp<RadarBlipComponent>(uid);
     }

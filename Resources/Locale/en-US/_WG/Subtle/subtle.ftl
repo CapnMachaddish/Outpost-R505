@@ -25,13 +25,13 @@ wg-subtle-note = Only the people you pick see this. Someone you name has to be i
 wg-subtle-note-ghosts = Everyone next to you sees this, and ghosts do too. Pick an AGS to hide it from ghosts.
 
 ## keybind
-ui-options-function-wg-open-subtle = Write a subtle emote
-ui-options-function-wg-open-ags = Write an AGS emote (hidden from ghosts)
+ui-options-function-wg-open-subtle = Write a Subtle Emote
+ui-options-function-wg-open-ags = Write an AGS Emote (Hidden from Ghosts)
 
 # WOLFGATE(ChatFormatting): unescaped message for emphasis BBCode
 wg-subtle-wrap-message = [italic][color=#c9a9d6]{ PROPER($entity) ->
-    *[false] The {$entityName} {$message}[/color][/italic]
-     [true] {CAPITALIZE($entityName)} {$message}[/color][/italic]
+    *[false] The [bolditalic]{$entityName}[/bolditalic] {$message}[/color][/italic]
+     [true] [bolditalic][Name]{CAPITALIZE($entityName)}[/Name][/bolditalic] {$message}[/color][/italic]
     }
 
 ## chat channel
@@ -53,8 +53,8 @@ cmd-subtler-help = Usage: {$command} <near|tile|entity id> <action>
 
 # An AGS reads in its own colour, so it's never mistaken for a Subtle that ghosts see.
 wg-ags-wrap-message = [italic][color=#e3a3c7]{ PROPER($entity) ->
-    *[false] The {$entityName} {$message}[/color][/italic]
-     [true] {CAPITALIZE($entityName)} {$message}[/color][/italic]
+    *[false] The [bolditalic]{$entityName}[/bolditalic] {$message}[/color][/italic]
+     [true] [bolditalic][Name]{CAPITALIZE($entityName)}[/Name][/bolditalic] {$message}[/color][/italic]
     }
 
 ## subtle LOOC

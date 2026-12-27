@@ -33,7 +33,7 @@ public sealed class WGFeedbackBatch1104Test
                 var ids = new List<string>();
                 foreach (var module in type.DefaultModules)
                 {
-                    if (protoMan.Index(module).TryGetComponent<ItemBorgModuleComponent>(out var item, entMan.ComponentFactory))
+                    if (protoMan.Index(module).TryComp<ItemBorgModuleComponent>(out var item, entMan.ComponentFactory))
                         ids.Add(item.ModuleId);
                 }
 
@@ -41,13 +41,13 @@ public sealed class WGFeedbackBatch1104Test
             }
 
             var borgs = server.System<BorgSystem>();
-            var borg = entMan.SpawnEntity("TSFBorgChassisAssault", map.GridCoords);
-            var advanced = entMan.SpawnEntity("BorgModuleTSFAdvancedWeapon", map.GridCoords);
+            var borg = entMan.SpawnAttachedTo("TSFBorgChassisAssault", map.GridCoords);
+            var advanced = entMan.SpawnAttachedTo("BorgModuleTSFAdvancedWeapon", map.GridCoords);
             var chassis = entMan.GetComponent<BorgChassisComponent>(borg);
             Assert.That(chassis.ModuleContainer.ContainedEntities, Has.Count.GreaterThanOrEqualTo(2), "The assault borg didn't get its stock modules.");
             Assert.That(borgs.CanInsertModule(borg, advanced, chassis), Is.True, "The advanced weapon module was refused.");
 
-            var again = entMan.SpawnEntity("BorgModuleTSFStandardWeapon", map.GridCoords);
+            var again = entMan.SpawnAttachedTo("BorgModuleTSFStandardWeapon", map.GridCoords);
             Assert.That(borgs.CanInsertModule(borg, again, chassis), Is.False, "A second copy of a stock weapon module got in.");
         });
 

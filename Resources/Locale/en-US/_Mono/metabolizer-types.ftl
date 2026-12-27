@@ -1,3 +1,3 @@
 metabolizer-type-chimera = Chimera
-metabolizer-type-hydrakin = Hydrakin
+# WOLFGATE: dropped a removed species
 metabolizer-type-ias = Internal Air System

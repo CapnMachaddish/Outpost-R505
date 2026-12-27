@@ -67,12 +67,12 @@ public sealed partial class ShipShieldsSystem
     }
 
     /// <summary>
-    /// Whether a ship's crew can start a vent: it holds heat, isn't venting, no outpost generator rules its hull and
-    /// its generator isn't waiting out an overload.
+    /// Whether a ship's crew can start a vent: it holds heat, isn't venting, no outpost generator rules its hull, its
+    /// generator isn't waiting out an overload and none of its modules rules a vent out.
     /// </summary>
     public bool CanWolfgateVent(EntityUid grid)
     {
-        if (TerminatingOrDeleted(grid) || !HasComp<MapGridComponent>(grid))
+        if (TerminatingOrDeleted(grid) || !HasComp<MapGridComponent>(grid) || _wgTuning.Get(grid).NoVent)
             return false;
         var generator = SyncWolfgateShipHeat(grid);
         return TryComp<WGShipHeatComponent>(grid, out var hull) && !hull.Venting && hull.Heat > 0f &&
@@ -165,7 +165,7 @@ public sealed partial class ShipShieldsSystem
         hull.Plumes.Clear();
         if (hull.VentEffect is null || !TryComp<MapGridComponent>(grid, out var map))
             return;
-        var tiles = _wgShieldMap.GetAllTilesEnumerator(grid, map);
+        var tiles = _wgShieldMap.GetAllTiles(grid, map);
         while (tiles.MoveNext(out var tile))
         {
             var centre = (Vector2) tile.Value.GridIndices * map.TileSize + new Vector2(map.TileSize / 2f);
@@ -190,20 +190,28 @@ public sealed partial class ShipShieldsSystem
                 _wgVentGone.Add(grid);
                 continue;
             }
-            if (now < hull.NextPlume || hull.VentEffect is not { } effect || hull.Plumes.Count == 0)
+            if (now < hull.NextPlume)
                 continue;
             hull.NextPlume = now + PlumeSpacing;
-            for (var i = Math.Clamp(hull.Plumes.Count / 8, 2, MaxPlumes); i > 0; i--)
-            {
-                var (position, facing) = _wgShieldRandom.Pick(hull.Plumes);
-                // Slid along the hull's edge so the plumes don't line up with the tiles.
-                var slide = facing.RotateVec(new Vector2(_wgShieldRandom.NextFloat(-0.4f, 0.4f), 0f));
-                SpawnAttachedTo(effect, new EntityCoordinates(grid, position + slide), rotation: facing);
-            }
+            SpawnWolfgatePlumes(grid, hull);
         }
         foreach (var grid in _wgVentGone)
             _wgVenting.Remove(grid);
         _wgVentGone.Clear();
+    }
+
+    /// <summary>Spawns a few plumes at random places along a hull's edge, found by <see cref="FindWolfgatePlumes"/>.</summary>
+    private void SpawnWolfgatePlumes(EntityUid grid, WGShipHeatComponent hull)
+    {
+        if (hull.VentEffect is not { } effect || hull.Plumes.Count == 0)
+            return;
+        for (var i = Math.Clamp(hull.Plumes.Count / 8, 2, MaxPlumes); i > 0; i--)
+        {
+            var (position, facing) = _wgShieldRandom.Pick(hull.Plumes);
+            // Slid along the hull's edge so the plumes don't line up with the tiles.
+            var slide = facing.RotateVec(new Vector2(_wgShieldRandom.NextFloat(-0.4f, 0.4f), 0f));
+            SpawnAttachedTo(effect, new EntityCoordinates(grid, position + slide), rotation: facing);
+        }
     }
 
     /// <summary>Has every ship an NPC is flying vent when its crew would: hot and left alone, or with nothing to fight.</summary>

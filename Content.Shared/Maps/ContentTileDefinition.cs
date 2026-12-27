@@ -47,6 +47,11 @@ namespace Content.Shared.Maps
         [DataField("baseTurf")]
         public string BaseTurf { get; private set; } = string.Empty;
 
+        // WOLFGATE START: brass floors go on ordinary plating as well as brass plating
+        /// <summary>A second tile this one can be laid on. It still comes up as <see cref="BaseTurf"/>.</summary>
+        [DataField] public string? WgAlsoOnTurf { get; private set; }
+        // WOLFGATE END
+
         [DataField]
         public PrototypeFlags<ToolQualityPrototype> DeconstructTools { get; set; } = new();
 

@@ -28,6 +28,13 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> EmpBodyDamage =
         CVarDef.Create("wolfmed.emp_body_damage", 120f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Seconds after an EMP hurts a body's machine parts and cyberware before another one can, so a burst of EMP
+    /// rounds counts as one. Later pulses still switch cybernetics off. Zero lets every pulse hurt.
+    /// </summary>
+    public static readonly CVarDef<float> EmpBodyInterval =
+        CVarDef.Create("wolfmed.emp_body_interval", 5f, CVar.SERVERONLY);
+
     /// <summary>Health an EMP takes from each cybernetic organ in a body (25 is a whole organ). Zero turns it off.</summary>
     public static readonly CVarDef<float> EmpCyberOrganDamage =
         CVarDef.Create("wolfmed.emp_cyber_organ_damage", 5f, CVar.SERVERONLY);
@@ -166,6 +173,14 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> PainSpreadFalloff =
         CVarDef.Create("wolfmed.pain_spread_falloff", 1f, CVar.SERVER | CVar.REPLICATED);
 
+    /// <summary>Weighted wound severity causing persistent incapacitation. Zero disables it.</summary>
+    public static readonly CVarDef<float> TraumaThreshold =
+        CVarDef.Create("wolfmed.trauma_threshold", 180f, CVar.SERVERONLY);
+
+    /// <summary>Fraction of the threshold below which treatment restores consciousness.</summary>
+    public static readonly CVarDef<float> TraumaRecovery =
+        CVarDef.Create("wolfmed.trauma_recovery", 0.7f, CVar.SERVERONLY);
+
     /// <summary>Blood volume fraction at or below which a body goes Downed.</summary>
     public static readonly CVarDef<float> ConsciousnessBloodDown =
         CVarDef.Create("wolfmed.consc_blood_down", 0.5f, CVar.SERVERONLY);
@@ -219,7 +234,7 @@ public sealed class WolfmedCVars
     /// A pulled heart and an electrocution always collapse at once.
     /// </summary>
     public static readonly CVarDef<float> ArrestCollapseSeconds =
-        CVarDef.Create("wolfmed.arrest_collapse_seconds", 45f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.arrest_collapse_seconds", 20f, CVar.SERVERONLY);
 
     /// <summary>
     /// Seconds of a stopped heart that drain brain oxygenation from full to nothing. 180 since playtest 5 ("cardiac
@@ -518,17 +533,11 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> BloodBandPale =
         CVarDef.Create("wolfmed.blood_band_pale", 0.8f, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>
-    /// Seconds a pain faint lasts. A hard maximum: damage taken during the faint never extends it (M1a, plan
-    /// §3.1).
-    /// </summary>
+    /// <summary>Base faint duration. A fresh rise can extend this once by five seconds.</summary>
     public static readonly CVarDef<float> PainFaintSeconds =
         CVarDef.Create("wolfmed.pain_faint_seconds", 20f, CVar.SERVERONLY);
 
-    /// <summary>
-    /// Seconds a mechanical body's pain faint lasts: a sensor-overload reboot (OD9 b). Shorter than the organic faint
-    /// because no painkiller reaches a chassis to end it early.
-    /// </summary>
+    /// <summary>Base reboot time before damage and repeat overload penalties.</summary>
     public static readonly CVarDef<float> RebootFaintSeconds =
         CVarDef.Create("wolfmed.reboot_faint_seconds", 10f, CVar.SERVERONLY);
 
@@ -540,17 +549,13 @@ public sealed class WolfmedCVars
         CVarDef.Create("wolfmed.shutdown_core_seconds", 450f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Summed pain over the pain at waking that re-arms the faint. Pain added during a faint does not count,
-    /// so a steady injury never faints twice; a fresh wound can.
+    /// Extra pain during a faint or after waking that counts as a new injury. Pain from burning counts only once a new
+    /// wound lands.
     /// </summary>
     public static readonly CVarDef<float> PainFaintRise =
         CVarDef.Create("wolfmed.pain_faint_rise", 40f, CVar.SERVERONLY);
 
-    /// <summary>
-    /// Seconds after waking from a pain faint during which no new one starts. 50 since M1b (plan §3.1's fallback):
-    /// with overflow growing burns past the ceilings, a fire alone re-armed a faint every 50 s at 30, three in two
-    /// minutes; 50 caps any two minutes at two faints (40 s).
-    /// </summary>
+    /// <summary>Minimum interval after waking unless a fresh injury crosses the rise threshold.</summary>
     public static readonly CVarDef<float> PainFaintCooldown =
         CVarDef.Create("wolfmed.pain_faint_cooldown", 50f, CVar.SERVERONLY);
 

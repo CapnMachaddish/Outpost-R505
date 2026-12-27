@@ -23,8 +23,8 @@ public sealed class WGInjectCurrencyOnceTest
         await server.WaitAssertion(() =>
         {
             var currency = entMan.System<CurrencyInjectionSystem>();
-            var first = entMan.SpawnEntity("VendingMachineTSFMCUplink", map.GridCoords);
-            var second = entMan.SpawnEntity("VendingMachineTSFMCUplink", map.GridCoords);
+            var first = entMan.SpawnAttachedTo("VendingMachineTSFMCUplink", map.GridCoords);
+            var second = entMan.SpawnAttachedTo("VendingMachineTSFMCUplink", map.GridCoords);
             FixedPoint2 Balance(EntityUid uid) =>
                 entMan.GetComponent<StoreComponent>(uid).Balance.GetValueOrDefault(Currency);
             var before = Balance(first) + Balance(second);

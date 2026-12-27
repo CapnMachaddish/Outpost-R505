@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using Content.Server._WG.Chimera;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
@@ -69,7 +70,7 @@ public sealed class DropOriginalBodyOnDeathTest
             organs = Organs(entMan, beast);
 
             // A fleshbeast that was never a body, like the ghost-role and mapped ones, has nothing to drop.
-            mapped = entMan.SpawnEntity(MappedBeastProto, map.GridCoords);
+            mapped = entMan.SpawnAttachedTo(MappedBeastProto, map.GridCoords);
 
             var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
             damageSys.TryChangeDamage(beast, lethal, ignoreResistances: true, canSever: false);
@@ -194,6 +195,42 @@ public sealed class DropOriginalBodyOnDeathTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Report 2682: the mind goes into the brain when the head comes off, and still has to come back.</summary>
+    [Test]
+    public async Task HeadlessFleshbeastGivesTheMindBack()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        var entMan = server.EntMan;
+        var protoMan = server.ResolveDependency<IPrototypeManager>();
+        var bodySys = entMan.System<BodySystem>();
+
+        var body = EntityUid.Invalid;
+        var mind = EntityUid.Invalid;
+
+        await server.WaitAssertion(() =>
+        {
+            EntityUid beast;
+            (body, beast, mind) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
+
+            var brain = bodySys.GetBodyOrgans(beast).First(organ => entMan.HasComponent<BrainComponent>(organ.Id)).Id;
+            Assert.That(bodySys.RemoveOrgan(brain), Is.True);
+            Assert.That(entMan.GetComponent<MindComponent>(mind).OwnedEntity, Is.EqualTo(brain),
+                "Precondition: the mind goes along with the brain.");
+
+            var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
+            entMan.System<DamageableSystem>().TryChangeDamage(beast, lethal, ignoreResistances: true, canSever: false);
+        });
+
+        await pair.RunTicksSync(90);
+
+        await server.WaitAssertion(() => Assert.Multiple(() => AssertDropped(entMan, map.MapUid, body, mind)));
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task CuredFleshbeastDropsWhatItCarries()
     {
@@ -213,9 +250,9 @@ public sealed class DropOriginalBodyOnDeathTest
         {
             (body, beast, _) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
 
-            pocketed = entMan.SpawnEntity(PocketedProto, map.GridCoords);
+            pocketed = entMan.SpawnAttachedTo(PocketedProto, map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(beast, pocketed, "pocket1", true, true), Is.True);
-            stored = entMan.SpawnEntity(StoredProto, map.GridCoords);
+            stored = entMan.SpawnAttachedTo(StoredProto, map.GridCoords);
             Assert.That(containerSys.Insert(stored, entMan.GetComponent<StorageComponent>(beast).Container), Is.True);
 
             // What Mesotaxinide does to a living fleshbeast.
@@ -260,9 +297,9 @@ public sealed class DropOriginalBodyOnDeathTest
         {
             var (_, beast, _) = Turn(entMan, map.GridCoords, "LetoferolMutationNatural");
 
-            pocketed = entMan.SpawnEntity(PocketedProto, map.GridCoords);
+            pocketed = entMan.SpawnAttachedTo(PocketedProto, map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(beast, pocketed, "pocket1", true, true), Is.True);
-            stored = entMan.SpawnEntity(StoredProto, map.GridCoords);
+            stored = entMan.SpawnAttachedTo(StoredProto, map.GridCoords);
             Assert.That(containerSys.Insert(stored, entMan.GetComponent<StorageComponent>(beast).Container), Is.True);
 
             var lethal = new DamageSpecifier(protoMan.Index<DamageTypePrototype>(Piercing), 1000);
@@ -297,13 +334,13 @@ public sealed class DropOriginalBodyOnDeathTest
         var bodySys = entMan.System<BodySystem>();
         var inventory = entMan.System<InventorySystem>();
 
-        var body = entMan.SpawnEntity(BodyProto, coords);
+        var body = entMan.SpawnAttachedTo(BodyProto, coords);
         var mind = mindSys.CreateMind(null).Owner;
         mindSys.TransferTo(mind, body);
 
         foreach (var (slot, proto) in Gear)
         {
-            Assert.That(inventory.TryEquip(body, entMan.SpawnEntity(proto, coords), slot, true, true), Is.True,
+            Assert.That(inventory.TryEquip(body, entMan.SpawnAttachedTo(proto, coords), slot, true, true), Is.True,
                 $"{BodyProto} couldn't wear {proto}.");
         }
 

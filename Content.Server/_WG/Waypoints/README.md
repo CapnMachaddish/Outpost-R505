@@ -60,6 +60,5 @@ nor the markers appear on a console with no grid under it, such as a handheld sc
   - keep the panel on the grid's current list.
   - the crew's marked positions.
   - cursor and scanner coordinates over everything else.
-- [`Content.Server/NPC/Systems/NPCSystem.cs`](../../NPC/Systems/NPCSystem.cs): a helm on autopilot flies on with nobody living near, such as an admin ghost at it.
 
 <!-- WOLFGATE-GENERATED END -->

@@ -29,7 +29,7 @@ public enum WGVehicleGlyph : byte
 public sealed class WGVehicleRoundButton : ContainerButton
 {
     /// <summary>Diameter in UI units.</summary>
-    public const float Size = 44;
+    public new const float Size = 44;
 
     public WGVehicleGlyph Glyph;
     public Texture? Icon;

@@ -105,8 +105,8 @@ public sealed class WGBoardingActionTest
             var disruption = entities.System<WGFtlDisruptionSystem>();
             var ship = map.Grid.Owner;
             var shuttle = entities.EnsureComponent<ShuttleComponent>(ship);
-            var first = entities.SpawnEntity(null, MapCoordinates.Nullspace);
-            var second = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var first = entities.Spawn(null, MapCoordinates.Nullspace);
+            var second = entities.Spawn(null, MapCoordinates.Nullspace);
 
             disruption.Disrupt(ship, first);
             disruption.Disrupt(ship, second);
@@ -180,10 +180,10 @@ public sealed class WGBoardingActionTest
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
             var at = new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f));
             if (machine == ShipGun)
-                entities.SpawnEntity("HardpointBallisticLight", at);
+                entities.SpawnAttachedTo("HardpointBallisticLight", at);
 
-            target = entities.SpawnEntity(machine, at);
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            target = entities.SpawnAttachedTo(machine, at);
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -226,11 +226,11 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            thruster = entities.SpawnEntity("Thruster", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            ourGun = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
-            theirGun = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            thruster = entities.SpawnAttachedTo("Thruster", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            ourGun = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
+            theirGun = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -325,8 +325,8 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             var ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -364,8 +364,8 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -412,9 +412,9 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
             entities.GetComponent<ApcPowerReceiverComponent>(generator).NeedsPower = false;
         });
 
@@ -453,9 +453,9 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
             entities.GetComponent<ApcPowerReceiverComponent>(generator).NeedsPower = false;
         });
 
@@ -489,9 +489,9 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", new EntityCoordinates(theirs, new Vector2(2.5f, 2.5f)));
             entities.GetComponent<ApcPowerReceiverComponent>(generator).NeedsPower = false;
         });
 
@@ -533,9 +533,9 @@ public sealed class WGBoardingActionTest
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
             entities.EnsureComponent<ProtectedGridComponent>(theirs);
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            ourGun = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            ourGun = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(ours, new Vector2(0.5f, 0.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -670,8 +670,8 @@ public sealed class WGBoardingActionTest
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
             station = MakeShip(entities, maps, map.MapId, new Vector2(33f, 0f));
             entities.EnsureComponent<ProtectedGridComponent>(station);
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
             if (dockedFirst)
                 DockThem();
         });
@@ -719,10 +719,10 @@ public sealed class WGBoardingActionTest
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
             CargoDeck.Dock(entities, CargoDeck.AddPort(entities, pod, new Vector2(0.5f, 2.5f), 180f),
                 CargoDeck.AddPort(entities, carrier, new Vector2(0.5f, 0.5f), 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(pod, new Vector2(2.5f, 1.5f)));
-            carrierGun = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(carrier, new Vector2(1.5f, 1.5f)));
-            gunner = entities.SpawnEntity(null, new EntityCoordinates(carrier, new Vector2(2.5f, 2.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(pod, new Vector2(2.5f, 1.5f)));
+            carrierGun = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(carrier, new Vector2(1.5f, 1.5f)));
+            gunner = entities.SpawnAttachedTo(null, new EntityCoordinates(carrier, new Vector2(2.5f, 2.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -781,9 +781,9 @@ public sealed class WGBoardingActionTest
                 CargoDeck.AddPort(entities, station, new Vector2(0.5f, 0.5f), 0f));
             CargoDeck.Dock(entities, CargoDeck.AddPort(entities, station, new Vector2(0.5f, 2.5f), 180f),
                 CargoDeck.AddPort(entities, neighbour, new Vector2(0.5f, 0.5f), 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            neighbourGun = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(neighbour, new Vector2(1.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            neighbourGun = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(neighbour, new Vector2(1.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -819,18 +819,18 @@ public sealed class WGBoardingActionTest
             other = MakeShip(entities, maps, map.MapId, new Vector2(15f, 40f));
             entities.EnsureComponent<TargetSeekingTargetComponent>(ours);
             entities.EnsureComponent<TargetSeekingTargetComponent>(other);
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            var launcher = entities.SpawnEntity("WGTestShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            var launcher = entities.SpawnAttachedTo("WGTestShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
 
             var projectiles = entities.System<SharedProjectileSystem>();
             var at = new MapCoordinates(new Vector2(15f, 1.5f), map.MapId);
-            seeker = entities.SpawnEntity(null, at);
+            seeker = entities.Spawn(null, at);
             projectiles.SetShooter(seeker, entities.EnsureComponent<ProjectileComponent>(seeker), launcher);
             var seeking = entities.EnsureComponent<TargetSeekingComponent>(seeker);
             seeking.ScanArc = 360f;
             seeking.DetectionRange = 1000f;
-            missile = entities.SpawnEntity(null, at);
+            missile = entities.Spawn(null, at);
             projectiles.SetShooter(missile, entities.EnsureComponent<ProjectileComponent>(missile), launcher);
             entities.EnsureComponent<PhysicsComponent>(missile);
             // Nothing here moves a cursor, which otherwise cuts the missile's control after a second.
@@ -894,10 +894,10 @@ public sealed class WGBoardingActionTest
             entities.DeleteEntity(map.Grid);
             ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
             theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
-            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
-            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
-            theirGun = entities.SpawnEntity("WGTestLoadedShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
-            pilot = entities.SpawnEntity(null, new EntityCoordinates(theirs, new Vector2(1.5f, 0.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnAttachedTo("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            theirGun = entities.SpawnAttachedTo("WGTestLoadedShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
+            pilot = entities.SpawnAttachedTo(null, new EntityCoordinates(theirs, new Vector2(1.5f, 0.5f)));
         });
 
         await server.WaitRunTicks(5);

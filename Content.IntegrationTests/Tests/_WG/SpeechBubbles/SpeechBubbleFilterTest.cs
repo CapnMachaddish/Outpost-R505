@@ -32,7 +32,7 @@ public sealed class SpeechBubbleFilterTest
 
         var map = await pair.CreateTestMap();
         EntityUid serverMob = default;
-        await pair.Server.WaitPost(() => serverMob = pair.Server.EntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await pair.Server.WaitPost(() => serverMob = pair.Server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await pair.RunTicksSync(10);
 
         await client.WaitAssertion(() =>

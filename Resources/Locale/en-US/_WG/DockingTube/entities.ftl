@@ -1,0 +1,16 @@
+ent-WGDockingTube = docking umbilical
+    .desc = A hatch with a folded passage behind it. Bolt it into the hull facing space, and it runs out up to four tiles with a docking port at the front. Flying off while docked tears it.
+ent-WGDockingTubeLong = long docking umbilical
+    .desc = A hatch with a long folded passage behind it. Bolt it into the hull facing space, and it runs out up to eight tiles with a docking port at the front. It tears sooner than the short one when the ships turn.
+ent-WGDockingTubeMachineCircuitboard = docking umbilical machine board
+    .desc = A machine printed circuit board for a docking umbilical.
+ent-WGDockingTubeLongMachineCircuitboard = long docking umbilical machine board
+    .desc = A machine printed circuit board for a long docking umbilical.
+ent-WGFlatpackDockingTube = docking umbilical flatpack
+    .desc = A flatpack used for constructing a docking umbilical.
+ent-WGFlatpackDockingTubeLong = long docking umbilical flatpack
+    .desc = A flatpack used for constructing a long docking umbilical.
+ent-WGDockingTubeSection = umbilical passage
+    .desc = A thin folding wall with space on the other side. It would not take much to tear it.
+ent-WGDockingTubePort = umbilical docking port
+    .desc = The docking port at the front of a docking umbilical.

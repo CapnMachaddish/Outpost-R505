@@ -1,7 +1,7 @@
 - type: entity
   save: false
   name: Urisst' Mzhand
-  parent: [ BaseMobSpeciesOrganic, ReptilianClaws ]
+  parent: [ BaseMobSpeciesOrganic, ReptilianClaws, WGReptilianBody ] # WOLFGATE(RaceReptilian): basking, shedding, the tail
   id: BaseMobReptilian
   abstract: true
   components:
@@ -30,7 +30,7 @@
   - type: Speech
     speechSounds: Lizard
     speechVerb: Reptilian
-    allowedEmotes: ['Thump']
+    allowedEmotes: ['Thump', 'Purr'] # WOLFGATE(Species): Purr
   - type: TypingIndicator
     proto: lizard
   - type: Vocal
@@ -85,6 +85,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit-female
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -96,6 +103,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -131,10 +145,23 @@
     updateInterval: 2
   - type: TemperatureStatusEffects
     temperatureEffects:
-    - maximumTemperature: 295
+    - maximumTemperature: 290 # WOLFGATE(RaceReptilian): was 295, where a lizard settles in room air
       effects:
-      - !type:Drunk
-        boozePower: 1
+      # WOLFGATE(Species) START: the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
+      # - !type:Drunk
+      #   boozePower: 1
+      - !type:GenericStatusEffect
+        key: Drunk
+        component: Drunk
+        time: 2
+      - !type:GenericStatusEffect
+        key: SlurredSpeech
+        component: SlurredAccent
+        time: 2
+      - !type:PopupMessage
+        probability: 0.03
+        messages: [ wg-reptilian-cold-1, wg-reptilian-cold-2 ]
+      # WOLFGATE END
     - maximumTemperature: 285
       effects:
       - !type:GenericStatusEffect
@@ -177,6 +204,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit-female
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -188,6 +222,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:

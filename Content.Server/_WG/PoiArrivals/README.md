@@ -5,10 +5,12 @@ Anomalous Lab and Sevastopol each arrive at their own random time between 15 and
 
 A `wgPoiArrival` prototype (`Content.Shared`, so the client knows the kind) names a `pointOfInterest` in `poi` and
 sets its delay range, announcement, sender and colour. `WGPoiArrivalSystem.Defer` is called from the adventure rule's
-round-start sort with the sector map and holds such a POI back instead of spawning it. When its time comes, `WarpIn`
-sets it up as its station on a holding map through `PointOfInterestSystem.WgSpawnArrival` (the same setup as a
-round-start POI, at a spot clear of the stations already placed), takes the holding map off the FTL destination list,
-then FTLs the grid to a clear spot beside that point. On arrival it deletes the holding map, gives a station with dead
+round-start sort with the sector map and holds such a POI back instead of spawning it. When its time comes, `BeginArrival`
+sets it up as its station on a holding map (the same setup as a round-start POI, at a spot clear of the stations
+already placed), takes the holding map off the FTL destination list, then FTLs the grid to a clear spot beside that
+point. The file is parsed on a worker, and the load, the station set-up and the start of the jump take a tick each,
+since all of it at once stalled the server for about 160 ms; the log says how long each took. `WarpIn` does the same
+on one tick. On arrival it deletes the holding map, gives a station with dead
 drops its own roll of them (the sector's were shared out at round start) and announces the range and bearing from the
 sector core. A grid that can't jump is set down in place and announced at once. Nothing arrives or is announced once
 the round has left `InRound`.
@@ -34,6 +36,7 @@ the seal is removed from its map.
 - [`Content.Server/_WG/PoiArrivals/WGPoiArrivalCommand.cs`](WGPoiArrivalCommand.cs)
 - [`Content.Server/_WG/PoiArrivals/WGPoiArrivalComponent.cs`](WGPoiArrivalComponent.cs)
 - [`Content.Server/_WG/PoiArrivals/WGPoiArrivalSystem.cs`](WGPoiArrivalSystem.cs)
+- [`Content.Server/_WG/PoiArrivals/WGPoiArrivalSystem.Staged.cs`](WGPoiArrivalSystem.Staged.cs)
 
 ### Shared
 
@@ -54,6 +57,7 @@ the seal is removed from its map.
 ## Non-modular edits
 
 - [`Content.Server/_NF/GameRule/NfAdventureRuleSystem.cs`](../../_NF/GameRule/NfAdventureRuleSystem.cs): jumps into the sector later in the shift instead
+- [`Content.Server/_NF/GameRule/PointOfInterestSystem.cs`](../../_NF/GameRule/PointOfInterestSystem.cs): the rest as its own method, since an arriving POI is set up a tick after its grid loads
 - [`Resources/Maps/_Mono/POI/sevastopol.yml`](../../../Resources/Maps/_Mono/POI/sevastopol.yml): The vault's 30-minute timed seal is removed, as the station now arrives mid-shift.
 
 <!-- WOLFGATE-GENERATED END -->

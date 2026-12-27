@@ -1,0 +1,41 @@
+// Light in eyes made for the dark: bright things bloom and wash out what is near them, and a sudden light whites it all out.
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+// How much the light hurts, from 0 to 1.
+uniform highp float glare;
+// What is left of a sudden light, from 0 to 1.
+uniform highp float sear;
+
+highp vec3 wgGlareSample(highp vec2 uv) {
+    return zTextureSpec(SCREEN_TEXTURE, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+}
+
+void fragment() {
+    highp vec2 aspect = vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
+    highp vec3 col = wgGlareSample(uv);
+
+    // Everything over a level that sinks as the glare grows spills outwards.
+    highp float level = mix(0.6, 0.12, glare);
+    highp vec3 spill = max(col - level, 0.0);
+    highp float soft = zGrayscale(col);
+    for (int i = 0; i < 12; i++) {
+        highp float angle = float(i) * 0.523599;
+        highp vec2 dir = vec2(cos(angle), sin(angle)) / aspect;
+        highp vec3 a = wgGlareSample(uv + dir * 0.012);
+        highp vec3 b = wgGlareSample(uv + dir * 0.03);
+        highp vec3 c = wgGlareSample(uv + dir * 0.06);
+        spill += max(a - level, 0.0) + max(b - level, 0.0) * 0.8 + max(c - level, 0.0) * 0.6;
+        soft += zGrayscale(a) + zGrayscale(b) + zGrayscale(c);
+    }
+    spill /= 29.8;
+    soft /= 37.0;
+
+    highp vec3 white = vec3(1.0, 0.985, 0.94);
+    col += spill * white * 5.0 * glare;
+    highp float wash = glare * glare * (0.12 + 0.88 * smoothstep(0.05, 0.4, soft));
+    col = mix(col, white, clamp(wash * 0.85, 0.0, 0.92));
+    col = mix(col, white, clamp(sear, 0.0, 0.97));
+    COLOR = vec4(col, 1.0);
+}

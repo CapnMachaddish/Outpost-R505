@@ -49,7 +49,7 @@ public sealed class WGAtmosWorkCutTest
 
         Entity<MovedByPressureComponent> Item()
         {
-            var uid = entMan.SpawnEntity("Crowbar", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            var uid = entMan.SpawnAttachedTo("Crowbar", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
             return (uid, entMan.GetComponent<MovedByPressureComponent>(uid));
         }
     }

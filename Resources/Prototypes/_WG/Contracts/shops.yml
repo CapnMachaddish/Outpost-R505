@@ -1,0 +1,418 @@
+# Shop chits: a fifth off one purchase at a station's vendors or counters, up to 5,000 thalers, then spent.
+# Transferable. From favours, some contracts and faction scrip stores.
+
+- type: Tag
+  id: WGContractChit
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: WGContractChitBase
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: icon
+    - state: screen
+      map: [ "screen" ]
+  - type: Item
+    size: Tiny
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+  - type: StaticPrice
+    price: 0
+  - type: Tag
+    tags:
+    - WGContractChit
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitCentral
+  name: Central shop chit
+  description: A Port Authority chit for Caelestinus Central's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#37946e"
+  - type: WGContractChit
+    contractor: WGContractorCaelPort
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitHokkaido
+  name: Hokkaido shop chit
+  description: A Mieyo chit for Hokkaido's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#d9d9d9"
+  - type: WGContractChit
+    contractor: WGContractorMMC
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitSevastopol
+  name: Sevastopol shop chit
+  description: A chit for Sevastopol Data Storage's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#009dff"
+  - type: WGContractChit
+    contractor: WGContractorSevastopol
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitStellarBlessing
+  name: Stellar Blessing shop chit
+  description: A chit for the Stellar Blessing's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#5fb0e0"
+  - type: WGContractChit
+    contractor: WGContractorStellarBlessing
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitHalcyon
+  name: Halcyon shop chit
+  description: A chit for the Halcyon's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#5b7fe0"
+  - type: WGContractChit
+    contractor: WGContractorHalcyon
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitCamelot
+  name: Camelot shop chit
+  description: A Harbourmaster's chit for Freeport Camelot's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#d0573f"
+  - type: WGContractChit
+    contractor: WGContractorCamelot
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractChitLab
+  name: Anomalous Lab shop chit
+  description: A chit for the Anomalous Lab's shops. Hold it when you buy.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen
+      color: "#a07fff"
+  - type: WGContractChit
+    contractor: WGContractorAnomalousLab
+
+# Notes for a kind of service anywhere: free up to their cap, then spent.
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractNoteDeposit
+  name: deposit box voucher
+  description: Up to 1,000,000 thalers off one safety deposit box at any station that rents them. It takes the place of a standing discount and doesn't add to it. Hold it when you rent.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen2
+      color: "#37946e"
+  - type: WGContractChit
+    contractor: WGContractorCaelPort
+    kinds: [ Deposit ]
+    anywhere: true
+    discount: 1
+    maxOff: 1000000
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractNoteDrydock
+  name: drydock credit note
+  description: Covers up to 15,000 thalers of drift cleaning, repairs or refits at any drydock that takes thalers. Hold it when you pay.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen2
+      color: "#d9d9d9"
+  - type: WGContractChit
+    contractor: WGContractorMMC
+    kinds: [ Drydock ]
+    anywhere: true
+    discount: 1
+    maxOff: 15000
+
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractNoteCounter
+  name: counter credit note
+  description: Covers up to 5,000 thalers at any trader's counter, refuelling included. Hold it when you pay.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: screen2
+      color: "#d0573f"
+  - type: WGContractChit
+    contractor: WGContractorCamelot
+    kinds: [ Counter ]
+    anywhere: true
+    discount: 1
+    maxOff: 5000
+
+# A Partner's loyalty card: a tenth off at its contractor's station shops whenever its holder buys, on top of any other
+# discount, kept. Bound to the Partner it is given to, and named for its contractor when given.
+- type: entity
+  parent: WGContractChitBase
+  id: WGContractLoyaltyCard
+  name: loyalty card
+  description: A contractor's card for its Partners. Hold it when you buy at its station's shops.
+  components:
+  - type: Sprite
+    layers:
+    - state: icon_capital
+    - state: screen5
+      color: "#e8b04a"
+      shader: unshaded
+  - type: WGContractChit
+    contractor: WGContractorCaelPort
+    discount: 0.1
+    maxOff: 1000000
+    reusable: true
+  # Its binding to its Partner lasts only the shift, so it can't be kept in a deposit box and come back free for anyone.
+  - type: Tag
+    tags:
+    - SafetyDepositBlacklist
+    - WGContractChit
+
+# A commendation ribbon, worn at the neck; named for the contractor that awards it.
+- type: entity
+  parent: ClothingNeckBronzeheart
+  id: WGContractCommendation
+  name: commendation ribbon
+  description: Awarded for long service.
+  components:
+  - type: StaticPrice
+    price: 0
+
+# A recall beacon: set off in hand, it brings its holder to the contractor's station after fifteen seconds.
+- type: entity
+  parent: BaseItem
+  id: WGContractRecallBeacon
+  name: recall beacon
+  description: A contractor's recall beacon. Use it in your hand and keep hold of it. After 15 seconds it takes you to their station. Use it again to cancel.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/thief_beacon.rsi
+    layers:
+    - state: folded_extraction
+    color: "#9fd3e0"
+  - type: Item
+    size: Small
+  - type: WGContractRecallBeacon
+  - type: StaticPrice
+    price: 0
+
+# A maintenance pass, lent: opens the station's maintenance doors while it is held or worn.
+- type: entity
+  parent: BaseItem
+  id: WGContractMaintenancePass
+  name: maintenance pass
+  description: A Port Authority pass for the maintenance tunnels, lent for an errand.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: default
+    - state: idstationengineer
+  - type: Item
+    size: Tiny
+  - type: Access
+    tags: [ Maintenance ]
+  - type: StaticPrice
+    price: 0
+
+# Scrip stock gated by standing with the faction's board: a shop chit from Junior, a drydock voucher from Experienced,
+# a Drift stabiliser from Senior. Hidden from anyone below the rank.
+
+- type: listing
+  id: WGUplinkTsfStandingChit
+  productEntity: WGContractChitHalcyon
+  cost:
+    FederationMilitaryCredit: 3
+  categories:
+  - WGUplinkSecuritySupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - SecurityUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorTSFRequisitions
+    from: 250
+
+- type: listing
+  id: WGUplinkTsfStandingVoucher
+  productEntity: WGDrydockRepairVoucher
+  cost:
+    FederationMilitaryCredit: 20
+  categories:
+  - WGUplinkSecuritySupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - SecurityUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorTSFRequisitions
+    from: 1750
+
+- type: listing
+  id: WGUplinkTsfStandingStabiliser
+  productEntity: WGFlatpackLatticeStabiliser
+  cost:
+    FederationMilitaryCredit: 60
+  categories:
+  - WGUplinkSecuritySupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - SecurityUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorTSFRequisitions
+    from: 3500
+
+- type: listing
+  id: WGUplinkPdvStandingVoucher
+  productEntity: WGDrydockRepairVoucher
+  cost:
+    Doubloon: 20
+  categories:
+  - WGUplinkPdvSupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorPDVQuartermaster
+    from: 1750
+
+- type: listing
+  id: WGUplinkPdvStandingStabiliser
+  productEntity: WGFlatpackLatticeStabiliser
+  cost:
+    Doubloon: 60
+  categories:
+  - WGUplinkPdvSupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorPDVQuartermaster
+    from: 3500
+
+- type: listing
+  id: WGUplinkMmcStandingChit
+  productEntity: WGContractChitHokkaido
+  cost:
+    MMCIndustrialCredit: 3
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorMMCOperations
+    from: 250
+
+- type: listing
+  id: WGUplinkMmcStandingVoucher
+  productEntity: WGDrydockRepairVoucher
+  cost:
+    MMCIndustrialCredit: 20
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorMMCOperations
+    from: 1750
+
+- type: listing
+  id: WGUplinkMmcStandingStabiliser
+  productEntity: WGFlatpackLatticeStabiliser
+  cost:
+    MMCIndustrialCredit: 60
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+  - !type:WGContractRankCondition
+    contractor: WGContractorMMCOperations
+    from: 3500
+
+- type: listing
+  id: WGAsfGrantStandingRelay
+  productEntity: WGFlatpackLatticeRelay
+  cost:
+    WGAsfRewardGrant: 20
+  categories:
+  - WGAsfGrantGear
+  conditions:
+  - !type:WGContractRankCondition
+    contractor: WGContractorAsfResearch
+    from: 1750
+
+- type: listing
+  id: WGAsfGrantStandingVoucher
+  productEntity: WGDrydockRepairVoucher
+  cost:
+    WGAsfRewardGrant: 20
+  categories:
+  - WGAsfGrantGear
+  conditions:
+  - !type:WGContractRankCondition
+    contractor: WGContractorAsfResearch
+    from: 1750
+
+- type: listing
+  id: WGAsfGrantStandingStabiliser
+  productEntity: WGFlatpackLatticeStabiliser
+  cost:
+    WGAsfRewardGrant: 60
+  categories:
+  - WGAsfGrantGear
+  conditions:
+  - !type:WGContractRankCondition
+    contractor: WGContractorAsfResearch
+    from: 3500

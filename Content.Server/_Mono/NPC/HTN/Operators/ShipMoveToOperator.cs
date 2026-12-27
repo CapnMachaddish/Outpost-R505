@@ -164,7 +164,10 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     private const string MovementCancelToken = "ShipMovementCancelToken";
 
     // needed so it doesn't do it twice
-    private bool _raisedEvent = false;
+    // WOLFGATE(Shuttles) START: per-ship done flag on the blackboard
+    // private bool _raisedEvent = false;
+    public const string WgDoneRaisedKey = "WgShipSteeringDoneRaised";
+    // WOLFGATE END
 
     public override void Initialize(IEntitySystemManager sysManager)
     {
@@ -191,7 +194,10 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     {
         base.Startup(blackboard);
 
-        _raisedEvent = false;
+        // WOLFGATE(Shuttles) START: the done flag is per ship, not on the shared operator
+        // _raisedEvent = false;
+        blackboard.SetValue(WgDoneRaisedKey, false);
+        // WOLFGATE END
 
         // Need to remove the planning value for execution.
         blackboard.Remove<EntityCoordinates>(NPCBlackboard.OwnerCoordinates);
@@ -233,6 +239,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
         if (!_entManager.TryGetComponent<ShipSteererComponent>(owner, out var steerer)
             || !blackboard.TryGetValue<EntityCoordinates>(TargetKey, out var target, _entManager)
             || !_entManager.TryGetComponent<TransformComponent>(owner, out var xform)
+            || _entManager.System<Content.Server._WG.Drones.WGDroneTargetSystem>().IgnoreTarget(xform.GridUid, target.EntityId) // WOLFGATE(Drones): abandon a stale target
             // also fail if we're anchorable but are unanchored and require to be anchored
             || RequireAnchored
                 && _entManager.TryGetComponent<AnchorableComponent>(owner, out var anchorable) && !xform.Anchored
@@ -283,11 +290,18 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
 
         var uid = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
         _steering.Stop(uid);
-        if (!_raisedEvent)
+        // WOLFGATE(Shuttles) START: every ship shares this operator, so its flag let one ship's stop silence another's arrival
+        // if (!_raisedEvent)
+        // {
+        //     _raisedEvent = true;
+        //     _entManager.EventBus.RaiseLocalEvent(uid, new SteeringDoneEvent(), false);
+        // }
+        if (blackboard.TryGetValue<bool>(WgDoneRaisedKey, out var raised, _entManager) && !raised)
         {
-            _raisedEvent = true;
+            blackboard.SetValue(WgDoneRaisedKey, true);
             _entManager.EventBus.RaiseLocalEvent(uid, new SteeringDoneEvent(), false);
         }
+        // WOLFGATE END
     }
 
     public override void PlanShutdown(NPCBlackboard blackboard)

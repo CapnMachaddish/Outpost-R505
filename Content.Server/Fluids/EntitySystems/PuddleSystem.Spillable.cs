@@ -54,6 +54,18 @@ public sealed partial class PuddleSystem
         if (!_solutionContainerSystem.TryGetDrainableSolution(entity.Owner, out var soln, out var solution))
             return;
 
+        // WOLFGATE(Liquids) START: a wide swing throws a measured fan, a precise strike keeps the contact cap
+        if (!args.IsHit)
+            return;
+        if (args.Direction is { } aim && entity.Comp.MaxMeleeSpillAmount > 0 && !Openable.IsClosed(entity.Owner) &&
+            _wgSplash.TryFan(args.User, soln.Value, FixedPoint2.Min(100, solution.Volume), aim,
+                solution.MaxVolume >= 200 ? 3f : 1.6f, 65f, false, entity.Comp.MaxMeleeSpillAmount))
+        {
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
+
         var hitCount = args.HitEntities.Count;
 
         var totalSplit = FixedPoint2.Min(solution.MaxVolume * 0.25, solution.Volume);
@@ -118,7 +130,7 @@ public sealed partial class PuddleSystem
         }
 
         var drainedSolution = _solutionContainerSystem.Drain(entity.Owner, soln.Value, solution.Volume);
-        TrySplashSpillAt(entity.Owner, Transform(entity).Coordinates, drainedSolution, out _);
+        TrySplashSpillAt(entity.Owner, Transform(entity).Coordinates, drainedSolution, out _, user: args.User); // WOLFGATE(Liquids): attribute the splash to the thrower
     }
 
     /// <summary>

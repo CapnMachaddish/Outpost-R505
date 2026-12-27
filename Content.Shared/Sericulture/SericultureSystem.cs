@@ -45,7 +45,7 @@ public abstract partial class SharedSericultureSystem : EntitySystem
     /// <summary>
     /// Takeths away the action to preform sericulture from the entity.
     /// </summary>
-    private void OnCompRemove(EntityUid uid, SericultureComponent comp, ComponentShutdown args)
+    private void OnCompRemove(EntityUid uid, SericultureComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _actionsSystem.RemoveAction(uid, comp.ActionEntity);
     }
@@ -90,7 +90,8 @@ public abstract partial class SharedSericultureSystem : EntitySystem
             return;
         }
 
-        _hungerSystem.ModifyHunger(uid, -comp.HungerCost);
+        if (hungerComp != null) // WOLFGATE(InnateOrgans): a synthetic spins with no hunger to spend
+            _hungerSystem.ModifyHunger(uid, -comp.HungerCost);
 
         if (!_netManager.IsClient) // Have to do this because spawning stuff in shared is CBT.
         {

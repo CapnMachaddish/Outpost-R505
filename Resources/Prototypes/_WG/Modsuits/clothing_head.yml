@@ -25,14 +25,15 @@
       - state: equipped-HEAD-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: Tag
     tags:
     - WhitelistChameleon
   - type: Armor
     coverage:
     - Head
+  # Here and not in ModSealedComponents, which would reset the count at every sealing. It only works while sealed.
+  - type: ParasiteResistance
+    maxCount: 2
   - type: HideLayerClothing
     slots:
     - Hair
@@ -94,8 +95,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -146,8 +145,6 @@
       - state: equipped-HEAD-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: Sprite
     sprite: _Goobstation/Clothing/Head/Modsuits/security.rsi
     layers:
@@ -177,8 +174,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -230,8 +225,6 @@
       - state: equipped-HEAD-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: Sprite
     sprite: _Goobstation/Clothing/Head/Modsuits/headofsecurity.rsi
     layers:
@@ -260,8 +253,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -324,8 +315,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -390,8 +379,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -447,8 +434,6 @@
       head-vulpkanin:
       - state: equipped-HEAD-vulpkanin
       # The atmostech RSI has no Feroxi state; the generic head layer is used instead.
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: ContainerContainer
     containers:
       mod-part-stored: !type:ContainerSlot
@@ -465,8 +450,6 @@
       - state: equipped-HEAD-sealed-vox
       head-vulpkanin:
       - state: equipped-HEAD-sealed-vulpkanin
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -544,8 +527,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -591,8 +572,6 @@
       - state: equipped-HEAD
       head-vox:
       - state: equipped-HEAD-vox
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: Sprite
     sprite: _Goobstation/Clothing/Head/Modsuits/captain.rsi
     layers:
@@ -622,8 +601,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:
@@ -676,8 +653,6 @@
       - state: equipped-HEAD-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-hydrakin
   - type: Sprite
     sprite: _Goobstation/Clothing/Head/Modsuits/brigmed.rsi
     layers:
@@ -707,8 +682,6 @@
       - state: equipped-HEAD-sealed-vulpkanin
       head-feroxi:
       - state: equipped-HEAD-sealed-feroxi
-      head-hydrakin:
-      - state: equipped-HEAD-sealed-hydrakin
   - type: Armor
     modifiers:
       coefficients:

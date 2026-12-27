@@ -49,9 +49,9 @@ public sealed class WGShipModuleTest
 
         await server.WaitPost(() =>
         {
-            helm = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
+            helm = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(helm).NeedsPower = false;
-            pilot = entities.SpawnEntity(null, map.GridCoords);
+            pilot = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<PilotComponent>(pilot).HeldButtons = ShuttleButtons.StrafeRight;
             modules.Fit(grid, 1, Jets);
         });
@@ -89,7 +89,7 @@ public sealed class WGShipModuleTest
             bay.LastShielded = null;
 
             // A deflector's partial field leaves the jets free; any other field holds the hull.
-            var emitter = entities.SpawnEntity(null, map.GridCoords);
+            var emitter = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<WGShipShieldDeflectorComponent>(emitter);
             var field = entities.AddComponent<ShipShieldedComponent>(grid);
             field.Shield = emitter;
@@ -178,7 +178,7 @@ public sealed class WGShipModuleTest
         await server.WaitPost(() =>
         {
             modules.Fit(grid, 1, Jets);
-            generator = entities.SpawnEntity("ShieldGenerator", map.GridCoords);
+            generator = entities.SpawnAttachedTo("ShieldGenerator", map.GridCoords);
         });
         await pair.RunTicksSync(sweepTicks);
 

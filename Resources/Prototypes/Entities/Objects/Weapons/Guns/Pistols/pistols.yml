@@ -208,6 +208,7 @@
   id: WeaponPistolEchis
   description: A viper for use by cyborgs. Creates 9x19mm on the fly from an internal ammo fabricator, which slowly self-charges.
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): a pistol fires beside a shield, whatever its base
   - type: Gun
     fireRate: 5
     selectedMode: SemiAuto
@@ -243,6 +244,7 @@
   id: WeaponPistolMercenaryEchis
   description: A viper for use by cyborgs, redesigned for mercenary use. Creates 9x19mm on the fly from an internal ammo fabricator, which slowly self-charges.
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): a pistol fires beside a shield, whatever its base
   - type: Gun
     fireRate: 5
     selectedMode: SemiAuto

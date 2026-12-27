@@ -2,7 +2,13 @@ wg-trade-chute-local-goods = This chute only takes goods shipped in from elsewhe
 wg-trade-chute-not-bought = This chute doesn't buy that. Its manifest lists what it takes.
 wg-trade-refuse-shunned = The merchant won't buy from someone who hurt them.
 wg-trade-refuse-unsealed = The fence only takes sealed freight off the haulers.
-wg-trade-refuse-drop = No one here is buying that crate right now. The Underground knows where the drop is.
+wg-trade-refuse-drop = This chute won't take that crate. Vagrants and Mercenaries can ask Mara at the Filthy Grail where the drop is.
+
+wg-trade-faction-stock = Kept from sales here, for ship vouchers only: {$materials}.
+wg-trade-faction-stock-item = { $amount ->
+    [1] {$amount} {$unit} of {$material}
+    *[other] {$amount} {MAKEPLURAL($unit)} of {$material}
+}
 
 wg-encounter-name-merchant = Merchant {$designation}
 wg-encounter-announce-merchant = {$name} is in the sector buying luxury goods, medicine, reactor fuel, weapon parts and fabric at a premium. Bring cargo alongside before it moves on.
@@ -110,12 +116,15 @@ wg-trade-navy-tsf = the TSF
 wg-trade-navy-pdv = the PDV
 wg-trade-war-effort = War effort: {$navy} adds {$credits} credits.
 wg-trade-defector-warrant = Sold war goods to {$navy} in wartime.
+wg-trade-defector-warrant-paid = Defector warrant on { $name } claimed. { $amount } thlr paid to you.
 
 ## Contraband
 
-wg-trade-contraband-drop = The drop has moved to {$station}. For the next {$minutes} minutes, smuggling crates sell there and nowhere else.
+wg-trade-contraband-drop = The drop has moved to {$station}. For the next {$minutes} minutes, smuggling crates sell there and nowhere else. The buyer pays 3 TC per crate on top of the cash, or 5 TC while Customs is after you and the trail is hot.
 wg-trade-contraband-drop-leak = Customs tip: smugglers are moving their crates through {$station}.
 wg-trade-contraband-tip-goods = smuggling crates
+wg-trade-tip-carrier = Customs traced a shipment of { $goods } sold at { $place } to { INDEFINITE($ship) } { $ship }-class vessel.
+wg-trade-tip-carrier-hot = Customs traced a shipment of { $goods } sold at { $place } to { INDEFINITE($ship) } { $ship }-class vessel. The seller was { $who }.
 
 ## Priority deliveries
 
@@ -158,6 +167,7 @@ wg-market-tab-alerts-count = Alerts ({$count})
 wg-market-filter = Filter goods...
 wg-market-price-amount = {$amount}
 wg-market-price-stock = {$stock} left
+wg-market-price-wanted = takes {$count}
 wg-market-price-weight = {$tonnes}t · {$perTonne}/t
 wg-market-station-best = ★ best for {$count}
 wg-market-sell-heading = SELL HERE
@@ -166,7 +176,7 @@ wg-market-no-stations = No stations are buying right now.
 wg-market-no-match = No market buys that.
 wg-market-best-sale = Best price for {$item}: {$station}, {$amount}.
 wg-market-best-sale-none = No market would buy {$item} from you right now.
-wg-market-best-sale-drop = Only one station buys {$item} right now, and only the Underground knows which.
+wg-market-best-sale-drop = Only the current drop buys {$item}. Vagrants and Mercenaries can ask Mara at the Filthy Grail for directions.
 wg-market-tab-underground = Underground
 wg-market-underground-title = UNDERGROUND UPLINK
 wg-market-underground-subtitle = Unlisted buyers, cash only.
@@ -174,7 +184,7 @@ wg-market-faction-caelestinus = Caelestinus
 wg-market-faction-tsf = United Nations Trans-Solar Federation
 wg-market-faction-ussp = USSP
 wg-market-faction-pdv = Phaethon Dynasty
-wg-market-faction-underground = The Underground
+wg-market-faction-underground = The Filthy Grail
 wg-market-faction-independent = Independent
 wg-market-faction-drop = Smuggling drop, moves in {$minutes} min
 wg-market-no-alerts = Nothing happening in the sector right now.

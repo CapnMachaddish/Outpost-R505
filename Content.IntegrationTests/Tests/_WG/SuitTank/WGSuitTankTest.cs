@@ -1,10 +1,13 @@
 using System.Numerics;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.SuitTank;
+using Content.Shared.Actions;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
@@ -36,14 +39,14 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitEVA", coords);
-            tank = entities.SpawnEntity("OxygenTankFilled", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            var jetpack = entities.SpawnEntity("JetpackBlueFilled", coords);
-            var crowbar = entities.SpawnEntity("Crowbar", coords);
-            var emergencyA = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
-            var emergencyB = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitEVA", coords);
+            tank = entities.SpawnAttachedTo("OxygenTankFilled", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var jetpack = entities.SpawnAttachedTo("JetpackBlueFilled", coords);
+            var crowbar = entities.SpawnAttachedTo("Crowbar", coords);
+            var emergencyA = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
+            var emergencyB = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
 
             Assert.That(entities.HasComponent<WGSuitTankStorageComponent>(suit));
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
@@ -86,6 +89,49 @@ public sealed class WGSuitTankTest
     }
 
     /// <summary>
+    /// On magboots that hold gas, the magnet action leaves the air alone and the air action leaves the magnets alone.
+    /// </summary>
+    [Test]
+    public async Task GasMagbootActionsStaySeparate()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var actions = entities.System<SharedActionsSystem>();
+        var inventory = entities.System<InventorySystem>();
+        var toggle = entities.System<ItemToggleSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
+            var mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var boots = entities.SpawnAttachedTo("ClothingShoesBootsMagSyndie", coords);
+            Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
+            Assert.That(inventory.TryEquip(mob, boots, "shoes", silent: true, force: true));
+
+            var breather = entities.GetComponent<InternalsComponent>(mob);
+
+            Perform(entities.GetComponent<ToggleClothingComponent>(boots).ActionEntity);
+            Assert.That(toggle.IsActivated(boots), Is.True, "The magnets stayed off.");
+            Assert.That(breather.GasTankEntity, Is.Null, "The magnet action opened the air.");
+
+            Perform(entities.GetComponent<GasTankComponent>(boots).ToggleActionEntity);
+            Assert.That(breather.GasTankEntity, Is.EqualTo(boots), "The air stayed off.");
+            Assert.That(toggle.IsActivated(boots), Is.True, "The air action switched the magnets.");
+
+            void Perform(EntityUid? uid)
+            {
+                Assert.That(actions.TryGetActionData(uid, out var action));
+                actions.PerformAction(mob, null, uid!.Value, action!, action!.BaseEvent, TimeSpan.Zero, false);
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
     /// With two tanks in the suit, internals start on the fuller one and move to the other when it runs out.
     /// </summary>
     [Test]
@@ -106,11 +152,11 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitEVA", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            first = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
-            second = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitEVA", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            first = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
+            second = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
 
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, suit, "outerClothing", silent: true, force: true));
@@ -187,11 +233,11 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var chestplate = entities.SpawnEntity("ClothingModsuitChestplateStandard", coords);
-            tank = entities.SpawnEntity("OxygenTankFilled", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            var crowbar = entities.SpawnEntity("Crowbar", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var chestplate = entities.SpawnAttachedTo("ClothingModsuitChestplateStandard", coords);
+            tank = entities.SpawnAttachedTo("OxygenTankFilled", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var crowbar = entities.SpawnAttachedTo("Crowbar", coords);
 
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, chestplate, "outerClothing", silent: true, force: true));

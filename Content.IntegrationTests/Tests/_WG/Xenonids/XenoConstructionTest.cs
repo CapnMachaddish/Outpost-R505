@@ -53,11 +53,11 @@ public sealed class XenoConstructionTest
             mapSystem.SetTile(grid, new Vector2i(1, 0), map.Tile.Tile);
             wallCoords = new EntityCoordinates(grid, 1.5f, 0.5f);
 
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var weeds = entities.SpawnEntity("XenoWeeds", wallCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var weeds = entities.SpawnAttachedTo("XenoWeeds", wallCoords);
             hives.SetHive(weeds, hive);
 
-            xeno = entities.SpawnEntity("WGTestXenoResinBuilder", new EntityCoordinates(grid, 0.5f, 0.5f));
+            xeno = entities.SpawnAttachedTo("WGTestXenoResinBuilder", new EntityCoordinates(grid, 0.5f, 0.5f));
             hives.SetHive(xeno, hive);
         });
 

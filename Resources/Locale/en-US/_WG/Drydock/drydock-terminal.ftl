@@ -3,7 +3,7 @@ drydock-port-description-berth-sender = Links the berth consoles this terminal w
 drydock-port-name-berth-receiver = Drydock terminal link
 drydock-port-description-berth-receiver = Links the drydock terminal that works this berth.
 
-drydock-console-locked = This berth is locked. It is worked from the drydock terminal.
+drydock-console-locked = Berth locked. Use the drydock terminal.
 drydock-console-locked-notice = Berth locked: worked from the drydock terminal.
 
 drydock-terminal-title = Drydock terminal
@@ -27,8 +27,8 @@ drydock-terminal-price-usual = Drydock price: the usual price
 drydock-terminal-price-placeholder = x1.0
 drydock-terminal-price-set = Set
 drydock-terminal-price-clear = Usual price
-drydock-terminal-footer = Work started here is paid for as at the berth console. Locked berths take no walk-in work or bookings.
-drydock-terminal-footer-commanded = Work started here is paid for at the ship's prices. Locked berths take no walk-in work or bookings.
+drydock-terminal-footer = Standard berth console rates apply. Locked berths don't accept walk-ins or bookings.
+drydock-terminal-footer-commanded = This ship's rates apply. Locked berths don't accept walk-ins or bookings.
 drydock-terminal-footer-not-cleared = You aren't cleared to work this ship's drydock.
 
 drydock-terminal-status-no-cranes = No cranes linked
@@ -41,4 +41,4 @@ drydock-terminal-unknown-ship = Unknown ship
 
 drydock-terminal-not-cleared = You aren't cleared to do that from this terminal.
 drydock-terminal-no-berth = That berth isn't linked to this terminal.
-drydock-terminal-bad-price = Set a price multiplier from 0 to { $max }, aboard a commanded ship.
+drydock-terminal-bad-price = On a commanded ship, set a price multiplier between 0 and { $max }.

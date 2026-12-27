@@ -457,7 +457,7 @@ wolfmed-treatment-avoid-cond-sepsis-1 = More than about 25 units of spaceacillin
 wolfmed-treatment-short-cond-blood-low = The patient is dangerously low on blood. Stop the loss first, then replace what is gone.
 wolfmed-treatment-step-cond-blood-low-1 = Work down this tab and stop every bleeding part. Replacing blood while it is still running out is wasted.
 wolfmed-treatment-step-cond-blood-low-2 = Gauze slows a bleed, sutures close it, a tourniquet stops a limb outright.
-wolfmed-treatment-step-cond-blood-low-3 = Then give a bloodpack to put back what was lost.
+wolfmed-treatment-step-cond-blood-low-3 = Then give a universal globin pack to put back what was lost.
 
 # Evisceration (EVISC).
 
@@ -467,7 +467,7 @@ wolfmed-treatment-step-wolfmed-evisceration-wound-2 = Keep blood or saline going
 wolfmed-treatment-step-wolfmed-evisceration-wound-3 = Gather the organs off the floor, or fetch replacements, and put each one back with its own insertion surgery. The belly is already open, so there is no incision to cut.
 wolfmed-treatment-step-wolfmed-evisceration-wound-4 = Run Close Evisceration. A hemostat clamps the torn vessels first; nothing will close while they are still running.
 wolfmed-treatment-step-wolfmed-evisceration-wound-5 = Then the cautery closes the abdomen. It leaves a sutured cut, which ordinary treatment finishes.
-wolfmed-treatment-step-wolfmed-evisceration-wound-6 = Clean it with antiseptic and follow up with antibiotics. Nothing in the game gets infected faster.
+wolfmed-treatment-step-wolfmed-evisceration-wound-6 = Clean it with antiseptic and follow up with antibiotics.
 wolfmed-treatment-avoid-wolfmed-evisceration-wound-1 = Do not expect sutures, topicals or a medibot to touch this. Closing it with organs still missing is fine; the patient then needs transplants, not an open abdomen.
 
 wolfmed-treatment-short-wolfmed-chassis-breach-wound = The torso plating is torn open and the internals are out. Coolant does not clot, so it runs until somebody welds the seam.

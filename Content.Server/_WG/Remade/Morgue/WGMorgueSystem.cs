@@ -28,7 +28,7 @@ namespace Content.Server._WG.Remade.Morgue;
 /// above, or within its reach, turns on a short timer with no corruption under it: it knocks from inside, then the tray bursts open
 /// and the Remade climbs out. The same rules as any corpse apply (a head, no necrotoxin). A loaded tray also draws an Infector.
 /// </summary>
-public sealed class WGMorgueSystem : EntitySystem
+public sealed partial class WGMorgueSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -272,7 +272,7 @@ public sealed class WGMorgueSystem : EntitySystem
         _audio.PlayPvs(BurstSound, comp.Holder);
         _popup.PopupEntity(Loc.GetString("wg-remade-morgue-burst", ("tray", comp.Holder)), comp.Holder, PopupType.LargeCaution);
         _jitter.DoJitter(ent, TimeSpan.FromSeconds(RiseDelay + 0.5f), true, 10f, 18f, true);
-        Spawn(Gore, Transform(comp.Holder).Coordinates);
+        SpawnAttachedTo(Gore, Transform(comp.Holder).Coordinates);
         _director.Feed(comp.Stone, FeedBiomass);
     }
 

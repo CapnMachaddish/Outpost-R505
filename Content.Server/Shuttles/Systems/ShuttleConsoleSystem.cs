@@ -115,7 +115,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         RefreshShuttleConsoles();
     }
 
-    private void OnFtlDestShutdown(EntityUid uid, FTLDestinationComponent component, ComponentShutdown args)
+    private void OnFtlDestShutdown(EntityUid uid, FTLDestinationComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         RefreshShuttleConsoles();
     }
@@ -245,6 +245,10 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
             if (lockSystem.GetEffectiveLockState(uid, lockComp))
             {
                 // _popup.PopupEntity(Loc.GetString("shuttle-console-locked"), uid, user); // Mono
+                // WOLFGATE(Cyborgs) START: an AI, which clicks the helm from afar, is told why nothing opens
+                if (HasComp<Content.Shared.Silicons.StationAi.StationAiHeldComponent>(user))
+                    _popup.PopupCursor(Loc.GetString("wg-ai-helm-locked"), user, PopupType.MediumCaution);
+                // WOLFGATE END
                 return false;
             }
         }
@@ -458,6 +462,8 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         }
     }
 
+    private float _wgPilotCheck; // WOLFGATE(Performance): seconds since the pilots were last checked
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -465,6 +471,14 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         UpdateWolfgateShieldHelms(frameTime); // WOLFGATE(ShipShields): refresh open helm shield status on visible changes
         UpdateWgCockpitStatuses(frameTime); // WOLFGATE(Cockpit): keep autopilot lamps current while any helm page is open.
         UpdateWgFtlDrive(frameTime); // WOLFGATE(Shuttles): keep the FTL page current when a drive is built, removed or loses power
+
+        // WOLFGATE(Performance) START: asking whether every pilot can still act, ten times a second is as good as every tick
+        _wgPilotCheck += frameTime;
+        if (_wgPilotCheck < 0.1f)
+            return;
+
+        _wgPilotCheck = 0f;
+        // WOLFGATE END
 
         var toRemove = new ValueList<(EntityUid, PilotComponent)>();
         var query = EntityQueryEnumerator<PilotComponent>();
@@ -486,13 +500,13 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         }
     }
 
-    protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
+    protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
-        base.HandlePilotShutdown(uid, component, args);
+        base.HandlePilotShutdown(uid, component, ref args); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         RemovePilot(uid, component);
     }
 
-    private void OnConsoleShutdown(EntityUid uid, ShuttleConsoleComponent component, ComponentShutdown args)
+    private void OnConsoleShutdown(EntityUid uid, ShuttleConsoleComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         ClearPilots(component);
     }
@@ -538,6 +552,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         _alertsSystem.ClearAlert(pilotUid, pilotComponent.PilotingAlert);
 
         _popup.PopupEntity(Loc.GetString("shuttle-pilot-end"), pilotUid, pilotUid);
+        EntityManager.System<Content.Server._WG.Planets.Flight.WGHoverWarningSystem>().OnHelmLeft(pilotUid, console.Value); // WOLFGATE(Planets): warn a pilot who leaves a hovering ship's helm
 
         if (pilotComponent.LifeStage < ComponentLifeStage.Stopping)
             EntityManager.RemoveComponent<PilotComponent>(pilotUid);

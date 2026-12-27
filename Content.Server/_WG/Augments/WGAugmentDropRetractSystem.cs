@@ -1,3 +1,4 @@
+using Content.Server._WG.BioAugments;
 using Content.Shared._Goobstation.MantisBlades;
 using Content.Shared.Body.Systems;
 using Content.Shared.Hands.EntitySystems;
@@ -10,8 +11,9 @@ using Robust.Shared.Player;
 namespace Content.Server._WG.Augments;
 
 /// <summary>Folds an arm augment's item back in when its owner presses drop with it in the active hand.</summary>
-public sealed class WGAugmentDropRetractSystem : EntitySystem
+public sealed partial class WGAugmentDropRetractSystem : EntitySystem
 {
+    [Dependency] private WGBioAugmentSystem _bio = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private WGDeployableImplantSystem _deployable = default!;
@@ -43,6 +45,9 @@ public sealed class WGAugmentDropRetractSystem : EntitySystem
     /// <summary>Retracts the item if an augment in the body put it out, and returns whether one did.</summary>
     public bool TryRetract(EntityUid body, EntityUid item)
     {
+        if (_bio.RetractBlade(body, item))
+            return true;
+
         foreach (var (part, _) in _body.GetBodyChildren(body))
         {
             if (TryComp<MantisBladeArmComponent>(part, out var mantis) && mantis.BladeUid == item)

@@ -11,6 +11,7 @@ wg-narcotics-buyer-sold-hot = The buyer pays short and won't meet your eye. Peop
 wg-narcotics-buyer-sold-wanted = The buyer pays short and won't meet your eye. Someone has given customs your name.
 # A buyer that won't deal in narcotics at all; what holds them stays on the pallet.
 wg-narcotics-buyer-refuses = The buyer pushes the narcotics back. Not here.
+wg-narcotics-buyer-closed = The buyer pushes the narcotics back. It's too late in the shift to move them.
 
 # Tips to security about a sale. They never name anyone.
 wg-narcotics-tip-goods = narcotics

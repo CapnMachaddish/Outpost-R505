@@ -37,7 +37,7 @@ public sealed class WGMappingScopeTest
             otherGrid = em.GetNetEntity(other.Grid.Owner);
             server.CfgMan.SetCVar(NetTrafficCVars.MapScopedGrids, true);
             server.PlayerMan.SetAttachedEntity(pair.Player!,
-                em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapping.MapId)));
+                em.Spawn(null, new MapCoordinates(Vector2.Zero, mapping.MapId)));
         });
         await pair.RunTicksSync(30);
 
@@ -56,7 +56,7 @@ public sealed class WGMappingScopeTest
 
             // Looking at another map, as a tester does, leaves the mapping grid where it was on the client.
             await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!,
-                em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, other.MapId))));
+                em.Spawn(null, new MapCoordinates(Vector2.Zero, other.MapId))));
             await pair.RunTicksSync(30);
             Assert.Multiple(() =>
             {
@@ -66,7 +66,7 @@ public sealed class WGMappingScopeTest
             });
 
             await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!,
-                em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapping.MapId))));
+                em.Spawn(null, new MapCoordinates(Vector2.Zero, mapping.MapId))));
             await pair.RunTicksSync(30);
             Assert.That(cEm.TryGetEntity(mappingGrid, out var after) && after == before,
                 "coming back finds the same mapping grid, not a new copy");

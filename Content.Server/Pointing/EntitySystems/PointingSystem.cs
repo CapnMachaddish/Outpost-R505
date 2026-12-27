@@ -82,6 +82,7 @@ namespace Content.Server.Pointing.EntitySystems
             string? viewerPointedAtMessage = null)
         {
             var netSource = GetNetEntity(source);
+            var wgToChat = WgTryCountLine(source, viewerMessage); // WOLFGATE(Pointing): the line goes to chat too, with repeats held back
 
             foreach (var viewer in viewers)
             {
@@ -89,6 +90,12 @@ namespace Content.Server.Pointing.EntitySystems
                 {
                     continue;
                 }
+
+                // WOLFGATE(GhostHide) START: a line that names somebody isn't for the ghosts that hid them
+                var wgHides = EntityManager.System<Content.Server._WG.GhostHide.WGGhostHideSystem>();
+                if (wgHides.Hides(viewer.UserId, source) || wgHides.Hides(viewer.UserId, pointed))
+                    continue;
+                // WOLFGATE END
 
                 var message = viewerEntity == source
                     ? selfMessage
@@ -99,7 +106,12 @@ namespace Content.Server.Pointing.EntitySystems
                 // Someone pointing at YOU is slightly more important
                 var popupType = viewerEntity == pointed ? PopupType.Medium : PopupType.Small;
 
-                RaiseNetworkEvent(new PopupEntityEvent(message, popupType, netSource), viewerEntity);
+                // WOLFGATE(Pointing) START: a viewer who gets the line in chat doesn't have the popup logged there as well
+                var wgSees = WgSeesPointer(source, viewerEntity);
+                RaiseNetworkEvent(new PopupEntityEvent(message, popupType, netSource) { WgInChat = wgSees }, viewerEntity);
+                if (wgToChat && wgSees)
+                    WgWriteToChat(viewer, message);
+                // WOLFGATE END
             }
 
             _replay.RecordServerMessage(new PopupEntityEvent(viewerMessage, PopupType.Small, netSource));

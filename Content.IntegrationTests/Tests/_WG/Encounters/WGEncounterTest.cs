@@ -718,7 +718,7 @@ public sealed partial class WGEncounterTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            host = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = SEntMan.Spawn(null, MapCoordinates.Nullspace);
             SEntMan.AddComponent<Content.Server._NF.SectorServices.StationSectorServiceHostComponent>(host);
 
             var zones = Server.System<WGEncounterZoneSystem>();
@@ -855,8 +855,11 @@ public sealed partial class WGEncounterTest : InteractionTest
         await RunTicks(10);
     }
 
-    /// <summary>Runs ticks until a condition holds on the server; fails naming the waiting line, which async stack traces lose.</summary>
-    private async Task WaitUntilServer(Func<bool> condition, int maxTicks,
+    /// <summary>
+    /// Runs ticks until a condition holds on the server; fails naming the waiting line, which async stack traces lose, and
+    /// with what <paramref name="state"/> says.
+    /// </summary>
+    private async Task WaitUntilServer(Func<bool> condition, int maxTicks, Func<string>? state = null,
         [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
     {
         var met = false;
@@ -866,6 +869,10 @@ public sealed partial class WGEncounterTest : InteractionTest
             await Server.WaitPost(() => met = condition());
         }
 
-        Assert.That(met, Is.True, $"The condition was not met in time (waited at line {line}).");
+        var found = string.Empty;
+        if (!met && state != null)
+            await Server.WaitPost(() => found = "\n" + state());
+
+        Assert.That(met, Is.True, $"The condition was not met in time (waited at line {line}).{found}");
     }
 }

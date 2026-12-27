@@ -116,11 +116,11 @@ public sealed class WGFeedbackBatch1205NpcTest
             var debris = mapSystem.CreateGridEntity(map.MapId).Owner;
             em.AddComponent<WGLooseDebrisComponent>(debris);
 
-            var outpost = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var outpost = em.Spawn(null, MapCoordinates.Nullspace);
             var stationGrid = mapSystem.CreateGridEntity(map.MapId).Owner;
             em.AddComponent<StationMemberComponent>(stationGrid).Station = outpost;
 
-            var vessel = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var vessel = em.Spawn(null, MapCoordinates.Nullspace);
             em.AddComponent<ExtraShuttleInformationComponent>(vessel);
             var roundStartShip = mapSystem.CreateGridEntity(map.MapId).Owner;
             em.AddComponent<StationMemberComponent>(roundStartShip).Station = vessel;
@@ -160,7 +160,7 @@ public sealed class WGFeedbackBatch1205NpcTest
         EntityUid core = default, brain = default;
         await server.WaitPost(() =>
         {
-            core = server.EntMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            core = server.EntMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             Assert.That(server.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain),
                 "The core spawned empty.");
         });
@@ -182,7 +182,7 @@ public sealed class WGFeedbackBatch1205NpcTest
             // A core rebuilt there, as a ship repair does, is no ghost role from the tick it spawns: no reopener check runs.
             var roles = server.System<GhostRoleSystem>();
             var listed = roles.GetGhostRoleCount();
-            var rebuilt = em.SpawnEntity("PlayerStationAiVessel", map.GridCoords);
+            var rebuilt = em.SpawnAttachedTo("PlayerStationAiVessel", map.GridCoords);
             Assert.That(server.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(rebuilt, null), out var rebuiltBrain),
                 "The rebuilt core spawned empty.");
             Assert.That(Running<GhostRoleComponent>(rebuiltBrain), Is.False, "a core rebuilt on an NPC ship is a ghost role when it spawns.");
@@ -213,7 +213,7 @@ public sealed class WGFeedbackBatch1205NpcTest
         {
             var em = server.EntMan;
             var proto = server.ProtoMan.Index<EntityPrototype>("MobPunkGangerMeleeT1");
-            Assert.That(proto.TryGetComponent<TimedSpawnerComponent>(out var timed, em.ComponentFactory), Is.True);
+            Assert.That(proto.TryComp<TimedSpawnerComponent>(out var timed, em.ComponentFactory), Is.True);
             Assert.That(timed!.Prototypes, Does.Contain(new EntProtoId("WGSpawnerHoloGraffitiVandal")),
                 "punks still spawn the unchecked graffiti spawner.");
 
@@ -276,9 +276,9 @@ public sealed class WGFeedbackBatch1205NpcTest
         {
             var em = server.EntMan;
             var minds = server.System<SharedMindSystem>();
-            var body = em.SpawnEntity("MobHuman", map.GridCoords);
-            var ghost = em.SpawnEntity("MobObserver", map.GridCoords);
-            var thing = em.SpawnEntity(null, map.GridCoords);
+            var body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ghost = em.SpawnAttachedTo("MobObserver", map.GridCoords);
+            var thing = em.SpawnAttachedTo(null, map.GridCoords);
             var mind = minds.CreateMind(user);
             minds.TransferTo(mind, body);
             minds.Visit(mind, ghost);
@@ -308,9 +308,9 @@ public sealed class WGFeedbackBatch1205NpcTest
         {
             var em = server.EntMan;
             var follower = server.System<FollowerSystem>();
-            var saved = em.SpawnEntity("Crowbar", map.GridCoords);
-            var orbited = em.SpawnEntity("Crowbar", map.GridCoords);
-            var ghost = em.SpawnEntity("MobObserver", map.GridCoords);
+            var saved = em.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var orbited = em.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var ghost = em.SpawnAttachedTo("MobObserver", map.GridCoords);
             Assert.That(em.GetComponent<MetaDataComponent>(ghost).EntityPrototype!.MapSavable, Is.False,
                 "ghosts are map-savable, so this test checks nothing");
 

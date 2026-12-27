@@ -100,7 +100,14 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             if (TryComp<ItemToggleComponent>(component.BlockingItem, out var toggleComponent) && !toggleComponent.Activated) // Mono
                 return;
 
-            var blockFraction = blocking.IsBlocking ? blocking.ActiveBlockFraction : blocking.PassiveBlockFraction;
+            // WOLFGATE(MeleeCombat) START: a hand shield is raised by the melee guard and covers its front; lowered, it soaks nothing
+            var raised = RaisedAgainst(uid, component.BlockingItem.Value, blocking, dmgComp, args);
+            if (!raised && !BlocksLowered(component.BlockingItem.Value, blocking))
+                return;
+
+            // var blockFraction = blocking.IsBlocking ? blocking.ActiveBlockFraction : blocking.PassiveBlockFraction;
+            var blockFraction = raised ? blocking.ActiveBlockFraction : blocking.PassiveBlockFraction;
+            // WOLFGATE END
             blockFraction = Math.Clamp(blockFraction, 0, 1);
             _damageable.TryChangeDamage(component.BlockingItem,
                 blockFraction * args.OriginalDamage,
@@ -115,7 +122,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
             args.Damage = DamageSpecifier.ApplyModifierSet(args.Damage,
                 DamageSpecifier.PenetrateArmor(modify ,args.ArmorPenetration)); // Goob edit
 
-            if (blocking.IsBlocking && !args.Damage.Equals(args.OriginalDamage))
+            if (raised && !args.Damage.Equals(args.OriginalDamage)) // WOLFGATE(MeleeCombat): was blocking.IsBlocking
             {
                 _audio.PlayPvs(blocking.BlockSound, uid);
             }
@@ -124,7 +131,10 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnDamageModified(EntityUid uid, BlockingComponent component, DamageModifyEvent args)
     {
-        var modifier = component.IsBlocking ? component.ActiveBlockDamageModifier : component.PassiveBlockDamageModifer;
+        // WOLFGATE(MeleeCombat) START: a shield held up in its holder's guard takes its raised modifier
+        // var modifier = component.IsBlocking ? component.ActiveBlockDamageModifier : component.PassiveBlockDamageModifer;
+        var modifier = HeldUp(uid, component) ? component.ActiveBlockDamageModifier : component.PassiveBlockDamageModifer;
+        // WOLFGATE END
         if (modifier == null)
         {
             return;

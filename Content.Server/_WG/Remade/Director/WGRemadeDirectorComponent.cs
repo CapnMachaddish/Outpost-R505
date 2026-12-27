@@ -115,6 +115,10 @@ public sealed partial class WGRemadeDirectorComponent : Component
     [ViewVariables]
     public TimeSpan? HeldSince;
 
+    /// <summary>Since when a wave has found no way in out of the crew's sight, if it has.</summary>
+    [ViewVariables]
+    public TimeSpan? NoWaySince;
+
     /// <summary>Psychic strength, spent on tricks. It climbs with the Monolith's stage.</summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public float Will;

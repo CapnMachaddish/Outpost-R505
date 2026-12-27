@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Client._WG.UserInterface.ResizeEdges;
@@ -82,7 +83,8 @@ public sealed class WGResizeEdgeTest
                 Assert.That(fancyStrip.Hovered, "The pointer 4 out should hover the strip.");
                 Assert.That(fancyStrip.DefaultCursorShape, Is.EqualTo(Control.CursorShape.HResize));
                 Assert.That(fancyStrip.CursorQueued, "The resize cursor should wait for the engine's own cursor pass.");
-                Assert.That(fancyStrip.Covers(At(fancy, fw + 8, fh / 2f)), "Hovered, the strip should reach further out.");
+                Assert.That(fancyStrip.Covers(At(fancy, fw + 8, fh / 2f)),
+                    $"Hovered, the strip should reach further out. {Under(ui, At(fancy, fw + 8, fh / 2f))}");
                 Assert.That(fancyStrip.Covers(At(fancy, fw - 5, fh / 2f)), "Hovered, the strip should reach further in.");
                 Assert.That(fancyStrip.Covers(At(fancy, fw + 12, fh / 2f)), Is.False);
             });
@@ -260,6 +262,21 @@ public sealed class WGResizeEdgeTest
             HorizontalExpand = true,
             VerticalExpand = true,
         };
+    }
+
+    /// <summary>Names the control at a point with its parents, and everything open over the game, for a failed hit test.</summary>
+    private static string Under(IUserInterfaceManager ui, ScreenCoordinates point)
+    {
+        static string Name(Control c) => $"{c.GetType().Name} '{c.Name}' at {c.GlobalPixelPosition} size {c.PixelSize} filter {c.MouseFilter}";
+
+        var chain = new List<string>();
+        for (var control = ui.MouseGetControl(point); control != null; control = control.Parent)
+        {
+            chain.Add(Name(control));
+        }
+
+        var open = ui.WindowRoot.Children.Concat(ui.PopupRoot.Children).Concat(ui.ModalRoot.Children).Where(c => c.Visible).Select(Name);
+        return $"At {point.Position}: {string.Join(" in ", chain)}. Open, lowest first: {string.Join("; ", open)}.";
     }
 
     private static ScreenCoordinates At(Control window, float x, float y)

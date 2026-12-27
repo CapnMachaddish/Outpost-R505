@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.PunkGraffiti;
 
 /// <summary>Lets a punk tag a spot with holo graffiti once, instead of stacking a new tag there every few minutes.</summary>
-public sealed class WGVandalGraffitiSystem : EntitySystem
+public sealed partial class WGVandalGraffitiSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -32,7 +32,7 @@ public sealed class WGVandalGraffitiSystem : EntitySystem
     public bool HasGraffitiNear(EntityCoordinates coordinates, EntProtoId spawner, float range)
     {
         if (!_proto.TryIndex(spawner, out var proto)
-            || !proto.TryGetComponent<RandomSpawnerComponent>(out var random, EntityManager.ComponentFactory))
+            || !proto.TryComp<RandomSpawnerComponent>(out var random, EntityManager.ComponentFactory))
             return false;
 
         _nearby.Clear();

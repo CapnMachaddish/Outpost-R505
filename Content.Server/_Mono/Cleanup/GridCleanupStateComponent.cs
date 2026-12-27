@@ -14,6 +14,11 @@ public sealed partial class GridCleanupGridComponent : Component
     public TimeSpan WGKeptFor = TimeSpan.Zero;
     // WOLFGATE END
 
+    // WOLFGATE(Cleanup) START: when an owned ship's own wait began
+    [ViewVariables]
+    public TimeSpan? WGWaitingSince;
+    // WOLFGATE END
+
     /// <summary>
     ///     If set, will make this grid get cleaned up faster or slower. 3x means 3 times less time to get cleaned up.
     /// </summary>

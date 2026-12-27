@@ -24,7 +24,7 @@ namespace Content.Client._WG.BulkCargo;
 /// A trade vendor's bulk crate terminal: a catalogue and cart on one view, and a live ship plot of the chosen delivery
 /// zone on the other. Styled after the soft Wolfgate Retro PDA surfaces rather than the metal console housings.
 /// </summary>
-public sealed class WGCargoBulkVendorWindow : FancyWindow
+public sealed partial class WGCargoBulkVendorWindow : FancyWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _cache = default!;
@@ -658,7 +658,7 @@ public sealed class WGCargoBulkVendorWindow : FancyWindow
         if (_state is null || _rebuildingProducts)
             return;
 
-        var key = string.Join("|", _state.Products.Select(p => $"{p.Id}:{p.UnitPrice}:{p.Stock}:{p.Crate}:{p.Type}"));
+        var key = string.Join("|", _state.Products.Select(p => $"{p.Id}:{p.UnitPrice}:{p.Stock}:{p.OrderLimit}:{p.Crate}:{p.Type}"));
         if (key == _productKey)
             return;
 
@@ -731,9 +731,9 @@ public sealed class WGCargoBulkVendorWindow : FancyWindow
         });
         text.AddChild(new Label
         {
-            Text = product.Crate
-                ? Loc.GetString("wg-bulk-product-stock", ("count", product.Stock))
-                : Loc.GetString("wg-bulk-product-supply"),
+            Text = !product.Crate ? Loc.GetString("wg-bulk-product-supply")
+                : product.OrderLimit > 0 ? Loc.GetString("wg-bulk-product-limit", ("count", product.OrderLimit))
+                : Loc.GetString("wg-bulk-product-stock", ("count", product.Stock)),
             FontOverride = _sansSmall,
             FontColorOverride = product.Crate ? WGCargoBulkSkin.TextMuted : WGCargoBulkSkin.Caution,
         });

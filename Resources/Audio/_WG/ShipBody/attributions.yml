@@ -1,0 +1,24 @@
+- files: ["tick_1.ogg", "tick_2.ogg", "tick_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Skyrat-SS13. The first 0.16 seconds of lightswitch.ogg, two of them pitched."
+  source: "https://github.com/Skyrat-SS13/Skyrat-tg/blob/3f6099bbc3c2afdc609bf1991c2f06297a0f13c2/modular_skyrat/modules/aesthetics/lightswitch/sound/lightswitch.ogg"
+
+- files: ["clack_1.ogg", "clack_2.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Created by Tomlija, converted to OGG and modified by themias. The first 0.4 seconds of shutter.ogg, one of them pitched."
+  source: "https://freesound.org/people/Tomlija/sounds/99565/"
+
+- files: ["sigh.ogg", "puff.ogg"]
+  license: "CC0-1.0"
+  copyright: "kyles on freesound.org. Two parts of gas_vent.ogg, filtered and faded."
+  source: "https://freesound.org/people/kyles/sounds/453642/"
+
+- files: ["groan_1.ogg", "groan_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "shiptest-ss13. The first 1.6 seconds of creak1.ogg and creak2.ogg, faded."
+  source: "https://github.com/shiptest-ss13/Shiptest"
+
+- files: ["up.ogg", "low.ogg", "ping.ogg", "chord.ogg", "buzz.ogg", "purr.ogg"]
+  license: "CC0-1.0"
+  copyright: "Made for Wolfgate from sine waves with ffmpeg."
+  source: "https://github.com/VanguardControl/Wolfgate"

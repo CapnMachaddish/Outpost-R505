@@ -1,10 +1,10 @@
-﻿- type: radioChannel
+- type: radioChannel
   id: Future
   name: chat-radio-future
   keycode: 'q'
   frequency: 9999
   color: "#91E8E5"
-  wgIcon: /Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
+  wgIcon: /Textures/_WG/FontAwesome/Solid/hourglass-half.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -13,5 +13,5 @@
   keycode: '2'
   frequency: 1285
   color: "#bc1ac4"
-  wgIcon: /Textures/_WG/ChatInput/Icons/microphone-lines.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
+  wgIcon: /Textures/_WG/FontAwesome/Solid/microphone-lines.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true

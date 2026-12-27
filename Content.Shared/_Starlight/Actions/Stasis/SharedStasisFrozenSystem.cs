@@ -32,7 +32,7 @@ public abstract class SharedStasisFrozenSystem : EntitySystem
         SubscribeLocalEvent<StasisFrozenComponent, ThrowAttemptEvent>(OnCancellableAttempt);
         SubscribeLocalEvent<StasisFrozenComponent, InteractionAttemptEvent>(OnInteractAttempt);
         SubscribeLocalEvent<StasisFrozenComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<StasisFrozenComponent, ComponentShutdown>(UpdateCanMove); // WOLFGATE(EngineCompat): by-value again, the engine is back on v295 (v297 rolled back)
+        SubscribeLocalEvent<StasisFrozenComponent, ComponentShutdown>((Entity<StasisFrozenComponent> ent, ref ComponentShutdown _) => _blocker.UpdateCanMove(ent)); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         SubscribeLocalEvent<StasisFrozenComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<StasisFrozenComponent, PullAttemptEvent>(OnPullAttempt);
         SubscribeLocalEvent<StasisFrozenComponent, AttackAttemptEvent>(OnCancellableAttempt);

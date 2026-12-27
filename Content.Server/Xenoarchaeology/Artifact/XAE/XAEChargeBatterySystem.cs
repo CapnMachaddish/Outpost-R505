@@ -26,7 +26,8 @@ public sealed class XAEChargeBatterySystem : BaseXAESystem<XAEChargeBatteryCompo
         _lookup.GetEntitiesInRange(args.Coordinates, chargeBatteryComponent.Radius, _batteryEntities);
         foreach (var battery in _batteryEntities)
         {
-            _battery.SetCharge(battery, battery.Comp.MaxCharge, battery);
+            // WOLFGATE(RaceIpc): an IPC's Morpheus legs let only part of it into the cell in it
+            _battery.SetCharge(battery, battery.Comp.CurrentCharge + _battery.WgFillAmount(battery, battery.Comp.MaxCharge - battery.Comp.CurrentCharge), battery);
         }
     }
 }

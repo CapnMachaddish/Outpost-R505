@@ -11,7 +11,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.CharacterPreview;
 
 /// <summary>Square toggles under the lobby's character preview: wear clothes, and turn on its own.</summary>
-public sealed class WGLobbyPreviewButtons : BoxContainer
+public sealed partial class WGLobbyPreviewButtons : BoxContainer
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

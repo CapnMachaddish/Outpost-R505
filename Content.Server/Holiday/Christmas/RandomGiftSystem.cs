@@ -101,6 +101,10 @@ public sealed partial class RandomGiftSystem : EntitySystem
             if (proto.Abstract || proto.HideSpawnMenu || proto.Components.ContainsKey(mapGridCompName) || !proto.Components.ContainsKey(physicsCompName))
                 continue;
 
+            // WOLFGATE(Gifts): test, admin and debug entities and station killers never come out of a present
+            if (!WgGiftable(proto))
+                continue;
+
             _possibleGiftsUnsafe.Add(proto.ID);
 
             if (!proto.Components.ContainsKey(itemCompName))

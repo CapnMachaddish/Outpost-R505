@@ -43,11 +43,11 @@ public sealed partial class WGThrustAmbienceSystem : EntitySystem
         _nextSweep = _timing.CurTime + SweepInterval;
         _thrusting.Clear();
 
-        // Walk each shuttle's indexed thrusters rather than every thruster in the world.
+        // Walk each shuttle's indexed thrusters rather than every thruster in the world, and only where one is firing.
         var shuttles = EntityQueryEnumerator<ShuttleComponent>();
-        while (shuttles.MoveNext(out var shuttleGrid, out _))
+        while (shuttles.MoveNext(out var shuttleGrid, out var shuttle))
         {
-            if (_thrusterIndex.ThrustersOn(shuttleGrid) is not { } onGrid)
+            if (shuttle.ThrustDirections == DirectionFlag.None || _thrusterIndex.ThrustersOn(shuttleGrid) is not { } onGrid)
                 continue;
 
             foreach (var uid in onGrid)
@@ -104,7 +104,7 @@ public sealed partial class WGThrustAmbienceSystem : EntitySystem
                && thruster.Type == ThrusterType.Linear && thruster.Enabled && thruster.IsOn && thruster.Firing;
     }
 
-    private void OnAmbienceShutdown(EntityUid uid, WGThrustAmbienceComponent component, ComponentShutdown args)
+    private void OnAmbienceShutdown(EntityUid uid, WGThrustAmbienceComponent component, ref ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
     }

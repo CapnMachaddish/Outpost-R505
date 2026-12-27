@@ -1,4 +1,4 @@
-# Held in the tool module's ID hand, so a cyborg can take a ship's deed and unlock its consoles.
+# Held in the gripper module's ID hand, so a cyborg can take a ship's deed and unlock its consoles.
 - type: entity
   id: WGBorgIdCard
   parent: IDCardStandard

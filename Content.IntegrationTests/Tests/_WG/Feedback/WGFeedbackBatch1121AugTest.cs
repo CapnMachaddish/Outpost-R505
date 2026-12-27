@@ -4,6 +4,7 @@ using Content.Server._HL.Silicons.Synths.Battery;
 using Content.Server._WG.Synthetics;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._WG.Biotype;
 using Content.Shared.Body.Part;
@@ -36,7 +37,7 @@ public sealed class WGFeedbackBatch1121AugTest
         var synthBattery = entMan.System<SynthBatterySystem>();
 
         var synth = EntityUid.Invalid;
-        await server.WaitPost(() => synth = entMan.SpawnEntity("MobSynth", map.GridCoords));
+        await server.WaitPost(() => synth = entMan.SpawnAttachedTo("MobSynth", map.GridCoords));
 
         // SynthBatteryPowerSystem seats the starting cell on its once-a-second update.
         await server.WaitRunTicks(90);
@@ -49,7 +50,7 @@ public sealed class WGFeedbackBatch1121AugTest
             cell = battery!.Value.Owner;
             batteries.SetCharge(cell, battery.Value.Comp.MaxCharge * 0.1f, battery.Value.Comp);
 
-            var charger = entMan.SpawnEntity("BorgCharger", map.GridCoords);
+            var charger = entMan.SpawnAttachedTo("BorgCharger", map.GridCoords);
             var receiver = entMan.EnsureComponent<ApcPowerReceiverComponent>(charger);
             receiver.NeedsPower = false;
             receiver.Powered = true;
@@ -89,16 +90,16 @@ public sealed class WGFeedbackBatch1121AugTest
         await server.WaitAssertion(() =>
         {
             var profile = HumanoidCharacterProfile.DefaultWithSpecies(species).WithBiotype(biotype);
-            var nanites = proto.Index<TraitPrototype>("NaniteRepairDrones");
-            var platelets = proto.Index<TraitPrototype>("PlateletFactories");
+            var nanites = proto.Index<WGOrganOptionPrototype>("WGRepairNanites");
+            var platelets = proto.Index<WGOrganOptionPrototype>("WGMendingMarrow");
+            var organs = InnateOrganBody.Of(profile, proto, server.ResolveDependency<IComponentFactory>());
 
-            bool Allowed(TraitPrototype trait) =>
-                !trait.SpeciesBlacklist.Contains(species) && !WGBiotypeGates.TraitBlocked(trait, profile, proto);
+            bool Allowed(WGOrganOptionPrototype option) => InnateOrganRules.Refusal(option, organs) == null;
 
             Assert.Multiple(() =>
             {
-                Assert.That(Allowed(nanites), Is.EqualTo(drones), "Nanite Repair Drones");
-                Assert.That(Allowed(platelets), Is.EqualTo(!drones), "Platelet Factories");
+                Assert.That(Allowed(nanites), Is.EqualTo(drones), "Repair nanites");
+                Assert.That(Allowed(platelets), Is.EqualTo(!drones), "Mending marrow");
             });
         });
 
@@ -120,8 +121,8 @@ public sealed class WGFeedbackBatch1121AugTest
         var ipc = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
-            var handcuffs = entMan.SpawnEntity("Handcuffs", map.GridCoords);
+            ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var handcuffs = entMan.SpawnAttachedTo("Handcuffs", map.GridCoords);
             Assert.That(cuffs.TryAddNewCuffs(ipc, ipc, handcuffs), Is.True);
         });
 

@@ -300,7 +300,7 @@ public sealed class VehicleAmmoTest : InteractionTest
                 }
             }
 
-            rig.Vehicle = SEntMan.SpawnEntity(Vehicle, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
+            rig.Vehicle = SEntMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
             Transform.SetLocalRotation(rig.Vehicle, Angle.Zero);
         });
         await RunTicks(5);
@@ -344,7 +344,7 @@ public sealed class VehicleAmmoTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-            spawned = SEntMan.SpawnEntity(prototype, new EntityCoordinates(grid, spot));
+            spawned = SEntMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, spot));
         });
         await RunTicks(3);
         return spawned;
@@ -357,7 +357,7 @@ public sealed class VehicleAmmoTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-            seat = SEntMan.SpawnEntity(seatPrototype, new EntityCoordinates(grid, seatSpot));
+            seat = SEntMan.SpawnAttachedTo(seatPrototype, new EntityCoordinates(grid, seatSpot));
             Transform.SetCoordinates(user, new EntityCoordinates(grid, seatSpot));
         });
         await RunTicks(3);
@@ -376,7 +376,7 @@ public sealed class VehicleAmmoTest : InteractionTest
         var box = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            box = SEntMan.SpawnEntity(prototype, Transform.GetMoverCoordinates(user));
+            box = SEntMan.SpawnAttachedTo(prototype, Transform.GetMoverCoordinates(user));
             if (amount != null)
                 Assert.That(SEntMan.System<BulletBoxSystem>().TrySetAmount((box, SEntMan.GetComponent<BulletBoxComponent>(box)), amount.Value), Is.True);
 
@@ -834,7 +834,7 @@ public sealed class VehicleAmmoTest : InteractionTest
         var ui = SEntMan.System<SharedUserInterfaceSystem>();
         await Server.WaitPost(() =>
         {
-            scanner = SEntMan.SpawnEntity("HandHeldMassScanner", new EntityCoordinates(SPlayer, Vector2.Zero));
+            scanner = SEntMan.SpawnAttachedTo("HandHeldMassScanner", new EntityCoordinates(SPlayer, Vector2.Zero));
         });
         await RunTicks(3);
         await Server.WaitPost(() => ui.OpenUi(scanner, RadarConsoleUiKey.Key, SPlayer));
@@ -983,7 +983,7 @@ public sealed class VehicleAmmoTest : InteractionTest
             await Server.WaitPost(() =>
             {
                 var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-                seat = SEntMan.SpawnEntity(PortSeat, new EntityCoordinates(grid, 1.5f, 2.5f));
+                seat = SEntMan.SpawnAttachedTo(PortSeat, new EntityCoordinates(grid, 1.5f, 2.5f));
                 Transform.SetCoordinates(SPlayer, new EntityCoordinates(grid, 1.5f, 2.5f));
             });
             await RunTicks(3);
@@ -1010,7 +1010,7 @@ public sealed class VehicleAmmoTest : InteractionTest
     {
         var rig = await BuildRig();
         var first = EntityUid.Invalid;
-        await Server.WaitPost(() => first = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(0))));
+        await Server.WaitPost(() => first = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(0))));
         await RunTicks(3);
 
         await Enter(rig, first, 0);
@@ -1152,7 +1152,7 @@ public sealed class VehicleAmmoTest : InteractionTest
         EntityUid fresh = default;
         await Server.WaitPost(() =>
         {
-            fresh = SEntMan.SpawnEntity(PortMagazine, Transform.GetMoverCoordinates(SPlayer));
+            fresh = SEntMan.SpawnAttachedTo(PortMagazine, Transform.GetMoverCoordinates(SPlayer));
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(SPlayer, fresh), Is.True);
             SEntMan.System<SharedInteractionSystem>().InteractUsing(SPlayer, fresh, port, Transform.GetMoverCoordinates(port));
         });

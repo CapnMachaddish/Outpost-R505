@@ -7,22 +7,7 @@
     replacement:
     - "*incomprehensible*" # Never actually used.
 
-# Used by Robots.
-# TODO: Replace this with much better languages. Yes, robots can have languages.
-- type: language
-  id: RobotTalk
-  icon: LanguageIconMachine # Mono
-  chatPrefix: rob # Mono
-  # isVisibleLanguage: true /* Monolith: This has been killed */
-  speech:
-    fontId: Monospace
-  obfuscation:
-    !type:SyllableObfuscation
-    minSyllables: 1
-    maxSyllables: 10 # Crazy
-    replacement:
-    - 0
-    - 1
+# WOLFGATE(Synthetics): RobotTalk is merged into Machine, the Encoded Audio Language (_StarLight/Language/generic.yml).
 
 # Example of a sign language. Used by the Sign Language trait.
 - type: language

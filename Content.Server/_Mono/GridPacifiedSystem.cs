@@ -78,7 +78,7 @@ public sealed partial class GridPacifiedSystem : EntitySystem
 
     }
 
-    private void OnGridPacifiedShutdown(EntityUid uid, GridPacifiedComponent component, ComponentShutdown args)
+    private void OnGridPacifiedShutdown(EntityUid uid, GridPacifiedComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         RemovePacified(uid, component);
     }

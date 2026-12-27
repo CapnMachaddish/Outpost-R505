@@ -44,7 +44,7 @@ public sealed class CityTemplateTest
                 var map = maps.CreateMap(out var mapId);
                 Assert.That(loader.TryLoadGrid(mapId, path, out var grid), Is.True, $"{path} does not load as a grid.");
                 var tiles = new List<Vector2i>();
-                var enumerator = maps.GetAllTilesEnumerator(grid!.Value.Owner, grid.Value.Comp);
+                var enumerator = maps.GetAllTiles(grid!.Value.Owner, grid.Value.Comp);
                 while (enumerator.MoveNext(out var tile))
                 {
                     tiles.Add(tile.Value.GridIndices);

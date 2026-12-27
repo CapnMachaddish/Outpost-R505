@@ -6,7 +6,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._WG.Construction;
 
 /// <summary>Keeps APCs to one per wall face, for the APC recipe and the RCD.</summary>
-public sealed class WGApcFaceSystem : EntitySystem
+public sealed partial class WGApcFaceSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedMapSystem _map = default!;

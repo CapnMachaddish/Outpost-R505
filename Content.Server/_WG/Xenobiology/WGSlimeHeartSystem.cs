@@ -155,7 +155,7 @@ public sealed partial class WGSlimeHeartSystem : EntitySystem
         {
             foreach (var coords in mended)
             {
-                Spawn(effect, coords);
+                SpawnAttachedTo(effect, coords);
             }
         }
     }

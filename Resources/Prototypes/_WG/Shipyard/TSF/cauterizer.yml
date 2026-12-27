@@ -1,0 +1,40 @@
+# Original author: qwerty888 discord(qwertythreeight github)
+
+- type: vessel
+  id: WGCauterizer
+  parent: BaseVessel
+  name: 'TSF Cauterizer'
+  description: 'Designed for rapid, high risk patient retrieval in active combat environments, this shielded medical vessel will bring the brave men and women of the TSFMC home. Capable of catching EVA bodies on it''s fore catwalk. Outfitted with two TARNYX EMP cannons, two L1-Phalanxes and two TPC Prometheus laser cannons.'
+  purchasable: false # voucher only - T1
+  price: 325980 # appraised at 271651, roughly 20% markup
+  category: Medium
+  group: Security
+  access: Tsfmc
+  shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml
+  guidebookPage: null
+  class:
+  - Patrol
+  - Medical
+  - Escort
+  engine:
+  - Plasma
+  company:
+  - TSF
+
+- type: gameMap
+  id: WGCauterizer
+  mapName: 'Cauterizer'
+  mapPath: /SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml
+  minPlayers: 0
+  stations:
+    WGCauterizer:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Cauterizer TSF{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]

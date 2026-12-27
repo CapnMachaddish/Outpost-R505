@@ -11,7 +11,7 @@ namespace Content.Server._WG.Remade.Vents;
 /// and some of them lie in wait in the exit vent for a crewman to pass. The trip and the ambush themselves are in the Director.
 /// Waves used to be the only thing that sent anyone through the vents, and they came by a vent seldom, so the crew never heard it.
 /// </summary>
-public sealed class WGVentSystem : EntitySystem
+public sealed partial class WGVentSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

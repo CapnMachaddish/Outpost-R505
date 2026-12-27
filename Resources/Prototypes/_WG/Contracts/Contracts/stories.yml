@@ -1,0 +1,155 @@
+# Story chapters (stories.yml one folder up). Weight 0: each is posted only for a character on that chapter.
+
+# First steps, for new players.
+
+- type: wgContract
+  id: WGContractFirstStepsPlaza
+  contractor: WGContractorCaelPort
+  category: Errand
+  tier: 1
+  title: wg-contract-first-steps-plaza
+  briefing: wg-contract-first-steps-plaza-brief
+  reward: 3000, 3500
+  minutes: 20
+  weight: 0
+  objective: !type:WGContractErrand
+    package: WGContractParcel
+    count: 1, 1
+    perPackage: 500
+
+- type: wgContract
+  id: WGContractFirstStepsTools
+  contractor: WGContractorCaelPort
+  category: Supply
+  tier: 1
+  title: wg-contract-first-steps-tools
+  briefing: wg-contract-first-steps-tools-brief
+  reward: 4000, 4500
+  minutes: 30
+  weight: 0
+  objective: !type:WGContractSupply
+    premium: 1.5
+    goods:
+    - tag: Crowbar
+      name: wg-contract-goods-crowbar
+      value: 40
+      count: 1, 1
+    - tag: Wrench
+      name: wg-contract-goods-wrench
+      value: 40
+      count: 1, 1
+
+- type: wgContract
+  id: WGContractFirstStepsLaunch
+  contractor: WGContractorCaelPort
+  category: Errand
+  tier: 1
+  title: wg-contract-first-steps-launch
+  briefing: wg-contract-first-steps-launch-brief
+  reward: 4500, 5000
+  minutes: 60
+  weight: 0
+  objective: !type:WGContractLaunch
+    distance: 500
+
+- type: wgContract
+  id: WGContractFirstStepsRun
+  contractor: WGContractorCaelPort
+  category: Delivery
+  tier: 1
+  title: wg-contract-first-steps-run
+  briefing: wg-contract-first-steps-run-brief
+  reward: 5000, 6000
+  minutes: 40
+  weight: 0
+  objective: !type:WGContractCourier
+    package: WGContractParcel
+    count: 1, 1
+    from: Board
+    to: Other
+    destinations: [ WGContractorSevastopol, WGContractorMMC, WGContractorAnomalousLab ]
+    perKilometre: 800
+
+- type: wgContract
+  id: WGContractFirstStepsSalvage
+  contractor: WGContractorCaelPort
+  category: Salvage
+  tier: 1
+  title: wg-contract-first-steps-salvage
+  briefing: wg-contract-first-steps-salvage-brief
+  reward: 8000, 9000
+  minutes: 45
+  weight: 0
+  objective: !type:WGContractRecovery
+    item: WGContractCargoManifest
+    to: Board
+    minDistance: 3000
+    maxDistance: 4500
+    wrecks:
+    - /Maps/Salvage/small-ship-1.yml
+
+- type: wgContract
+  id: WGContractFirstStepsLanding
+  contractor: WGContractorCaelPort
+  category: Planetary
+  tier: 1
+  title: wg-contract-first-steps-landing
+  briefing: wg-contract-first-steps-landing-brief
+  reward: 6000, 7000
+  minutes: 90
+  weight: 0
+  objective: !type:WGContractLanding
+
+# Dead letters.
+
+- type: wgContract
+  id: WGContractDeadLettersSack
+  contractor: WGContractorCaelPort
+  category: Salvage
+  tier: 1
+  title: wg-contract-dead-letters-sack
+  briefing: wg-contract-dead-letters-sack-brief
+  reward: 9000, 11000
+  minutes: 45
+  weight: 0
+  objective: !type:WGContractRecovery
+    item: WGContractMailSack
+    to: Board
+    minDistance: 3000
+    maxDistance: 5000
+    wrecks:
+    - /Maps/Salvage/small-ship-1.yml
+
+- type: wgContract
+  id: WGContractDeadLettersRound
+  contractor: WGContractorCaelPort
+  category: Delivery
+  tier: 1
+  title: wg-contract-dead-letters-round
+  briefing: wg-contract-dead-letters-round-brief
+  reward: 6000, 7500
+  minutes: 50
+  weight: 0
+  objective: !type:WGContractMailRun
+    package: WGContractParcel
+    stops: 3, 3
+    perStop: 1200
+    perKilometre: 500
+
+- type: wgContract
+  id: WGContractDeadLettersLast
+  contractor: WGContractorCaelPort
+  category: Delivery
+  tier: 1
+  title: wg-contract-dead-letters-last
+  briefing: wg-contract-dead-letters-last-brief
+  reward: 6000, 7000
+  minutes: 40
+  weight: 0
+  objective: !type:WGContractCourier
+    package: WGContractLastLetter
+    count: 1, 1
+    from: Board
+    to: Other
+    destinations: [ WGContractorSevastopol ]
+    perKilometre: 600

@@ -68,8 +68,10 @@
             MMCEmployee: [ -1, -1 ]
             MMCSecurity: [ -1, -1 ]
             MMCLiason: [ -1, -1 ]
-            Fugitive: [ -1, -1 ]
-            Godfather: [ -1, -1 ]
+# WOLFGATE(Underground) START: retire Underground spawn slots
+#             Fugitive: [ -1, -1 ]
+#             Godfather: [ -1, -1 ]
+# WOLFGATE END
             TsfInfantry: [ -1, -1 ]
             TsfMarsoc: [ -1, -1 ]
             PdvInfantry: [ -1, -1 ]

@@ -56,6 +56,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         SubscribeLocalEvent<BlockingComponent, GotEquippedHandEvent>(OnHandEquipped); // Mono
         SubscribeLocalEvent<BlockingComponent, GotUnequippedEvent>(OnUnequipped); // Mono
         SubscribeLocalEvent<BlockingComponent, DroppedEvent>(OnDrop);
+        SubscribeLocalEvent<BlockingComponent, GotUnequippedHandEvent>(OnHandUnequipped); // WOLFGATE(MeleeCombat): stowing a shield in a bag drops nothing
 
         SubscribeLocalEvent<BlockingComponent, GetItemActionsEvent>(OnGetActions);
         SubscribeLocalEvent<BlockingComponent, ToggleActionEvent>(OnToggleAction);
@@ -92,6 +93,15 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
     // Mono end
     private void OnEquipped(EntityUid uid, BlockingComponent component, ref GotEquippedEvent args) // Mono
     {
+        // WOLFGATE(MeleeCombat) START: a hand shield worn on the back covers nothing
+        if (!component.IsClothing)
+        {
+            if (TryComp<BlockingUserComponent>(args.Equipee, out var holder) && holder.BlockingItem == uid)
+                StopBlockingHelper(uid, component, args.Equipee);
+            return;
+        }
+        // WOLFGATE END
+
         // Mono start
         if (component.IsClothing)
         {
@@ -114,6 +124,9 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnUnequipped(EntityUid uid, BlockingComponent component, ref GotUnequippedEvent args)
     {
+        if (!component.IsClothing) // WOLFGATE(MeleeCombat): a worn hand shield covered nothing
+            return;
+
         // Mono start
         if (component.User != null)
             RemCompDeferred<BlockingVisualsComponent>(component.User.Value);
@@ -122,6 +135,14 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         StopBlockingHelper(uid, component, args.Equipee);
     }
 
+    // WOLFGATE(MeleeCombat) START: a hand shield covers its holder only while it is held
+    private void OnHandUnequipped(EntityUid uid, BlockingComponent component, GotUnequippedHandEvent args)
+    {
+        if (!component.IsClothing && TryComp<BlockingUserComponent>(args.User, out var holder) && holder.BlockingItem == uid)
+            StopBlockingHelper(uid, component, args.User);
+    }
+    // WOLFGATE END
+
     private void OnDrop(EntityUid uid, BlockingComponent component, DroppedEvent args)
     {
         StopBlockingHelper(uid, component, args.User);
@@ -129,7 +150,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnGetActions(EntityUid uid, BlockingComponent component, GetItemActionsEvent args)
     {
-        if (component.BlockAction) // Mono
+        if (component.BlockAction && component.IsClothing) // Mono // WOLFGATE(MeleeCombat): a hand shield is raised by the melee guard, not its own action
             args.AddAction(ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
     }
 
@@ -179,7 +200,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         args.Handled = true;
     }
 
-    private void OnShutdown(EntityUid uid, BlockingComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, BlockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         //In theory the user should not be null when this fires off
         if (component.User is { } user) // Mono - better nullable check
@@ -359,8 +380,9 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
         foreach (var shield in shields)
         {
-            if (HasComp<BlockingComponent>(shield) && userQuery.TryGetComponent(user, out var blockingUserComponent))
+            if (shield != uid && HasComp<BlockingComponent>(shield) && userQuery.TryGetComponent(user, out var blockingUserComponent))
             {
+                // WOLFGATE(MeleeCombat): shield != uid above, as the one put away can still count as held here
                 blockingUserComponent.BlockingItem = shield;
                 return;
             }
@@ -379,10 +401,18 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         if (!_toggle.IsActivated(uid)) // Goobstation
             fraction = 0f;
         var modifier = component.IsBlocking ? component.ActiveBlockDamageModifier : component.PassiveBlockDamageModifer;
+        // WOLFGATE(MeleeCombat) START: a hand shield blocks only raised in a guard, so it shows those numbers
+        var raisedOnly = !BlocksLowered(uid, component);
+        if (raisedOnly)
+        {
+            fraction = _toggle.IsActivated(uid) ? component.ActiveBlockFraction : 0f;
+            modifier = component.ActiveBlockDamageModifier;
+        }
+        // WOLFGATE END
 
         var msg = new FormattedMessage();
             msg.AddMarkupOrThrow(
-            Loc.GetString((component.IsClothing ? "blocking-fraction-armor" : "blocking-fraction"),
+            Loc.GetString(raisedOnly ? "wg-blocking-fraction-raised" : (component.IsClothing ? "blocking-fraction-armor" : "blocking-fraction"), // WOLFGATE(MeleeCombat)
             ("value", MathF.Round(fraction * 100, 1)))
         );
 

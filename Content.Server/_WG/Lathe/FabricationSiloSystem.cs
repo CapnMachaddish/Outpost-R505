@@ -50,6 +50,8 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
         SubscribeLocalEvent<FabricationSiloComponent, SolutionContainerChangedEvent>(OnSolutionChanged);
         SubscribeLocalEvent<FabricationSiloComponent, EjectFabricationSiloPartMessage>(OnEjectPart);
         InitializeChemicals();
+        InitializeUpgrades();
+        InitializeMagnet();
     }
 
     public override void Update(float frameTime)
@@ -117,7 +119,7 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
     {
         if (GetLinkedSilo(client, FabricationSiloKind.Parts) is not { Comp.Parts: { } parts } silo ||
             !IsAcceptedPart(part) ||
-            parts.ContainedEntities.Count >= silo.Comp.MaxParts ||
+            parts.ContainedEntities.Count >= silo.Comp.PartsLimit ||
             !_containers.Insert(part, parts))
             return false;
 
@@ -175,7 +177,7 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
 
     private (NetEntity, string, string) GetClientEntry(EntityUid client, bool linked, bool inRange)
     {
-        var beacon = _navMap.GetNearestBeaconString(client, onlyName: true);
+        var beacon = _navMap.WgMachinePlace(client);
         var text = Loc.GetString("ore-silo-ui-itemlist-entry",
             ("name", Identity.Name(client, EntityManager)),
             ("beacon", beacon),
@@ -245,7 +247,11 @@ public sealed partial class FabricationSiloSystem : SharedFabricationSiloSystem
             return;
 
         var part = GetEntity(args.Part);
-        if (parts.Contains(part) && _containers.Remove(part, parts))
-            RefreshClients(ent.Comp);
+        if (!parts.Contains(part) || !_containers.Remove(part, parts))
+            return;
+
+        // Or the magnet would take it straight back.
+        _magnet.SetEnabled(ent.Owner, false);
+        RefreshClients(ent.Comp);
     }
 }

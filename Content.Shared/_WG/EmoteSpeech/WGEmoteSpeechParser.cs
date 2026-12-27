@@ -2,8 +2,8 @@ using System.Text;
 
 namespace Content.Shared._WG.EmoteSpeech;
 
-/// <summary>One part of an emote: narration, or words in quotes that are spoken aloud.</summary>
-public readonly record struct WGEmoteSegment(string Text, bool Spoken);
+/// <summary>One part of an emote: narration, or words in quotes that are spoken aloud, and where it starts in the emote.</summary>
+public readonly record struct WGEmoteSegment(string Text, bool Spoken, int Start = 0);
 
 /// <summary>
 /// Splits an emote into narration and the words quoted in it: <c>leans in. "Over here." She waves.</c> has a spoken
@@ -19,6 +19,7 @@ public static class WGEmoteSpeechParser
         var segments = new List<WGEmoteSegment>();
         var current = new StringBuilder();
         var spoken = false;
+        var start = 0;
 
         for (var i = 0; i < emote.Length; i++)
         {
@@ -27,15 +28,18 @@ public static class WGEmoteSpeechParser
             var closes = spoken && c is '"' or '”';
             if (segments.Count < MaxSegments - 1 && (opens || closes))
             {
-                Flush(segments, current, spoken);
+                Flush(segments, current, spoken, start);
                 spoken = !spoken;
                 continue;
             }
 
+            if (current.Length == 0)
+                start = i;
+
             current.Append(c);
         }
 
-        Flush(segments, current, spoken);
+        Flush(segments, current, spoken, start);
         return segments;
     }
 
@@ -51,12 +55,12 @@ public static class WGEmoteSpeechParser
         return false;
     }
 
-    private static void Flush(List<WGEmoteSegment> segments, StringBuilder current, bool spoken)
+    private static void Flush(List<WGEmoteSegment> segments, StringBuilder current, bool spoken, int start)
     {
         if (current.Length == 0)
             return;
 
-        segments.Add(new WGEmoteSegment(current.ToString(), spoken));
+        segments.Add(new WGEmoteSegment(current.ToString(), spoken, start));
         current.Clear();
     }
 }

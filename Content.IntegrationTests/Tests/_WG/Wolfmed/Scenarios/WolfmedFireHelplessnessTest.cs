@@ -143,6 +143,9 @@ public sealed class WolfmedFireHelplessnessTest : WolfmedGameTest
     public async Task FireHelplessnessTest()
     {
         await Pin();
+        // The fire's hits overflow into the organs of whichever part they pile on, and a brain at 0 kills the body.
+        // This scenario is about what a Downed body can still do, so the fire stays out of its organs.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganDamageScale, 0f);
         var map = await CreateTestMap();
         var s = new WolfmedScenario(SEntMan);
         await Server.WaitPost(() =>
@@ -165,7 +168,7 @@ public sealed class WolfmedFireHelplessnessTest : WolfmedGameTest
     private async Task<bool> BurnBody(Robust.Shared.Map.EntityCoordinates coordinates, bool last)
     {
         EntityUid body = default;
-        await Server.WaitPost(() => body = SEntMan.SpawnEntity(WolfmedScenario.BurnPatient, coordinates));
+        await Server.WaitPost(() => body = SEntMan.SpawnAttachedTo(WolfmedScenario.BurnPatient, coordinates));
         await RunSeconds(2);
 
         var normalWalk = 0f;
@@ -189,7 +192,7 @@ public sealed class WolfmedFireHelplessnessTest : WolfmedGameTest
                 if (now != 60)
                     return;
 
-                pen = SEntMan.SpawnEntity("WGWolfmedAnalgesicPen", SEntMan.GetComponent<TransformComponent>(body).Coordinates);
+                pen = SEntMan.SpawnAttachedTo("WGWolfmedAnalgesicPen", SEntMan.GetComponent<TransformComponent>(body).Coordinates);
                 penPicked = SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(body, pen);
                 if (penPicked == true)
                     SEntMan.System<SharedInteractionSystem>().UseInHandInteraction(body, pen);

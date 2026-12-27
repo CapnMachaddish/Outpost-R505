@@ -6,8 +6,10 @@ using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.WolfChem.Neuroware;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Drunk;
 using Content.Shared.FixedPoint;
 using Content.Shared.Tag;
+using Content.Shared.Traits;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.WolfChem.Neuroware;
@@ -40,12 +42,12 @@ public sealed class NeurowareTest
 
             Entity<WGNeurowareStickComponent> Stick(string proto)
             {
-                var uid = entMan.SpawnEntity(proto, map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 return (uid, entMan.GetComponent<WGNeurowareStickComponent>(uid));
             }
 
-            var organic = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            host = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            host = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponent<WGNeurowareHostComponent>(body.GetBodyOrganEntityComps<BrainComponent>(host)[0].Owner);
 
             var stick = Stick("WGNeurowareStickWhiteline");
@@ -91,6 +93,40 @@ public sealed class NeurowareTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>An organic body with a jack runs a stick, gets drunk on a bar program and stays open to chemical doses.</summary>
+    [Test]
+    public async Task NeuralJackTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var neuro = server.System<WGNeurowareSystem>();
+            var intox = server.System<WGIntoxicationSystem>();
+            var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponents(organic, server.ProtoMan.Index<TraitPrototype>("WGNeuralJack").Components, false);
+
+            foreach (var proto in new[] { "WGNeurowareStickWhiteline", "WGNeurowareStickBooze" })
+            {
+                var stick = entMan.SpawnAttachedTo(proto, map.GridCoords);
+                Assert.That(neuro.Load((stick, entMan.GetComponent<WGNeurowareStickComponent>(stick)), organic, organic), Is.True);
+            }
+
+            neuro.Tick(5f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(intox.GetLevel(organic, Profile), Is.GreaterThan(0f), "the program gave no level.");
+                Assert.That(entMan.HasComponent<DrunkComponent>(organic), Is.True, "a bar program left the body sober.");
+                Assert.That(intox.IsNeurowareHost(organic), Is.False, "a jack must not turn chemical doses off.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task EncodeTest()
     {
@@ -107,12 +143,12 @@ public sealed class NeurowareTest
 
             Entity<WGNeurowareStickComponent> Blank()
             {
-                var uid = entMan.SpawnEntity("WGNeurowareStick", map.GridCoords);
+                var uid = entMan.SpawnAttachedTo("WGNeurowareStick", map.GridCoords);
                 return (uid, entMan.GetComponent<WGNeurowareStickComponent>(uid));
             }
 
             // Ten units of cocaine at 60%: more than one full load of 8, so two loads of 5.
-            var baggie = entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords);
+            var baggie = entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords);
             Assert.That(solutions.TryGetSolution(baggie, "baggie", out var bag, out var bagSolution), Is.True);
             bagSolution!.SetPurity("WGCocaine", 0.6f);
             var stick = Blank();
@@ -127,11 +163,11 @@ public sealed class NeurowareTest
                 Assert.That(entMan.IsQueuedForDeletion(baggie), Is.False, "A vessel is left empty.");
                 Assert.That(tags.HasTag(stick, WGNarcoticGoodsSystem.Tag), Is.True, "A written blank is a narcotic.");
             });
-            Assert.That(neuro.Encode(stick, entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords), null), Is.False,
+            Assert.That(neuro.Encode(stick, entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords), null), Is.False,
                 "Only a blank reads a drug in.");
 
             // A rock is one small load, and goes with its drug.
-            var rock = entMan.SpawnEntity("WGCrackRock", map.GridCoords);
+            var rock = entMan.SpawnAttachedTo("WGCrackRock", map.GridCoords);
             var small = Blank();
             Assert.That(neuro.Encode(small, rock, null), Is.True);
             Assert.Multiple(() =>
@@ -142,7 +178,7 @@ public sealed class NeurowareTest
             });
 
             // A beaker of meth fills three full loads of Burst and keeps the rest.
-            var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
             Assert.That(solutions.TryGetSolution(beaker, "beaker", out var glass, out _), Is.True);
             solutions.TryAddReagent(glass!.Value, "Desoxyephedrine", FixedPoint2.New(50));
             var full = Blank();
@@ -158,7 +194,7 @@ public sealed class NeurowareTest
 
             // Hash reads in as Idle, which is legal like hash, and so are its copies.
             var hash = Blank();
-            Assert.That(neuro.Encode(hash, entMan.SpawnEntity("WGHashBrick", map.GridCoords), null), Is.True);
+            Assert.That(neuro.Encode(hash, entMan.SpawnAttachedTo("WGHashBrick", map.GridCoords), null), Is.True);
             var hashCopy = Blank();
             Assert.That(neuro.TryCopy(hash, hashCopy, null), Is.True);
             Assert.Multiple(() =>
@@ -168,7 +204,7 @@ public sealed class NeurowareTest
                 Assert.That(tags.HasTag(hashCopy, WGNarcoticGoodsSystem.Tag), Is.False, "So is a copy of one.");
             });
 
-            var water = entMan.SpawnEntity("Beaker", map.GridCoords);
+            var water = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
             solutions.TryGetSolution(water, "beaker", out var wet, out _);
             solutions.TryAddReagent(wet!.Value, "Water", FixedPoint2.New(30));
             solutions.TryAddReagent(wet.Value, "Desoxyephedrine", FixedPoint2.New(0.5));

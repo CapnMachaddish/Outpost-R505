@@ -1,0 +1,176 @@
+# What the arena is made of. Nothing here is a real item, so no measurement depends on something that gets adjusted.
+
+# Who holds the weapon.
+- type: entity
+  save: false
+  parent: MobHuman
+  id: WGBalanceFighter
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  save: false
+  parent: MobOni
+  id: WGBalanceFighterOni
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+
+# Who gets hit.
+- type: entity
+  save: false
+  parent: MobHuman
+  id: WGBalanceTargetPerson
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  save: false
+  parent: [ BaseMob, MobDamageable, MobCombat ]
+  id: WGBalanceTargetSmall
+  name: arena vermin
+  description: It only exists to be hit.
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Animals/mouse.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: mouse-0
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Dead
+  - type: StatusEffects
+    allowed:
+    - Stun
+    - KnockedDown
+    - SlowedDown
+    - Electrocution
+
+# A reinforced hull wall as it stood when the arena was built: 2750 damage, each kind of damage loses 20 a hit.
+- type: damageModifierSet
+  id: WGBalanceWallDefense
+  coefficients:
+    Shock: 0.9
+    Heat: 0.9
+    Structural: 1
+  flatReductions:
+    Blunt: 20
+    Slash: 20
+    Piercing: 20
+    Heat: 20
+    Structural: 20
+
+- type: entity
+  save: false
+  parent: BaseWall
+  id: WGBalanceTargetWall
+  name: arena wall
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+  - type: Icon
+    sprite: Structures/Walls/solid.rsi
+    state: full
+  - type: IconSmooth
+    key: walls
+    base: solid
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: WGBalanceWallDefense
+  - type: ArmorThickness
+    thickness: 5
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 2750
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# What the target wears. Light is a vest most crews can buy, heavy is a T3 suit by the budget in ArmorBalance.
+- type: entity
+  save: false
+  parent: ClothingOuterBase
+  id: WGBalanceArmorLight
+  name: light arena armor
+  description: Test armor.
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Armor/security.rsi
+    state: icon
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Armor/security.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.8
+        Heat: 0.8
+  - type: StaminaDamageResistance
+    coefficient: 0.5
+
+- type: entity
+  save: false
+  parent: ClothingOuterBase
+  id: WGBalanceArmorHeavy
+  name: heavy arena armor
+  description: Test armor.
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Armor/riot.rsi
+    state: icon
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Armor/riot.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.525
+        Slash: 0.525
+        Piercing: 0.525
+        Heat: 0.525
+  - type: StaminaDamageResistance
+    coefficient: 0.2
+
+- type: entity
+  save: false
+  parent: ClothingHeadBase
+  id: WGBalanceHelmetHeavy
+  name: heavy arena helmet
+  description: Test armor.
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Helmets/security.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Helmets/security.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
+
+- type: entity
+  save: false
+  id: WGBalanceLamp
+  name: arena lamp
+  suffix: Balance Arena
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: PointLight
+    radius: 30
+    energy: 2

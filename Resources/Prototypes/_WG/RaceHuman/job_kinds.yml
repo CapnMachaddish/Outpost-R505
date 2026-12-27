@@ -1,0 +1,101 @@
+# Kinds of timed job, by the class name of the do-after event. Anything left out is not a job: a Human does it at the
+# first step of the rhythm, and nobody can lend a hand with it. Reloading, stripping, cuffing, prying, hacking,
+# injecting, cutting cables and unanchoring are left out on purpose. Nothing done to a door or a gun is a job.
+- type: wgJobKind
+  id: WGJobBuilding
+  events:
+  - ConstructionInteractDoAfterEvent
+  - AwaitedDoAfterEvent # placing a construction and crafting
+  - TryAnchorCompletedEvent
+  - LatticeCuttingCompleteEvent
+  - ApcToolFinishedEvent
+  - PoweredLightDoAfterEvent
+  - ExchangerDoAfterEvent
+  - UpgradeKitDoAfterEvent
+  - TrySetNextPipeLayerCompletedEvent
+  - TrySettingPipeLayerCompletedEvent
+  - VentScrewedDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobRepair
+  events:
+  - RepairFinishedEvent
+  - ShipRepairDoAfterEvent
+  - WGHullReattachDoAfterEvent
+  - WGApcRepairDoAfterEvent
+  - WGVehicleRepairKitDoAfterEvent
+  - WGMilitaryRepairKitDoAfterEvent
+  - HardpointRepairDoAfterEvent
+  - RMCFoldingBarricadeRepairDoAfterEvent
+  - VehicleLockRepairDoAfterEvent
+  - TapeCassetteRepairDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobWelding
+  events:
+  - WeldFinishedEvent
+  - WelderRefineDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobHauling
+  events:
+  - WGTrolleyLoadDoAfterEvent
+  - WGTrolleyUnloadDoAfterEvent
+  - CMUCargoVehicleLoadDoAfterEvent
+  - CMUCargoVehicleUnloadDoAfterEvent
+  - DumpableDoAfterEvent
+  - AreaPickupDoAfterEvent
+  - RestockDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobDigging
+  events:
+  - EarthDiggingDoAfterEvent
+  - GraveDiggingDoAfterEvent
+  - WGSnowShovelDoAfterEvent
+  - WGIceBreakDoAfterEvent
+  - WGCutIceEvent
+
+- type: wgJobKind
+  id: WGJobGathering
+  events:
+  - WGForageDoAfterEvent
+  - WGHarvestDoAfterEvent
+  - WGGatherEvent
+  - BotanySwabDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobCooking
+  events:
+  - SliceFoodDoAfterEvent
+  - SharpDoAfterEvent
+  - WGCampfireCookDoAfterEvent
+  - ClearSlagDoAfterEvent
+  - MilkingDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobCleaning
+  events:
+  - AbsorbantDoAfterEvent
+  - PlungerDoAfterEvent
+
+- type: wgJobKind
+  id: WGJobPainting
+  events:
+  - SprayPainterDoorDoAfterEvent
+  - SprayPainterPipeDoAfterEvent
+  - SprayPaintingDoAfterEvent
+
+# A second pair of hands helps a medic or a mechanic, but practice doesn't make treating people quicker.
+- type: wgJobKind
+  id: WGJobTreatment
+  rhythm: false
+  events:
+  - HealingDoAfterEvent
+  - SurgeryDoAfterEvent
+  - SiliconRepairFinishedEvent
+  - WoundRepairFinishedEvent
+  - WolfmedSplintDoAfterEvent
+  - WolfmedCauteryDoAfterEvent
+  - WolfmedRelocateDoAfterEvent
+  - WolfmedEmbeddedRemovalDoAfterEvent

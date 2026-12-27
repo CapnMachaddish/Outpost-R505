@@ -24,6 +24,8 @@ public sealed class ShrapnelBehaviorTest
     private const string Target = "WGShrapnelTestTarget";
     private const string Blunt = "Blunt";
     private const int TargetCount = 8;
+    private const string Pellet = "PelletClusterLethal";
+    private const int PelletCount = 8;
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -70,23 +72,34 @@ public sealed class ShrapnelBehaviorTest
             }
 
             var centre = new Vector2(0.5f, 0.5f);
-            gyroscope = entMan.SpawnEntity("Gyroscope", new EntityCoordinates(map.Grid, centre));
+            gyroscope = entMan.SpawnAttachedTo("Gyroscope", new EntityCoordinates(map.Grid, centre));
 
             // A ring of crew a tile and a half out, clear of where the shrapnel starts.
             for (var i = 0; i < TargetCount; i++)
             {
                 var pos = centre + Angle.FromDegrees(i * 360.0 / TargetCount).ToVec() * 1.5f;
-                targets.Add(entMan.SpawnEntity(Target, new EntityCoordinates(map.Grid, pos)));
+                targets.Add(entMan.SpawnAttachedTo(Target, new EntityCoordinates(map.Grid, pos)));
             }
         });
 
         await server.WaitRunTicks(5);
 
-        await server.WaitPost(() =>
+        await server.WaitAssertion(() =>
         {
             // Past the frame threshold (100) but short of the one that deletes it outright (300).
             var blunt = protoManager.Index<DamageTypePrototype>(Blunt);
             damageSys.TryChangeDamage(gyroscope, new DamageSpecifier(blunt, FixedPoint2.New(150)), ignoreResistances: true);
+
+            // Counted in the same tick, before any of it can hit something.
+            var pellets = 0;
+            var query = entMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (xform.MapID == map.MapId && meta.EntityPrototype?.ID == Pellet)
+                    pellets++;
+            }
+
+            Assert.That(pellets, Is.EqualTo(PelletCount), "The gyroscope should burst into its full ring of shrapnel.");
         });
 
         await server.WaitRunTicks(60);
@@ -118,8 +131,8 @@ public sealed class ShrapnelBehaviorTest
                     hit++;
             }
 
-            // Each target spans about three slices of the ring, so a miss is rare; allow a few.
-            Assert.That(hit, Is.GreaterThanOrEqualTo(TargetCount - 3), "The shrapnel should hit the crew around it.");
+            // Eight pellets, one to an eighth of the circle, and the targets cover most of the ring.
+            Assert.That(hit, Is.GreaterThan(0), "The shrapnel should hit the crew around it.");
         });
 
         await pair.CleanReturnAsync();

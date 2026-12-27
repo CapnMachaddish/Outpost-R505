@@ -37,7 +37,7 @@ public sealed partial class HitscanReflectSystem : EntitySystem
             damage = hitscanDamage.Damage * _damage.UniversalHitscanDamageModifier;
 
         // Mono - Use hitscan damage component if available
-        var ev = new HitScanReflectAttemptEvent(args.Shooter ?? args.Gun, args.Gun, hitscan.Comp.ReflectiveType, args.ShotDirection, false, damage);
+        var ev = new HitScanReflectAttemptEvent(args.Shooter ?? args.Gun, args.Gun, hitscan.Comp.ReflectiveType, args.ShotDirection, false, damage, hitscan); // WOLFGATE(EnergyShield): names the beam, so a running field meets it first
         // Mono End
         RaiseLocalEvent(args.HitEntities.First(), ref ev); // Mono
 

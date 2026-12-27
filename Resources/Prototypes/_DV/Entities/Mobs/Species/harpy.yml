@@ -5,14 +5,7 @@
   id: MobHarpyBase
   abstract: true
   components:
-  # WOLFGATE(Planets) START: z-level flight is back on, which Monolith#4812 turned off
-  - type: CEZFlyer # Mono: z-level flight
-    flightSpeed: 0.5
-    flightMoveSpeedModifier: 0.5
-    hoverStaminaDrain: 5
-  # WOLFGATE END
-  - type: CEControllableFlight
-    startFlightDoAfter: 1.5
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: HarpySinger
   - type: Instrument
     allowPercussion: false
@@ -82,6 +75,7 @@
     - map: [ "eyes" ]
     - map: [ "belt" ]
     - map: [ "back" ]
+    - map: [ "suitstorage" ] # WOLFGATE(Species): placed under the wings (RArmExtension); unplaced, it drew over them
     - map: [ "neck" ]
     - map: [ "neck2" ]
     - map: [ "neck3" ]
@@ -157,7 +151,7 @@
   - type: MovementSpeedModifier
     #    baseWalkSpeed: 2.5 # Frontier
     #    baseSprintSpeed: 5.0 # Frontier
-    weightlessAcceleration: 2.5
+    baseWeightlessAcceleration: 2.5 # WOLFGATE(Species): the value without base is overwritten at spawn
   - type: Inventory
     speciesId: harpy
     displacements:

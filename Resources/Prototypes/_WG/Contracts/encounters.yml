@@ -1,0 +1,160 @@
+# Favour escort wings: two navy ships that fly with the caller for twenty minutes. They fight only ADS and Reaver
+# NPC ships, never a ship with a player aboard.
+
+- type: wgEncounter
+  id: WGFavourEscortTsf
+  name: wg-encounter-name-favour-escort-tsf
+  start: Manual
+  category: Patrol
+  cost: 0
+  weight: 0
+  duration: 1500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: escort
+    faction: WGFavourEscort
+    foes: [ WGAds, WGAshfallReavers ]
+    npcTargetsOnly: true
+    boarding: Ignore
+    docking: Ignore
+    company: TSF
+    profile: WGCrewProfileTsf
+    traits: [ WGShipDoctrineEscort ]
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    objectives:
+    - kind: Escort
+      target: "@player"
+      duration: 1200
+  - key: wing
+    navigation: WGCrewNavigationWarship
+    vessels: [ QJ271, Paladin, Ocelot, Hoplite, Syringe ]
+    offset: 120, 0
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: escort
+    faction: WGFavourEscort
+    foes: [ WGAds, WGAshfallReavers ]
+    npcTargetsOnly: true
+    boarding: Ignore
+    docking: Ignore
+    company: TSF
+    profile: WGCrewProfileTsf
+    traits: [ WGShipDoctrineEscort ]
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    objectives:
+    - kind: Escort
+      target: lead
+
+- type: wgEncounter
+  id: WGFavourEscortPdv
+  name: wg-encounter-name-favour-escort-pdv
+  start: Manual
+  category: Patrol
+  cost: 0
+  weight: 0
+  duration: 1500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: escort
+    faction: WGFavourEscort
+    foes: [ WGAds, WGAshfallReavers ]
+    npcTargetsOnly: true
+    boarding: Ignore
+    docking: Ignore
+    company: PDV
+    profile: WGCrewProfilePdv
+    traits: [ WGShipDoctrineEscort ]
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    objectives:
+    - kind: Escort
+      target: "@player"
+      duration: 1200
+  - key: wing
+    navigation: WGCrewNavigationWarship
+    vessels: [ Kynda, Gadfly, Kresta, Ontos, Bazalt ]
+    offset: 120, 0
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: escort
+    faction: WGFavourEscort
+    foes: [ WGAds, WGAshfallReavers ]
+    npcTargetsOnly: true
+    boarding: Ignore
+    docking: Ignore
+    company: PDV
+    profile: WGCrewProfilePdv
+    traits: [ WGShipDoctrineEscort ]
+    deckhands: 0
+    skill: Regular
+    distress: false
+    warnRange: 1000
+    attackRange: 600
+    disengage: Deter
+    disengageRange: 1400
+    objectives:
+    - kind: Escort
+      target: lead
+
+# The Port Authority ferry: a passenger shuttle that calls at three or four stations, docked long enough at each for
+# anyone to walk aboard or off. No fare is charged. It flies as freight, on the freight schedule.
+- type: wgEncounter
+  id: WGEncounterFerry
+  freight: true
+  name: wg-encounter-name-ferry
+  announcement: wg-encounter-announce-ferry
+  announceOnRadio: true
+  start: Scheduled
+  category: Traffic
+  cost: 1
+  weight: 3
+  minPlayers: 0
+  placement: Circuit
+  cooldown: 1200
+  duration: 5400
+  route:
+    minStops: 3
+    maxStops: 4
+    dwellMin: 180
+    dwellMax: 300
+  ships:
+  - key: ferry
+    navigation: WGCrewNavigationFreight
+    vessels:
+    - Plutomkii
+    - Piva
+    - Hermes
+    side: ferry
+    profile: WGCrewProfileHauler
+    deckhands: 1
+    guards: 0
+    captain: false
+    flyRoute: true
+    boarding: Ignore
+    docking: Ignore
+    disengage: Deter

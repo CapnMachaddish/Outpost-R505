@@ -14,3 +14,7 @@ public readonly record struct WGLimbDiagnostic(
     byte Limb,
     string Name,
     HealthAnalyzerWoundDiagnostic Diagnostic);
+
+/// <summary>A limb the health analyzer finds gone: its zone, and on a custom body the name its player gave it.</summary>
+[Serializable, NetSerializable]
+public readonly record struct WGMissingLimb(TargetBodyPart Zone, string? Name);

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 09/20/2026 07:31:19
-  entityCount: 898
+  entityCount: 899
 maps: []
 grids:
 - 1
@@ -4721,6 +4721,14 @@ entities:
     components:
     - type: Transform
       pos: 4.5,-7.5
+      parent: 1
+- proto: LockerWallColorL2RadiationFilled
+  entities:
+  - uid: 899
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: -0.5,-1.5
       parent: 1
 - proto: LogicGateAnd
   entities:

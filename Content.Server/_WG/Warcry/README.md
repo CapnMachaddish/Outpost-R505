@@ -43,6 +43,7 @@ folder has its own.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Warcry/WGWarcryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warcry/WGWarcryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Warcry/WGWarcryVoiceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warcry/WGWarcryVoiceTest.cs)
 
 ### Prototypes
 

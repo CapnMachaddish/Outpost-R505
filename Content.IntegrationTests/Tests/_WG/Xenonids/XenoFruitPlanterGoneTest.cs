@@ -22,9 +22,9 @@ public sealed class XenoFruitPlanterGoneTest
         await server.WaitAssertion(() =>
         {
             var coords = new MapCoordinates(0, 0, map.MapId);
-            var planter = entMan.SpawnEntity(null, coords);
+            var planter = entMan.Spawn(null, coords);
             var planted = entMan.AddComponent<XenoFruitPlanterComponent>(planter);
-            var uid = entMan.SpawnEntity("XenoFruitLesser", coords);
+            var uid = entMan.Spawn("XenoFruitLesser", coords);
             var fruit = entMan.GetComponent<XenoFruitComponent>(uid);
 
             // Linked both ways, as planting does.

@@ -3,7 +3,7 @@
   id: WGDread
   parent: BaseVessel
   name: 'CASC Dread'
-  description: 'A heavy cruiser designed to defend its assigned position, the Dread features extremely thick armor, though it lacks speed. To compensate, this cruiser boasts a very substantial arsenal, including 2 Bofors, 2 Cyrexas, 6 L85s, and 8 Torveks.'
+  description: 'A slow heavy cruiser built to hold one position. Extra plating covers parts of the outer hull and the shield is a small one. The antimatter engine sits right behind the helm, so keep that side out of the line of fire. It carries 2 Bofors, 2 Cyrexas, 4 L85s, 8 Toveks and 2 flare launchers.'
   limit: 1
   price: 477013 # appraised at 366933, 30% markup, it's a beeg combat ship
   category: Large # 1116 tiles

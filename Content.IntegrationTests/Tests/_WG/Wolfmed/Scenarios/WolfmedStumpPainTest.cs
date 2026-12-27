@@ -31,7 +31,7 @@ public sealed class WolfmedStumpPainTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 

@@ -4,13 +4,20 @@
   loadouts:
   - PrisonerJumpsuit
   - PrisonerJumpskirt
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderRankPrisoner
   - WGMeridianLoadoutClothingUnderRankPrisonerClassic
   - WGMeridianLoadoutClothingUnderRankPrisonerSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - PrisonerJumpsuit
@@ -42,7 +49,9 @@
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
   - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use
+  - WGPrisonerEmergencyPlasmaTank # WOLFGATE(InnateOrgans): the tank for plasma lungs
   fallbacks:
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
   - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use
+  - WGPrisonerEmergencyPlasmaTank # WOLFGATE(InnateOrgans): the tank for plasma lungs

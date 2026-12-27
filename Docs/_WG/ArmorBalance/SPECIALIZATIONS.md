@@ -12,7 +12,7 @@ Each specialization is one small, reusable component on the suit. Most hook a po
 
 | Component | What it does in play | Hooks |
 |---|---|---|
-| **Ricochet plating** | Light rounds bounce off and can hit others; AP and rifles get through | `WGArmorDeflect` |
+| **Ricochet plating** | Light rounds bounce off and can hit others; heavier ones get through | `WGArmorDeflect` |
 | **Wound ward** | Refuses named wound rules outright (a "concussion ward" helmet never concusses) | a cancellable event before a rule matches, relayed to worn items, the same way the bleed gate works |
 | **Bone plating** | Fractures, crush injuries and dislocations need more damage to happen | scales a rule's `minDamage` for covered parts |
 | **Limb lock** | Covered limbs resist dismemberment: a higher threshold, or immune below a damage size | dismemberment threshold on the routed part |
@@ -57,7 +57,7 @@ current armour (Blunt / Slash / Piercing / Heat, damage taken).
 | CV-53 | 0.75 / 0.75 / 0.7 / 0.7 | **Blast liner** + auto-tourniquet | Built for hostile environments; the tourniquet keeps part of its retired shield's bleed stop |
 | CV-82 fast medic | 0.65 / 0.6 / 0.6 / 0.6 | **Auto-tourniquet** | The medic who doesn't bleed out while working |
 | CV-67 Vizier (commander) | 0.35 / 0.35 / 0.27 / 0.4 | **Concussion ward** + **trauma gel** ("Commander's Weave") | A boarding-squad leader who stays upright and doesn't bleed out |
-| Juggernaut | 0.2 across | Ricochet, plus **limb lock** | Rule of cool: nothing small gets through, nothing comes off |
+| Juggernaut | 0.2 across | Ricochet, plus **limb lock** | Rule of cool: small rounds bounce or barely scratch it, nothing comes off |
 
 ### Viper Group (VG): mercenary blades and close quarters
 

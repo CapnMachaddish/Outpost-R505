@@ -25,8 +25,9 @@ public sealed partial class ChatTabsUIController : UIController
 
     private readonly List<ChatTab> _tabs = new();
 
-    // Messages per channel that arrived while the selected tab hid them, until a tab shows them.
-    private readonly Dictionary<ChatChannel, int> _unseen = new();
+    // Messages per channel, radio channel and automated speaker that arrived while the selected tab hid them, until a tab
+    // shows them.
+    private readonly Dictionary<(ChatChannel Channel, string? Radio, string? Announcer), int> _unseen = new();
 
     private ChatUIController _chat = default!;
 
@@ -54,6 +55,7 @@ public sealed partial class ChatTabsUIController : UIController
         _chat.MessageAdded += OnMessageAdded;
         Load(_cfg.GetCVar(WolfgateCVars.ChatTabs));
         InitializeCollapse();
+        InitializeMuted();
     }
 
     /// <summary>
@@ -121,13 +123,32 @@ public sealed partial class ChatTabsUIController : UIController
                 _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
         }
 
+        // Discord's OOC used to come in on the OOC channel, so a saved tab shows it where it shows OOC, once.
+        if (!_cfg.GetCVar(WolfgateCVars.ChatTabsDiscordOocAdded))
+        {
+            var changed = false;
+            foreach (var tab in _tabs)
+            {
+                var channels = (tab.Channels & ChatChannel.OOC) != 0
+                    ? tab.Channels | ChatChannel.DiscordOOC
+                    : tab.Channels & ~ChatChannel.DiscordOOC;
+                changed |= channels != tab.Channels;
+                tab.Channels = channels;
+            }
+
+            _cfg.SetCVar(WolfgateCVars.ChatTabsDiscordOocAdded, true);
+            if (changed)
+                _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
+        }
+
         if (_tabs.Count == 0)
         {
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.DefaultAllChannels));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-local"),
                 ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Emotes | ChatChannel.Subtle));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-radio"), ChatChannel.Radio));
-            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-ooc"), ChatChannel.OOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
+            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-ooc"), 
+                ChatChannel.OOC | ChatChannel.DiscordOOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
         }
 
         Selected = 0;
@@ -202,6 +223,39 @@ public sealed partial class ChatTabsUIController : UIController
     }
 
     /// <summary>
+    /// Sets which radio channels a tab shows while it shows radio; null for every one.
+    /// </summary>
+    public void SetRadio(int index, HashSet<string>? radio)
+    {
+        if (index < 0 || index >= _tabs.Count)
+            return;
+
+        var tab = _tabs[index];
+        if (tab.Radio == null ? radio == null : radio != null && tab.Radio.SetEquals(radio))
+            return;
+
+        tab.Radio = radio;
+        Save();
+
+        if (index == Selected)
+            OnFilterChanged();
+        else
+            UnreadChanged?.Invoke();
+    }
+
+    /// <summary>Whether the selected tab shows a message, which it doesn't from a muted speaker.</summary>
+    public bool Shows(ChatMessage msg)
+    {
+        return Shows(SelectedTab, msg);
+    }
+
+    /// <summary>Whether a tab shows a message, which none does from a muted speaker.</summary>
+    public bool Shows(ChatTab tab, ChatMessage msg)
+    {
+        return tab.Shows(msg.Channel, msg.WgRadioChannel) && !IsMuted(msg);
+    }
+
+    /// <summary>
     /// Swaps a tab with its left (-1) or right (1) neighbour. Returns the tab's new index.
     /// </summary>
     public int Move(int index, int direction)
@@ -227,9 +281,9 @@ public sealed partial class ChatTabsUIController : UIController
     public int Unread(ChatTab tab)
     {
         var unread = 0;
-        foreach (var (channel, count) in _unseen)
+        foreach (var ((channel, radio, _), count) in _unseen)
         {
-            if ((tab.Channels & channel) != 0)
+            if (tab.Shows(channel, radio))
                 unread += count;
         }
 
@@ -254,19 +308,28 @@ public sealed partial class ChatTabsUIController : UIController
 
     private void OnMessageAdded(ChatMessage msg)
     {
+        // A muted speaker's line is hidden on every tab, so it is never unread.
+        if (IsMuted(msg))
+        {
+            msg.Read = true;
+            return;
+        }
+
         var channel = msg.Channel & ChatTab.KnownChannels;
-        var onSelected = (SelectedTab.Channels & channel) != 0;
+        var radio = msg.WgRadioChannel;
+        var onSelected = SelectedTab.Shows(channel, radio);
 
         // A collapsed log hides the selected tab's messages too, so they count as unseen until it opens.
         if (channel == 0 || onSelected && !LogHidden())
             return;
 
-        _unseen[channel] = _unseen.GetValueOrDefault(channel) + 1;
+        var key = (channel, radio, msg.WgAnnouncer);
+        _unseen[key] = _unseen.GetValueOrDefault(key) + 1;
 
         var shown = false;
         foreach (var tab in _tabs)
         {
-            shown |= (tab.Channels & channel) != 0;
+            shown |= tab.Shows(channel, radio);
         }
 
         if (!shown)

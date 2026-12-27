@@ -69,6 +69,7 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         Profile = Profile.WithCustomMarkings(worn);
+        UpdateGenitalEditor();
         UpdateCustomMarkingsButton();
         // Whichever of the two the change came from, the other shows it.
         _customMarkingList?.SetWorn(worn);

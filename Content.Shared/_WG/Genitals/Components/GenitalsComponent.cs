@@ -32,6 +32,13 @@ public sealed partial class GenitalsComponent : Component
 
     // Owner-controlled runtime state. Defaults come from the profile when anatomy is built; never written back.
 
+    /// <summary>Visual stage shared with anatomy viewers only when the owner opts in.</summary>
+    [DataField, AutoNetworkedField]
+    public byte VisiblePregnancyStage;
+
+    /// <summary>Last overlay drawn on this client. Never stored on the profile.</summary>
+    public byte LastPregnancyStage;
+
     /// <summary>Arousal 0-100.</summary>
     [DataField, AutoNetworkedField]
     public byte Arousal;

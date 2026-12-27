@@ -2,12 +2,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Pair;
-using Content.Server._WG.CavernEncounters;
+using Content.IntegrationTests.Tests._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.NpcIntents;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Modsuits.Systems;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Body.Organ;
@@ -19,10 +22,12 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Stacks;
+using Content.Shared.Storage.EntitySystems;
 using static Robust.UnitTesting.RobustIntegrationTest;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -59,8 +64,8 @@ public sealed class NpcIntentTest
             for (var x = -20; x <= 20; x++)
             for (var y = -20; y <= 20; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            raider = entMan.SpawnEntity("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            raider = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
             comp.Set = set;
             comp.Holds = holds;
@@ -100,7 +105,7 @@ public sealed class NpcIntentTest
     private static EntityUid GiveCash(ServerIntegrationInstance server, EntityUid body, int amount)
     {
         var entMan = server.EntMan;
-        var cash = entMan.SpawnEntity("SpaceCash", entMan.GetComponent<TransformComponent>(body).Coordinates);
+        var cash = entMan.SpawnAttachedTo("SpaceCash", entMan.GetComponent<TransformComponent>(body).Coordinates);
         server.System<SharedStackSystem>().SetCount(cash, amount);
         Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(body, cash, checkActionBlocker: false), Is.True);
         return cash;
@@ -166,14 +171,13 @@ public sealed class NpcIntentTest
             await server.WaitRunTicks(pair.SecondsToTicks(0.25f));
         }
 
-        var walker = server.System<WGCavernWalkerSystem>();
         var transform = server.System<SharedTransformSystem>();
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
             Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Leaving), "He never finished with the victim.");
             Assert.That(comp.LeaveTo, Is.Not.Null);
-            TestContext.Progress.WriteLine($"Mug: walk target {walker.MoveTarget(raider)}, asked for {comp.LeaveTo}.");
+            TestContext.Progress.WriteLine($"Mug: asked to walk off to {comp.LeaveTo}.");
         });
 
         // The pathfinder answers in real time; see how far he gets (the engine's part, logged and not asserted).
@@ -224,8 +228,8 @@ public sealed class NpcIntentTest
             demand = comp.Demand;
             Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Demanding));
             Assert.That(demand, Is.InRange(30, 120), "The demand is outside the set's range.");
-            Assert.That(factions.IsIgnored(raider, victim), Is.True, "He would shoot while demanding.");
-            Assert.That(entMan.GetComponent<HTNComponent>(raider).Blackboard.ContainsKey(WGNpcIntentSystem.HoldKey), Is.True, "He isn't holding.");
+            Assert.That(system.HoldsUp(raider, victim), Is.True, "He would shoot while demanding.");
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.EqualTo(HTNOperatorStatus.Continuing), "He isn't holding.");
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(5f));
@@ -269,12 +273,12 @@ public sealed class NpcIntentTest
         EntityUid second = default, other = default;
         await server.WaitPost(() =>
         {
-            second = entMan.SpawnEntity("WGMobTunnelRaiderGunner", new EntityCoordinates(map.Grid.Owner, -4.5f, 0.5f));
-            other = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -3.5f, 0.5f));
+            second = entMan.SpawnAttachedTo("WGMobTunnelRaiderGunner", new EntityCoordinates(map.Grid.Owner, -4.5f, 0.5f));
+            other = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -3.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(second);
             comp.PlayersOnly = false;
             Begin(server, second, other, WGNpcIntentKind.HoldUp);
-            var drop = entMan.SpawnEntity("SpaceCash", new EntityCoordinates(map.Grid.Owner, -4.5f, 1.0f));
+            var drop = entMan.SpawnAttachedTo("SpaceCash", new EntityCoordinates(map.Grid.Owner, -4.5f, 1.0f));
             server.System<SharedStackSystem>().SetCount(drop, comp.Demand);
         });
 
@@ -288,8 +292,8 @@ public sealed class NpcIntentTest
         // No bank account, no payment.
         await server.WaitPost(() =>
         {
-            var third = entMan.SpawnEntity("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
-            var mark = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
+            var third = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
+            var mark = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(third);
             comp.PlayersOnly = false;
             Begin(server, third, mark, WGNpcIntentKind.HoldUp);
@@ -323,7 +327,7 @@ public sealed class NpcIntentTest
             Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Fighting), "Refusal did not start a fight.");
             Assert.That(comp.Active, Is.EqualTo(WGNpcIntentKind.Mug), "The refusal is not the set's.");
             Assert.That(factions.IsIgnored(raider, victim), Is.False, "He still spares them.");
-            Assert.That(entMan.GetComponent<HTNComponent>(raider).Blackboard.ContainsKey(WGNpcIntentSystem.HoldKey), Is.False, "He is still holding.");
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.Null, "He is still holding.");
         });
 
         // Running.
@@ -368,8 +372,82 @@ public sealed class NpcIntentTest
         comp.Phase = WGNpcIntentPhase.None;
         comp.Active = null;
         comp.Target = null;
-        if (entMan.TryGetComponent(npc, out HTNComponent? htn))
-            htn.Blackboard.Remove<bool>(WGNpcIntentSystem.HoldKey);
+    }
+
+    /// <summary>
+    /// The intent tree by hand: it has no part in the fight, takes from the downed victim it stands over and turns to
+    /// leave, walks off once, and then plans nothing.
+    /// </summary>
+    [Test]
+    public async Task TreeTakesThenWalksOffOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsTunnelRaider");
+        var system = server.System<WGNpcIntentSystem>();
+        var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+
+        await server.WaitAssertion(() =>
+        {
+            GiveCash(server, victim, 150);
+            Begin(server, raider, victim, WGNpcIntentKind.Mug);
+            PutDown(server, victim);
+            var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.Null, "The tree took a hand in the fight.");
+
+            // Where the system puts him when his target goes down.
+            comp.Phase = WGNpcIntentPhase.Taking;
+            comp.PhaseEnd = timing.CurTime + TimeSpan.FromSeconds(comp.TakeSeconds);
+            Assert.That(system.Goal(raider, out var to), Is.True, "Nowhere to walk for the taking.");
+            Assert.That(to.EntityId, Is.EqualTo(victim), "He doesn't walk to the victim.");
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.EqualTo(HTNOperatorStatus.Finished));
+            Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Leaving), "The take step did not finish with the victim.");
+            Assert.That(comp.TookCash, Is.EqualTo(150), "He took the wrong sum.");
+
+            Assert.That(system.Goal(raider, out var off), Is.True, "Nowhere to walk off to.");
+            Assert.That(off, Is.EqualTo(comp.LeaveTo!.Value), "He doesn't walk off to where he was sent.");
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.EqualTo(HTNOperatorStatus.Finished));
+            Assert.That(system.Goal(raider, out _), Is.False, "He would walk off a second time.");
+            Assert.That(WGCrewTree.Step(entMan, raider, "WGIntentCompound"), Is.Null, "The tree still plans after the walk off.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A mugger takes what a worn MODsuit carries, not the core that powers it (report 2689).</summary>
+    [Test]
+    public async Task MugLeavesTheModsuitItsCore()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsTunnelRaider");
+
+        await server.WaitAssertion(() =>
+        {
+            var at = entMan.GetComponent<TransformComponent>(victim).Coordinates;
+            var suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", at);
+            Assert.That(server.System<InventorySystem>().TryEquip(victim, suit, "back", silent: true, force: true), Is.True);
+            var loot = entMan.SpawnAttachedTo("MonolithicCrystalSmall", at);
+            Assert.That(server.System<SharedStorageSystem>().Insert(suit, loot, out _, playSound: false), Is.True);
+
+            var suitComp = entMan.GetComponent<ModSuitComponent>(suit);
+            var core = server.System<ModSuitSystem>().GetCore((suit, suitComp));
+            var modules = suitComp.ModulesContainer.ContainedEntities.Count;
+            Assert.That(core, Is.Not.Null);
+
+            Begin(server, raider, victim, WGNpcIntentKind.Mug);
+            PutDown(server, victim);
+            var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+            server.System<WGNpcIntentSystem>().Take((raider, comp), victim);
+
+            Assert.That(comp.Took, Is.EqualTo(new[] { loot }), "He didn't take the one thing the suit carried.");
+            Assert.That(server.System<ModSuitSystem>().GetCore((suit, suitComp)), Is.EqualTo(core), "The core is gone.");
+            Assert.That(suitComp.ModulesContainer.ContainedEntities, Has.Count.EqualTo(modules), "A module is gone.");
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>Reavers cut an organ out of the downed and leave; the victim is alive and short of that organ.</summary>
@@ -481,7 +559,7 @@ public sealed class NpcIntentTest
             entMan.EventBus.RaiseLocalEvent(raider, spared, true);
             Assert.That(spared.Cancelled, Is.True, "A mugger's blow on a downed target was allowed.");
 
-            var standing = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(raider).Coordinates);
+            var standing = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(raider).Coordinates);
             var live = new AttackAttemptEvent(raider, standing);
             entMan.EventBus.RaiseLocalEvent(raider, live, true);
             Assert.That(live.Cancelled, Is.False, "A mugger could not hit a standing target.");
@@ -491,11 +569,11 @@ public sealed class NpcIntentTest
     }
 
     /// <summary>
-    /// Once finished with a player the NPC leaves them alone for the cooldown, and fights again when they hit it or
-    /// the cooldown runs out.
+    /// Recovery ends the cooldown only for mobs that resume fighting a recovered target.
     /// </summary>
-    [Test]
-    public async Task CooldownStopsReEngaging()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CooldownStopsReEngaging(bool resumesOnRecovered)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -507,6 +585,7 @@ public sealed class NpcIntentTest
 
         await server.WaitPost(() =>
         {
+            entMan.GetComponent<MobSensesComponent>(raider).ResumesOnRecovered = resumesOnRecovered;
             Begin(server, raider, victim, WGNpcIntentKind.BeatDown);
             PutDown(server, victim);
         });
@@ -518,6 +597,25 @@ public sealed class NpcIntentTest
             PutDown(server, victim, 0f);
             entMan.GetComponent<WGNpcIntentComponent>(raider).PhaseEnd = timing.CurTime;
         });
+
+        if (resumesOnRecovered)
+        {
+            // He goes for them as soon as they are up and may soon have them down and spared again, so watch for the end.
+            var ended = false;
+            for (var i = 0; i < 640 && !ended; i++)
+            {
+                await server.WaitRunTicks(pair.SecondsToTicks(0.1f));
+                await server.WaitPost(() => ended = !system.InCooldown(raider, victim));
+            }
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(ended, Is.True, "The raider should stop sparing a recovered target.");
+                Assert.That(system.IsDowned(victim), Is.False, "The raider stopped sparing a target that is still down.");
+            });
+            await pair.CleanReturnAsync();
+            return;
+        }
 
         // A body that has only just gone down stays down a while; wait it out so he is up and in plain sight again.
         for (var i = 0; i < 60 && system.IsDowned(victim); i++)
@@ -572,11 +670,11 @@ public sealed class NpcIntentTest
         EntityUid boarder = default, mate = default, player = default, other = default, home = default;
         await server.WaitPost(() =>
         {
-            boarder = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            mate = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            home = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            player = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            boarder = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            mate = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            home = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Their post is somewhere that is not this grid, so they are boarding.
             foreach (var uid in new[] { boarder, mate })
@@ -595,6 +693,10 @@ public sealed class NpcIntentTest
             var homeIntent = entMan.AddComponent<WGNpcIntentComponent>(home);
             homeIntent.Set = "WGIntentsReaver";
             homeIntent.Boarder = true;
+
+            // A crewman's post makes his numob group key; the crew re-derive it when they set one (WGCrewSystem.Apply).
+            foreach (var uid in new[] { boarder, mate, home })
+                server.System<MobGroupSystem>().Refresh(uid);
         });
         await server.WaitRunTicks(5);
 
@@ -649,6 +751,7 @@ public sealed class NpcIntentTest
         var entMan = server.EntMan;
         var (_, raider, victim) = await Setup(pair, "WGIntentsSettler", holds: true);
         var factions = server.System<NpcFactionSystem>();
+        var system = server.System<WGNpcIntentSystem>();
         var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
         var transform = server.System<SharedTransformSystem>();
 
@@ -659,7 +762,7 @@ public sealed class NpcIntentTest
             Begin(server, raider, victim, WGNpcIntentKind.WarnOff);
             var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
             Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Warning));
-            Assert.That(factions.IsIgnored(raider, victim), Is.True, "He fought during the warning.");
+            Assert.That(system.HoldsUp(raider, victim), Is.True, "He fought during the warning.");
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(2f));
@@ -720,7 +823,7 @@ public sealed class NpcIntentTest
             var factory = server.ResolveDependency<IComponentFactory>();
             foreach (var entity in proto.EnumeratePrototypes<EntityPrototype>())
             {
-                if (entity.TryGetComponent(out WGNpcIntentComponent? comp, factory))
+                if (entity.TryComp(out WGNpcIntentComponent? comp, factory))
                     Assert.That(proto.HasIndex(comp.Set), Is.True, $"{entity.ID} names a missing set.");
             }
         });

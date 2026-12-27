@@ -25,7 +25,7 @@ public sealed class BorgStackRefillTest
     private const string Borg = "BorgChassisEngineer";
     private const string Cell = "PowerCellMedium";
     private const string Construction = "BorgModuleConstruction";
-    private const string Tool = "BorgModuleTool";
+    private const string Gripper = "WGBorgModuleGripper";
     private const string Steel = "WGSheetSteelBorg";
 
     [Test]
@@ -44,8 +44,8 @@ public sealed class BorgStackRefillTest
             var containers = server.System<SharedContainerSystem>();
             var batteries = server.System<BatterySystem>();
 
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
             // Straight into the container: the chassis is locked, so the slot refuses an insert.
             Assert.That(containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true), "The cyborg did not take a power cell.");
             var battery = entMan.GetComponent<BatteryComponent>(cell);
@@ -53,8 +53,8 @@ public sealed class BorgStackRefillTest
             var modules = entMan.GetComponent<BorgChassisComponent>(borg).ModuleContainer.ContainedEntities;
             string? Proto(EntityUid uid) => entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID;
 
-            var tool = modules.Single(m => Proto(m) == Tool);
-            Assert.That(entMan.HasComponent<DroppableBorgModuleComponent>(tool), "The tool module has no gripper hands.");
+            var gripper = modules.Single(m => Proto(m) == Gripper);
+            Assert.That(entMan.HasComponent<DroppableBorgModuleComponent>(gripper), "The gripper module has no gripper hands.");
 
             // Modules install when a mind powers the chassis up; this one has none.
             borgs.InstallAllModules(borg);

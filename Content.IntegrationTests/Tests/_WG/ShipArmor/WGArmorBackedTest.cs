@@ -253,12 +253,12 @@ public sealed class WGArmorBackedTest
             mapSys.SetTile(grid.Owner, grid.Comp, new Vector2i(0, 0), new Tile(1));
             mapSys.SetTile(grid.Owner, grid.Comp, new Vector2i(1, 0), new Tile(1));
 
-            var mount = entMan.SpawnEntity(MountProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            var mount = entMan.SpawnAttachedTo(MountProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
             xformSys.AnchorEntity((mount, entMan.GetComponent<TransformComponent>(mount)));
 
             if (wallProto is not null)
             {
-                var wall = entMan.SpawnEntity(wallProto, new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
+                var wall = entMan.SpawnAttachedTo(wallProto, new EntityCoordinates(grid.Owner, new Vector2(1.5f, 0.5f)));
                 xformSys.AnchorEntity((wall, entMan.GetComponent<TransformComponent>(wall)));
             }
 
@@ -294,17 +294,17 @@ public sealed class WGArmorBackedTest
             foreach (var tile in tiles ?? new[] { new Vector2i(0, 0), new Vector2i(1, 0) })
                 mapSys.SetTile(grid.Owner, grid.Comp, tile, new Tile(1));
 
-            mount = entMan.SpawnEntity(mountProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            mount = entMan.SpawnAttachedTo(mountProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
             xformSys.AnchorEntity((mount, entMan.GetComponent<TransformComponent>(mount)));
 
             if (wallProto is not null)
             {
-                wall = entMan.SpawnEntity(wallProto, new EntityCoordinates(grid.Owner, wallPos ?? new Vector2(1.5f, 0.5f)));
+                wall = entMan.SpawnAttachedTo(wallProto, new EntityCoordinates(grid.Owner, wallPos ?? new Vector2(1.5f, 0.5f)));
                 xformSys.AnchorEntity((wall, entMan.GetComponent<TransformComponent>(wall)));
             }
 
             if (projectile)
-                tool = entMan.SpawnEntity(projectileProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+                tool = entMan.SpawnAttachedTo(projectileProto, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
         });
 
         await server.WaitAssertion(() =>

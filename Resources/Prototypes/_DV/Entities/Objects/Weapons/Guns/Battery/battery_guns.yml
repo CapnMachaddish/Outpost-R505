@@ -4,6 +4,7 @@
   id: WeaponEnergyGun
   description: "A basic hybrid energy gun with two settings: disable and kill. On the handle is a label that says 'for authorized use only.'"
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): fired in one hand, with no two-handed grip to lose
   - type: Sprite
     sprite: _DV/Objects/Weapons/Guns/Battery/energygun.rsi
     layers:

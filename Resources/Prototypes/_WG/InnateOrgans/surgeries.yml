@@ -1,0 +1,635 @@
+# Surgeries for picked organs. Glands and flight muscles come out of and go into whichever part has their slot. The
+# standard organs' own surgeries need the torso, so one that was put elsewhere has its own here, without the ribcage.
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryMakeOrganRoom
+  name: Make Room For An Added Organ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepMakeOrganRoom
+  - type: WGSurgeryOrganRoomCondition
+
+- type: entity
+  parent: SurgeryStepBase
+  id: WGSurgeryStepMakeOrganRoom
+  name: Make room for an organ
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryStep
+    tool:
+    - type: Scalpel
+    duration: 4
+  - type: WGSurgeryOrganRoomStep
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/scalpel.rsi
+    state: scalpel
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveVenomGland
+  name: Remove Venom Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGStrikeGland
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertVenomGland
+  name: Insert Venom Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_venom
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGStrikeGland
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveProducerGland
+  name: Remove Producer Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGProducerGland
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertProducerGland
+  name: Insert Producer Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_producer
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGProducerGland
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveFlightMuscles
+  name: Remove Flight Muscles
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGFlightMuscles
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertFlightMuscles
+  name: Insert Flight Muscles
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_flight
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGFlightMuscles
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveClaws
+  name: Remove Claw Roots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGClawOrgan
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertClaws
+  name: Insert Claw Roots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_claws
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGClawOrgan
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveEchoEars
+  name: Remove Echo Ears
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGEchoOrgan
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertEchoEars
+  name: Insert Echo Ears
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_echo
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGEchoOrgan
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMendingMarrow
+  name: Remove Mending Marrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGMarrow
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMendingMarrow
+  name: Insert Mending Marrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_marrow
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGMarrow
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveSpleen
+  name: Remove Spleen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGSpleen
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertSpleen
+  name: Insert Spleen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_spleen
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGSpleen
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMovedHeart
+  name: Remove Displaced Heart
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Heart
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMovedHeart
+  name: Insert Displaced Heart
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertHeart
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganSlotCondition
+    organSlot: heart
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Heart
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealMovedHeart
+  name: Heal Displaced Heart
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealHeart
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: heart
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMovedLungs
+  name: Remove Displaced Lungs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Lung
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMovedLungs
+  name: Insert Displaced Lungs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertLungs
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganSlotCondition
+    organSlot: lungs
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Lung
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealMovedLungs
+  name: Heal Displaced Lungs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealLungs
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: lungs
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMovedLiver
+  name: Remove Displaced Liver
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Liver
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMovedLiver
+  name: Insert Displaced Liver
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertLiver
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganSlotCondition
+    organSlot: liver
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Liver
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealMovedLiver
+  name: Heal Displaced Liver
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealLiver
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: liver
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMovedStomach
+  name: Remove Displaced Stomach
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Stomach
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMovedStomach
+  name: Insert Displaced Stomach
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertStomach
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganSlotCondition
+    organSlot: stomach
+  - type: SurgeryOrganCondition
+    organ:
+    - type: Stomach
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealMovedStomach
+  name: Heal Displaced Stomach
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealStomach
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: stomach
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveMovedKidneys
+  name: Remove Displaced Kidneys
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGKidneys
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertMovedKidneys
+  name: Insert Displaced Kidneys
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepInsertKidneys
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: SurgeryOrganSlotCondition
+    organSlot: kidneys
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGKidneys
+    inverse: true
+    reattaching: true
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealMovedKidneys
+  name: Heal Displaced Kidneys
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealKidneys
+    - SurgeryStepSealOrganWound
+  - type: SurgeryPartCondition
+    part: Torso
+    inverse: true
+  - type: WolfmedSurgeryOrganDamagedCondition
+    slot: kidneys
+    mechanical: false
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRemoveLightGland
+  name: Remove Light Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepClampInternalBleeders
+    - SurgeryStepRemoveOrgan
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGGlowOrgan
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryInsertLightGland
+  name: Insert Light Gland
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - SurgeryStepInsertOrgan
+    - SurgeryStepSealOrganWound
+  - type: SurgeryOrganSlotCondition
+    organSlot: wg_innate_glow
+  - type: SurgeryOrganCondition
+    organ:
+    - type: WGGlowOrgan
+    inverse: true
+    reattaching: true
+
+# Mends every added organ in the part, a failed one too. The standard organs have surgeries of their own.
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryHealAddedOrgans
+  name: Heal Added Organs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepHealAddedOrgans
+    - SurgeryStepSealOrganWound
+  - type: WGSurgeryHurtOrgansCondition
+
+- type: entity
+  parent: WGSurgeryStepHealOrganBase
+  id: WGSurgeryStepHealAddedOrgans
+  name: Heal the organs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGSurgeryMendOrgansStep
+
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryRepairModules
+  name: Repair Modules
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    steps:
+    - WGSurgeryStepOpenServicePanel
+    - WGSurgeryStepRepairModules
+    - WGSurgeryStepCloseServicePanel
+  - type: WGSurgeryHurtOrgansCondition
+    mechanical: true
+
+- type: entity
+  parent: WGSurgeryStepRepairChassisBase
+  id: WGSurgeryStepRepairModules
+  name: Re-calibrate the modules
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGSurgeryMendOrgansStep

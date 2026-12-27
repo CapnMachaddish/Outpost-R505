@@ -1,3 +1,4 @@
+using Content.Client._WG.CharacterSize; // WOLFGATE(CharacterSize)
 using Content.Client._WG.PixelShift; // WOLFGATE(PixelShift)
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
@@ -51,7 +52,10 @@ public sealed partial class StatusIconOverlay : Overlay
             if (xform.MapID != args.MapId || !sprite.Visible)
                 continue;
 
-            var bounds = comp.Bounds ?? sprite.Bounds;
+            // WOLFGATE(CharacterSize) START: a tall character's icons go by its head, as its health bar does
+            // var bounds = comp.Bounds ?? sprite.Bounds;
+            var bounds = CharacterSizeOverhead.Bounds(_entity, uid, sprite, comp.Bounds);
+            // WOLFGATE END
 
             var worldPos = _transform.GetWorldPosition(xform, xformQuery);
 
@@ -120,6 +124,7 @@ public sealed partial class StatusIconOverlay : Overlay
                 else
                     handle.UseShader(_unshadedShader);
 
+                xOffset += (float) proto.WgOffsetX / EyeManager.PixelsPerMeter; // WOLFGATE(Companies): a company rank icon sits beside the job icon
                 var position = new Vector2(xOffset, yOffset);
                 handle.DrawTexture(texture, position);
             }

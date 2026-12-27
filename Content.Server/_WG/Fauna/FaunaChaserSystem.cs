@@ -78,7 +78,7 @@ public sealed partial class FaunaChaserSystem : EntitySystem
 
             var coords = _map.GridTileToLocal(grid, gridComp, next);
             _transform.SetCoordinates(uid, coords);
-            Spawn(comp.Effect, coords);
+            SpawnAttachedTo(comp.Effect, coords);
         }
     }
 

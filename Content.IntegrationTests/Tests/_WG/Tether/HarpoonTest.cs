@@ -93,8 +93,8 @@ public sealed class HarpoonTest
         {
             entities.DeleteEntity(map.Grid);
             grid = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
-            turret = entities.SpawnEntity(DefaultTurret, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
-            user = entities.SpawnEntity(Operator, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+            turret = entities.SpawnAttachedTo(DefaultTurret, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+            user = entities.SpawnAttachedTo(Operator, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -147,7 +147,7 @@ public sealed class HarpoonTest
             entities.DeleteEntity(map.Grid);
             gridA = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
             gridB = MakeGrid(entities, maps, map.MapId, new Vector2(10f, 0f), 3);
-            entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
             (turret, user) = MakeTurret(entities, gridA);
         });
 
@@ -238,8 +238,8 @@ public sealed class HarpoonTest
             gridA = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 5);
             gridB = MakeGrid(entities, maps, map.MapId, new Vector2(12f, 0f), 3);
             (turret, user) = MakeTurret(entities, gridA);
-            entities.SpawnEntity("Thruster", new EntityCoordinates(gridA, new Vector2(3.5f, 1.5f)));
-            machine = entities.SpawnEntity("Thruster", new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
+            entities.SpawnAttachedTo("Thruster", new EntityCoordinates(gridA, new Vector2(3.5f, 1.5f)));
+            machine = entities.SpawnAttachedTo("Thruster", new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -284,7 +284,7 @@ public sealed class HarpoonTest
             gridB = MakeGrid(entities, maps, map.MapId, new Vector2(10f, 0f), 1, 20);
             for (var y = 0; y < 20; y++)
             {
-                entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
+                entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
             }
 
             (turret, user) = MakeTurret(entities, gridA);
@@ -349,7 +349,7 @@ public sealed class HarpoonTest
             entities.System<SharedTransformSystem>().SetWorldRotation(gridB, turn);
             for (var y = 0; y < 20; y++)
             {
-                entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
+                entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
             }
 
             (turret, user) = MakeTurret(entities, gridA, SteadyTurret);
@@ -395,16 +395,16 @@ public sealed class HarpoonTest
             entities.DeleteEntity(map.Grid);
             grid = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
             var coordinates = new EntityCoordinates(grid, new Vector2(1.5f, 1.5f));
-            user = entities.SpawnEntity(Operator, coordinates);
+            user = entities.SpawnAttachedTo(Operator, coordinates);
 
             // A vendor stack dropped at the buyer's feet.
             for (var i = 0; i < 4; i++)
             {
-                entities.SpawnEntity(Harpoon, coordinates);
+                entities.SpawnAttachedTo(Harpoon, coordinates);
             }
 
             // One left lying on the deck after a clean miss, still marked as fired.
-            spent = entities.SpawnEntity(Harpoon, coordinates);
+            spent = entities.SpawnAttachedTo(Harpoon, coordinates);
             var projectile = entities.GetComponent<ProjectileComponent>(spent);
             projectile.Weapon = grid;
             projectile.Shooter = grid;
@@ -457,10 +457,10 @@ public sealed class HarpoonTest
                 entities.DeleteEntity(map.Grid);
                 gridA = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
                 gridB = MakeGrid(entities, maps, map.MapId, new Vector2(10f, 0f), 3);
-                entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
+                entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
                 (turret, user) = MakeTurret(entities, gridA, EmptyTurret);
-                loaded = entities.SpawnEntity(Harpoon, new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
-                loose = entities.SpawnEntity(Harpoon, new EntityCoordinates(gridA, deck));
+                loaded = entities.SpawnAttachedTo(Harpoon, new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
+                loose = entities.SpawnAttachedTo(Harpoon, new EntityCoordinates(gridA, deck));
             });
 
             await server.WaitRunTicks(5);
@@ -528,10 +528,10 @@ public sealed class HarpoonTest
             grid = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 5);
             for (var y = 0; y < 5; y++)
             {
-                entities.SpawnEntity(Wall, new EntityCoordinates(grid, new Vector2(0.5f, y + 0.5f)));
+                entities.SpawnAttachedTo(Wall, new EntityCoordinates(grid, new Vector2(0.5f, y + 0.5f)));
             }
 
-            harpoon = entities.SpawnEntity(Harpoon, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+            harpoon = entities.SpawnAttachedTo(Harpoon, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
         });
 
         await server.WaitRunTicks(5);
@@ -576,7 +576,7 @@ public sealed class HarpoonTest
             gridA = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
             gridB = MakeGrid(entities, maps, map.MapId, new Vector2(10f, 0f), 3);
             // The wall is on the far side, so the cable is still two tiles long when the hulls meet.
-            entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(2.5f, 1.5f)));
+            entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(2.5f, 1.5f)));
             (turret, user) = MakeTurret(entities, gridA, SteadyTurret);
         });
 
@@ -644,7 +644,7 @@ public sealed class HarpoonTest
                 gridB = MakeGrid(entities, maps, map.MapId, new Vector2(10f, 0f), 1, 20);
                 for (var y = 0; y < 20; y++)
                 {
-                    entities.SpawnEntity(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
+                    entities.SpawnAttachedTo(Wall, new EntityCoordinates(gridB, new Vector2(0.5f, y + 0.5f)));
                 }
 
                 (turret, user) = MakeTurret(entities, gridA);
@@ -714,13 +714,13 @@ public sealed class HarpoonTest
             entities.DeleteEntity(map.Grid);
             grid = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
             var center = new EntityCoordinates(grid, new Vector2(1.5f, 1.5f));
-            user = entities.SpawnEntity(Operator, center);
+            user = entities.SpawnAttachedTo(Operator, center);
 
             // Unpack a flatpack turned to face east.
-            var flatpack = entities.SpawnEntity("WGShipHarpoonTurretFlatpack", center);
+            var flatpack = entities.SpawnAttachedTo("WGShipHarpoonTurretFlatpack", center);
             var transform = entities.System<SharedTransformSystem>();
             transform.SetLocalRotation(flatpack, new Vector2(1f, 0f).ToWorldAngle());
-            var tool = entities.SpawnEntity("Multitool", center);
+            var tool = entities.SpawnAttachedTo("Multitool", center);
             var unpack = new InteractUsingEvent(user, tool, flatpack, center);
             entities.EventBus.RaiseLocalEvent(flatpack, unpack);
             Assert.That(unpack.Handled, Is.True);
@@ -792,7 +792,7 @@ public sealed class HarpoonTest
             entities.DeleteEntity(map.Grid);
             var grid = MakeGrid(entities, maps, map.MapId, Vector2.Zero, 3);
             var (turret, user) = MakeTurret(entities, grid);
-            var coil = entities.SpawnEntity("WGRopeTowCableCoil", entities.GetComponent<TransformComponent>(user).Coordinates);
+            var coil = entities.SpawnAttachedTo("WGRopeTowCableCoil", entities.GetComponent<TransformComponent>(user).Coordinates);
 
             // A tow cable coil tied to the drum would take the turret's only rope slot and stop it firing.
             var click = new AfterInteractEvent(user, coil, turret, entities.GetComponent<TransformComponent>(turret).Coordinates, true);
@@ -815,10 +815,10 @@ public sealed class HarpoonTest
     private static (EntityUid Turret, EntityUid User) MakeTurret(IEntityManager entities, EntityUid grid, string prototype = DefaultTurret)
     {
         var coordinates = new EntityCoordinates(grid, new Vector2(2.5f, 1.5f));
-        var turret = entities.SpawnEntity(prototype, coordinates);
+        var turret = entities.SpawnAttachedTo(prototype, coordinates);
         var comp = entities.GetComponent<ShipHarpoonTurretComponent>(turret);
         comp.MountRotation = new Vector2(1f, 0f).ToWorldAngle();
-        return (turret, entities.SpawnEntity(Operator, coordinates));
+        return (turret, entities.SpawnAttachedTo(Operator, coordinates));
     }
 
     private static void Man(IEntityManager entities, EntityUid user, EntityUid turret)

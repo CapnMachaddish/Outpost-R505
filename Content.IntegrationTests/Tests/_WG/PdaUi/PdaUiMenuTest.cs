@@ -10,6 +10,7 @@ using Content.Shared.CartridgeLoader;
 using Content.Shared.PDA;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -21,7 +22,8 @@ namespace Content.IntegrationTests.Tests._WG.PdaUi;
 
 /// <summary>
 /// The PDA shell lists programs with their install state, shows the details and settings the
-/// server sends, marks the running program and switches views without losing the program host.
+/// server sends, marks the running program, switches views without losing the program host and grows for a program
+/// that asks.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(PdaOsMenu))]
@@ -156,7 +158,7 @@ public sealed class PdaUiMenuTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            pda = sEntMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = sEntMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
         });
 
         await server.WaitAssertion(() =>
@@ -190,18 +192,30 @@ public sealed class PdaUiMenuTest
 
             Assert.That(icons, Is.Not.Empty);
 
+            // Program icons are Font Awesome textures; an RSI state still works for one that isn't.
             var cached = new Dictionary<ResPath, RSI>();
             foreach (var (program, specifier) in icons)
             {
-                var rsi = (SpriteSpecifier.Rsi) specifier;
-                if (!cached.TryGetValue(rsi.RsiPath, out var sheet))
+                switch (specifier)
                 {
-                    sheet = cache.GetResource<RSIResource>(rsi.RsiPath).RSI;
-                    cached[rsi.RsiPath] = sheet;
-                }
+                    case SpriteSpecifier.Rsi rsi:
+                        if (!cached.TryGetValue(rsi.RsiPath, out var sheet))
+                        {
+                            sheet = cache.GetResource<RSIResource>(rsi.RsiPath).RSI;
+                            cached[rsi.RsiPath] = sheet;
+                        }
 
-                Assert.That(sheet.TryGetState(rsi.RsiState, out _), Is.True,
-                    $"{program} points at missing state {rsi.RsiState}");
+                        Assert.That(sheet.TryGetState(rsi.RsiState, out _), Is.True,
+                            $"{program} points at missing state {rsi.RsiState}");
+                        break;
+                    case SpriteSpecifier.Texture texture:
+                        Assert.That(cache.TryGetResource<TextureResource>(texture.TexturePath, out _), Is.True,
+                            $"{program} points at a missing texture {texture.TexturePath}");
+                        break;
+                    default:
+                        Assert.Fail($"{program} has an icon of an unexpected kind: {specifier.GetType().Name}");
+                        break;
+                }
             }
 
             // Window chrome glyphs and the title mark must load too.
@@ -226,6 +240,108 @@ public sealed class PdaUiMenuTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A program that asks for a bigger window grows the PDA while its view shows; any other view gives the size back.</summary>
+    [Test]
+    public async Task ProgramSizeGrowsAndRestoresTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
+        PdaOsMenu laidOut = default!;
+        PdaOsMenu fresh = default!;
+        Vector2 start = default;
+
+        await client.WaitPost(() =>
+        {
+            laidOut = new PdaOsMenu();
+            laidOut.OpenCenteredLeft();
+            start = laidOut.SetSize;
+        });
+        await client.WaitRunTicks(3);
+
+        await client.WaitAssertion(() =>
+        {
+            var screen = ui.RootControl.Size;
+            Assert.That(screen.X, Is.GreaterThan(SizedProgram.Wanted.X + 24f), "the test screen fits the whole request");
+
+            laidOut.ProgramView.AddChild(new SizedProgram());
+            laidOut.ToProgramView("Contracts");
+            Assert.That(laidOut.SetSize, Is.EqualTo(SizedProgram.Wanted), "the window grows to what the program asks");
+            OnScreen(laidOut, screen);
+
+            laidOut.ToInfo();
+            Assert.That(laidOut.SetSize, Is.EqualTo(start), "another view gives the old size back");
+            laidOut.ToProgramView("Contracts");
+            laidOut.ToHomeScreen();
+            Assert.That(laidOut.SetSize, Is.EqualTo(start), "home gives the old size back");
+            laidOut.Close();
+
+            // Reopening on a running program: hosted in the frame the window opens, before any layout.
+            fresh = new PdaOsMenu();
+            fresh.OpenCenteredLeft();
+            fresh.ProgramView.AddChild(new SizedProgram());
+            fresh.ToProgramView("Contracts");
+            Assert.That(fresh.SetSize, Is.EqualTo(SizedProgram.Wanted), "a window opened on the program grows too");
+        });
+        await client.WaitRunTicks(3);
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(fresh.Size, Is.EqualTo(SizedProgram.Wanted), "layout keeps the grown size");
+            OnScreen(fresh, ui.RootControl.Size);
+            fresh.Close();
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2720: a PDA closed on a grown program and opened again stays where it was.</summary>
+    [Test]
+    public async Task ReopeningOnAProgramKeepsThePlaceTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var corner = new Vector2(200f, 40f);
+
+        for (var i = 0; i < 2; i++)
+        {
+            PdaOsMenu menu = default!;
+            await client.WaitPost(() =>
+            {
+                menu = new PdaOsMenu();
+                menu.Open(corner);
+            });
+            await client.WaitRunTicks(3);
+
+            await client.WaitAssertion(() =>
+            {
+                menu.ProgramView.AddChild(new SizedProgram());
+                menu.ToProgramView("Contracts");
+                Assert.That(menu.SetSize, Is.EqualTo(SizedProgram.Wanted));
+                Assert.That(menu.Position, Is.EqualTo(corner), "the reopened window moved.");
+                menu.Close();
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static void OnScreen(Control window, Vector2 screen)
+    {
+        Assert.That(window.Position.X, Is.GreaterThanOrEqualTo(0f));
+        Assert.That(window.Position.Y, Is.GreaterThanOrEqualTo(0f));
+        Assert.That(window.Position.X + window.SetSize.X, Is.LessThanOrEqualTo(screen.X + 0.5f));
+        Assert.That(window.Position.Y + window.SetSize.Y, Is.LessThanOrEqualTo(screen.Y + 0.5f));
+    }
+
+    /// <summary>A hosted program that asks for the size the contracts app does.</summary>
+    private sealed class SizedProgram : Control, IPdaProgramSize
+    {
+        public static readonly Vector2 Wanted = new(900f, 660f);
+
+        public Vector2 WindowSize => Wanted;
     }
 
     private static BoxContainer ProgramList(PdaOsMenu menu)

@@ -48,7 +48,7 @@ internal static class CargoDeck
     /// <summary>A port on a grid; 0 degrees faces south (-Y), 90 east, 180 north, -90 west.</summary>
     public static EntityUid AddPort(IEntityManager entMan, EntityUid grid, Vector2 at, float degrees)
     {
-        var port = entMan.SpawnEntity(Port, new EntityCoordinates(grid, at));
+        var port = entMan.SpawnAttachedTo(Port, new EntityCoordinates(grid, at));
         entMan.System<SharedTransformSystem>().SetLocalRotation(port, Angle.FromDegrees(degrees));
         return port;
     }
@@ -104,11 +104,11 @@ public sealed class CargoSetTest
             tugPort = CargoDeck.AddPort(entMan, tug, new Vector2(4.5f, 9.5f), 180f);
             var bargePort = CargoDeck.AddPort(entMan, barge, new Vector2(4.5f, 0.5f), 0f);
 
-            tugCrate = entMan.SpawnEntity(LightCrate, new EntityCoordinates(tug, 1.5f, 1.5f));
+            tugCrate = entMan.SpawnAttachedTo(LightCrate, new EntityCoordinates(tug, 1.5f, 1.5f));
             tugLoad = cargo.Weight(tugCrate);
             for (var i = 0; i < 2; i++)
             {
-                var crate = entMan.SpawnEntity(BulkCrate, new EntityCoordinates(barge, 1.5f + i * 2, 4.5f));
+                var crate = entMan.SpawnAttachedTo(BulkCrate, new EntityCoordinates(barge, 1.5f + i * 2, 4.5f));
                 bargeLoad += cargo.Weight(crate);
             }
 
@@ -212,11 +212,11 @@ public sealed class CargoSetTest
 
             for (var i = 0; i < 3; i++)
             {
-                heavyLoad += cargo.Weight(entMan.SpawnEntity(BulkCrate, new EntityCoordinates(heavy, 2.5f + i * 2, 2.5f)));
+                heavyLoad += cargo.Weight(entMan.SpawnAttachedTo(BulkCrate, new EntityCoordinates(heavy, 2.5f + i * 2, 2.5f)));
             }
 
-            lightLoad = cargo.Weight(entMan.SpawnEntity(LightCrate, new EntityCoordinates(light, 4.5f, 2.5f)));
-            stationLoad = cargo.Weight(entMan.SpawnEntity(LightCrate, new EntityCoordinates(station, 4.5f, 2.5f)));
+            lightLoad = cargo.Weight(entMan.SpawnAttachedTo(LightCrate, new EntityCoordinates(light, 4.5f, 2.5f)));
+            stationLoad = cargo.Weight(entMan.SpawnAttachedTo(LightCrate, new EntityCoordinates(station, 4.5f, 2.5f)));
         });
 
         await pair.RunTicksSync(90);
@@ -275,9 +275,9 @@ public sealed class CargoSetTest
         await server.WaitAssertion(() =>
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            var holder = entMan.SpawnEntity(null, new EntityCoordinates(ship, 2.5f, 2.5f));
+            var holder = entMan.SpawnAttachedTo(null, new EntityCoordinates(ship, 2.5f, 2.5f));
             var hold = containers.EnsureContainer<Container>(holder, "wg-test-hold");
-            var crate = entMan.SpawnEntity(BulkCrate, new EntityCoordinates(ship, 5.5f, 5.5f));
+            var crate = entMan.SpawnAttachedTo(BulkCrate, new EntityCoordinates(ship, 5.5f, 5.5f));
             load = cargo.Weight(crate);
 
             Assert.That(containers.Insert(crate, hold), Is.True, "The crate should go into the hold.");
@@ -325,12 +325,12 @@ public sealed class CargoSetTest
                 }
             }
 
-            groundCrate = entMan.SpawnEntity(BulkCrate, new EntityCoordinates(map.MapUid, 41.5f, 41.5f));
-            var groundPort = entMan.SpawnEntity(CargoDeck.Port, new EntityCoordinates(map.MapUid, 44.5f, 42.5f));
+            groundCrate = entMan.SpawnAttachedTo(BulkCrate, new EntityCoordinates(map.MapUid, 41.5f, 41.5f));
+            var groundPort = entMan.SpawnAttachedTo(CargoDeck.Port, new EntityCoordinates(map.MapUid, 44.5f, 42.5f));
 
             ship = CargoDeck.Create(entMan, map, new Vector2(46f, 40f), size: 5);
-            var shipPort = entMan.SpawnEntity(CargoDeck.Port, new EntityCoordinates(ship, 0.5f, 2.5f));
-            shipLoad = cargo.Weight(entMan.SpawnEntity(LightCrate, new EntityCoordinates(ship, 2.5f, 2.5f)));
+            var shipPort = entMan.SpawnAttachedTo(CargoDeck.Port, new EntityCoordinates(ship, 0.5f, 2.5f));
+            shipLoad = cargo.Weight(entMan.SpawnAttachedTo(LightCrate, new EntityCoordinates(ship, 2.5f, 2.5f)));
 
             Assert.That(entMan.GetComponent<TransformComponent>(groundCrate).GridUid, Is.EqualTo(map.MapUid), "The crate sits on the map's ground.");
             Assert.That(entMan.GetComponent<TransformComponent>(groundPort).GridUid, Is.EqualTo(map.MapUid));

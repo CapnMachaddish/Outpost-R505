@@ -42,13 +42,13 @@ public sealed class WGKitCaseTest
 
                 kits++;
                 var expected = fill.Contents.Sum(e => e.Amount);
-                var uid = entMan.SpawnEntity(kit.ID, coords);
+                var uid = entMan.Spawn(kit.ID, coords);
                 var comp = entMan.GetComponent<StorageComponent>(uid);
                 Assert.That(comp.Container.ContainedEntities, Has.Count.EqualTo(expected),
                     $"{kit.ID} holds {comp.Container.ContainedEntities.Count} of its {expected} items; widen its grid.");
                 Assert.That(entMan.GetComponent<WGTakeOnlyStorageComponent>(uid).Sealed, Is.True, $"{kit.ID} never sealed.");
 
-                var spare = entMan.SpawnEntity("Wirecutter", coords);
+                var spare = entMan.Spawn("Wirecutter", coords);
                 Assert.That(storage.CanInsert(uid, spare, out _), Is.False, $"{kit.ID} took an item back in.");
                 entMan.DeleteEntity(spare);
 

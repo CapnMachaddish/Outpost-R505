@@ -43,8 +43,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      360: Critical
+      460: Dead
   - type: Xeno
     role: CMXenoBoiler
     actionIds:
@@ -72,7 +72,7 @@
     plasmaRegenOnWeeds: 7
   - type: XenoAcid
   - type: CMArmor
-    xenoArmor: 20
+    xenoArmor: 10
     explosionArmor: 20
   - type: XenoDevour
   - type: XenoZoom
@@ -92,6 +92,7 @@
         Piercing: 30
   - type: XenoSprayAcid
     acid: XenoAcidSprayStrong
+    wheelDamage: 60
     barricadeDamage:
       types:
         Heat: 5
@@ -211,6 +212,8 @@
     name: rmc-xeno-trapper-name
     description: rmc-xeno-trapper-description
     popup: rmc-xeno-trapper-popup
+  - type: XenoDestrain
+    destrainTo: RMCXenoBoiler
   - type: XenoHidden
   - type: CMArmor
     xenoArmor: 0
@@ -221,8 +224,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      590: Critical
-      690: Dead
+      320: Critical
+      420: Dead
   - type: XenoZoom
     zoom: 1.8, 1.8
     offsetLength: 0
@@ -241,5 +244,3 @@
   - type: XenoInsight
   - type: XenoAdrenalineSurge
   # WOLFGATE: cut RMCActionOrder
-
-

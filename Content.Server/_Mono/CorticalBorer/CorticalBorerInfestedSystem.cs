@@ -91,7 +91,11 @@ public sealed partial class CorticalBorerInfestedSystem : EntitySystem
     {
         if (TryComp(infected.Comp.Borer, out ActorComponent? borerActor))
         {
-            _netMan.ServerSendMessage(args.Msg, borerActor.PlayerSession.Channel);
+            // WOLFGATE(StaffMentions) START: a pinged borer gets its own copy of a staff ping
+            // _netMan.ServerSendMessage(args.Msg, borerActor.PlayerSession.Channel);
+            var wgOwn = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().ForRecipient(args.Msg.Message, borerActor.PlayerSession.UserId);
+            _netMan.ServerSendMessage(ReferenceEquals(wgOwn, args.Msg.Message) ? args.Msg : new Content.Shared.Chat.MsgChatMessage { Message = wgOwn }, borerActor.PlayerSession.Channel);
+            // WOLFGATE END
             var radioBorerNoiseEvent = new RadioNoiseEvent(GetNetEntity(args.Headset), args.Channel.ID);
             RaiseNetworkEvent(radioBorerNoiseEvent, borerActor.PlayerSession);
         }

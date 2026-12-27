@@ -15,6 +15,9 @@ public sealed partial class StudioSamples
 {
     private static readonly Dictionary<BodyRigAnchorSlot, (string Rsi, string State)> Items = new()
     {
+        [BodyRigAnchorSlot.Undershirt] = ("_RMC14/Mobs/Customization/undershirt.rsi", "t_undershirt"),
+        [BodyRigAnchorSlot.Bottoms] = ("Mobs/Customization/undergarments.rsi", "boxers"),
+        [BodyRigAnchorSlot.Socks] = ("_WG/Humanoid/undergarment_socks.rsi", "Striped_Stockings"),
         [BodyRigAnchorSlot.Hair] = ("Mobs/Customization/human_hair.rsi", "a"),
         [BodyRigAnchorSlot.Head] = ("Clothing/Head/Hats/beret.rsi", "equipped-HELMET"),
         [BodyRigAnchorSlot.Eyes] = ("Clothing/Eyes/Glasses/glasses.rsi", "equipped-EYES"),
@@ -47,10 +50,10 @@ public sealed partial class StudioSamples
                 (path, name) = (Held, part?.Side == BodyRigSide.Left ? "inhand-left" : "inhand-right");
                 break;
             case BodyRigAnchorSlot.Mount:
-                if (!_proto.TryIndex<WGGearMountPrototype>(part?.Mount ?? "", out var mount))
+                if (!_proto.TryIndex<WGGearMountPrototype>(part?.Mount ?? "", out var mount) || mount.SampleSprite is not { } sample)
                     return (textures, centre);
 
-                (path, name) = (mount.SampleSprite.RsiPath.ToString(), mount.SampleSprite.RsiState);
+                (path, name) = (sample.RsiPath.ToString(), sample.RsiState);
                 break;
             default:
                 (path, name) = Items[slot];

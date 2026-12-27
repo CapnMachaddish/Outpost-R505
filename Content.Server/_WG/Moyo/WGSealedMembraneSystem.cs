@@ -70,9 +70,7 @@ public sealed partial class WGSealedMembraneSystem : EntitySystem
         ent.Comp.LastExposed = _timing.CurTime;
 
         // Nullspace has no cold to seal against; TemperatureSystem skips it too.
-        var macrochondria = GetMacrochondriaBand(ent);
-        if (args.Transform.MapUid == null || _mobState.IsDead(ent) || macrochondria is null or WolfmedOrganBand.Failed ||
-            GetFeltPressure(ent, args.GasMixture.Pressure) >= ent.Comp.SealPressure ||
+        if (args.Transform.MapUid == null || !CanSeal(ent, args.GasMixture.Pressure) ||
             !TryComp(ent, out ThirstComponent? thirst))
         {
             Open(ent);
@@ -82,16 +80,27 @@ public sealed partial class WGSealedMembraneSystem : EntitySystem
         // The exchange this reacts to runs once a second with no dt of its own; so does the water.
         var parched = thirst.ThirstThresholds[ThirstThreshold.Parched];
         if (thirst.CurrentThirst > parched)
-        {
-            var drain = ent.Comp.ThirstPerSecond;
-            if (macrochondria == WolfmedOrganBand.Impaired)
-                drain *= ent.Comp.ImpairedMacrochondriaFactor;
-            _thirst.ModifyThirst(ent, thirst, -drain);
-        }
+            _thirst.ModifyThirst(ent, thirst, -GetDrain(ent));
 
         Seal(ent, thirst.CurrentThirst > parched);
         if (thirst.CurrentThirst > parched)
             Radiate(ent);
+    }
+
+    /// <summary>Whether the membrane seals at this pressure, in what the body wears now.</summary>
+    public bool CanSeal(Entity<WGSealedMembraneComponent> ent, float pressure)
+    {
+        return !_mobState.IsDead(ent) &&
+               GetMacrochondriaBand(ent) is not (null or WolfmedOrganBand.Failed) &&
+               GetFeltPressure(ent, pressure) < ent.Comp.SealPressure;
+    }
+
+    /// <summary>Thirst a second the body spends to hold the seal, in the state its macrochondria is in.</summary>
+    public float GetDrain(Entity<WGSealedMembraneComponent> ent)
+    {
+        return GetMacrochondriaBand(ent) == WolfmedOrganBand.Impaired
+            ? ent.Comp.ThirstPerSecond * ent.Comp.ImpairedMacrochondriaFactor
+            : ent.Comp.ThirstPerSecond;
     }
 
     /// <summary>

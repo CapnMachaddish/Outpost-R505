@@ -25,6 +25,7 @@
   - type: Damageable
     damageModifierSet: Felinid
   - type: CESoftPaws # Mono: Cats usually land on their feet.
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: SlowOnDamage
     speedModifierThresholds:
       60: 0.85  # 0.7 is base speed.
@@ -83,6 +84,7 @@
     groups:
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
+      Acidic: [ Touch, Ingestion ] # WOLFGATE(Species): the shared list has it, and this one replaces that list
     reactions:
     # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
     - reagents: [Ethanol, Bleach, Spaceacillin]

@@ -70,6 +70,10 @@ public sealed partial class WGLoreBookSystem : EntitySystem
 
     private void OnGetVerbs(GetVerbsEvent<ExamineVerb> args)
     {
+        // The target can be gone by the time the server's answer to an examine arrives.
+        if (!Exists(args.Target))
+            return;
+
         if (_tags.HasTag(args.Target, GuidebookSystem.GuideEmbedTag) || !TryGetEntityLore(args.Target, out var entry))
             return;
 

@@ -29,7 +29,7 @@ namespace Content.Server._WG.Birds;
 /// Drives birds without pathfinding: they glide straight at their goal, with collisions off while airborne so they
 /// cross walls, and decide four times a second. A flock follows its leader and lands round the leader's spot.
 /// </summary>
-public sealed class WGBirdSystem : EntitySystem
+public sealed partial class WGBirdSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

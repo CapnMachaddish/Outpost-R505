@@ -6,7 +6,7 @@ using Robust.Client.UserInterface.XAML;
 
 namespace Content.Client._WG.Options.UI.Tabs;
 
-/// <summary>The Wolfgate Accessibility tab: flash darkening and species vision filters.</summary>
+/// <summary>The Wolfgate Accessibility tab: flash darkening, species vision filters and how ships move.</summary>
 [GenerateTypedNameReferences]
 public sealed partial class WGAccessibilityTab : Control
 {
@@ -16,6 +16,7 @@ public sealed partial class WGAccessibilityTab : Control
 
         Control.AddOptionCheckBox(DarkFlashCVars.Enabled, DarkFlashCheckBox);
         Control.AddOptionCheckBox(DCCVars.NoVisionFilters, DisableFiltersCheckBox);
+        WgAddShipBodyOptions();
 
         Control.Initialize();
     }

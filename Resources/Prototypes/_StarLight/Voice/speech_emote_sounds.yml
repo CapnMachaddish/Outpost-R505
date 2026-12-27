@@ -34,6 +34,10 @@
       collection: FelionoidGrowls
     Trill:
       collection: FelionoidTrills
+    # WOLFGATE(RaceFelionoid) START: the chuff of a big cat
+    WGChuff:
+      collection: WGFelionoidChuffs
+    # WOLFGATE END
     Gasp:
       collection: MaleGasp
     DefaultDeathgasp:
@@ -78,6 +82,10 @@
       collection: FelionoidGrowls
     Trill:
       collection: FelionoidTrills
+    # WOLFGATE(RaceFelionoid) START: the chuff of a big cat
+    WGChuff:
+      collection: WGFelionoidChuffs
+    # WOLFGATE END
     Gasp:
       collection: FemaleGasp
     DefaultDeathgasp:

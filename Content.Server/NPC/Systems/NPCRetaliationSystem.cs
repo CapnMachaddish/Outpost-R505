@@ -51,7 +51,7 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
         if (_npcFaction.IsEntityFriendly(ent.Owner, target))
             return false;
 
-        // WOLFGATE(NpcCrew): a crewman's ship may let an attacker off, such as its Boss
+        // WOLFGATE(Numob): a module may let an attacker off, such as a ship crew its Boss
         if (WgForgiven(ent.Owner, target))
             return false;
 
@@ -66,9 +66,17 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance): expired grudges are dropped every eighth tick
+        if (!WGLapseTick(_timing))
+            return;
+
         var query = EntityQueryEnumerator<NPCRetaliationComponent, FactionExceptionComponent>();
         while (query.MoveNext(out var uid, out var retaliationComponent, out var factionException))
         {
+            // WOLFGATE(Performance): most NPCs remember nobody
+            if (retaliationComponent.AttackMemories.Count == 0)
+                continue;
+
             // TODO: can probably reuse this allocation and clear it
             foreach (var entity in new ValueList<EntityUid>(retaliationComponent.AttackMemories.Keys))
             {

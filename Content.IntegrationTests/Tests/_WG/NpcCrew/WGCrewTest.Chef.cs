@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.Kitchen.Components;
 using Content.Server.Storage.Components;
 using Content.Server.Storage.EntitySystems;
@@ -19,7 +20,7 @@ public sealed partial class WGCrewTest
 {
     private const string ChefDish = "FoodMealPotatoLoaded";
 
-    // A microwave that counts as powered without an APC.
+    // A microwave that counts as powered without an APC. It cooks by hand now (Cooking): a hearth with an oven and no hob.
     [TestPrototypes]
     private const string ChefPrototypes = @"
 - type: entity
@@ -31,17 +32,21 @@ public sealed partial class WGCrewTest
 ";
 
     /// <summary>
-    /// With his one dish missing from the counter, the chef takes its ingredients from the pantry, cooks them in the
-    /// real microwave and puts the dish on the table beside his post; with the stores spent he makes no more.
+    /// With his one dish missing from the counter, the chef takes its ingredients from the pantry, puts them together
+    /// and bakes them in the real microwave's oven, and puts the dish on the table beside his post; with the stores
+    /// spent he makes no more.
     /// </summary>
-    [Test]
-    public async Task ChefCooksMissingDishFromStores()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ChefCooksMissingDishFromStores(bool removeRole)
     {
+        await AddAtmosphere();
         var deck = await CreateDeck(new Vector2(6, 0), 9, gravity: true);
         var chefs = Server.System<WGCrewChefSystem>();
         EntityUid chef = default, pantry = default, oven = default, counter = default;
         await Server.WaitAssertion(() =>
         {
+            FillCrewTestAir(deck);
             EntityCoordinates At(float x, float y) => new(deck, new Vector2(x, y));
             var storage = Server.System<EntityStorageSystem>();
 
@@ -61,16 +66,31 @@ public sealed partial class WGCrewTest
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(chef).Duty, Is.EqualTo(WGCrewDuties.Chef));
         });
 
+        if (removeRole)
+        {
+            await WaitUntil(() => chefs.HasJob(chef), 300, () => "The chef should claim the ingredients and oven.");
+            await Server.WaitAssertion(() =>
+            {
+                var claims = Server.System<MobErrandSystem>();
+                Assert.That(claims.Claimant(oven), Is.EqualTo(chef));
+                SEntMan.RemoveComponent<WGCrewChefComponent>(chef);
+                Assert.That(chefs.HasJob(chef), Is.False);
+                var reserved = new List<EntityUid>();
+                claims.ClaimsOf(chef, MobClaimPurpose.Cooking, reserved);
+                Assert.That(reserved, Is.Empty);
+            });
+            return;
+        }
+
         await WaitUntil(() => DishesOn(counter) == 1, 3000,
             () => $"The chef should cook the missing dish and put it on the counter. job={chefs.HasJob(chef)} " +
-                  $"oven={SEntMan.GetComponent<MicrowaveComponent>(oven).Storage.ContainedEntities.Count} {Describe(chef)}");
+                  $"oven={OvenCount(oven)} {Describe(chef)}");
 
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<EntityStorageComponent>(pantry).Contents.ContainedEntities, Is.Empty,
                 "The ingredients come out of the pantry.");
-            Assert.That(SEntMan.HasComponent<ActiveMicrowaveComponent>(oven), Is.False);
-            Assert.That(SEntMan.GetComponent<MicrowaveComponent>(oven).Storage.ContainedEntities, Is.Empty);
+            Assert.That(OvenCount(oven), Is.Zero, "He takes the dish out of the oven before it can burn.");
             Assert.That(Server.System<SharedHandsSystem>().EnumerateHeld(chef).Any(), Is.False, "He puts the dish down.");
         });
 
@@ -94,6 +114,13 @@ public sealed partial class WGCrewTest
             Assert.That(DishesOnDeck(deck), Is.Zero);
             Assert.That(chefs.HasJob(chef), Is.False);
         });
+    }
+
+    /// <summary>How many things are in a hearth's oven.</summary>
+    private int OvenCount(EntityUid hearth)
+    {
+        return Server.System<Robust.Shared.Containers.SharedContainerSystem>()
+            .GetContainer(hearth, Content.Server._WG.Cooking.WGHearthComponent.Oven).ContainedEntities.Count;
     }
 
     /// <summary>A pantry is restocked a dish's worth at a time, only up to its cap, and not at all without a pantry.</summary>

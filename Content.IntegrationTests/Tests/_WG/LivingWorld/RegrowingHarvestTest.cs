@@ -48,7 +48,7 @@ public sealed class RegrowingHarvestTest
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid patch = default;
-        await server.WaitPost(() => patch = entMan.SpawnEntity("WGTestFloraMushroomPatch", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+        await server.WaitPost(() => patch = entMan.SpawnAttachedTo("WGTestFloraMushroomPatch", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
 
         int Mushrooms() => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == "WGWildMushroom");
         var harvest = server.System<WGRegrowingHarvestSystem>();
@@ -86,9 +86,9 @@ public sealed class RegrowingHarvestTest
         await server.WaitPost(() =>
         {
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-            crystal = entMan.SpawnEntity("WGTestFloraCrystal", coords);
-            miner = entMan.SpawnEntity("MobHuman", coords);
-            pickaxe = entMan.SpawnEntity("Pickaxe", coords);
+            crystal = entMan.SpawnAttachedTo("WGTestFloraCrystal", coords);
+            miner = entMan.SpawnAttachedTo("MobHuman", coords);
+            pickaxe = entMan.SpawnAttachedTo("Pickaxe", coords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(miner, pickaxe), Is.True);
             server.System<SharedInteractionSystem>().InteractUsing(miner, pickaxe, crystal, coords, checkCanInteract: false, checkCanUse: false);
         });

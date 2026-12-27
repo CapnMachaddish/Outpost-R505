@@ -14,7 +14,7 @@
   - WGMeridianLoadoutClothingGlovesKazaRukSecPeacekeeper
   - WGMeridianLoadoutClothingGlovesTacklerPeacekeeper
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
   fallbacks:

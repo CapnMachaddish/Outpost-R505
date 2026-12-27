@@ -38,8 +38,8 @@ public sealed class AugmentHaloBurstTest
         EntityUid wearer = default, target = default, stunAction = default, burstAction = default;
         await server.WaitAssertion(() =>
         {
-            wearer = entities.SpawnEntity("MobHuman", map.GridCoords);
-            target = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1f, 0f)));
+            wearer = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            target = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1f, 0f)));
             // The test map is airless, and low pressure deals Blunt.
             entities.RemoveComponent<BarotraumaComponent>(wearer);
             entities.RemoveComponent<BarotraumaComponent>(target);
@@ -139,7 +139,7 @@ public sealed class AugmentHaloBurstTest
         EntityUid second = default;
         await server.WaitPost(() =>
         {
-            second = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(-1f, 0f)));
+            second = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(-1f, 0f)));
             entities.RemoveComponent<BarotraumaComponent>(second);
         });
         await Press(burstAction);

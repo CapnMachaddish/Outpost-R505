@@ -70,7 +70,7 @@ public sealed class FTLToDockTest
                 (new Vector2i(0, 1), new Tile(1)),
                 (new Vector2i(0, 2), new Tile(1)),
             });
-            shuttleDock = entManager.SpawnEntity("AirlockShuttle", new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f)));
+            shuttleDock = entManager.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f)));
 
             var targetGrid = mapManager.CreateGridEntity(targetMap.MapId);
             target = targetGrid.Owner;
@@ -82,7 +82,7 @@ public sealed class FTLToDockTest
                 (new Vector2i(-1, 2), new Tile(1)),
                 (new Vector2i(1, 2), new Tile(1)),
             });
-            targetDock = entManager.SpawnEntity("AirlockShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
+            targetDock = entManager.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
 
             if (withNeighbour)
             {

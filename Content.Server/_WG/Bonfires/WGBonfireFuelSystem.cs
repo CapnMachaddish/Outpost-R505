@@ -18,7 +18,7 @@ namespace Content.Server._WG.Bonfires;
 /// Burns a fire's fuel down a second at a time, puts it out when it's spent, and takes wood, paper and a flame to feed
 /// and relight it. A fire that is out gives no warmth (<c>EntityRadiusHeaterSystem.IsActive</c> asks), light or sound.
 /// </summary>
-public sealed class WGBonfireFuelSystem : EntitySystem
+public sealed partial class WGBonfireFuelSystem : EntitySystem
 {
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -87,6 +87,9 @@ public sealed class WGBonfireFuelSystem : EntitySystem
     /// <summary>Seconds of burning an item gives, from its wood and its tags; 0 if it won't burn.</summary>
     public float FuelOf(Entity<WGBonfireFuelComponent> fire, EntityUid item)
     {
+        if (TryComp<WGBonfireKindlingComponent>(item, out var kindling))
+            return kindling.Seconds;
+
         var seconds = 0f;
         if (TryComp<PhysicalCompositionComponent>(item, out var composition)
             && composition.MaterialComposition.TryGetValue(Wood, out var wood))

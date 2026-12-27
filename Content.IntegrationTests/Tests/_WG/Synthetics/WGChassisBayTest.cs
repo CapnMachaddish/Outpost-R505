@@ -163,8 +163,8 @@ public sealed class WGChassisBayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            body = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<WGChassisComponent>(body);
             OpenBay(body);
         });
@@ -210,7 +210,7 @@ public sealed class WGChassisBayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var (body, user) = SpawnPair(map);
-            var spare = SEntMan.SpawnEntity("OrganIPCPump", map.GridCoords);
+            var spare = SEntMan.SpawnAttachedTo("OrganIPCPump", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, spare), Is.True);
 
             Assert.That(InteractUsing(user, spare, body, map.GridCoords), Is.True, "the closed bay did not answer.");
@@ -232,8 +232,8 @@ public sealed class WGChassisBayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(VerbTexts(body, user), Has.None.Contains("chassis bay"), "an organic body offers a bay verb.");
 
             SEntMan.EnsureComponent<WGChassisComponent>(body);
@@ -245,10 +245,25 @@ public sealed class WGChassisBayTest : WolfmedGameTest
                 .First(organ => SEntMan.HasComponent<HeartComponent>(organ.Id)).Id;
             Assert.That(bay.TryStartPull(body, heart, user), Is.False, "a heart started coming out of an organic body.");
 
-            var spare = SEntMan.SpawnEntity("OrganIPCPump", map.GridCoords);
+            var spare = SEntMan.SpawnAttachedTo("OrganIPCPump", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, spare), Is.True);
             InteractUsing(user, spare, body, map.GridCoords);
             Assert.That(DoAfters(user), Is.Zero, "seating started into an organic body.");
+        });
+    }
+
+    /// <summary>A xenonid can't work a synthetic's machinery (report 2585).</summary>
+    [Test]
+    public async Task XenonidsGetNoBayVerbTest()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var (body, user) = SpawnPair(map);
+            var drone = SEntMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            Assert.That(VerbTexts(body, user), Has.Some.Contains("chassis bay"));
+            Assert.That(VerbTexts(body, drone), Has.None.Contains("chassis bay"));
         });
     }
 
@@ -258,7 +273,7 @@ public sealed class WGChassisBayTest : WolfmedGameTest
         SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         var body = SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords, job: null, profile, station: null);
-        var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+        var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         // WGChassisPanelSystem puts this on every synthetic body; it is not in this lane.
         SEntMan.EnsureComponent<WGChassisComponent>(body);
         return (body, user);

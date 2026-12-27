@@ -1,0 +1,116 @@
+# Harvest from the Avali crops. The food solution is replaced by what the seed grew when it is harvested; the values
+# here are what a vendored or spawned piece carries.
+
+- type: entity
+  parent: FoodProduceBase
+  id: WGFoodKiri
+  components:
+  - type: FlavorProfile
+    flavors:
+    - WGKiriJelly
+    - sweet
+  - type: Tag
+    tags:
+    - Fruit
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGKiriJelly
+          Quantity: 3
+        - ReagentId: Vitamin
+          Quantity: 2
+        - ReagentId: Nutriment
+          Quantity: 2
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/kiri.rsi
+    state: produce
+  - type: Produce
+    seedId: WGKiri
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: WGKiriJelly
+        Quantity: 10
+
+- type: entity
+  parent: FoodProduceBase
+  id: WGFoodMuli
+  components:
+  - type: FlavorProfile
+    flavors:
+    - WGMuliJuice
+    - sweet
+  - type: Tag
+    tags:
+    - Vegetable
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGMuliJuice
+          Quantity: 3
+        - ReagentId: Vitamin
+          Quantity: 2
+        - ReagentId: Nutriment
+          Quantity: 2
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/muli.rsi
+    state: produce
+  - type: Produce
+    seedId: WGMuli
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: WGMuliJuice
+        Quantity: 10
+
+- type: entity
+  parent: FoodProduceBase
+  id: WGFoodNakati
+  components:
+  - type: FlavorProfile
+    flavors:
+    - WGNakatiSpice
+    - spicy
+  - type: Tag
+    tags:
+    - Vegetable
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGNakatiSpice
+          Quantity: 3
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/nakati.rsi
+    state: produce
+  - type: Produce
+    seedId: WGNakati
+
+- type: entity
+  parent: FoodProduceBase
+  id: WGFoodPiru
+  components:
+  - type: FlavorProfile
+    flavors:
+    - WGPiruFlour
+    - chalky
+  - type: Tag
+    tags:
+    - Vegetable
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGPiruFlour
+          Quantity: 3
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/Hydroponics/piru.rsi
+    state: produce
+  - type: Produce
+    seedId: WGPiru

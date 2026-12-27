@@ -19,10 +19,12 @@ namespace Content.Shared._WG.Wolfmed.Consciousness;
 /// <summary>
 /// Raised on a body after every other speed modifier, from the marked line in
 /// <c>MovementSpeedModifierSystem.RefreshMovementSpeedModifiers</c>. A handler may raise or lower the final
-/// modifiers; the base speeds are there to turn a floor speed into a modifier.
+/// modifiers; the base speeds are there to turn a floor speed into a modifier. The slowdowns are the part of the
+/// modifiers that came from factors below 1.
 /// </summary>
 [ByRefEvent]
-public record struct WolfmedSpeedFloorEvent(float BaseWalk, float BaseSprint, float Walk, float Sprint);
+public record struct WolfmedSpeedFloorEvent(float BaseWalk, float BaseSprint, float Walk, float Sprint,
+    float WalkSlowdown = 1f, float SprintSlowdown = 1f);
 
 /// <summary>Lets a Downed body always crawl, however hurt, until it is Unconscious or has no working limbs.</summary>
 // While Downed the crawl never falls under wolfmed.crawl_floor of the normal Downed crawl; with no working leg the
@@ -84,6 +86,8 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
             if (TerminatingOrDeleted(body))
                 continue;
 
+            // The end of an EMP changes no wound, so a cybernetic leg would go on counting as lost.
+            _functionality.Refresh(body);
             _movement.RefreshMovementSpeedModifiers(body);
             // A part switched off with no damage to go with it (an EMP, a custom body's switch) raises nothing else
             // consciousness reads, so the lost legs would wait for some unrelated change.

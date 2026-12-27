@@ -6,6 +6,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 
@@ -79,10 +80,13 @@ public sealed partial class RMCGibSystem : EntitySystem
             // Drop the item next to the target
             _transform.DropNextTo(item, (target, targetTransform));
 
-            // Apply random launch impulse to scatter the item
-            var scatterAngle = _random.NextAngle();
-            var scatterVector = scatterAngle.ToVec() * (impulse + _random.NextFloat(impulseVariance));
-            _physics.ApplyLinearImpulse(item, scatterVector);
+            // Apply random launch impulse to scatter the item; a worn coat's hood has no physics and just drops
+            if (TryComp<PhysicsComponent>(item, out var body))
+            {
+                var scatterAngle = _random.NextAngle();
+                var scatterVector = scatterAngle.ToVec() * (impulse + _random.NextFloat(impulseVariance));
+                _physics.ApplyLinearImpulse(item, scatterVector, body: body);
+            }
 
             // Give the item a random rotation for visual effect
             _transform.SetWorldRotation(item, _random.NextAngle());

@@ -17,6 +17,7 @@ using Content.Shared.Speech;
 using Content.Shared.Speech.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -24,7 +25,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Warcry;
 
 /// <summary>Gives a faction's members its warcry, and rallies their side in earshot when one is raised.</summary>
-public sealed class WGWarcrySystem : EntitySystem
+public sealed partial class WGWarcrySystem : EntitySystem
 {
     /// <summary>The key the cry's pain suppression is held under.</summary>
     private const string PainKey = "WGWarcry";
@@ -222,7 +223,7 @@ public sealed class WGWarcrySystem : EntitySystem
 
                 if (key != null && cry.Voices.FirstOrDefault(v => v.Screams.Contains(key)) is { } voice)
                 {
-                    var female = CompOrNull<HumanoidAppearanceComponent>(crier)?.Sex == Sex.Female;
+                    var female = FemaleVoice(crier);
                     var sound = female ? voice.Female ?? voice.Sound : voice.Sound;
                     return (sound, sound.Params.WithPitchScale(sound.Params.Pitch * param.Pitch)
                         .WithVolume(4f)
@@ -236,5 +237,14 @@ public sealed class WGWarcrySystem : EntitySystem
         }
 
         return cry.Sound is { } any ? (any, AudioParams.Default.WithVolume(4f).WithMaxDistance(reach)) : null;
+    }
+
+    /// <summary>Whether a body cries in the female voice: by its sex, or by its pronouns when it has no sex, as an IPC.</summary>
+    public bool FemaleVoice(EntityUid crier)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(crier, out var humanoid))
+            return false;
+
+        return humanoid.Sex == Sex.Female || humanoid.Sex == Sex.Unsexed && humanoid.Gender == Gender.Female;
     }
 }

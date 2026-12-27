@@ -193,6 +193,8 @@ public sealed partial class WGLatticeSystem
                     _waveGrids.Add(grid);
             }
 
+            WakeDreamers(map, from, front);
+
             // People adrift in open space are thrown too.
             var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
             while (actors.MoveNext(out var uid, out _, out var xform))

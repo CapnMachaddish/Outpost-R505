@@ -49,19 +49,39 @@ public sealed partial class PathfindingSystem
         // TODO
         if ((end.Data.Flags & PathfindingBreadcrumbFlag.Space) != 0x0)
         {
+            // WOLFGATE(Numob) START: a mob that moves in space crosses open space, dearer than floor
+            if ((request.Flags & PathFlags.Space) != 0x0)
+                modifier += WgSpaceCost;
+            else
+            // WOLFGATE END
             return 0f;
         }
+
+        // WOLFGATE(Numob) START: opt-in paths pay extra for a hazard, a tile where allies died and crowded ground
+        if ((request.Flags & PathFlags.AvoidHazards) != 0x0)
+        {
+            if ((end.Data.Flags & PathfindingBreadcrumbFlag.Hazard) != 0x0)
+                modifier += WgHazardCost;
+
+            modifier += WgTileCost(end);
+        }
+        // WOLFGATE END
 
         if ((request.CollisionLayer & end.Data.CollisionMask) != 0x0 ||
             (request.CollisionMask & end.Data.CollisionLayer) != 0x0)
         {
+            // WOLFGATE(Numob) START: a shut blast door is a wall to paths that know it
+            if ((end.Data.Flags & PathfindingBreadcrumbFlag.Sealed) != 0x0 && (request.Flags & PathFlags.SealedDoors) != 0x0)
+                return 0f;
+            // WOLFGATE END
+
             var isDoor = (end.Data.Flags & PathfindingBreadcrumbFlag.Door) != 0x0;
             var isAccess = (end.Data.Flags & PathfindingBreadcrumbFlag.Access) != 0x0;
             var isClimb = (end.Data.Flags & PathfindingBreadcrumbFlag.Climb) != 0x0;
 
             // TODO: Handling power + door prying
             // Door we should be able to open
-            // WOLFGATE(NpcCrew) START: access-aware NPCs may plan through readers and check permission at the door.
+            // WOLFGATE(Numob) START: access-aware NPCs may plan through readers and check permission at the door.
             // if (isDoor && !isAccess && (request.Flags & PathFlags.Interact) != 0x0)
             if (isDoor && (!isAccess || (request.Flags & PathFlags.Access) != 0x0)
                 && (request.Flags & PathFlags.Interact) != 0x0)
@@ -74,13 +94,17 @@ public sealed partial class PathfindingSystem
             {
                 modifier += 10f;
             }
-            // WOLFGATE(NpcCrew) START: a loose crate costs a shove, so crew go round it when they can.
+            // WOLFGATE(Numob) START: a loose crate costs a shove, so shoving NPCs go round it when they can.
             else if ((end.Data.Flags & PathfindingBreadcrumbFlag.Movable) != 0x0 && (request.Flags & PathFlags.Shoving) != 0x0)
             {
                 modifier += 4f;
             }
             // WOLFGATE END
-            else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f)
+            // WOLFGATE(NpcNav) START: an NPC that can do both climbs what it can, so it pays for the climb
+            // else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f)
+            else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f
+                && !(isClimb && (request.Flags & PathFlags.Climbing) != 0x0))
+            // WOLFGATE END
             {
                 modifier += 10f + end.Data.Damage / 100f;
             }

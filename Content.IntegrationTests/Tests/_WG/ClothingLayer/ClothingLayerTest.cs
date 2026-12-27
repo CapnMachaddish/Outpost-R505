@@ -238,7 +238,7 @@ public sealed class ClothingLayerTest : InteractionTest
             for (var i = 0; i < items.Length; i++)
             {
                 var (proto, slot) = items[i];
-                spawned[i] = SEntMan.SpawnEntity(proto, SEntMan.GetCoordinates(TargetCoords));
+                spawned[i] = SEntMan.SpawnAttachedTo(proto, SEntMan.GetCoordinates(TargetCoords));
                 Assert.That(inventory.TryEquip(mob, spawned[i], slot, force: true), Is.True,
                     $"Could not equip {proto}.");
             }

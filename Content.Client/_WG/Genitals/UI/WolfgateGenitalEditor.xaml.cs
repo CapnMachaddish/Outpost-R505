@@ -5,7 +5,8 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Options.UI;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Shared._WG.CCVar;
-using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Intimacy;
+using Content.Shared._WG.Underwear;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
@@ -133,6 +134,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         IoCManager.InjectDependencies(this);
         InitializeNsfwHeadshot();
         UpdateNsfwHeadshot();
+        InitializeNsfwOptions();
+        UpdateNsfwOptions();
 
         _previewMode.Add(GenitalPreviewMode.AsWorn, Loc.GetString("wg-genitals-preview-worn"));
         _previewMode.Add(GenitalPreviewMode.UnderwearOnly, Loc.GetString("wg-genitals-preview-underwear"));
@@ -211,7 +214,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
     /// <summary>Rebuilds gates, presets, notices and tile colours. Never raises OnProfileChanged.</summary>
     /// <remarks>Runs on every age keystroke and species change, so it must never write to the profile.</remarks>
     public void SetContext(string species, Sex sex, int age, Color skinColor,
-        IReadOnlyCollection<Marking> markings, IReadOnlyCollection<CustomMarking> customMarkings)
+        IReadOnlyCollection<Marking> markings, UnderwearSlot underwear)
     {
         // A confirmation asked for another species or sex no longer describes what would be applied.
         if (species != _species || sex != _sex)
@@ -223,24 +226,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _skin = skinColor;
         _speciesHasUndergarments = SpeciesHasUndergarments(species);
 
-        _wearsUndergarment = false;
-        _pregnancyMarking = false;
-        foreach (var marking in markings)
-        {
-            if (marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal))
-                _pregnancyMarking = true;
-
-            if (_markingManager.TryGetMarking(marking, out var proto)
-                && proto.MarkingCategory is MarkingCategories.UndergarmentTop or MarkingCategories.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
-
-        // Check custom markings for undergarment placements.
-        foreach (var custom in customMarkings)
-        {
-            if (custom.Placement is CustomMarkingPlacement.UndergarmentTop or CustomMarkingPlacement.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
+        _wearsUndergarment = (underwear & (UnderwearSlot.Top | UnderwearSlot.Bottom)) != 0;
+        _pregnancyMarking = markings.Any(marking => marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal));
 
         Refresh();
     }
@@ -262,6 +249,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         // An editor left open would write into the newly loaded character.
         CloseNsfwHeadshotWindow();
         UpdateNsfwHeadshot();
+        CloseBorgNsfwWindow();
+        UpdateNsfwOptions();
     }
 
     /// <summary>Hands typed text straight to the profile editor; it carries no organ rules, so no full refresh.</summary>
@@ -321,6 +310,18 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         base.EnteredTree();
         _consent.OnServerDataLoaded += RefreshConsent;
         _cfg.OnValueChanged(WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyNsfwEnabled, OnAnatomyEnabledChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyEnabled, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyPhysiology, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyReactions, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacySpecies, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyContinuity, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyClimaxEnabled, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyReproductionEnabled, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyOvipositionEnabled, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyKnottingEnabled, OnReproductionChanged);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyFluids, OnReproductionChanged);
+
         Refresh();
     }
 
@@ -329,8 +330,21 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         base.ExitedTree();
         _consent.OnServerDataLoaded -= RefreshConsent;
         _cfg.UnsubValueChanged(WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyNsfwEnabled, OnAnatomyEnabledChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyEnabled, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyPhysiology, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyReactions, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacySpecies, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyContinuity, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyClimaxEnabled, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyReproductionEnabled, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyOvipositionEnabled, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyKnottingEnabled, OnReproductionChanged);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyFluids, OnReproductionChanged);
+
         ResetPreview();
         CloseNsfwHeadshotWindow();
+        CloseBorgNsfwWindow();
     }
 
     // Columns come from the width on offer, not the current width, so the grids can shrink as well as grow.
@@ -344,11 +358,73 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
 
     private void OnAnatomyEnabledChanged(bool enabled)
     {
+        if (!enabled)
+        {
+            ResetPreview();
+            CloseNsfwHeadshotWindow();
+        }
+
         Refresh();
     }
 
+    private void OnReproductionChanged(bool value) => Refresh();
+
     private void WireControls()
     {
+        WirePhysiology();
+        WireReactions();
+        foreach (var fluid in Enum.GetValues<EjaculateType>())
+            FluidChoice.AddItem(Loc.GetString($"wg-intimacy-fluid-{fluid}"), (int) fluid);
+
+        FluidChoice.OnItemSelected += args =>
+        {
+            if (!_syncing && FluidCard.Visible)
+                Commit(_profile.WithEjaculate((EjaculateType) args.Id));
+        };
+        KnottingHint.SetMessage(Loc.GetString("wg-intimacy-knotting-hint"));
+        CanKnotCheck.OnToggled += _ => SaveKnotting();
+        CanBeKnottedCheck.OnToggled += _ => SaveKnotting();
+        FertilityHint.SetMessage(Loc.GetString("wg-intimacy-fertile-hint"));
+        LayEggsCheck.OnToggled += _ =>
+        {
+            if (!_syncing && WolfgateCVars.AllowsReproduction(_cfg)
+                && (!LayEggsCheck.Pressed || _cfg.GetCVar(WolfgateCVars.IntimacyOvipositionEnabled)))
+                Commit(_profile.WithOviposition(LayEggsCheck.Pressed));
+        };
+        foreach (var color in Enum.GetValues<EggColor>())
+            EggColorChoice.AddItem(Loc.GetString($"wg-intimacy-egg-color-{color}"), (int) color);
+
+        EggColorChoice.OnItemSelected += args =>
+        {
+            if (!_syncing && WolfgateCVars.AllowsReproduction(_cfg))
+                Commit(_profile.WithEggColor((EggColor) args.Id));
+        };
+        foreach (var size in Enum.GetValues<EggSize>())
+            EggSizeChoice.AddItem(Loc.GetString($"wg-intimacy-egg-size-{size}"), (int) size);
+
+        EggSizeChoice.OnItemSelected += args =>
+        {
+            if (!_syncing && WolfgateCVars.AllowsReproduction(_cfg))
+                Commit(_profile.WithEggSize((EggSize) args.Id));
+        };
+        EggSettingsHint.SetMessage(Loc.GetString("wg-intimacy-egg-settings-hint"));
+        // Moving one end of the range past the other takes it along.
+        EggsFromChoice.OnItemSelected += args =>
+        {
+            if (!_syncing && WolfgateCVars.AllowsReproduction(_cfg))
+                Commit(_profile.WithEggCount(args.Id, Math.Max(args.Id, _profile.EggsTo)));
+        };
+        EggsToChoice.OnItemSelected += args =>
+        {
+            if (!_syncing && WolfgateCVars.AllowsReproduction(_cfg))
+                Commit(_profile.WithEggCount(Math.Min(args.Id, _profile.EggsFrom), args.Id));
+        };
+        FertileCheck.OnToggled += _ => SaveFertility();
+        ChanceSlider.OnValueChanged += _ => SaveFertility();
+        VaginalRoute.OnToggled += _ => SaveFertility();
+        AnalRoute.OnToggled += _ => SaveFertility();
+        OralRoute.OnToggled += _ => SaveFertility();
+
         OpenConsentButton.OnPressed += _ =>
             UserInterfaceManager.GetUIController<OptionsUIController>().OpenWindow(OptionsMenu.ConsentTabIndex);
         ChooseUndergarmentsButton.OnPressed += _ => OnOpenMarkingsRequested?.Invoke();
@@ -561,6 +637,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
             Loc.GetString("wg-genitals-visibility-normal-tooltip"));
         segmented.Add(GenitalVisibility.AlwaysHidden, Loc.GetString("wg-genitals-visibility-hidden"),
             Loc.GetString("wg-genitals-visibility-hidden-tooltip"));
+        segmented.Add(GenitalVisibility.ShowUnderClothing, Loc.GetString("wg-genitals-visibility-under"),
+            Loc.GetString("wg-genitals-visibility-under-tooltip"));
         segmented.Add(GenitalVisibility.ShowThroughClothing, Loc.GetString("wg-genitals-visibility-through"),
             Loc.GetString("wg-genitals-visibility-through-tooltip"));
         row.AddChild(segmented);
@@ -764,6 +842,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
             var settings = GenitalProfileValidator.GetSettings(_proto);
             var tissue = GenitalColorDefaults.TissueColorFor(_species, _proto);
             RefreshHeader();
+            RefreshFertility();
             RefreshPenis(settings, tissue);
             RefreshVagina(tissue);
             RefreshBreasts();
@@ -804,7 +883,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         optedOut = true;
         consentButton = false;
 
-        if (!_cfg.GetCVar(WolfgateCVars.AnatomyEnabled))
+        if (!WolfgateCVars.AllowsAnatomy(_cfg))
             return Loc.GetString("wg-genitals-gate-disabled");
 
         if (!_consent.HasLoaded)
@@ -846,7 +925,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _reveal.Select(_profile.RevealMode);
 
         // Species without undergarment art get a note instead of the button, since there is nothing to choose.
-        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments;
+        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments && !_wearsUndergarment;
         UndergarmentNotice.Visible = anyOrgan
                                      && _speciesHasUndergarments
                                      && !_wearsUndergarment
@@ -854,6 +933,138 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         PregnancyNote.Visible = _pregnancyMarking && !_profile.Womb;
         LoadFailedWarning.Visible = _profile.LoadFailed;
         SetWarnings(GeneralWarning, GeneralIssues);
+    }
+
+    private Action<InteractionPhysiology>? _refreshPhysiology;
+
+    /// <summary>Show only settings supported by the current server.</summary>
+    private void WirePhysiology()
+    {
+        foreach (var intensity in Enum.GetValues<InteractionIntensity>())
+            PreferredIntensity.AddItem(Loc.GetString($"wg-intimacy-intensity-{intensity}"), (int) intensity);
+        PreferredIntensity.OnItemSelected += args =>
+        {
+            if (!_syncing && PhysiologyCard.Visible)
+                Commit(_profile.WithPhysiology(_profile.Physiology with { PreferredIntensity = (InteractionIntensity) args.Id }));
+        };
+
+        AddSetting("sensitivity", 200, p => p.Sensitivity, (p, value) => p with { Sensitivity = value });
+        AddSetting("decay", 60, p => p.DecayPerMinute, (p, value) => p with { DecayPerMinute = value });
+        AddSetting("recovery-time", 120, p => p.RecoverySeconds, (p, value) => p with { RecoverySeconds = value },
+            () => WolfgateCVars.AllowsClimax(_cfg));
+        AddSetting("production", 60, p => p.ProductionPerMinute, (p, value) => p with { ProductionPerMinute = value },
+            () => FluidCard.Visible);
+        AddSetting("capacity", 100, p => p.Capacity, (p, value) => p with { Capacity = value },
+            () => FluidCard.Visible);
+        AddSetting("attachment", 300, p => p.KnotSeconds, (p, value) => p with { KnotSeconds = value },
+            () => KnottingCard.Visible && (_profile.CanKnot || _profile.CanBeKnotted));
+    }
+
+    private void AddSetting(string key, int max, Func<InteractionPhysiology, int> read,
+        Func<InteractionPhysiology, int, InteractionPhysiology> edit, Func<bool>? visible = null)
+    {
+        var row = new BoxContainer { SeparationOverride = 8 };
+        var slider = new Slider { Name = key, MaxValue = max, Rounded = true, HorizontalExpand = true };
+        var label = new Label { MinWidth = 75 };
+        row.AddChild(new Label { Text = Loc.GetString($"wg-intimacy-{key}"), MinWidth = 220 });
+        row.AddChild(slider);
+        row.AddChild(label);
+        PhysiologyRows.AddChild(row);
+        slider.OnValueChanged += _ =>
+        {
+            if (!_syncing && PhysiologyCard.Visible && row.Visible)
+                Commit(_profile.WithPhysiology(edit(_profile.Physiology, (int) MathF.Round(slider.Value))));
+        };
+        _refreshPhysiology += settings =>
+        {
+            row.Visible = visible?.Invoke() ?? true;
+            var value = read(settings);
+            slider.Value = value;
+            label.Text = key == "attachment" && value == 0
+                ? Loc.GetString("wg-intimacy-default-time")
+                : Loc.GetString($"wg-intimacy-{key}-value", ("value", value));
+        };
+    }
+
+    private void SaveKnotting()
+    {
+        if (!_syncing && KnottingCard.Visible)
+            Commit(_profile.WithKnotting(CanKnotCheck.Pressed, CanBeKnottedCheck.Pressed));
+    }
+
+    private void SaveFertility()
+    {
+        if (_syncing || !WolfgateCVars.AllowsReproduction(_cfg))
+            return;
+
+        var routes = (VaginalRoute.Pressed ? ConceptionRoute.Vaginal : ConceptionRoute.None)
+            | (AnalRoute.Pressed ? ConceptionRoute.Anal : ConceptionRoute.None)
+            | (OralRoute.Pressed ? ConceptionRoute.Oral : ConceptionRoute.None);
+        Commit(_profile.WithFertility(FertileCheck.Pressed, (int) MathF.Round(ChanceSlider.Value), routes));
+    }
+
+    /// <summary>Offers clutches up to what the server allows. A larger saved one shows as the most it would give.</summary>
+    private void RefreshEggs()
+    {
+        EggSettings.Visible = _cfg.GetCVar(WolfgateCVars.IntimacyOvipositionEnabled);
+        EggColorChoice.SelectId((int) _profile.EggColor);
+        EggSizeChoice.SelectId((int) _profile.EggSize);
+
+        var most = Math.Clamp(_cfg.GetCVar(WolfgateCVars.IntimacyEggMax), 1, GenitalProfile.MostEggs);
+        foreach (var (choice, count) in new[] { (EggsFromChoice, _profile.EggsFrom), (EggsToChoice, _profile.EggsTo) })
+        {
+            if (choice.ItemCount != most)
+            {
+                choice.Clear();
+                for (var i = 1; i <= most; i++)
+                {
+                    choice.AddItem(i.ToString(), i);
+                }
+            }
+
+            choice.SelectId(Math.Min(count, most));
+        }
+    }
+
+    private void RefreshFertility()
+    {
+        FluidCard.Visible = WolfgateCVars.AllowsClimax(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyFluids);
+        FluidChoice.SelectId((int) _profile.Ejaculate);
+        KnottingCard.Visible = WolfgateCVars.AllowsClimax(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyKnottingEnabled);
+        CanKnotCheck.Pressed = _profile.CanKnot;
+        CanBeKnottedCheck.Pressed = _profile.CanBeKnotted;
+        PhysiologyCard.Visible = WolfgateCVars.AllowsAnatomy(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyEnabled)
+            && _cfg.GetCVar(WolfgateCVars.IntimacyPhysiology);
+        ReactionCard.Visible = WolfgateCVars.AllowsAnatomy(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyEnabled)
+            && (_cfg.GetCVar(WolfgateCVars.IntimacyReactions) || _cfg.GetCVar(WolfgateCVars.IntimacyContinuity));
+        if (ReactionCard.Visible)
+            _showReactions?.Invoke(_profile.Physiology.Reactions);
+        if (PhysiologyCard.Visible)
+        {
+            PreferredIntensity.SelectId((int) _profile.Physiology.PreferredIntensity);
+            _refreshPhysiology?.Invoke(_profile.Physiology);
+        }
+        PregnancyCard.Visible = WolfgateCVars.AllowsReproduction(_cfg);
+        if (!PregnancyCard.Visible)
+            return;
+
+        FertileCheck.Pressed = _profile.Fertile;
+        var eggsEnabled = _cfg.GetCVar(WolfgateCVars.IntimacyOvipositionEnabled);
+        LayEggsCheck.Visible = eggsEnabled || _profile.LayEggs;
+        LayEggsCheck.Pressed = _profile.LayEggs;
+        EggHint.Visible = _profile.LayEggs;
+        RefreshEggs();
+        EggHint.SetMessage(Loc.GetString(eggsEnabled ? "wg-intimacy-egg-hint" : "wg-intimacy-egg-unavailable"));
+        PregnancySettings.Visible = _profile.Fertile && _profile.Womb;
+        ChanceSlider.Value = _profile.PregnancyChance;
+        ChanceValue.Text = Loc.GetString("wg-intimacy-percent", ("chance", _profile.PregnancyChance));
+        VaginalRoute.Pressed = (_profile.Routes & ConceptionRoute.Vaginal) != 0;
+        AnalRoute.Pressed = (_profile.Routes & ConceptionRoute.Anal) != 0;
+        OralRoute.Pressed = (_profile.Routes & ConceptionRoute.Oral) != 0;
+        FertilityStatus.Visible = _profile.Fertile;
+        FertilityStatus.SetMessage(Loc.GetString(!_profile.Womb ? "wg-intimacy-womb-required"
+            : _profile.Routes == ConceptionRoute.None || _profile.PregnancyChance == 0 ? "wg-intimacy-no-routes"
+            : "wg-intimacy-route-hint"));
     }
 
     private void RefreshPenis(GenitalSettingsPrototype settings, Color? tissue)

@@ -40,7 +40,8 @@ guide-entry-spacing = Spacing
 guide-entry-atmostools = Atmos Tools
 guide-entry-gasses = Gasses
 guide-entry-botany = Botany
-guide-entry-shuttle-craft = Shuttle-craft
+# WOLFGATE(Guidebook): Title Case entry name
+guide-entry-shuttle-craft = Shuttle-Craft
 guide-entry-networking = Networking
 guide-entry-access-configurator = Access Configurator
 guide-entry-power = Power
@@ -55,7 +56,8 @@ guide-entry-singularityteslaengine = Singularity / Tesla
 guide-entry-singularityengine = Singularity Engine
 guide-entry-teslaengine = Tesla Engine
 guide-entry-solarpanels = Solar Panels
-guide-entry-teg = Thermo-electric Generator (TEG)
+# WOLFGATE(Guidebook): Title Case entry name
+guide-entry-teg = Thermo-Electric Generator (TEG)
 guide-entry-rtg = RTG
 guide-entry-jobs = Jobs
 guide-entry-cargo = Cargo
@@ -93,7 +95,8 @@ guide-entry-criminal-records = Criminal Records
 guide-entry-command = Command
 guide-entry-service = Service
 
-guide-entry-newplayer = New? Start here!
+# WOLFGATE(Guidebook): Title Case entry name
+guide-entry-newplayer = New? Start Here!
 guide-entry-charactercreation = Creating Characters
 guide-entry-species = Species
 guide-entry-yourfirstcharacter = Your First Character

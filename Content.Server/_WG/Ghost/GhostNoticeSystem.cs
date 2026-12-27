@@ -1,3 +1,4 @@
+using Content.Server._WG.GhostHide;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Warheads;
 using Content.Server.Chat.Managers;
@@ -5,6 +6,7 @@ using Content.Shared._WG.Ghost;
 using Content.Shared._WG.Warheads;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Chat;
+using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Robust.Server.Player;
 using Robust.Shared.Network;
@@ -27,16 +29,20 @@ public enum GhostNoticeKind : byte
 /// Ghost notices, after SS13's ghost alerts: a chip on every ghost's screen and a chat line, both of which orbit the
 /// source when clicked. Other systems call <see cref="Notify"/>; the events with a hook of their own are caught here.
 /// </summary>
-public sealed class GhostNoticeSystem : EntitySystem
+public sealed partial class GhostNoticeSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private WGGhostHideSystem _hides = default!;
 
     /// <summary>The same notice about the same source is dropped inside this.</summary>
     private static readonly TimeSpan Repeat = TimeSpan.FromSeconds(20);
 
     private const int RecentCount = 32;
+
+    /// <summary>How far back a ghost who opens the menu is told of what they missed.</summary>
+    private static readonly TimeSpan MissedAge = TimeSpan.FromMinutes(10);
 
     private readonly Dictionary<(EntityUid, string), TimeSpan> _lastSent = new();
     private readonly HashSet<EntityUid> _bursting = new();
@@ -52,6 +58,20 @@ public sealed class GhostNoticeSystem : EntitySystem
         SubscribeLocalEvent<XenoParasiteInfectEvent>(OnInfected);
         SubscribeLocalEvent<WGWarheadArmedEvent>(OnWarheadArmed);
         SubscribeLocalEvent<WGLatticeBreachEvent>(OnBreach);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _recent.Clear());
+    }
+
+    /// <summary>The notices of the last few minutes whose source is still there, oldest first.</summary>
+    public List<GhostNoticeEvent> Missed()
+    {
+        var missed = new List<GhostNoticeEvent>();
+        foreach (var notice in _recent)
+        {
+            if (_timing.CurTime - notice.SentAt <= MissedAge && TryGetEntity(notice.Source, out var source) && !TerminatingOrDeleted(source))
+                missed.Add(notice);
+        }
+
+        return missed;
     }
 
     /// <summary>Tells every ghost about <paramref name="source"/>, unless the same notice about it went out just now.</summary>
@@ -67,15 +87,10 @@ public sealed class GhostNoticeSystem : EntitySystem
         var ghosts = new List<INetChannel>();
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is { } attached && HasComp<GhostComponent>(attached))
+            if (session.AttachedEntity is { } attached && HasComp<GhostComponent>(attached) && !_hides.Hides(session.UserId, source))
                 ghosts.Add(session.Channel);
         }
 
-        // Nobody saw it, so a repeat inside the window still goes out.
-        if (ghosts.Count == 0)
-            return;
-
-        _lastSent[(source, text)] = now;
         var title = Loc.GetString($"wg-ghost-notice-title-{kind.ToString().ToLowerInvariant()}");
         var color = KindColor(kind);
         var ev = new GhostNoticeEvent
@@ -86,11 +101,20 @@ public sealed class GhostNoticeSystem : EntitySystem
             Prototype = MetaData(source).EntityPrototype?.ID,
             Color = color,
             Duration = seconds,
+            SentAt = now,
         };
 
+        // Kept even when no ghost is there to see it, for whoever dies next.
+        _recent.RemoveAll(known => known.Source == ev.Source && known.Text == text);
         _recent.Add(ev);
         if (_recent.Count > RecentCount)
             _recent.RemoveAt(0);
+
+        // Nobody saw it, so a repeat inside the window still goes out.
+        if (ghosts.Count == 0)
+            return;
+
+        _lastSent[(source, text)] = now;
 
         foreach (var channel in ghosts)
             RaiseNetworkEvent(ev, channel);

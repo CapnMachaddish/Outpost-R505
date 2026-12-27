@@ -147,6 +147,11 @@
     - RCDRecharging
     - RPDRecharging
     - ShipRepairDeviceRedacted
+    # WOLFGATE(Cyborgs) START: the same scanners as the standard RCD module
+    - GasAnalyzer
+    - GeigerCounter
+    - trayScanner
+    # WOLFGATE END
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: rcd-module }
 

@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMobSpeciesOrganic
+  parent: [ BaseMobSpeciesOrganic, WGVoxBody ] # WOLFGATE(RaceVox): shutting the throat, tapping hulls and scratching tokens
   id: BaseMobVox
   abstract: true
   components:

@@ -53,10 +53,10 @@ public sealed class ThrowSweepTest
 
                 for (var y = -2; y <= 2; y++)
                 {
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 5.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 5.5f, y + 0.5f));
                 }
 
-                item = entMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, 0.5f, 0.5f));
+                item = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, 0.5f, 0.5f));
                 server.System<ThrowingSystem>().TryThrow(item, new Vector2(10f, 0f), 100f, playSound: false);
             });
 

@@ -111,7 +111,7 @@ public sealed class PlanetStashTest
             {
                 occupied = solid.Where(tile => !Solid(tile)).Select(tile => (Vector2i?) tile).FirstOrDefault();
                 if (occupied is { } tile)
-                    occupant = entMan.SpawnEntity(PlanetFixture.ViewerProto, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
+                    occupant = entMan.SpawnAttachedTo(PlanetFixture.ViewerProto, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
             });
             Assert.That(occupied, Is.Not.Null, "No solid biome entity near the viewer was put away to stand in place of.");
 

@@ -2,6 +2,7 @@ using Content.Server.Wires;
 using Content.Shared.Doors;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StationAi;
+using Content.Shared.SurveillanceCamera.Components; // WOLFGATE(Cyborgs)
 using Content.Shared.Wires;
 
 namespace Content.Server.Silicons.StationAi;
@@ -22,14 +23,28 @@ public sealed partial class AiVisionWireAction : ComponentWireAction<StationAiVi
 
     public override bool Cut(EntityUid user, Wire wire, StationAiVisionComponent component)
     {
-        return EntityManager.System<SharedStationAiSystem>()
+        // WOLFGATE(Cyborgs) START: the wire of a camera that is dark already can be cut too
+        // return EntityManager.System<SharedStationAiSystem>()
+        //     .SetVisionEnabled((component.Owner, component), false, announce: true);
+        EntityManager.System<SharedStationAiSystem>()
             .SetVisionEnabled((component.Owner, component), false, announce: true);
+        return true;
+        // WOLFGATE END
     }
 
     public override bool Mend(EntityUid user, Wire wire, StationAiVisionComponent component)
     {
-        return EntityManager.System<SharedStationAiSystem>()
-            .SetVisionEnabled((component.Owner, component), true);
+        // WOLFGATE(Cyborgs) START: a mended wire doesn't light up a camera without power
+        // return EntityManager.System<SharedStationAiSystem>()
+        //     .SetVisionEnabled((component.Owner, component), true);
+        if (!EntityManager.TryGetComponent(wire.Owner, out SurveillanceCameraComponent? camera) || camera.Active)
+        {
+            EntityManager.System<SharedStationAiSystem>()
+                .SetVisionEnabled((component.Owner, component), true);
+        }
+
+        return true;
+        // WOLFGATE END
     }
 
     public override void Pulse(EntityUid user, Wire wire, StationAiVisionComponent component)

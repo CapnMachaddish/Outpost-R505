@@ -3,6 +3,7 @@ using Content.Client.UserInterface.Controls;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Network;
@@ -112,6 +113,8 @@ public sealed partial class WGRoundSetupWindow
         };
         section.AddChild(ShipFilters(state, Populate));
         section.AddChild(selector);
+        if (lobby.HostJob == WGShipAiRules.Job)
+            section.AddChild(Description("ai-purchase"));
         section.AddChild(PlainDescription(state.HostBalance is { } balance
             ? Text("ship-balance", ("balance", Price(balance))) : Text("ship-bank-help")));
         if (state.Vessels.Length == 0)

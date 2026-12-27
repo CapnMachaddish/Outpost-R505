@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.ThrowSweep;
+using Content.Server.Gateway.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared.Teleportation.Components;
+using Content.Shared.Teleportation.Systems;
 using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -48,7 +51,7 @@ public sealed class PlayerSweepTest
             {
                 for (var i = 0; i < Players; i++)
                 {
-                    var uid = em.SpawnEntity("MobHuman", new MapCoordinates(503f + i * 2.83f, 494f, map.MapId));
+                    var uid = em.Spawn("MobHuman", new MapCoordinates(503f + i * 2.83f, 494f, map.MapId));
                     server.PlayerMan.SetAttachedEntity(sessions[i], uid);
                     bodies.Add(uid);
                 }
@@ -112,7 +115,7 @@ public sealed class PlayerSweepTest
                 // Along the first half of its south side, which comes down on them as it turns.
                 for (var i = 0; i < Players; i++)
                 {
-                    var uid = em.SpawnEntity("MobHuman", new MapCoordinates(501.2f + i * 0.71f, 497f, map.MapId));
+                    var uid = em.Spawn("MobHuman", new MapCoordinates(501.2f + i * 0.71f, 497f, map.MapId));
                     server.PlayerMan.SetAttachedEntity(sessions[i], uid);
                     bodies.Add(uid);
                 }
@@ -178,9 +181,9 @@ public sealed class PlayerSweepTest
                 for (var x = 100; x < 120; x++)
                     server.System<SharedMapSystem>().SetTile(map.MapUid, surface, new Vector2i(x, 100), map.Tile.Tile);
 
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 110.5f, 100.5f));
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 111.5f, 100.5f));
-                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, 102.5f, 100.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(map.MapUid, 110.5f, 100.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(map.MapUid, 111.5f, 100.5f));
+                mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, 102.5f, 100.5f));
                 server.PlayerMan.SetAttachedEntity(session, mob);
                 Assert.That(em.HasComponent<PhysicsComponent>(map.MapUid), Is.False, "The surface has a body, so the test proves nothing.");
                 server.System<SharedPhysicsSystem>().SetLinearVelocity(mob, new Vector2(60f, 0f));
@@ -223,7 +226,7 @@ public sealed class PlayerSweepTest
                 var other = BuildShip(pair, map.MapId, new Vector2(500f, 530f));
                 server.System<SharedTransformSystem>().SetWorldRotation(other, Angle.FromDegrees(10));
                 for (var i = 0; i < 6; i++)
-                    crew.Add(em.SpawnEntity("MobHuman", new EntityCoordinates(ship, 4.5f + i * 4f, 4.5f)));
+                    crew.Add(em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 4.5f + i * 4f, 4.5f)));
 
                 physics.SetLinearVelocity(ship, new Vector2(0f, 60f));
             });
@@ -245,6 +248,82 @@ public sealed class PlayerSweepTest
             Assert.That(fastest, Is.GreaterThan(2f), "The crash threw nobody, so the test proves nothing.");
             // Left to add up, this crash's throws reach over twice the cap.
             Assert.That(fastest, Is.LessThan(ThrowSweepCVars.ImpactThrowMax.DefaultValue * 1.4f), "A crash threw its crew well past the cap.");
+        }
+        finally
+        {
+            TearDown(pair);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A player stepping through a same-map gateway with a wall in the way arrives at the destination instead of being snapped back.</summary>
+    [Test]
+    public async Task SameMapGatewayTeleportIsNotSweptBack()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var xforms = server.System<SharedTransformSystem>();
+        var physics = server.System<SharedPhysicsSystem>();
+        var linked = server.System<LinkedEntitySystem>();
+        var mob = EntityUid.Invalid;
+        var originGrid = EntityUid.Invalid;
+        var destGrid = EntityUid.Invalid;
+        var originGate = EntityUid.Invalid;
+        var destGate = EntityUid.Invalid;
+
+        try
+        {
+            SetUp(pair, ThrowSweepCVars.SweepSpeed.DefaultValue);
+            var session = (await server.AddDummySessions(1))[0];
+            await server.WaitPost(() =>
+            {
+                originGrid = BuildShip(pair, map.MapId, new Vector2(100f, 100f));
+                destGrid = BuildShip(pair, map.MapId, new Vector2(500f, 100f));
+
+                originGate = em.SpawnAttachedTo("GatewayNode", new EntityCoordinates(originGrid, 5.5f, 4.5f));
+                destGate = em.SpawnAttachedTo("GatewayCentral", new EntityCoordinates(destGrid, 5.5f, 4.5f));
+
+                linked.OneWayLink(originGate, destGate);
+                var originPortal = em.EnsureComponent<PortalComponent>(originGate);
+                var destPortal = em.EnsureComponent<PortalComponent>(destGate);
+                originPortal.CanTeleportToOtherMaps = true;
+                destPortal.CanTeleportToOtherMaps = true;
+                originPortal.RandomTeleport = false;
+                destPortal.RandomTeleport = false;
+
+                // Start just west of the origin gateway and walk into it; the east hull wall lies along the line to destGrid.
+                mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(originGrid, 4.5f, 4.5f));
+                server.PlayerMan.SetAttachedEntity(session, mob);
+                physics.SetLinearVelocity(mob, new Vector2(4f, 0f));
+            });
+
+            await pair.RunSeconds(1);
+
+            await server.WaitAssertion(() =>
+            {
+                var xform = em.GetComponent<TransformComponent>(mob);
+                Assert.That(xform.GridUid, Is.EqualTo(destGrid), "Player was snapped back instead of arriving at the destination gateway.");
+            });
+
+            // Deleting a one-way destination cleanly unlinks the source gateway and clears any PortalTimeoutComponent pointing at it.
+            await server.WaitPost(() =>
+            {
+                var timeout = em.EnsureComponent<PortalTimeoutComponent>(mob);
+                timeout.EnteredPortal = destGate;
+                em.DeleteEntity(destGate);
+            });
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(linked.GetLink(originGate, out _), Is.False, "Source gateway kept a dangling link to the deleted destination.");
+                Assert.That(em.GetComponent<PortalTimeoutComponent>(mob).EnteredPortal, Is.Null, "PortalTimeoutComponent kept a dangling EnteredPortal reference.");
+            });
+
+            await server.WaitPost(() => em.DeleteEntity(mob));
+            await server.RemoveAllDummySessions();
         }
         finally
         {
@@ -286,7 +365,7 @@ public sealed class PlayerSweepTest
         foreach (var (index, _) in tiles)
         {
             if (index.Y < 2 || index.Y == Depth - 1 || index.X is 0 or Width - 1)
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
         }
 
         em.EnsureComponent<ShuttleComponent>(grid);

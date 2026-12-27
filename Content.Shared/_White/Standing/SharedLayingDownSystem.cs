@@ -152,7 +152,10 @@ public abstract partial class SharedLayingDownSystem : EntitySystem
 
         var args = new DoAfterArgs(EntityManager, uid, standTime, new StandingUpDoAfterEvent(), uid)
         {
-            BreakOnDamage = true,
+            // WOLFGATE(Standing) START: hitting a body each time it rose kept it down for good; a fresh knockdown still can
+            // BreakOnDamage = true,
+            BreakOnDamage = false,
+            // WOLFGATE END
             BreakOnHandChange = false,
             RequireCanInteract = false,
             MultiplyDelay = false, // Goobstation

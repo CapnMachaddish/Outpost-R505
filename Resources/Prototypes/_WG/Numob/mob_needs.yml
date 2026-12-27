@@ -1,0 +1,52 @@
+# Needs a mob meets as a player would (MobNeedSystem). Each means says what does the job by what a thing does, never
+# by what it is called, and costs tiles walked. The cheapest the mob can have wins, counting the walk to fetch it.
+
+# A shut door: any prying tool, else bare hands, which take about ten times as long. A door with power takes a tool
+# that pries powered doors, and bare hands don't do (fit: Pry).
+- type: mobNeed
+  id: PryOpen
+  fit: Pry
+  means:
+  - whitelist:
+      components:
+      - Prying
+  - bare: true
+    cost: 30
+
+# A damaged machine or structure: any tool with a quality its repair takes.
+- type: mobNeed
+  id: Mend
+  fit: Repair
+  means:
+  - whitelist:
+      components:
+      - Tool
+
+# Missing hull, floor or machines: anything that rebuilds them from the ship's plans, with charges left.
+- type: mobNeed
+  id: Rebuild
+  means:
+  - whitelist:
+      components:
+      - ShipRepairTool
+
+# A fire: anything that sprays a reagent the fire reacts to on touch.
+- type: mobNeed
+  id: PutOut
+  fit: Touch
+  means:
+  - whitelist:
+      components:
+      - Spray
+
+# A machine of the ship's power plant: whatever it burns or takes as fuel.
+- type: mobNeed
+  id: Refuel
+  fit: Fuel
+  means:
+  - whitelist:
+      components:
+      - Stack
+      - DrainableSolution
+      - AmeFuelContainer
+      - ReactorPart

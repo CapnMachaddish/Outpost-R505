@@ -25,10 +25,10 @@ public sealed class SuitPieceSwapTest
             var modSuitSystem = entMan.System<ModSuitSystem>();
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entMan.SpawnEntity("MobHuman", coords);
-            var hat = entMan.SpawnEntity("ClothingHeadHatBeret", coords);
-            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
-            var modsuit = entMan.SpawnEntity("ClothingModsuitParamedic", coords);
+            var mob = entMan.Spawn("MobHuman", coords);
+            var hat = entMan.Spawn("ClothingHeadHatBeret", coords);
+            var hardsuit = entMan.Spawn("ClothingOuterHardsuitSpatio", coords);
+            var modsuit = entMan.Spawn("ClothingModsuitParamedic", coords);
             Assert.That(inventory.TryEquip(mob, hat, "head", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, hardsuit, "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, modsuit, "back", silent: true, force: true));
@@ -54,8 +54,9 @@ public sealed class SuitPieceSwapTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task TakingOffHardsuitReturnsHat()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TakingOffHardsuitReturnsHat(bool deletingWearer)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -67,13 +68,21 @@ public sealed class SuitPieceSwapTest
             var inventory = entMan.System<InventorySystem>();
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entMan.SpawnEntity("MobHuman", coords);
-            var hat = entMan.SpawnEntity("ClothingHeadHatBeret", coords);
-            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
+            var mob = entMan.Spawn("MobHuman", coords);
+            var hat = entMan.Spawn("ClothingHeadHatBeret", coords);
+            var hardsuit = entMan.Spawn("ClothingOuterHardsuitSpatio", coords);
             Assert.That(inventory.TryEquip(mob, hat, "head", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, hardsuit, "outerClothing", silent: true, force: true));
 
             entMan.EventBus.RaiseLocalEvent(hardsuit, new ToggleClothingEvent { Performer = mob });
+            Assert.That(inventory.TryGetSlotEntity(mob, "head", out var helmet) && helmet != hat);
+            if (deletingWearer)
+            {
+                entMan.DeleteEntity(mob);
+                Assert.That(entMan.EntityExists(hat), Is.False, "The covered hat should be deleted with its wearer.");
+                return;
+            }
+
             Assert.That(inventory.TryUnequip(mob, "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryGetSlotEntity(mob, "head", out var head) && head == hat, "the beret should be back on");
         });

@@ -94,7 +94,7 @@ public partial class ShuttleNavControl
             }
             // WOLFGATE END
 
-            var distance = Vector2.Distance(worldPos, mapPos.Position);
+            var distance = Vector2.Distance(worldPos, WgOwnPosition); // WOLFGATE(RadarLabels): from the ship, was the middle of the view
             var displayedDistance = distance < 50f ? $"{distance:0.0}" : distance < 1000 ? $"{distance:0}" : $"{distance / 1000:0.0}k";
 
             var lines = Loc.GetString("shuttle-console-iff-label", ("name", label), ("distance", displayedDistance)).Split('\n');

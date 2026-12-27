@@ -39,6 +39,9 @@ public sealed class WGShiftEndEuiState : EuiStateBase
     /// <summary>Paid in cash instead of the bank.</summary>
     public bool Ironman;
 
+    /// <summary>Only the ship can be sold here: the viewer is the AI that bought it.</summary>
+    public bool ShipOnly;
+
     public string? ShipName;
     public int ShipQuote;
     public bool ShipVoucher;

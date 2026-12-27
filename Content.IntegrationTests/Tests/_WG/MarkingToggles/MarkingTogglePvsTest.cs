@@ -90,13 +90,13 @@ public sealed class MarkingTogglePvsTest
 
             var mindSys = entMan.System<SharedMindSystem>();
             mindSys.WipeMind(session.ContentData()?.Mind);
-            var viewer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, viewer);
 
             var far = entMan.System<SharedMapSystem>().CreateMap(out _);
             farMap = new EntityCoordinates(far, Vector2.Zero);
 
-            body = entMan.SpawnEntity(mob, onViewerMap ? near : farMap);
+            body = entMan.SpawnAttachedTo(mob, onViewerMap ? near : farMap);
             entMan.System<SharedHumanoidAppearanceSystem>().AddMarking(body, marking, Color.Red, forced: true);
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(body);
             humanoid.CustomMarkings.Add(Custom);

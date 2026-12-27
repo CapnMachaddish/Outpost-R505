@@ -130,6 +130,9 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
             if (!TryComp<MapGridComponent>(grid, out var map))
                 continue;
 
+            if (WGDropCableMap(grid)) // WOLFGATE(Performance): every piece of a broken hull walked every cable on the server
+                continue;
+
             RefreshPowerCableGrid(grid, map);
         }
 

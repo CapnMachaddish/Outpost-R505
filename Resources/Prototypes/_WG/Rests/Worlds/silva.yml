@@ -1,0 +1,214 @@
+# Silva: a jungle world in the Pallor pocket. Verda's meadows grown over: woodland everywhere it can stand, thick
+# undergrowth and palms of its own, and standing water. Hot and wet. Built the first time a ship comes for it.
+
+# Less sea than Verda's water gives and greener: from orbit Silva is forest, cut by rivers.
+- type: planetaryLiquidType
+  id: WGLiquidSilva
+  color: '#073A33'
+  shallowColor: '#1C8066'
+  level: 0.33
+  riverFrequency: 4.5
+  riverThreshold: 0.22
+  specularity: 32.0
+  emissive: false
+  emission: 0.0
+
+- type: planetType
+  id: WGPlanetSilva
+  name: Silva
+  # The rocky planet shader with a closer look (Resources/Textures/_WG/Rests/Shaders/rocky_planet.swsl).
+  shader: WGRockyPlanet
+  earthMass: 1.2
+  rotation: 0.7
+  palette: PaletteHabitableJungle
+  atmosphere: StandardAtmosphere
+  liquid: WGLiquidSilva
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.75
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 3.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.05
+
+- type: wgPlanetSurface
+  id: WGSurfaceSilva
+  planetType: WGPlanetSilva
+  ground: WGSilvaSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisSilva
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-silva
+  hazards:
+  - wg-planet-scan-hazard-thunderstorms
+  - wg-planet-scan-hazard-heat
+  - wg-planet-scan-hazard-wildlife
+  gravity: 1.1
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 305.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#b9e0a8"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGSilvaSurface
+  biome: WGBiomeSilva
+  mapName: wg-planet-silva-surface
+  mapLight: "#cfe8bf"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 305.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGBiomeSilva
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorPlanetGrass
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGTemperatePlains
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGTemperateWoodland
+  # The jungle's own growth, over the borrowed woodland.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, WGFloorVerdaForestGrass, WGFloorVerdaMeadowGrass]
+    entities: [CMFloraJungleThickbush, CMFloraJungleShrub]
+    threshold: 0.6
+    noise: { seed: 421, noiseType: OpenSimplex2, frequency: 3 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, WGFloorVerdaForestGrass, WGFloorVerdaMeadowGrass]
+    entities: [CMGrassTallgrassJungle]
+    threshold: 0.45
+    noise: { seed: 422, noiseType: OpenSimplex2, frequency: 2 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, WGFloorVerdaForestGrass]
+    entities: [ADTFloraPalmTree01]
+    threshold: 0.8
+    noise: { seed: 423, noiseType: OpenSimplex2, frequency: 2 }
+  # Slow rivers and standing water.
+  - !type:BiomeMetaLayer
+    template: WGTemperateLake
+    threshold: 0.7
+    noise: { seed: 424, noiseType: OpenSimplex2, frequency: 0.007 }
+  # Its own animals (Rests/life.yml): parrots, frogs, snakes, monkeys and now and then a spider.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, WGFloorVerdaMeadowGrass, WGFloorVerdaForestGrass]
+    entities: [WGFaunaSilva]
+    threshold: 0.955
+    noise: { seed: 462, noiseType: OpenSimplex2, frequency: 3 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherSilva
+  planetType: WGPlanetSilva
+  storms:
+  - main: WGRainLow
+  - telegraph: WGRainLow
+    main: WGRainMed
+    end: WGRainEnd
+  - telegraph: WGRainLow
+    main: WGRainHigh
+    end: WGRainEnd
+  wolfWeathers:
+    WGRainLow: WGRainLight
+    WGRainEnd: WGRainLight
+    WGRainMed: WGRainModerate
+    WGRainHigh: WGThunderstorm
+  initialHour: 10
+  dayTemperatureSwing: 4
+  weatherTemperature:
+    WGRainLow: -1
+    WGRainEnd: -1
+    WGRainMed: -2
+    WGRainHigh: -4
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceSilva
+  planetType: WGPlanetSilva
+  dayLoops:
+  - path: /Audio/_WG/Planets/Worlds/asclepiu/asclepiu_ambience_day_loop_1.ogg
+  nightLoops:
+  - path: /Audio/_WG/Planets/Worlds/asclepiu/asclepiu_ambience_night_loop_1.ogg
+  oneShots:
+  - path: /Audio/Effects/plant_rustle.ogg
+  - path: /Audio/Effects/waterswirl.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/hawk1.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/eagle1.ogg
+  loopVolume: -8
+  hullVolumeOffset: -6
+  oneShotVolume: -7
+  minInterval: 40
+  maxInterval: 95
+
+# Under it: the Green Sinks, cut like Asclepiu's caverns.
+- type: wgCavern
+  id: WGCavernSilva
+  surface: WGSurfaceSilva
+  name: wg-cavern-silva-name
+  level: WGCavernSilvaLevel
+  seedOffset: 8017
+  roofColor: "#070a08"
+  ambience: WGCavernAmbienceAsclepiu
+  shaftLight: 0.5
+  mouths:
+    style: Blob
+    minTiles: 14
+    maxTiles: 30
+    elongation: 1.6
+    roughness: 0.35
+    cellSize: 96
+    groundTiles: [FloorPlanetGrass, FloorPlanetDirt, WGFloorVerdaMeadowGrass, WGFloorVerdaForestGrass]
+    avoid: [MonoFloorWaterEntity, MonoPlanetmapOreBase]
+    landingTile: WGCavernFloorPoolbed
+    landingEntity: MonoFloorWaterEntity
+    shade: WGCavernShadeAsclepiu
+    stairs: WGCavernStairsAsclepiu
+    rim: [FloraRockSolid]
+    rimCount: 2
+
+- type: planet
+  id: WGCavernSilvaLevel
+  biome: WGCavernBiomeSilva
+  mapName: wg-cavern-silva-map
+  mapLight: "#6f8f86"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 285.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGCavernBiomeSilva
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeAsclepiu

@@ -96,7 +96,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
             maps.SetTiles(grid, tiles);
             Server.System<MetaDataSystem>().SetEntityName(scene.PlayerShip, "Test Hauler");
             Place(scene.PlayerShip, At);
-            scene.Helm = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
+            scene.Helm = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
             Power(scene.Helm);
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 1.5f)));
         });
@@ -334,7 +334,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
             }
 
             var inventory = Server.System<InventorySystem>();
-            var eva = Server.System<WGCrewEvaSystem>();
+            var eva = Server.System<Content.Server._WG.Numob.MobEvaSystem>();
             Assert.That(SEntMan.HasComponent<WGCrewVoidKitComponent>(control), Is.True, "Control: a human at the post is suited.");
             foreach (var mob in mobs)
             {
@@ -346,7 +346,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
                 }
 
                 Assert.That(inventory.TryGetSlotEntity(mob, "belt", out _), Is.True, "The sidearm is on the belt.");
-                Assert.That(Server.System<WGCrewWeaponSystem>().TryDraw(mob), Is.True, "The crewman can draw a gun.");
+                Assert.That(Server.System<Content.Server._WG.Numob.MobInventorySystem>().TryDraw(mob), Is.True, "The crewman can draw a gun.");
             }
         });
 

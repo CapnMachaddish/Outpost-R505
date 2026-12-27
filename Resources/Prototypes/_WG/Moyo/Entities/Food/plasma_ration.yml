@@ -1,6 +1,5 @@
 # The plasma ration: food a Moyo can carry, issued in the abyssal survival kit. Ten units of liquid plasma, a sheet's
 # worth, in a pouch that stays sealed until opened. A drink and not a can: cans are pressurised and spray when shaken.
-# The stock ration wrapper, tinted, until the art project draws the pouch.
 - type: entity
   parent: DrinkBase
   id: WGFoodMoyoPlasmaRation
@@ -19,7 +18,17 @@
           Quantity: 10
   - type: Item
     size: Tiny
+  # The pouch shows its torn seal once opened, as a can does.
   - type: Sprite
-    sprite: Nyanotrasen/Objects/Consumable/Food/ration.rsi
-    state: psb
-    color: "#c9a3e6"
+    sprite: _WG/Moyo/Objects/Consumable/plasma_ration.rsi
+    state: icon
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: {state: "icon_open"}
+          False: {state: "icon"}

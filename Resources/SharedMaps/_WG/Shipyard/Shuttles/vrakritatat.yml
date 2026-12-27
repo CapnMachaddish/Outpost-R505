@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/01/2026 00:17:43
-  entityCount: 3113
+  entityCount: 3114
 maps: []
 grids:
 - 1
@@ -9339,7 +9339,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,-40.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 2912
     components:
@@ -19436,6 +19436,13 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+- proto: WGSpawnBorgAiShip
+  entities:
+  - uid: 3184
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,-22.5
 - proto: WGWeaponTurretMiningBeam
   entities:
   - uid: 2807

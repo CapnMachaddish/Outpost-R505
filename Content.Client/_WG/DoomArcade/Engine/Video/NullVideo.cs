@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine.Video
 {
-    public class NullVideo : IVideo
+    public sealed class NullVideo : IVideo
     {
         private static NullVideo instance;
 

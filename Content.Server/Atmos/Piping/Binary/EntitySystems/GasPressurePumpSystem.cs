@@ -1,3 +1,4 @@
+using Content.Server._WG.PumpFlow; // WOLFGATE(PumpFlow)
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Atmos.Piping.Components;
 using Content.Server.NodeContainer.EntitySystems;
@@ -20,6 +21,7 @@ public sealed partial class GasPressurePumpSystem : SharedGasPressurePumpSystem
     [Dependency] private SharedAmbientSoundSystem _ambientSoundSystem = default!;
     [Dependency] private NodeContainerSystem _nodeContainer = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!; // Frontier
+    [Dependency] private WGPumpFlowSystem _wgFlow = default!; // WOLFGATE(PumpFlow)
 
     public override void Initialize()
     {
@@ -35,6 +37,7 @@ public sealed partial class GasPressurePumpSystem : SharedGasPressurePumpSystem
             || !_nodeContainer.TryGetNodes(uid, pump.InletName, pump.OutletName, out PipeNode? inlet, out PipeNode? outlet))
         {
             _ambientSoundSystem.SetAmbience(uid, false);
+            _wgFlow.Stopped(uid); // WOLFGATE(PumpFlow): for the examine text
             return;
         }
 
@@ -43,6 +46,7 @@ public sealed partial class GasPressurePumpSystem : SharedGasPressurePumpSystem
         if (outputStartingPressure >= pump.TargetPressure)
         {
             _ambientSoundSystem.SetAmbience(uid, false);
+            _wgFlow.Idled(uid, WGPumpIdle.AtPressure, args.dt); // WOLFGATE(PumpFlow): for the examine text
             return; // No need to pump gas if target has been reached.
         }
 
@@ -52,10 +56,13 @@ public sealed partial class GasPressurePumpSystem : SharedGasPressurePumpSystem
             var pressureDelta = pump.TargetPressure - outputStartingPressure;
             var transferMoles = (pressureDelta * outlet.Air.Volume) / (inlet.Air.Temperature * Atmospherics.R);
 
+            var wgHeld = inlet.Air.TotalMoles; // WOLFGATE(PumpFlow): for the examine text
             var removed = inlet.Air.Remove(transferMoles);
+            _wgFlow.Moved(uid, removed.TotalMoles, wgHeld, args.dt, WGPumpIdle.AtPressure); // WOLFGATE(PumpFlow): for the examine text
             _atmosphereSystem.Merge(outlet.Air, removed);
             _ambientSoundSystem.SetAmbience(uid, removed.TotalMoles > 0f);
         }
+        else _wgFlow.Idled(uid, WGPumpIdle.NoGas, args.dt); // WOLFGATE(PumpFlow): for the examine text
     }
 
     // Frontier: server-side pump accessors

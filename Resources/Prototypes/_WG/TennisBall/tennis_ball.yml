@@ -1,0 +1,74 @@
+- type: entity
+  parent: BaseItem
+  id: WGTennisBall
+  components:
+  - type: Sprite
+    sprite: _WG/TennisBall/tennis_ball.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+    sprite: _WG/TennisBall/tennis_ball.rsi
+  - type: Clothing
+    sprite: _WG/TennisBall/tennis_ball.rsi
+    slots: [ mask ]
+    quickEquip: false
+  # Bounce profile of a real tennis ball: about 75% of its speed comes back off a hard surface (ITF drop test:
+  # 254 cm in, 135-147 cm back), and it rolls on after landing instead of stopping dead or skating.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.15
+        density: 10
+        mask:
+        - ItemMask
+        restitution: 0.75 # off walls and anything else it hits
+        friction: 0.4 # the felt grips
+  - type: CEZPhysics
+    bounciness: 0.75 # off the floor, where throws arc (planets): each bounce about half as high as the last
+  - type: TileFrictionModifier
+    modifier: 0.35 # rolls on past where it lands, then stops
+  - type: EmitSoundOnCollide
+    minVelocity: 1.5 # even a soft bounce is heard
+    sound:
+      path: /Audio/Effects/Footsteps/bounce.ogg
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Effects/Footsteps/bounce.ogg
+  - type: StaticPrice
+    price: 15
+  - type: Tag
+    tags:
+    - PetWearable # corgis, puppies and foxes take it in their mask slot
+  - type: IngestionBlocker
+  - type: AddAccentClothing
+    accent: MumbleAccent
+  - type: WGChewToy
+    biteChance: 0.02
+    dropChance: 0.02
+    breakChance: 0.01
+    biteDamage:
+      types:
+        Piercing: 2
+
+- type: entity
+  id: WGActionChewToy
+  components:
+  - type: InstantAction
+    useDelay: 0.67 # up to 1.5 chews a second
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/TennisBall/tennis_ball.rsi
+      state: icon
+    event: !type:WGChewToyEvent
+
+- type: loadout
+  id: WGContractorTennisBall
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0
+  storage:
+    back:
+    - WGTennisBall

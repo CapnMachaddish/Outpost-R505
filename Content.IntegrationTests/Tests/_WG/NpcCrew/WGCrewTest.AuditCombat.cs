@@ -2,6 +2,7 @@
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Shared._WG.NpcCrew;
@@ -31,7 +32,9 @@ public sealed partial class WGCrewTest
             Assert.That(weapons.CanEngage(crew, attacker), Is.False, "Off his post he starts nothing.");
 
             var retaliation = SEntMan.GetComponent<NPCRetaliationComponent>(crew);
-            Assert.That(Server.System<NPCRetaliationSystem>().TryRetaliate((crew, retaliation), attacker), Is.True);
+            // The crew hold the attack as numob's grudge, so upstream retaliation reports it handled elsewhere.
+            Server.System<NPCRetaliationSystem>().TryRetaliate((crew, retaliation), attacker);
+            Assert.That(Server.System<WGCrewSystem>().HasGrudge(crew, attacker), Is.True, "He holds the attack against him.");
             Assert.That(weapons.CanEngage(crew, attacker), Is.True, "He answers the one who attacked him.");
             Assert.That(weapons.CanEngage(crew, bystander), Is.False, "Only that one.");
         });
@@ -54,15 +57,14 @@ public sealed partial class WGCrewTest
 
             var beam = new DamageSpecifier { DamageDict = { ["Heat"] = 5 } };
             Server.System<DamageableSystem>().TryChangeDamage(crew, beam, ignoreResistances: true, origin: gun);
-            var memories = SEntMan.GetComponent<NPCRetaliationComponent>(crew).AttackMemories;
-            Assert.That(memories.ContainsKey(attacker), Is.True, "Whoever held the gun is the attacker.");
-            Assert.That(memories.ContainsKey(gun), Is.False);
+            Assert.That(crews.HasGrudge(crew, attacker), Is.True, "Whoever held the gun is the attacker.");
+            Assert.That(crews.HasGrudge(crew, gun), Is.False);
         });
     }
 
     /// <summary>
-    /// Asking whether crew may fight claims nothing; the hunt for an unseen hostile takes as many as the opener's skill
-    /// allows (one for a regular, two for a veteran) and the rest hold.
+    /// The hunt for an unseen hostile takes as many of the crew as the opener's skill allows (one for a regular, two
+    /// for a veteran, through the squad's hunter limit); the rest keep it known but held.
     /// </summary>
     [Test]
     public async Task UnseenHostileIsHuntedByAPartySizedBySkill()
@@ -75,33 +77,39 @@ public sealed partial class WGCrewTest
             var third = ConvoyCrew(deck, "WGCrewDeckhand", "hunt", new Vector2(3.5f, 1.5f));
             var hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(22.5f)));
             var heard = STiming.CurTime + TimeSpan.FromSeconds(30);
-            foreach (var member in new[] { first, second, third })
-                SEntMan.GetComponent<WGCrewComponent>(member).RadioSightings[hostile] = heard;
-
             var weapons = Server.System<WGCrewWeaponSystem>();
-            Assert.That(weapons.CanSee(first, hostile), Is.False, "Precondition: nobody sees the hostile.");
-            Assert.That(weapons.HasLiveThreat(second), Is.True, "Precondition: a radio contact is a threat.");
-            Assert.That(weapons.CanEngage(first, hostile), Is.True);
-            Assert.That(weapons.CanEngage(third, hostile), Is.True, "Asking claims nothing.");
+            var senses = Server.System<MobSensesSystem>();
+            // A radio report tells each of them where it is.
+            foreach (var member in new[] { first, second, third })
+                senses.Report(member, hostile, keepUntil: heard);
 
-            weapons.ClaimAdvance(first, hostile);
-            Assert.That(weapons.CanEngage(first, hostile), Is.True, "The claimant goes looking.");
-            Assert.That(weapons.CanEngage(second, hostile), Is.True, "A veteran hunt has room for two.");
-            weapons.ClaimAdvance(second, hostile);
-            Assert.That(weapons.CanEngage(second, hostile), Is.True, "The second claimant goes looking.");
-            Assert.That(weapons.CanEngage(third, hostile), Is.False, "The rest hold.");
+            void Sense(EntityUid member) => senses.Refresh(member, SEntMan.GetComponent<MobSensesComponent>(member));
+            Assert.That(weapons.CanSee(first, hostile), Is.False, "Precondition: nobody sees the hostile.");
+            Assert.That(weapons.CanEngage(first, hostile), Is.True);
+
+            foreach (var member in new[] { first, second, third })
+                Sense(member);
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(first).Hostile, Is.EqualTo(hostile), "The first goes looking.");
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(second).Hostile, Is.EqualTo(hostile), "A veteran hunt has room for two.");
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(third).Hostile, Is.Null, "The rest hold.");
+            Assert.That(senses.GetKnown(third, hostile)?.Held, Is.True, "The held hostile stays known.");
 
             var other = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(22.5f, 20.5f)));
+            SEntMan.DeleteEntity(hostile);
             foreach (var member in new[] { first, second, third })
             {
                 var crew = SEntMan.GetComponent<WGCrewComponent>(member);
                 crew.Skill = WGCrewSkill.Regular;
-                crew.RadioSightings[other] = heard;
+                Server.System<NumobSystem>().ReapplyTraits(member);
+                senses.Report(member, other, keepUntil: heard);
+                SEntMan.GetComponent<MobSensesComponent>(member).Hostile = null;
             }
 
-            weapons.ClaimAdvance(third, other);
-            Assert.That(weapons.CanEngage(third, other), Is.True, "A regular opens a hunt of one.");
-            Assert.That(weapons.CanEngage(first, other), Is.False, "The rest hold.");
+            foreach (var member in new[] { third, first, second })
+                Sense(member);
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(third).Hostile, Is.EqualTo(other), "A regular opens a hunt of one.");
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(first).Hostile, Is.Null, "The rest hold.");
+            Assert.That(SEntMan.GetComponent<MobSensesComponent>(second).Hostile, Is.Null, "The rest hold.");
         });
     }
 }

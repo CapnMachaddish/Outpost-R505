@@ -190,13 +190,16 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
         ApplyEntityUpgrade(ent, upgrade.UpgradedEntity, user, Loc.GetString(upgrade.UpgradedPopup));
     }
 
-    private void ApplyEntityUpgrade(Entity<RMCConstructionUpgradeTargetComponent> ent, EntProtoId target, EntityUid user, string popup)
+    /// <summary>Replaces the barricade with its upgrade or base, facing the same way on its grid. Server only.</summary>
+    public EntityUid? ApplyEntityUpgrade(Entity<RMCConstructionUpgradeTargetComponent> ent, EntProtoId target, EntityUid user, string popup)
     {
         if (_net.IsClient)
-            return;
+            return null;
 
-        var rotation = _transform.GetWorldRotation(ent).GetCardinalDir().ToAngle();
-        var spawned = Spawn(target, _transform.GetMapCoordinates(ent), rotation: rotation);
+        // Facing is kept relative to the grid: a world-space facing sits crooked on a rotated ship.
+        var xform = Transform(ent);
+        var spawned = SpawnAtPosition(target, xform.Coordinates);
+        _transform.SetLocalRotation(spawned, xform.LocalRotation.GetCardinalDir().ToAngle());
         _popup.PopupEntity(popup, spawned, user);
 
         if (TryComp<DamageableComponent>(ent, out var oldDamage) &&
@@ -209,5 +212,6 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
         RaiseLocalEvent(ent.Owner, ev);
 
         QueueDel(ent.Owner);
+        return spawned;
     }
 }

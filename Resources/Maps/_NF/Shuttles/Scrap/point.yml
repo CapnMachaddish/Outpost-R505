@@ -1102,7 +1102,7 @@ entities:
     - type: Transform
       pos: -2.2679517,9.0194025
       parent: 1
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 51
     components:

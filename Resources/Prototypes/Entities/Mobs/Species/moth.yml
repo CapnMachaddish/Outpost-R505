@@ -5,14 +5,6 @@
   id: BaseMobMoth
   abstract: true
   components:
-  # WOLFGATE(Planets) START: z-level flight is back on, which Monolith#4812 turned off
-  - type: CEZFlyer # Mono: z-level flight
-    flightSpeed: 0.35
-    flightMoveSpeedModifier: 0.35
-    hoverStaminaDrain: 4
-  # WOLFGATE END
-  - type: CEControllableFlight
-    startFlightDoAfter: 2
   - type: HumanoidAppearance
     species: Moth
     hideLayersOnEquip:
@@ -66,13 +58,14 @@
       Female: UnisexMoth
       Unsexed: UnisexMoth
   - type: MovementSpeedModifier
-    weightlessAcceleration: 1.5 # Move around more easily in space.
+    # Move around more easily in space.
+    baseWeightlessAcceleration: 1.5 # WOLFGATE(Species): the value without base is overwritten at spawn
     weightlessFriction: 1
     baseWeightlessModifier: 1
   - type: Flammable
     damage:
       types:
-        Heat: 4.5 # moths burn more easily
+        Heat: 1.5 # moths burn more easily: three times the 0.5 of MobFlammable in Entities/Mobs/base.yml
   - type: Temperature # Moths hate the heat and thrive in the cold.
     heatDamageThreshold: 320
     coldDamageThreshold: 230
@@ -161,6 +154,12 @@
           32:
             sprite: Mobs/Species/Human/displacement.rsi
             state: jumpsuit-female
+  # WOLFGATE(RaceMoth) START: feeling for lamps, wing dust, a lamp of their own and a stomach for cooked cloth
+  - type: WGLampBearings
+  - type: WGWingDust
+  - type: WGLampKeeper
+  - type: WGClothEater
+  # WOLFGATE END
 
 
 - type: entity

@@ -83,8 +83,8 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
         {
             Floor(map);
             pod = Pod(new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            medic = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
-            pack = SEntMan.SpawnEntity("Bloodpack", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            medic = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            pack = SEntMan.SpawnAttachedTo("Bloodpack", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod, "autodoc_blood", pack, medic), Is.True,
                 "the pod would not take the blood pack.");
         });
@@ -134,8 +134,8 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
         {
             Floor(map);
             pod = Pod(new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            a = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
-            b = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 1.5f));
+            a = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            b = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 1.5f));
 
             // A is out cold, the way a patient usually arrives (a conscious body lifted in by somebody else gets a
             // do-after first). A body that does not move is not pushed off the machine by physics, which is what kept
@@ -233,8 +233,8 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
             scenario.KeepGrid(map.Grid);
             var autodoc = SEntMan.System<AutodocSystem>();
             var slots = SEntMan.System<ItemSlotsSystem>();
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             // Pain would faint the patient mid-run, which is a different story.
             SEntMan.EnsureComponent<Content.Shared.Traits.Assorted.PainNumbnessComponent>(patient);
 
@@ -248,9 +248,9 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
 
             pod = Pod(map.GridCoords);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                SEntMan.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0],
-                SEntMan.SpawnEntity("WolfmedSamTestOpiateJug", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WolfmedSamTestOpiateJug", map.GridCoords), null), Is.True);
             autodoc.SetAuto(pod, true);
             // A conscious patient lifted in by the medic would go in through a do-after; the run is what this test is about.
             Assert.That(autodoc.TryInsert(pod, patient), Is.True, "the patient could not be put in.");
@@ -327,7 +327,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
             var autodoc = SEntMan.System<AutodocSystem>();
             var slots = SEntMan.System<ItemSlotsSystem>();
             var damage = SEntMan.System<DamageableSystem>();
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<Content.Shared.Traits.Assorted.PainNumbnessComponent>(patient);
 
             damage.TryChangeDamage(patient, Spec("Slash", 40), origin: null, targetPart: TargetBodyPart.LeftArm);
@@ -342,9 +342,9 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
 
             pod = Pod(map.GridCoords);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                SEntMan.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0],
-                SEntMan.SpawnEntity("WolfmedSamTestOpiateJug", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WolfmedSamTestOpiateJug", map.GridCoords), null), Is.True);
             autodoc.SetAuto(pod, true);
             Assert.That(autodoc.TryInsert(pod, patient), Is.True);
         });
@@ -406,7 +406,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
             Floor(map);
             scenario.SetAir(map.MapUid, true);
             scenario.KeepGrid(map.Grid);
-            patient = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            patient = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             SEntMan.EnsureComponent<Content.Shared.Traits.Assorted.PainNumbnessComponent>(patient);
 
             // Hurt first, dressed after, so the armour does not change the wounds.
@@ -433,7 +433,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
 
             pod = Pod(new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                SEntMan.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             SEntMan.System<AutodocSystem>().SetAuto(pod, true);
             Assert.That(SEntMan.System<AutodocSystem>().TryInsert(pod, patient), Is.True);
         });
@@ -517,13 +517,13 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
         {
             scenario.SetAir(map.MapUid, true);
             scenario.KeepGrid(map.Grid);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<Content.Shared.Traits.Assorted.PainNumbnessComponent>(patient);
 
             foreach (var part in new[] { TargetBodyPart.Head, TargetBodyPart.Torso })
                 SEntMan.System<DamageableSystem>().TryChangeDamage(patient, Spec("Slash", 20), origin: null, targetPart: part);
 
-            helmet = SEntMan.SpawnEntity("ClothingHeadHelmetBasic", map.GridCoords);
+            helmet = SEntMan.SpawnAttachedTo("ClothingHeadHelmetBasic", map.GridCoords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(patient, helmet, "head", force: true), Is.True);
             SEntMan.EnsureComponent<Content.Shared.Interaction.Components.UnremoveableComponent>(helmet);
 
@@ -531,7 +531,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
 
             pod = Pod(map.GridCoords);
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                SEntMan.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             SEntMan.System<AutodocSystem>().SetAuto(pod, true);
             Assert.That(SEntMan.System<AutodocSystem>().TryInsert(pod, patient), Is.True);
         });
@@ -588,7 +588,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
         var coords = SEntMan.GetComponent<TransformComponent>(body).Coordinates;
         foreach (var (slot, prototype) in loadout)
         {
-            var item = SEntMan.SpawnEntity(prototype, coords);
+            var item = SEntMan.SpawnAttachedTo(prototype, coords);
             Assert.That(inventory.TryEquip(body, item, slot, force: true), Is.True, $"could not put {prototype} on {slot}.");
             kit[slot] = item;
         }
@@ -623,7 +623,7 @@ public sealed class WolfmedPlaytestThreeSamTest : WolfmedGameTest
 
     private Entity<AutodocComponent> Pod(EntityCoordinates coords, string prototype = "WolfmedSamTestAutodoc")
     {
-        var uid = SEntMan.SpawnEntity(prototype, coords);
+        var uid = SEntMan.SpawnAttachedTo(prototype, coords);
         return (uid, SEntMan.GetComponent<AutodocComponent>(uid));
     }
 

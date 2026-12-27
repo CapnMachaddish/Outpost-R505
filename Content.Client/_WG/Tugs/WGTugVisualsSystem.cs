@@ -15,7 +15,7 @@ namespace Content.Client._WG.Tugs;
 /// Each frame the client lays the same trail from the tug it draws and offsets each car's sprite (and its crate's) to
 /// where the server will put it.
 /// </summary>
-public sealed class WGTugVisualsSystem : EntitySystem
+public sealed partial class WGTugVisualsSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SpriteSystem _sprite = default!;

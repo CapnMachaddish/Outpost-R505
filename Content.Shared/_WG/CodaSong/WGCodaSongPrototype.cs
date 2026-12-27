@@ -14,9 +14,16 @@ public sealed partial class WGCodaSongPrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    /// <summary>How long the piece runs, in seconds.</summary>
+    /// <summary>How long the piece's stems run, in seconds.</summary>
     [DataField(required: true)]
     public float Seconds;
+
+    /// <summary>How many times it goes round before it ebbs away; more than once only for stems made to loop.</summary>
+    [DataField]
+    public int Loops = 1;
+
+    /// <summary>How long it sings in all, in seconds.</summary>
+    public float Length => Seconds * Loops;
 
     /// <summary>Each part's clean stem, by part name, lowest voice last.</summary>
     [DataField(required: true)]
@@ -65,6 +72,10 @@ public sealed partial class WGSongSourceComponent : Component
     /// <summary>Gone quiet for good.</summary>
     [DataField, AutoNetworkedField]
     public bool Silent;
+
+    /// <summary>How near it sounds from anywhere in its range, 0 to 1, for one that fills a place; by distance when unset.</summary>
+    [DataField]
+    public float? Presence;
 }
 
 /// <summary>

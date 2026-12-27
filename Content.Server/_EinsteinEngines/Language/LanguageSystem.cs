@@ -3,6 +3,7 @@ using Content.Shared._EinsteinEngines.Language;
 using Content.Shared._EinsteinEngines.Language.Components;
 using Content.Shared._EinsteinEngines.Language.Events;
 using Content.Shared._EinsteinEngines.Language.Systems;
+using Content.Shared._WG.ChatFormatting; // WOLFGATE(ChatFormatting)
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -246,6 +247,7 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         // Begin parsing
         var text = input;
         if (text.Length<4 || !text.StartsWith(ChatPrefixChar)) return proto;
+        if (WGChatEmphasis.OpensSmall(text)) return proto; // WOLFGATE(ChatFormatting): ^small^ text at the start isn't a language prefix
         text = text[1..];
         var prefix = text[..3];
         foreach (var langId in ent.Comp.SpokenLanguages)

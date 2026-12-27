@@ -3,6 +3,10 @@
   name: fire alarm
   description: A fire alarm. Spicy!
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 1
+    repairCost: 2
   - type: WallMount
   - type: ApcPowerReceiver
   - type: Electrified

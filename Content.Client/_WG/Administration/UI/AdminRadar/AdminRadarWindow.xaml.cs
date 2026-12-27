@@ -80,7 +80,7 @@ public sealed partial class AdminRadarWindow : FancyWindow
         RadarScreen.OnKeyBindDown += args =>
         {
             if (args.Function == EngineKeyFunctions.UIClick)
-                teleport.RequestTeleport(RadarScreen.GetMouseCoordinatesFromCenter());
+                teleport.RequestTeleport(RadarScreen.WgConsoleEntity, RadarScreen.GetMouseCoordinatesFromCenter());
         };
     }
 

@@ -11,6 +11,7 @@ using Content.Shared._Shitmed.Body.Components;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
@@ -47,12 +48,19 @@ public sealed partial class WGCrewTest
             Assert.That(SEntMan.HasComponent<PressureImmunityComponent>(pirate), Is.True);
             Assert.That(SEntMan.HasComponent<BreathingImmunityComponent>(pirate), Is.True);
             Assert.That(SEntMan.HasComponent<WGCrewVoidKitComponent>(pirate), Is.False, "No kit while the air is good.");
-            // One pirate loses the suit-up habit, so only his immunity is left to keep him alive.
+            // Both the suit-up habit and a profile's void kit trigger dressing in vacuum.
+            SEntMan.GetComponent<WGCrewComponent>(bare).VoidKit = null;
+            SEntMan.GetComponent<WGCrewComponent>(mortal).VoidKit = null;
             SEntMan.RemoveComponent<WGCrewSuitUpComponent>(bare);
             // The control has neither, so the vented hull has to be able to hurt a pirate.
             SEntMan.RemoveComponent<WGCrewSuitUpComponent>(mortal);
             SEntMan.RemoveComponent<PressureImmunityComponent>(mortal);
             SEntMan.RemoveComponent<BreathingImmunityComponent>(mortal);
+            // The pirate profile can roll an already suited bruiser. Keep the control unprotected.
+            var inventory = Server.System<InventorySystem>();
+            inventory.TryUnequip(mortal, "outerClothing", silent: true, force: true);
+            inventory.TryUnequip(mortal, "mask", silent: true, force: true);
+            Server.System<AtmosphereSystem>().SetMapAtmosphere(MapData.MapUid, true, GasMixture.SpaceGas);
 #pragma warning disable RA0002 // Vent the whole hull without simulating the leak.
             foreach (var tile in SEntMan.GetComponent<GridAtmosphereComponent>(deck).Tiles.Values)
                 tile.Air = GasMixture.SpaceGas;
@@ -79,6 +87,30 @@ public sealed partial class WGCrewTest
         });
     }
 
+    /// <summary>A pirate officer dresses for vacuum in the riflemen's hardsuit and its helmet, not the player captain's suit.</summary>
+    [Test]
+    public async Task PirateOfficerWearsAnOrdinaryPirateHardsuit()
+    {
+        var deck = await CreateDeck(new Vector2(6, 0), 5, gravity: true);
+        await Server.WaitAssertion(() =>
+        {
+            var posts = new List<WGCrewSetupPost> { new() { Position = new Vector2(2.5f), Loadout = "WGCrewPirateOfficer" } };
+            var mission = new WGCrewMission { Profile = "WGCrewProfilePirate", Group = "officers" };
+            Assert.That(Server.System<WGCrewSetupSystem>().TrySpawn(deck, posts, mission, false, out var spawned), Is.True);
+            var officer = spawned.Single();
+            SEntMan.GetComponent<HTNComponent>(officer).Enabled = false;
+            Server.System<WGCrewEvaSystem>().GiveVoidKit(officer);
+
+            var inventory = Server.System<InventorySystem>();
+            Assert.That(inventory.TryGetSlotEntity(officer, "outerClothing", out var suit), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(suit!.Value).EntityPrototype?.ID, Is.EqualTo("WGClothingOuterHardsuitReaver"));
+            Assert.That(SEntMan.GetComponent<PressureProtectionComponent>(suit.Value).LowPressureMultiplier, Is.GreaterThanOrEqualTo(100f));
+            Assert.That(inventory.TryGetSlotEntity(officer, "head", out var head)
+                && SEntMan.TryGetComponent<AttachedClothingComponent>(head, out var helmet) && helmet.AttachedUid == suit,
+                Is.True, "The suit's own helmet should be up.");
+        });
+    }
+
     /// <summary>An immune crewman with a dead tank keeps his job in bad air; a plain deckhand has to drop it.</summary>
     [TestCase(true)]
     [TestCase(false)]
@@ -102,7 +134,7 @@ public sealed partial class WGCrewTest
                 SEntMan.GetComponent<Robust.Shared.Map.Components.MapGridComponent>(deck), new Vector2i(3, 2), new Tile(0));
             Assert.That(work.Advance(deck, "air-work", WGCrewObjectiveKind.Repair, default), Is.EqualTo("working"));
             Assert.That(work.HasJob(crew), Is.True);
-            Assert.That(Server.System<InventorySystem>().TryGetSlotEntity(crew, "suitstorage", out var worn), Is.True);
+            Assert.That(Server.System<InventorySystem>().TryGetSlotEntity(crew, "pocket1", out var worn), Is.True);
 #pragma warning disable RA0002 // Drain the tank the way an hour of breathing would.
             SEntMan.GetComponent<GasTankComponent>(worn!.Value).Air.Clear();
 #pragma warning restore RA0002

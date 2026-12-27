@@ -19475,7 +19475,7 @@ entities:
     - type: Transform
       pos: 3.5,-61.5
       parent: 1
-- proto: PlayerStationAiTSFMC
+- proto: WGShipAiCoreTSFMC
   entities:
   - uid: 2845
     components:

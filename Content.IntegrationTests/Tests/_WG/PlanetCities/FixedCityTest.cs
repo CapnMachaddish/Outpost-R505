@@ -379,7 +379,7 @@ public sealed class FixedCityTest
             var total = residents.Values.Sum();
             TestContext.Out.WriteLine($"Residents by level: {string.Join(", ", residents.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}"))}; zombies: {string.Join(", ", zombies.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}={pair.Value}"))}");
             var before = entMan.EntityCount;
-            var probe = entMan.SpawnEntity("WGCityResident", new EntityCoordinates(ground, Vector2.Zero));
+            var probe = entMan.SpawnAttachedTo("WGCityResident", new EntityCoordinates(ground, Vector2.Zero));
             TestContext.Out.WriteLine($"One resident is {entMan.EntityCount - before} entities; the world has {before}.");
             entMan.DeleteEntity(probe);
             Assert.That(total, Is.InRange(city.Residents!.Min * 3 / 4, city.Residents.Max), "Crocus has the wrong number of residents.");

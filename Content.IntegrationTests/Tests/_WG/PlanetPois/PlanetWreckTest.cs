@@ -40,7 +40,7 @@ public sealed class PlanetWreckTest
         var entities = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid zombie = default;
-        await server.WaitPost(() => zombie = entities.SpawnEntity("WGWreckZombieThrascias", map.GridCoords));
+        await server.WaitPost(() => zombie = entities.SpawnAttachedTo("WGWreckZombieThrascias", map.GridCoords));
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
         {
@@ -73,13 +73,13 @@ public sealed class PlanetWreckTest
 
         await server.WaitPost(() =>
         {
-            wreck = entities.SpawnEntity("WGWreckZombieThrascias", map.GridCoords);
-            plain = entities.SpawnEntity("MobHuman", map.GridCoords);
-            victim = entities.SpawnEntity("MobHuman", map.GridCoords);
-            kill = entities.SpawnEntity("MobHuman", map.GridCoords);
-            control = entities.SpawnEntity("MobHuman", map.GridCoords);
-            controlKill = entities.SpawnEntity("MobHuman", map.GridCoords);
-            controlVictim = entities.SpawnEntity("MobHuman", map.GridCoords);
+            wreck = entities.SpawnAttachedTo("WGWreckZombieThrascias", map.GridCoords);
+            plain = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            victim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            kill = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            control = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            controlKill = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            controlVictim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 

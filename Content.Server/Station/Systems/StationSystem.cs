@@ -68,7 +68,7 @@ public sealed partial class StationSystem : SharedStationSystem
         AddGridToStation(component.Station, args.Grid); // Add the new grid as a member.
     }
 
-    private void OnStationGridDeleted(EntityUid uid, StationMemberComponent component, ComponentShutdown args)
+    private void OnStationGridDeleted(EntityUid uid, StationMemberComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<StationDataComponent>(component.Station, out var stationData))
             return;
@@ -115,7 +115,7 @@ public sealed partial class StationSystem : SharedStationSystem
 
     }
 
-    private void OnStationDeleted(EntityUid uid, StationDataComponent component, ComponentShutdown args)
+    private void OnStationDeleted(EntityUid uid, StationDataComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         foreach (var grid in component.Grids)
         {
@@ -345,6 +345,10 @@ public sealed partial class StationSystem : SharedStationSystem
 
         var stationMember = EnsureComp<StationMemberComponent>(mapGrid);
         stationMember.Station = station;
+        // WOLFGATE(Cyborgs) START: a client is told which grids share a station
+        stationMember.WGStation = GetNetEntity(station);
+        Dirty(mapGrid, stationMember);
+        // WOLFGATE END
         stationData.Grids.Add(mapGrid);
         Dirty(station, stationData);
 

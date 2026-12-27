@@ -35,21 +35,28 @@
       60: 0.85  # 0.7 is base speed.
       80: 0.75  # 0.5 is base speed.
   - type: CESoftPaws # Mono: Cats usually land on their feet. At least, I think this is a cat.
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: Carriable # Carrying system from nyanotrasen.
   - type: Butcherable
     butcheringType: Spike
     spawned:
     - id: FoodMeatHuman
       amount: 5
-  - type: NightVision # Gen 3 wide-quadtube
+  # WOLFGATE(RaceTajaran) START: a cat's own eyes instead of the third generation goggles' green lenses
+  # One lens far wider than the screen keeps the edges clear. It amplifies the dark no more than the goggles do.
+  - type: NightVision
     relayOverlay: false
     goggleEffect: true
-    viewCircleRadius: 450
-    viewCircleCount: 4
-    viewCircleSpacing: 280
+    viewCircleRadius: 100000
+    viewCircleCount: 1
     action: ActionToggleNightVision
-    phosphorColor: "#00FF00"
+    phosphorColor: "#AFB7BF" # as bright as the old #00FF00
     lightingColor: "#FFFFFF32"
+  - type: WGEyeShine # the price: they shine in someone else's light, and a flash blinds them for longer
+  - type: WGCaravanScratcher # scratches signs in walls and reads them
+  - type: WGTeaHost # makes a guest of whoever drinks caravan tea from its hand
+  - type: WGDustBath # rolls in snow, sand or ash; it leaves how the fur keeps warmth alone
+  # WOLFGATE END
   - type: MeleeWeapon
     soundHit:
       collection: Punch
@@ -118,13 +125,19 @@
         Heat: 2 # poor kitty
     coldDamage:
       types:
-        Cold: 0.65 # in line with cold resist
+        # WOLFGATE(Warmth) START: half of what a human takes; 0.65 was more than six times a human's
+        # Cold: 0.65 # in line with cold resist
+        Cold: 0.05
+        # WOLFGATE END
+  - type: TemperatureProtection # WOLFGATE(Warmth): fur as warm as a vulpkanin's
+    coolingCoefficient: 0.6
   - type: ThermalRegulator
     normalBodyTemperature: 311.76
   - type: Reactive
     groups:
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
+      Acidic: [ Touch, Ingestion ] # WOLFGATE(Species): the shared list has it, and this one replaces that list
     reactions:
     # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
     - reagents: [Ethanol, Bleach, Spaceacillin]

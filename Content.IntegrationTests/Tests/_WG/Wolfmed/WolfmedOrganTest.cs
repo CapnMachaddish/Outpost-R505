@@ -2,6 +2,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Shitmed.DelayedDeath; // WOLFGATE: DelayedDeathComponent is server-only here.
+using Content.Server._WG.Augments;
 using Content.Shared._Onyx.Body;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
@@ -207,7 +208,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedOrganTestBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganTestBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var torso = graph.GetBodyChildren(body)
@@ -249,8 +250,8 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedOrganReachBody", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganReachBody", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var torso = graph.GetBodyChildren(body)
@@ -290,7 +291,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -327,6 +328,53 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
     }
 
     /// <summary>
+    /// A chassis drops a failed part, but not a paid-for augment, whose owner would lose the purchase (report 2548).
+    /// </summary>
+    [Test]
+    public async Task ChassisKeepsFailedPaidAugmentTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+        var paidEyes = EntityUid.Invalid;
+        var ownEyes = EntityUid.Invalid;
+        var body = EntityUid.Invalid;
+
+        await server.WaitAssertion(() =>
+        {
+            var graph = entities.System<SharedBodySystem>();
+            EntityUid Fail(EntityUid chassis, bool paid)
+            {
+                var eyes = graph.GetBodyOrgans(chassis)
+                    .Single(organ => organ.Component.SlotId == "eyes" && entities.HasComponent<WolfmedOrganComponent>(organ.Id)).Id;
+                if (paid)
+                    entities.EnsureComponent<WGAugmentPaidComponent>(eyes);
+                entities.System<OrganHealthSystem>()
+                    .SetHealth((eyes, entities.GetComponent<WolfmedOrganComponent>(eyes)), FixedPoint2.Zero);
+                return eyes;
+            }
+
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            paidEyes = Fail(body, true);
+            ownEyes = Fail(entities.SpawnAttachedTo("MobIPC", map.GridCoords), false);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.Deleted(ownEyes), Is.True, "a chassis's own failed part should still come out.");
+                Assert.That(entities.Deleted(paidEyes), Is.False, "a paid-for augment was destroyed.");
+                Assert.That(entities.System<SharedBodySystem>().GetBodyOrgans(body).Any(organ => organ.Id == paidEyes),
+                    Is.True, "a failed paid-for augment stays in its slot for repair.");
+            });
+        });
+    }
+
+    /// <summary>
     /// PLAN3 §6.2 T-ORG-HEART, revised by the revival pass: a failed heart stays in the chest, and the life system
     /// stops the heart on it (cause "heart") until it is mended.
     /// </summary>
@@ -342,7 +390,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -379,7 +427,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var head = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Head).Id;
@@ -418,7 +466,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var head = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Head).Id;
@@ -457,7 +505,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedOrganFuncBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedOrganFuncBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -497,7 +545,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
         {
             // Same graph, same torso profile (organ-damage chance forced to 1.0) and the same organ as
             // T-ORG-CAP - the ONLY difference is the missing WoundHostComponent.
-            var body = entities.SpawnEntity("WolfmedOrganControlBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(body), Is.False);
 
             var graph = entities.System<SharedBodySystem>();
@@ -532,7 +580,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
         string destructionWound,
         int destructionSeverity)
     {
-        var organ = entities.SpawnEntity(prototype, coords);
+        var organ = entities.SpawnAttachedTo(prototype, coords);
         var health = entities.GetComponent<WolfmedOrganComponent>(organ);
         var policy = entities.GetComponent<OrganDamageComponent>(organ);
 

@@ -25,10 +25,10 @@ public sealed class WGDiedSsdTest
 
         await server.WaitAssertion(() =>
         {
-            var away = em.SpawnEntity("MobHuman", map.GridCoords);
+            var away = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(null), away);
-            var soulless = em.SpawnEntity("MobHuman", map.GridCoords);
-            var present = em.SpawnEntity("MobHuman", map.GridCoords);
+            var soulless = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var present = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(null), present);
             em.GetComponent<SSDIndicatorComponent>(present).IsSSD = false;
 

@@ -14,7 +14,7 @@ public sealed partial class WGUnstuckSystem
     private static readonly TimeSpan WatchInterval = TimeSpan.FromSeconds(0.5);
 
     /// <summary>How long after freeing someone without asking before it is tried again.</summary>
-    private static readonly TimeSpan FreeCooldown = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan FreeCooldown = TimeSpan.FromSeconds(10);
 
     /// <summary>How near a grid must be, in metres, for a player in space to be noted as outside it.</summary>
     private const float OutsideRange = 32f;
@@ -35,13 +35,13 @@ public sealed partial class WGUnstuckSystem
         if (_timing.CurTime < _nextWatch)
             return;
 
-        _nextWatch = _timing.CurTime + WatchInterval;
         WatchPlayers();
     }
 
-    /// <summary>Looks at every player now.</summary>
+    /// <summary>Looks at every player now, and not again until physics has had time to notice what they are in.</summary>
     public void WatchPlayers()
     {
+        _nextWatch = _timing.CurTime + WatchInterval;
         var auto = _cfg.GetCVar(WGUnstuckCVars.AutoSeconds);
         _watched.Clear();
         var query = EntityQueryEnumerator<ActorComponent, PhysicsComponent, TransformComponent>();

@@ -35,11 +35,11 @@ public sealed class PdaDiskTest
         EntityUid disk = default;
         await server.WaitPost(() =>
         {
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
             store = cartridges.GetInstalled(pda)
                 .First(uid => entMan.HasComponent<PdaStoreCartridgeComponent>(uid));
             cartridges.ActivateProgram(pda, store);
-            disk = entMan.SpawnEntity("PdaDataDisk", MapCoordinates.Nullspace);
+            disk = entMan.Spawn("PdaDataDisk", MapCoordinates.Nullspace);
         });
 
         await server.WaitAssertion(() =>
@@ -50,11 +50,11 @@ public sealed class PdaDiskTest
             Assert.That(ProgramStorage.Used(entMan, container!), Is.EqualTo(0));
 
             // A non-disk item is rejected by the slot whitelist.
-            var pen = entMan.SpawnEntity("Pen", MapCoordinates.Nullspace);
+            var pen = entMan.Spawn("Pen", MapCoordinates.Nullspace);
             Assert.That(slots.TryInsert(pda, PdaComponent.PdaDiskSlotId, pen, null), Is.False);
 
             // Install a writable program from cartridge media, so it can be removed later.
-            var medTekCartridge = entMan.SpawnEntity("MedTekCartridge", MapCoordinates.Nullspace);
+            var medTekCartridge = entMan.Spawn("MedTekCartridge", MapCoordinates.Nullspace);
             // Exercise the media install path rather than the insert-time auto install.
             entMan.GetComponent<CartridgeComponent>(medTekCartridge).AutoInstall = false;
             Assert.That(slots.TryInsert(pda, CartridgeLoaderComponent.CartridgeSlotId, medTekCartridge, null), Is.True);
@@ -139,8 +139,8 @@ public sealed class PdaDiskTest
         EntityUid store = default;
         await server.WaitPost(() =>
         {
-            disk = entMan.SpawnEntity("PdaDataDiskContractor", MapCoordinates.Nullspace);
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            disk = entMan.Spawn("PdaDataDiskContractor", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
             store = cartridges.GetInstalled(pda)
                 .First(uid => entMan.HasComponent<PdaStoreCartridgeComponent>(uid));
             cartridges.ActivateProgram(pda, store);

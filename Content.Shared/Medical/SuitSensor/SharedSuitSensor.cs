@@ -24,6 +24,7 @@ public sealed class SuitSensorStatus
     public string JobIcon;
     public List<string> JobDepartments;
     public bool IsAlive;
+    public Content.Shared._WG.Wolfmed.Consciousness.WolfmedReading? Reading; // WOLFGATE(Wolfmed): optional functional vitals
     public int? TotalDamage;
     public int? TotalDamageThreshold;
     public float? DamagePercentage => TotalDamageThreshold == null || TotalDamage == null ? null : TotalDamage / (float) TotalDamageThreshold;
@@ -58,6 +59,7 @@ public enum SuitSensorMode : byte
 
 public static class SuitSensorConstants
 {
+    public const string NET_WOLFMED = "wgCondition"; // WOLFGATE(Wolfmed): functional vitals packet
     public const string NET_NAME = "name";
     public const string NET_JOB = "job";
     public const string NET_JOB_ICON = "jobIcon";

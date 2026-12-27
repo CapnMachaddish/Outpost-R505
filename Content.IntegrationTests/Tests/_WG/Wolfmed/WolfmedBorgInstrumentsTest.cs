@@ -72,8 +72,8 @@ public sealed class WolfmedBorgInstrumentsTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -83,7 +83,7 @@ public sealed class WolfmedBorgInstrumentsTest : WolfmedGameTest
             SEntMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(patient, leg, WolfmedScenario.Spec("Slash", 40), medic);
             Assert.That(bleeding.GetPartRate(leg), Is.GreaterThan(0f));
 
-            strap = SEntMan.SpawnEntity("WGWolfmedTourniquetBorg", map.GridCoords);
+            strap = SEntMan.SpawnAttachedTo("WGWolfmedTourniquetBorg", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(medic, strap), Is.True);
             SEntMan.GetComponent<TargetingComponent>(medic).Target = TargetBodyPart.LeftLeg;
             var click = new AfterInteractEvent(medic, strap, patient, map.GridCoords, canReach: true);
@@ -112,12 +112,12 @@ public sealed class WolfmedBorgInstrumentsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var leg = s.Part(patient, BodyPartType.Leg, BodyPartSymmetry.Left);
             SEntMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(patient, leg, WolfmedScenario.Spec("Blunt", 60), patient);
             Assert.That(SEntMan.System<WoundFractureSystem>().GetFracture(leg), Is.Not.Null);
 
-            var splint = SEntMan.SpawnEntity("WGWolfmedSplintBorg", map.GridCoords);
+            var splint = SEntMan.SpawnAttachedTo("WGWolfmedSplintBorg", map.GridCoords);
             var comp = SEntMan.GetComponent<WolfmedSplintComponent>(splint);
             Assert.That(SEntMan.System<WolfmedSplintSystem>().TryApply((splint, comp), patient, leg, patient), Is.True);
             Assert.Multiple(() =>

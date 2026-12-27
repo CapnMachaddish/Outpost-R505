@@ -92,8 +92,8 @@ public sealed partial class WGCrewTest
             foreach (var uid in spawned)
                 SEntMan.GetComponent<HTNComponent>(uid).Enabled = false;
             var inventory = Server.System<InventorySystem>();
-            Assert.That(inventory.TryGetSlotEntity(spawned[0], "back", out var rifle), Is.True);
-            Assert.That(SEntMan.GetComponent<MetaDataComponent>(rifle!.Value).EntityPrototype!.ID, Is.EqualTo("WeaponRifleLecter"));
+            Assert.That(inventory.GetHandOrInventoryEntities(spawned[0]).Any(item =>
+                SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "WeaponRifleLecter"), Is.True);
             var pilot = SEntMan.GetComponent<WGPilotDutyComponent>(spawned[1]);
             Assert.That(pilot.Orders, Is.EqualTo(WGPilotOrder.GoTo));
             Assert.That(pilot.Waypoints[0].Position, Is.EqualTo(mission.Destination));

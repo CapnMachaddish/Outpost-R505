@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Profile;
+using Content.Shared._WG.Intimacy;
 using Content.Shared._WG.Prototypes;
 
 namespace Content.Server._WG.Genitals;
@@ -41,7 +42,8 @@ public static class GenitalProfileJson
                     Color = ToHex(penis.Color),
                     SheathMatchSkin = penis.SheathMatchSkin,
                     SheathColor = ToHex(penis.SheathColor),
-                    Visibility = penis.Visibility.ToString(),
+                    Visibility = Stored(penis.Visibility),
+                    UnderClothing = IsUnder(penis.Visibility),
                 }
                 : null,
             Testicles = profile.Testicles is { } testicles
@@ -51,7 +53,8 @@ public static class GenitalProfileJson
                     Size = testicles.Size,
                     MatchSkin = testicles.MatchSkin,
                     Color = ToHex(testicles.Color),
-                    Visibility = testicles.Visibility.ToString(),
+                    Visibility = Stored(testicles.Visibility),
+                    UnderClothing = IsUnder(testicles.Visibility),
                 }
                 : null,
             Vagina = profile.Vagina is { } vagina
@@ -60,10 +63,36 @@ public static class GenitalProfileJson
                     Shape = vagina.Shape.Id,
                     MatchSkin = vagina.MatchSkin,
                     Color = ToHex(vagina.Color),
-                    Visibility = vagina.Visibility.ToString(),
+                    Visibility = Stored(vagina.Visibility),
+                    UnderClothing = IsUnder(vagina.Visibility),
                 }
                 : null,
             Womb = profile.Womb,
+            Sensitivity = profile.Physiology.Sensitivity,
+            DecayPerMinute = profile.Physiology.DecayPerMinute,
+            RecoverySeconds = profile.Physiology.RecoverySeconds,
+            ProductionPerMinute = profile.Physiology.ProductionPerMinute,
+            Capacity = profile.Physiology.Capacity,
+            KnotSeconds = profile.Physiology.KnotSeconds,
+            PreferredIntensity = profile.Physiology.PreferredIntensity.ToString(),
+            Expression = profile.Physiology.Reactions.Expression.ToString(),
+            Voice = profile.Physiology.Reactions.Voice.ToString(),
+            Motion = profile.Physiology.Reactions.Motion.ToString(),
+            ReactionStyle = profile.Physiology.Reactions.Style.ToString(),
+            SpeciesReactions = profile.Physiology.Reactions.Species,
+            AutoEmotes = profile.Physiology.Reactions.Emotes,
+            PauseAt = profile.Physiology.Reactions.PauseAt,
+            Ejaculate = profile.Ejaculate.ToString(),
+            CanKnot = profile.CanKnot,
+            CanBeKnotted = profile.CanBeKnotted,
+            LayEggs = profile.LayEggs,
+            EggColor = profile.EggColor.ToString(),
+            EggsFrom = profile.EggsFrom,
+            EggsTo = profile.EggsTo,
+            EggSize = profile.EggSize.ToString(),
+            Fertile = profile.Fertile,
+            Chance = profile.PregnancyChance,
+            Routes = profile.Routes.ToString(),
             Breasts = profile.Breasts is { } breasts
                 ? new BreastsDto
                 {
@@ -72,11 +101,13 @@ public static class GenitalProfileJson
                     Lactation = breasts.Lactation,
                     MatchSkin = breasts.MatchSkin,
                     Color = ToHex(breasts.Color),
-                    Visibility = breasts.Visibility.ToString(),
+                    Visibility = Stored(breasts.Visibility),
+                    UnderClothing = IsUnder(breasts.Visibility),
                 }
                 : null,
             Nsfw = string.IsNullOrEmpty(profile.NsfwText) ? null : profile.NsfwText,
             Headshot = string.IsNullOrEmpty(profile.NsfwHeadshotUrl) ? null : profile.NsfwHeadshotUrl,
+            BorgNsfw = string.IsNullOrEmpty(profile.BorgNsfwText) ? null : profile.BorgNsfwText,
             Legacy = profile.LegacyMarkings,
         };
 
@@ -140,13 +171,89 @@ public static class GenitalProfileJson
         var vagina = ReadOrgan<VaginaDto, VaginaProfile>(root, "vagina", ToVagina, failures);
         var breasts = ReadOrgan<BreastsDto, BreastsProfile>(root, "breasts", ToBreasts, failures);
 
-        var womb = false;
-        if (root.TryGetProperty("womb", out var wombElement))
+        bool ReadToggle(string key)
         {
-            if (wombElement.ValueKind is JsonValueKind.True or JsonValueKind.False)
-                womb = wombElement.GetBoolean();
-            else
-                failures.Add("womb");
+            if (!root.TryGetProperty(key, out var value))
+                return false;
+            if (value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                return value.GetBoolean();
+
+            failures.Add(key);
+            return false;
+        }
+
+        int ReadNumber(string key, int fallback)
+        {
+            if (!root.TryGetProperty(key, out var value))
+                return fallback;
+            if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+                return number;
+
+            failures.Add(key);
+            return fallback;
+        }
+
+        T ReadChoice<T>(string key) where T : struct, Enum
+        {
+            if (!root.TryGetProperty(key, out var item))
+                return default;
+            if (item.ValueKind == JsonValueKind.String && TryParseEnum(item.GetString(), default(T), out var choice))
+                return choice;
+            failures.Add(key);
+            return default;
+        }
+
+        var settings = new InteractionPhysiology();
+        var intensity = settings.PreferredIntensity;
+        if (root.TryGetProperty("preferredIntensity", out var preferred)
+            && (preferred.ValueKind != JsonValueKind.String
+                || !TryParseEnum(preferred.GetString(), settings.PreferredIntensity, out intensity)))
+        {
+            intensity = settings.PreferredIntensity;
+            failures.Add("preferredIntensity");
+        }
+
+        var ejaculate = EjaculateType.Cum;
+        if (root.TryGetProperty("ejaculate", out var fluid)
+            && (fluid.ValueKind != JsonValueKind.String || !TryParseEnum(fluid.GetString(), EjaculateType.Cum, out ejaculate)))
+        {
+            ejaculate = EjaculateType.Cum;
+            failures.Add("ejaculate");
+        }
+
+        var eggColor = EggColor.White;
+        if (root.TryGetProperty("eggColor", out var shell)
+            && (shell.ValueKind != JsonValueKind.String || !TryParseEnum(shell.GetString(), EggColor.White, out eggColor)))
+        {
+            eggColor = EggColor.White;
+            failures.Add("eggColor");
+        }
+
+        var eggSize = EggSize.Medium;
+        if (root.TryGetProperty("eggSize", out var girth)
+            && (girth.ValueKind != JsonValueKind.String || !TryParseEnum(girth.GetString(), EggSize.Medium, out eggSize)))
+        {
+            eggSize = EggSize.Medium;
+            failures.Add("eggSize");
+        }
+
+        var womb = ReadToggle("womb");
+        var fertile = ReadToggle("fertile");
+        var chance = 100;
+        var routes = ConceptionRoute.None;
+        if (root.TryGetProperty("chance", out var percent)
+            && (percent.ValueKind != JsonValueKind.Number || !percent.TryGetInt32(out chance) || chance is < 0 or > 100))
+        {
+            chance = 0;
+            failures.Add("chance");
+        }
+
+        if (root.TryGetProperty("routes", out var allowed)
+            && (allowed.ValueKind != JsonValueKind.String
+                || !Enum.TryParse(allowed.GetString(), out routes) || (routes & ~ConceptionRoute.All) != 0))
+        {
+            routes = ConceptionRoute.None;
+            failures.Add("routes");
         }
 
         var nsfw = string.Empty;
@@ -165,6 +272,15 @@ public static class GenitalProfileJson
                 headshot = headshotElement.GetString() ?? string.Empty;
             else
                 failures.Add("headshot");
+        }
+
+        var borgNsfw = string.Empty;
+        if (root.TryGetProperty("borgNsfw", out var borgElement) && borgElement.ValueKind != JsonValueKind.Null)
+        {
+            if (borgElement.ValueKind == JsonValueKind.String)
+                borgNsfw = borgElement.GetString() ?? string.Empty;
+            else
+                failures.Add("borgNsfw");
         }
 
         List<string>? legacy = null;
@@ -187,9 +303,30 @@ public static class GenitalProfileJson
             .WithTesticles(testicles)
             .WithVagina(vagina)
             .WithWomb(womb)
+            .WithEjaculate(ejaculate)
+            .WithPhysiology(settings with
+            {
+                Sensitivity = ReadNumber("sensitivity", settings.Sensitivity),
+                DecayPerMinute = ReadNumber("decayPerMinute", settings.DecayPerMinute),
+                RecoverySeconds = ReadNumber("recoverySeconds", settings.RecoverySeconds),
+                ProductionPerMinute = ReadNumber("productionPerMinute", settings.ProductionPerMinute),
+                Capacity = ReadNumber("capacity", settings.Capacity),
+                KnotSeconds = ReadNumber("knotSeconds", settings.KnotSeconds),
+                PreferredIntensity = intensity,
+                Reactions = new ReactionOptions(ReadChoice<Expression>("expression"), ReadChoice<VocalRate>("voice"),
+                    ReadChoice<MotionLevel>("motion"), ReadChoice<ReactionStyle>("reactionStyle"),
+                    ReadToggle("speciesReactions"), ReadToggle("autoEmotes"), ReadNumber("pauseAt", 0)).Normalized(),
+            })
+            .WithKnotting(ReadToggle("canKnot"), ReadToggle("canBeKnotted"))
+            .WithOviposition(ReadToggle("layEggs"))
+            .WithEggColor(eggColor)
+            .WithEggCount(ReadNumber("eggsFrom", GenitalProfile.DefaultEggs), ReadNumber("eggsTo", GenitalProfile.DefaultEggs))
+            .WithEggSize(eggSize)
+            .WithFertility(fertile, chance, routes)
             .WithBreasts(breasts)
             .WithNsfwText(nsfw)
-            .WithNsfwHeadshotUrl(headshot);
+            .WithNsfwHeadshotUrl(headshot)
+            .WithBorgNsfwText(borgNsfw);
 
         if (legacy != null && version != 0)
             profile = profile.AsMigrated(legacy);
@@ -238,7 +375,7 @@ public static class GenitalProfileJson
     {
         if (string.IsNullOrEmpty(dto.Shape)
             || !TryParseEnum(dto.Sheath, SheathType.None, out var sheath)
-            || !TryParseEnum(dto.Visibility, GenitalVisibility.Normal, out var visibility)
+            || !TryParseVisibility(dto.Visibility, dto.UnderClothing, out var visibility)
             || !TryParseColor(dto.Color, out var color)
             || !TryParseColor(dto.SheathColor, out var sheathColor))
         {
@@ -252,7 +389,7 @@ public static class GenitalProfileJson
     private static TesticlesProfile? ToTesticles(TesticlesDto dto)
     {
         if (!TryParseEnum(dto.Type, TesticleType.External, out var type)
-            || !TryParseEnum(dto.Visibility, GenitalVisibility.Normal, out var visibility)
+            || !TryParseVisibility(dto.Visibility, dto.UnderClothing, out var visibility)
             || !TryParseColor(dto.Color, out var color))
         {
             return null;
@@ -264,7 +401,7 @@ public static class GenitalProfileJson
     private static VaginaProfile? ToVagina(VaginaDto dto)
     {
         if (string.IsNullOrEmpty(dto.Shape)
-            || !TryParseEnum(dto.Visibility, GenitalVisibility.Normal, out var visibility)
+            || !TryParseVisibility(dto.Visibility, dto.UnderClothing, out var visibility)
             || !TryParseColor(dto.Color, out var color))
         {
             return null;
@@ -276,7 +413,7 @@ public static class GenitalProfileJson
     private static BreastsProfile? ToBreasts(BreastsDto dto)
     {
         if (string.IsNullOrEmpty(dto.Shape)
-            || !TryParseEnum(dto.Visibility, GenitalVisibility.Normal, out var visibility)
+            || !TryParseVisibility(dto.Visibility, dto.UnderClothing, out var visibility)
             || !TryParseColor(dto.Color, out var color))
         {
             return null;
@@ -294,9 +431,39 @@ public static class GenitalProfileJson
     /// <summary>Holds nothing a player chose: what an empty column loads as. Only an edit changes a version-0 profile.</summary>
     private static bool IsUntouched(GenitalProfile profile)
     {
-        return profile.IsEmpty && profile.RevealMode == GenitalRevealMode.UndergarmentRemoval
+        return profile.IsEmpty && profile.Ejaculate == EjaculateType.Cum && profile.Physiology == new InteractionPhysiology()
+               && !profile.CanKnot && !profile.CanBeKnotted && !profile.LayEggs && profile.EggColor == EggColor.White
+               && profile.EggsFrom == GenitalProfile.DefaultEggs && profile.EggsTo == GenitalProfile.DefaultEggs && profile.EggSize == EggSize.Medium && !profile.Fertile && profile.PregnancyChance == 100
+               && profile.Routes == ConceptionRoute.None && profile.RevealMode == GenitalRevealMode.UndergarmentRemoval
                && string.IsNullOrEmpty(profile.NsfwText)
-               && string.IsNullOrEmpty(profile.NsfwHeadshotUrl);
+               && string.IsNullOrEmpty(profile.NsfwHeadshotUrl)
+               && string.IsNullOrEmpty(profile.BorgNsfwText);
+    }
+
+    /// <summary>
+    /// The name a visibility is stored under. A build that doesn't know the setting drops an organ whose name it can't
+    /// read, so showing under clothing is stored as Normal with a mark beside it that such a build skips.
+    /// </summary>
+    private static string Stored(GenitalVisibility visibility)
+    {
+        return (visibility == GenitalVisibility.ShowUnderClothing ? GenitalVisibility.Normal : visibility).ToString();
+    }
+
+    /// <summary>The mark beside a visibility; null, which isn't written, for every other setting.</summary>
+    private static bool? IsUnder(GenitalVisibility visibility)
+    {
+        return visibility == GenitalVisibility.ShowUnderClothing ? true : null;
+    }
+
+    private static bool TryParseVisibility(string? name, bool? under, out GenitalVisibility visibility)
+    {
+        if (!TryParseEnum(name, GenitalVisibility.Normal, out visibility))
+            return false;
+
+        if (under == true && visibility == GenitalVisibility.Normal)
+            visibility = GenitalVisibility.ShowUnderClothing;
+
+        return true;
     }
 
     /// <summary>A defined enum name; null gives the fallback. Unknown names and numbers fail.</summary>
@@ -353,9 +520,35 @@ public static class GenitalProfileJson
         [JsonPropertyName("testicles")] public TesticlesDto? Testicles { get; init; }
         [JsonPropertyName("vagina")] public VaginaDto? Vagina { get; init; }
         [JsonPropertyName("womb")] public bool Womb { get; init; }
+        [JsonPropertyName("sensitivity")] public int Sensitivity { get; init; }
+        [JsonPropertyName("decayPerMinute")] public int DecayPerMinute { get; init; }
+        [JsonPropertyName("recoverySeconds")] public int RecoverySeconds { get; init; }
+        [JsonPropertyName("productionPerMinute")] public int ProductionPerMinute { get; init; }
+        [JsonPropertyName("capacity")] public int Capacity { get; init; }
+        [JsonPropertyName("knotSeconds")] public int KnotSeconds { get; init; }
+        [JsonPropertyName("expression")] public string? Expression { get; init; }
+        [JsonPropertyName("voice")] public string? Voice { get; init; }
+        [JsonPropertyName("motion")] public string? Motion { get; init; }
+        [JsonPropertyName("reactionStyle")] public string? ReactionStyle { get; init; }
+        [JsonPropertyName("speciesReactions")] public bool SpeciesReactions { get; init; }
+        [JsonPropertyName("autoEmotes")] public bool AutoEmotes { get; init; }
+        [JsonPropertyName("pauseAt")] public int PauseAt { get; init; }
+        [JsonPropertyName("preferredIntensity")] public string? PreferredIntensity { get; init; }
+        [JsonPropertyName("ejaculate")] public string? Ejaculate { get; init; }
+        [JsonPropertyName("canKnot")] public bool CanKnot { get; init; }
+        [JsonPropertyName("canBeKnotted")] public bool CanBeKnotted { get; init; }
+        [JsonPropertyName("layEggs")] public bool LayEggs { get; init; }
+        [JsonPropertyName("eggColor")] public string? EggColor { get; init; }
+        [JsonPropertyName("eggsFrom")] public int EggsFrom { get; init; }
+        [JsonPropertyName("eggsTo")] public int EggsTo { get; init; }
+        [JsonPropertyName("eggSize")] public string? EggSize { get; init; }
+        [JsonPropertyName("fertile")] public bool Fertile { get; init; }
+        [JsonPropertyName("chance")] public int Chance { get; init; }
+        [JsonPropertyName("routes")] public string Routes { get; init; } = string.Empty;
         [JsonPropertyName("breasts")] public BreastsDto? Breasts { get; init; }
         [JsonPropertyName("nsfw")] public string? Nsfw { get; init; }
         [JsonPropertyName("headshot")] public string? Headshot { get; init; }
+        [JsonPropertyName("borgNsfw")] public string? BorgNsfw { get; init; }
         [JsonPropertyName("legacy")] public List<string>? Legacy { get; init; }
     }
 
@@ -369,6 +562,7 @@ public static class GenitalProfileJson
         [JsonPropertyName("sheathMatchSkin")] public bool? SheathMatchSkin { get; init; }
         [JsonPropertyName("sheathColor")] public string? SheathColor { get; init; }
         [JsonPropertyName("visibility")] public string? Visibility { get; init; }
+        [JsonPropertyName("underClothing")] public bool? UnderClothing { get; init; }
     }
 
     private sealed record TesticlesDto
@@ -378,6 +572,7 @@ public static class GenitalProfileJson
         [JsonPropertyName("matchSkin")] public bool? MatchSkin { get; init; }
         [JsonPropertyName("color")] public string? Color { get; init; }
         [JsonPropertyName("visibility")] public string? Visibility { get; init; }
+        [JsonPropertyName("underClothing")] public bool? UnderClothing { get; init; }
     }
 
     private sealed record VaginaDto
@@ -386,6 +581,7 @@ public static class GenitalProfileJson
         [JsonPropertyName("matchSkin")] public bool? MatchSkin { get; init; }
         [JsonPropertyName("color")] public string? Color { get; init; }
         [JsonPropertyName("visibility")] public string? Visibility { get; init; }
+        [JsonPropertyName("underClothing")] public bool? UnderClothing { get; init; }
     }
 
     private sealed record BreastsDto
@@ -396,5 +592,6 @@ public static class GenitalProfileJson
         [JsonPropertyName("matchSkin")] public bool? MatchSkin { get; init; }
         [JsonPropertyName("color")] public string? Color { get; init; }
         [JsonPropertyName("visibility")] public string? Visibility { get; init; }
+        [JsonPropertyName("underClothing")] public bool? UnderClothing { get; init; }
     }
 }

@@ -239,7 +239,7 @@ public sealed partial class WGCodaHazardSystem
         if (!Filled(grid, at))
             return false;
 
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, at);
+        var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, at);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<ShuttleConsoleComponent>(uid) || HasComp<WGCodaFleshNodeComponent>(uid))

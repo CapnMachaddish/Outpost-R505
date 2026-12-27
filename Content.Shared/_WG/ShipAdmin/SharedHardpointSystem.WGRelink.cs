@@ -2,6 +2,7 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Shared._Crescent.Hardpoints;
 
+[Virtual]
 public partial class SharedHardpointSystem
 {
     /// <summary>A hardpoint spawned under a gun that is already in place, as a rebuild does, takes that gun.</summary>

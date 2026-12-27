@@ -796,7 +796,6 @@ entities:
         - node:
             id: DeliveryGreyscale
             color: '#8C191EFF'
-            cleanable: True
           decals:
             938: -2,32
         - node:
@@ -8924,7 +8923,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5,1.5
-- proto: ClosetWall
+- proto: CabinetWall
   entities:
   - uid: 175
     components:

@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Atmos.Components;
-using Content.Server.Spreader;
 using Content.Shared._WG.Barricades;
 using Content.Shared._WG.Xenonids;
 
@@ -73,6 +72,8 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
             v => _maxProcessTime = TimeSpan.FromMilliseconds(v),
             true
         );
+
+        InitializePutAway();
     }
 
     /// <summary>Whether a barricade sits just across the tile edge in a grid-relative cardinal direction.</summary>
@@ -90,6 +91,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdatePutAway();
 
         var time = _timing.CurTime;
 
@@ -166,8 +168,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 }
 
                 var sourceLocal = _map.CoordinatesToTile(grid, gridComp, transform.Coordinates);
-                var diff = Vector2.Abs(neighbor - sourceLocal);
-                if (diff.X >= weeds.Range || diff.Y >= weeds.Range)
+                if (!InWeedRange(neighbor, sourceLocal, weeds.Range))
                 {
                     if (sourceWeeds != null && !sourceWeeds.HasHealed)
                     {
@@ -186,12 +187,10 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                     QueueDel(weedsToReplace.Value);
 
                 var coords = _map.GridTileToLocal(grid, grid, neighbor);
-                var neighborWeeds = Spawn(prototype, coords);
+                var neighborWeeds = SpawnAttachedTo(prototype, coords);
                 var neighborWeedsEnt = AssignSource(neighborWeeds, (source.Value, sourceWeeds));
 
                 _hive.SetSameHive(uid, neighborWeeds);
-
-                EnsureComp<ActiveEdgeSpreaderComponent>(neighborWeeds);
 
                 for (var j = 0; j < 4; j++)
                 {

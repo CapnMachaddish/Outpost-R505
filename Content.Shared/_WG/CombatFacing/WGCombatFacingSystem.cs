@@ -8,7 +8,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.CombatFacing;
 
 /// <summary>Reads each player's <see cref="WGCombatFacingCVars.FaceCursor"/> and applies a change made mid-fight.</summary>
-public sealed class WGCombatFacingSystem : EntitySystem
+public sealed partial class WGCombatFacingSystem : EntitySystem
 {
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private INetConfigurationManager _netConfig = default!;

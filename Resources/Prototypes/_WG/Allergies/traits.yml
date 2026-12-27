@@ -1,0 +1,328 @@
+# Allergies: each allergen costs one of the category's three points, so a character has three at most. They are kept as
+# ordinary traits, so nothing new is saved. A trait here adds to one component through an effect; the severity traits
+# change how bad every allergy of the character is, which is moderate without one.
+- type: traitCategory
+  id: WGAllergies
+  name: wg-trait-category-allergies
+  maxTraitPoints: 3
+
+- type: trait
+  id: WGAllergyMild
+  name: trait-wg-allergy-mild-name
+  description: trait-wg-allergy-mild-desc
+  category: WGAllergies
+  cost: 0
+  mutuallyExclusiveTraits:
+  - WGAllergySevere
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    severity: Mild
+
+- type: trait
+  id: WGAllergySevere
+  name: trait-wg-allergy-severe-name
+  description: trait-wg-allergy-severe-desc
+  category: WGAllergies
+  cost: 0
+  mutuallyExclusiveTraits:
+  - WGAllergyMild
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    severity: Severe
+
+- type: trait
+  id: WGAllergyDairy
+  name: trait-wg-allergy-dairy-name
+  description: trait-wg-allergy-dairy-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Milk, MilkGoat, MilkSpoiled, Cream, Butter ]
+
+- type: trait
+  id: WGAllergyEgg
+  name: trait-wg-allergy-egg-name
+  description: trait-wg-allergy-egg-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Egg, EggCooked, Eggnog ]
+
+- type: trait
+  id: WGAllergyWheat
+  name: trait-wg-allergy-wheat-name
+  description: trait-wg-allergy-wheat-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Flour ]
+
+- type: trait
+  id: WGAllergySoy
+  name: trait-wg-allergy-soy-name
+  description: trait-wg-allergy-soy-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ MilkSoy, Soysauce ]
+
+- type: trait
+  id: WGAllergyChocolate
+  name: trait-wg-allergy-chocolate-name
+  description: trait-wg-allergy-chocolate-desc
+  category: WGAllergies
+  cost: 1
+  mutuallyExclusiveTraits:
+  - WGTheobromineTolerance
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Theobromine ]
+
+- type: trait
+  id: WGAllergyGarlic
+  name: trait-wg-allergy-garlic-name
+  description: trait-wg-allergy-garlic-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Allicin ]
+
+- type: trait
+  id: WGAllergyChilli
+  name: trait-wg-allergy-chilli-name
+  description: trait-wg-allergy-chilli-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ CapsaicinOil ]
+
+- type: trait
+  id: WGAllergyCitrus
+  name: trait-wg-allergy-citrus-name
+  description: trait-wg-allergy-citrus-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ JuiceLemon, JuiceLime, JuiceOrange ]
+
+- type: trait
+  id: WGAllergyAlcohol
+  name: trait-wg-allergy-alcohol-name
+  description: trait-wg-allergy-alcohol-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Ethanol ]
+
+- type: trait
+  id: WGAllergyNicotine
+  name: trait-wg-allergy-nicotine-name
+  description: trait-wg-allergy-nicotine-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Nicotine ]
+
+- type: trait
+  id: WGAllergyBicaridine
+  name: trait-wg-allergy-bicaridine-name
+  description: trait-wg-allergy-bicaridine-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Bicaridine ]
+
+- type: trait
+  id: WGAllergyKelotane
+  name: trait-wg-allergy-kelotane-name
+  description: trait-wg-allergy-kelotane-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Kelotane, Dermaline ]
+
+- type: trait
+  id: WGAllergyDylovene
+  name: trait-wg-allergy-dylovene-name
+  description: trait-wg-allergy-dylovene-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Dylovene ]
+
+- type: trait
+  id: WGAllergyInaprovaline
+  name: trait-wg-allergy-inaprovaline-name
+  description: trait-wg-allergy-inaprovaline-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Inaprovaline ]
+
+- type: trait
+  id: WGAllergyTricordrazine
+  name: trait-wg-allergy-tricordrazine-name
+  description: trait-wg-allergy-tricordrazine-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Tricordrazine ]
+
+- type: trait
+  id: WGAllergyAntibiotic
+  name: trait-wg-allergy-antibiotic-name
+  description: trait-wg-allergy-antibiotic-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Spaceacillin ]
+
+- type: trait
+  id: WGAllergyPainkiller
+  name: trait-wg-allergy-painkiller-name
+  description: trait-wg-allergy-painkiller-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ WGWolfmedAnalgesic ]
+
+- type: trait
+  id: WGAllergyOpiate
+  name: trait-wg-allergy-opiate-name
+  description: trait-wg-allergy-opiate-desc
+  category: WGAllergies
+  cost: 1
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ WGWolfmedOpiate ]
+
+# The other way round: a stomach that takes what poisons the rest of its species.
+- type: trait
+  id: WGTheobromineTolerance
+  name: trait-wg-theobromine-tolerance-name
+  description: trait-wg-theobromine-tolerance-desc
+  category: Quirks
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: WGReagentTolerance
+    reagents: [ Theobromine ]

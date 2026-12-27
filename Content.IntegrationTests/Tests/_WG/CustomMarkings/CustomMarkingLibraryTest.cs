@@ -216,11 +216,11 @@ public sealed class CustomMarkingLibraryTest
             var humanoids = entMan.System<SharedHumanoidAppearanceSystem>();
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCustomMarkings(worn);
 
-            var body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(body, profile);
             Assert.That(entMan.GetComponent<HumanoidAppearanceComponent>(body).CustomMarkings, Is.EqualTo(worn));
 
-            var clone = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var clone = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.CloneAppearance(body, clone);
             var copied = entMan.GetComponent<HumanoidAppearanceComponent>(clone).CustomMarkings;
             Assert.That(copied, Is.EqualTo(worn));
@@ -350,7 +350,7 @@ public sealed class CustomMarkingLibraryTest
         EntityUid body = default;
         await server.WaitPost(() =>
         {
-            body = server.EntMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            body = server.EntMan.SpawnAttachedTo("MobHuman", testMap.GridCoords);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
                 .WithCustomMarkings(new List<CustomMarking> { new(hash, CustomMarkingPlacement.Skin) });
             server.EntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(body, profile);
@@ -634,7 +634,7 @@ public sealed class CustomMarkingLibraryTest
         EntityUid body = default;
         await server.WaitPost(() =>
         {
-            body = server.EntMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            body = server.EntMan.SpawnAttachedTo("MobHuman", testMap.GridCoords);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
                 .WithCustomMarkings(new List<CustomMarking> { new(hash, CustomMarkingPlacement.Skin) });
             server.EntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(body, profile);

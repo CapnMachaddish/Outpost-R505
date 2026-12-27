@@ -10,14 +10,20 @@ using Content.Client.UserInterface.Systems.Chat;
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server.Radio.EntitySystems;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.ChatTabs;
 using Content.Shared.Chat;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.ChatTabs;
 
@@ -33,6 +39,9 @@ public sealed class ChatTabsTest : InteractionTest
     private const int Local = 1;
     private const int Radio = 2;
     private const int Ooc = 3;
+
+    private static readonly ProtoId<RadioChannelPrototype> Common = "Common";
+    private static readonly ProtoId<RadioChannelPrototype> Traffic = "Traffic";
 
     private IUserInterfaceManager _ui = default!;
     private IConfigurationManager _cfg = default!;
@@ -181,11 +190,36 @@ public sealed class ChatTabsTest : InteractionTest
             _tabs.Load("All=*|Mine=OOC");
             Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
             Assert.That(_tabs.Tabs[1].Channels, Is.EqualTo(ChatChannel.OOC));
-            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Is.EqualTo("All=*,-OOC|Mine=OOC"));
+            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Is.EqualTo("All=*,-OOC,-DiscordOOC|Mine=OOC"));
 
             // After that, a tab put back on every channel stays there.
             _tabs.Load("All=*|Mine=OOC");
             Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.AllChannels));
+        });
+    }
+
+    /// <summary>Discord's OOC is a channel of its own, and a tab saved before it was shows it where it shows OOC, once.</summary>
+    [Test]
+    public async Task DiscordOocFollowsOocOnSavedTabs()
+    {
+        await Prepare();
+
+        await Client.WaitAssertion(() =>
+        {
+            _cfg.SetCVar(WolfgateCVars.ChatTabsDiscordOocAdded, false);
+            _tabs.Load("All=*,-OOC|Mine=OOC|Close=Local");
+            Assert.Multiple(() =>
+            {
+                Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
+                Assert.That(_tabs.Tabs[1].Channels, Is.EqualTo(ChatChannel.OOC | ChatChannel.DiscordOOC));
+                Assert.That(_tabs.Tabs[2].Channels, Is.EqualTo(ChatChannel.Local));
+            });
+
+            // Taken off after that, it stays off, and only the relayed lines go.
+            _tabs.Load("Mine=OOC");
+            Say(ChatChannel.OOC, "from the game");
+            Say(ChatChannel.DiscordOOC, "from discord");
+            AssertLogShowsSelectedTab(new[] { "from the game" }, new[] { "from discord" });
         });
     }
 
@@ -440,13 +474,14 @@ public sealed class ChatTabsTest : InteractionTest
             Assert.That(_tabs.Move(3, 5), Is.EqualTo(3), "a move off the end does nothing");
 
             var saved = _cfg.GetCVar(WolfgateCVars.ChatTabs);
-            Assert.That(saved, Does.EndWith("|Deadchat=Dead|OOC=LOOC,SubtleOOC,OOC"));
+            Assert.That(saved, Does.EndWith("|Deadchat=Dead|OOC=LOOC,SubtleOOC,OOC,DiscordOOC"));
 
             // Deleting the selected tab selects its neighbour.
             _tabs.Remove(3);
             Assert.That(_tabs.Tabs, Has.Count.EqualTo(4));
             Assert.That(_tabs.Selected, Is.EqualTo(3));
-            Assert.That(_tabs.SelectedTab.Channels, Is.EqualTo(ChatChannel.OOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
+            Assert.That(_tabs.SelectedTab.Channels, 
+                Is.EqualTo(ChatChannel.OOC | ChatChannel.DiscordOOC | ChatChannel.LOOC | ChatChannel.SubtleOOC));
 
             // The saved value brings the same tabs back.
             saved = _cfg.GetCVar(WolfgateCVars.ChatTabs);
@@ -694,6 +729,120 @@ public sealed class ChatTabsTest : InteractionTest
         {
             await Client.WaitPost(() => _cfg.SetCVar(CCVars.UILayout, layout));
         }
+    }
+
+    /// <summary>
+    /// The server names the channel of a radio line, and its speaker only when that is a machine. A tab can show single
+    /// radio channels, and a muted speaker's lines leave every tab until it is unmuted.
+    /// </summary>
+    [Test]
+    public async Task RadioChannelsAndMutedSpeakersFilterTheLog()
+    {
+        await Prepare();
+        await Client.WaitPost(() => _cfg.SetCVar(WGChatTabsCVars.MutedSpeakers, string.Empty));
+
+        await Server.WaitPost(() =>
+        {
+            SEntMan.EnsureComponent<ActiveRadioComponent>(SPlayer).Channels.UnionWith(new ProtoId<RadioChannelPrototype>[] { Common, Traffic });
+            SEntMan.EnsureComponent<IntrinsicRadioReceiverComponent>(SPlayer);
+            SEntMan.EnsureComponent<TelecomExemptComponent>(SPlayer);
+
+            var watch = SEntMan.SpawnAttachedTo(null, SEntMan.GetCoordinates(PlayerCoords));
+            Server.System<MetaDataSystem>().SetEntityName(watch, "Test \"Watch\"");
+            SEntMan.EnsureComponent<TelecomExemptComponent>(watch);
+
+            var radio = Server.System<RadioSystem>();
+            radio.SendRadioMessage(watch, "storm ahead", Common, watch);
+            radio.SendRadioMessage(SPlayer, "copy that", Common, SPlayer);
+            radio.SendRadioMessage(SPlayer, "undocking", Traffic, SPlayer);
+        });
+        await RunTicks(10);
+
+        await Client.WaitAssertion(() =>
+        {
+            var lines = _chat.History.Select(h => h.Msg).Where(msg => msg.Channel == ChatChannel.Radio).ToList();
+            Assert.That(lines.Select(msg => msg.WgRadioChannel), Is.EqualTo(new[] { "Common", "Common", "Traffic" }));
+            Assert.That(lines.Select(msg => msg.WgAnnouncer), Is.EqualTo(new[] { "Test \"Watch\"", null, null }), "Only a machine can be muted.");
+            Assert.That(lines[0].WrappedMessage, Does.Contain($"[{WGMuteSpeakerTag.TagName}="));
+            Assert.That(lines[1].WrappedMessage, Does.Not.Contain(WGMuteSpeakerTag.TagName));
+
+            _tabs.Select(Radio);
+            Assert.That(_log.EntryCount, Is.EqualTo(3));
+
+            _tabs.SetRadio(Radio, new HashSet<string> { "Traffic" });
+            Assert.That(_log.EntryCount, Is.EqualTo(1), "The tab shows the picked channel only.");
+            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Does.Contain("Radio=Radio,~,~Traffic"));
+
+            _tabs.SetRadio(Radio, null);
+            _tabs.Mute("Test \"Watch\"");
+            Assert.That(_log.EntryCount, Is.EqualTo(2), "The muted speaker's line is gone.");
+            Assert.That(new WGMutedSpeakersPanel().Rows.ChildCount, Is.EqualTo(1), "The list has the speaker, to undo it.");
+
+            // Someone who takes the muted name is still heard.
+            _chat.ProcessChatMessage(new ChatMessage(ChatChannel.Radio, "me", "me", NetEntity.Invalid, null) { WgRadioChannel = "Common" }, speechBubble: false);
+            Assert.That(_log.EntryCount, Is.EqualTo(3));
+
+            _tabs.Unmute("Test \"Watch\"");
+            Assert.That(_log.EntryCount, Is.EqualTo(4), "Unmuted, the old line is back.");
+            Assert.That(_cfg.GetCVar(WGChatTabsCVars.MutedSpeakers), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// The filter popup and the tabs keep counting radio lines the selected tab leaves out, and drop a muted speaker's.
+    /// </summary>
+    [Test]
+    public async Task UnreadRadioFollowsPickedChannelsAndMutes()
+    {
+        await Prepare();
+
+        await Client.WaitAssertion(() =>
+        {
+            const string watch = "Watch [wgmute=";
+            int? popup = null;
+            void OnCount(ChatChannel channel, int? count)
+            {
+                if (channel == ChatChannel.Radio)
+                    popup = count;
+            }
+
+            ChatMessage Hear(string? announcer)
+            {
+                var text = FormattedMessage.EscapeText(announcer ?? "Someone") + " says hello";
+                var msg = new ChatMessage(ChatChannel.Radio, text, text, NetEntity.Invalid, null) { WgRadioChannel = "Common", WgAnnouncer = announcer };
+                _chat.ProcessChatMessage(msg, speechBubble: false);
+                return msg;
+            }
+
+            _chat.UnreadMessageCountsUpdated += OnCount;
+            try
+            {
+                _tabs.Select(Radio);
+                _tabs.SetRadio(Radio, new HashSet<string> { "Traffic" });
+
+                Assert.That(Hear(watch).WrappedMessage, Does.Contain($" [{WGMuteSpeakerTag.TagName}=\""), "The same text in a name is no button.");
+                Hear(null);
+                Assert.That(popup, Is.EqualTo(2));
+
+                _tabs.Select(Local);
+                _tabs.Select(Radio);
+                Assert.That(popup, Is.EqualTo(2), "The tab still doesn't show them.");
+                Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.EqualTo(2));
+
+                _tabs.Mute(watch);
+                Assert.That(popup, Is.EqualTo(1));
+                Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.EqualTo(1), "Only the muted speaker's line stops counting.");
+
+                _tabs.Unmute(watch);
+                Assert.That(popup, Is.EqualTo(1), "A line muted away stays read.");
+                Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.EqualTo(1), "The tab and the filter popup disagree.");
+            }
+            finally
+            {
+                _chat.UnreadMessageCountsUpdated -= OnCount;
+                _tabs.Unmute(watch);
+            }
+        });
     }
 
     /// <summary>A chat box that isn't the floating one (lobby, separated layout) keeps its size and shows a notice.</summary>

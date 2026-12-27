@@ -117,14 +117,6 @@
     damageModifier: 3
 
 - type: entity
-  parent: WeaponRevolverMateba
-  id: WeaponRevolverMatebaAP # For deathsquad
-  suffix: armor-piercing
-  components:
-  - type: RevolverAmmoProvider
-    proto: Cartridge357_magnumAP
-
-- type: entity
   name: LWC Python (.357 magnum)
   parent: [ BaseWeaponRevolver, BaseFactionGearPDVT1 ]
   id: WeaponRevolverPython
@@ -165,16 +157,3 @@
     sprite: Objects/Weapons/Guns/Revolvers/python.rsi
   - type: StaticPrice
     price: 1
-
-- type: entity
-  parent: WeaponRevolverPython
-  id: WeaponRevolverPythonAP # For the uplink.
-  suffix: armor-piercing
-  components:
-  - type: RevolverAmmoProvider
-    whitelist:
-      tags:
-        - Cartridge357_magnumFMJ
-        - SpeedLoader357_magnumFMJ
-    proto: Cartridge357_magnumAP
-

@@ -45,9 +45,9 @@ public sealed class TraderRoadsideServicesTest
             for (var y = -4; y < 24; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            entMan.SpawnEntity("Table", counter);
-            traderUid = entMan.SpawnEntity(trader, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            customer = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, -1.5f));
+            entMan.SpawnAttachedTo("Table", counter);
+            traderUid = entMan.SpawnAttachedTo(trader, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            customer = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, -1.5f));
             var comp = entMan.GetComponent<TraderComponent>(traderUid);
             server.System<TraderSystem>().RefreshTable((traderUid, comp));
             Assert.That(comp.Table, Is.Not.Null, $"{trader} found no table.");
@@ -80,7 +80,7 @@ public sealed class TraderRoadsideServicesTest
 
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity(Vehicle, new EntityCoordinates(map.Grid.Owner, 8.5f, 8.5f));
+            vehicle = entMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(map.Grid.Owner, 8.5f, 8.5f));
         });
         await server.WaitRunTicks(5);
 
@@ -95,7 +95,7 @@ public sealed class TraderRoadsideServicesTest
             price = repair.GetQuote(service, vehicle) ?? 0;
             Assert.That(price, Is.GreaterThan(0), "A damaged vehicle should cost something to fix.");
 
-            var cash = entMan.SpawnEntity("SpaceCash", counter);
+            var cash = entMan.SpawnAttachedTo("SpaceCash", counter);
             server.System<SharedStackSystem>().SetCount(cash, Tendered);
 
             var action = new TraderActionEvent(trader, customer, TraderAction.RepairVehicle, null);
@@ -138,7 +138,7 @@ public sealed class TraderRoadsideServicesTest
             drinkPrice = stock.First(entry => entry.Item == Drink).Price;
             Assert.That(stock.Any(entry => entry.Item == SoldOrgan), Is.True, "The innkeeper doesn't sell organs.");
 
-            organ = entMan.SpawnEntity(Organ, counter);
+            organ = entMan.SpawnAttachedTo(Organ, counter);
             var goods = traders.GetZoneGoods(traderEnt);
             Assert.That(goods, Has.Count.EqualTo(1), "The innkeeper doesn't count the organ as payment.");
             organValue = goods[0].Value;
@@ -166,7 +166,7 @@ public sealed class TraderRoadsideServicesTest
             organPrice = shop.GetStock(shopEnt).First(entry => entry.Item == SoldOrgan).Price;
             Assert.That(organPrice, Is.GreaterThan(server.System<PricingSystem>().GetEstimatedPrice(server.ProtoMan.Index<EntityPrototype>(SoldOrgan))),
                 "An organ should cost more than it resells for.");
-            var cash = entMan.SpawnEntity("SpaceCash", counter);
+            var cash = entMan.SpawnAttachedTo("SpaceCash", counter);
             server.System<SharedStackSystem>().SetCount(cash, organPrice);
             Assert.That(shop.TryCheckout(shopEnt, traderEnt, customer, new Dictionary<string, int> { [SoldOrgan] = 1 }), Is.True,
                 "The innkeeper wouldn't sell an organ.");
@@ -197,7 +197,7 @@ public sealed class TraderRoadsideServicesTest
 
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            body = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             mobStates.ChangeMobState(body, MobState.Dead);
         });
 

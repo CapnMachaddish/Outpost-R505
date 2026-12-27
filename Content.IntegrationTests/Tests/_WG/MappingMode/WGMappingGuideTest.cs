@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Guidebook;
@@ -41,9 +42,8 @@ public sealed class WGMappingGuideTest
             await client.WaitAssertion(() =>
             {
                 var page = prototypes.Index(id);
-                using var reader = resources.ContentFileReadText(page.Text);
                 var document = new Document();
-                Assert.That(parser.TryAddMarkup(document, reader.ReadToEnd()), $"{id} doesn't parse.");
+                Assert.That(parser.TryAddMarkup(document, WGGuidePageSource.Read(resources, page.Text)), $"{id} doesn't parse.");
                 Assert.That(Errors(document), Is.Empty, $"{id} has a guidebook error in it.");
                 if (id != WGMappingGuide.Root)
                     Assert.That(page.Children, Is.Empty, $"{id} is a leaf page.");

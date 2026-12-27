@@ -26,7 +26,7 @@ public sealed class CustomMarkingVisualsTest
     private static readonly string Hash = new('a', CustomMarkingRules.HashLength);
     private static readonly string OtherHash = new('b', CustomMarkingRules.HashLength);
     // Hashes no other fixture stores art under: a pooled client keeps what it cut from a hash.
-    private static readonly string MixedHash = new('6', CustomMarkingRules.HashLength);
+    private static readonly string MixedHash = new('0', CustomMarkingRules.HashLength);
     private static readonly string GlowHash = new('8', CustomMarkingRules.HashLength);
 
     [Test]
@@ -73,7 +73,7 @@ public sealed class CustomMarkingVisualsTest
                 new(Hash, CustomMarkingPlacement.Hair),
             });
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             entMan.System<HumanoidAppearanceSystem>().LoadProfile(doll, profile);
 
             var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));
@@ -168,7 +168,7 @@ public sealed class CustomMarkingVisualsTest
             resources.Store(GlowHash, glowing.ToPng(), glow: glowing.Glow);
 
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             entMan.System<HumanoidAppearanceSystem>().LoadProfile(doll, profile);
 
             var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));

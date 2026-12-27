@@ -26,7 +26,7 @@
   - type: Sprite
     drawdepth: WallMountedItems
     sprite: Structures/Power/apc.rsi
-    offset: 0, -0.25
+    offset: 0, -0.09375
     layers:
     - state: base
     - state: panel
@@ -148,6 +148,11 @@
     - Power
   - type: BatteryDrinkerSource # EE IPCs
     maxAmount: 10000
+  # WOLFGATE(Drydock) START: an APC built by hand or RCD is recorded and rebuilt like the basic APC
+  - type: ShipRepairable
+    repairTime: 3
+    repairCost: 10
+  # WOLFGATE END
   # WOLFGATE(Construction) START: marks its wall face as taken for the APC recipe
   - type: Tag
     tags:
@@ -170,7 +175,7 @@
   - type: Sprite
     drawdepth: WallMountedItems
     sprite: Structures/Power/apc.rsi
-    offset: 0, -0.25
+    offset: 0, -0.09375
     state: frame
   - type: Construction
     graph: APC

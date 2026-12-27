@@ -64,6 +64,6 @@ dispensers and to the counter.
 
 - `Content.Server/_WG/NpcCrew/Systems/WGCrewBartenderSystem.cs`: the order loop, pouring, serving and collecting.
 - `Content.Server/_WG/NpcCrew/Systems/WGCrewBartenderSystem.Orders.cs`: hearing, the verbs and the keyword matching.
-- `Content.Server/_WG/NpcCrew/Components/WGCrewBartenderComponent.cs`, `HTN/WGCrewBartenderOperator.cs`.
+- `Content.Server/_WG/NpcCrew/Components/WGCrewBartenderComponent.cs`, `HTN/WGCrewBartenderNodes.cs` (the tree's steps).
 - `Content.Shared/_WG/NpcCrew/WGCrewDrinkPrototype.cs`: the `wgCrewDrink` prototype and the pour do-after event.
 - `Resources/Prototypes/_WG/NpcCrew/bartender.yml`: the role, mob, gear, HTN branch and the ten drinks.

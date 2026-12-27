@@ -213,7 +213,7 @@ public sealed class CustomUndergarmentStripTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            var jumpsuit = SEntMan.SpawnEntity(Jumpsuit, SEntMan.GetCoordinates(TargetCoords));
+            var jumpsuit = SEntMan.SpawnAttachedTo(Jumpsuit, SEntMan.GetCoordinates(TargetCoords));
 
             Assert.That(inventory.TryEquip(target, jumpsuit, JumpsuitSlot, silent: true, force: true),
                 "Could not equip the jumpsuit.");
@@ -412,7 +412,7 @@ internal sealed class TestBody
         Humanoids = entMan.System<SharedHumanoidAppearanceSystem>();
         Coords = coords;
 
-        Mob = entMan.SpawnEntity("MobHuman", coords);
+        Mob = entMan.SpawnAttachedTo("MobHuman", coords);
         Humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(Mob);
 
         Genitals = GenitalTestHelpers.SetMirror(entMan, Mob,

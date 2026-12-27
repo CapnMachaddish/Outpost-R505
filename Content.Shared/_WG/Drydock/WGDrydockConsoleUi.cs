@@ -82,6 +82,9 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
     /// <summary>Whether this console charges materials instead of credits.</summary>
     public bool PaysWithMaterials;
 
+    /// <summary>What Anvilhold would charge in credits for the next repair, for a console that charges materials (#1291).</summary>
+    public int AnvilholdQuote;
+
     /// <summary>Bill of the next repair when paying with materials.</summary>
     public Dictionary<string, int> RepairMaterials = new();
 
@@ -100,6 +103,9 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
     /// <summary>What cleaning the Drift soaked into the berthed hull costs, or 0 if there is none to clean.</summary>
     public int CleanDriftPrice;
 
+    /// <summary>Whether the console can record the berthed ship's current fit as what repairs rebuild.</summary>
+    public bool CanRecord;
+
     /// <summary>Whether this console breaks hulls.</summary>
     public bool CanBreak;
 
@@ -108,6 +114,12 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
 
     /// <summary>Localized reason the ship in the berth can't be broken, or null.</summary>
     public string? BreakRefusal;
+
+    /// <summary>Whose the ship in the berth is, localized, on a console that breaks hulls; null for no ship.</summary>
+    public string? ShipOwner;
+
+    /// <summary>Whole minutes since a player was last aboard the ship, or null when none was seen aboard.</summary>
+    public int? MinutesEmpty;
 
     /// <summary>Whether the running job breaks the ship.</summary>
     public bool Breaking;
@@ -170,6 +182,18 @@ public sealed class WGDrydockQuote
 
     /// <summary>The viewer's price for each refit line's next tier, by refit id.</summary>
     public Dictionary<string, int> RefitPrices = new();
+
+    /// <summary>
+    /// The viewer's price for each tier a refit line, or one side of it (<see cref="WGRefitSideOrder"/>), can be bought to,
+    /// by <see cref="RefitKey"/>.
+    /// </summary>
+    public Dictionary<string, int> RefitTierPrices = new();
+
+    /// <summary>Key for one tier of a refit line in <see cref="RefitTierPrices"/>.</summary>
+    public static string RefitKey(string refit, int tier)
+    {
+        return $"{refit}#{tier}";
+    }
 
     /// <summary>The viewer's price to fit each module, by module id.</summary>
     public Dictionary<string, int> ModulePrices = new();
@@ -238,11 +262,40 @@ public sealed class WGDrydockUpgradeEntry
     /// <summary>Price of the next refit, units the ship owns at its tier restored at the repair share.</summary>
     public int NextPrice;
 
+    /// <summary>What Anvilhold would charge in credits for the next refit, on a console that charges materials (#1291).</summary>
+    public int AnvilholdPrice;
+
     /// <summary>Bill of the next refit when paying with materials.</summary>
     public Dictionary<string, int> NextMaterials = new();
 
     /// <summary>Parts the next refit takes from the parts silos in place of materials, by prototype.</summary>
     public Dictionary<string, int> NextParts = new();
+
+    /// <summary>Every tier the line can be bought to, from <see cref="NextTier"/> up; the first matches the next refit.</summary>
+    public List<WGDrydockRefitStep> Steps = new();
+}
+
+/// <summary>What buying a refit line straight to one tier costs.</summary>
+[Serializable, NetSerializable]
+public sealed class WGDrydockRefitStep
+{
+    /// <summary>Tier bought.</summary>
+    public int Tier;
+
+    /// <summary>Price, before any price rule.</summary>
+    public int Price;
+
+    /// <summary>What Anvilhold would charge in credits, on a console that charges materials.</summary>
+    public int AnvilholdPrice;
+
+    /// <summary>Bill when paying with materials.</summary>
+    public Dictionary<string, int> Materials = new();
+
+    /// <summary>Parts taken from the parts silos in place of materials, by prototype.</summary>
+    public Dictionary<string, int> Parts = new();
+
+    /// <summary>For hull plating, what buying the tier for each side of the ship comes to; empty for other lines.</summary>
+    public List<WGDrydockSideEntry> Sides = new();
 }
 
 /// <summary>One ship module the console fits; its name, description and icon come from its prototype.</summary>
@@ -286,6 +339,12 @@ public sealed class WGDrydockRepairMessage : WGDrydockBerthMessage;
 public sealed class WGDrydockCleanDriftMessage : WGDrydockBerthMessage;
 
 /// <summary>
+/// Records the berthed ship's current fit in its repair record: the first asks the price, the next one pays it.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class WGDrydockRecordMessage : WGDrydockBerthMessage;
+
+/// <summary>
 /// Starts breaking up the berthed ship.
 /// </summary>
 [Serializable, NetSerializable]
@@ -304,13 +363,16 @@ public sealed class WGDrydockToggleBerthLightsMessage : WGDrydockBerthMessage;
 public sealed class WGDrydockCancelBookingMessage : BoundUserInterfaceMessage;
 
 /// <summary>
-/// Starts or books the next tier of a refit line.
+/// Starts or books a refit line up to a tier, or fits a module.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class WGDrydockUpgradeMessage(string upgrade) : WGDrydockBerthMessage
+public sealed class WGDrydockUpgradeMessage(string upgrade, int tier = 0) : WGDrydockBerthMessage
 {
-    /// <summary>Refit prototype id.</summary>
+    /// <summary>Refit prototype id, a side order for one, or a module fitting key.</summary>
     public string Upgrade = upgrade;
+
+    /// <summary>Refit tier to buy; 0 is the next one.</summary>
+    public int Tier = tier;
 }
 
 /// <summary>

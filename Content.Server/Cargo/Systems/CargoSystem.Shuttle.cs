@@ -113,15 +113,24 @@ public sealed partial class CargoSystem
         if (TryComp<MarketModifierComponent>(uid, out var marketModifier) && !marketModifier.Buy)
             otherMultiplier = marketModifier.Mod;
 
+        // WOLFGATE(CargoSales) START: the price shown is what lands in hand, with the company's share beside it
+        // _uiSystem.SetUiState(uid.Owner,
+        //     CargoPalletConsoleUiKey.Sale, // Frontier: uid<uid.Owner
+        //     new CargoPalletConsoleInterfaceState((int)amount, toSell.Count, true, tradeCrateMultiplier, otherMultiplier));
+        var wgCompanyCut = WgCompanyCut(uid, (int) amount);
         _uiSystem.SetUiState(uid.Owner,
-            CargoPalletConsoleUiKey.Sale, // Frontier: uid<uid.Owner
-            new CargoPalletConsoleInterfaceState((int)amount, toSell.Count, true, tradeCrateMultiplier, otherMultiplier));
+            CargoPalletConsoleUiKey.Sale,
+            new CargoPalletConsoleInterfaceState((int) amount - wgCompanyCut, toSell.Count, true, tradeCrateMultiplier, otherMultiplier)
+            {
+                WgCompanyCut = wgCompanyCut,
+            });
+        // WOLFGATE END
         // End Monolith
     }
 
     private void OnPalletUIOpen(EntityUid uid, CargoPalletConsoleComponent component, BoundUIOpenedEvent args)
     {
-        UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
+        WgQuoteFor((uid, component), args.Actor); // WOLFGATE(CargoSales): priced for whoever asks
     }
 
     /// <summary>
@@ -134,7 +143,7 @@ public sealed partial class CargoSystem
 
     private void OnPalletAppraise(EntityUid uid, CargoPalletConsoleComponent component, CargoPalletAppraiseMessage args)
     {
-        UpdatePalletConsoleInterface((uid, component)); // Frontier: EntityUid<Entity
+        WgQuoteFor((uid, component), args.Actor); // WOLFGATE(CargoSales): priced for whoever asks
     }
 
     private void OnCargoShuttleConsoleStartup(EntityUid uid, CargoShuttleConsoleComponent component, ComponentStartup args)
@@ -491,6 +500,7 @@ public sealed partial class CargoSystem
                 if (price == 0)
                     continue;
                 toSell.Add(ent);
+                _wgLazyParts.Make(ent); // WOLFGATE(LazyParts): taxes, limits and alerts look at what is inside
 
                 // WOLFGATE START: items handed in to a bounty are paid by its reward, not sold
                 if (IsBountyComplete(ent, out var turnedIn))

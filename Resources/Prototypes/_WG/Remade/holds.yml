@@ -1,0 +1,8 @@
+# Shown while one of the Remade has a limb through someone.
+- type: alert
+  id: WGRemadeHeld
+  icons:
+  - sprite: /Textures/Interface/Alerts/ensnared.rsi
+    state: ensnared
+  name: wg-remade-held-alert-name
+  description: wg-remade-held-alert-desc

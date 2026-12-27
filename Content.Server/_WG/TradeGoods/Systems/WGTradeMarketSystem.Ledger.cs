@@ -101,19 +101,39 @@ public sealed partial class WGTradeMarketSystem
 
     /// <summary>
     /// Crates of a good a station's vendors sell: what it holds above the level it turns scarce at. A station short of a
-    /// good keeps it, so a crate its chutes paid the full rate for can't be bought back for less.
+    /// good, or still filling up on it, keeps it, so a crate its chutes paid the full rate for can't be bought back for less.
     /// </summary>
     public int ForSale(EntityUid grid, string good)
     {
         var profile = Profile(grid);
+        if (Filling(Row(grid, good), profile))
+            return 0;
+
         return Math.Max(0, (int) MathF.Floor(Row(grid, good).Stock - profile.StockTarget * profile.ScarceLevel));
     }
 
     /// <summary>Puts crates on a station's shelf or takes them off, up to what it can hold. Prices catch up over a few minutes.</summary>
     public void AddStock(EntityUid grid, string good, float amount)
     {
+        var profile = Profile(grid);
         var row = Row(grid, good);
-        row.Stock = Math.Clamp(row.Stock + amount, 0f, Profile(grid).VendorStock);
+        Filling(row, profile);
+        row.Stock = Math.Clamp(row.Stock + amount, 0f, profile.VendorStock);
+        Filling(row, profile);
+    }
+
+    /// <summary>
+    /// Notes whether a row is filling up after a shortage, from when it turns scarce until it is back at the refill level.
+    /// Without the gap between the two, one crate would end a shortage that just opened.
+    /// </summary>
+    private static bool Filling(WGTradeRow row, WGTradeMarketPrototype profile)
+    {
+        if (row.Stock < profile.StockTarget * profile.ScarceLevel)
+            row.Filling = true;
+        else if (row.Stock >= profile.StockTarget * profile.RefillLevel)
+            row.Filling = false;
+
+        return row.Filling;
     }
 
     /// <summary>Sets a station's stock of a good outright, prices included, and shows it on all its vendors.</summary>
@@ -123,6 +143,7 @@ public sealed partial class WGTradeMarketSystem
         var row = Row(grid, good);
         row.Stock = Math.Clamp(amount, 0, profile.VendorStock);
         row.Priced = row.Stock / profile.StockTarget;
+        row.Filling = false;
         RefreshVendors(grid);
     }
 
@@ -140,6 +161,8 @@ public sealed partial class WGTradeMarketSystem
         row.Inbound -= amount;
         AddStock(grid, good, amount);
         row.Priced = MathF.Max(row.Priced, Level(grid, good));
+        // Freight ends a shortage at once; only what sellers bring fills it further.
+        row.Filling = false;
         RefreshVendors(grid);
         return amount;
     }

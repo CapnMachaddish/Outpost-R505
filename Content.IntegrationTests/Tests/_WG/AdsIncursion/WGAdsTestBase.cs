@@ -200,6 +200,16 @@ public abstract class WGAdsTestBase : WGReaverTestBase
     roles: [ WGCrewPilot, WGCrewGunner ]
     objectives:
     - kind: Hold
+  - key: wing
+    vessel: WGDredger
+    offset: 200, 0
+    side: ads
+    distress: false
+    deckhands: 0
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    objectives:
+    - kind: Hold
 ";
 
     /// <summary>Switches the ADS override back off, so a pooled pair does not run the campaign in other tests.</summary>
@@ -240,7 +250,7 @@ public abstract class WGAdsTestBase : WGReaverTestBase
     /// <summary>Claims a cell for the Reavers with a stand-in source at the origin, as a stronghold elsewhere would.</summary>
     protected EntityUid ClaimForReavers(WGSectorCell cell)
     {
-        var source = SEntMan.SpawnEntity(null, new MapCoordinates(System.Numerics.Vector2.Zero, MapData.MapId));
+        var source = SEntMan.Spawn(null, new MapCoordinates(System.Numerics.Vector2.Zero, MapData.MapId));
         Assert.That(Server.System<WGSectorTerritorySystem>().TryClaim(MapData.MapId, cell, Reavers, source), Is.True);
         return source;
     }

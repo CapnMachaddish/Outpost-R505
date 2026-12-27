@@ -33,8 +33,8 @@ public sealed class AvaliAmmoniaTest
         EntityUid avali = default, human = default;
         await server.WaitAssertion(() =>
         {
-            avali = entMan.SpawnEntity("MobAvali", map.GridCoords);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            avali = entMan.SpawnAttachedTo("MobAvali", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -75,8 +75,8 @@ public sealed class AvaliAmmoniaTest
         EntityUid avali = default, human = default;
         await server.WaitAssertion(() =>
         {
-            avali = entMan.SpawnEntity("MobAvali", map.GridCoords);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            avali = entMan.SpawnAttachedTo("MobAvali", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 

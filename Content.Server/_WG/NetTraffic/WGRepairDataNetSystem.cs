@@ -17,8 +17,8 @@ public sealed partial class WGRepairDataNetSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
 
     /// <summary>How long a player keeps getting snapshots after putting a tool away, so moving it between hands or
-    /// slots doesn't resend every ship.</summary>
-    private static readonly TimeSpan Grace = TimeSpan.FromSeconds(2);
+    /// slots, or a cyborg going back and forth between modules, doesn't resend every ship.</summary>
+    private static readonly TimeSpan Grace = TimeSpan.FromMinutes(1);
 
     private bool _toolOnly;
 

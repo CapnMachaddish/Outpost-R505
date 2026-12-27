@@ -6,7 +6,7 @@ using Robust.Shared.Map.Components;
 namespace Content.Server._WG.Operations;
 
 /// <summary>Helpers for event sites that load a grid and fill it: operations and Monolith fragments.</summary>
-public sealed class WGSiteGridSystem : EntitySystem
+public sealed partial class WGSiteGridSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TurfSystem _turf = default!;

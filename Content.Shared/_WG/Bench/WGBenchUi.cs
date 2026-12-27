@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.CartridgeLoader;
 using Robust.Shared.Serialization;
 
@@ -69,12 +70,45 @@ public sealed class WGBenchTicketView
     public TimeSpan Deadline;
 }
 
+/// <summary>A live response and the last rounded signal for a stolen token.</summary>
+[Serializable, NetSerializable]
+public sealed class WGBenchDispatch
+{
+    public int Id;
+    public string Title = string.Empty;
+    public bool Taken;
+    public string? Locked;
+    public TimeSpan PriorityUntil;
+    public Vector2? Signal;
+}
+
+/// <summary>Only the refresh number goes into replicated PDA state.</summary>
+[Serializable, NetSerializable]
+public sealed class WGBenchRefresh(int sequence) : BoundUserInterfaceState
+{
+    public readonly int Sequence = sequence;
+}
+
+/// <summary>Deliver the actual Bench ledger and dispatch to the carrier alone.</summary>
+[Serializable, NetSerializable]
+public sealed class WGBenchPrivateState(int sequence, NetEntity loader, NetEntity viewer, WGBenchUiState state) : EntityEventArgs
+{
+    public readonly int Sequence = sequence;
+    public readonly NetEntity Loader = loader;
+    public readonly NetEntity Viewer = viewer;
+    public readonly WGBenchUiState State = state;
+}
+
 /// <summary>Everything the Bench app and terminal show.</summary>
 [Serializable, NetSerializable]
 public sealed class WGBenchUiState : BoundUserInterfaceState
 {
     /// <summary>Whether the viewer may issue, pardon and post. Anyone else only reads the laws.</summary>
     public bool Judge;
+
+    /// <summary>What the viewer themselves still owes the Bench.</summary>
+    public int Owed;
+    public List<WGBenchDispatch> Dispatch = new();
     public List<WGBenchPersonView> Nearby = new();
     public List<WGBenchOrdinanceView> Ordinances = new();
 
@@ -105,6 +139,16 @@ public abstract class WGBenchAction;
 
 [Serializable, NetSerializable]
 public sealed class WGBenchRefreshAction : WGBenchAction;
+
+/// <summary>Pays the presser's own Bench debt.</summary>
+[Serializable, NetSerializable]
+public sealed class WGBenchPayAction : WGBenchAction;
+
+[Serializable, NetSerializable]
+public sealed class WGBenchRespondAction(int id) : WGBenchAction
+{
+    public int Id = id;
+}
 
 [Serializable, NetSerializable]
 public sealed class WGBenchIssueAction : WGBenchAction

@@ -48,16 +48,16 @@ public sealed class DeliveryTest
                 return chemicals!.GetTotalPrototypeQuantity(reagent);
             }
 
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var baggie = entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var baggie = entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords);
             var line = delivery.TryPlaceLine((baggie, entMan.GetComponent<WGBaggieComponent>(baggie)), user, map.GridCoords);
             Assert.That(line, Is.Not.Null);
             Assert.That(delivery.Snort((line!.Value, entMan.GetComponent<WGPowderLineComponent>(line.Value)), user), Is.True);
             Assert.That(InBlood(user, "WGCocaine"), Is.EqualTo(FixedPoint2.New(2.5)), "A line is 2.5 u.");
 
-            var smoker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var bong = entMan.SpawnEntity("WGBongFilled", map.GridCoords);
-            var rock = entMan.SpawnEntity("WGCrackRock", map.GridCoords);
+            var smoker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bong = entMan.SpawnAttachedTo("WGBongFilled", map.GridCoords);
+            var rock = entMan.SpawnAttachedTo("WGCrackRock", map.GridCoords);
             var bongComp = entMan.GetComponent<WGBongComponent>(bong);
             Assert.That(delivery.Hit((bong, bongComp), smoker), Is.False, "An empty, unlit bong does nothing.");
             Assert.That(slots.TryInsert(bong, bongComp.Bowl, rock, null), Is.True, "Crack rocks fit the bowl.");
@@ -71,9 +71,9 @@ public sealed class DeliveryTest
 
             // Dried leaves burn too, one from the stack at a time, and the sprite follows the bowl.
             var appearance = server.System<SharedAppearanceSystem>();
-            var leafBong = entMan.SpawnEntity("WGBongFilled", map.GridCoords);
+            var leafBong = entMan.SpawnAttachedTo("WGBongFilled", map.GridCoords);
             var leafComp = entMan.GetComponent<WGBongComponent>(leafBong);
-            var leaves = entMan.SpawnEntity("LeavesCannabisDried", map.GridCoords);
+            var leaves = entMan.SpawnAttachedTo("LeavesCannabisDried", map.GridCoords);
             server.System<SharedStackSystem>().SetCount(leaves, 3);
             Assert.That(slots.TryInsert(leafBong, leafComp.Bowl, leaves, null), Is.True, "Dried leaves fit the bowl.");
             Assert.That(entMan.GetComponent<StackComponent>(leaves).Count, Is.EqualTo(1), "Only one leaf is loaded.");
@@ -83,9 +83,9 @@ public sealed class DeliveryTest
             Assert.That(delivery.Hit((leafBong, leafComp), smoker), Is.True);
             Assert.That(InBlood(smoker, "THC"), Is.GreaterThan(FixedPoint2.Zero));
 
-            var tobaccoBong = entMan.SpawnEntity("WGBong", map.GridCoords);
+            var tobaccoBong = entMan.SpawnAttachedTo("WGBong", map.GridCoords);
             Assert.That(slots.TryInsert(tobaccoBong, entMan.GetComponent<WGBongComponent>(tobaccoBong).Bowl,
-                entMan.SpawnEntity("LeavesTobaccoDried", map.GridCoords), null), Is.True, "Dried tobacco fits too.");
+                entMan.SpawnAttachedTo("LeavesTobaccoDried", map.GridCoords), null), Is.True, "Dried tobacco fits too.");
         });
 
         await pair.CleanReturnAsync();
@@ -106,9 +106,9 @@ public sealed class DeliveryTest
             var interaction = server.System<SharedInteractionSystem>();
             var container = server.System<SharedContainerSystem>();
 
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var baggie = entMan.SpawnEntity("WGBaggie", map.GridCoords);
-            var resin = entMan.SpawnEntity("WGOpiumResin", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var baggie = entMan.SpawnAttachedTo("WGBaggie", map.GridCoords);
+            var resin = entMan.SpawnAttachedTo("WGOpiumResin", map.GridCoords);
             var storage = entMan.GetComponent<StorageComponent>(baggie);
             Assert.That(hands.TryPickupAnyHand(user, baggie), Is.True);
 
@@ -127,7 +127,7 @@ public sealed class DeliveryTest
 
             Assert.That(hands.TryDrop(user, resin), Is.True);
             UseOn(resin);
-            var table = entMan.SpawnEntity("Table", map.GridCoords);
+            var table = entMan.SpawnAttachedTo("Table", map.GridCoords);
             UseOn(table);
             Assert.That(container.IsEntityInContainer(resin), Is.False, "With no powder, a solid is set on the table.");
             Assert.That(hands.IsHolding(user, baggie), Is.True, "The baggie stays in hand.");
@@ -170,7 +170,7 @@ public sealed class DeliveryTest
                          ("WaterTank", "tank", "WGHeroin"),
                      })
             {
-                var holder = entMan.SpawnEntity(proto, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 solutions.TryGetSolution(holder, solution, out var soln, out _);
                 Assert.That(Marked(holder), Is.False, $"An empty {proto} is no narcotic.");
 
@@ -185,20 +185,20 @@ public sealed class DeliveryTest
             }
 
             // Ready-made products keep their marks whatever happens to the contents.
-            var bought = entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords);
+            var bought = entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords);
             Assert.That(Marked(bought), Is.True);
             solutions.TryGetSolution(bought, "baggie", out var boughtSoln, out _);
             solutions.RemoveAllSolution(boughtSoln!.Value);
             Assert.That(Marked(bought), Is.True);
 
-            var brick = entMan.SpawnEntity("WGHashBrick", map.GridCoords);
+            var brick = entMan.SpawnAttachedTo("WGHashBrick", map.GridCoords);
             solutions.TryGetSolution(brick, "food", out var brickSoln, out _);
             solutions.SplitSolution(brickSoln!.Value, FixedPoint2.New(1));
             Assert.That(Marked(brick), Is.False, "Hash is legal, and THC has no price to mark it by.");
 
             var neuroware = server.System<WGNeurowareSystem>();
-            var source = entMan.SpawnEntity("WGNeurowareStickWhiteline", map.GridCoords);
-            var blank = entMan.SpawnEntity("WGNeurowareStick", map.GridCoords);
+            var source = entMan.SpawnAttachedTo("WGNeurowareStickWhiteline", map.GridCoords);
+            var blank = entMan.SpawnAttachedTo("WGNeurowareStick", map.GridCoords);
             Assert.That(tags.HasTag(source, WGNarcoticGoodsSystem.Tag), Is.True);
             Assert.That(Marked(blank), Is.False, "A blank stick is no narcotic.");
             Assert.That(neuroware.TryCopy((source, entMan.GetComponent<WGNeurowareStickComponent>(source)),
@@ -227,13 +227,13 @@ public sealed class DeliveryTest
             var transfer = server.System<SolutionTransferSystem>();
             var hands = server.System<SharedHandsSystem>();
             var interaction = server.System<SharedInteractionSystem>();
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Clicks the baggie with a held beaker, as a player pours.
             EntityUid Pour(string reagent)
             {
-                var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
-                var baggie = entMan.SpawnEntity("WGBaggie", map.GridCoords);
+                var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
+                var baggie = entMan.SpawnAttachedTo("WGBaggie", map.GridCoords);
                 solutions.TryGetSolution(beaker, "beaker", out var from, out _);
                 solutions.TryAddReagent(from!.Value, reagent, FixedPoint2.New(10));
                 Assert.That(hands.TryPickupAnyHand(user, beaker), Is.True);
@@ -254,25 +254,25 @@ public sealed class DeliveryTest
                 "The beaker isn't put in.");
             Assert.That(Powder(Pour("Water"), "Water"), Is.EqualTo(FixedPoint2.Zero), "Water doesn't.");
 
-            var table = entMan.SpawnEntity("Table", map.GridCoords);
+            var table = entMan.SpawnAttachedTo("Table", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(user, coke), Is.True);
             Assert.That(interaction.InteractUsing(user, coke, table, map.GridCoords), Is.True);
             Assert.That(Powder(coke, "WGCocaine"), Is.EqualTo(FixedPoint2.New(7.5)), "A table click lays a line.");
             Assert.That(hands.IsHolding(user, coke), Is.True, "The baggie stays in hand.");
 
             var storage = server.System<SharedStorageSystem>();
-            var bag = entMan.SpawnEntity("WGBaggie", map.GridCoords);
+            var bag = entMan.SpawnAttachedTo("WGBaggie", map.GridCoords);
             foreach (var solid in new[] { "WGCrackRock", "WGHashBrick", "GroundCannabis", "FentanylSolidified" })
             {
-                Assert.That(storage.CanInsert(bag, entMan.SpawnEntity(solid, map.GridCoords), out _), Is.True,
+                Assert.That(storage.CanInsert(bag, entMan.SpawnAttachedTo(solid, map.GridCoords), out _), Is.True,
                     $"{solid} fits a baggie.");
             }
-            Assert.That(storage.CanInsert(bag, entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords), out _), Is.False,
+            Assert.That(storage.CanInsert(bag, entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords), out _), Is.False,
                 "A baggie doesn't take another baggie.");
 
             var openable = server.System<OpenableSystem>();
-            var sealedVial = entMan.SpawnEntity("WGVialRedline", map.GridCoords);
-            var emptyVial = entMan.SpawnEntity("WGVial", map.GridCoords);
+            var sealedVial = entMan.SpawnAttachedTo("WGVialRedline", map.GridCoords);
+            var emptyVial = entMan.SpawnAttachedTo("WGVial", map.GridCoords);
             solutions.TryGetSolution(sealedVial, "beaker", out var vialFrom, out var vialSolution);
             solutions.TryGetSolution(emptyVial, "beaker", out var vialTo, out _);
             Assert.That(vialSolution!.GetTotalPrototypeQuantity("WGRedline"), Is.EqualTo(FixedPoint2.New(10)));

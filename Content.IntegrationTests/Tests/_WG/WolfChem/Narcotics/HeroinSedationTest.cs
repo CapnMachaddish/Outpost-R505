@@ -31,7 +31,7 @@ public sealed class HeroinSedationTest
             var heroin = server.ProtoMan.Index<ReagentPrototype>("WGHeroin");
             var sedation = heroin.Metabolisms!["Narcotic"].Effects.OfType<WGSedation>().Single();
             var overdose = server.ProtoMan.Index<WGDrugProfilePrototype>("WGHeroin").Tiers[^1].Min;
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             float Target(float units, float grade = 1f)
             {

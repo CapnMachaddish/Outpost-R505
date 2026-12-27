@@ -170,3 +170,9 @@
     company: MMC
     radioChannel: Mieyo
     injectionAlert: mmc-currency-injection-alert
+  # WOLFGATE(StationRoles) START: staff can clock out early with their cut of the credits in the kiosk
+  - type: WGClockOut
+    currency: MMCIndustrialCredit
+    cashEach: 1000
+    jobs: [ MMCLiason, MMCSecurity, MMCEmployee ]
+  # WOLFGATE END

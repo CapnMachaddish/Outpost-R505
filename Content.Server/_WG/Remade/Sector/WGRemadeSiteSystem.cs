@@ -154,7 +154,7 @@ public sealed partial class WGRemadeSiteSystem : EntitySystem
     public int ScionCount()
     {
         var count = 0;
-        var query = EntityQueryEnumerator<WGMonolithComponent>();
+        var query = AllEntityQuery<WGMonolithComponent>(); // one on a hull in stasis still counts against the cap
         while (query.MoveNext(out _, out var monolith))
         {
             if (!monolith.Local)
@@ -181,7 +181,7 @@ public sealed partial class WGRemadeSiteSystem : EntitySystem
                 count++;
         }
 
-        var signals = EntityQueryEnumerator<WGScionSignalComponent>();
+        var signals = AllEntityQuery<WGScionSignalComponent>();
         while (signals.MoveNext(out var uid, out var signal))
         {
             if (IsWild(uid, signal))
@@ -298,7 +298,7 @@ public sealed partial class WGRemadeSiteSystem : EntitySystem
         var x = _lattice.GarbleAt(Rough(origin.Position.X).ToString(), map, origin.Position, seed, 0.5f);
         var y = _lattice.GarbleAt(Rough(origin.Position.Y).ToString(), map, origin.Position, seed + 1, 0.5f);
         var text = Loc.GetString($"wg-remade-sector-hint-{_random.Next(1, 4)}", ("x", x), ("y", y));
-        var voice = Spawn(null, new EntityCoordinates(_maps.GetMapOrInvalid(origin.MapId), origin.Position));
+        var voice = SpawnAttachedTo(null, new EntityCoordinates(_maps.GetMapOrInvalid(origin.MapId), origin.Position));
         _meta.SetEntityName(voice, Loc.GetString("wg-remade-sector-hint-sender"));
         EnsureComp<TelecomExemptComponent>(voice);
         _radio.SendRadioMessage(voice, text, "Common", voice);

@@ -1,0 +1,15 @@
+- type: entity
+  parent: ClothingEyesHudSecurity
+  id: WGClothingEyesGlassesTsfmcPrescription
+  name: prescription tsfmc glasses
+  description: A pair of unshielded prescription glasses for nearsighted marines. Now in Dusky Teal!
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi
+  - type: Clothing
+    sprite: _WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi
+  - type: VisionCorrection
+  - type: Tag
+    tags:
+    - HudSecurity
+    - WhitelistChameleon

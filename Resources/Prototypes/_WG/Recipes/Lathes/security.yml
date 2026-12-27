@@ -1,0 +1,73 @@
+- type: latheRecipe
+  parent: MonoHardsuitT1Recipe
+  id: ClothingOuterHardsuitSecurity
+  result: ClothingOuterHardsuitSecurity
+
+- type: latheRecipe
+  id: ClothingOuterHardsuitBrigmedic
+  result: ClothingOuterHardsuitBrigmedic
+  categories:
+  - EVASuits
+  - CombatEva
+  - ArmorNF
+  completetime: 15
+  entities:
+    MonolithicCrystalSmall: 2
+  materials:
+    Plastitanium: 1500
+
+- type: latheRecipe
+  id: ClothingOuterHardsuitWarden
+  result: ClothingOuterHardsuitWarden
+  categories:
+  - EVASuits
+  - CombatEva
+  - ArmorNF
+  completetime: 15
+  entities:
+    MonolithicCrystalLarge: 1
+  materials:
+    Plastitanium: 2500
+
+- type: latheRecipe
+  id: WeaponEnergyShotgunDignity
+  result: WeaponEnergyShotgunDignity
+  categories:
+  - Weapons
+  - Energy
+  completetime: 5
+  entities:
+    MonolithicCrystalSmall: 1
+
+- type: latheRecipe
+  id: WeaponEnergyShotgun
+  result: WeaponEnergyShotgun
+  categories:
+  - Weapons
+  - Energy
+  completetime: 5
+  entities:
+    MonolithicCrystalSmall: 1
+
+- type: latheRecipe
+  id: BlueShieldShield
+  result: BlueShieldShield
+  categories:
+  - ArmorNF
+  - Energy
+  completetime: 5
+  entities:
+    MonolithicCrystalSmall: 1
+  materials:
+    Plastitanium: 500
+
+- type: latheRecipe
+  id: BlueshieldMace
+  result: BlueshieldMace
+  categories:
+  - Weapons
+  completetime: 5
+  entities:
+    MonolithicCrystalSmall: 1
+  materials:
+    Plastitanium: 500

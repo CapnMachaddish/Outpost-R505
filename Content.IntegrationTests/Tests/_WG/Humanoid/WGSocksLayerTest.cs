@@ -44,7 +44,7 @@ public sealed class WGSocksLayerTest
 
                 foreach (var mob in new[] { speciesProto.Prototype, speciesProto.DollPrototype }.Distinct())
                 {
-                    var uid = entities.SpawnEntity(mob, MapCoordinates.Nullspace);
+                    var uid = entities.Spawn(mob, MapCoordinates.Nullspace);
                     var sprite = entities.GetComponent<SpriteComponent>(uid);
                     var ent = (uid, sprite);
                     if (!sprites.LayerMapTryGet(ent, HumanoidVisualLayers.UndergarmentSocks, out var socks, false))

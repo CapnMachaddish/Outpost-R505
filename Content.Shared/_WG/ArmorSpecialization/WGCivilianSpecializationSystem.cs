@@ -8,9 +8,9 @@ using Content.Shared.Gravity;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
-using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Silicons.Borgs.Components;
@@ -29,7 +29,7 @@ public sealed partial class WGCivilianSpecializationSystem : EntitySystem
 {
     private const string Radiation = "Radiation";
 
-    [Dependency] private HeldSpeedModifierSystem _heldSpeed = default!;
+    [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -172,9 +172,7 @@ public sealed partial class WGCivilianSpecializationSystem : EntitySystem
             !TryComp(wearer, out PullerComponent? puller) || puller.Pulling is not { } pulled)
             return;
 
-        var (walk, sprint) = TryComp(pulled, out HeldSpeedModifierComponent? held)
-            ? _heldSpeed.GetHeldMovementSpeedModifiers(pulled, held)
-            : (puller.WalkSpeedModifier, puller.SprintSpeedModifier);
+        var (walk, sprint) = _pulling.WgDragModifiers(wearer.Value, puller, pulled);
 
         if (walk > 0f && sprint > 0f)
             args.Args.ModifySpeed(MathF.Max(1f, 1f / walk), MathF.Max(1f, 1f / sprint));

@@ -8,6 +8,8 @@ namespace Content.Client._WG.Lattice;
 /// <summary>A sway of the screen as the local player's Drift climbs past halfway, turning violent in the last tenth.</summary>
 public sealed partial class WGDriftOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> DriftShader = "Drunk";
+
     [Dependency] private IEntitySystemManager _systems = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
@@ -36,7 +38,7 @@ public sealed partial class WGDriftOverlay : Overlay
     public WGDriftOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _shader = _proto.Index<ShaderPrototype>("Drunk").InstanceUnique();
+        _shader = _proto.Index(DriftShader).InstanceUnique();
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)

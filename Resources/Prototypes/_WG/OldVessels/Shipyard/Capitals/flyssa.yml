@@ -8,7 +8,7 @@
   limit: 1
   hyperwarLimit: 3
   hyperwarTimelock: 3600
-  price: 1225950
+  price: 1232850 # 6900 of it for the AI cyborg
   purchasable: false # voucher only - T4
   category: Large
   group: Security
@@ -16,6 +16,7 @@
   shuttlePath: /SharedMaps/_WG/OldVessels/Capitals/flyssa.yml
   tags:
   - WGClassicVessel
+  - WGAiVessel
   guidebookPage: Null
   class:
   - Capital

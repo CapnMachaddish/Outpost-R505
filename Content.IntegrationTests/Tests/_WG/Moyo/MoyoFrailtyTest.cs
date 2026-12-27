@@ -18,6 +18,7 @@ using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.Flash;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -48,9 +49,9 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid moyo = default, human = default, baton = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            baton = SEntMan.SpawnEntity("Stunbaton", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            baton = SEntMan.SpawnAttachedTo("Stunbaton", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -106,8 +107,8 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -158,9 +159,9 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid resting = default, running = default, blocked = default;
         await server.WaitPost(() =>
         {
-            resting = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            running = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            blocked = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            resting = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            running = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            blocked = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -184,12 +185,22 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             runningBefore = Thirst(running);
         });
 
-        for (var second = 0; second < 60; second++)
+        // Measure the heat added by each exertion before independent thermal regulation runs.
+        float Exert(EntityUid uid)
+        {
+            var before = Temperature(uid);
+            exertion.Exert((uid, SEntMan.GetComponent<WGMoyoExertionComponent>(uid)), 1f);
+            return Temperature(uid) - before;
+        }
+
+        const int seconds = 60;
+        float runningHeat = 0f, blockedHeat = 0f;
+        for (var second = 0; second < seconds; second++)
         {
             await server.WaitPost(() =>
             {
-                exertion.Exert((running, SEntMan.GetComponent<WGMoyoExertionComponent>(running)), 1f);
-                exertion.Exert((blocked, SEntMan.GetComponent<WGMoyoExertionComponent>(blocked)), 1f);
+                runningHeat += Exert(running);
+                blockedHeat += Exert(blocked);
             });
             await Pair.RunSeconds(1);
         }
@@ -202,10 +213,49 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             {
                 Assert.That(runCost - restCost, Is.EqualTo(18f).Within(1f),
                     $"A minute of running cost {runCost} thirst against {restCost} at rest; it should cost 0.3 a second more.");
-                Assert.That(Temperature(running), Is.EqualTo(Temperature(resting)).Within(0.5f),
-                    $"The running Moyo is at {Temperature(running)} K against {Temperature(resting)} K at rest; the steam should carry the heat off.");
-                Assert.That(Temperature(blocked), Is.GreaterThan(Temperature(running) + 1f),
-                    $"The Parched Moyo is at {Temperature(blocked)} K against {Temperature(running)} K; with no water to shed it, the heat should stay.");
+                Assert.That(runningHeat, Is.Zero, "A watered Moyo should shed all the heat of running as steam.");
+                Assert.That(blockedHeat, Is.GreaterThan(runningHeat + 1f),
+                    $"Running added {blockedHeat} K to the Parched Moyo and {runningHeat} K to the watered one.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// A hardsuit tells a human it shields from heat, but a Moyo cooks running in it, or in a coat: examining either,
+    /// a Moyo is told so in place of the heat lines (Kiki, 2026-12-06). The Abyss scout armour holds nothing in.
+    /// </summary>
+    [Test]
+    public async Task GearThatCooksAMoyoSaysSoTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var examine = server.System<ExamineSystemShared>();
+
+        EntityUid moyo = default, human = default, hardsuit = default, coat = default, scout = default;
+        await server.WaitPost(() =>
+        {
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hardsuit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitEngineering", map.GridCoords);
+            coat = SEntMan.SpawnAttachedTo("ClothingOuterWinterCoat", map.GridCoords);
+            scout = SEntMan.SpawnAttachedTo("WGClothingOuterArmorAbyssScout", map.GridCoords);
+        });
+        await Pair.RunTicksSync(5);
+
+        const string cooks = "Holds your own heat in";
+        const string shields = "Shields you from heat";
+        await server.WaitAssertion(() =>
+        {
+            string Text(EntityUid item, EntityUid viewer) => examine.GetExamineText(item, viewer).ToString();
+            Assert.Multiple(() =>
+            {
+                Assert.That(Text(hardsuit, human), Does.Contain(shields).And.Not.Contain(cooks),
+                    "A human should read the hardsuit's heat shielding.");
+                Assert.That(Text(hardsuit, moyo), Does.Contain(cooks).And.Not.Contain(shields),
+                    "A Moyo should be told a hardsuit cooks it, not that it shields from heat.");
+                Assert.That(Text(coat, moyo), Does.Contain(cooks), "A Moyo should be told a winter coat cooks it.");
+                Assert.That(Text(scout, moyo), Does.Not.Contain(cooks), "The Abyss scout armour lets a Moyo's heat out.");
             });
         });
     }
@@ -225,7 +275,7 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         const string marking = "WGMoyoMembraneRimLArm";
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Augments;
+using Content.Server._WG.InnateOrgans;
 using Content.Server._WG.MeridianTraits.Hemophage;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server._WG.Wolfmed.Stasis;
@@ -11,6 +12,7 @@ using Content.Server.Medical.Components;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Actions;
@@ -87,7 +89,7 @@ public sealed class AugmentVitalImplantsTest
             Assert.That(WGAugmentRules.ValidateImplants("Human", flesh, Vital, noTraits, proto, factory), Is.EquivalentTo(Vital));
             Assert.That(WGAugmentRules.ValidateImplants("IPC", flesh, Vital, noTraits, proto, factory), Is.EquivalentTo(new[] { Vital[2] }));
 
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugmentImplants(Vital));
             Assert.That(augments.ReadImplants(mob), Is.EquivalentTo(Vital), "The implants put in don't read back.");
 
@@ -244,8 +246,8 @@ public sealed class AugmentVitalImplantsTest
         var mob = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            entities.AddComponents(mob, proto.Index<TraitPrototype>("WGHemophagia").Components, false);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.System<InnateOrganSystem>().SetPicks(mob, new[] { new WGOrganPick("WGHemophageTumor", WGAugmentSlot.Chest) });
         });
 
         await pair.RunSeconds(2);

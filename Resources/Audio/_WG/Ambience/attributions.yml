@@ -112,3 +112,48 @@
   license: "Custom"
   copyright: "The Abyss by Disasterpiece. Played once on entering the Lattice's Coda."
   source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["adrift.ogg"]
+  license: "Custom"
+  copyright: "Adrift by Amos Roddy. Used as Outer Cloud ambient music."
+  source: "https://amosroddy.bandcamp.com/track/adrift"
+
+- files: ["familiar_light.ogg"]
+  license: "Custom"
+  copyright: "Familiar Light by Amos Roddy. Used as Outer Cloud ambient music."
+  source: "https://amosroddy.bandcamp.com/track/familiar-light"
+
+- files: ["the_flats.ogg"]
+  license: "Custom"
+  copyright: "The Flats by Amos Roddy. Used as Cloud Interstitial ambient music."
+  source: "https://amosroddy.bandcamp.com/track/the-flats"
+
+- files: ["parting_ways.ogg"]
+  license: "Custom"
+  copyright: "Parting Ways by Amos Roddy. Used as Cloud Interstitial ambient music."
+  source: "https://amosroddy.bandcamp.com/track/parting-ways"
+
+- files: ["aviary.ogg"]
+  license: "Custom"
+  copyright: "Aviary by Amos Roddy. Used as Colossus Inner Region ambient music."
+  source: "https://amosroddy.bandcamp.com/track/aviary"
+
+- files: ["hearth.ogg"]
+  license: "Custom"
+  copyright: "Hearth by Amos Roddy. Used as Colossus Inner Region ambient music."
+  source: "https://amosroddy.bandcamp.com/track/hearth"
+
+- files: ["such_is_time.ogg"]
+  license: "Custom"
+  copyright: "Such Is Time by Amos Roddy. Used as INSO-357k beacon cluster ambient music."
+  source: "https://amosroddy.bandcamp.com/track/such-is-time"
+
+- files: ["pillar_gardens.ogg"]
+  license: "Custom"
+  copyright: "Pillar Gardens by Amos Roddy. Used as INSO-357k and LINEAR-21 beacon cluster ambient music."
+  source: "https://amosroddy.bandcamp.com/track/pillar-gardens"
+
+- files: ["rhizome.ogg"]
+  license: "Custom"
+  copyright: "Rhizome by Amos Roddy. Used as LINEAR-21 beacon cluster ambient music."
+  source: "https://amosroddy.bandcamp.com/track/rhizome"

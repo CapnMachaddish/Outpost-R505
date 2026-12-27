@@ -1,0 +1,42 @@
+# One TSF gunboat circling the Stellar Blessing, home of the TSF civilians. It minds the same things as the round-start
+# TSF patrols, goes after hostile drones near the station and leaves a visitor with its IFF hidden alone until it fires.
+- type: wgEncounter
+  id: WGEncounterStellarBlessingPatrol
+  name: wg-encounter-name-patrol
+  start: Manual
+  lifetime: Persistent
+  category: Patrol
+  icon: Shield
+  cost: 0
+  placement: Station
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationWarship
+    vessels: [ Banshee, Dagger, Fracture, Calypso ]
+    deckhands: 0
+    captain: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    side: patrol
+    faction: TSFMC
+    company: TSF
+    profile: WGCrewProfileTsf
+    docking: Warn
+    distress: false
+    disengage: Deter
+    disengageRange: 2500
+    warnRange: 1000
+    attackRange: 500
+    zoneTargets: AtWar
+    knownThreatsOnly: true
+    objectives:
+    - kind: Circle
+      target: "@origin"
+      range: 2000
+
+- type: wgStationPatrol
+  id: WGStationPatrolStellarBlessing
+  stations: [ Stellar Blessing ]
+  encounter: WGEncounterStellarBlessingPatrol
+  count: 1
+  droneRange: 4000
+  respawn: 1200

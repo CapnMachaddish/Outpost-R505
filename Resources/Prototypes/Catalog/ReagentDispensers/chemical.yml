@@ -21,6 +21,10 @@
   - ReinforcedJugSilicon # Frontier
   - JugSodium
   - JugSulfur
+  # WOLFGATE(BloodChemistry): the three restoration elements the base chemicals can't make
+  - WGJugManganese
+  - WGJugCobalt
+  - WGJugVanadium
 
 - type: reagentDispenserInventory
   id: EmptyInventory

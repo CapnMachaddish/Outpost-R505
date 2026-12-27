@@ -43,8 +43,8 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            first = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
-            second = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+            first = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
+            second = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
             var start = Progress(first);
             SEntMan.System<WolfmedInfectionSystem>().Update(60f);
             batched = Progress(first) - start;
@@ -83,7 +83,7 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             wound = Cut(body);
             // Off the body a cut is open to no air, so only something dirty in it is a reason to go bad.
             SEntMan.System<WolfmedInfectionSystem>().Contaminate(wound);
@@ -125,7 +125,7 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            wound = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+            wound = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
             var start = Progress(wound);
             SEntMan.System<WolfmedInfectionSystem>().Update(60f);
             perMinute = Progress(wound) - start;
@@ -169,7 +169,7 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
         // How far one whole window moves a fresh cut.
         await Server.WaitAssertion(() =>
         {
-            var reference = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+            var reference = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
             var before = Progress(reference);
             SEntMan.System<WolfmedInfectionSystem>().Update(Window);
             window = Progress(reference) - before;
@@ -179,7 +179,7 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
         await OverrideCVar(Side.Server, WolfmedCVars.InfectionEnabled, false);
         await Server.WaitPost(() =>
         {
-            wound = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+            wound = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
             start = Progress(wound);
         });
         // Long enough to be filed while off, so it has no last turn when infection comes back.
@@ -226,7 +226,7 @@ public sealed class WolfmedInfectionTickSpreadTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            wound = Cut(SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+            wound = Cut(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
             SEntMan.System<WolfmedInfectionSystem>().Contaminate(wound);
             var hand = SEntMan.GetComponent<WoundComponent>(wound).HoldingPart;
             Assert.That(SEntMan.System<WolfmedBodySystem>().TryDetachPart(hand), Is.True, "the hand would not come off.");

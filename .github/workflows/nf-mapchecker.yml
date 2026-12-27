@@ -26,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
     - name: Set up Python 3.10
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v6 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
       with:
         python-version: "3.10"
     - name: Install dependencies

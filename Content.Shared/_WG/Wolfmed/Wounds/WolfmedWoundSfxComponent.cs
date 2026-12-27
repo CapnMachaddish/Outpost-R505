@@ -33,6 +33,12 @@ public sealed partial class WolfmedWoundSfxComponent : Component
     /// </summary>
     public Vector2? LastDirection;
 
+    /// <summary>Only needed until bleeding resolves. Projectile entities can disappear before then.</summary>
+    public EntityUid? Attacker;
+    public EntityUid? Weapon;
+    public WolfmedWoundCause Cause;
+    public bool Slash;
+
     /// <summary>
     /// FIX1: the body's total bleeding severity as the current hit found it. The spray is triggered by a
     /// hit making the body bleed more, so the figure has to be taken before the wounds are created and

@@ -45,7 +45,7 @@ public sealed class ShipAccessDoorRuleTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             // Bolts need power and the test map has none; without a receiver the bolt system treats the door as powered.
             entMan.RemoveComponent<ApcPowerReceiverComponent>(door);
             (owner, deed) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
@@ -136,10 +136,10 @@ public sealed class ShipAccessDoorRuleTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            first = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            second = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            firelock = entMan.SpawnEntity("Firelock", map.GridCoords);
-            locker = entMan.SpawnEntity("LockerFreezer", map.GridCoords);
+            first = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            second = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            firelock = entMan.SpawnAttachedTo("Firelock", map.GridCoords);
+            locker = entMan.SpawnAttachedTo("LockerFreezer", map.GridCoords);
             // Anchored so physics cannot shove it off the one-tile grid.
             Assert.That(entMan.System<SharedTransformSystem>().AnchorEntity(locker), Is.True, "Precondition: the locker anchors to the grid.");
             foreach (var door in new[] { first, second })
@@ -220,7 +220,7 @@ public sealed class ShipAccessDoorRuleTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             // Without a receiver the bolts count as powered; the event makes the airlock itself powered.
             entMan.RemoveComponent<ApcPowerReceiverComponent>(door);
             var powered = new PowerChangedEvent(true, 0f);
@@ -270,7 +270,7 @@ public sealed class ShipAccessDoorRuleTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             ship = (grid, entMan.EnsureComponent<WGShipAccessComponent>(grid));
             access.SetLocked(ship, false);
         });
@@ -313,7 +313,7 @@ public sealed class ShipAccessDoorRuleTest
         await server.WaitPost(() =>
         {
             entMan.EnsureComponent<WGShipAccessComponent>(grid);
-            var door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            var door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             var rule = entMan.EnsureComponent<WGDoorAccessRuleComponent>(door);
             rule.Rule = WGDoorAccessRule.PlayersOrCode;
             rule.Players.Add(new WGShipAccessKey(entMan.GetNetEntity(map.MapUid), 7));
@@ -372,9 +372,9 @@ public sealed class ShipAccessDoorRuleTest
         EntityUid codeDoor = default, sealedDoor = default, darkDoor = default;
         await server.WaitPost(() =>
         {
-            codeDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            sealedDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            darkDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            codeDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            sealedDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            darkDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             // Without a receiver the bolt system treats a door as powered, so these seal at once.
             foreach (var door in new[] { codeDoor, sealedDoor, darkDoor })
                 entMan.RemoveComponent<ApcPowerReceiverComponent>(door);

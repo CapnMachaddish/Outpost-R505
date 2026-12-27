@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Performance;
 using Content.Shared._WG.Operations;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -71,4 +72,8 @@ public sealed partial class WGActiveOperationComponent : Component
     /// <summary>The grid a planetside site loads, picked when its ground is claimed.</summary>
     [DataField]
     public ResPath? Path;
+
+    /// <summary>The load of a site in space, begun a while before it arrives.</summary>
+    [ViewVariables]
+    public WGGridLoad? Loading;
 }

@@ -52,6 +52,29 @@ public sealed class BodyRigRulesTest
         return BodyRigRules.Validate(rig, BodyRigRules.Limits.Default);
     }
 
+    /// <summary>One manual override per garment, tied to a valid part across saves.</summary>
+    [TestCase(BodyRigAnchorSlot.Undershirt)]
+    [TestCase(BodyRigAnchorSlot.Bottoms)]
+    [TestCase(BodyRigAnchorSlot.Socks)]
+    public void GarmentCarrier(BodyRigAnchorSlot slot)
+    {
+        var rig = Simple(64);
+        rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 21, 22, 8, 3));
+        var fit = new BodyRigAnchor { Slot = slot, Part = 2, Scale = 125, Turn = { [2] = 90 }, Flips = { [3] = true } };
+        rig.Anchors.Add(fit);
+        Assert.That(Check(rig), Is.Null);
+        var saved = BodyRigCodec.Decode(BodyRigCodec.Encode(rig, true), BodyRigTestPixels.Read)!;
+        Assert.That(BodyRigPose.Carrier(saved, slot, -1), Is.EqualTo(2));
+        Assert.That(saved.GetAnchor(slot)?.Scale, Is.EqualTo(125));
+        Assert.That(saved.GetAnchor(slot)?.Turn[2], Is.EqualTo(90));
+        Assert.That(saved.GetAnchor(slot)?.Flips[3], Is.True);
+        rig.Anchors.Add(new BodyRigAnchor { Slot = slot, Part = 0 });
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+        rig.Anchors.RemoveAt(1);
+        fit.Part = rig.Parts.Count;
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+    }
+
     /// <summary>The torso and the head go on nothing that is worth cutting off.</summary>
     [TestCase(BodyRigKind.None, BodyRigAbility.None, true)]
     [TestCase(BodyRigKind.Segment, BodyRigAbility.None, true)]
@@ -204,6 +227,23 @@ public sealed class BodyRigRulesTest
         rig.Parts.Add(arm);
         Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-movers"));
 
+        // A pocket takes the place of a part that holds items, and nothing in it is placed.
+        rig = Simple();
+        for (var i = 0; i < 3; i++)
+        {
+            rig.Parts.Add(Block($"hand {i}", BodyRigKind.Hand, 0, rig.Canvas, 0, 0, 1, 1));
+        }
+
+        rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 0, 0, 1, 1));
+        rig.Parts[^1].Mount = BodyRigRules.PocketMount;
+        Assert.That(Check(rig), Is.Null);
+        Assert.That(BodyRigRules.Cost(rig, new BodyRigCosts(5, 0, 0, 0, 0)), Is.EqualTo(10));
+        rig.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Mount, Part = rig.Parts.Count - 1 });
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+        rig.Anchors.Clear();
+        rig.Parts.Add(Block("hand", BodyRigKind.Hand, 0, rig.Canvas, 0, 0, 1, 1));
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-holders"));
+
         // A segment may be given abilities as limbs are, and there are only so many.
         rig = Simple();
         for (var i = 0; i < BodyRigRules.MaxSegments; i++)
@@ -239,7 +279,7 @@ public sealed class BodyRigRulesTest
 
         rig = Simple();
         rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 0, 0, 1, 1));
-        rig.Parts[2].Abilities = (BodyRigAbility) 4;
+        rig.Parts[2].Abilities = (BodyRigAbility) 8;
         Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
 
         rig = Simple();

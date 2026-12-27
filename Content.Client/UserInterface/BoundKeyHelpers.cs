@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Robust.Client.Input;
 using Robust.Shared.Input;
 using Robust.Shared.Utility;
@@ -10,7 +10,12 @@ public static class BoundKeyHelper
     public static string ShortKeyName(BoundKeyFunction keyFunction)
     {
         // need to use shortened key names so they fit in the buttons.
-        return TryGetShortKeyName(keyFunction, out var name) ? Loc.GetString(name) : " ";
+        // WOLFGATE(Ghost) START: most names are the key itself, such as "0", which has no string to look up and logged a warning
+        if (!TryGetShortKeyName(keyFunction, out var name))
+            return " ";
+
+        return Loc.TryGetString(name, out var text) ? text : name;
+        // WOLFGATE END
     }
 
     public static bool IsBound(BoundKeyFunction keyFunction)

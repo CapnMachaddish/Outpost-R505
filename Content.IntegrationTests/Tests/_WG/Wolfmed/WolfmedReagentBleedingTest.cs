@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.Server._WG.Wolfmed.EntityEffects;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.EntityEffects.Effects;
@@ -38,7 +39,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var bloodstream = SEntMan.GetComponent<BloodstreamComponent>(body);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
@@ -77,7 +78,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
 
@@ -112,6 +113,55 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
     }
 
     /// <summary>
+    /// Cryoxadone closes what a coagulant can't, a cut artery, over many ticks. An opened abdomen only slows, as under any
+    /// drug, and an internal bleed is left as it was.
+    /// </summary>
+    [Test]
+    public async Task CryoxadoneClosesArteriesTest()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var wounds = SEntMan.System<WoundSystem>();
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
+            var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
+            var seal = SProtoMan.Index<ReagentPrototype>("Cryoxadone").Metabolisms!["Cryogenic"].Effects
+                .OfType<WolfmedSealBleeds>().Single();
+            Assert.That(seal.Conditions, Is.Not.Empty, "it must only work in the cold.");
+
+            var artery = wounds.CreateOrMergeWound(arm, "WGWolfmedArterialBleedWound", 30)!.Value;
+            var inside = wounds.CreateOrMergeWound(torso, "InternalBleedingWound", 10)!.Value;
+            var open = SEntMan.GetComponent<WoundBleedingComponent>(artery).CurrentRate;
+
+            for (var tick = 0; tick < 10; tick++)
+                seal.Effect(Args(body));
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.GetComponent<WoundBleedingComponent>(artery).CurrentRate, Is.InRange(0.1f, open - 0.5f),
+                    "ten seconds slow an artery and don't stop it.");
+                Assert.That(SEntMan.GetComponent<WoundComponent>(inside).Severity, Is.EqualTo(FixedPoint2.New(10)));
+            });
+
+            for (var tick = 0; tick < 200; tick++)
+                seal.Effect(Args(body));
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<WoundBleedingComponent>(artery), Is.False, "the artery never closed.");
+                Assert.That(SEntMan.GetComponent<WoundComponent>(inside).Severity, Is.EqualTo(FixedPoint2.New(10)),
+                    "an internal bleed is surgery's to close.");
+            });
+
+            var abdomen = wounds.CreateOrMergeWound(torso, "WGWolfmedEviscerationWound", 40)!.Value;
+            for (var tick = 0; tick < 400; tick++)
+                seal.Effect(Args(body));
+            Assert.That(SEntMan.GetComponent<WoundBleedingComponent>(abdomen).CurrentRate, Is.GreaterThan(0f),
+                "an opened abdomen is the table's to close.");
+        });
+    }
+
+    /// <summary>
     /// A coagulant never undoes a treatment: a dressed cut that it finishes keeps its dressing (the vanilla projection
     /// would have stripped it and doubled the rate), and a tourniqueted limb's wounds stay clamped at full severity.
     /// </summary>
@@ -124,7 +174,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var leg = Part(body, BodyPartType.Leg, BodyPartSymmetry.Left);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
@@ -180,7 +230,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ketorolac = Effect<ModifyBleedAmount>("Ketorolac");
             Assert.That(ketorolac.Amount, Is.GreaterThan(0f));
 
@@ -199,7 +249,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
             });
 
             // A mouse is no wound host: the upstream bloodstream write, unchanged.
-            var mouse = SEntMan.SpawnEntity("MobMouse", map.GridCoords);
+            var mouse = SEntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
             Assert.That(SEntMan.HasComponent<WoundHostComponent>(mouse), Is.False);
             var blood = SEntMan.GetComponent<BloodstreamComponent>(mouse);
             Assert.That(SEntMan.System<BloodstreamSystem>().TryModifyBleedAmount(mouse, 5f, blood));

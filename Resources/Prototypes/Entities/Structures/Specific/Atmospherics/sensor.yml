@@ -2,6 +2,10 @@
   id: AirSensorBase
   abstract: true
   components:
+    # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+    - type: ShipRepairable
+      repairTime: 1
+      repairCost: 2
     - type: DeviceNetwork
       deviceNetId: AtmosDevices
       receiveFrequencyId: AtmosMonitor

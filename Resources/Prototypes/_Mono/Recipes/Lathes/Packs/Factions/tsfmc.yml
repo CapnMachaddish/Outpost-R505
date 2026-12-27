@@ -4,6 +4,7 @@
   - ClothingOuterHardsuitM82cTsf
   - ClothingOuterHardsuitM82bTsf
   - ClothingOuterHardsuitM86Tsf
+  - WGClothingOuterHardsuitM91uFlightsuitTsf # WOLFGATE(ArmorBalance): Added recipe for the TSFMC flightsuit, to mirror the PDV cv53. This is not craftable by default, but can be added to a lathe via research.
   - ClothingOuterHardsuitM92XTsf
   - ClothingEyesNightVisionGoggles
 # - ClothingUniformTsfmcMoppTsf

@@ -1,0 +1,14 @@
+# Takes Redshirt's place, which Wolfmed left with nothing to do: a drawback, so it refunds points.
+- type: trait
+  id: WGFaintOfHeart
+  name: trait-wg-faint-of-heart-name
+  description: trait-wg-faint-of-heart-desc
+  category: Physical
+  cost: -3
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  components:
+  - type: WolfmedFaintHeart

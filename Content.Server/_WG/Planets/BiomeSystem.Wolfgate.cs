@@ -77,6 +77,12 @@ public sealed partial class BiomeSystem
         return held;
     }
 
+    /// <summary>Whether a layer's chunk is held against the planet unloader.</summary>
+    public bool WgIsHeld(EntityUid layer, Vector2i chunkOrigin)
+    {
+        return _wgLayers.TryGetValue(layer, out var unload) && unload.Held.Contains(chunkOrigin);
+    }
+
     /// <summary>Lets the unloader have chunks held by <see cref="WgHoldArea"/> again, without unloading them now.</summary>
     public void WgReleaseChunks(EntityUid layer, IEnumerable<Vector2i> chunks)
     {

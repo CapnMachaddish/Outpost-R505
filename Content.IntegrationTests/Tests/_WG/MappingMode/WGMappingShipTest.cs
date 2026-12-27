@@ -122,10 +122,10 @@ public sealed class WGMappingShipTest
             mapSys.SetTiles(grid, grid.Comp, cells);
             for (var x = 0; x < 3; x++)
             {
-                entMan.SpawnEntity(Wall, new EntityCoordinates(grid, x + 0.5f, 0.5f));
+                entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, x + 0.5f, 0.5f));
             }
 
-            entMan.SpawnEntity(Ame, new EntityCoordinates(grid, 4.5f, 2.5f));
+            entMan.SpawnAttachedTo(Ame, new EntityCoordinates(grid, 4.5f, 2.5f));
 
             RaiseAs(entMan, a, new WGMappingSaveRequest(string.Empty));
             var versions = Versions(res, a.UserId, MapName);

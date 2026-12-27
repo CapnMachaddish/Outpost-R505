@@ -4,5 +4,11 @@
     <BoxContainer Orientation="Vertical" SeparationOverride="4" MinWidth="150">
         <Label Name="CurrentTextLabel" Text="{Loc 'hand-labeler-current-text-label'}" />
         <LineEdit Name="LabelLineEdit" />
+        <!-- WOLFGATE(SavedLabels) START: saves labels and lists the saved ones -->
+        <BoxContainer Name="SaveRow" Orientation="Vertical" SeparationOverride="4" Visible="False">
+            <Button Name="SaveLabelButton" Text="{Loc 'wg-saved-labels-save'}" ToolTip="{Loc 'wg-saved-labels-save-tooltip'}" />
+            <BoxContainer Name="SavedLabels" Orientation="Vertical" SeparationOverride="2" />
+        </BoxContainer>
+        <!-- WOLFGATE END -->
     </BoxContainer>
 </DefaultWindow>

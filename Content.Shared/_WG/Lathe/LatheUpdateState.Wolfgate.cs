@@ -1,4 +1,5 @@
 using Content.Shared._WG.Lathe;
+using Content.Shared.Materials;
 using Content.Shared.Research.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -10,6 +11,13 @@ public sealed partial class LatheUpdateState
     /// Recipes whose next item can start now.
     /// </summary>
     public HashSet<ProtoId<LatheRecipePrototype>> ReadyRecipes = new();
+
+    /// <summary>
+    /// Materials the lathe's station keeps for its faction, and the recipes they can pay for.
+    /// </summary>
+    public Dictionary<ProtoId<MaterialPrototype>, int> FactionStock = new();
+
+    public HashSet<ProtoId<LatheRecipePrototype>> FactionStockRecipes = new();
 
     /// <summary>
     /// What each queued batch still needs, by batch index.

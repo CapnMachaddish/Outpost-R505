@@ -1,7 +1,8 @@
 # FUCs->FMCs, value 5x normal frontier value
 
 - type: entity
-  name: Federation Military Credit # Mono - Renamed from FUCs
+  # WOLFGATE: the UN fleet's credit; the faction rewrite never calls the TSF the Federation
+  name: UN Military Credit # Mono - Renamed from FUCs
   parent: BaseItem
   id: FederationMilitaryCredit # Mono - Renamed from FUCs
   suffix: 100 FMC # Mono
@@ -23,6 +24,9 @@
   - type: Currency
     price:
       FederationMilitaryCredit: 1
+  - type: Tag # WOLFGATE(Currency): faction money goes in wallets
+    tags:
+    - WGFactionCurrency
 
 - type: entity
   parent: FederationMilitaryCredit

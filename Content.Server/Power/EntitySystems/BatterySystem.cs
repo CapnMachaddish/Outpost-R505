@@ -111,11 +111,13 @@ namespace Content.Server.Power.EntitySystems
 
                 if (comp.AutoRechargePause)
                 {
-                    if (comp.NextAutoRecharge > Timing.CurTime)
+                    // WOLFGATE(SafetyDepositBox): a stored item keeps the clock of the round it was saved in, so a wait longer than its own pause is stale
+                    var wait = comp.NextAutoRecharge - Timing.CurTime;
+                    if (wait > TimeSpan.Zero && wait <= TimeSpan.FromSeconds(comp.AutoRechargePauseTime))
                         continue;
                 }
 
-                TrySetCharge(uid, batt.CurrentCharge + comp.AutoRechargeRate * _updateInterval, batt); // Frontier: Upstream - #28984
+                TrySetCharge(uid, batt.CurrentCharge + WgFillAmount(uid, comp.AutoRechargeRate * _updateInterval), batt); // Frontier: Upstream - #28984, WOLFGATE(RaceIpc): an IPC's Morpheus legs slow the cell in it
             }
         }
 
@@ -222,7 +224,9 @@ namespace Content.Server.Power.EntitySystems
             if (value < 0)
                 value = batteryself.AutoRechargePauseTime;
 
-            if (Timing.CurTime + TimeSpan.FromSeconds(value) <= batteryself.NextAutoRecharge)
+            // WOLFGATE(SafetyDepositBox): a wait longer than the item's own pause is from an old round's clock, so it is replaced
+            var wait = batteryself.NextAutoRecharge - Timing.CurTime;
+            if (wait >= TimeSpan.FromSeconds(value) && wait <= TimeSpan.FromSeconds(batteryself.AutoRechargePauseTime))
                 return;
 
             SetChargeCooldown(uid, batteryself.AutoRechargePauseTime, batteryself);

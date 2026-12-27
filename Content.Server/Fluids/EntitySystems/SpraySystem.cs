@@ -27,6 +27,7 @@ public sealed partial class SpraySystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private Content.Server._WG.Liquids.WGSplashSystem _wgSplash = default!; // WOLFGATE(Liquids)
     [Dependency] private VaporSystem _vapor = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -35,7 +36,11 @@ public sealed partial class SpraySystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<SprayComponent, AfterInteractEvent>(OnAfterInteract);
+        // WOLFGATE(Liquids) START: a bottle must spray before it can be treated as a drink
+        // SubscribeLocalEvent<SprayComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<SprayComponent, AfterInteractEvent>(OnAfterInteract,
+            before: [typeof(Content.Server.Nutrition.EntitySystems.DrinkSystem)]);
+        // WOLFGATE END
         SubscribeLocalEvent<SprayComponent, UserActivateInWorldEvent>(OnActivateInWorld);
     }
 
@@ -59,6 +64,10 @@ public sealed partial class SpraySystem : EntitySystem
         args.Handled = true;
 
         var clickPos = _transform.ToMapCoordinates(args.ClickLocation);
+        // WOLFGATE(Liquids) START: clicks on the user's sprite can be offset from their origin
+        if (args.Target == args.User && args.CanReach && _wgSplash.IsBottle(entity))
+            clickPos = _transform.GetMapCoordinates(args.User);
+        // WOLFGATE END
 
         Spray(entity, args.User, clickPos);
     }
@@ -90,6 +99,16 @@ public sealed partial class SpraySystem : EntitySystem
         var clickMapPos = mapcoord;
 
         var diffPos = clickMapPos.Position - userMapPos.Position;
+        // WOLFGATE(Liquids) START: a direct spray shares attempt, volume and cooldown checks with a fan
+        if (mapcoord.MapId == userMapPos.MapId && diffPos == Vector2.Zero && _wgSplash.IsBottle(entity))
+        {
+            _wgSplash.Contact(user, user, _solutionContainer.SplitSolution(soln.Value, entity.Comp.TransferAmount));
+            _audio.PlayPvs(entity.Comp.SpraySound, entity, entity.Comp.SpraySound.Params.WithVariation(0.125f));
+            if (useDelay != null)
+                _useDelay.TryResetDelay((entity, useDelay));
+            return;
+        }
+        // WOLFGATE END
         if (diffPos == Vector2.Zero || diffPos == Vector2Helpers.NaN)
             return;
 
@@ -110,6 +129,18 @@ public sealed partial class SpraySystem : EntitySystem
         var amount = Math.Max(Math.Min((solution.Volume / entity.Comp.TransferAmount).Int(), entity.Comp.VaporAmount), 1);
         var spread = entity.Comp.VaporSpread / amount;
 
+        // WOLFGATE(Liquids) START: resolve handheld sprays on one grid and keep ballistic vapor in space
+        var pattern = entity.Comp.SprayedPrototype.Id;
+        if (pattern is "Vapor" or "BigVapor" or "ExtinguisherSpray" &&
+            _wgSplash.TryFan(user, soln.Value, entity.Comp.TransferAmount, diffPos, diffLength,
+                pattern == "Vapor" ? 0f : pattern == "BigVapor" ? 28f : entity.Comp.VaporSpread * 0.66f, true,
+                extinguisher: pattern == "ExtinguisherSpray"))
+        {
+            if (_gravity.IsWeightless(user) && TryComp<PhysicsComponent>(user, out var recoilBody))
+                _physics.ApplyLinearImpulse(user, -diffNorm * (entity.Comp.PushbackAmount * amount), body: recoilBody);
+        }
+        else
+        // WOLFGATE END
         for (var i = 0; i < amount; i++)
         {
             var rotation = new Angle(diffAngle + Angle.FromDegrees(spread * i) -

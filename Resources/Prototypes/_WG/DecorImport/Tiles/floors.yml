@@ -1058,6 +1058,7 @@
 
 - type: tile
   id: GoonFloorPoolBlue
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-blue
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_blue.png
   baseTurf: Plating
@@ -1070,6 +1071,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhite
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhite
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhite.png
   baseTurf: Plating
@@ -1082,6 +1084,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhiteNorth
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhite-north
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhite_north.png
   baseTurf: Plating
@@ -1094,6 +1097,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhiteEast
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhite-east
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhite_east.png
   baseTurf: Plating
@@ -1107,6 +1111,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhiteSouthEast
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhite-south-east
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhite_southeast.png
   baseTurf: Plating
@@ -1120,6 +1125,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhiteNorthEast
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhite-north-east
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhite_northeast.png
   baseTurf: Plating
@@ -1133,6 +1139,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhitecorner
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhitecorner
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhitecorner.png
   baseTurf: Plating
@@ -1146,6 +1153,7 @@
 
 - type: tile
   id: GoonFloorPoolLightbluewhitecornerEast
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-lightbluewhitecorner-east
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_lightbluewhitecorner_east.png
   baseTurf: Plating
@@ -1159,6 +1167,7 @@
 
 - type: tile
   id: GoonFloorPoolNoAnimate
+  wgBasinDepth: 1000
   name: tiles-wg-goon-floor-pool-no-animate
   sprite: /Textures/_WG/DecorImport/Tiles/goonstation/pool_no_animate.png
   variants: 2
@@ -1760,6 +1769,7 @@
 
 - type: tile
   id: AuroraFloorBeachWaterPool
+  wgBasinDepth: 1000
   name: tiles-wg-aurora-floor-beach-water-pool
   sprite: /Textures/_WG/DecorImport/Tiles/aurora/water_pool.png
   baseTurf: Plating
@@ -1866,6 +1876,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCorner
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner.png
   baseTurf: Plating
@@ -1878,6 +1889,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerNorth
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-north
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_north.png
   baseTurf: Plating
@@ -1890,6 +1902,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerEast
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-east
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_east.png
   baseTurf: Plating
@@ -1902,6 +1915,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerWest
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-west
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_west.png
   baseTurf: Plating
@@ -1914,6 +1928,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerSouthEast
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-south-east
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_southeast.png
   baseTurf: Plating
@@ -1926,6 +1941,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerSouthWest
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-south-west
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_southwest.png
   baseTurf: Plating
@@ -1938,6 +1954,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerNorthEast
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-north-east
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_northeast.png
   baseTurf: Plating
@@ -1950,6 +1967,7 @@
 
 - type: tile
   id: BubberFloorPoolCobbleCornerNorthWest
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-pool-cobble-corner-north-west
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/cobble_corner_northwest.png
   baseTurf: Plating
@@ -2048,6 +2066,7 @@
 
 - type: tile
   id: BubberFloorIronPoolCobble
+  wgBasinDepth: 1000
   name: tiles-wg-bubber-floor-iron-pool-cobble
   sprite: /Textures/_WG/DecorImport/Tiles/bubber/pool_cobble.png
   baseTurf: Plating
@@ -2656,6 +2675,7 @@
 
 - type: tile
   id: NovaFloorPoolCobbleWateryrock
+  wgBasinDepth: 1000
   name: tiles-wg-nova-floor-pool-cobble-wateryrock
   sprite: /Textures/_WG/DecorImport/Tiles/nova/cobble_wateryrock.png
   baseTurf: Plating
@@ -4900,6 +4920,7 @@
 
 - type: tile
   id: ParaFloorPlasteelReactorPool
+  wgBasinDepth: 1000
   name: tiles-wg-para-floor-plasteel-reactor-pool
   sprite: /Textures/_WG/DecorImport/Tiles/paradise/plasteel_reactor_pool.png
   baseTurf: Plating
@@ -4912,6 +4933,7 @@
 
 - type: tile
   id: ParaFloorPlasteelReactorPoolLadder
+  wgBasinDepth: 1000
   name: tiles-wg-para-floor-plasteel-reactor-pool-ladder
   sprite: /Textures/_WG/DecorImport/Tiles/paradise/wall_ladder.png
   baseTurf: Plating

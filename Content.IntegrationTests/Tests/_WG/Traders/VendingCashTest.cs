@@ -44,8 +44,8 @@ public sealed class VendingCashTest
         await server.WaitAssertion(() =>
         {
             var vendor = SpawnPowered(entMan, WolfgateVendor, map.GridCoords);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
-            var cash = entMan.SpawnEntity(Cash, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var cash = entMan.SpawnAttachedTo(Cash, map.GridCoords);
 
             Assert.That(entMan.TryGetComponent<CreditReceiverComponent>(vendor, out var receiver), Is.True,
                 $"{WolfgateVendor} has no cash slot; parent it to VendingMachineCredit.");
@@ -83,8 +83,8 @@ public sealed class VendingCashTest
         await server.WaitAssertion(() =>
         {
             var vendor = SpawnPowered(entMan, FreeVendor, map.GridCoords);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
-            var cash = entMan.SpawnEntity(Cash, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var cash = entMan.SpawnAttachedTo(Cash, map.GridCoords);
 
             var vend = entMan.GetComponent<VendingMachineComponent>(vendor);
             Assert.That(vend.RequiresCash, Is.False, $"{FreeVendor} charges now; pick a free machine.");
@@ -109,7 +109,7 @@ public sealed class VendingCashTest
 
     private static EntityUid SpawnPowered(IEntityManager entMan, string proto, EntityCoordinates coords)
     {
-        var uid = entMan.SpawnEntity(proto, coords);
+        var uid = entMan.SpawnAttachedTo(proto, coords);
         entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(uid, false);
         entMan.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
         return uid;

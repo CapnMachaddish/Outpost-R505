@@ -1,0 +1,244 @@
+# Vallum's earthworks. The biome grows each on the tile the trench plan lays for it (tiles.yml).
+
+- type: entity
+  parent: WallRock
+  id: WGTrenchBank
+  suffix: Vallum
+  components:
+  - type: Sprite
+    sprite: _WG/TrenchWar/trench.rsi
+    layers:
+    - state: bank
+    - map: [ "enum.EdgeLayer.South" ]
+      state: bank_south
+    - map: [ "enum.EdgeLayer.East" ]
+      state: bank_east
+    - map: [ "enum.EdgeLayer.North" ]
+      state: bank_north
+    - map: [ "enum.EdgeLayer.West" ]
+      state: bank_west
+  - type: Icon
+    sprite: _WG/TrenchWar/trench.rsi
+    state: bank
+  - type: IconSmooth
+    key: wgtrenchbank
+    mode: NoSprite
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+
+# A fire bay's sandbags: nobody walks through, anyone standing at them shoots over, and they stop most of what
+# comes the other way.
+- type: entity
+  parent: BaseStructure
+  id: WGTrenchSandbags
+  suffix: Vallum
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _WG/TrenchWar/trench.rsi
+    state: sandbags
+    drawdepth: Walls
+  - type: Icon
+    sprite: _WG/TrenchWar/trench.rsi
+    state: sandbags
+  - type: Damageable
+    damageModifierSet: Wood
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - TableLayer
+        - LowImpassable
+        - BulletImpassable
+  - type: Climbable
+  - type: BarricadeBlock
+    bidirectional: true
+    omnidirectional: true
+    passthroughdistance: 1.6
+    blocking: 75
+  - type: RequiresGrid
+
+# A belt of wire: slows whoever pushes through and tears at them.
+- type: entity
+  parent: BaseStructure
+  id: WGTrenchWire
+  suffix: Vallum
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _WG/TrenchWar/trench.rsi
+    state: wire
+    drawdepth: FloorObjects
+  - type: Icon
+    sprite: _WG/TrenchWar/trench.rsi
+    state: wire
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        hard: false
+        mask:
+        - ItemMask
+        layer:
+        - SlipLayer
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.3
+    sprintSpeedModifier: 0.3
+  - type: DamageContacts
+    damage:
+      types:
+        Slash: 3
+  - type: Damageable
+    damageModifierSet: Metallic
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: RequiresGrid
+
+# What is left of the woods.
+- type: entity
+  parent: BaseStructure
+  id: WGTrenchStakes
+  suffix: Vallum
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _WG/TrenchWar/trench.rsi
+    state: stakes
+    drawdepth: Objects
+  - type: Icon
+    sprite: _WG/TrenchWar/trench.rsi
+    state: stakes
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Damageable
+    damageModifierSet: Wood
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: RequiresGrid
+
+- type: decal
+  id: WGTrenchCraterSmall
+  tags: ["station", "planet"]
+  sprite:
+    sprite: _WG/TrenchWar/decals.rsi
+    state: crater_small
+
+- type: decal
+  id: WGTrenchCraterSmall2
+  tags: ["station", "planet"]
+  sprite:
+    sprite: _WG/TrenchWar/decals.rsi
+    state: crater_small_2
+
+- type: decal
+  id: WGTrenchCrater
+  tags: ["station", "planet"]
+  sprite:
+    sprite: _WG/TrenchWar/decals.rsi
+    state: crater
+
+- type: decal
+  id: WGTrenchCrater2
+  tags: ["station", "planet"]
+  sprite:
+    sprite: _WG/TrenchWar/decals.rsi
+    state: crater_2
+
+# The brassards the squad leaders wear. Worn by anyone else, each makes its army's soldiers take the wearer for one
+# of their own and the other army's for an enemy (WGTrenchBrassardSystem). The only way to get one is off a leader.
+- type: entity
+  parent: ClothingNeckScarfStripedBlue
+  id: WGTrenchBrassardUn
+  suffix: Vallum
+  components:
+  - type: WGTrenchBrassard
+    faction: TSFMC
+
+- type: entity
+  parent: ClothingNeckScarfStripedPurple
+  id: WGTrenchBrassardDynasty
+  suffix: Vallum
+  components:
+  - type: WGTrenchBrassard
+    faction: WGPdvNavy
+
+# A field telephone, in a dugout here and there: a survey logger held to it is paid for into the caller's account
+# (WGTrenchTelephoneSystem). The one thing that leaves Vallum is word.
+- type: entity
+  parent: BaseStructure
+  id: WGTrenchFieldTelephone
+  suffix: Vallum
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/fax_machine.rsi
+    drawdepth: SmallObjects
+    color: "#8a7f66"
+    layers:
+    - state: icon
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: WGTrenchTelephone

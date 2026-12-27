@@ -1,0 +1,8 @@
+# A Resomi asks for a seat on your shoulder.
+- type: alert
+  id: WGShoulderSeatAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/arrow-up.svg.192dpi.png
+  name: wg-resomi-seat-alert-name
+  description: wg-resomi-seat-alert-desc

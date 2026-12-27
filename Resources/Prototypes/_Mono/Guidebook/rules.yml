@@ -1,7 +1,7 @@
 - type: guideEntry
   id: MonolithRuleset
   name: guide-entry-monolith-rules
-  text: "/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.md" # WOLFGATE(Guidebook): Markdown page
   priority: -2
   ruleEntry: true
   children:
@@ -30,55 +30,56 @@
     - MonolithRuleConflictFourPortStriking
     - WGRuleConflictFiveDeclaringWar # WOLFGATE(ColdWar)
     - WGRuleConflictSixNewPlayers # WOLFGATE(Newbie)
+    - WGRuleConflictSevenXenonids # WOLFGATE(Xenonids)
 
 #MARK: Core Rules
 
 - type: guideEntry
   id: MonolithRuleCoreZeroAgeThreshold
   name: guide-entry-monolith-rule-core-zero-age-threshold
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Zero_AgeThreshold.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Zero_AgeThreshold.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreOneCommonSense
   name: guide-entry-monolith-rule-core-one-common-sense
-  text: "/ServerInfo/_Mono/Guidebook/Rules/One_CommonSense.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/One_CommonSense.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreTwoRespect
   name: guide-entry-monolith-rule-core-two-respect
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Two_Respect.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Two_Respect.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreThreeCheatingExploits
   name: guide-entry-monolith-rule-core-three-cheating-exploits
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Three_CheatingExploits.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Three_CheatingExploits.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreFourAlternativeAccounts
   name: guide-entry-monolith-rule-core-four-alternative-accounts
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Four_AlternativeAccounts.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Four_AlternativeAccounts.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreFiveLanguages
   name: guide-entry-monolith-rule-core-five-languages
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Five_Languages.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Five_Languages.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreSixAhelp
   name: guide-entry-monolith-rule-core-six-ahelp
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Six_Ahelp.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Six_Ahelp.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleCoreSevenThreatenToReport
   name: guide-entry-monolith-rule-core-seven-threaten-to-report
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Seven_ThreatenToReport.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Seven_ThreatenToReport.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 # /Core Rules
@@ -88,25 +89,25 @@
 - type: guideEntry
   id: MonolithRuleRoleplayOneBreakCharacter
   name: guide-entry-monolith-rule-roleplay-one-break-character
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/One_BreakCharacter.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/One_BreakCharacter.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplayTwoTextChat
   name: guide-entry-monolith-rule-roleplay-two-text-chat
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Two_TextChat.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Two_TextChat.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplayThreeProperGrammar
   name: guide-entry-monolith-rule-roleplay-three-proper-grammar
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Three_ProperGrammar.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Three_ProperGrammar.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplayFourCharacterActions
   name: guide-entry-monolith-rule-roleplay-four-character-actions
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Four_CharacterActions.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Four_CharacterActions.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 # WOLFGATE START: erotic roleplay rule entry removed, PR #27
@@ -120,25 +121,25 @@
 - type: guideEntry
   id: MonolithRuleRoleplaySixMetagame
   name: guide-entry-monolith-rule-roleplay-six-metagame
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Six_Metagame.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Six_Metagame.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplaySevenSafeZones
   name: guide-entry-monolith-rule-roleplay-seven-safe-zones
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Seven_SafeZones.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Seven_SafeZones.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplayEightFactionRoles
   name: guide-entry-monolith-rule-roleplay-eight-faction-roles
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Eight_FactionRoles.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Eight_FactionRoles.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleRoleplayNineCommandingRoles
   name: guide-entry-monolith-rule-conflict-nine-commanding-roles
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 
@@ -149,25 +150,25 @@
 - type: guideEntry
   id: MonolithRuleConflictOneRandomDeathmatch
   name: guide-entry-monolith-rule-conflict-one-random-deathmatch
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/One_RandomDeathmatch.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/One_RandomDeathmatch.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleConflictTwoNewLife
   name: guide-entry-monolith-rule-conflict-two-new-life
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Two_NewLife.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Two_NewLife.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleConflictThreeFairPlay
   name: guide-entry-monolith-rule-conflict-three-fair-play
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Three_FairPlay.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Three_FairPlay.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 - type: guideEntry
   id: MonolithRuleConflictFourPortStriking
   name: guide-entry-monolith-rule-conflict-four-port-striking
-  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.md" # WOLFGATE(Guidebook): Markdown page
   ruleEntry: true
 
 # /Conflict Rules

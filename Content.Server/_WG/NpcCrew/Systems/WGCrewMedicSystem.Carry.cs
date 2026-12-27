@@ -11,7 +11,7 @@ public sealed partial class WGCrewMedicSystem
 {
     [Dependency] private CarryingSystem _carrying = default!;
 
-    /// <summary>Picks the patient up, or takes hold of them to pull when that fails. True when he has them either way.</summary>
+    /// <summary>Picks the patient up, or takes hold of them to pull when that fails. True when it has them either way.</summary>
     private bool TakeHold(EntityUid mob, EntityUid patient)
     {
         if (Drags(mob, patient))

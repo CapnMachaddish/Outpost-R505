@@ -75,7 +75,7 @@ public sealed class FlightTest
             var hole = new Vector2i(2, 2);
             var river = new Vector2i(3, 3);
             map.SetTile(ground, groundGrid, hole, Tile.Empty);
-            em.SpawnEntity("WGBloodRiver", new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
+            em.SpawnAttachedTo("WGBloodRiver", new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
             var riverTile = map.GetTileRef(ground, groundGrid, river).Tile;
             var untouched = map.GetTileRef(ground, groundGrid, new Vector2i(45, 45)).Tile;
             flight.ScarSkidGround((hull, grid), skid);
@@ -144,10 +144,10 @@ public sealed class FlightTest
         {
             var matrix = server.System<SharedTransformSystem>().GetWorldMatrix(hull);
             Assert.That(zLevels.WgObstacleUnder(hull, ground), Is.False, "Bare ground refused a landing.");
-            var beside = em.SpawnEntity("WallSolid", new EntityCoordinates(ground, Vector2.Transform(new Vector2(-4.5f, 7.5f), matrix)));
+            var beside = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, Vector2.Transform(new Vector2(-4.5f, 7.5f), matrix)));
             Assert.That(zLevels.WgObstacleUnder(hull, ground), Is.False, "A wall beside the hull refused its landing.");
             em.DeleteEntity(beside);
-            em.SpawnEntity("WallSolid", new EntityCoordinates(ground, Vector2.Transform(new Vector2(4.5f, 4.5f), matrix)));
+            em.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, Vector2.Transform(new Vector2(4.5f, 4.5f), matrix)));
             Assert.That(zLevels.WgObstacleUnder(hull, ground), Is.True, "The hull would set down on a wall.");
         });
         await Teardown(pair, layers);
@@ -175,11 +175,11 @@ public sealed class FlightTest
             var transform = server.System<SharedTransformSystem>();
             transform.SetLocalRotation(hull, Angle.FromDegrees(degrees));
             var matrix = transform.GetWorldMatrix(hull);
-            near = em.SpawnEntity("WallSolid", new EntityCoordinates(ground,
+            near = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground,
                 Vector2.Transform(new Vector2(-0.5f, 7.5f), matrix)));
-            far = em.SpawnEntity("WallSolid", new EntityCoordinates(ground,
+            far = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground,
                 Vector2.Transform(new Vector2(-4.5f, 7.5f), matrix)));
-            aboard = em.SpawnEntity("WallSolid", new EntityCoordinates(hull, new Vector2(4.5f, 7.5f)));
+            aboard = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(hull, new Vector2(4.5f, 7.5f)));
             server.System<CEZLevelsSystem>().WgClearLandingObstacles(hull);
         });
         await server.WaitRunTicks(2);
@@ -296,7 +296,7 @@ public sealed class FlightTest
         {
             await server.WaitPost(() =>
             {
-                var speaker = entMan.SpawnEntity("AirAlarm", new EntityCoordinates(hull, new Vector2(7.5f, 4.5f)));
+                var speaker = entMan.SpawnAttachedTo("AirAlarm", new EntityCoordinates(hull, new Vector2(7.5f, 4.5f)));
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(speaker, speakerPower == 0);
             });
             await server.WaitRunTicks(pair.SecondsToTicks(1f));
@@ -753,8 +753,8 @@ public sealed class FlightTest
             Assert.That(thruster, Is.Not.EqualTo(EntityUid.Invalid));
             original = entMan.GetComponent<ThrusterComponent>(thruster);
             coords = entMan.GetComponent<TransformComponent>(thruster).Coordinates;
-            user = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(lander, coords.Position + Vector2.UnitX));
-            kit = entMan.SpawnEntity(Kit, new EntityCoordinates(lander, coords.Position + Vector2.UnitX));
+            user = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(lander, coords.Position + Vector2.UnitX));
+            kit = entMan.SpawnAttachedTo(Kit, new EntityCoordinates(lander, coords.Position + Vector2.UnitX));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(1f));

@@ -2,8 +2,11 @@ using System.Numerics;
 using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.CharacterSize;
+using Content.Shared._WG.Performance;
+using Content.Shared._WG.RaceOni.Feats;
+using Content.Shared._WG.RaceOni.Tripod;
 using Content.Shared._WG.Wolfmed.Wounds;
-using Content.Shared.Blocking.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -64,6 +67,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!;
+    [Dependency] private SharedCharacterSizeSystem _size = default!;
     [Dependency] private StaminaSystem _stamina = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -110,6 +114,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     /// <summary>Steps of the stamina bar a fighter's tired speed moves in, so it refreshes now and then, not every tick.</summary>
     public const int WindedSteps = 20;
+
+    /// <summary>Ticks between two looks at the stamina of a body that isn't fighting: a tenth of a second.</summary>
+    private const int IdleTicks = 3;
+
+    /// <summary>How long after its last blow, dodge or guard a body still counts as fighting.</summary>
+    private static readonly TimeSpan RecentExertion = TimeSpan.FromSeconds(5);
 
     private float _holdDrainAccumulator;
 
@@ -162,7 +172,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         if (_proto.TryIndex(tuning, out var proto))
             proto.Stats.TryGetValue(stat, out value);
 
-        // The weapon's own numbers, then anything else in hand that changes its holder's.
+        // The body's own numbers, the weapon's, then anything else in hand that changes its holder's.
+        if (weapon != user && TryComp<WGMeleeStatModifiersComponent>(user, out var body))
+            value = body.Apply(stat, value);
         if (weapon is { } swung && TryComp<WGMeleeStatModifiersComponent>(swung, out var own))
             value = own.Apply(stat, value);
         foreach (var item in _hands.EnumerateHeld(user))
@@ -172,7 +184,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         }
 
         if (stat is WGMeleeStat.GuardArc or WGMeleeStat.GuardStaminaRatio or WGMeleeStat.LightGuardShare &&
-            RaisedShield(user) is { } shield)
+            HeldShield(user) is { } shield)
         {
             value = stat == WGMeleeStat.GuardArc
                 ? value + Stat(user, shield, WGMeleeStat.ShieldGuardArc)
@@ -184,18 +196,6 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             RaiseLocalEvent(held, ref ev);
         RaiseLocalEvent(user, ref ev);
         return ev.Value;
-    }
-
-    /// <summary>A shield in hand whose block is raised: it widens and cheapens the guard while it holds you in place.</summary>
-    private EntityUid? RaisedShield(EntityUid user)
-    {
-        foreach (var item in _hands.EnumerateHeld(user))
-        {
-            if (TryComp<BlockingComponent>(item, out var blocking) && blocking.IsBlocking && blocking.User == user)
-                return item;
-        }
-
-        return null;
     }
 
     private TimeSpan Seconds(EntityUid user, EntityUid? weapon, WGMeleeStat stat)
@@ -238,6 +238,17 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         Slow(uid, status, Stat(uid, weapon, WGMeleeStat.ExposedSpeed), duration);
         Dirty(uid, status);
         LowerGuard(uid);
+    }
+
+    /// <summary>Ends a body's exposure early: it can guard again and blows no longer hit it harder.</summary>
+    public void EndExposure(EntityUid uid)
+    {
+        if (!TryComp<WGMeleeStatusComponent>(uid, out var status) || _timing.CurTime >= status.ExposedUntil)
+            return;
+
+        status.ExposedUntil = _timing.CurTime;
+        status.SlowUntil = _timing.CurTime;
+        Dirty(uid, status);
     }
 
     public void LockAttacks(EntityUid uid, TimeSpan duration)
@@ -327,8 +338,24 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             args.ReloadTimeMul *= mult;
     }
 
+    /// <summary>The last gunner checked for crowding this tick: each shot asks twice, for its spread and its rate.</summary>
+    private (EntityUid Gunner, float Range, GameTick Tick, bool Crowded) _lastCrowded;
+
     /// <summary>Whether an active combat-mode melee fighter holding a melee weapon is crowding <paramref name="gunner"/>.</summary>
     public bool IsCrowdedInMelee(EntityUid gunner, float range)
+    {
+        // A client predicts a tick more than once, from other places.
+        if (_net.IsClient)
+            return FindCrowder(gunner, range);
+
+        var tick = _timing.CurTick;
+        if (_lastCrowded.Gunner != gunner || _lastCrowded.Range != range || _lastCrowded.Tick != tick)
+            _lastCrowded = (gunner, range, tick, FindCrowder(gunner, range));
+
+        return _lastCrowded.Crowded;
+    }
+
+    private bool FindCrowder(EntityUid gunner, float range)
     {
         foreach (var other in _lookup.GetEntitiesInRange<WGMeleeCombatantComponent>(Transform(gunner).Coordinates, range))
         {
@@ -370,10 +397,11 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     public bool CanSwing(EntityUid attacker, EntityUid weapon, AttackEvent attack, bool fromInput)
     {
         if (!TryComp<WGMeleeCombatantComponent>(attacker, out var combatant))
-            return true;
+            return CanSwingOnCell(attacker, weapon, attack);
 
         combatant.Releasing = false;
         combatant.SwingStopped = false;
+        combatant.LightLanded = false;
         var now = _timing.CurTime;
 
         // An NPC holding a reflex guard keeps it up instead of swinging out of it.
@@ -392,6 +420,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                     combatant.Releasing = true;
                     combatant.ReleasedAt = now;
                     EndWindup((attacker, combatant));
+                    _breath.EndSteady(attacker);
+                    var released = new WGMeleeHeavyReleasedEvent(weapon, CurrentMode(attacker, weapon));
+                    RaiseLocalEvent(attacker, ref released);
                     if (!_gravity.IsWeightless(attacker))
                     {
                         var lunge = Stat(attacker, weapon, WGMeleeStat.HeavyLungeDistance);
@@ -403,8 +434,8 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                 }
 
                 // A second blade following up a released heavy lands as one too.
-                if (!fromInput && HasComp<ActiveMultihitComponent>(weapon) && combatant.ReleasedAt is { } released &&
-                    now - released <= FollowUpWindow)
+                if (!fromInput && HasComp<ActiveMultihitComponent>(weapon) && combatant.ReleasedAt is { } last &&
+                    now - last <= FollowUpWindow)
                     combatant.Releasing = true;
 
                 // Guns that club with their alt key swing at once.
@@ -435,7 +466,10 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     public void OnSwing(EntityUid attacker, EntityUid weapon, AttackEvent attack, int swings)
     {
         if (!TryComp<WGMeleeCombatantComponent>(attacker, out var combatant))
+        {
+            PayCellSwing(attacker, weapon, attack, swings);
             return;
+        }
 
         if (attack is LightAttackEvent light)
         {
@@ -443,8 +477,8 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (now >= combatant.LightChainResetAt)
                 combatant.LightChain = 0;
 
-            // Breaking walls and rocks is work, not a fight: it neither costs nor builds the chain.
-            if (!HitsObject(light))
+            // A blow that lands, on a body or a wall, neither costs nor builds the chain; a miss or a stopped one does.
+            if (!combatant.LightLanded)
             {
                 var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
                 if (cost > 0f)
@@ -527,12 +561,13 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         return LightCost(user, weapon) + chain * Stat(user, weapon, WGMeleeStat.LightChainCost);
     }
 
-    /// <summary>Weapon reach after the active attack mode's spacing multiplier.</summary>
+    /// <summary>Weapon reach after the swinger's size (CharacterSize) and the active attack mode's spacing multiplier.</summary>
     public float SwingRange(EntityUid user, EntityUid weapon, float baseRange)
     {
+        var range = baseRange * _size.Reach(user);
         return HasComp<WGMeleeCombatantComponent>(user)
-            ? baseRange * CurrentMode(user, weapon).RangeMultiplier
-            : baseRange;
+            ? range * CurrentMode(user, weapon).RangeMultiplier
+            : range;
     }
 
     /// <summary>Weapon heavy arc after the active attack mode's spacing multiplier.</summary>
@@ -657,11 +692,46 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     #region Update
 
+    /// <summary>
+    /// Drops the auto-defend attacker once its window has passed or it is gone. A networked reference to a deleted
+    /// entity makes every state sent for this fighter log an error.
+    /// </summary>
+    private void ForgetAutoDefendSource(EntityUid uid, WGMeleeCombatantComponent combatant, TimeSpan now)
+    {
+        if (!_net.IsServer || combatant.AutoDefendSource is not { } source ||
+            now < combatant.AutoDefendUntil && !TerminatingOrDeleted(source))
+            return;
+
+        combatant.AutoDefendSource = null;
+        Dirty(uid, combatant);
+    }
+
+    /// <summary>
+    /// Whether a fighter's tired speed is looked at every tick: always on the client, and for one that is fighting or was
+    /// lately, or whose stamina just changed. The server looks at the rest, which is nearly every body there is, every <see cref="IdleTicks"/>.
+    /// </summary>
+    private bool EveryTick(WGMeleeCombatantComponent combatant, TimeSpan now)
+    {
+        return _net.IsClient
+               || combatant.StaminaChanged
+               || combatant.Guarding
+               || combatant.WindupWeapon != null
+               || now - combatant.LastExertion < RecentExertion;
+    }
+
+    /// <summary>Has a body's tired speed looked at on the next update, as when a stun baton or a drug changes its stamina.</summary>
+    public void StaminaChanged(EntityUid uid)
+    {
+        if (TryComp<WGMeleeCombatantComponent>(uid, out var combatant))
+            combatant.StaminaChanged = true;
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        var tick = _timing.CurTick;
         var drain = false;
         if (_net.IsServer)
         {
@@ -678,7 +748,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         {
             // Set for one swing only; an attack refused after CanSwing never reaches OnSwing to clear it.
             combatant.Releasing = false;
-            UpdateWinded(uid, combatant);
+            if (EveryTick(combatant, now) || WGTickSpread.Due(uid, tick, IdleTicks))
+            {
+                combatant.StaminaChanged = false;
+                UpdateWinded(uid, combatant);
+                ForgetAutoDefendSource(uid, combatant, now);
+            }
 
             if (!combatant.Guarding && combatant.WindupWeapon == null)
             {
@@ -688,16 +763,17 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             }
 
             var ent = (uid, combatant);
-            if (!CanFight(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
+            if (!CanGuard(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
             {
                 LowerGuard(ent);
                 EndWindup(ent);
                 continue;
             }
 
-            // A windup ends at once when its weapon leaves the hand, and lapses if its blow never came.
-            if (combatant.WindupWeapon is { } winding &&
-                (HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
+            // A windup ends at once when its body goes down or its weapon leaves the hand, and lapses if its blow never
+            // came. A guard holds on the floor.
+            if (combatant.WindupWeapon is { } winding && (_standing.IsDown(uid) ||
+                HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
                 EndWindup(ent);
 
             if (_net.IsServer && combatant.WindupWeapon is { } committing && !combatant.CommitCued &&
@@ -737,8 +813,18 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     /// <summary>Whether a body is fit to fight: alive, standing, unstunned and in combat mode.</summary>
     public bool CanFight(EntityUid uid)
     {
-        return _mobState.IsAlive(uid) && !_standing.IsDown(uid) && !HasComp<StunnedComponent>(uid) &&
-               _combatMode.IsInCombatMode(uid);
+        return CanGuard(uid) && !_standing.IsDown(uid);
+    }
+
+    /// <summary>
+    /// Whether a body can guard and parry: alive, unstunned and in combat mode, standing or not, so a floored fighter
+    /// can turn blows aside and finish standing. One planted as a gun mount, or in a feat of
+    /// strength (RaceOni), can't.
+    /// </summary>
+    public bool CanGuard(EntityUid uid)
+    {
+        return _mobState.IsAlive(uid) && !HasComp<StunnedComponent>(uid) && !HasComp<WGPlantedComponent>(uid)
+               && !HasComp<WGOniFeatComponent>(uid) && _combatMode.IsInCombatMode(uid);
     }
 
     /// <summary>The melee weapon a body holds, or the body itself when it fights with its fists.</summary>

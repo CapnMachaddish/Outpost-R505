@@ -6,10 +6,16 @@ A .dmi is a PNG whose zTXt "Description" chunk lists its states. Cells are laid 
 row-major grid; each state takes dirs*frames cells, stored frame by frame with the four
 directions in S, N, E, W order, which is also the RSI direction order. The RSI folders
 are overwritten on every run.
+
+Since 2026-12-12 the five clothing RSIs hold the art project's recolourable grey layers
+(<state>-<n>-c<N>, read by the Gags module) split from this script's output. The script
+leaves an RSI folder that holds such layers alone, since its single-colour sprites would
+drop the states the prototypes name.
 """
 import json
 import math
 import os
+import re
 import struct
 import sys
 import zlib
@@ -118,6 +124,12 @@ def write_state(folder, name, st, size, first_frame_only=False, south_only=False
 
 
 def write_rsi(folder, copyright_, build):
+    existing = os.path.join(folder, "meta.json")
+    if os.path.exists(existing):
+        with open(existing, encoding="utf-8") as f:
+            if any(re.search(r"-\d+-c\d+$", s["name"]) for s in json.load(f).get("states", [])):
+                print("kept", os.path.relpath(folder), "- it holds the recolourable layers")
+                return
     os.makedirs(folder, exist_ok=True)
     states = build(folder)
     for stale in os.listdir(folder):  # a state renamed since the last run leaves no sheet behind

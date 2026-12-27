@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.BodyRig;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.RaceProtogen.Visor; // WOLFGATE(RaceProtogen)
 
 namespace Content.Client._WG.CharacterStudio;
 
@@ -133,6 +134,7 @@ public static partial class StudioBody
         var first = body.Parts.Count;
         var torso = BodyRigRules.Count(body, BodyRigKind.Torso) > 0;
         var head = BodyRigRules.Count(body, BodyRigKind.Head) > 0;
+        var visor = WGVisorParts.Find(body) >= 0; // WOLFGATE(RaceProtogen): a second visor becomes a drawing
         Renumber(loose);
         Renumber(body);
         foreach (var part in loose.Parts)
@@ -142,6 +144,7 @@ public static partial class StudioBody
             if (part.Kind == BodyRigKind.Torso && torso || part.Kind == BodyRigKind.Head && head)
                 part.Kind = BodyRigKind.None;
 
+            part.Visor &= !visor; // WOLFGATE(RaceProtogen)
             for (var f = 0; f < BodyRigRules.Facings; f++)
             {
                 part.Order[f] += first;
@@ -189,12 +192,6 @@ public static partial class StudioBody
         // A body without any parts has none to put it on yet.
         var on = limb >= 0 ? limb : Math.Min(Math.Max(0, body.Parts.FindIndex(part => part.Kind == BodyRigKind.Torso)), body.Parts.Count - 1);
 
-        var under = new List<BodyRigPart>();
-        if (on >= 0)
-            under.Add(body.Parts[on]);
-        if (marking.Legs)
-            under.AddRange(body.Parts.FindAll(part => part.Kind is BodyRigKind.Leg or BodyRigKind.Foot));
-
         var first = body.Parts.Count;
         var step = marking.Loose.Parts.Count + 1;
         var top = new int[BodyRigRules.Facings];
@@ -206,13 +203,14 @@ public static partial class StudioBody
                 part.Order[f] *= step;
             }
 
-            top[f] = under.Count > 0 ? under.Max(part => part.Order[f]) : 0;
+            top[f] = on >= 0 ? body.Parts[on].Order[f] : 0;
         }
 
         cut = false;
         foreach (var loose in marking.Loose.Parts)
         {
             var part = loose.Clone();
+            part.Visor &= WGVisorParts.Find(body) < 0; // WOLFGATE(RaceProtogen): one visor for a body
             part.Parent = on;
             part.Pixels = Shift(loose.Pixels, marking.Loose.Canvas, body.Canvas, f => by[f]);
             cut |= BodyRigRules.OpaquePixels(part) < BodyRigRules.OpaquePixels(loose);
@@ -479,10 +477,112 @@ public static partial class StudioBody
         }
     }
 
+    /// <summary>Whether a part is only a drawing on another, so that it can become part of that one's art.</summary>
+    public static bool CanMerge(BodyRigData body, int index)
+    {
+        // WOLFGATE(RaceProtogen): merging a visor would take it off the body without a word
+        return body.Parts[index] is { Kind: BodyRigKind.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Parent: >= 0, Visor: false }
+               && !body.Animations.Exists(animation => animation.Part == index);
+    }
+
+    /// <summary>Whether merging a part gives the one it is attached to the colours of now, as they take theirs from different places.</summary>
+    public static bool MergeFixesColours(BodyRigData body, int index)
+    {
+        var part = body.Parts[index];
+        var onto = body.Parts[part.Parent];
+        return part.Tint != onto.Tint || part.Tint == BodyRigTint.Custom && part.Colour != onto.Colour;
+    }
+
+    /// <summary>Whether merging a part moves it behind or in front of the body or what is worn, as it takes the other's place there.</summary>
+    public static bool MergeMovesDepth(BodyRigData body, int index)
+    {
+        var part = body.Parts[index];
+        return !part.Depth.SequenceEqual(body.Parts[part.Parent].Depth);
+    }
+
+    /// <summary>
+    /// Draws a part into the art of the one it is attached to, standing and in every frame that changes either, and takes
+    /// it away. What hung from it hangs from that one. Returns that one's index.
+    /// </summary>
+    public static int Merge(BodyRigData body, int index, Color skin, Color eyes)
+    {
+        var parent = body.Parts[index].Parent;
+        var onto = body.Parts[parent];
+        var source = body;
+        if (MergeFixesColours(body, index))
+        {
+            source = BodyRigRules.Tint(body, skin, eyes);
+            onto.Tint = BodyRigTint.None;
+        }
+
+        for (var a = 0; a < body.Animations.Count; a++)
+        {
+            for (var f = 0; f < body.Animations[a].Frames.Count; f++)
+            {
+                var frame = body.Animations[a].Frames[f];
+                if (frame.Get(index) != null || frame.Get(parent)?.Pixels != null)
+                    frame.Ensure(parent).Pixels = Together(BodyRigPose.Apply(source, source.Animations[a].Frames[f]), index, parent);
+            }
+        }
+
+        onto.Pixels = Together(source, index, parent);
+        foreach (var anchor in body.Anchors.Concat(Frames(body).SelectMany(frame => frame.Anchors)))
+        {
+            if (anchor.Part == index)
+                anchor.Part = parent;
+        }
+
+        Remove(body, index);
+        return parent > index ? parent - 1 : parent;
+    }
+
+    /// <summary>The art of two parts as one sheet, the one that draws first in a facing under the other.</summary>
+    private static byte[] Together(BodyRigData body, int a, int b)
+    {
+        var sheet = new byte[BodyRigRules.SheetBytes(body.Canvas)];
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            var parts = new List<int> { a, b };
+            parts.Sort((x, y) => (body.Parts[x].Depth[f], body.Parts[x].Order[f], x).CompareTo((body.Parts[y].Depth[f], body.Parts[y].Order[f], y)));
+            BodyRigBaker.Composite(body, parts, f, sheet);
+        }
+
+        return sheet;
+    }
+
     /// <summary>Whether a part can be attached to another: not to itself or to what hangs from it.</summary>
     public static bool CanAttach(BodyRigData body, int index, int parent)
     {
         return !BodyRigLoops.IsUnder(body, parent, index);
+    }
+
+    /// <summary>
+    /// Moves a part beside another in the list and in what draws over what: under it before its row, over it after.
+    /// Decoration goes to the other's depth for that. A limb keeps its own, which its clothing needs. Returns its new index.
+    /// </summary>
+    public static int Place(BodyRigData body, int index, int beside, bool over)
+    {
+        var part = body.Parts[index];
+        var other = body.Parts[beside];
+        Renumber(body);
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (part.Kind == BodyRigKind.None)
+                part.Depth[f] = other.Depth[f];
+
+            if (part.Depth[f] != other.Depth[f])
+                continue;
+
+            foreach (var each in body.Parts)
+            {
+                each.Order[f] *= 2;
+            }
+
+            part.Order[f] = other.Order[f] + (over ? 1 : -1);
+        }
+
+        Renumber(body);
+        return Reorder(body, index, over ? beside + 1 : beside);
     }
 
     /// <summary>Moves a part to another place in the list and returns its new index.</summary>
@@ -587,7 +687,9 @@ public static partial class StudioBody
 
         part.Kind = kind;
         if (!BodyRigRules.TakesAbilities(kind))
-            part.Abilities = BodyRigAbility.None;
+            part.Abilities &= BodyRigAbility.Wing;
+
+        part.Visor &= WGVisorParts.CanBe(part); // WOLFGATE(RaceProtogen): only a decoration is a visor
 
         DropStrayAnchors(body);
     }
@@ -778,7 +880,7 @@ public static partial class StudioBody
     public static void SetMount(BodyRigData body, int index, string type)
     {
         body.Parts[index].Mount = type;
-        if (type.Length > 0 && body.GetAnchor(BodyRigAnchorSlot.Mount, index) == null)
+        if (BodyRigRules.TakesAnchor(body.Parts[index], BodyRigAnchorSlot.Mount) && body.GetAnchor(BodyRigAnchorSlot.Mount, index) == null)
             CentreMount(body, index);
 
         DropStrayAnchors(body);
@@ -813,6 +915,9 @@ public static partial class StudioBody
     {
         if (body.GetAnchor(slot, part) is { } anchor)
             return anchor;
+
+        if (BodyRigRules.IsUnderwear(slot))
+            part = BodyRigRules.GarmentPart(body, slot);
 
         // Anatomy is moved from where it goes by itself.
         anchor = BodyRigRules.IsAnatomy(slot) ? BodyRigAnatomy.Default(body, slot) : new BodyRigAnchor { Slot = slot, Part = part };

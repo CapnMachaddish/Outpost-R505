@@ -3,9 +3,8 @@
 - type: entity
   parent: RadiationPulse
   id: WGMoyoPurgeBurst
-  name: deep-blue shimmer
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   categories: [ HideSpawnMenu ]
-  description: The air shivers with everything a Moyo just vented. Stand back.
   components:
   # The client draws the ring from these prototype values (RadiationPulse snapshots range and duration at startup and
   # none of the three is networked), so they match what the system sets: three tiles for four seconds.
@@ -18,6 +17,5 @@
 - type: entity
   parent: Smoke
   id: WGMoyoInkCloud
-  name: deep-blue haze
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   categories: [ HideSpawnMenu ]
-  description: A thick blue haze covers the area.

@@ -1,0 +1,61 @@
+# What a Diona stands up to in summer and in winter (WGSeasonSystem). In spring and autumn it is the race's own set.
+- type: damageModifierSet
+  id: WGDionaSummer
+  coefficients:
+    Blunt: 0.7
+    Slash: 0.8
+    Piercing: 0.9
+    Heat: 1.75
+    Shock: 1.2
+
+- type: damageModifierSet
+  id: WGDionaWinter
+  coefficients:
+    Blunt: 0.7
+    Slash: 0.8
+    Piercing: 0.9
+    Heat: 1.2
+    Cold: 0
+    Shock: 1.2
+
+# A tap of spring sap (WGSeasonGiftSystem).
+- type: alert
+  id: WGSapAsk
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/kit-medical.svg.192dpi.png
+  name: wg-diona-sap-ask-alert-name
+  description: wg-diona-sap-ask-alert-desc
+
+- type: entity
+  parent: BaseItem
+  id: WGPressedSap
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/aloe.rsi
+    state: cream
+    color: "#D8A038"
+  - type: Item
+    size: Tiny
+  - type: WGPressedSap
+  - type: StaticPrice
+    price: 0
+
+# Leaves an autumn Diona drops: good fertilizer, or ten minutes of fire.
+- type: entity
+  parent: BaseItem
+  id: WGLeafHeap
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/tea_plant.rsi
+    state: dried
+    color: "#D0702A"
+  - type: Item
+    size: Small
+  - type: WGLeafHeap
+  - type: WGFertilizer
+    quality: 1
+  - type: WGBonfireKindling
+    seconds: 600
+  - type: StaticPrice
+    price: 0

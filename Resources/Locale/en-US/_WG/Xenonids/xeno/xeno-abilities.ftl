@@ -21,7 +21,6 @@ rmc-xeno-psychic-radiance-message = Radiate a psychic message.
 rmc-xeno-psychic-radiance-no-targets = There are no nearby minds to radiate to.
 rmc-xeno-psychic-radiance-sent = We radiate our thoughts to {$count} nearby minds.
 rmc-xeno-psychic-give-order-message = Give an order to {$target}.
-rmc-xeno-psychic-give-order-must-watch = We must be watching a sister to give an order.
 rmc-xeno-psychic-give-order-sent = We give an order to {$target}.
 rmc-xeno-psychic-target-invalid = That mind is no longer within our reach.
 rmc-xeno-psychic-message-xeno = [color=#921992][font size=14][bold]The voice of {$queen} resonates in your head:[/bold] "{$message}"[/font][/color]
@@ -114,7 +113,7 @@ cm-xeno-fortify-cant-headbutt = We can't headbutt while fortifying!
 cm-xeno-fortify-cant-rest = We can't rest while fortifying!
 cm-xeno-fortify-cant-tail-sweep = We can't tail sweep while fortifying!
 cm-xeno-fortify-cant-toggle-crest = We can't lower our crest while fortifying!
-cm-xeno-fortify-cant-vehicle = The vehicle blocks us from foritifying
+cm-xeno-fortify-cant-vehicle = The vehicle blocks us from fortifying
 
 # Headbutt
 rmc-xeno-headbutt-too-far = We can't headbutt from this distance with our crest lowered!
@@ -184,7 +183,6 @@ rmc-xeno-rest-cant-punch = You can't punch while resting!
 rmc-xeno-rest-cant-fling = You can't fling while resting!
 rmc-xeno-rest-cant-charge = You can't charge while resting!
 rmc-xeno-rest-cant-stomp = You can't stomp while resting!
-rmc-xeno-rest-cant-gut = You can't gut while resting!
 rmc-xeno-rest-cant-screech = You can't screech while resting!
 rmc-xeno-rest-cant-secrete = You can't secrete while resting!
 rmc-xeno-rest-cant = You can't do that while resting!
@@ -193,6 +191,8 @@ rmc-xeno-rest-cant = You can't do that while resting!
 cm-xeno-toggle-crest-cant-fortify = You can't fortify while your crest is lowered!
 cm-xeno-toggle-crest-cant-rest = You can't rest while your crest is lowered!
 cm-xeno-toggle-crest-cant-tail-sweep = You can't tail sweep while your crest is lowered!
+rmc-alert-xeno-crest-lowered = Crest Lowered
+rmc-alert-xeno-crest-lowered-desc = Your armor is [color=green]increased[/color], but movement speed is [color=red]reduced[/color].
 
 # Transfer Plasma
 cm-xeno-plasma-transferred-to-other = You have transferred {$plasma} plasma to {$target}. You now have {$total}
@@ -223,6 +223,8 @@ cm-xeno-retrieve-egg-too-many-eggs = We can't carry more eggs!
 cm-xeno-retrieve-egg-stash-egg = We store the egg for safekeeping. Now holding: {$cur_eggs}/{$max_eggs}.
 cm-xeno-retrieve-egg-unstash-egg = We grab an egg from our storage. Now holding: {$cur_eggs}/{$max_eggs}.
 rmc-xeno-retrieve-egg-current = {CAPITALIZE(SUBJECT($xeno))} {CONJUGATE-BE($xeno)} holding: {$cur_eggs}/{$max_eggs} eggs.
+rmc-xeno-retrieve-egg-fill = We start filling {THE($morpher)} with our children.
+rmc-xeno-retrieve-egg-fill-finish = We slide our children out of eggs into {THE($morpher)}. Now holding: {$cur_eggs}/{$max_eggs}.
 
 # Throw Parasite
 cm-xeno-throw-parasite-no-parasites = We don't have any children stored!
@@ -234,6 +236,8 @@ rmc-xeno-throw-parasite-reserves = {CAPITALIZE(SUBJECT($xeno))} {CONJUGATE-HAVE(
    [one] role
    *[other] roles
 } available.
+rmc-xeno-throw-parasite-empty = We take children from {THE($morpher)} and carry them for safekeeping. Now sheltering: {$cur_parasites}/{$max_parasites}.
+rmc-xeno-throw-parasite-empty-on-fire = Touching {THE($morpher)} while you're on fire would burn the children in it!
 
 # Defensive Shield
 rmc-xeno-defensive-shield-end = We feel our enhanced shield end!
@@ -321,13 +325,15 @@ rmc-xeno-respawn-corpse-self = The hive has no core! We manage to emerge from ou
 rmc-xeno-respawn-corpse-others = A larva suddenly emerges from a dead husk!
 
 # Apply Salve
+ent-ActionXenoApplySalve = Apply Salve (up to 100)
+    .desc = Spend health and 2 plasma per point to heal up to 50 damage over 5 seconds. Salves stack until they cover all wounds.
 rmc-xeno-apply-salve-target-not-xeno-failure = The target cannot be healed!
 rmc-xeno-apply-salve-target-self-failure = We can't heal ourself with our own resin salve!
 rmc-xeno-apply-salve-target-hostile-failure = {$target_xeno} is hostile to our hive!
 rmc-xeno-apply-salve-target-too-far-away-failure = We can't apply our resin salve from here!
 rmc-xeno-apply-salve-target-dead-failure = {$target_xeno} is dead!
 rmc-xeno-apply-salve-target-on-fire-failure = Extinguish {$target_xeno} first or the flames will burn our resin salve away!
-rmc-xeno-apply-salve-target-full-health-failure = {$target_xeno} is already at full health!
+rmc-xeno-apply-salve-no-wounds = {$target_xeno} has no wounds that need more salve.
 
 rmc-xeno-apply-salve-self = We regurgitate our vital fluids and some plasma to create a regenerative resin salve and apply it to {$target_xeno}'s wounds. We feel weakened...
 rmc-xeno-apply-salve-target = {$healer_xeno} covers our wounds with a regenerative resin salve. We feel reinvigorated!
@@ -446,15 +452,6 @@ rmc-xeno-eviscerate-windup-small = {$xeno} begins digging in for a strike!
 # Fling
 rmc-xeno-fling-too-big = {CAPITALIZE(THE($target))} is too big for us to fling!
 
-# Gut
-rmc-gut-start-self = We plunge our claws into the body of this unfortunate host, starting to tear them in half!
-rmc-gut-start-xenos = {$user} plunges their claws into the body of this unfortunate host, starting to tear them in half!
-rmc-gut-start-marines = The Queen plunges their claws into the body of {$target}, starting to tear them in half!
-
-rmc-gut-finish-self = We tear this pathetic host in half!!
-rmc-gut-finish-xenos = {$user} tears the pathetic host in half!!
-rmc-gut-finish-marines = The Queen tears {$target} in half!!
-
 # Shed Spikes
 rmc-shed-spikes = We have shed our shards and cannot gain any more for 30 seconds!
 rmc-shed-spikes-back = We can gain shards again!
@@ -485,3 +482,7 @@ rmc-xeno-swift-steps-others = {CAPITALIZE(THE($user))} darts aside, evading {THE
 rmc-xeno-marked-critical-apply = You feel fear washing down your spine... you could be next!
 rmc-xeno-marked-critical-disappear = You calm down and get back to your senses.
 rmc-xeno-marked-critical-consumed = You've been knocked back to your senses!
+
+wg-xeno-watch-chat-link = (W)
+wg-xeno-watch-chat-link-tooltip = Watch this hive member
+wg-xeno-tail-fish = We snag a fish with our tail!

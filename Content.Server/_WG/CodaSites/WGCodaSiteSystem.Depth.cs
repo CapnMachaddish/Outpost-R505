@@ -160,7 +160,7 @@ public sealed partial class WGCodaSiteSystem
 
         Say(tender, "wg-codasite-tender-reward", ("name", Name(user)));
         // On the deck where they are, never inside the seat they are strapped to.
-        _hands.TryPickupAnyHand(user, Spawn(comp.Reward, _transform.GetMoverCoordinates(user)));
+        _hands.TryPickupAnyHand(user, SpawnAttachedTo(comp.Reward, _transform.GetMoverCoordinates(user)));
     }
 
     // The Hospice.
@@ -252,7 +252,7 @@ public sealed partial class WGCodaSiteSystem
                 if (beside.Count == 0)
                     continue;
 
-                root.Fruits.Add(Spawn(root.Fruit, _map.GridTileToLocal(grid, gridComp, _random.Pick(beside))));
+                root.Fruits.Add(SpawnAttachedTo(root.Fruit, _map.GridTileToLocal(grid, gridComp, _random.Pick(beside))));
                 break;
             }
         }

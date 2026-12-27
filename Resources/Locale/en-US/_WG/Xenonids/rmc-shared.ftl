@@ -2,7 +2,7 @@
 
 
 
-rmc-acid-gun-second-wind-spent = {CAPITALIZE(THE($target))} can't be cleared of acid; its already to damaged.
+rmc-acid-gun-second-wind-spent = {CAPITALIZE(THE($target))} can't be cleared of acid; it's already too damaged.
 
 rmc-acid-resist = You stop, drop, and roll, getting rid of the acid.
 
@@ -12,7 +12,7 @@ rmc-bloodcough = You cough up blood!
 
 rmc-dropship-firemission-warning = A DROPSHIP FIRES TOWARDS THE {$direction}
 
-rmc-dropship-firemission-warning-above = A DROPSHIP FIRES RIGHT ONTOP OF YOU!
+rmc-dropship-firemission-warning-above = A DROPSHIP FIRES RIGHT ON TOP OF YOU!
 
 rmc-emote-name-xeno-help = Call for Help
 
@@ -30,11 +30,11 @@ rmc-glob-land = A glob of acid lands with a splat and explodes into noxious fume
 
 rmc-glob-shoot-others = {$user} spits at the floor!
 
-rmc-glob-shoot-self = We spit glob of acid gas at the floor!
+rmc-glob-shoot-self = We spit a glob of acid gas at the floor!
 
 rmc-glob-start-others = {$user} prepares to spit a massive glob!
 
-rmc-glob-start-self = We begin to spit glob of acid gas!
+rmc-glob-start-self = We begin to spit a glob of acid gas!
 
 rmc-lifesteal-more-marine = {$xeno} glows as it heals even more from its injuries!
 
@@ -62,9 +62,9 @@ rmc-neuro-hearing = Your hearing fades away, you can't hear anything!
 
 rmc-neuro-limbs = You can't feel your limbs at all!
 
-rmc-neuro-numb = You body starts feeling numb, you can't feel your fingers!
+rmc-neuro-numb = Your body starts feeling numb, you can't feel your fingers!
 
-rmc-neuro-pain = A sharp pain eminates from your abdomen!
+rmc-neuro-pain = A sharp pain emanates from your abdomen!
 
 rmc-neuro-panic = You panic as numbness takes over your body!
 
@@ -95,7 +95,7 @@ rmc-ob-launch-detected = [font size=16][color=red]Orbital bombardment launch com
 
 rmc-repairable-finish-others = {$user} repairs {THE($target)}
 
-rmc-repairable-start-others = {$user} begin repairing {THE($target)}
+rmc-repairable-start-others = {$user} begins repairing {THE($target)}
 
 rmc-repairable-start-self = You begin repairing {THE($target)}
 

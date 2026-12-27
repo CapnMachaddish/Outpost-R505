@@ -42,6 +42,9 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         if (ent.Comp.Used || args.User == null)
             return;
 
+        if (WgRefusesHost(ent, args.User.Value, args.User.Value)) // WOLFGATE(Augments): flesh-only implants refuse a synthetic part, as in the creator
+            return;
+
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(
                 EntityManager,
                 ent.Owner,
@@ -83,6 +86,14 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         // Handle replacing the part
         if (ent.Comp.NewPartProto != null)
         {
+            // WOLFGATE(BioAugments) START: mutations may have changed during the procedure
+            if (WgRefusesBio(ent, args.Target.Value, args.Target.Value))
+            {
+                _audio.Stop(ent.Comp.ActiveSound);
+                return;
+            }
+            // WOLFGATE END
+
             var parent = _body.GetBodyChildrenOfType(args.Target.Value, ent.Comp.TargetBodyPart, symmetry: ent.Comp.TargetBodyPartSymmetry)
                 .FirstOrDefault()
                 .Id;
@@ -163,6 +174,14 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
             return;
         }
 
+        // WOLFGATE(Augments) START: recheck the host on the part this completion actually upgrades; another kit may have taken the first
+        if (WgRefusesHost(ent, args.Target.Value, args.User))
+        {
+            _audio.Stop(ent.Comp.ActiveSound);
+            return;
+        }
+        // WOLFGATE END
+
         var addedToPart = AddComponents(part, ent.Comp.ComponentsToPart); // if none were actually added the part is probably already upgraded
 
         if (addedToPart != null // null indicates there were no components to add in the first place, so it's fine
@@ -204,6 +223,7 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
                 addedToOnAdd = comps;
             }
         }
+        WgSyncUpgradeKeys((part, partComp)); // WOLFGATE(Augments): OnAdd isn't networked; mirror its keys for the client's surgery checks
 
         var addedToUser = AddComponents(user, addedToOnAdd);
         if (addedToUser == null)
@@ -244,8 +264,16 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
             organEffectComp.Active.TryAdd(name, data);
     }
 
-    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args) =>
+    // WOLFGATE(Augments) START: an unused one says how to use it, as clicking it straps you to it
+    // private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args) =>
+    //     args.PushMarkup(ent.Comp.Used ? Loc.GetString("gun-cartridge-spent") : Loc.GetString("gun-cartridge-unspent")); // Yes gun locale, and?
+    private void OnExamined(Entity<AutoSurgeonComponent> ent, ref ExaminedEvent args)
+    {
         args.PushMarkup(ent.Comp.Used ? Loc.GetString("gun-cartridge-spent") : Loc.GetString("gun-cartridge-unspent")); // Yes gun locale, and?
+        if (!ent.Comp.Used)
+            args.PushMarkup(Loc.GetString("wg-autosurgeon-how-to"));
+    }
+    // WOLFGATE END
 
     private ComponentRegistry? AddComponents(EntityUid ent, ComponentRegistry? comps) // Returns actually added components
     {
@@ -257,8 +285,16 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         foreach (var (name, data) in comps)
         {
             var newComp = (Component)_componentFactory.GetComponent(name);
+            // WOLFGATE(Augments) START: an implant's damage buff joins the one a trait or a drug gave
+            // if (HasComp(ent, newComp.GetType()))
+            //     continue;
             if (HasComp(ent, newComp.GetType()))
+            {
+                if (_wgDamageBuffs.Merge(ent, data.Component))
+                    result.Add(name, data);
                 continue;
+            }
+            // WOLFGATE END
 
             newComp.Owner = ent;
             object? temp = newComp;

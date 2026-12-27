@@ -68,7 +68,9 @@ namespace Content.Client.IoC
             collection.Register<CompanyManager>(); // Mono
             collection.Register<MonoCoinsManager>(); // Mono
             collection.Register<MidiFileCollectionManager>(); // WOLFGATE(Instruments): wizden#44469 MIDI file collection.
+            collection.Register<_WG.JoinSteps.LeaveManager>(); // WOLFGATE(JoinSteps): leaves through the server
             collection.Register<_WG.JoinProgress.JoinProgressManager>(); // WOLFGATE(JoinProgress): holds the server's download size
+            collection.Register<_WG.Reconnect.ReconnectManager>(); // WOLFGATE(Reconnect): plans the way back after a lost connection
             collection.Register<_WG.JoinQueue.JoinQueueManager>(); // WOLFGATE(JoinQueue): shows the queue screen when the server is full
             collection.Register<_WG.GameHub.WGGameDataManager>(); // WOLFGATE(GameHub): downloads and caches game data
             collection.Register<_WG.MameArcade.MameArcadeNetManager>(); // WOLFGATE(MameArcade): relays 2-player inputs

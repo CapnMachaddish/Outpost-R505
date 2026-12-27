@@ -1,3 +1,5 @@
+using Content.Client._WG.Liquids;
+using Content.Shared._WG.Liquids;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
@@ -23,6 +25,10 @@ public class BodyRigSpriteView : SpriteView
 
     protected override void Draw(IRenderHandle renderHandle)
     {
+        using var stain = Entity is { } item && EntMan.HasComponent<WGCoatingComponent>(item.Owner)
+            ? EntMan.System<WGCoatingVisualsSystem>().DrawIcon(item.Owner, renderHandle.DrawingHandleWorld)
+            : default;
+
         if (Entity is not { } entity || !EntMan.TrySystem(out BodyRigSystem? bodies) || !bodies.IsWorn(entity))
         {
             base.Draw(renderHandle);

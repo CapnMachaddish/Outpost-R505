@@ -1,5 +1,6 @@
 using System.Numerics;
 using Robust.Server.Player;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
@@ -15,6 +16,9 @@ public sealed partial class ShipShieldsSystem
 
     private readonly Dictionary<EntityUid, WolfgateShieldPvsEntry> _wgShieldPvs = new();
     private readonly List<EntityUid> _wgShieldPvsExpired = new();
+
+    /// <summary>Where every player is, taken once for all the shields; nullspace for one with no body.</summary>
+    private readonly List<(ICommonSession Session, MapId Map, Vector2 Position)> _wgShieldViewers = new();
     private float _wgShieldPvsAccumulator;
 
     private sealed class WolfgateShieldPvsEntry(EntityUid grid)
@@ -29,6 +33,7 @@ public sealed partial class ShipShieldsSystem
     {
         var entry = new WolfgateShieldPvsEntry(grid);
         _wgShieldPvs[entity] = entry;
+        FindWolfgateShieldViewers();
         RefreshWolfgateShieldPvs(entity, entry);
     }
 
@@ -40,6 +45,10 @@ public sealed partial class ShipShieldsSystem
             return;
         _wgShieldPvsAccumulator = 0f;
 
+        if (_wgShieldPvs.Count == 0)
+            return;
+
+        FindWolfgateShieldViewers();
         _wgShieldPvsExpired.Clear();
         foreach (var (entity, entry) in _wgShieldPvs)
         {
@@ -51,6 +60,18 @@ public sealed partial class ShipShieldsSystem
 
         foreach (var entity in _wgShieldPvsExpired)
             _wgShieldPvs.Remove(entity);
+    }
+
+    private void FindWolfgateShieldViewers()
+    {
+        _wgShieldViewers.Clear();
+        foreach (var session in _wgShieldPlayers.Sessions)
+        {
+            if (session.AttachedEntity is { } attached && TryComp(attached, out TransformComponent? viewer) && viewer.MapUid != null)
+                _wgShieldViewers.Add((session, viewer.MapID, _transformSystem.GetWorldPosition(viewer)));
+            else
+                _wgShieldViewers.Add((session, MapId.Nullspace, Vector2.Zero));
+        }
     }
 
     private void RefreshWolfgateShieldPvs(EntityUid entity, WolfgateShieldPvsEntry entry)
@@ -70,21 +91,14 @@ public sealed partial class ShipShieldsSystem
 
         var origin = _transformSystem.GetWorldPosition(xform);
         var rangeSq = entry.Radius * entry.Radius;
-        foreach (var session in _wgShieldPlayers.Sessions)
+        foreach (var (session, map, position) in _wgShieldViewers)
         {
-            var near = false;
-            if (session.AttachedEntity is { } attached && TryComp(attached, out TransformComponent? viewer) &&
-                viewer.MapID == xform.MapID)
-            {
-                near = (_transformSystem.GetWorldPosition(viewer) - origin).LengthSquared() <= rangeSq;
-            }
-
-            if (near)
+            if (map == xform.MapID && (position - origin).LengthSquared() <= rangeSq)
             {
                 if (entry.Sessions.Add(session))
                     _pvsSys.AddSessionOverride(entity, session);
             }
-            else if (entry.Sessions.Remove(session))
+            else if (entry.Sessions.Count > 0 && entry.Sessions.Remove(session))
             {
                 _pvsSys.RemoveSessionOverride(entity, session);
             }

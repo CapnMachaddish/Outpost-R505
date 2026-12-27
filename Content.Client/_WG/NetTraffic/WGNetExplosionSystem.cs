@@ -13,7 +13,7 @@ namespace Content.Client._WG.NetTraffic;
 /// Builds the overlay entity for an explosion the server sent as a message, steps it out one iteration a tick as the
 /// server would, and plays the sound this player hears.
 /// </summary>
-public sealed class WGNetExplosionSystem : EntitySystem
+public sealed partial class WGNetExplosionSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private AppearanceSystem _appearance = default!;
@@ -22,7 +22,7 @@ public sealed class WGNetExplosionSystem : EntitySystem
     private readonly List<Blast> _blasts = new();
 
     /// <summary>How many explosion overlays are showing.</summary>
-    public int Count => _blasts.Count;
+    public new int Count => _blasts.Count;
 
     private sealed class Blast
     {

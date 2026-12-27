@@ -146,7 +146,8 @@ public sealed partial class BodyRigSystem
                 StandUnfitted((uid, body), limbs, fallen);
         }
 
-        GiveUpShape(uid);
+        if (!TerminatingOrDeleted(uid))
+            _sizes.Fit(uid, null);
         RemComp<BodyRigLimbsComponent>(uid);
         RemComp<BodyRigWoundsComponent>(uid);
         RemComp<WGLimbPlacesComponent>(uid);
@@ -311,7 +312,8 @@ public sealed partial class BodyRigSystem
     /// <summary>Records the abilities the custom body gives a limb beyond its kind's.</summary>
     private void GiveAbilities(Entity<BodyRigLimbsComponent> ent, EntityUid limb, int index, BodyRigData rig)
     {
-        var given = rig.Parts[index].Abilities & ~BodyRigRules.Innate(rig.Parts[index].Kind);
+        // A wing does nothing by itself; the flight muscles look for it.
+        var given = rig.Parts[index].Abilities & ~BodyRigRules.Innate(rig.Parts[index].Kind) & ~BodyRigAbility.Wing;
         if (given == BodyRigAbility.None)
             return;
 
@@ -404,7 +406,7 @@ public sealed partial class BodyRigSystem
                 RemoveQuietly(limb);
             }
 
-            var added = Spawn(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
+            var added = SpawnAttachedTo(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
             var comp = Comp<BodyPartComponent>(added);
             comp.Symmetry = side;
             // A tail or segment of a body without bones, such as a slime's, has none either.

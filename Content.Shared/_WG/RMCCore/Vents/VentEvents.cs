@@ -9,4 +9,11 @@ public sealed partial class VentEnterDoafterEvent : SimpleDoAfterEvent;
 [Serializable, NetSerializable]
 public sealed partial class VentExitDoafterEvent : SimpleDoAfterEvent;
 
-public sealed partial class VentEnterAttemptEvent : CancellableEntityEventArgs;
+public sealed partial class VentEnterAttemptEvent : EntityEventArgs, ICancellableEvent
+{
+    /// <inheritdoc/>
+    public bool Cancelled { get; set; }
+
+    /// <summary>Cancels the event.</summary>
+    public void Cancel() => Cancelled = true;
+}

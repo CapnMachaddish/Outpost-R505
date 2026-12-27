@@ -50,6 +50,7 @@
   - PDVCombatGloves
   - TsfmcNitrileGloves
   - TsfmcLatexGloves
+  - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - PDVCombatGloves
 
@@ -71,6 +72,7 @@
   loadouts:
   - WGPdvJarrahMedSecHud
   - WGPdvJarrahMedicalHud
+  - WGLoadoutGlassesMedicalPrescription
   fallbacks:
   - WGPdvJarrahMedSecHud
 

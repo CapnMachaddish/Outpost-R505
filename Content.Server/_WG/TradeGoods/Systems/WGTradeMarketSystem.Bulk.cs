@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._WG.TradeGoods;
 using Content.Shared.VendingMachines;
 using Robust.Shared.Prototypes;
@@ -34,10 +35,17 @@ public sealed partial class WGTradeMarketSystem
         return ForSale(grid, good);
     }
 
+    /// <summary>Crates of contraband one bulk order may take at a station, or 0 for a good sold from its shelf.</summary>
+    public int OrderLimit(EntityUid grid, string good)
+    {
+        var profile = Profile(grid);
+        return profile.ContrabandGoods.Contains(good) ? profile.ContrabandOrderLimit : 0;
+    }
+
     /// <summary>
     /// Prices a cart at one vendor. Each line is charged crate by crate at the level the shelf would stand at before
-    /// that crate left it, never below the vendor's live single-crate price. Null when the vendor doesn't stock a good
-    /// or the shelf can't fill a line.
+    /// that crate left it, never below the vendor's live single-crate price. Contraband has no shelf: it costs its fixed
+    /// price, up to the profile's limit an order. Null when the vendor doesn't stock a good or can't fill a line.
     /// </summary>
     public WGTradeBulkQuote? CartQuote(EntityUid vendor, IReadOnlyList<WGTradeBulkLine> cart)
     {
@@ -51,11 +59,27 @@ public sealed partial class WGTradeMarketSystem
         var quote = new WGTradeBulkQuote();
         var left = new Dictionary<string, int>(cart.Count);
         var shelf = new Dictionary<string, float>(cart.Count);
+        var contraband = 0;
 
         foreach (var line in cart)
         {
+            if (profile.ContrabandGoods.Contains(line.Good))
+            {
+                if (line.Quantity <= 0
+                    || (contraband += line.Quantity) > profile.ContrabandOrderLimit
+                    || !machine.Inventory.ContainsKey(line.Good)
+                    || BuyQuote(vendor, line.Good) is not { } fixedPrice)
+                    return null;
+
+                var cost = fixedPrice.Amount * line.Quantity;
+                quote.Lines.Add(new WGTradeBulkLineQuote(line.Good, line.Quantity, fixedPrice.Amount, fixedPrice.Amount, cost,
+                    Enumerable.Repeat(fixedPrice.Amount, line.Quantity).ToList()));
+                quote.Crates += line.Quantity;
+                quote.Total += cost;
+                continue;
+            }
+
             if (line.Quantity <= 0
-                || profile.ContrabandGoods.Contains(line.Good)
                 || !HasLimitedStock(line.Good)
                 || !machine.Inventory.ContainsKey(line.Good)
                 || !_proto.TryIndex<EntityPrototype>(line.Good, out var proto)
@@ -106,9 +130,12 @@ public sealed partial class WGTradeMarketSystem
         return quote;
     }
 
-    /// <summary>Takes whole crates off a station's shelf for a paid order, or false if the shelf can't fill it.</summary>
+    /// <summary>Takes whole crates off a station's shelf for a paid order, or false if the shelf can't fill it. Contraband has no shelf.</summary>
     public bool TryTakeStock(EntityUid grid, string good, int quantity)
     {
+        if (OrderLimit(grid, good) is > 0 and var limit)
+            return quantity > 0 && quantity <= limit;
+
         if (quantity <= 0 || quantity > AvailableStock(grid, good))
             return false;
 
@@ -119,7 +146,7 @@ public sealed partial class WGTradeMarketSystem
     /// <summary>Puts whole crates back on a station's shelf when an order is refunded.</summary>
     public void ReturnStock(EntityUid grid, string good, int quantity)
     {
-        if (quantity > 0)
+        if (quantity > 0 && OrderLimit(grid, good) == 0)
             AddStock(grid, good, quantity);
     }
 

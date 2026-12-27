@@ -13,9 +13,8 @@ public static class WGCompanyJoinActions
     {
         if (state == null)
             return null;
-        // A player has one character per company, so another character's company can't be joined.
-        if (state.Characters.Any(character => character.CompanyId == company.Id))
-            return new Label { Text = Loc.GetString("wg-company-same-player"), FontColorOverride = Color.FromHex("#C8C8C8") };
+        if (state.Characters.Count(character => character.CompanyId == company.Id) >= WGCompanyPolicy.MaximumCharactersPerPlayer)
+            return new Label { Text = Loc.GetString("wg-company-same-player", ("max", WGCompanyPolicy.MaximumCharactersPerPlayer)), FontColorOverride = Color.FromHex("#C8C8C8") };
         if (state.Own != null || state.CharacterName == null)
             return null;
         var actions = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6, HorizontalExpand = true };

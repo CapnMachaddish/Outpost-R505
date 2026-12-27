@@ -83,7 +83,7 @@ public sealed class WildSlimesTest
 
                 foreach (var extractId in Extracts)
                 {
-                    Assert.That(protos.Index<EntityPrototype>(extractId).TryGetComponent<ReactiveComponent>(out var reactive, factory), Is.True);
+                    Assert.That(protos.Index<EntityPrototype>(extractId).TryComp<ReactiveComponent>(out var reactive, factory), Is.True);
                     Assert.That(reactive!.Reactions, Is.Not.Null.And.Count.EqualTo(3), $"{extractId} reacts to plasma, water and blood.");
                     foreach (var reaction in reactive.Reactions!)
                     {
@@ -272,7 +272,7 @@ public sealed class WildSlimesTest
             }
 
             var coords = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
-            human = entMan.SpawnEntity("MobHuman", coords);
+            human = entMan.SpawnAttachedTo("MobHuman", coords);
             adult = xeno.SpawnSlimeAt(new EntityCoordinates(map.Grid, 1.5f, 0.5f), habitat.AdultPrototype, habitat.Breed)!.Value;
             baby = xeno.SpawnSlimeAt(new EntityCoordinates(map.Grid, -0.5f, 0.5f), habitat.BabyPrototype, habitat.Breed)!.Value;
             caught = xeno.SpawnSlimeAt(new EntityCoordinates(map.Grid, 0.5f, 1.5f), habitat.BabyPrototype, habitat.Breed)!.Value;
@@ -310,7 +310,7 @@ public sealed class WildSlimesTest
 
             // Tame the adult and catch the baby in a container.
             entMan.GetComponent<SlimeComponent>(adult).Tamer = human;
-            var holder = entMan.SpawnEntity(null, new EntityCoordinates(map.Grid, 3.5f, 3.5f));
+            var holder = entMan.SpawnAttachedTo(null, new EntityCoordinates(map.Grid, 3.5f, 3.5f));
             var containers = entMan.System<SharedContainerSystem>();
             var box = containers.EnsureContainer<Container>(holder, "wild-slime-test");
             Assert.That(containers.Insert(caught, box), Is.True);

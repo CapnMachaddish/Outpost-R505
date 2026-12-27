@@ -52,7 +52,7 @@ public sealed class AugmentSpeciesTest
                 if (choices.Count == 0)
                     continue;
 
-                var mob = entities.SpawnEntity(species.Prototype, map.GridCoords);
+                var mob = entities.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 var before = entities.GetComponent<DamageableComponent>(mob).TotalDamage;
                 var profile = HumanoidCharacterProfile.DefaultWithSpecies(species.ID).WithAugments(choices);
                 Assert.DoesNotThrow(() => humanoids.LoadProfile(mob, profile), species.ID);

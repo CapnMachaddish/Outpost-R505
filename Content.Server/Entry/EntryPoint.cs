@@ -113,6 +113,7 @@ namespace Content.Server.Entry
                 IoCManager.Resolve<IServerConsentManager>().Initialize(); // WOLFGATE(Genitals): consent system
                 IoCManager.Resolve<INodeGroupFactory>().Initialize();
                 IoCManager.Resolve<ContentNetworkResourceManager>().Initialize();
+                IoCManager.Resolve<_WG.JoinSteps.JoinStepsManager>().Initialize(); // WOLFGATE(JoinSteps): after the connection manager, whose verdict it counts
                 IoCManager.Resolve<_WG.JoinProgress.JoinProgressManager>().Initialize(); // WOLFGATE(JoinProgress): tells joining clients their download size
                 IoCManager.Resolve<_WG.JoinQueue.JoinQueueManager>().Initialize(); // WOLFGATE(JoinQueue): holds players a full server has no slot for
                 IoCManager.Resolve<GhostKickManager>().Initialize();

@@ -140,7 +140,7 @@
   - type: Stomach
   - type: Metabolizer
     maxReagents: 3
-    metabolizerTypes: [ Animal ] # [ Goblin ]
+    metabolizerTypes: [ Animal, Goblin ] # WOLFGATE(Species): both, so raw meat still feeds one and scraps do not poison it
     removeEmpty: true
     groups:
     - id: Food

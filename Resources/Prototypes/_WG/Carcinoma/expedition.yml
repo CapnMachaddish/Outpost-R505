@@ -1,0 +1,97 @@
+- type: entity
+  id: WGConductorGanglion
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Polaris/surgery.rsi
+    state: plasma
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 6000
+  - type: SolutionContainerManager
+    solutions:
+      specimen:
+        maxVol: 10
+        reagents:
+        - ReagentId: Puncturase
+          Quantity: 10
+  - type: Extractable
+    grindableSolutionName: specimen
+
+- type: entity
+  id: WGBroodmotherSac
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Virgo/egg.rsi
+    state: egg_slimeglob
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 9000
+  - type: SolutionContainerManager
+    solutions:
+      specimen:
+        maxVol: 10
+        reagents:
+        - ReagentId: Omnizine
+          Quantity: 10
+  - type: Extractable
+    grindableSolutionName: specimen
+
+- type: entity
+  id: WGAvatarCrest
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Sojourn/tahca_antler.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 30000
+
+# The first draw posts these orders. The board never rolls them without an expedition.
+- type: wgContract
+  id: WGContractHeartSpecimens
+  contractor: WGContractorAnomalousLab
+  category: Science
+  tier: 3
+  title: wg-heart-order-specimens
+  briefing: wg-heart-order-specimens-brief
+  reward: 100000, 100000
+  minutes: 75
+  weight: 0
+  crewBonus: 0.25
+  objective: !type:WGContractSupply
+    premium: 0
+    goods:
+    - entity: WGConductorGanglion
+      exact: true
+      solution: specimen
+      reagents:
+        Puncturase: 10
+    - entity: WGBroodmotherSac
+      exact: true
+      solution: specimen
+      reagents:
+        Omnizine: 10
+
+- type: wgContract
+  id: WGContractAvatarCrest
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-heart-order-crest
+  briefing: wg-heart-order-crest-brief
+  reward: 180000, 180000
+  minutes: 90
+  weight: 0
+  minCrew: 2
+  crewBonus: 0.25
+  objective: !type:WGContractSupply
+    premium: 0
+    goods:
+    - entity: WGAvatarCrest
+      exact: true

@@ -2,13 +2,16 @@ using System.Linq;
 using Content.Server.Construction;
 using Content.Server.Destructible;
 using Content.Server.Destructible.Thresholds.Triggers;
+using Content.Server.NPC.Pathfinding;
 using Content.Shared._WG.Barricades;
 
 namespace Content.Server._WG.Barricades;
 
 /// <summary>Keeps the wire through construction changes and raises the destruction threshold while wired.</summary>
-public sealed class BarbedSystem : SharedBarbedSystem
+public sealed partial class BarbedSystem : SharedBarbedSystem
 {
+    [Dependency] private PathfindingSystem _pathfinding = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -24,6 +27,9 @@ public sealed class BarbedSystem : SharedBarbedSystem
 
     private void OnBarbedStateChanged(Entity<BarbedComponent> ent, ref BarbedStateChangedEvent args)
     {
+        // Wire decides whether NPCs can plan a way over it.
+        _pathfinding.WgReread(ent);
+
         if (BarricadeHealth.GetLastDamageTrigger(EntityManager, ent) is not { } trigger)
             return;
 

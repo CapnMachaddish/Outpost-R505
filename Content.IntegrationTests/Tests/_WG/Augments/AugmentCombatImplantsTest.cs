@@ -101,8 +101,8 @@ public sealed class AugmentCombatImplantsTest
             }));
 
             // A saved profile has been through the same validation.
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(cyber).WithAugmentImplants(fitted));
             shieldHand = Part(BodyPartType.Hand, BodyPartSymmetry.Left);
@@ -182,7 +182,7 @@ public sealed class AugmentCombatImplantsTest
             var shield = entities.GetComponent<WGHandShieldComponent>(shieldHand);
             Assert.That(entities.GetComponent<WGHandShieldUserComponent>(mob).Part, Is.EqualTo(shieldHand));
 
-            // Up, it leaves only a sidearm to shoot with, as a held shield does.
+            // Up, it leaves only a one-handed gun to shoot with, as a held shield does.
             bool Refused(EntityUid gun)
             {
                 var ev = new ShotAttemptedEvent { User = mob, Used = (gun, entities.GetComponent<GunComponent>(gun)) };
@@ -194,10 +194,10 @@ public sealed class AugmentCombatImplantsTest
             Toggle(entities.GetComponent<WGArmLaserComponent>(Part(BodyPartType.Arm, BodyPartSymmetry.Right)).ActionEntity);
             foreach (var (gunProto, refused) in new[]
                      {
-                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", true), ("WeaponRifleAk", true),
+                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", false), ("WeaponRifleAk", true),
                      })
             {
-                var gun = entities.SpawnEntity(gunProto, map.GridCoords);
+                var gun = entities.SpawnAttachedTo(gunProto, map.GridCoords);
                 Assert.That(hands.TryPickupAnyHand(mob, gun), $"No hand took {gunProto}.");
                 Assert.That(Refused(gun), Is.EqualTo(refused), $"{gunProto} is wrongly allowed or refused beside the raised shield.");
                 entities.DeleteEntity(gun);
@@ -215,13 +215,27 @@ public sealed class AugmentCombatImplantsTest
             entities.EventBus.RaiseLocalEvent(mob, ref back);
             Assert.That(back.Reflected, Is.False, "A beam from behind was stopped.");
 
-            // A blow from in front is soaked; one from behind lands.
+            // A blow from in front is soaked, and tires the holder as a guard would; one from behind lands.
             var drained = shield.Charge;
             var position = transform.GetWorldPosition(mob);
+            var staminaComp = entities.GetComponent<StaminaComponent>(mob);
+            var rested = staminaComp.StaminaDamage;
             transform.SetWorldPosition(attacker, position + facing);
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
                 origin: attacker, tool: attacker);
             Assert.That(shield.Charge, Is.EqualTo(drained - 10).Within(0.01), "A blow from in front wasn't blocked.");
+            Assert.That(staminaComp.StaminaDamage, Is.GreaterThan(rested), "A blocked blow didn't tire the holder.");
+
+            // A holder too winded to pay is broken through: the blow lands and the charge is spared.
+            var staminaSystem = server.System<StaminaSystem>();
+            staminaSystem.TakeStaminaDamage(mob, staminaComp.CritThreshold - 1 - staminaComp.StaminaDamage);
+            var hurt = entities.GetComponent<DamageableComponent>(mob).TotalDamage;
+            damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
+                origin: attacker, tool: attacker);
+            Assert.That(shield.Charge, Is.EqualTo(drained - 10).Within(0.01), "A winded holder's shield still took the blow.");
+            Assert.That(entities.GetComponent<DamageableComponent>(mob).TotalDamage, Is.GreaterThan(hurt),
+                "A winded holder wasn't broken through.");
+            staminaSystem.TakeStaminaDamage(mob, -staminaComp.StaminaDamage);
             transform.SetWorldPosition(attacker, position - facing);
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
                 origin: attacker, tool: attacker);
@@ -241,7 +255,7 @@ public sealed class AugmentCombatImplantsTest
 
             // A bolt that drains it is still stopped, and the shield folds away until it has recharged.
             shield.Charge = 1;
-            var bolt = entities.SpawnEntity("WGShoulderCannonBolt", new EntityCoordinates(map.MapUid, position + facing * 2));
+            var bolt = entities.SpawnAttachedTo("WGShoulderCannonBolt", new EntityCoordinates(map.MapUid, position + facing * 2));
             physics.SetLinearVelocity(bolt, -facing * 10);
             var shot = new ProjectileReflectAttemptEvent(bolt, entities.GetComponent<ProjectileComponent>(bolt), false);
             entities.EventBus.RaiseLocalEvent(mob, ref shot);
@@ -313,7 +327,7 @@ public sealed class AugmentCombatImplantsTest
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
             };
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob, HumanoidCharacterProfile
                 .DefaultWithSpecies("Human").WithAugments(cyber)
                 .WithAugmentImplants(new WGAugmentPick[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));

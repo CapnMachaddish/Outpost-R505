@@ -1,0 +1,178 @@
+- type: htnCompound
+  id: WGNumobRouteCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobRouteOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+        targetKey: TacticalCoordinates
+    - !type:HTNPrimitiveTask
+      operator: !type:MobArriveOperator
+
+- type: mobTrait
+  id: WGScriptedAbilities
+  layer: Ability
+  slots:
+    WGNumobSlotCombat: [ WGNumobPatternCompound ]
+
+- type: htnCompound
+  id: WGNumobPatternCompound
+  branches:
+  - preconditions:
+    - !type:MobAlertLevelPrecondition
+      min: Engaged
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPickTargetOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPatternOperator
+
+- type: mobFamily
+  id: WGTimidAnimals
+  desc: Skittish grazing animals.
+  priority: 140
+  parents: [ WGTimidGoat ]
+  always: true
+  alliedWith: [ Livestock ]
+  traits: [ Animal, Prey, WGGraze ]
+
+- type: mobTrait
+  id: WGGraze
+  layer: Ability
+  slots:
+    WGNumobSlotIdle: [ WGGrazeCompound ]
+
+- type: htnCompound
+  id: WGGrazeCompound
+  branches:
+  - preconditions:
+    - !type:MobChancePrecondition
+      chance: 0.06
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobWaitOperator
+        min: 4
+        max: 8
+        emote: numob-graze
+
+- type: entity
+  id: WGTimidGoat
+  parent: MobGoat
+  components:
+  - type: HTN
+    rootTask:
+      task: WGNumobCompound
+  - type: Numob
+    family: WGTimidAnimals
+
+- type: mobFamily
+  id: WGPatternBosses
+  desc: Creatures that use a scripted sequence of Fauna abilities.
+  priority: 140
+  parents: [ WGPatternDragon, WGPatternKing ]
+  always: true
+  traits: [ Animal, Suicidal, WGScriptedAbilities ]
+
+- type: entity
+  id: WGPatternDragon
+  parent: VirgoMobLargeDragon
+  components:
+  - type: HTN
+    rootTask:
+      task: WGNumobCompound
+  - type: Numob
+    family: WGPatternBosses
+  - type: FaunaAbilities
+    abilities:
+    - action: VirgoActionDragonCharge
+      minRange: 5
+      maxRange: 10
+      hold: 2
+    - action: VirgoActionDragonTailSpin
+      maxRange: 2
+      hold: 0.2
+    - action: VirgoActionDragonBreath
+      minRange: 2
+      maxRange: 8
+      hold: 2
+  - type: MobPattern
+    phases:
+    - steps:
+      - actions:
+          VirgoActionDragonBreath: 1
+        recovery: 2
+      - actions:
+          VirgoActionDragonCharge: 1
+          VirgoActionDragonTailSpin: 1
+        recovery: 2
+    - healthAtMost: 0.5
+      steps:
+      - actions:
+          VirgoActionDragonCharge: 3
+          VirgoActionDragonBreath: 1
+          VirgoActionDragonTailSpin: 1
+        recovery: 1
+
+# Inherits the King's two one-shot court summons. Retreating does not replenish them.
+- type: entity
+  id: WGPatternKing
+  parent: SojournMobDreamingKing
+  components:
+  - type: HTN
+    rootTask:
+      task: WGNumobCompound
+  - type: Numob
+    family: WGPatternBosses
+  - type: MobPattern
+    phases:
+    - moveDuringRecovery: true
+      steps:
+      - telegraph: EffectSparks
+        sound:
+          path: /Audio/_WG/Fauna/Sojourn/hell_screech.ogg
+        windup: 1.5
+        effect: AdminInstantEffectSmoke3
+        recovery: 12
+    - after: 30
+      speed: 1.2
+      moveDuringRecovery: true
+      steps:
+      - telegraph: EffectSparks
+        windup: 1
+        effect: AdminInstantEffectSmoke3
+        recovery: 8
+
+- type: htnCompound
+  id: WGRouteCleanerCompound
+  branches:
+  - tasks:
+    - !type:HTNCompoundTask
+      task: BufferNearbyPuddlesCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGCleanNearbyDecalsCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobRouteCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+- type: entity
+  id: WGRouteCleaner
+  parent: MobCleanBot
+  components:
+  - type: HTN
+    rootTask:
+      task: WGRouteCleanerCompound
+  - type: MobPatrol
+    mode: PingPong
+    route:
+    - offset: 4,0
+      wait: 2
+    - offset: 4,3
+      wait: 1
+    - offset: 0,0
+      wait: 3

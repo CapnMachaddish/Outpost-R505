@@ -11,6 +11,7 @@ namespace Content.Server._Mono.Shuttles;
 public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedMapSystem _map = default!; // WOLFGATE(LiveFixes)
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -26,6 +27,11 @@ public sealed partial class ShuttleConsoleAutopilotSystem : EntitySystem
     {
         if (!TryComp<HTNComponent>(ent, out var htn))
             return;
+
+        // WOLFGATE(LiveFixes) START: the client can still show a map that was just deleted
+        if (!_map.MapExists(args.Coordinates.MapId))
+            return;
+        // WOLFGATE END
 
         var blackboard = htn.Blackboard;
         blackboard.SetValue(ent.Comp.AutopilotTargetKey, _transform.ToCoordinates(args.Coordinates));

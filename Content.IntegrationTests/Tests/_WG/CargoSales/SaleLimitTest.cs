@@ -37,12 +37,12 @@ public sealed class SaleLimitTest
     private static Setup Build(IEntityManager entMan, TestMapData map)
     {
         var pad = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-        var pallet = entMan.SpawnEntity("CargoPalletSell", pad);
+        var pallet = entMan.SpawnAttachedTo("CargoPalletSell", pad);
         var xform = entMan.GetComponent<TransformComponent>(pallet);
         if (!xform.Anchored)
             entMan.System<SharedTransformSystem>().AnchorEntity((pallet, xform));
 
-        var console = entMan.SpawnEntity("ComputerPalletConsole", pad);
+        var console = entMan.SpawnAttachedTo("ComputerPalletConsole", pad);
         return new Setup(console, map.Grid.Owner, pad);
     }
 
@@ -68,8 +68,8 @@ public sealed class SaleLimitTest
         await server.WaitAssertion(() =>
         {
             var setup = Build(entMan, map);
-            var goods = Enumerable.Range(0, Limit + 1).Select(_ => entMan.SpawnEntity(Limited, setup.Pad)).ToList();
-            var other = entMan.SpawnEntity("CrateTradeSecureHigh", setup.Pad);
+            var goods = Enumerable.Range(0, Limit + 1).Select(_ => entMan.SpawnAttachedTo(Limited, setup.Pad)).ToList();
+            var other = entMan.SpawnAttachedTo("CrateTradeSecureHigh", setup.Pad);
             var good = entMan.GetComponent<WGTradeCrateMarketComponent>(other).Good;
             var pressure = market.Pressure(setup.Grid, good);
             var stacks = Stacks(entMan);
@@ -112,10 +112,10 @@ public sealed class SaleLimitTest
         await server.WaitAssertion(() =>
         {
             var setup = Build(entMan, map);
-            var crate = entMan.SpawnEntity("CrateGenericSteel", setup.Pad);
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", setup.Pad);
             for (var i = 0; i <= Limit; i++)
             {
-                var item = entMan.SpawnEntity(Limited, setup.Pad);
+                var item = entMan.SpawnAttachedTo(Limited, setup.Pad);
                 Assert.That(storage.Insert(item, crate), "The crate should take the crystal.");
             }
 
@@ -141,7 +141,7 @@ public sealed class SaleLimitTest
         {
             var setup = Build(entMan, map);
             // The sector bank only exists once a station hosts the sector services.
-            var host = entMan.SpawnEntity(null, setup.Pad.Offset(new System.Numerics.Vector2(5f, 5f)));
+            var host = entMan.SpawnAttachedTo(null, setup.Pad.Offset(new System.Numerics.Vector2(5f, 5f)));
             entMan.AddComponent<StationSectorServiceHostComponent>(host);
 
             int BlackMarket()
@@ -151,13 +151,13 @@ public sealed class SaleLimitTest
             }
 
             var start = BlackMarket();
-            entMan.SpawnEntity(Limited, setup.Pad);
+            entMan.SpawnAttachedTo(Limited, setup.Pad);
             Sell(entMan, setup);
             var loose = BlackMarket() - start;
             Assert.That(loose, Is.GreaterThan(0), "A loose crystal pays the black market its share.");
 
-            var crate = entMan.SpawnEntity("CrateGenericSteel", setup.Pad);
-            Assert.That(storage.Insert(entMan.SpawnEntity(Limited, setup.Pad), crate));
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", setup.Pad);
+            Assert.That(storage.Insert(entMan.SpawnAttachedTo(Limited, setup.Pad), crate));
             Sell(entMan, setup);
             Assert.That(entMan.EntityExists(crate), Is.False);
             Assert.That(BlackMarket() - start - loose, Is.EqualTo(loose), "A crated one pays the same.");
@@ -179,7 +179,7 @@ public sealed class SaleLimitTest
         await server.WaitAssertion(() =>
         {
             var setup = Build(entMan, map);
-            var goods = Enumerable.Range(0, Limit + 1).Select(_ => entMan.SpawnEntity(Limited, setup.Pad)).ToList();
+            var goods = Enumerable.Range(0, Limit + 1).Select(_ => entMan.SpawnAttachedTo(Limited, setup.Pad)).ToList();
 
             entMan.EventBus.RaiseLocalEvent(setup.Console, new CargoPalletAppraiseMessage());
             Assert.That(ui.TryGetUiState<CargoPalletConsoleInterfaceState>(setup.Console, CargoPalletConsoleUiKey.Sale, out var refused));
@@ -209,7 +209,7 @@ public sealed class SaleLimitTest
             var goods = new List<EntityUid>();
             foreach (var limit in new[] { 0, 1, 0, 5 })
             {
-                var item = entMan.SpawnEntity(Limited, setup.Pad);
+                var item = entMan.SpawnAttachedTo(Limited, setup.Pad);
                 var alert = entMan.GetComponent<SoldAlertComponent>(item);
                 alert.GroupId = "WGTestGroup";
                 alert.MaxPerSale = limit;
@@ -238,7 +238,7 @@ public sealed class SaleLimitTest
             var comps = new List<CurrencyInjectionOnSellComponent>();
             for (var i = 0; i < 3; i++)
             {
-                var item = entMan.SpawnEntity(Limited, setup.Pad);
+                var item = entMan.SpawnAttachedTo(Limited, setup.Pad);
                 var comp = entMan.AddComponent<CurrencyInjectionOnSellComponent>(item);
                 comp.Injection = new CurrencyInjection
                 {

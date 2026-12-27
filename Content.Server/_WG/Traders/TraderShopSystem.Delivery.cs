@@ -29,7 +29,7 @@ public sealed partial class TraderShopSystem
     public bool IsBulky(string protoId)
     {
         return _proto.TryIndex<EntityPrototype>(protoId, out var proto)
-               && !proto.TryGetComponent<ItemComponent>(out _, _componentFactory);
+               && !proto.TryComp<ItemComponent>(out _, _componentFactory);
     }
 
     /// <summary>

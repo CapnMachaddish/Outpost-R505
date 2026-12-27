@@ -29,6 +29,10 @@
   title: wg-crew-role-chef
   order: 46
   components:
+  # The role's capabilities (numob's one skill list), which work posts and crew job eligibility read.
+  - type: MobCapabilities
+    skills:
+      Cooking: 2
   - type: WGCrewChef
     menu:
     - recipe: RecipePlainBurger
@@ -39,25 +43,6 @@
       stock: 2
     - recipe: RecipeLoadedBakedPotato
       stock: 2
-
-# Chef: cook what has run short on the counter, else stand at the post (WGCrewGuardCompound).
-- type: htnCompound
-  id: WGCrewChefCompound
-  branches:
-  - tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:WGCrewChefOperator
-    - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        targetKey: WGCrewChefDestination
-        rangeKey: InteractRange
-        removeKeyOnFinish: false
-    - !type:HTNPrimitiveTask
-      operator: !type:WGCrewChefOperator
-        perform: true
-  - tasks:
-    - !type:HTNCompoundTask
-      task: WGCrewGuardCompound
 
 # A galley's pantry: a freezer the chef cooks from, slowly restocked with his menu's ingredients while he works.
 - type: entity

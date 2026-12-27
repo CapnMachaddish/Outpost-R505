@@ -95,7 +95,7 @@ public sealed class PlanetCargoHubTest
             Assert.That(hubs.CrateNote(station), Is.EqualTo(hubs.Notice(hub)));
 
             // The planet map marks it as a depot, by name, from orbit.
-            var marker = server.System<WGPlanetMapSystem>().Sites(record).Single(found => found.Name == "wg-planet-cargo-hub-a");
+            var marker = server.System<WGPlanetMapSystem>().Sites(ground, record).Single(found => found.Name == "wg-planet-cargo-hub-a");
             Assert.That(marker.Kind, Is.EqualTo(WGPlanetMapSiteKind.Depot));
 
             // The sector map has an FTL beacon by the world, named after the depot.
@@ -173,7 +173,7 @@ public sealed class PlanetCargoHubTest
                 .OrderBy(uid => Vector2.Distance(transform.GetWorldPosition(uid), at))
                 .First();
             Assert.That(Vector2.Distance(transform.GetWorldPosition(pallet), at), Is.LessThanOrEqualTo(8f), "No sell pallet within the console's reach.");
-            crate = entMan.SpawnEntity("CrateTradeSecureNormal", entMan.GetComponent<TransformComponent>(pallet).Coordinates);
+            crate = entMan.SpawnAttachedTo("CrateTradeSecureNormal", entMan.GetComponent<TransformComponent>(pallet).Coordinates);
             // The destination is drawn at random among the depots; set it to this one.
             typeof(TradeCrateComponent).GetField(nameof(TradeCrateComponent.DestinationStation))!
                 .SetValue(entMan.GetComponent<TradeCrateComponent>(crate), station);
@@ -303,7 +303,7 @@ public sealed class PlanetCargoHubTest
 
             // The world's sector body, for its signals and the depot's FTL beacon.
             sectorMap = server.System<SharedMapSystem>().CreateMap(out _);
-            body = entMan.SpawnEntity(null, new EntityCoordinates(sectorMap, BodyPosition));
+            body = entMan.SpawnAttachedTo(null, new EntityCoordinates(sectorMap, BodyPosition));
             server.System<MetaDataSystem>().SetEntityName(body, "Merak");
             entMan.AddComponent<WGSectorPlanetComponent>(body).Surface = Surface;
 

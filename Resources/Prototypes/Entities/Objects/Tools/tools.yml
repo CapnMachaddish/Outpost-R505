@@ -676,6 +676,7 @@
     - FilterGas
     # </Goobstation>
     - Deconstruct
+  - type: WGPipeLayerSwitch # WOLFGATE(Construction): alt-click picks the pipe layer it builds on
   - type: LimitedCharges
     maxCharges: 90
   - type: Sprite

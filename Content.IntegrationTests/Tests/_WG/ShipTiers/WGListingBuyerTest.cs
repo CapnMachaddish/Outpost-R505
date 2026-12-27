@@ -27,7 +27,7 @@ public sealed class WGListingBuyerTest
         await server.WaitAssertion(() =>
         {
             var minds = server.System<SharedMindSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mind = minds.CreateMind(null);
             minds.TransferTo(mind, body);
             // After the transfer, which may assign the body a company of its own.

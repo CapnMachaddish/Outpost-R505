@@ -36,6 +36,13 @@ public sealed partial class WGThrowSweepSystem : EntitySystem
     private EntityQuery<MapGridComponent> _gridQuery;
 
     private readonly List<(EntityUid Uid, EntityUid Parent, Vector2 LocalStart)> _tracked = new();
+    private readonly HashSet<EntityUid> _skipped = new();
+
+    /// <summary>Excludes an entity from this physics step's sweep, e.g. after a portal teleport.</summary>
+    public void Skip(EntityUid uid)
+    {
+        _skipped.Add(uid);
+    }
 
     public override void Initialize()
     {
@@ -55,6 +62,7 @@ public sealed partial class WGThrowSweepSystem : EntitySystem
     {
         _tracked.Clear();
         _players.Clear();
+        _skipped.Clear();
 
         if (_sweepSpeed <= 0f)
             return;
@@ -79,7 +87,8 @@ public sealed partial class WGThrowSweepSystem : EntitySystem
     {
         foreach (var (uid, parent, localStart) in _tracked)
         {
-            if (TerminatingOrDeleted(uid)
+            if (_skipped.Contains(uid)
+                || TerminatingOrDeleted(uid)
                 || !TryComp(uid, out TransformComponent? xform)
                 || xform.ParentUid != parent
                 || !_physicsQuery.TryComp(uid, out var body)
@@ -123,6 +132,7 @@ public sealed partial class WGThrowSweepSystem : EntitySystem
 
         _tracked.Clear();
         SweepPlayers(args.DeltaTime);
+        _skipped.Clear();
     }
 
     private bool IsWall(EntityUid uid, PhysicsComponent body, Fixture ourFixture, EntityUid other)

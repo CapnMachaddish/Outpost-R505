@@ -20,6 +20,11 @@ public sealed partial class PryTileReaction : ITileReaction
         IEntityManager entityManager,
         List<ReagentData>? data)
     {
+        // WOLFGATE(Liquids) START: require a full dose on this tile before dismantling it
+        if (reactVolume < 5)
+            return FixedPoint2.Zero;
+        // WOLFGATE END
+
         var sys = entityManager.System<TileSystem>();
         var mapSys = entityManager.System<SharedMapSystem>(); // Mono
 

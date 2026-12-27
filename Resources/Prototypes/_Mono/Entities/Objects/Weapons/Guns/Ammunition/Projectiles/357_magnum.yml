@@ -47,18 +47,6 @@
         Heat: 10
 
 - type: entity
-  id: Bullet357_magnumAP
-  name: bullet (.357 magnum armor-piercing)
-  parent: BaseBulletAP
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 26 # 20% decrease
-    ignoreResistances: true
-
-- type: entity
   id: Bullet357_magnumUranium
   name: bullet (.357 magnum uranium)
   parent: BaseBulletUranium
@@ -98,17 +86,3 @@
         Slash: 10
         Piercing: 50
     armorPenetration: -0.9
-
-#armor-piercing:
-- type: entity
-  id: Bullet357_magnumPlasteelAP
-  parent: BaseBullet
-  name: bullet (.357 magnum AP)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 14
-        Structural: 70
-    armorPenetration: 0.8

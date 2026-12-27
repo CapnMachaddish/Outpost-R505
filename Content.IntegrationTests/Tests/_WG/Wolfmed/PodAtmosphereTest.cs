@@ -107,9 +107,9 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
                 atmos.SetMapAtmosphere(map.MapUid, false, air);
 
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
-            var uid = SEntMan.SpawnEntity("WolfmedTestAirPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestAirPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(Autodoc.TryInsert(pod, body), Is.True);
         });
 
@@ -132,7 +132,7 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
     {
         EntityUid control = default;
         await Server.WaitPost(() =>
-            control = SEntMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(30f, 30f), map.MapId)));
+            control = SEntMan.Spawn("MobHuman", new MapCoordinates(new Vector2(30f, 30f), map.MapId)));
         return control;
     }
 
@@ -327,7 +327,7 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
 
             // The welder's user stands at the pod: kept out of the vacuum's pressure and cold, and not breathing, so
             // nothing damages them into dropping the do-after.
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(user);
             SEntMan.RemoveComponent<TemperatureComponent>(user);
             SEntMan.RemoveComponent<RespiratorComponent>(user);
@@ -343,7 +343,7 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
         Content.Shared.DoAfter.DoAfter? repair = null;
         await Server.WaitAssertion(() =>
         {
-            var welder = SEntMan.SpawnEntity("Welder", map.GridCoords);
+            var welder = SEntMan.SpawnAttachedTo("Welder", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, welder), Is.True);
             Assert.That(SEntMan.System<ItemToggleSystem>().TryActivate(welder, user), Is.True);
             var interact = new InteractUsingEvent(user, welder, pod, map.GridCoords);
@@ -418,11 +418,11 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, true, GasMixture.SpaceGas);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var blunt = new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>(BluntProto), FixedPoint2.New(60));
             SEntMan.System<DamageableSystem>().TryChangeDamage(body, blunt, origin: null, targetPart: TargetBodyPart.LeftLeg);
 
-            var uid = SEntMan.SpawnEntity("WolfmedTestAirPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestAirPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
             Assert.That(Autodoc.TryInsert(pod, body), Is.True);
         });
@@ -466,7 +466,7 @@ public sealed class PodAtmosphereTest : WolfmedGameTest
             Assert.That(Autodoc.GetSeal(pod), Is.EqualTo(WolfmedAutodocSeal.Sealed));
 
             // What EmagSystem.DoEmagEffect does: raise the event, then leave EmaggedComponent behind.
-            var emag = new GotEmaggedEvent(SEntMan.SpawnEntity("MobHuman", map.GridCoords), EmagType.Interaction);
+            var emag = new GotEmaggedEvent(SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords), EmagType.Interaction);
             SEntMan.EventBus.RaiseLocalEvent(pod.Owner, ref emag);
             SEntMan.EnsureComponent<EmaggedComponent>(pod.Owner).EmagType = EmagType.Interaction;
             Autodoc.UpdateUi(pod);

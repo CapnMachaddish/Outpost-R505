@@ -13,7 +13,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using System.Numerics;
-using static Robust.Client.Placement.PlacementManager;
+using static Robust.Client.Placement.PlacementSystem; // WOLFGATE(EngineCompat): engine v299 replaced PlacementManager with PlacementSystem
 
 namespace Content.Client.Atmos;
 
@@ -42,7 +42,7 @@ public sealed partial class AlignAtmosPipeLayers : SnapgridCenter
     private const float GuideRadius = 0.1f;
     private const float GuideOffset = 0.21875f;
 
-    public AlignAtmosPipeLayers(PlacementManager pMan) : base(pMan)
+    public AlignAtmosPipeLayers(PlacementSystem pMan) : base(pMan) // WOLFGATE(EngineCompat): engine v299 replaced PlacementManager with PlacementSystem
     {
         IoCManager.InjectDependencies(this);
 

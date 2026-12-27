@@ -30,6 +30,9 @@ public enum BodyRigAbility : byte
 
     /// <summary>Carries the body: it counts as a leg for standing and speed. Always on for a leg.</summary>
     Moves = 2,
+
+    /// <summary>Is a wing: flight muscles fly the body with it. Any part can be one, decoration too.</summary>
+    Wing = 4,
 }
 
 /// <summary>Which side a part is on; a holding part's side picks the hand it becomes.</summary>
@@ -112,6 +115,11 @@ public enum BodyRigAnchorSlot : byte
     Penis,
 
     Vagina,
+
+    /// <summary>Optional manual fits for the three standard garment slots.</summary>
+    Undershirt,
+    Bottoms,
+    Socks,
 }
 
 /// <summary>What anatomy is drawn over, in <see cref="BodyRigAnchor.Draw"/>.</summary>
@@ -146,9 +154,9 @@ public sealed class BodyRigData
 
     public List<BodyRigAnchor> Anchors = new();
 
-    /// <summary>How many pixels it shows over all facings, where the server keeps it without its art.</summary>
+    /// <summary>Unscaled dimensions of a saved body or immutable draft. Clones are measured afresh.</summary>
     [NonSerialized]
-    public int? Area;
+    public CharacterSize.BodyMeasurements? Measurements;
 
     /// <summary>What the body does while something happens to it: a walk at most, and any poses and loops.</summary>
     public List<BodyRigAnimation> Animations = new();
@@ -242,6 +250,14 @@ public sealed class BodyRigPart
     /// <summary>The gear mount the part has (<see cref="GearMounts.WGGearMountPrototype"/>), or nothing.</summary>
     public string Mount = "";
 
+    // WOLFGATE(RaceProtogen) START: a decoration can be the screen of a visor
+    /// <summary>
+    /// Whether its art is the outline of a visor's screen: on a species with a visor, the face is drawn in it. Any other
+    /// shows the art as it is.
+    /// </summary>
+    public bool Visor;
+    // WOLFGATE END
+
     /// <summary>The part this one is attached to, -1 for none. Losing a part hides everything attached to it.</summary>
     public int Parent = -1;
 
@@ -275,6 +291,7 @@ public sealed class BodyRigPart
             Tint = Tint,
             Colour = Colour,
             Mount = Mount,
+            Visor = Visor, // WOLFGATE(RaceProtogen)
             Side = Side,
             Parent = Parent,
             Wears = Wears,
@@ -302,7 +319,7 @@ public sealed class BodyRigAnchor
 {
     public BodyRigAnchorSlot Slot;
 
-    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy; -1 otherwise.</summary>
+    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy or a garment; -1 otherwise.</summary>
     public int Part = -1;
 
     /// <summary>What anatomy is drawn over. Nothing else uses it, nor does a frame.</summary>

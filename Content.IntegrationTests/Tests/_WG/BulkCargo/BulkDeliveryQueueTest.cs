@@ -37,7 +37,7 @@ public sealed class BulkDeliveryQueueTest
     {
         grid = map.Grid.Owner;
         BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-        var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+        var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
 
         // A test map has no APC: declare the machine internally powered, and use the switch to cut it.
         var power = em.EnsureComponent<ApcPowerReceiverComponent>(vendor);
@@ -177,7 +177,7 @@ public sealed class BulkDeliveryQueueTest
             var buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var power = em.EnsureComponent<ApcPowerReceiverComponent>(vendor);
             power.NeedsPower = false;
             power.PowerDisabled = false;
@@ -203,7 +203,7 @@ public sealed class BulkDeliveryQueueTest
             Assert.That(orders.TryGetOrder(orderId, out var order), Is.True);
             foreach (var tile in order.Cells)
             {
-                var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
+                var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
                 var xform = em.GetComponent<TransformComponent>(wall);
                 if (!xform.Anchored)
                     em.System<SharedTransformSystem>().AnchorEntity(wall, xform);
@@ -235,7 +235,7 @@ public sealed class BulkDeliveryQueueTest
             var buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var power = em.EnsureComponent<ApcPowerReceiverComponent>(vendor);
             power.NeedsPower = false;
             power.PowerDisabled = false;
@@ -257,7 +257,7 @@ public sealed class BulkDeliveryQueueTest
             // Block the first reserved tile after acceptance.
             Assert.That(orders.TryGetOrder(orderId, out var order), Is.True);
             var blocked = order.Cells[0];
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(grid, blocked.X + 0.5f, blocked.Y + 0.5f));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, blocked.X + 0.5f, blocked.Y + 0.5f));
             var xform = em.GetComponent<TransformComponent>(wall);
             if (!xform.Anchored)
                 em.System<SharedTransformSystem>().AnchorEntity(wall, xform);
@@ -477,7 +477,7 @@ public sealed class BulkDeliveryQueueTest
                 if (tile == first)
                     continue;
 
-                var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
+                var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
                 var xform = em.GetComponent<TransformComponent>(wall);
                 if (!xform.Anchored)
                     em.System<SharedTransformSystem>().AnchorEntity(wall, xform);
@@ -521,7 +521,7 @@ public sealed class BulkDeliveryQueueTest
         {
             if (!sector.GetServiceEntity().Valid)
                 em.AddComponent<StationSectorServiceHostComponent>(
-                    em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.Spawn(null, MapCoordinates.Nullspace));
         });
         await pair.RunTicksSync(5);
 

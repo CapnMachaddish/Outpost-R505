@@ -2,6 +2,7 @@
   parent: Bed
   id: TgBedMedical
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     state: med_down
@@ -22,6 +23,7 @@
   parent: Bed
   id: TgBedMedicalEmergency
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     state: emerg_down
@@ -42,6 +44,7 @@
   parent: Bed
   id: ShiptestBedRoller
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     noRot: false
@@ -62,6 +65,7 @@
   parent: Bed
   id: ParaBedAmbTrolley
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     state: ambulance
@@ -82,6 +86,7 @@
   parent: Bed
   id: NovaBedMedicalMedigun
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     noRot: false
@@ -102,6 +107,7 @@
   parent: Bed
   id: YogBedSurgicalMat
   components:
+  - type: WGMedicalBed
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/medical_beds.rsi
     noRot: false

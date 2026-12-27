@@ -1,0 +1,35 @@
+- type: loadout
+  id: WGLoadoutJinglingBellCollar
+  price: 0
+  equipment:
+    neck: ClothingNeckCollarBell
+
+- type: loadout
+  id: WGLoadoutJinglingCowbellCollar
+  price: 0
+  equipment:
+    neck: ClothingNeckCowBellCollar
+
+- type: loadout
+  id: WGLoadoutOversizeSweatshirt
+  price: 0
+  equipment:
+    outerClothing: ClothingUniformOversizeSweatshirt
+
+- type: loadout
+  id: WGLoadoutOversizeSweatUni
+  price: 0
+  equipment:
+    outerClothing: ClothingUniformOversizeSweatUni
+
+- type: loadout
+  id: WGLoadoutOversizeSweatTacky
+  price: 0
+  equipment:
+    outerClothing: ClothingUniformOversizeSweatTacky
+
+- type: loadout
+  id: WGLoadoutOversizeSweatGoth
+  price: 0
+  equipment:
+    outerClothing: ClothingUniformOversizeSweatGoth

@@ -4,6 +4,7 @@
   name: shotgun trap
   description: A makeshift 4-gauge shotgun hooked up to a remote signaler.
   components:
+  - type: WGSafeZoneTool # WOLFGATE(SafeZones): a trap going off aboard is no ship gun fired in a safe zone
   - type: Fixtures
     fixtures:
       fix1:

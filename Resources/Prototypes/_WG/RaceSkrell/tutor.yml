@@ -1,0 +1,8 @@
+# A Skrell offers to teach a language.
+- type: alert
+  id: WGTutorLesson
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/comment-dots.svg.192dpi.png
+  name: wg-tutor-alert-name
+  description: wg-tutor-alert-desc

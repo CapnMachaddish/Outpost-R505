@@ -45,8 +45,8 @@ public sealed class WGKitPlateTest
 
                 foreach (var plateId in plates)
                 {
-                    var armor = entMan.SpawnEntity(holder, coords);
-                    var plate = entMan.SpawnEntity(plateId, coords);
+                    var armor = entMan.Spawn(holder, coords);
+                    var plate = entMan.Spawn(plateId, coords);
                     Assert.That(storage.CanInsert(armor, plate, out var reason), Is.True,
                         $"{kit.ID}: {plateId} doesn't fit {holder} ({reason}).");
                     entMan.DeleteEntity(armor);

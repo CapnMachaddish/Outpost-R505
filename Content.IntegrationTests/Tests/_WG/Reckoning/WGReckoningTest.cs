@@ -30,10 +30,10 @@ public sealed class WGReckoningTest
         {
             (EntityUid Mob, EntityUid Pda, EntityUid Pack) Arrive(string company)
             {
-                var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entities.EnsureComponent<CompanyComponent>(mob).CompanyName = company;
-                var pda = entities.SpawnEntity("PassengerPDA", map.GridCoords);
-                var pack = entities.SpawnEntity("ClothingBackpack", map.GridCoords);
+                var pda = entities.SpawnAttachedTo("PassengerPDA", map.GridCoords);
+                var pack = entities.SpawnAttachedTo("ClothingBackpack", map.GridCoords);
                 Assert.That(inventory.TryEquip(mob, pda, "id", force: true), $"could not give the {company} arrival a PDA.");
                 Assert.That(inventory.TryEquip(mob, pack, "back", force: true), $"could not give the {company} arrival a pack.");
                 reckonings.Apply(mob);

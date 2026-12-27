@@ -5,8 +5,16 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._WG.ChatInput;
 
-/// <summary>How an entry of a <see cref="WGIconOptionButton"/> looks: its tooltip, the row's tint, its icons and their tint.</summary>
-public sealed record WGOptionLook(string? ToolTip, Color? RowColor = null, Control[]? Icons = null, Color? IconColor = null);
+/// <summary>
+/// How an entry of a <see cref="WGIconOptionButton"/> looks: its tooltip, the row's tint, its icons and their tint, and
+/// the colour of its label.
+/// </summary>
+public sealed record WGOptionLook(
+    string? ToolTip,
+    Color? RowColor = null,
+    Control[]? Icons = null,
+    Color? IconColor = null,
+    Color? LabelColor = null);
 
 /// <summary>
 /// An option button whose entries look like the rows of the chat's channel list: icons before the label, the channel's
@@ -41,6 +49,9 @@ public sealed class WGIconOptionButton : OptionButton
         button.ToolTip = look.ToolTip;
         if (look.RowColor is { } row)
             button.Modulate = row;
+
+        if (look.LabelColor is { } text)
+            button.Label.FontColorOverride = text;
 
         if (look.Icons is not { Length: > 0 } icons)
             return;

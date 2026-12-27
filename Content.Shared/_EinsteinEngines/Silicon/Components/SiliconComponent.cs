@@ -71,6 +71,11 @@ public sealed partial class SiliconComponent : Component
     [DataField]
     public float DrainPerSecond = 50f;
 
+    // WOLFGATE(RaceSynth): the programs an IPC runs raise or lower the draw
+    /// <summary>What the drain is multiplied by for the programs running on its core.</summary>
+    [ViewVariables]
+    public float WgDrawShare = 1f;
+
 
     /// <summary>
     ///     The percentages at which the silicon will enter each state.

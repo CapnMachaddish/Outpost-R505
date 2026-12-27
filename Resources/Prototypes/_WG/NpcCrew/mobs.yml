@@ -1,4 +1,4 @@
-# NPC crew bodies. A random human with a real loadout; the weapon stays holstered until the crew HTN draws it.
+# NPC crew bodies. A random-looking humanoid with a real loadout; the weapon stays holstered until the crew HTN draws it.
 
 # What makes any humanoid body a crewman. Kept apart from the body so a crew profile can put it on other species.
 - type: entity
@@ -11,8 +11,6 @@
     - WGCrew
   - type: NPCRetaliation
     attackMemoryLength: 10
-  - type: InputMover
-  - type: MobMover
   - type: HTN
     sleepPlayerCheckRangeOverride: 64
     rootTask:
@@ -27,7 +25,6 @@
       NavClimb: !type:Bool
         false
   - type: WGCrew
-  - type: WGCrewWeapon
 
 - type: entity
   abstract: true
@@ -38,14 +35,15 @@
 # What a role adds to a body. The role prototypes name these, so a profile's body gets the same parts. They are
 # looked up at runtime, so they can't be abstract. A mob lists its kit first: the first parent wins a shared component.
 # Deckhands remember an attack for a minute too, so one hit buys a response long enough to walk to the attacker.
+# Each carries a recharging SRD in its bag or on its belt (else in hand) and uses it as a player does.
 - type: entity
   id: WGCrewKitDeckhand
   categories: [ HideSpawnMenu ]
   components:
   - type: NPCRetaliation
     attackMemoryLength: 60
-  - type: ShipRepairTool
   - type: WGCrewRepair
+    srd: ShipRepairDeviceRecharging
   - type: Tool
     qualities:
     - Applicating
@@ -76,7 +74,7 @@
   - type: Loadout
     prototypes: [ WGCrewDeckhandGear ]
 
-# A janitor mops with his own hands, as a cleanbot does: the absorbent and its water are part of him.
+# A janitor mops with its own hands, as a cleanbot does: the absorbent and its water are part of the crewman.
 - type: entity
   id: WGCrewKitJanitor
   categories: [ HideSpawnMenu ]
@@ -131,14 +129,14 @@
     prototypes: [ WGCrewOfficerGear ]
 
 - type: entity
-  parent: WGMobCrewOfficer
+  parent: [ WGCrewKitGunner, WGMobCrewOfficer ]
   id: WGMobCrewGunner
   components:
   - type: WGCrew
     role: WGCrewGunner
     duty: Gunnery
+  - type: MobRules
     engagement: WhenAttacked
-  - type: WGGunnerDuty
 
 # Bare crew bodies of other species, for crew profiles. They get their role's kit and a loadout when spawned.
 - type: entity

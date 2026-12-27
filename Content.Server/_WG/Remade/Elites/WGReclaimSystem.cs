@@ -13,7 +13,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Remade.Elites;
 
 /// <summary>Drags a downed mender's severed limbs back onto it, and keeps it down until it is whole or has lost one for good.</summary>
-public sealed class WGReclaimSystem : EntitySystem
+public sealed partial class WGReclaimSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

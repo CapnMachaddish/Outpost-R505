@@ -102,16 +102,16 @@ public sealed class WGFragmentRuleTest
             var protoMan = server.ProtoMan;
             var blunt = new DamageSpecifier(protoMan.Index<DamageTypePrototype>("Blunt"), 50);
 
-            var heart = entMan.SpawnEntity("WGFragmentHeart", map.GridCoords);
+            var heart = entMan.SpawnAttachedTo("WGFragmentHeart", map.GridCoords);
             var reach = entMan.GetComponent<WGFragmentHeartComponent>(heart).Reach;
 
             // Attackers are spawned on floor so they stay on the grid instead of dropping to the map.
             var maps = entMan.System<SharedMapSystem>();
             var farTile = new Vector2i((int) reach + 5, 0);
             maps.SetTile(map.Grid, farTile, map.Tile.Tile);
-            var near = entMan.SpawnEntity(null, map.GridCoords);
-            var far = entMan.SpawnEntity(null, maps.GridTileToLocal(map.Grid, map.Grid, farTile));
-            var offGrid = entMan.SpawnEntity(null, new MapCoordinates(map.MapCoords.Position + new Vector2(0f, 50f), map.MapId));
+            var near = entMan.SpawnAttachedTo(null, map.GridCoords);
+            var far = entMan.SpawnAttachedTo(null, maps.GridTileToLocal(map.Grid, map.Grid, farTile));
+            var offGrid = entMan.Spawn(null, new MapCoordinates(map.MapCoords.Position + new Vector2(0f, 50f), map.MapId));
             Assert.That(entMan.GetComponent<TransformComponent>(far).GridUid, Is.EqualTo(map.Grid.Owner));
             Assert.That(entMan.GetComponent<TransformComponent>(offGrid).GridUid, Is.Null);
 
@@ -147,7 +147,7 @@ public sealed class WGFragmentRuleTest
 
         await server.WaitAssertion(() =>
         {
-            var wall = entMan.SpawnEntity("WallReinforcedChitinMonolithic", map.GridCoords);
+            var wall = entMan.SpawnAttachedTo("WallReinforcedChitinMonolithic", map.GridCoords);
             entMan.System<WGFragmentRuleSystem>().SealHull(map.Grid);
 
             Assert.That(entMan.HasComponent<WGBlastproofFloorsComponent>(map.Grid), "the floors aren't blast-proof.");

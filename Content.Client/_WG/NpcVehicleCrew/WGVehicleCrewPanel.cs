@@ -14,7 +14,7 @@ namespace Content.Client._WG.NpcVehicleCrew;
 /// visit or delete the ones already out.
 /// </summary>
 [UsedImplicitly]
-public sealed class WGVehicleCrewPanel : DefaultWindow
+public sealed partial class WGVehicleCrewPanel : DefaultWindow
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;

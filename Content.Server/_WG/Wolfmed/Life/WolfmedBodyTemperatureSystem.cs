@@ -342,10 +342,11 @@ public sealed partial class WolfmedBodyTemperatureSystem : EntitySystem
     public void CoolCore(EntityUid body, float seconds, float tau)
     {
         if (!TryComp(body, out WolfmedBodyTemperatureComponent? comp) || float.IsNaN(comp.Core) ||
-            float.IsNaN(comp.Surface) || GetLines(body) is not { } lines)
+            !TryComp(body, out TemperatureComponent? temperature) || GetLines(body) is not { } lines)
             return;
 
-        var target = MathF.Max(comp.Surface, lines.Normal);
+        // The skin as it is now: the caller has usually just cooled it, and comp.Surface is the last tick's reading.
+        var target = MathF.Max(temperature.CurrentTemperature, lines.Normal);
         if (comp.Core <= target)
             return;
 

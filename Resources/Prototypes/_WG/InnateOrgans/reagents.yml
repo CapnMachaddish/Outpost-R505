@@ -1,0 +1,100 @@
+# 15 poison for each 5u strike, over 40 seconds. It hurts but never stuns.
+- type: reagent
+  id: WGVenomSlow
+  name: wg-reagent-venom-slow
+  desc: wg-reagent-venom-slow-desc
+  group: Toxins
+  flavor: bitter
+  color: "#7a9b2e"
+  physicalDesc: reagent-physical-desc-viscous
+  metabolisms:
+    Poison:
+      metabolismRate: 0.125
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: 0.375
+
+# None of the others does damage, and a full gland, 15u, never knocks anyone out by itself.
+
+# 20 seconds for each strike.
+- type: reagent
+  id: WGVenomNumb
+  name: wg-reagent-venom-numb
+  desc: wg-reagent-venom-numb-desc
+  group: Toxins
+  flavor: bitter
+  color: "#6fa3c7"
+  physicalDesc: reagent-physical-desc-viscous
+  metabolisms:
+    Poison:
+      metabolismRate: 0.25
+      effects:
+      - !type:MovespeedModifier
+        walkSpeedModifier: 0.75
+        sprintSpeedModifier: 0.7
+      - !type:GenericStatusEffect
+        key: Stutter
+        component: StutteringAccent
+        type: Add
+        time: 4
+        refresh: true
+
+# 30 stamina damage for each strike, over 20 seconds.
+- type: reagent
+  id: WGVenomCramp
+  name: wg-reagent-venom-cramp
+  desc: wg-reagent-venom-cramp-desc
+  group: Toxins
+  flavor: bitter
+  color: "#c98a3c"
+  physicalDesc: reagent-physical-desc-viscous
+  metabolisms:
+    Poison:
+      metabolismRate: 0.25
+      effects:
+      - !type:Jitter
+        amplitude: 6
+      - !type:TakeStaminaDamage
+        amount: 1.5
+
+# 50 seconds for each strike.
+- type: reagent
+  id: WGVenomDream
+  name: wg-reagent-venom-dream
+  desc: wg-reagent-venom-dream-desc
+  group: Toxins
+  flavor: bitter
+  color: "#a45fd0"
+  physicalDesc: reagent-physical-desc-viscous
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:GenericStatusEffect
+        key: SeeingRainbows
+        component: SeeingRainbows
+        type: Add
+        time: 6
+        refresh: true
+
+# 15 seconds for each strike.
+- type: reagent
+  id: WGVenomHush
+  name: wg-reagent-venom-hush
+  desc: wg-reagent-venom-hush-desc
+  group: Toxins
+  flavor: bitter
+  color: "#4a4f63"
+  physicalDesc: reagent-physical-desc-viscous
+  metabolisms:
+    Poison:
+      metabolismRate: 0.33
+      effects:
+      - !type:GenericStatusEffect
+        key: Muted
+        component: Muted
+        type: Add
+        time: 2
+        refresh: true

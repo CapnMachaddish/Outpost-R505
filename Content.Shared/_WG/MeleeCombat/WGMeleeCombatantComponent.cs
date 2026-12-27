@@ -101,6 +101,10 @@ public sealed partial class WGMeleeCombatantComponent : Component
     [ViewVariables]
     public int WindedStep;
 
+    /// <summary>Server-side: the stamina changed since the tired speed was last looked at, whatever changed it.</summary>
+    [ViewVariables]
+    public bool StaminaChanged;
+
     /// <summary>When the fighter last spent stamina on a move; it catches its breath a while after.</summary>
     [DataField, AutoPausedField]
     public TimeSpan LastExertion;
@@ -108,6 +112,10 @@ public sealed partial class WGMeleeCombatantComponent : Component
     /// <summary>Set when a clash stops this fighter's swing, so a heavy blow cleaves no one else.</summary>
     [ViewVariables]
     public bool SwingStopped;
+
+    /// <summary>Set when the current light swing lands, so it goes unpaid.</summary>
+    [ViewVariables]
+    public bool LightLanded;
 
     /// <summary>Server-side: whether this windup has already played its commit sound.</summary>
     [ViewVariables]

@@ -42,12 +42,12 @@ public sealed class WGViperAssaultModuleTest
             Assert.That(engineering.DefaultModules.Any(id => id.ToString() == Module), Is.False);
             Assert.That(medical.DefaultModules.Any(id => id.ToString() == Module), Is.False);
 
-            var module = entMan.SpawnEntity(Module, map.GridCoords);
+            var module = entMan.SpawnAttachedTo(Module, map.GridCoords);
             Assert.That(
                 entMan.GetComponent<ItemBorgModuleComponent>(module).Items,
                 Is.EquivalentTo(new[] { Weapon, Machete }));
 
-            var weapon = entMan.SpawnEntity(Weapon, map.GridCoords);
+            var weapon = entMan.SpawnAttachedTo(Weapon, map.GridCoords);
             Assert.That(entMan.HasComponent<ItemSlotsComponent>(weapon), Is.False);
             Assert.That(entMan.HasComponent<ChamberMagazineAmmoProviderComponent>(weapon), Is.False);
             Assert.That(entMan.GetComponent<WieldableComponent>(weapon).FreeHandsRequired, Is.Zero);
@@ -61,7 +61,7 @@ public sealed class WGViperAssaultModuleTest
             Assert.That(refiller.AutoRefill, Is.True);
             Assert.That(refiller.AutoRefillRate, Is.GreaterThan(TimeSpan.Zero));
 
-            var cartridge = entMan.SpawnEntity(Cartridge, map.GridCoords);
+            var cartridge = entMan.SpawnAttachedTo(Cartridge, map.GridCoords);
             Assert.That(entMan.GetComponent<CartridgeAmmoComponent>(cartridge).DeleteOnSpawn, Is.True);
 
             entMan.DeleteEntity(module);

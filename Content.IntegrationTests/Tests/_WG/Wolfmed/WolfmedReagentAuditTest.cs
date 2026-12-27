@@ -39,7 +39,7 @@ public sealed class WolfmedReagentAuditTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var life = SEntMan.System<WolfmedLifeSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var bloodstream = SEntMan.GetComponent<BloodstreamComponent>(body);
             Assert.That(SEntMan.System<BloodstreamSystem>().TryModifyBloodLevel(body, FixedPoint2.New(-150), bloodstream));
             var low = life.GetBlood(body);
@@ -65,7 +65,7 @@ public sealed class WolfmedReagentAuditTest : WolfmedGameTest
         {
             var breathing = SEntMan.System<WolfmedBreathingSystem>();
             var full = Server.CfgMan.GetCVar(WolfmedCVars.AirlossFull);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var respirator = SEntMan.GetComponent<RespiratorComponent>(body);
 #pragma warning disable RA0002
             respirator.SuffocationCycles = System.Math.Max(1, respirator.SuffocationCycleThreshold);
@@ -96,7 +96,7 @@ public sealed class WolfmedReagentAuditTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var fractures = SEntMan.System<WoundFractureSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = SEntMan.System<SharedBodySystem>().GetBodyChildren(body)
                 .First(part => part.Component.PartType == BodyPartType.Arm).Id;
             var osteogen = Effects("Osteogen").OfType<MendFractures>().Single();
@@ -129,7 +129,7 @@ public sealed class WolfmedReagentAuditTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var core = SEntMan.System<WolfmedBodyTemperatureSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<TemperatureSystem>().ForceChangeTemperature(body, 270f);
             core.SetCore(body, 270f);
             core.Tick(body, 1f);

@@ -135,6 +135,22 @@ public sealed partial class DungeonSystem
         HashSet<Vector2i>? reservedTiles = null,
         bool clearExisting = false)
     {
+        // WOLFGATE(Performance) START: a dungeon job spreads a big room over ticks; everyone else takes it whole
+        foreach (var _ in WGSpawnRoomSteps(gridUid, grid, roomTransform, room, reservedTiles, clearExisting))
+        {
+        }
+    }
+
+    /// <summary>Spawns a room as <c>SpawnRoom</c> does, yielding after its tiles and after each entity.</summary>
+    public IEnumerable<bool> WGSpawnRoomSteps(
+        EntityUid gridUid,
+        MapGridComponent grid,
+        Matrix3x2 roomTransform,
+        DungeonRoomPrototype room,
+        HashSet<Vector2i>? reservedTiles = null,
+        bool clearExisting = false)
+    {
+        // WOLFGATE END
         // Ensure the underlying template exists.
         var roomMap = GetOrCreateTemplate(room);
         var templateMapUid = _maps.GetMapOrInvalid(roomMap);
@@ -185,17 +201,27 @@ public sealed partial class DungeonSystem
         var bounds = new Box2(room.Offset, room.Offset + room.Size);
 
         _maps.SetTiles(gridUid, grid, _tiles);
+        yield return true; // WOLFGATE(Performance)
 
         // Load entities
         // TODO: I don't think engine supports full entity copying so we do this piece of shit.
 
         foreach (var templateEnt in _lookup.GetEntitiesIntersecting(templateMapUid, bounds, LookupFlags.Uncontained))
         {
+            if (TerminatingOrDeleted(templateEnt)) // WOLFGATE(Performance): the template can go between steps
+                continue;
+
             var templateXform = _xformQuery.GetComponent(templateEnt);
             var childPos = Vector2.Transform(templateXform.LocalPosition - roomCenter, roomTransform);
 
             if (!clearExisting && reservedTiles?.Contains(childPos.Floored()) == true)
                 continue;
+
+            // WOLFGATE(LiveFixes) START: a wall or grille over a tile the room leaves out has nothing to anchor to when the grid has none there
+            if (templateXform.Anchored &&
+                (!_maps.TryGetTileRef(gridUid, grid, childPos.Floored(), out var childTile) || childTile.Tile.IsEmpty))
+                continue;
+            // WOLFGATE END
 
             var childRot = templateXform.LocalRotation + finalRoomRotation;
             var protoId = _metaQuery.GetComponent(templateEnt).EntityPrototype?.ID;
@@ -212,6 +238,8 @@ public sealed partial class DungeonSystem
                 _transform.AnchorEntity((ent, childXform), (gridUid, grid));
             else if (!anchored && childXform.Anchored)
                 _transform.Unanchor(ent, childXform);
+
+            yield return true; // WOLFGATE(Performance)
         }
 
         // Load decals

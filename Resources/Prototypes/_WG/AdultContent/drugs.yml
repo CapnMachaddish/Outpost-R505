@@ -1,0 +1,263 @@
+# The two adult drugs of pull request #1214. wgAdult on the reagent and adult on the profile make them do nothing to anyone
+# without Adult content on. No machine sells them.
+
+- type: reagent
+  id: Pomelustine
+  name: reagent-name-pomelustine
+  desc: reagent-desc-pomelustine
+  wgAdult: wg-adult-drug-pomelustine
+  group: Narcotics
+  physicalDesc: reagent-physical-desc-sticky
+  flavor: fruity
+  color: "#4b012c"
+  pricePerUnit: 8
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.05
+      effects:
+      - !type:WGDose
+        profile: WGPomelustine
+        perUnit: 1
+
+- type: reagent
+  id: WGLibidinozenithine
+  name: wg-reagent-name-libidinozenithine
+  desc: wg-reagent-desc-libidinozenithine
+  wgAdult: wg-adult-drug-libidinozenithine
+  group: Narcotics
+  physicalDesc: reagent-physical-desc-milky
+  flavor: spooky
+  color: "#c90084"
+  pricePerUnit: 50
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.01
+      effects:
+      - !type:WGDose
+        profile: WGLibidinozenithine
+        perUnit: 1
+
+# Like an empathogen: warmth and a little pain relief.
+- type: wgDrugProfile
+  id: WGPomelustine
+  family: Aphrodisiac
+  adult: true
+  legal: true
+  decay: 0.01
+  rushGain: 2
+  overdoseHalfLife: 120
+  dependenceGain: 0.001
+  tiers:
+  - min: 1
+    overlay: 0.45
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 10
+      identifier: WGPomelustine
+    - !type:PopupMessage
+      probability: 0.05
+      messages: [ wg-drug-popup-aphrodisiac-1, wg-drug-popup-aphrodisiac-2, wg-drug-popup-aphrodisiac-3 ]
+  - min: 10
+    overlay: 0.75
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 10
+      identifier: WGPomelustine
+    - !type:AdjustTemperature
+      amount: 400
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-4, wg-drug-popup-aphrodisiac-5, wg-drug-popup-aphrodisiac-6 ]
+  - min: 18
+    overlay: 1
+    effects:
+    - !type:WolfmedPainRelief
+      tier: Weak
+      strength: 10
+      identifier: WGPomelustine
+    - !type:AdjustTemperature
+      amount: 1000
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-7, wg-drug-popup-aphrodisiac-8, wg-drug-popup-aphrodisiac-9 ]
+  crash:
+    after: 15
+    duration: 5
+    perSecondAbove: 0.2
+    overlay: 0.1
+    stamina: 1
+    effects:
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-crash-1, wg-drug-popup-aphrodisiac-crash-2, wg-drug-popup-aphrodisiac-crash-3 ]
+  neuroware:
+    amount: 10
+    program: wg-neuroware-aphrodisiac
+    banner: wg-neuroware-aphrodisiac-banner
+    faults: [ wg-neuroware-aphrodisiac-fault-1, wg-neuroware-aphrodisiac-fault-2 ]
+
+# A mild stimulant that strains the heart, more so in an overdose.
+- type: wgDrugProfile
+  id: WGLibidinozenithine
+  family: Aphrodisiac
+  adult: true
+  legal: true
+  decay: 0.02
+  rushGain: 2
+  overdoseHalfLife: 120
+  dependenceGain: 0.001
+  tiers:
+  - min: 1
+    overlay: 0.45
+    effects:
+    - !type:PopupMessage
+      probability: 0.05
+      messages: [ wg-drug-popup-aphrodisiac-1, wg-drug-popup-aphrodisiac-2, wg-drug-popup-aphrodisiac-3 ]
+  - min: 5
+    speed: 1.05
+    overlay: 0.75
+    effects:
+    - !type:WGStrainHeart
+      amount: 0.01
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-4, wg-drug-popup-aphrodisiac-5, wg-drug-popup-aphrodisiac-6, wg-drug-popup-aphrodisiac-10, wg-drug-popup-aphrodisiac-11 ]
+  - min: 12
+    speed: 1.1
+    overlay: 1
+    effects:
+    - !type:Jitter
+      amplitude: 1
+      frequency: 10
+    - !type:WGStrainHeart
+      amount: 0.05
+    - !type:HealthChange
+      damage:
+        types:
+          Asphyxiation: 1
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-8, wg-drug-popup-aphrodisiac-9, wg-drug-popup-aphrodisiac-12 ]
+  crash:
+    speed: 0.80
+    after: 15
+    duration: 5
+    perSecondAbove: 0.2
+    overlay: 0.1
+    stamina: 1
+    effects:
+    - !type:PopupMessage
+      probability: 0.06
+      messages: [ wg-drug-popup-aphrodisiac-crash-1, wg-drug-popup-aphrodisiac-crash-2, wg-drug-popup-aphrodisiac-crash-3 ]
+  neuroware:
+    amount: 5
+    program: wg-neuroware-aphrodisiac
+    banner: wg-neuroware-aphrodisiac-banner
+    faults: [ wg-neuroware-aphrodisiac-fault-1, wg-neuroware-aphrodisiac-fault-2 ]
+
+- type: reaction
+  id: Pomelustine
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    JuicePomegranate:
+      amount: 5
+    Ethanol:
+      amount: 1
+  products:
+    Pomelustine: 5
+
+# Without the sedative the pull request made it with.
+- type: reaction
+  id: WGLibidinozenithine
+  minTemp: 360
+  reactants:
+    Pomelustine:
+      amount: 1
+    Impedrezene:
+      amount: 1
+    Silicon:
+      amount: 1
+  products:
+    WGLibidinozenithine: 2
+
+- type: wgReactionPurity
+  id: WGLibidinozenithine
+  optimalTemp: 369
+
+- type: entity
+  parent: WGVialNarcoticBase
+  id: WGVialPomelustine
+  suffix: Adult, Pomelustine
+  components:
+  - type: Label
+    currentLabel: reagent-name-pomelustine
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 10
+        reagents:
+        - ReagentId: Pomelustine
+          Quantity: 10
+
+- type: entity
+  parent: WGVialNarcoticBase
+  id: WGVialLibidinozenithine
+  suffix: Adult, Libidinozenithine
+  components:
+  - type: Label
+    currentLabel: wg-reagent-name-libidinozenithine
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 10
+        reagents:
+        - ReagentId: WGLibidinozenithine
+          Quantity: 10
+
+- type: entity
+  parent: WGNeurowareStickProgramBase
+  id: WGNeurowareStickPomelustine
+  suffix: Adult, Pomelustine
+  components:
+  - type: Sprite
+    layers:
+    - state: body
+      color: "#4b012c"
+    - state: plug
+    - state: label
+    - state: led
+      shader: unshaded
+  - type: WGNeurowareStick
+    profile: WGPomelustine
+
+- type: entity
+  parent: WGNeurowareStickProgramBase
+  id: WGNeurowareStickLibidinozenithine
+  suffix: Adult, Libidinozenithine
+  components:
+  - type: Sprite
+    layers:
+    - state: body
+      color: "#c90084"
+    - state: plug
+    - state: label
+    - state: led
+      shader: unshaded
+  - type: WGNeurowareStick
+    profile: WGLibidinozenithine
+
+# It gives no trait points back: the trait does nothing once the player turns Adult content off, so a refund would be free.
+- type: trait
+  id: WGDependentAphrodisiac
+  name: trait-wg-dependent-aphrodisiac-name
+  description: trait-wg-dependent-aphrodisiac-desc
+  wgAdult: true
+  category: Physical
+  traitGear: CondomPackTeal
+  components:
+  - type: WGDependentAphrodisiac
+    gear: WGVialPomelustine
+    hostGear: WGNeurowareStickPomelustine

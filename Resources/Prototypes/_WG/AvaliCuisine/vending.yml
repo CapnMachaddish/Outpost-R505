@@ -1,0 +1,89 @@
+# A pantry vendor that carries the whole Avali larder until the food overhaul gives it proper spawns.
+
+- type: vendingMachineInventory
+  id: WGAvaliPantryInventory
+  startingInventory:
+    WGKiriSeeds: 3
+    WGMuliSeeds: 3
+    WGNakatiSeeds: 3
+    WGPiruSeeds: 3
+    WGFoodKiri: 5
+    WGFoodMuli: 5
+    WGFoodNakati: 5
+    WGFoodPiru: 5
+    WGFoodBottleKiriJelly: 3
+    WGFoodBottleMuliJuice: 3
+    WGFoodBottlePiruFlour: 3
+    WGFoodShakerNakatiSpice: 3
+    WGFoodPiruDough: 3
+    WGFoodFlatPiruDough: 3
+    WGFoodPiruLoaf: 3
+    WGFoodPiruBreadSlice: 5
+    WGFoodGrilledPiruFlatbread: 3
+    WGFoodPiruPasta: 5
+    WGFoodBakedKiri: 3
+    WGFoodBakedMuli: 3
+    WGFoodSpicedJerky: 3
+    WGFoodSirisaiWrap: 3
+    WGFoodSweetPiruNoodles: 2
+    WGFoodKiriCurry: 2
+    WGFoodSirisaiFlatbread: 2
+    WGFoodBluefeatherCrisp: 3
+    WGFoodBluefeatherCrispsAndDip: 2
+    WGFoodStewedMuli: 2
+    WGFoodStuffedMuliPod: 3
+    WGFoodCaramelJellyToast: 2
+    WGFoodKiriJellypuff: 2
+    WGDrinkGlassShakiri: 3
+    WGDrinkGlassShakiriSpritz: 3
+    WGDrinkGlassCrimsonHurricane: 3
+    WGDrinkGlassShakiriRogers: 3
+
+- type: localizedDataset
+  id: WGAvaliPantryAds
+  values:
+    prefix: wg-advertisement-avali-pantry-
+    count: 3
+
+- type: localizedDataset
+  id: WGAvaliPantryGoodbyes
+  values:
+    prefix: wg-thankyou-avali-pantry-
+    count: 2
+
+- type: entity
+  parent: VendingMachine
+  id: WGVendingMachineAvaliPantry
+  components:
+  - type: VendingMachine
+    pack: WGAvaliPantryInventory
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+  - type: Advertise
+    pack: WGAvaliPantryAds
+  - type: SpeakOnUIClosed
+    pack: WGAvaliPantryGoodbyes
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/nutri.rsi
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#B167C9"
+
+- type: entity
+  parent: VendingMachineBoozeFlatpack
+  id: WGVendingMachineAvaliPantryFlatpack
+  components:
+  - type: Flatpack
+    entity: WGVendingMachineAvaliPantry

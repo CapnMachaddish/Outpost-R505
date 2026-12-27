@@ -85,7 +85,7 @@ public sealed class WolfmedSpaceExposureTest : WolfmedGameTest
                 s.SetAir(map.MapUid, false);
 
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var inventory = SEntMan.System<InventorySystem>();
             if (suit)
             {
@@ -107,7 +107,7 @@ public sealed class WolfmedSpaceExposureTest : WolfmedGameTest
     }
 
     private void Equip(InventorySystem inventory, EntityUid body, string id, string slot, TestMapData map) =>
-        Assert.That(inventory.TryEquip(body, SEntMan.SpawnEntity(id, map.GridCoords), slot, silent: true, force: true),
+        Assert.That(inventory.TryEquip(body, SEntMan.SpawnAttachedTo(id, map.GridCoords), slot, silent: true, force: true),
             Is.True, $"{id} would not go on.");
 
     private sealed class Timeline
@@ -359,7 +359,7 @@ public sealed class WolfmedSpaceExposureTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 

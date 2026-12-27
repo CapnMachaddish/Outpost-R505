@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261117-170338-3118dcd-0c9797b9
   time: 11/19/2026 03:53:52
-  entityCount: 286
+  entityCount: 287
 maps: []
 grids:
 - 2
@@ -714,7 +714,7 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 1.5,-0.5
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 70
     components:
@@ -2135,6 +2135,13 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 5.5,-10.5
+- proto: WarpPoint
+  entities:
+  - uid: 344
+    components:
+    - type: Transform
+      parent: 2
+      pos: 1.5,-3.5
 - proto: WeaponTurretFlare
   entities:
   - uid: 119

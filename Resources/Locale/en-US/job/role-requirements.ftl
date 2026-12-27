@@ -11,7 +11,8 @@ role-timer-blacklisted-species = Your character must not be one of the following
 role-timer-whitelisted-traits = Your character must have one of the following traits for you to select this:
 role-timer-blacklisted-traits = Your character must not have any of the following traits for you to select this:
 
-role-timer-locked = Locked (hover for details)
+# WOLFGATE(TitleScreen): title case
+role-timer-locked = Locked (Hover for Details)
 
 role-timer-department-unknown = Unknown Department
 

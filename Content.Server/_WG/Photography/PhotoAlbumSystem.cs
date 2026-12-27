@@ -195,10 +195,16 @@ public sealed partial class PhotoAlbumSystem : EntitySystem
         }
     }
 
-    /// <summary>Gives a spawned character its saved albums, and a Photographer a personal album.</summary>
+    /// <summary>
+    /// Gives a spawned Photographer their saved albums, or a new one. Anyone else's stay saved as they are, and come
+    /// back with the trait.
+    /// </summary>
     private async void GiveAlbums(PlayerSpawnCompleteEvent args)
     {
         var mob = args.Mob;
+        if (!HasComp<PhotographerComponent>(mob))
+            return;
+
         var user = args.Player.UserId;
         if (!_preferences.TryGetCachedPreferences(user, out var preferences)
             || !TryFindSlot(preferences, args.Profile, out var slot))
@@ -228,8 +234,7 @@ public sealed partial class PhotoAlbumSystem : EntitySystem
             Restore(mob, album);
         }
 
-        if (HasComp<PhotographerComponent>(mob))
-            GivePersonalAlbum(mob, profileId, albums.Count);
+        GivePersonalAlbum(mob, profileId, albums.Count);
     }
 
     /// <summary>
@@ -329,6 +334,7 @@ public sealed partial class PhotoAlbumSystem : EntitySystem
             && _storage.Insert(back.Value, album, out _, playSound: false))
             return;
 
-        _hands.PickupOrDrop(mob, album, checkActionBlocker: false);
+        // A saved album loads outside any map, so with no room it has to be moved to the mob rather than left where it is.
+        _hands.PickupOrDrop(mob, album, checkActionBlocker: false, dropNear: true);
     }
 }

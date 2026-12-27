@@ -58,6 +58,6 @@ public sealed partial class WGIdReissueSystem
         if (_accessReader.IsAllowed(tags, keys, door, door.Comp))
             return false;
 
-        return !CarriesOwnCard(user, CardsOf(actor.PlayerSession.UserId, Name(user)));
+        return !CarriesOwnCard(user, CardsOf(user, actor.PlayerSession.UserId, Name(user)));
     }
 }

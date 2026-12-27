@@ -1,0 +1,10 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Original acid spire pixel art for Wolfgate, AI-assisted from a supplied concept. Palette sampled from the CM-SS13 hive pylon in hive_structures.rsi (Aleksh).",
+    "size": { "x": 64, "y": 64 },
+    "states": [
+        { "name": "idle", "delays": [[1.6, 0.24, 0.3, 0.24]] },
+        { "name": "attack", "delays": [[0.12, 0.1, 0.08, 0.08, 0.1, 0.12, 0.2]] }
+    ]
+}

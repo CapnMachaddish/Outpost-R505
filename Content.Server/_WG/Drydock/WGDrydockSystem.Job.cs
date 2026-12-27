@@ -31,6 +31,9 @@ public sealed partial class WGDrydockSystem
     /// <summary>Pause after the cranes reach the ship before work starts.</summary>
     private const float DeploySettle = 0.75f;
 
+    /// <summary>Share of its power a crane needs to start a job.</summary>
+    private const float StartPower = 0.5f;
+
     /// <summary>Shortest work time an item is paced down to, so its crane still visibly works it.</summary>
     private const float MinWorkTime = 0.5f;
 
@@ -62,8 +65,10 @@ public sealed partial class WGDrydockSystem
 
         var curTime = _timing.CurTime;
         UpdateBookings(curTime);
+        UpdateRefunds(curTime);
         UpdateBerthLights(curTime);
         UpdateBlockers(curTime);
+        UpdateVisits(curTime);
         RefreshOpenConsoles(curTime);
         RefreshOpenTerminals(curTime);
 
@@ -181,12 +186,13 @@ public sealed partial class WGDrydockSystem
         if (curTime < job.NextSpark || job.SparkTiles.Count == 0)
             return;
 
-        Spawn(comp.SparkEffect, new EntityCoordinates(job.Ship, RandomTile(job) + RandomOffset(0.4f)));
+        SpawnAttachedTo(comp.SparkEffect, new EntityCoordinates(job.Ship, RandomTile(job) + RandomOffset(0.4f)));
         job.NextSpark = Jittered(curTime, comp.AmbientSparkInterval);
     }
 
     /// <summary>
-    /// Advances one crane slot: applies a finished item, gives up an unreachable one, and takes and works the next.
+    /// Advances one crane slot: applies a finished item, or refunds it if it could no longer be done, gives up an
+    /// unreachable one, and takes and works the next.
     /// Returns whether the job's queue changed.
     /// </summary>
     private bool TickSlot(EntityUid console, WGDrydockConsoleComponent comp, WGDrydockJobComponent job, WGDrydockJobSlot slot, TimeSpan curTime)
@@ -194,21 +200,23 @@ public sealed partial class WGDrydockSystem
         var changed = false;
         if (slot.Item is { } finished && curTime >= slot.Ends)
         {
-            if (ModuleRefused(finished))
-            {
-                ReturnItems(console, comp, job, new List<WGDrydockWorkItem> { finished });
-            }
-            else
-            {
-                if (finished.Kind == WGDrydockWorkKind.Break)
-                    ApplyBreak(console, job, slot, finished);
-                else
-                    ApplyItem(job.Ship, finished);
+            var applied = !ModuleRefused(finished);
+            if (finished.Kind == WGDrydockWorkKind.Break)
+                ApplyBreak(console, job, slot, finished);
+            else if (applied)
+                applied = ApplyItem(job.Ship, finished);
+
+            if (applied)
                 job.Done++;
-            }
+            else
+                ReturnItems(console, comp, job, new List<WGDrydockWorkItem> { finished });
 
             slot.Item = null;
             changed = true;
+
+            // Lifting a hull's last tile deletes it, with items such as its cables perhaps still queued. The job ends after this.
+            if (TerminatingOrDeleted(job.Ship))
+                return true;
         }
 
         // An item out of reach for too long is skipped, along with every item no crane can reach.
@@ -239,7 +247,7 @@ public sealed partial class WGDrydockSystem
 
         if (curTime >= slot.NextSpark)
         {
-            Spawn(comp.SparkEffect, new EntityCoordinates(ship, item.LocalPos + RandomOffset(0.3f)));
+            SpawnAttachedTo(comp.SparkEffect, new EntityCoordinates(ship, item.LocalPos + RandomOffset(0.3f)));
             slot.NextSpark = Jittered(curTime, comp.WorkSparkInterval);
         }
 
@@ -336,7 +344,7 @@ public sealed partial class WGDrydockSystem
         return kind switch
         {
             WGDrydockWorkKind.Tile or WGDrydockWorkKind.Break => comp.HullWorkSound,
-            WGDrydockWorkKind.Entity => comp.PartWorkSound,
+            WGDrydockWorkKind.Entity or WGDrydockWorkKind.Return => comp.PartWorkSound,
             WGDrydockWorkKind.Heal => comp.DamageWorkSound,
             _ => comp.RefitWorkSound,
         };
@@ -411,6 +419,7 @@ public sealed partial class WGDrydockSystem
             var refund = job.Voucher != null ? 0 : (int) MathF.Floor(returned.Sum(i => i.Cost) * job.RefundScale);
             job.SkippedRefund += refund;
             Refund(job, refund);
+            OweCredit(job, returned);
         }
         _audio.PlayPvs(comp.DenySound, console);
     }
@@ -496,10 +505,14 @@ public sealed partial class WGDrydockSystem
             : 1f;
     }
 
-    /// <summary>Order in which work is taken: by kind, with guns that mount on hardpoints after the other parts.</summary>
+    /// <summary>
+    /// Order in which work is taken: by kind, with guns that mount on hardpoints after the other parts, and heals of
+    /// loose machines after the returns.
+    /// </summary>
     private static int Rank(WGDrydockWorkItem item)
     {
-        return (int) item.Kind * 2 + (item.Mounted ? 1 : 0);
+        var kind = item.AfterReturn ? WGDrydockWorkKind.Return : item.Kind;
+        return (int) kind * 2 + (item.Mounted || item.AfterReturn ? 1 : 0);
     }
 
     /// <summary>
@@ -780,11 +793,10 @@ public sealed partial class WGDrydockSystem
             (_random.NextFloat() * 2f - 1f) * range);
     }
 
-    /// <summary>Banks a refund to the job's payer, if the payer still exists.</summary>
-    private void Refund(WGDrydockJobComponent job, int amount)
+    /// <summary>Banks a refund to the job's payer, and returns how much of it is paid now.</summary>
+    private int Refund(WGDrydockJobComponent job, int amount)
     {
-        if (amount > 0 && job.Payer is { } payer && !TerminatingOrDeleted(payer))
-            _bank.TryBankDeposit(payer, amount, false);
+        return amount > 0 && RefundPayer(job, amount) == WGDrydockRefund.Paid ? amount : 0;
     }
 
     /// <summary>
@@ -798,11 +810,15 @@ public sealed partial class WGDrydockSystem
             EndBreak(console, comp, job, end);
         else if (end == JobEnd.Finished)
         {
-            Notify(console, comp, job, job.Skipped == 0
+            if (job.Refits.Count == 0)
+                ReturnShares(job.Ship);
+
+            Notify(console, comp, job, WithUnpaid(job, job.Skipped == 0
                 ? Loc.GetString("drydock-console-finished", ("ship", Name(job.Ship)))
                 : job.PaidInMaterials
                     ? Loc.GetString("drydock-console-finished-skipped-materials", ("ship", Name(job.Ship)), ("count", job.Skipped), ("refund", FormatBill(job.SkippedMaterials, job.SkippedParts)))
-                    : Loc.GetString("drydock-console-finished-skipped", ("ship", Name(job.Ship)), ("count", job.Skipped), ("refund", job.SkippedRefund)));
+                    : Loc.GetString("drydock-console-finished-skipped", ("ship", Name(job.Ship)), ("count", job.Skipped),
+                        ("refund", Math.Max(0, job.SkippedRefund - job.RefundWaiting - job.RefundLost)))));
             _audio.PlayPvs(comp.ConfirmSound, console);
         }
         else
@@ -818,13 +834,15 @@ public sealed partial class WGDrydockSystem
             else
             {
                 var refund = job.Voucher != null ? 0 : (int) MathF.Floor(unfinished.Sum(i => i.Cost) * job.RefundScale);
-                Refund(job, refund);
+                var paid = Refund(job, refund);
+                OweCredit(job, unfinished);
                 ReturnVoucher(job);
-                Notify(console, comp, job, Loc.GetString(powerLost ? "drydock-console-aborted-power" : "drydock-console-aborted", ("refund", refund)));
+                Notify(console, comp, job, WithUnpaid(job, Loc.GetString(powerLost ? "drydock-console-aborted-power" : "drydock-console-aborted", ("refund", paid))));
             }
             _audio.PlayPvs(comp.DenySound, console);
         }
 
+        ReturnCredit(job);
         if (!job.Break)
             RecordRefits(job, end);
 

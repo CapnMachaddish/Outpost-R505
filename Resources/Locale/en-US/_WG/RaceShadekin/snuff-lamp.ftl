@@ -1,0 +1,15 @@
+ent-WGActionSnuffLamp = Snuff a Lamp
+    .desc = Lay your hand on a lit wall lamp and drink its light.
+wg-snuff-lamp-action-desc = Lay your hand on a lit wall lamp for 2 seconds and drink its light. It stays out for 45 seconds, or until someone touches it. You have {$charges} of {$max} charges. Each minute in darkness gives one, and annoying light takes one every 30 seconds.
+wg-snuff-lamp-charge-gained = The dark settles in you. Charges: {$charges} of {$max}.
+wg-snuff-lamp-charge-lost = The light burns a charge away. Charges: {$charges} of {$max}.
+wg-snuff-lamp-start = {CAPITALIZE(THE($user))} lays a hand on the lamp. It crackles.
+wg-snuff-lamp-out = The lamp goes out.
+wg-snuff-lamp-relight = The lamp stirs under your hand and lights up.
+wg-snuff-lamp-examine = Its light has been drunk. It will come back by itself, or at a touch.
+wg-snuff-lamp-not-a-lamp = You can only drink the light of a plain wall lamp.
+wg-snuff-lamp-not-lit = There is no light in it to drink.
+wg-snuff-lamp-no-charge = You have no charge. Spend a minute in the dark.
+wg-snuff-lamp-one-at-a-time = The last lamp you put out is still dark.
+wg-snuff-lamp-cloaked = You can't do that while you are cloaked.
+wg-snuff-lamp-no-hand = You need an empty hand.

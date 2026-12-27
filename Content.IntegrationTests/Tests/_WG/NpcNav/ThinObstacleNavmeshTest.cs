@@ -31,11 +31,11 @@ public sealed class ThinObstacleNavmeshTest
             for (var y = 0; y < 8; y++)
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            em.SpawnEntity("Railing", new EntityCoordinates(grid, 4.5f, 4.5f));
-            em.SpawnEntity("FenceMetalStraight", new EntityCoordinates(grid, 8.5f, 4.5f));
-            var north = em.SpawnEntity("Railing", new EntityCoordinates(grid, 12.5f, 4.5f));
+            em.SpawnAttachedTo("Railing", new EntityCoordinates(grid, 4.5f, 4.5f));
+            em.SpawnAttachedTo("FenceMetalStraight", new EntityCoordinates(grid, 8.5f, 4.5f));
+            var north = em.SpawnAttachedTo("Railing", new EntityCoordinates(grid, 12.5f, 4.5f));
             xforms.SetLocalRotation(north, Angle.FromDegrees(180));
-            em.SpawnEntity("WindowDirectional", new EntityCoordinates(grid, 16.5f, 4.5f));
+            em.SpawnAttachedTo("WindowDirectional", new EntityCoordinates(grid, 16.5f, 4.5f));
         });
         await server.WaitRunTicks(30);
 

@@ -48,12 +48,12 @@ public sealed class PlanetNativeTruceTest
 
             entMan.EnsureComponent<WGPlanetLayerComponent>(planet.MapUid);
             for (var i = 0; i < Natives.Length; i++)
-                natives.Add(entMan.SpawnEntity(Natives[i], new EntityCoordinates(planet.Grid.Owner, -7.5f + i * 2f, 0.5f)));
+                natives.Add(entMan.SpawnAttachedTo(Natives[i], new EntityCoordinates(planet.Grid.Owner, -7.5f + i * 2f, 0.5f)));
             // A brainless body walking in from elsewhere is no native.
-            outsider = entMan.SpawnEntity("MobHuman", new EntityCoordinates(planet.Grid.Owner, 0.5f, 1.5f));
+            outsider = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(planet.Grid.Owner, 0.5f, 1.5f));
 
-            spiderOffWorld = entMan.SpawnEntity("MobGiantSpiderAngry", new EntityCoordinates(plain.Grid.Owner, 0.5f, 0.5f));
-            residentOffWorld = entMan.SpawnEntity("WGCityResident", new EntityCoordinates(plain.Grid.Owner, 2.5f, 0.5f));
+            spiderOffWorld = entMan.SpawnAttachedTo("MobGiantSpiderAngry", new EntityCoordinates(plain.Grid.Owner, 0.5f, 0.5f));
+            residentOffWorld = entMan.SpawnAttachedTo("WGCityResident", new EntityCoordinates(plain.Grid.Owner, 2.5f, 0.5f));
         });
 
         await pair.RunTicksSync(5);

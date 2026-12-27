@@ -273,7 +273,14 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         if (!_map.TryLoadGrid(mapUid, proto.GridPath, out var loadedGrid, offset: offset, rot: _random.NextAngle()))
             return false;
         gridUid = loadedGrid.Value;
-        List<EntityUid> gridList = [loadedGrid.Value];
+        // WOLFGATE(PoiArrivals): the rest as its own method, since an arriving POI is set up a tick after its grid loads
+        WgSetUpPoiGrid(loadedGrid.Value, proto, overrideName);
+        return true;
+    }
+
+    private void WgSetUpPoiGrid(EntityUid loadedGrid, PointOfInterestPrototype proto, string? overrideName = null)
+    {
+        List<EntityUid> gridList = [loadedGrid];
 
         string stationName = string.IsNullOrEmpty(overrideName) ? proto.Name : overrideName;
 
@@ -281,11 +288,11 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         if (_proto.TryIndex<GameMapPrototype>(proto.ID, out var stationProto))
             stationUid = _station.InitializeNewStation(stationProto.Stations[proto.ID], gridList, stationName);
 
-        var meta = EnsureComp<MetaDataComponent>(loadedGrid.Value);
-        _meta.SetEntityName(loadedGrid.Value, stationName, meta);
+        var meta = EnsureComp<MetaDataComponent>(loadedGrid);
+        _meta.SetEntityName(loadedGrid, stationName, meta);
 
-        EntityManager.AddComponents(loadedGrid.Value, proto.AddComponents);
-        EnsureComp<WGTradeStationComponent>(loadedGrid.Value).Id = proto.ID; // WOLFGATE(TradeGoods): stations take their economy role from their POI
+        EntityManager.AddComponents(loadedGrid, proto.AddComponents);
+        EnsureComp<WGTradeStationComponent>(loadedGrid).Id = proto.ID; // WOLFGATE(TradeGoods): stations take their economy role from their POI
 
         // Rename warp points after set up if needed
         if (proto.NameWarp)
@@ -296,8 +303,6 @@ public sealed partial class PointOfInterestSystem : EntitySystem
             else
                 _renameWarps.SyncWarpPointsToGrids(gridList, forceAdminOnly: hideWarp);
         }
-
-        return true;
     }
 
     private Vector2 GetRandomPOICoord(float unscaledMinRange, float unscaledMaxRange)

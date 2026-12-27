@@ -57,7 +57,7 @@ public sealed class TerrainAtmosphereTest
             // The walls stand on the bare ground around the floor.
             foreach (var index in Area(new Vector2i(-1, -1), new Vector2i(3, 3)).Except(room))
             {
-                walls[index] = entMan.SpawnEntity(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                walls[index] = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
             }
         });
 
@@ -83,7 +83,7 @@ public sealed class TerrainAtmosphereTest
             Assert.That(entMan.GetComponent<GridAtmosphereComponent>(ground).Tiles, Has.Count.LessThanOrEqualTo(25),
                 "Atmos tracks more of the planet than the room and the ground beside it.");
 
-            canister = entMan.SpawnEntity(Canister, new EntityCoordinates(ground, 1.5f, 1.5f));
+            canister = entMan.SpawnAttachedTo(Canister, new EntityCoordinates(ground, 1.5f, 1.5f));
             var comp = entMan.GetComponent<GasCanisterComponent>(canister);
             comp.ReleasePressure = comp.MaxReleasePressure;
             comp.ReleaseValve = true;
@@ -140,14 +140,14 @@ public sealed class TerrainAtmosphereTest
 
             for (var x = 3; x <= 6; x++)
             {
-                entMan.SpawnEntity(Wall, new EntityCoordinates(ground, x + 0.5f, 3.5f));
+                entMan.SpawnAttachedTo(Wall, new EntityCoordinates(ground, x + 0.5f, 3.5f));
             }
 
             // Before atmos gets a tick: laying ground and walling it queues nothing.
             Assert.That(entMan.GetComponent<GridAtmosphereComponent>(ground).InvalidatedCoords, Is.Empty,
                 "Bare planet ground was queued for atmos.");
 
-            canister = entMan.SpawnEntity(Canister, new EntityCoordinates(ground, 10.5f, 10.5f));
+            canister = entMan.SpawnAttachedTo(Canister, new EntityCoordinates(ground, 10.5f, 10.5f));
             var comp = entMan.GetComponent<GasCanisterComponent>(canister);
             comp.ReleasePressure = comp.MaxReleasePressure;
             comp.ReleaseValve = true;
@@ -238,7 +238,7 @@ public sealed class TerrainAtmosphereTest
 
             foreach (var index in Area(new Vector2i(1, 1), new Vector2i(8, 3)).Except(floors))
             {
-                entMan.SpawnEntity(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                entMan.SpawnAttachedTo(Wall, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
             }
         });
 
@@ -310,10 +310,10 @@ public sealed class TerrainAtmosphereTest
         {
             foreach (var index in Area(Vector2i.Zero, new Vector2i(4, 4)).Except(cabin))
             {
-                walls[index] = entMan.SpawnEntity(Wall, new EntityCoordinates(hull, index.X + 0.5f, index.Y + 0.5f));
+                walls[index] = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(hull, index.X + 0.5f, index.Y + 0.5f));
             }
 
-            canister = entMan.SpawnEntity(Canister, new EntityCoordinates(hull, 2.5f, 2.5f));
+            canister = entMan.SpawnAttachedTo(Canister, new EntityCoordinates(hull, 2.5f, 2.5f));
             var comp = entMan.GetComponent<GasCanisterComponent>(canister);
             comp.ReleasePressure = comp.MaxReleasePressure;
             comp.ReleaseValve = true;

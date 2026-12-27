@@ -25,6 +25,7 @@ using Content.Shared.Sticky.Components;
 using Content.Server._Mono.Overwatch.Components;
 using Content.Shared.Sticky;
 using Content.Server._WG.Cyborgs; // WOLFGATE(Cyborgs)
+using Content.Shared.Silicons.StationAi; // WOLFGATE(Cyborgs)
 
 namespace Content.Server._Rat.Overwatch;
 
@@ -131,7 +132,7 @@ public sealed class OverwatchSystem : EntitySystem
     /// <summary>
     /// Инвалидация кэша при удалении компонента фракции.
     /// </summary>
-    private void OnFactionComponentShutdown(EntityUid uid, CompanyComponent component, ComponentShutdown args)
+    private void OnFactionComponentShutdown(EntityUid uid, CompanyComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _factionMembersCache.Clear();
         _memberDataCache.Remove(uid);
@@ -148,7 +149,7 @@ public sealed class OverwatchSystem : EntitySystem
     /// <summary>
     /// Инвалидация кэша при удалении компонента отряда.
     /// </summary>
-    private void OnSquadComponentShutdown(EntityUid uid, SquadComponent component, ComponentShutdown args)
+    private void OnSquadComponentShutdown(EntityUid uid, SquadComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _factionMembersCache.Clear();
         _memberDataCache.Remove(uid);
@@ -481,6 +482,11 @@ public sealed class OverwatchSystem : EntitySystem
         if (!IsValidCameraTarget(target))
             return;
 
+        // WOLFGATE(Cyborgs) START: an AI watches only whom the console offers, as it can help them through doors
+        if (HasComp<StationAiHeldComponent>(actor) && !WGOffers(ent, target))
+            return;
+        // WOLFGATE END
+
         if (!_inventorySystem.TryGetSlotEntity(target, CameraSlotId, out var neckItem))
             return;
 
@@ -744,6 +750,14 @@ public sealed class OverwatchSystem : EntitySystem
         _factionMembersCache[faction] = members;
         return members;
     }
+
+    // WOLFGATE(Cyborgs) START: whom a console lists, for an AI that watches them
+    /// <summary>Whether an overwatch console lists someone now: of its faction and not jammed.</summary>
+    public bool WGOffers(EntityUid console, EntityUid person)
+    {
+        return TryComp<OverwatchConsoleComponent>(console, out var comp) && GetFactionMembers(comp.Faction).Contains(person);
+    }
+    // WOLFGATE END
 
     /// <summary>
     /// Определяет статус участника (жив/мёртв/SSD).

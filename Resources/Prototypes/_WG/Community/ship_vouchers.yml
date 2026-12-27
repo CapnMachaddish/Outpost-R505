@@ -32,9 +32,7 @@
   completetime: 25
   materials:
     Steel: 10000
-    Copper: 10000
     Plasteel: 5000
-    Lithium: 10000
     Glass: 5000
     Plasma: 5000
     Gold: 5000

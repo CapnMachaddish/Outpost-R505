@@ -36,7 +36,7 @@ namespace Content.Server._WG.ShipCommand;
 /// bottomless storage's stock stays in it: it won't eject, drops nothing when the machine is taken apart or destroyed,
 /// adds nothing to the machine's price, and what it prints sells for nothing.
 /// </summary>
-public sealed class WGShipFittingSystem : EntitySystem
+public sealed partial class WGShipFittingSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ConstructionSystem _construction = default!;
@@ -48,6 +48,7 @@ public sealed class WGShipFittingSystem : EntitySystem
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private BatterySystem _battery = default!;
     [Dependency] private GodmodeSystem _godmode = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>The highest-rated part of each kind, read from the prototypes the first time it's needed.</summary>
     private Dictionary<string, (int Rating, EntProtoId Proto)>? _bestParts;
@@ -233,6 +234,15 @@ public sealed class WGShipFittingSystem : EntitySystem
     /// <summary>Swaps each of a machine's parts for the best part of its kind. False when nothing changed.</summary>
     public bool UpgradeParts(Entity<MachineComponent> machine)
     {
+        // Parts left as data are only made when one of them is about to be swapped.
+        if (_lazyParts.TryGetUnmadeParts(machine, out var unmade))
+        {
+            if (!unmade.Any(part => BestParts().TryGetValue(part.Part.PartType.Id, out var best) && part.Part.Rating < best.Rating))
+                return false;
+
+            _lazyParts.Make(machine);
+        }
+
         var swaps = new List<(EntityUid Old, EntProtoId New)>();
         foreach (var part in machine.Comp.PartContainer.ContainedEntities)
         {
@@ -248,7 +258,7 @@ public sealed class WGShipFittingSystem : EntitySystem
         foreach (var (old, best) in swaps)
         {
             var coords = Transform(machine).Coordinates;
-            var fresh = Spawn(best, coords);
+            var fresh = SpawnAttachedTo(best, coords);
             _container.Remove(old, machine.Comp.PartContainer);
             QueueDel(old);
             _container.Insert(fresh, machine.Comp.PartContainer);
@@ -267,7 +277,7 @@ public sealed class WGShipFittingSystem : EntitySystem
         _bestParts = new();
         foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent<MachinePartComponent>(out var part, _factory))
+            if (proto.Abstract || !proto.TryComp<MachinePartComponent>(out var part, _factory))
                 continue;
 
             var kind = part.PartType.Id;

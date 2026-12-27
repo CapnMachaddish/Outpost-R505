@@ -55,7 +55,7 @@ public sealed class ShipAdminAccessTest
             var comp = entMan.GetComponent<WGShipAccessComponent>(grid);
 
             // The admin plays a body that carries nothing at all.
-            var staff = entMan.SpawnEntity(HumanProto, map.GridCoords);
+            var staff = entMan.SpawnAttachedTo(HumanProto, map.GridCoords);
             server.PlayerMan.SetAttachedEntity(session, staff);
             access.RemoveOwnerUser((grid, comp), session.UserId);
 
@@ -143,7 +143,7 @@ public sealed class ShipAdminAccessTest
 
             // Public lets anyone through a door that follows the ship, locked as it is; Private shuts it again.
             var floor = entMan.System<SharedMapSystem>().GetAllTiles(grid, entMan.GetComponent<MapGridComponent>(grid)).First().GridIndices;
-            var door = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
+            var door = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
             Assert.That(entMan.GetComponent<TransformComponent>(door).GridUid, Is.EqualTo(grid), "Precondition: the door is aboard.");
             Assert.That(ships.SetLocked(session, grid, true, false, out result), Is.True, result);
             Assert.That(readers.IsAllowed(ship.Guest, door), Is.False, "Precondition: a stranger's card does not open a locked ship.");

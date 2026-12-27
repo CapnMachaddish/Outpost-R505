@@ -531,8 +531,43 @@ public enum LogType
     WGShipAdmin = 12494,
     // WOLFGATE END
 
+    // WOLFGATE(FactionLock) START: faction locks changed by staff
+    /// <summary>Staff set or cleared a character's faction lock.</summary>
+    WGFactionLock = 12500,
+    // WOLFGATE END
+
     // WOLFGATE(Paintings) START: paintings finished, scanned, ordered and blocked
     /// <summary>Paintings finished, scanned into the catalogue, ordered, removed and blocked.</summary>
     WGPainting = 12495,
+    // WOLFGATE END
+
+    // WOLFGATE(Mentors) START: mentor roster, duty and ban actions
+    /// <summary>Mentor roster, tier, duty and ban changes.</summary>
+    WGMentor = 12496,
+    // WOLFGATE END
+
+    // WOLFGATE(MentorHelp) START: Mentor Help ticket messages and state
+    /// <summary>Mentor Help ticket messages and state changes.</summary>
+    WGMentorHelp = 12497,
+    // WOLFGATE END
+
+    // WOLFGATE(Inspector) START: changes made from the Inspector
+    /// <summary>Staff changed a component's value, or a component, from the Inspector.</summary>
+    WGInspector = 12505,
+    // WOLFGATE END
+
+    // WOLFGATE(PowderToy) START: creations shared to and removed from the gallery
+    /// <summary>Powder Toy creations shared to the gallery, deleted, removed and restored.</summary>
+    WGPowderToy = 12498,
+    // WOLFGATE END
+
+    // WOLFGATE(PlayerPanel) START: what staff do in the Player Panel
+    /// <summary>Staff used an action of the Player Panel.</summary>
+    WGPlayerPanel = 12499,
+    // WOLFGATE END
+
+    // WOLFGATE(GhostHide) START: players hidden from another player's ghost
+    /// <summary>A player hid another from their ghost, asked for that to be undone, or staff undid it.</summary>
+    WGGhostHide = 12510,
     // WOLFGATE END
 }

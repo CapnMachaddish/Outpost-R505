@@ -35,6 +35,10 @@
   title: wg-crew-role-bartender
   order: 46
   components:
+  # The role's capabilities (numob's one skill list), which work posts and crew job eligibility read.
+  - type: MobCapabilities
+    skills:
+      Bartending: 2
   - type: WGCrewBartender
     menu:
     - WGDrinkBeer
@@ -50,26 +54,6 @@
   # Hears orders said at the bar.
   - type: ActiveListener
     range: 6
-
-# Bartender: the order under way (a dispenser to pour at, then the counter), else an empty glass on the bar, else his
-# post (WGCrewGuardCompound).
-- type: htnCompound
-  id: WGCrewBartenderCompound
-  branches:
-  - tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:WGCrewBartenderOperator
-    - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        targetKey: WGCrewBartenderDestination
-        rangeKey: InteractRange
-        removeKeyOnFinish: false
-    - !type:HTNPrimitiveTask
-      operator: !type:WGCrewBartenderOperator
-        perform: true
-  - tasks:
-    - !type:HTNCompoundTask
-      task: WGCrewGuardCompound
 
 # The menu. A mix is poured as its ingredients and reacts in the glass; each comes from the booze and soda dispensers'
 # stock bottles (BoozeDispenserInventory, SodaDispenserInventory).

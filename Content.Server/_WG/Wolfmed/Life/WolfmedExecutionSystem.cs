@@ -578,7 +578,7 @@ public sealed partial class WolfmedExecutionSystem : EntitySystem
                 CauteriseStump(neck);
 
             if (organic)
-                Spawn(Ash, _transform.GetMoverCoordinates(body));
+                SpawnAttachedTo(Ash, _transform.GetMoverCoordinates(body));
 
             _audio.PlayPvs(BurnSound, body);
         }

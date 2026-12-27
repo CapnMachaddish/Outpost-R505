@@ -95,7 +95,12 @@
 - type: guideEntry
   id: WGCommonWrit
   name: guide-entry-wg-common-writ
-  text: "/ServerInfo/_WG/Bench/Guidebook/CommonWrit.xml"
+  text: "/ServerInfo/_WG/Bench/Guidebook/CommonWrit.md"
+
+- type: guideEntry
+  id: WGJudgeProcedure
+  name: guide-entry-wg-judge-procedure
+  text: "/ServerInfo/_WG/Bench/Guidebook/JudgeProcedure.md"
 
 # The Common Writ as a book; opens its page in the lore book. Judges spawn with one.
 - type: entity

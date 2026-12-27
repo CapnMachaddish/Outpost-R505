@@ -279,7 +279,7 @@ same line twice" is per speaker; and a paramedic doing CPR on a bed patient keep
 **Readiness from the ship's alert codes (found in the working tree).** `WGCrewReadinessSystem` subscribes to
 `ShipAlertCodeChangedEvent` and `ShipGeneralQuartersChangedEvent`, maps Green, Yellow and Red or Black or general
 quarters to Normal, Alert and Battle, ends breaks, replans every crewman and has each say a line. A new HTN branch
-sends everyone but the helm and the guns to their post at Battle. It sits below the medic branch, so a medic with
+sends everyone but the shuttle console and the guns to their post at Battle. It sits below the medic branch, so a medic with
 a patient keeps working. Next to it: the medics get the common lines ("General quarters! Moving to my station!"),
 said whatever they are doing, a surgeon mid-operation included; nothing changes what Medical does at each level
 (Phase 7); and a paramedic is still pulled out of the ward into the fight by the first casualty.

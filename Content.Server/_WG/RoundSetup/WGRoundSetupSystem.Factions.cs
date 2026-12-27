@@ -9,6 +9,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Roles;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.RoundSetup;
 
@@ -16,7 +17,8 @@ public sealed partial class WGRoundSetupSystem
 {
     private static string[] ScenarioJobs(WGRoundScenario scenario, WGCrewFaction faction) => scenario switch
     {
-        WGRoundScenario.Ship or WGRoundScenario.Doomed or WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
+        WGRoundScenario.Ship => WGShipCrewJobs.ShipJobs,
+        WGRoundScenario.Doomed or WGRoundScenario.Formed => WGShipCrewJobs.Jobs,
         WGRoundScenario.FactionShip => WGFactionCrewPolicy.Jobs(faction),
         _ => WGCrashScenarioSystem.AllowedJobs,
     };
@@ -59,11 +61,33 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>
     /// Before the round, the job slots of the base POIs this preset is sure to spawn: Required ones, and the only
-    /// member of its own group at full chance. Camelot (USSP and VG) and the Underground exist only once the round starts.
+    /// member of its own group at full chance. Camelot (USSP and VG) exists only once the round starts.
     /// </summary>
     private bool PoiOffersJob(string job)
     {
+        // Asked for every faction's jobs in every snapshot, so the answer is kept until the preset changes.
         var preset = _ticker.Preset?.ID;
+        if (_poiJobPreset != preset)
+        {
+            _poiJobs.Clear();
+            _poiJobPreset = preset;
+        }
+        if (!_poiJobs.TryGetValue(job, out var offered))
+            _poiJobs[job] = offered = FindPoiWithJob(job, preset);
+        return offered;
+    }
+
+    private readonly Dictionary<string, bool> _poiJobs = new();
+    private string? _poiJobPreset;
+
+    private void OnPoiPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<PointOfInterestPrototype>() || args.WasModified<GameMapPrototype>())
+            _poiJobs.Clear();
+    }
+
+    private bool FindPoiWithJob(string job, string? preset)
+    {
         var candidates = _prototypes.EnumeratePrototypes<PointOfInterestPrototype>()
             .Where(poi => poi.SpawnGamePreset.Length == 0 || preset != null && poi.SpawnGamePreset.Any(p => p.Id == preset))
             .ToList();

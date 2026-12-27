@@ -43,7 +43,7 @@ public sealed class AdminKitRulesTest
         await server.WaitAssertion(() =>
         {
             Assert.That(inventory.TryGetSlotEntity(observer, "back", out var bag));
-            var outsider = entMan.SpawnEntity(Outsider, map.GridCoords);
+            var outsider = entMan.SpawnAttachedTo(Outsider, map.GridCoords);
             Assert.That(storage.Insert(bag!.Value, outsider, out _, playSound: false));
 
             Assert.Multiple(() =>
@@ -72,7 +72,7 @@ public sealed class AdminKitRulesTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Held(), Is.Null);
-            var outsider = entMan.SpawnEntity(Outsider, map.GridCoords);
+            var outsider = entMan.SpawnAttachedTo(Outsider, map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(observer, outsider, checkActionBlocker: false));
         });
 

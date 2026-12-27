@@ -86,7 +86,7 @@ public partial class SharedBodySystem
             && !_queryWoundHost.HasComp(body) // WOLFGATE(Wolfmed): GUARD C, Wolfmed's WoundHealingSystem owns part recovery.
             && damage > entity.Comp.MinIntegrity
             && damage <= entity.Comp.IntegrityThresholds[TargetIntegrity.HeavilyWounded]
-            && _queryTargeting.HasComp(body)
+            && TakesLimbHits(body) // WOLFGATE(LimbTargeting): a cyborg aims at limbs and has none
             && !_mobState.IsDead(body))
             Damageable.TryChangeDamage(entity, GetHealingSpecifier(entity), canSever: false, targetPart: GetTargetBodyPart(entity));
     }
@@ -114,7 +114,7 @@ public partial class SharedBodySystem
             // WOLFGATE(Wolfmed) START: only Targeting bodies that are not wound hosts self-heal parts.
             if (part.Body is not { } body
                 || _queryWoundHost.HasComp(body)
-                || !_queryTargeting.HasComp(body))
+                || !TakesLimbHits(body)) // WOLFGATE(LimbTargeting)
                 continue;
 
             part.HealingTimer += elapsed;
@@ -141,7 +141,7 @@ public partial class SharedBodySystem
 
         // If our target has a TargetingComponent, that means they will take limb damage
         // And if their attacker also has one, then we use that part.
-        if (_queryTargeting.TryComp(ent, out var targetEnt))
+        if (_queryTargeting.TryComp(ent, out var targetEnt) && targetEnt.TakesLimbHits) // WOLFGATE(LimbTargeting): or a hit on a cyborg would miss the limb it lacks
         {
             var damage = args.Damage;
             TargetBodyPart? targetPart = null;
@@ -350,7 +350,12 @@ public partial class SharedBodySystem
             RaiseLocalEvent(partEnt, ref ev);
         }
 
+        // WOLFGATE(LimbTargeting): the server owns the limb status; a client losing sight of a body took its limbs for severed
+        if (_net.IsClient)
+            return;
+
         if (_queryTargeting.TryComp(partEnt.Comp.Body, out var targeting)
+            && targeting.TakesLimbHits // WOLFGATE(LimbTargeting)
             && HasComp<MobStateComponent>(partEnt.Comp.Body))
         {
             var newIntegrity = GetIntegrityThreshold(partEnt.Comp, integrity.Float(), severed);

@@ -6,4 +6,4 @@ wg-chimera-turn-cooldown-time = {$minutes ->
 }
 wg-chimera-turn-cooldown-message = Your body is too spent for the flesh to take it again. Letoferol can't turn you for {$time}.
 wg-chimera-turn-cooldown-examine = [color=#a84387]The flesh has just let go of this body. Letoferol can't turn it again for {$time}.[/color]
-wg-reagent-effect-condition-guidebook-chimera-turn-ready = the target didn't fall out of a dead fleshbeast in the last few minutes
+wg-reagent-effect-condition-guidebook-chimera-turn-ready = the target isn't a medical bounty patient and didn't fall out of a dead fleshbeast in the last few minutes

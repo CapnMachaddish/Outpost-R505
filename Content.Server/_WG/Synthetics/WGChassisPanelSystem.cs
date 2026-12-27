@@ -3,6 +3,7 @@ using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Popups;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.Synthetics;
+using Content.Shared._WG.WindowAccess;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Humanoid;
@@ -40,6 +41,7 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
     [Dependency] private SharedToolSystem _tools = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WGChassisIsolationSystem _isolation = default!;
+    [Dependency] private WGWindowAccessSystem _access = default!;
     [Dependency] private WolfmedShutdownSystem _shutdown = default!;
     [Dependency] private WolfmedSyntheticHudSystem _hud = default!;
 
@@ -57,10 +59,13 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
         Subs.BuiEvents<WGChassisComponent>(WGChassisPanelUiKey.Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
+            subs.Event<BoundUIClosedEvent>(OnUiClosed);
             subs.Event<WGChassisIsolatePartMessage>(OnIsolateMessage);
             subs.Event<WGChassisDetachPartMessage>(OnDetachMessage);
             subs.Event<WGChassisRebootMessage>(OnRebootMessage);
             subs.Event<WGChassisOverclockMessage>(OnOverclockMessage);
+            subs.Event<WGChassisMuteSoftwareMessage>(OnMuteSoftwareMessage);
+            subs.Event<WGChassisMuteBatteryMessage>(OnMuteBatteryMessage);
         });
     }
 
@@ -95,7 +100,7 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
 
         if (!_ui.HasUi(body, WGChassisPanelUiKey.Key))
             // No input validation: a Downed body cannot "interact", and the panel is the one thing it must still reach.
-            // The sender still has to be an actor of this UI, which only the action and a multitool link make them.
+            // So OnUiOpened and every control ask MayUse who the actor is.
             _ui.SetUi(body, WGChassisPanelUiKey.Key, new InterfaceData(BoundUserInterface, requireInputValidation: false));
     }
 
@@ -189,6 +194,7 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
     public void Link(EntityUid body, EntityUid user)
     {
         Grant(body);
+        EnsureComp<WGChassisPanelLinksComponent>(body).Mechanics.Add(user);
         _ui.OpenUi(body, WGChassisPanelUiKey.Key, user);
         _popup.PopupEntity(Loc.GetString("wg-chassis-link-done-target", ("user", user)), body, body,
             PopupType.MediumCaution);
@@ -196,8 +202,20 @@ public sealed partial class WGChassisPanelSystem : SharedWGSyntheticsSystem
 
     private void OnUiOpened(Entity<WGChassisComponent> ent, ref BoundUIOpenedEvent args)
     {
-        PushState(ent);
+        if (_access.Admit(ent, args.UiKey, args.Actor, MayUse(ent, args.Actor)))
+            PushState(ent);
     }
+
+    /// <summary>A mechanic's link lasts as long as their window; walking away closes it.</summary>
+    private void OnUiClosed(Entity<WGChassisComponent> ent, ref BoundUIClosedEvent args)
+    {
+        if (TryComp(ent, out WGChassisPanelLinksComponent? links))
+            links.Mechanics.Remove(args.Actor);
+    }
+
+    /// <summary>Whether somebody may see and work this panel: the body itself, or a mechanic linked into it.</summary>
+    public bool MayUse(EntityUid body, EntityUid user) =>
+        user == body || TryComp(body, out WGChassisPanelLinksComponent? links) && links.Mechanics.Contains(user);
 
     /// <summary>Sends the panel's state to everyone who has it open.</summary>
     public void PushState(EntityUid body)
@@ -236,4 +254,12 @@ public sealed partial class WGChassisPanelActionsComponent : Component
 {
     [DataField]
     public EntityUid? Action;
+}
+
+/// <summary>The mechanics whose multitool link into this body's panel is in place.</summary>
+[RegisterComponent, UnsavedComponent]
+public sealed partial class WGChassisPanelLinksComponent : Component
+{
+    [ViewVariables]
+    public readonly HashSet<EntityUid> Mechanics = new();
 }

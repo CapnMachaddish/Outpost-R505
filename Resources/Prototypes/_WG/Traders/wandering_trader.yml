@@ -305,8 +305,8 @@
     WGWolfmedSuture: 4
     WGWolfmedSkinGraft: 2
     WGWolfmedAnalgesicPen: 3
-    WGWolfmedOpiatePen: 2
-    WGWolfmedStimPen: 2
+    WGWolfmedOpiatePen: 1
+    WGWolfmedStimPen: 1
     WGWolfmedNaloxonePen: 2
     WGWolfmedAnalgesicPillCanister: 2
     WGWolfmedOsteogenPillCanister: 2
@@ -759,6 +759,7 @@
     WGFlatpackTurretLongbow: 1
     WGFlatpackTurretAk820: 1
     WGFlatpackTurretBofors: 1
+    WGFlatpackTurretHowitzer: 1
     WGFlatpackTurretHydra: 1
     WGFlatpackTurretEquinox: 1
     WGFlatpackTurretTarnyx: 1

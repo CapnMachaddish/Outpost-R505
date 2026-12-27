@@ -170,7 +170,7 @@ public sealed partial class WoundSystem : EntitySystem
             Dirty(part);
 
             // WOLFGATE(Wolfmed): W5: a part healed on its own keeps its dead tissue and its tourniquet otherwise.
-            var rejuvenated = new WolfmedRejuvenateEvent(part.Owner);
+            var rejuvenated = new WolfmedRejuvenateEvent(part.Owner, args.WGStaff);
             RaiseLocalEvent(ref rejuvenated);
         }
     }

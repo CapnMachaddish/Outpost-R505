@@ -18,6 +18,7 @@ public sealed partial class DamageOnHighSpeedImpactSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): tells whether a thud would be heard
 
     // WOLFGATE(Audio) START: impact-sound budget over time, see WgImpactSoundAllowed.
     private readonly Content.Shared._WG.Audio.WGSoundBudget _wgImpactSounds = new(6, TimeSpan.FromSeconds(1));
@@ -66,6 +67,7 @@ public sealed partial class DamageOnHighSpeedImpactSystem : EntitySystem
         _damageable.TryChangeDamage(uid, component.Damage * damageScale);
 
         if (_gameTiming.IsFirstTimePredicted)
+            if (_wgLightSound.AnyoneNear(uid)) // WOLFGATE(Performance): a thud nobody could hear makes no sound entity
             if (WgImpactSoundAllowed(uid)) // WOLFGATE(Audio): thuds are capped on each grid so a skidding hull's loose items can't exhaust the client's audio sources.
                 _audio.PlayPvs(component.SoundHit, uid, AudioParams.Default.WithVariation(0.125f).WithVolume(-0.125f));
         _color.RaiseEffect(Color.Red, new List<EntityUid>() { uid }, Filter.Pvs(uid, entityManager: EntityManager));

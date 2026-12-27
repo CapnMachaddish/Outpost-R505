@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Server._WG.Lathe;
+using Content.Server._WG.TradeGoods.Systems;
 using Content.Server.Storage.Components;
 using Content.Shared._WG.Lathe;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Lathe;
+using Content.Shared.Materials;
 using Content.Shared.Research.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -13,6 +15,12 @@ namespace Content.Server.Lathe;
 public sealed partial class LatheSystem
 {
     [Dependency] private FabricationSiloSystem _fabricationSilo = default!;
+    [Dependency] private WGFactionStockSystem _factionStock = default!;
+
+    protected override int WgMaterialAmount(EntityUid uid, LatheRecipePrototype recipe, ProtoId<MaterialPrototype> material)
+    {
+        return base.WgMaterialAmount(uid, recipe, material) + _factionStock.Available(uid, recipe, material);
+    }
 
     /// <summary>
     /// Count of a part in the lathe's storage and its linked parts silo.
@@ -84,12 +92,22 @@ public sealed partial class LatheSystem
     /// <summary>
     /// Whether a new batch fits in the queue.
     /// </summary>
-    private bool CanQueue(LatheComponent component, LatheRecipePrototype recipe, int quantity)
+    private bool CanQueue(LatheComponent component, LatheRecipePrototype recipe, int quantity, EntityUid? actor)
     {
-        if (component.Queue.Count > 0 && component.Queue[^1].Recipe.ID == recipe.ID)
+        if (CanMerge(component, recipe, actor))
             return component.Queue[^1].ItemsRequested <= LatheRecipeBatch.MaxItemsRequested - quantity;
 
         return component.Queue.Count < LatheComponent.MaxQueuedBatches;
+    }
+
+    /// <summary>
+    /// Whether more of a recipe joins the last batch in the queue: the same recipe, queued by the same person.
+    /// </summary>
+    private bool CanMerge(LatheComponent component, LatheRecipePrototype recipe, EntityUid? actor)
+    {
+        return component.Queue.Count > 0
+               && component.Queue[^1].Recipe.ID == recipe.ID
+               && component.Queue[^1].Actor == GetNetEntity(actor);
     }
 
     /// <summary>
@@ -108,7 +126,7 @@ public sealed partial class LatheSystem
     {
         foreach (var (material, amount) in recipe.Materials)
         {
-            if (_materialStorage.GetMaterialAmount(uid, material) <
+            if (WgMaterialAmount(uid, recipe, material) <
                 AdjustMaterial(amount, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier))
                 return false;
         }
@@ -137,7 +155,7 @@ public sealed partial class LatheSystem
         foreach (var (material, amount) in recipe.Materials)
         {
             var shortage = AdjustMaterial(amount, recipe.MaterialDiscountScale, component.FinalMaterialUseMultiplier) -
-                           _materialStorage.GetMaterialAmount(uid, material);
+                           WgMaterialAmount(uid, recipe, material);
             if (shortage > 0)
                 missing.Materials[material] = shortage;
         }
@@ -175,6 +193,10 @@ public sealed partial class LatheSystem
             if (_proto.TryIndex(id, out var recipe) && HasSupplies(uid, recipe, component))
                 state.ReadyRecipes.Add(id);
         }
+
+        state.FactionStock = _factionStock.Stock(uid);
+        if (state.FactionStock.Count > 0)
+            state.FactionStockRecipes.UnionWith(state.Recipes.Where(id => _factionStock.IsShipVoucher(id)));
 
         var designs = state.Recipes.ToHashSet();
         foreach (var batch in component.Queue)

@@ -90,6 +90,9 @@ public sealed partial class WGSwingAbility : WGAbility
 
     public override float SpeedModifier => _phase == Phase.WindUp ? 0f : 1f;
 
+    /// <summary>The shortest lunge worth making, in metres.</summary>
+    private const float MinLunge = 0.05f;
+
     public override WGAbilityResult TryStart(in WGAbilityContext ctx)
     {
         if (!InRange(ctx, out var target))
@@ -116,11 +119,15 @@ public sealed partial class WGSwingAbility : WGAbility
                 if (ctx.Target is { } live && ctx.System.IsLive(live))
                     _aim = ctx.System.Toward(ctx.Owner, live);
 
-                var distance = Math.Min(Lunge, _aim.Length());
-                ctx.System.Roster.Leap(ctx.Owner, _aim.Normalized() * distance, LungeSpeed);
-                _phase = Phase.Lunge;
-                _phaseEnd = ctx.Now + TimeSpan.FromSeconds(distance / LungeSpeed + 0.3f);
-                return true;
+                // With its target on top of it there is nowhere to lunge, so it strikes where it stands.
+                if (_aim.LengthSquared() > MinLunge * MinLunge)
+                {
+                    var distance = Math.Min(Lunge, _aim.Length());
+                    ctx.System.Roster.Leap(ctx.Owner, _aim.Normalized() * distance, LungeSpeed);
+                    _phase = Phase.Lunge;
+                    _phaseEnd = ctx.Now + TimeSpan.FromSeconds(distance / LungeSpeed + 0.3f);
+                    return true;
+                }
             }
 
             Strike(ctx);

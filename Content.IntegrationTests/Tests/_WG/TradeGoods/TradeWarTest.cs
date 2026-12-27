@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.Server._Mono.AlertLevel;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.Drydock;
 using Content.Server._WG.Encounters;
 using Content.Server._WG.TradeGoods.Components;
 using Content.Server._WG.TradeGoods.Systems;
@@ -41,8 +42,8 @@ public sealed class TradeWarTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var chute = entMan.SpawnEntity(TsfChute, map.GridCoords);
-            var pdv = entMan.SpawnEntity(null, map.GridCoords);
+            var chute = entMan.SpawnAttachedTo(TsfChute, map.GridCoords);
+            var pdv = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.AddComponent<CompanyComponent>(pdv).CompanyName = "PDV";
 
             // The war level lives on the sector service; a test map hosts one if the server has none.
@@ -59,13 +60,13 @@ public sealed class TradeWarTest
             Assert.That(hot.Amount, Is.GreaterThan(peace.Amount), "The TSF should pay a PDV seller more for ammunition in wartime.");
 
             // The TSF's own people get faction credits on top for a hauled war-goods crate.
-            var tsf = entMan.SpawnEntity(null, map.GridCoords);
+            var tsf = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.AddComponent<CompanyComponent>(tsf).CompanyName = "TSF";
             var mapSys = entMan.System<SharedMapSystem>();
             var far = mapSys.CreateGridEntity(map.MapId);
             mapSys.SetTile(far.Owner, far.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.System<SharedTransformSystem>().SetLocalPosition(far.Owner, new Vector2(5000f, 0f));
-            var crate = entMan.SpawnEntity(Ammo, new EntityCoordinates(far.Owner, 0.5f, 0.5f));
+            var crate = entMan.SpawnAttachedTo(Ammo, new EntityCoordinates(far.Owner, 0.5f, 0.5f));
             entMan.System<SharedTransformSystem>().SetCoordinates(crate, map.GridCoords);
             market.Sell(chute, crate, tsf);
 
@@ -78,6 +79,11 @@ public sealed class TradeWarTest
             }
 
             Assert.That(credits, Is.GreaterThan(0), "A TSF seller should get military credits for war goods in wartime.");
+
+            // One who sells to the enemy is wanted in person, so that the warrant can be claimed (report 2600).
+            var helios = entMan.SpawnAttachedTo("CargoChuteHideout", map.GridCoords);
+            market.Sell(helios, entMan.SpawnAttachedTo(Ammo, map.GridCoords), tsf, fixedAmount: 100);
+            Assert.That(entMan.HasComponent<WGShipbreakerWarrantComponent>(tsf), Is.True, "The defector warrant is not on the seller.");
             }
             finally
             {

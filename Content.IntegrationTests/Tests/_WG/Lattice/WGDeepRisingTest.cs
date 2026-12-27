@@ -29,10 +29,10 @@ public sealed class WGDeepRisingTest
             lattice.Setup(map.MapUid);
 
             entities.System<SharedTransformSystem>().SetWorldPosition(map.Grid, new Vector2(72000f, 0f));
-            sheltered = entities.SpawnEntity("MobHuman", map.GridCoords);
+            sheltered = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.EnsureComponent<Content.Shared._WG.Lattice.WGLatticeShelterComponent>(sheltered);
-            deep = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(72100f, 0f), map.MapId));
-            safe = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(10000f, 0f), map.MapId));
+            deep = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(72100f, 0f), map.MapId));
+            safe = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(10000f, 0f), map.MapId));
             foreach (var body in new[] { deep, safe, sheltered })
             {
                 mobs.ChangeMobState(body, MobState.Dead);

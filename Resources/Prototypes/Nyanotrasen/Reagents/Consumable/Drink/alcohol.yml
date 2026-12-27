@@ -86,10 +86,10 @@
         amount: 0.085
       - !type:AdjustReagent
         reagent: THC
-        amount: 0.33
+        amount: 0.03 # WOLFGATE(WolfChem): was 0.33, scaled to the slower clearance
       - !type:AdjustReagent
         reagent: SpaceDrugs
-        amount: 0.33
+        amount: 0.07 # WOLFGATE(WolfChem): was 0.33, scaled to the slower clearance
 
 - type: reagent
   id: ClownBlood

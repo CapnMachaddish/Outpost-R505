@@ -130,6 +130,8 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
                 return (false, null);
         }
 
+        // WOLFGATE(Vehicles): melee movement stops at the hull while the plan keeps the entity as its target.
+        var destination = WgMeleeDestination(blackboard, owner, targetCoordinates);
         if (xform.Coordinates.TryDistance(_entManager, targetCoordinates, out var distance)
             && distance <= range)
         {
@@ -154,7 +156,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
             && !wgSteering.DirectMove
             && wgSteering.Status == SteeringStatus.Moving
             && wgSteering.CurrentPath.Count > 0
-            && wgSteering.Coordinates.Equals(targetCoordinates))
+            && wgSteering.Coordinates.Equals(destination)) // WOLFGATE(Vehicles): compare the actual approach point.
         {
             return (true, new Dictionary<string, object>()
             {
@@ -169,7 +171,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
             var path = await _pathfind.GetPath(
                 blackboard.GetValue<EntityUid>(NPCBlackboard.Owner),
                 xform.Coordinates,
-                    targetCoordinates,
+                    destination, // WOLFGATE(Vehicles): paths to a vehicle end at its surface.
                 range,
                 cancelToken,
                 _pathfind.GetFlags(blackboard));
@@ -217,6 +219,7 @@ public sealed partial class MoveToOperator : HTNOperator, IHtnConditionalShutdow
         // WOLFGATE END
 
         // Re-use the path we may have if applicable.
+        targetCoordinates = WgMeleeDestination(blackboard, uid, targetCoordinates); // WOLFGATE(Vehicles): follow the moving hull.
         var comp = _steering.Register(uid, targetCoordinates);
         comp.ArriveOnLineOfSight = StopOnLineOfSight;
 

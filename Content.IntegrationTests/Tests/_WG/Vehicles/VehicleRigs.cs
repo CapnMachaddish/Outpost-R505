@@ -75,15 +75,15 @@ internal static class VehicleRigs
             {
                 foreach (var wall in walls)
                 {
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, wall.X + 0.5f, wall.Y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, wall.X + 0.5f, wall.Y + 0.5f));
                 }
             }
 
-            rig.Vehicle = entMan.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, startX, startY));
+            rig.Vehicle = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, startX, startY));
             if (facingRight)
                 xforms.SetLocalRotation(rig.Vehicle, Angle.FromWorldVec(Vector2.UnitX));
 
-            rig.Driver = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, minX + 0.5f, minY + 0.5f));
+            rig.Driver = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, minX + 0.5f, minY + 0.5f));
         });
         await server.WaitRunTicks(5);
 

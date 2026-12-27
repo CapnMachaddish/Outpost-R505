@@ -1,6 +1,7 @@
 using Content.Shared._WG.Xenonids.Construction;
 using Content.Shared._WG.Xenonids.Designer.Events;
 using Content.Shared._WG.Xenonids.Hive;
+using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
@@ -15,6 +16,7 @@ public sealed partial class DesignerRemoteThickenResinSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _plasma = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
@@ -58,6 +60,9 @@ public sealed partial class DesignerRemoteThickenResinSystem : EntitySystem
             return;
         }
 
+        if (_weeds.BlocksCavernAccess(targetCoords, ent.Owner))
+            return;
+
         if (!_plasma.TryRemovePlasmaPopup(ent.Owner, args.PlasmaCost))
             return;
 
@@ -71,7 +76,7 @@ public sealed partial class DesignerRemoteThickenResinSystem : EntitySystem
         {
             _xenoConstruction.BeginStructureUpgrade(target);
             Del(target);
-            var thickened = Spawn(upgradeable.To.Value, targetCoords);
+            var thickened = SpawnAttachedTo(upgradeable.To.Value, targetCoords);
             _transform.SetLocalRotation(thickened, targetXform.LocalRotation);
             _hive.SetSameHive(ent.Owner, thickened);
         }

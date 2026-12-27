@@ -182,6 +182,9 @@
     - WGRemadeStatic # WOLFGATE(Remade): the plasma cutter and the monolith tap flatpack
     - WGLatticeStatic # WOLFGATE(Lattice): Drift stabiliser, anchor charm and relay anchor recipes
     - WGEnergyShieldStatic # WOLFGATE(EnergyShield): the civilian energy shield emitter
+    - WGXenonidsStatic # WOLFGATE(Xenonids): the egg stasis case
+    - WGRamstickStatic # WOLFGATE(RaceProtogen): ramstick snacks
+    - WGAiLinkStatic # WOLFGATE(Cyborgs): the AI-Cyborg Network Device
   - type: EmagLatheRecipes
     emagStaticPacks:
     - StaticAmmoRecipePack
@@ -408,6 +411,7 @@
     # Shitmed Change
     - IPCPartsStatic
     - WGSynthOrgansStatic # WOLFGATE(Wolfmed): replacement synth organs
+    - WGIpcMakerKitsStatic # WOLFGATE(RaceIpc): limb kits from the seven chassis makers
     dynamicPacks:
     - Robotics
     - BorgModules
@@ -691,6 +695,7 @@
       - Sheet
       - RawMaterial
       - Ingot
+  - type: OreSiloClient # WOLFGATE(Lathe): the uniform printer draws from a material silo
 
 - type: entity
   id: Biogenerator

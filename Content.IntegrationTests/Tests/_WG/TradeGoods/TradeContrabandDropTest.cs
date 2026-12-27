@@ -40,6 +40,8 @@ public sealed class TradeContrabandDropTest
 
             var mallChute = TradeTestWorld.MarketChute(entMan, map);
             var mall = map.Grid.Owner;
+            var profile = entMan.System<WGTradeMarketSystem>().Profile(null);
+            Assert.That(profile.ContrabandDropLeak, Is.EqualTo(System.TimeSpan.FromMinutes(5)));
             var (depot, depotChute) = TradeTestWorld.Station(entMan, map, new Vector2(0f, 60f), "WG test depot", "CargoChuteDepot");
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test far yard");
             var crate = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband);
@@ -76,18 +78,18 @@ public sealed class TradeContrabandDropTest
             // Only the Underground is told where the drop is, by the app's best-sale hint or its alerts.
             EntityUid Holder(string company)
             {
-                var holder = entMan.SpawnEntity(null, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
                 entMan.EnsureComponent<CompanyComponent>(holder).CompanyName = company;
                 return holder;
             }
 
             var lawful = Holder("TSFCivilian");
-            var underground = Holder("WGUnderground");
+            var underground = Holder("PDV");
             var dropName = TradeTestWorld.Name(entMan, first!.Value);
             Assert.That(cartridge.BestSale(crate, lawful), Is.Null, "A lawful holder was told where the drop is.");
             Assert.That(cartridge.BestSale(crate, underground)?.Station, Is.EqualTo(dropName), "The Underground was not told the drop.");
 
-            WGMarketUiState StateOf(EntityUid holder) => cartridge.BuildState(entMan.SpawnEntity(null, new EntityCoordinates(holder, 0f, 0f)));
+            WGMarketUiState StateOf(EntityUid holder) => cartridge.BuildState(entMan.SpawnAttachedTo(null, new EntityCoordinates(holder, 0f, 0f)));
             bool SeesDropAlert(WGMarketUiState state) => state.Alerts.Any(alert => alert.Text.Contains(dropName) && alert.Ends == contraband.DropEnds);
 
             var lawfulState = StateOf(lawful);

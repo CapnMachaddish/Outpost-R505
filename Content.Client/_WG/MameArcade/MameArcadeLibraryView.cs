@@ -334,7 +334,7 @@ public sealed class MameArcadeLibraryView : BoxContainer
     {
         foreach (var item in _games)
         {
-            if (item.Metadata == entry)
+            if (ReferenceEquals(item.Metadata, entry))
             {
                 item.Selected = true;
                 return;

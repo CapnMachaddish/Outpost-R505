@@ -31,8 +31,11 @@ public sealed partial class ChameleonProjectorSystem : SharedChameleonProjectorS
 
     private void OnHandleState(Entity<ChameleonDisguiseComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        CopyComp<SpriteComponent>(ent);
-        // WOLFGATE START: the source's hover outline came along as a post-shader with no prototype, which threw on init
+        // WOLFGATE(EngineCompat) START: a sprite added and then filled in has no layers, so the disguise drew nothing
+        // CopyComp<SpriteComponent>(ent);
+        WGCopySprite(ent);
+        // WOLFGATE END
+        // WOLFGATE START: the source's hover outline comes along as a post-shader, which the disguise would keep
         if (_spriteQuery.TryComp(ent, out var copied))
             EntityManager.System<SpriteSystem>().ClearPostShaders(copied);
         // WOLFGATE END

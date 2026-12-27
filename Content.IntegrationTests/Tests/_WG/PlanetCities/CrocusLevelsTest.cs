@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Caverns;
 using Content.IntegrationTests.Tests._WG.Planets;
 using Content.Server._CE.ZLevels.Core.Components;
 using Content.Server._WG.PlanetCities;
@@ -133,7 +134,7 @@ public sealed class CrocusLevelsTest
 
                 var grid = entMan.GetComponent<MapGridComponent>(level);
                 var tiles = 0;
-                var enumerator = server.System<SharedMapSystem>().GetAllTilesEnumerator(level, grid);
+                var enumerator = server.System<SharedMapSystem>().GetAllTiles(level, grid);
                 while (enumerator.MoveNext(out var tile))
                 {
                     if (Contains(bounds, tile.Value.GridIndices))
@@ -179,6 +180,8 @@ public sealed class CrocusLevelsTest
         var (downFoot, downTop) = await FindStairs(pair, levels[-1], levels[0], bounds);
         mob = await SpawnSettled(pair, layers[0], downTop);
         await AssertWalk(pair, mob, downTop, downFoot, lower[0], "Going down from the street");
+        if (caverns)
+            await server.WaitRunTicks(pair.SecondsToTicks(3f));
         await AssertWalk(pair, mob, downFoot, downTop, layers[0], "Climbing back to the street");
 
         await PlanetFixture.Teardown(pair, layers);
@@ -197,7 +200,7 @@ public sealed class CrocusLevelsTest
             var options = new DeserializationOptions { InitializeMaps = false };
             Assert.That(loader.TryLoadMap(path, out var map, out _, options), Is.True, $"Cannot load {path}.");
             var grid = entMan.GetComponent<MapGridComponent>(map!.Value);
-            var enumerator = server.System<SharedMapSystem>().GetAllTilesEnumerator(map.Value, grid);
+            var enumerator = server.System<SharedMapSystem>().GetAllTiles(map.Value, grid);
             while (enumerator.MoveNext(out var t))
             {
                 result.Tiles++;
@@ -291,7 +294,7 @@ public sealed class CrocusLevelsTest
     {
         var server = pair.Server;
         var mob = EntityUid.Invalid;
-        await server.WaitPost(() => mob = server.EntMan.SpawnEntity(Mob, new EntityCoordinates(map, position)));
+        await server.WaitPost(() => mob = server.EntMan.SpawnAttachedTo(Mob, new EntityCoordinates(map, position)));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
         return mob;
     }
@@ -308,6 +311,7 @@ public sealed class CrocusLevelsTest
             var position = Vector2.Lerp(from, to, (float) i / strides);
             await server.WaitPost(() => transform.SetWorldPosition(mob, position));
             await server.WaitRunTicks(2);
+            await CavernFixture.WaitForStep(pair, mob);
         }
 
         await server.WaitRunTicks(pair.SecondsToTicks(1f));

@@ -34,7 +34,7 @@ public sealed class WeatherAudioTest
 
         await server.WaitPost(() =>
         {
-            var mob = sEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<SharedWeatherSystem>().SetWeather(map.MapId, proto.Index<WeatherPrototype>(Rain), null);
         });

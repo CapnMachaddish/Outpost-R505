@@ -6,18 +6,19 @@ using Robust.Client.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
+using Content.Client._WG.DisplayOptions;
 
 namespace Content.Client._WG.WolfChem.Narcotics;
 
-/// <summary>
-/// Draws the local player's strongest high and any crash with one shader. Each phase has its own look: light is a
-/// steady grade with a slight bend, heavy adds the family's motion, warp and ghost trails, and the overdose pushes it
-/// to an extreme; strength builds with the level inside each phase, and stepping up a phase kicks the screen. Static
-/// and trail-free under reduced motion. A neuroware host sees its programs through a digital shader of its own.
-/// </summary>
-public sealed class WGIntoxicationOverlay : Overlay
+/// <summary>Mix active families against one source image. Both organic and synthetic vision share one trail history.</summary>
+public sealed partial class WGIntoxicationOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> HighShader = "WGIntoxication";
+
+    private static readonly ProtoId<ShaderPrototype> NeurowareShader = "WGNeuroware";
+
+    private static readonly ProtoId<ShaderPrototype> TrailShader = "WGIntoxicationTrail";
+
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IEntityManager _entities = default!;
@@ -25,7 +26,7 @@ public sealed class WGIntoxicationOverlay : Overlay
     [Dependency] private IPrototypeManager _proto = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
-    public override bool RequestScreenTexture => true;
+    public override bool RequestScreenTexture => _visible || _crash >= 0.01f;
 
     /// <summary>How fast the drawn intensity follows the target, per second.</summary>
     private const float Follow = 1.5f;
@@ -45,7 +46,9 @@ public sealed class WGIntoxicationOverlay : Overlay
         [WGDrugFamily.Psychedelic] = (0.85f, 0.93f),
         [WGDrugFamily.Opioid] = (0.7f, 0.88f),
         [WGDrugFamily.Cannabinoid] = (0.6f, 0.85f),
+        [WGDrugFamily.Alcohol] = (0.35f, 0.65f),
         [WGDrugFamily.Empathogen] = (0.55f, 0.8f),
+        [WGDrugFamily.Aphrodisiac] = (0.55f, 0.8f),
         [WGDrugFamily.Stimulant] = (0f, 0.65f),
     };
 
@@ -58,17 +61,29 @@ public sealed class WGIntoxicationOverlay : Overlay
     private readonly ShaderInstance _trailShader;
     private readonly WGIntoxicationSystem _system;
 
-    private WGDrugFamily _family;
+    // Each shader input contains intensity, heavy phase, overdose phase and the transient kick.
+    private static readonly string[] Channels =
+    {
+        "stimulant", "opioid", "psychedelic", "empathogen", "cannabinoid", "combatDrug", "nicotine", "alcohol",
+        "aphrodisiac",
+    };
+
+    private readonly WGDominantHigh?[] _targets = new WGDominantHigh?[Channels.Length];
+    private readonly Vector4[] _states = new Vector4[Channels.Length];
+    private readonly WGDrugPhase[] _phases = new WGDrugPhase[Channels.Length];
+    private readonly float[] _rates = new float[Channels.Length];
+    private EntityUid? _owner;
+    private bool _visible;
     private bool _synthetic;
-    private WGDrugPhase _phase;
-    private float _intensity;
-    private float _heavy;
-    private float _overdose;
-    private float _kick;
     private float _crash;
-    private float _pulseRate = 1.2f;
     private float _trail;
     private float _frameSeconds;
+
+    /// <summary>Current visual intensity after easing, independent of the dominant high for sound and chat.</summary>
+    public float Intensity(WGDrugFamily family) => _states[(int) family].X;
+
+    /// <summary>One trail envelope for the entire viewport.</summary>
+    public float Persistence => _config.GetCVar(CCVars.ReducedMotion) ? 0f : _trail;
 
     private IRenderTexture? _trailA;
     private IRenderTexture? _trailB;
@@ -79,29 +94,29 @@ public sealed class WGIntoxicationOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _system = system;
-        _shader = _proto.Index<ShaderPrototype>("WGIntoxication").InstanceUnique();
-        _neurowareShader = _proto.Index<ShaderPrototype>("WGNeuroware").InstanceUnique();
-        _trailShader = _proto.Index<ShaderPrototype>("WGIntoxicationTrail").InstanceUnique();
+        ZIndex = 1;
+        _shader = _proto.Index(HighShader).InstanceUnique();
+        _neurowareShader = _proto.Index(NeurowareShader).InstanceUnique();
+        _trailShader = _proto.Index(TrailShader).InstanceUnique();
     }
 
-    protected override void FrameUpdate(FrameEventArgs args)
+    internal void Advance(float dt)
     {
-        var targetIntensity = 0f;
-        var targetCrash = 0f;
-        var phase = WGDrugPhase.None;
+        if (_owner != _player.LocalEntity)
+        {
+            _owner = _player.LocalEntity;
+            _trailValid = false;
+            _trail = _crash = 0f;
+            Array.Clear(_states);
+            Array.Clear(_phases);
+        }
 
-        if (_player.LocalEntity is { } local
-            && _entities.TryGetComponent(local, out WGIntoxicationComponent? comp))
+        Array.Clear(_targets);
+        var targetCrash = 0f;
+        if (_owner is { } local && _entities.TryGetComponent(local, out WGIntoxicationComponent? comp))
         {
             _synthetic = _system.IsNeurowareHost(local);
-            if (_system.DominantHigh(comp) is { } high)
-            {
-                phase = high.Phase;
-                targetIntensity = high.Strength;
-                _family = high.Family;
-                _pulseRate = 1.2f + 0.6f * high.Tier;
-            }
-
+            _system.CollectHighs(comp, _targets);
             foreach (var profile in _system.ActiveCrashes(comp))
             {
                 if (_proto.TryIndex(profile, out var proto) && proto.Crash != null)
@@ -109,37 +124,60 @@ public sealed class WGIntoxicationOverlay : Overlay
             }
         }
 
-        if (phase > _phase && phase != WGDrugPhase.None)
-            _kick = 1f;
-
-        _phase = phase;
-        _frameSeconds = args.DeltaSeconds;
-
-        var step = Math.Min(1f, args.DeltaSeconds * Follow);
-        _intensity += (targetIntensity - _intensity) * step;
+        _frameSeconds = dt;
+        var step = Math.Min(1f, dt * Follow);
+        var phaseStep = Math.Min(1f, dt * PhaseFollow);
         _crash += (targetCrash - _crash) * step;
-
-        var phaseStep = Math.Min(1f, args.DeltaSeconds * PhaseFollow);
-        _heavy += ((phase >= WGDrugPhase.Heavy ? 1f : 0f) - _heavy) * phaseStep;
-        _overdose += ((phase == WGDrugPhase.Overdose ? 1f : 0f) - _overdose) * phaseStep;
-        _kick = Math.Max(0f, _kick - args.DeltaSeconds * KickFade);
-
         var targetTrail = 0f;
-        if (Trails.TryGetValue(_family, out var trail))
-            targetTrail = (trail.Heavy * _heavy + (trail.Overdose - trail.Heavy) * _overdose) * (0.5f + 0.5f * _intensity);
-        _trail += (targetTrail - _trail) * phaseStep;
-    }
-
-    protected override bool BeforeDraw(in OverlayDrawArgs args)
-    {
-        if (_intensity < 0.01f && _crash < 0.01f && _kick < 0.01f)
+        _visible = false;
+        for (var index = 0; index < Channels.Length; index++)
         {
-            _trailValid = false;
-            return false;
+            var high = _targets[index];
+            var phase = high?.Phase ?? WGDrugPhase.None;
+            var state = _states[index];
+            if (high == null && state == Vector4.Zero)
+                continue;
+
+            if (high is { } active)
+                _rates[index] = 1.2f + 0.6f * active.Tier;
+            if (phase > _phases[index])
+                state.W = 1f;
+            _phases[index] = phase;
+            state.X += ((high?.Strength ?? 0f) - state.X) * step;
+            state.Y += ((phase >= WGDrugPhase.Heavy ? 1f : 0f) - state.Y) * phaseStep;
+            state.Z += ((phase == WGDrugPhase.Overdose ? 1f : 0f) - state.Z) * phaseStep;
+            state.W = Math.Max(0f, state.W - dt * KickFade);
+            _states[index] = high == null && state.X < 0.005f ? Vector4.Zero : state;
+            if (state.X < 0.005f)
+                continue;
+
+            _visible = true;
+            if (Trails.TryGetValue((WGDrugFamily) index, out var trail))
+            {
+                var persistence = (trail.Heavy * state.Y + (trail.Overdose - trail.Heavy) * state.Z)
+                    * (0.5f + 0.5f * state.X);
+                targetTrail = Math.Max(targetTrail, persistence);
+            }
         }
 
-        return _entities.TryGetComponent(_player.LocalEntity, out EyeComponent? eye) && args.Viewport.Eye == eye.Eye;
+        _trail += (targetTrail - _trail) * phaseStep;
+        if (!RequestScreenTexture || Persistence < 0.01f)
+            _trailValid = false;
     }
+
+    /// <summary>Organic soft focus shares the final kernel with other screen effects.</summary>
+    internal void Collect(EntityUid owner, ref WGWorldEffects effects)
+    {
+        if (_owner != owner || _synthetic)
+            return;
+
+        var opioid = _states[(int) WGDrugFamily.Opioid];
+        effects.Soften(opioid.X * (0.35f + 0.65f * opioid.Y));
+    }
+
+    protected override bool BeforeDraw(in OverlayDrawArgs args) =>
+        RequestScreenTexture && _owner == _player.LocalEntity
+        && _entities.TryGetComponent(_owner, out EyeComponent? eye) && args.Viewport.Eye == eye.Eye;
 
     protected override void Draw(in OverlayDrawArgs args)
     {
@@ -156,14 +194,11 @@ public sealed class WGIntoxicationOverlay : Overlay
 
         var shader = _synthetic ? _neurowareShader : _shader;
         shader.SetParameter("SCREEN_TEXTURE", screen);
-        shader.SetParameter("family", (float) _family);
-        shader.SetParameter("intensity", _intensity);
-        shader.SetParameter("heavy", _heavy);
-        shader.SetParameter("overdose", _overdose);
-        shader.SetParameter("kick", _kick);
+        for (var index = 0; index < Channels.Length; index++)
+            shader.SetParameter(Channels[index], _states[index]);
         shader.SetParameter("crash", _crash);
         shader.SetParameter("motion", motion ? 1f : 0f);
-        shader.SetParameter("pulseRate", _pulseRate);
+        shader.SetParameter("pulseRates", new Vector2(_rates[(int) WGDrugFamily.Stimulant], _rates[(int) WGDrugFamily.Combat]));
         handle.UseShader(shader);
         handle.DrawRect(args.WorldBounds, Color.White);
         handle.UseShader(null);
@@ -192,7 +227,7 @@ public sealed class WGIntoxicationOverlay : Overlay
         _trailShader.SetParameter("SCREEN_TEXTURE", screen);
         _trailShader.SetParameter("HISTORY", from.Texture);
         _trailShader.SetParameter("persistence", _trailValid ? persistence : 0f);
-        _trailShader.SetParameter("spread", _family == WGDrugFamily.Psychedelic ? PsychedelicSpread : TrailSpread);
+        _trailShader.SetParameter("spread", TrailSpread + (PsychedelicSpread - TrailSpread) * Intensity(WGDrugFamily.Psychedelic));
         handle.RenderInRenderTarget(to, () =>
         {
             handle.UseShader(_trailShader);

@@ -149,6 +149,8 @@
     exotic: 0.06
     flash: true
     ftl: false
+    # Only the encounters written for the Coda come here.
+    encounters: false
 
 # A primary anchor until the anchor stations are built: holds the field and nothing else.
 - type: entity

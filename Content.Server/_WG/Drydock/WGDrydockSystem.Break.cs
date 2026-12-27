@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.DockingTube;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.ShipCommand;
 using Content.Server._NF.Station.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Cargo.Systems;
@@ -13,7 +15,9 @@ using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.DockingTube;
 using Content.Shared._WG.Drydock;
+using Content.Shared._WG.NpcCrew;
 using Content.Shared.Access.Systems;
 using Content.Shared.Construction.Components;
 using Content.Shared.Damage;
@@ -21,6 +25,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
 using Robust.Server.Physics;
 using Robust.Shared.Player;
@@ -43,15 +48,14 @@ public sealed partial class WGDrydockSystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedIdCardSystem _idCards = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
+    [Dependency] private WGDockingTubeStyleSystem _dockingTubeStyles = default!;
+    [Dependency] private WGDockingTubeSystem _dockingTubes = default!;
 
     /// <summary>Flatpack that hardware stripped off a hull comes out in.</summary>
     private static readonly EntProtoId SalvagedFlatpack = "WGSalvagedFlatpack";
 
     /// <summary>Container a computer keeps its board in.</summary>
     private const string ComputerBoardContainer = "board";
-
-    /// <summary>Company of a player or ship with no faction.</summary>
-    private static readonly ProtoId<CompanyPrototype> NoFaction = "None";
 
     /// <summary>Damage type salvaged hardware unpacks with.</summary>
     private static readonly ProtoId<DamageTypePrototype> SalvageDamage = "Blunt";
@@ -137,6 +141,9 @@ public sealed partial class WGDrydockSystem
 
         if (cranes.Count == 0)
             return Deny(console, comp, actor, Loc.GetString("drydock-console-cranes-blocked"));
+
+        // A docking tube's passage is worth nothing, so it goes before the tiles are counted.
+        _dockingTubes.TearAll(ship);
 
         var items = BuildBreakItems(ship, comp);
         if (items.Count == 0)
@@ -242,22 +249,29 @@ public sealed partial class WGDrydockSystem
 
     /// <summary>
     /// Why a breaker can't break a ship of their own faction, or null: a faction can't strip its own hulls for their
-    /// materials, so only other factions can break them.
+    /// materials, so only other factions can break them. A faction's navy, civilian arm and high command count as one. The
+    /// owner of a ship bought with a voucher can't break it either, as the voucher costs far less than the ship is worth.
     /// </summary>
     public string? FactionBreakRefusal(EntityUid ship, EntityUid breaker)
     {
-        if (ShipFaction(ship) is not { } shipFaction
-            || !TryComp<CompanyComponent>(breaker, out var faction) || faction.CompanyName != shipFaction)
-            return null;
+        if (CompOrNull<ShuttleDeedComponent>(ship)?.PurchasedWithVoucher == true
+            && TryComp<ShipOwnershipComponent>(ship, out var ownership)
+            && CompOrNull<ActorComponent>(breaker)?.PlayerSession.UserId == ownership.OwnerUserId)
+            return Loc.GetString("drydock-console-break-own-voucher");
 
-        return Loc.GetString("drydock-console-break-own-faction");
+        return WGCompanyFamily.Same(CompOrNull<CompanyComponent>(ship)?.CompanyName.Id, BreakerCompany(breaker))
+            ? Loc.GetString("drydock-console-break-own-faction")
+            : null;
     }
 
-    /// <summary>The faction a ship flies for, or null.</summary>
-    private string? ShipFaction(EntityUid ship)
+    /// <summary>The company a breaker works for. An AI without one works for the ship its core is on.</summary>
+    private string? BreakerCompany(EntityUid breaker)
     {
-        var faction = CompOrNull<CompanyComponent>(ship)?.CompanyName.Id;
-        return string.IsNullOrEmpty(faction) || faction == NoFaction ? null : faction;
+        var own = CompOrNull<CompanyComponent>(breaker)?.CompanyName.Id;
+        if (WGCompanyFamily.Of(own).Length > 0 || !HasComp<StationAiHeldComponent>(breaker))
+            return own;
+
+        return CompOrNull<CompanyComponent>(Transform(breaker).GridUid)?.CompanyName.Id;
     }
 
     /// <summary>
@@ -558,7 +572,7 @@ public sealed partial class WGDrydockSystem
     }
 
     /// <summary>What breaking the whole ship would pay now.</summary>
-    private Dictionary<string, int> BreakPreview(EntityUid ship, WGDrydockMaterialPaymentComponent pay)
+    public Dictionary<string, int> BreakPreview(EntityUid ship, WGDrydockMaterialPaymentComponent pay)
     {
         var total = new Dictionary<string, int>();
         if (!TryComp<MapGridComponent>(ship, out var grid))
@@ -567,8 +581,12 @@ public sealed partial class WGDrydockSystem
         var tiles = _map.GetAllTiles(ship, grid);
         while (tiles.MoveNext(out var tile))
         {
-            AddTileYield(ship, grid, tile.Value.GridIndices, pay, total);
+            // A docking tube's passage is torn off before the break, so it is no part of the price.
+            if (!_dockingTubeStyles.IsFloor(tile.Value.Tile))
+                AddTileYield(ship, grid, tile.Value.GridIndices, pay, total);
         }
+
+        AddLooseWallMountYield(ship, grid, pay, total);
 
         return total;
     }
@@ -603,7 +621,12 @@ public sealed partial class WGDrydockSystem
     private void AddBreakYield(WGDrydockMaterialPaymentComponent pay, EntityPrototype proto, Dictionary<string, int> yield)
     {
         var wall = IsWall(proto);
-        foreach (var (id, amount) in ConstructionMaterials(proto))
+        var materials = ConstructionMaterials(proto);
+        // A ship gun that can't be built, such as an ADS-only one, is scrapped for metal by its size instead.
+        if (materials.Count == 0 && proto.TryComp<HardpointAnchorableOnlyComponent>(out var gun, EntityManager.ComponentFactory))
+            materials = ScrappedGunMaterials(gun.CompatibleSizes);
+
+        foreach (var (id, amount) in materials)
         {
             var units = (int) (amount * (wall ? pay.StructureYield : BreakShare(pay, id)));
             if (units > 0)
@@ -611,20 +634,40 @@ public sealed partial class WGDrydockSystem
         }
     }
 
+    /// <summary>What an unbuildable ship gun is scrapped into before the break's share: steel and plasteel by its size.</summary>
+    public static Dictionary<string, int> ScrappedGunMaterials(weaponSizes size)
+    {
+        var scale = Math.Max(1, (int) size);
+        return new Dictionary<string, int>
+        {
+            ["Steel"] = ScrappedGunSteel * scale,
+            ["Plasteel"] = ScrappedGunPlasteel * scale,
+        };
+    }
+
+    /// <summary>Steel units an unbuildable gun scraps into per size step (Superlight 1 to Superheavy 5).</summary>
+    private const int ScrappedGunSteel = 500;
+
+    /// <summary>Plasteel units an unbuildable gun scraps into per size step.</summary>
+    private const int ScrappedGunPlasteel = 250;
+
     /// <summary>Share of a material a break recovers: its own, or the default.</summary>
     private static float BreakShare(WGDrydockMaterialPaymentComponent pay, string material)
     {
         return pay.BreakYield.TryGetValue(material, out var share) ? share : pay.BreakDefaultYield;
     }
 
-    /// <summary>Whether a stripped entity comes off whole as salvaged hardware: a gun on a hardpoint.</summary>
-    private bool IsSalvagedWhole(EntityUid uid)
+    /// <summary>
+    /// Whether a stripped entity comes off whole as salvaged hardware: a gun on a hardpoint that can be wrenched. One
+    /// that can't (an ADS-only gun) could never be moved or sold once unpacked, so it is scrapped for materials.
+    /// </summary>
+    public bool IsSalvagedWhole(EntityUid uid)
     {
-        return HasComp<HardpointAnchorableOnlyComponent>(uid);
+        return HasComp<HardpointAnchorableOnlyComponent>(uid) && HasComp<AnchorableComponent>(uid);
     }
 
     /// <summary>
-    /// Breaks one tile: packs its hardware for the crane, strips everything else anchored on it, credits the yield to
+    /// Breaks one tile: packs its hardware for the crane, strips everything else anchored or hung on it, credits the yield to
     /// the crane, reports the attack, then lifts the tile. Everyone and everything still aboard is set adrift before the
     /// last tile goes, so nothing is deleted with the hull.
     /// </summary>
@@ -647,11 +690,16 @@ public sealed partial class WGDrydockSystem
         var yield = new Dictionary<string, int>();
         var anchored = new List<EntityUid>();
         _map.GetAnchoredEntities((ship, grid), item.TileIndex, anchored);
-        foreach (var uid in anchored)
+        var firstLoose = anchored.Count;
+        AddLooseWallMounts(ship, grid, item.TileIndex, anchored);
+        for (var i = 0; i < anchored.Count; i++)
         {
+            var uid = anchored[i];
             if (TerminatingOrDeleted(uid))
                 continue;
 
+            if (i >= firstLoose)
+                SpillStorage(uid);
             ReleaseMobs(uid);
             if (!chop && IsSalvagedWhole(uid))
             {
@@ -687,6 +735,7 @@ public sealed partial class WGDrydockSystem
         {
             job.HullGone = true;
             SetAdrift(ship);
+            ReleaseLinkedPieces(ship);
         }
 
         if (chop)
@@ -702,6 +751,15 @@ public sealed partial class WGDrydockSystem
         LiftTiles(job);
         if (!TerminatingOrDeleted(ship))
             EntityManager.System<Content.Server._WG.Performance.WGGridDeleteSystem>().QueueDel(ship);
+    }
+
+    /// <summary>
+    /// Lets pieces split off a hull earlier fly on when it is broken: its lifecycle link, dropped while the hull still
+    /// lives, doesn't delete them with it.
+    /// </summary>
+    public void ReleaseLinkedPieces(EntityUid ship)
+    {
+        RemComp<LinkedLifecycleGridParentComponent>(ship);
     }
 
     /// <summary>Lifts a break's finished tiles in one change.</summary>
@@ -772,7 +830,7 @@ public sealed partial class WGDrydockSystem
         if (MetaData(uid).EntityPrototype is not { } proto)
             return;
 
-        var pack = Spawn(SalvagedFlatpack, drop);
+        var pack = SpawnAttachedTo(SalvagedFlatpack, drop);
         _flatpack.SetupSalvagedFlatpack(pack, proto.ID,
             Loc.GetString("drydock-salvaged-flatpack-name", ("name", proto.Name)),
             Loc.GetString("drydock-salvaged-flatpack-description", ("name", proto.Name)));
@@ -788,6 +846,7 @@ public sealed partial class WGDrydockSystem
     private void SalvageParts(EntityUid uid, EntityUid crane, EntityCoordinates drop)
     {
         var containers = new List<BaseContainer>();
+        _lazyParts.Make(uid);
         if (TryComp<MachineComponent>(uid, out var machine))
         {
             containers.Add(machine.BoardContainer);
@@ -858,9 +917,16 @@ public sealed partial class WGDrydockSystem
         _audio.PlayPvs(end == JobEnd.Finished ? comp.ConfirmSound : comp.DenySound, console);
     }
 
-    /// <summary>Unpacks salvaged hardware with its share of the damage that would destroy it, for a drydock to patch.</summary>
+    /// <summary>
+    /// Unpacks salvaged hardware with its share of the damage that would destroy it, for a drydock to patch. It resells
+    /// for no more than the salvaged flatpack would have.
+    /// </summary>
     private void OnSalvagedUnpacked(Entity<WGSalvagedHardwareComponent> ent, ref WGFlatpackUnpackedEvent args)
     {
+        // A bargain on the flatpack already carries over to the hardware, at no more than this price.
+        if (!HasComp<WGBargainComponent>(ent))
+            _shipServices.MarkBargainGoods(args.Spawned, _pricing.GetUndiscountedPrice(args.Spawned), _pricing.GetPrice(ent));
+
         var destroyedAt = _destructible.DestroyedAt(args.Spawned);
         if (destroyedAt == FixedPoint2.MaxValue || !_prototype.TryIndex(SalvageDamage, out var type))
             return;

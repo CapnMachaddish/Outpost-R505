@@ -1,18 +1,18 @@
 drydock-hail-service = Drydock services
 
-drydock-hail-greeting-1 = Aye, { $location }, { $name } here. Speak up, { $ship }!
-drydock-hail-greeting-2 = { $name } o' { $location }, by me beard. Whit d'ye need, { $ship }?
-drydock-hail-greeting-3 = Och, another hull! { $location } dockmaster. Go on then, { $ship }.
+drydock-hail-greeting-1 = { $ship }, this is { $name } at { $location }. Go ahead.
+drydock-hail-greeting-2 = { $name } at { $location }. What can I do for ye, { $ship }?
+drydock-hail-greeting-3 = { $ship }, you've got the dockmaster at { $location }. Need a berth?
 
-drydock-hail-offer = Open the drydock services an' tell me whit she needs. Ah'll find ye a berth.
-drydock-hail-booked = Berth { $berth } is yers. Get her in there, hold her still, an' the cranes'll start swingin'.
-drydock-hail-working = Me cranes are on yer ship in berth { $berth }. { $minutes } min more. Dinnae rush good work.
+drydock-hail-offer = Pick what ye need under Drydock services and I'll find ye a berth.
+drydock-hail-booked = Berth { $berth } is yours. Hold her steady once you're in and the cranes will start.
+drydock-hail-working = Still working on your ship in berth { $berth }. Give us another { $minutes } min.
 
-drydock-dockmaster-greeting = Aye? Dockmaster's desk. Whit can Ah dae fer ye?
-drydock-dockmaster-farewell = Mind the cranes, an' mind yer heid.
+drydock-dockmaster-greeting = Aye, what do ye need?
+drydock-dockmaster-farewell = Mind your head under the cranes.
 drydock-dockmaster-prompt-how = How does the drydock work?
-drydock-dockmaster-response-how = Hail me an' Ah'll find ye a berth that fits, or pull up tae a berth console yersel'. Follow the green lights in an' hold her still. Ye pay when the cranes start, an' whit they cannae finish or reach, ye get back.
+drydock-dockmaster-response-how = Hail me for a berth or use the berth console yourself. Follow the green lights in and hold still. Ye pay when the cranes start. Anything they can't reach or finish, I refund.
 drydock-dockmaster-prompt-hail = Do I have to come in person?
-drydock-dockmaster-response-hail = Nae need tae walk! Hail me fae yer helm an' pick drydock services.
+drydock-dockmaster-response-hail = Save yourself the walk. Hail me from the helm and pick Drydock services.
 drydock-dockmaster-prompt-who = Who are you?
-drydock-dockmaster-response-who = Hammer Ironstrike, dockmaster o' Anvilhold. Forty years swingin' cranes an' Ah've nae dropped a hull yet. Touch iron.
+drydock-dockmaster-response-who = Hammer Ironstrike. I've been running cranes at Anvilhold for forty years. Still like to take a shift when the desk's quiet.

@@ -18,7 +18,10 @@ using Content.Shared.Projectiles;
 using Content.Shared.Movement.Components;
 using Content.Shared.Rounding;
 using Content.Shared.Verbs;
+using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Reflect;
 using Content.Shared.Whitelist;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -308,7 +311,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         var ev = new CMGetArmorEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
         RaiseLocalEvent(ent, ref ev);
 
-        // WOLFGATE: DamageModifyEvent carries Goob's fractional ArmorPenetration here, not RMC's armor points; RMC piercing comes from the tool below
+        // The tool supplies flat RMC piercing. Fractional penetration applies to the remaining xeno armor.
         var armorPiercing = 0;
         var ignoreXenoArmor = false;
         if (args.Tool is { } tool && Exists(tool))
@@ -393,8 +396,38 @@ public sealed partial class CMArmorSystem : EntitySystem
         }
         else
         {
+            // Include directional bonuses. Negative penetration increases resistance as on ordinary armor.
+            if (!immuneToAP && args.ArmorPenetration != 0)
+                ev.XenoArmor = (int) MathF.Round(ev.XenoArmor * (1f - MathF.Min(1f, args.ArmorPenetration)));
+
             Resist(args.Damage, ev.XenoArmor, ArmorGroup, mod.RangedArmorModifier);
+            if (args.Damage.DamageDict.TryGetValue("Heat", out var heat) && heat > 0 && IsLaser(args.Tool))
+            {
+                if (ev.XenoArmor > 0)
+                    args.Damage.DamageDict["Heat"] = ResistLaser(heat, ev.XenoArmor, mod.RangedArmorModifier);
+                else if (armorComp?.XenoArmor == 0 && (immuneToAP || !ignoreXenoArmor && armorPiercing <= 0))
+                {
+                    // Penetrating an armored caste must never grant the unarmored fallback.
+                    var bypass = immuneToAP ? 0f : Math.Clamp(args.ArmorPenetration, 0f, 1f);
+                    args.Damage.DamageDict["Heat"] = heat * (1f - 0.2f * (1f - bypass));
+                }
+            }
         }
+    }
+
+    /// <summary>Energy beams and bolts carry their reflection type on the shot, independently of the gun.</summary>
+    private bool IsLaser(EntityUid? tool)
+    {
+        return TryComp<HitscanReflectComponent>(tool, out var beam) && (beam.ReflectiveType & ReflectType.Energy) != 0 ||
+               HasComp<ProjectileComponent>(tool) && TryComp<ReflectiveComponent>(tool, out var bolt) &&
+               (bolt.Reflective & ReflectType.Energy) != 0;
+    }
+
+    /// <summary>Apply the carapace curve to beam Heat alone, excluding other damage on a mixed shot.</summary>
+    private static FixedPoint2 ResistLaser(FixedPoint2 heat, int armor, int mult)
+    {
+        var reduced = heat / Math.Pow(1.1, armor / 5.0);
+        return reduced < armor * 2 ? FixedPoint2.Max(0, reduced - FixedPoint2.New(armor) / mult) : reduced;
     }
 
     private void Resist(DamageSpecifier damage, int armor, ProtoId<DamageGroupPrototype> group, int mult)

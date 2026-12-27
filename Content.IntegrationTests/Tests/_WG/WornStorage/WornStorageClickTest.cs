@@ -43,7 +43,7 @@ public sealed class WornStorageClickTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            backpack = SEntMan.SpawnEntity("ClothingBackpack", SEntMan.GetCoordinates(PlayerCoords));
+            backpack = SEntMan.SpawnAttachedTo("ClothingBackpack", SEntMan.GetCoordinates(PlayerCoords));
             Assert.That(inventory.TryEquip(SPlayer, backpack, Slot, silent: true, force: true), Is.True);
         });
         await RunTicks(5);
@@ -66,7 +66,7 @@ public sealed class WornStorageClickTest : InteractionTest
             EntityUid crowbar = default;
             await Server.WaitPost(() =>
             {
-                crowbar = SEntMan.SpawnEntity("Crowbar", SEntMan.GetCoordinates(PlayerCoords));
+                crowbar = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetCoordinates(PlayerCoords));
                 Assert.That(hands.TryPickupAnyHand(SPlayer, crowbar), Is.True);
             });
             await RunTicks(5);
@@ -142,8 +142,8 @@ public sealed class WornStorageClickTest : InteractionTest
         EntityUid crowbar = default;
         await Server.WaitPost(() =>
         {
-            box = SEntMan.SpawnEntity("BoxCardboard", SEntMan.GetCoordinates(PlayerCoords));
-            crowbar = SEntMan.SpawnEntity("Crowbar", SEntMan.GetCoordinates(PlayerCoords));
+            box = SEntMan.SpawnAttachedTo("BoxCardboard", SEntMan.GetCoordinates(PlayerCoords));
+            crowbar = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetCoordinates(PlayerCoords));
             Assert.That(storage.Insert(backpack, box, out _, playSound: false), Is.True);
             Assert.That(storage.Insert(backpack, crowbar, out _, playSound: false), Is.True);
         });

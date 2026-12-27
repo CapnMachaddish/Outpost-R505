@@ -6,6 +6,10 @@
             <BoxContainer Orientation="Vertical" Margin="8 8 8 8" VerticalExpand="True">
                 <CheckBox Name="DarkFlashCheckBox" Text="{Loc 'ui-options-wg-dark-flash'}" ToolTip="{Loc 'ui-options-wg-dark-flash-tooltip'}" />
                 <CheckBox Name="DisableFiltersCheckBox" Text="{Loc 'ui-options-no-filters'}" />
+                <Label Text="{Loc 'ui-options-wg-ship-body'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionDropDown Name="ShipGesturesDropDown" Title="{Loc 'ui-options-wg-ship-gestures'}" />
+                <ui:OptionDropDown Name="ShipReflexesDropDown" Title="{Loc 'ui-options-wg-ship-reflexes'}" />
+                <CheckBox Name="ShipWordsCheckBox" Text="{Loc 'ui-options-wg-ship-words'}" ToolTip="{Loc 'ui-options-wg-ship-words-tooltip'}" />
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

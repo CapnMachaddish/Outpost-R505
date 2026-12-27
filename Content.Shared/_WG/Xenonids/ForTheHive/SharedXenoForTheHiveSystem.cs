@@ -189,10 +189,18 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
                     //Acid = smoke & cades
                     //Burn = mobs
 
-                    foreach (var cade in _lookup.GetEntitiesInRange<BarricadeComponent>(origin, acidRange))
+                    foreach (var cade in _lookup.GetEntitiesInRange(origin, acidRange, LookupFlags.Uncontained))
                     {
-                        if (!_interaction.InRangeUnobstructed(xeno, cade.Owner, acidRange, collisionMask: CollisionGroup.Impassable))
+                        var barricade = HasComp<BarricadeComponent>(cade);
+                        if ((!barricade && !_acid.IsAcidSurface(cade)) ||
+                            !_interaction.InRangeUnobstructed(xeno, cade, acidRange, collisionMask: CollisionGroup.Impassable))
                             continue;
+
+                        if (!barricade)
+                        {
+                            _acid.CoatSurface(cade, xeno);
+                            continue;
+                        }
 
                         // Check if barricade already has acid and if we can replace it
                         if (_acid.IsMelted(cade))
@@ -210,7 +218,7 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
 
                     foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(origin, burnRange))
                     {
-                        if (!_xeno.CanAbilityAttackTarget(xeno, mob))
+                        if (!_xeno.CanAreaAttackTarget(xeno, mob))
                             continue;
 
                         //Do the acid check here

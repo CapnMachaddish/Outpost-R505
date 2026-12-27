@@ -26,7 +26,7 @@ public sealed class WGGridDeleteWatchTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
             for (var i = 0; i < 5; i++)
             {
-                entMan.SpawnEntity(null, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+                entMan.SpawnAttachedTo(null, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
             }
 
             var name = entMan.ToPrettyString(grid.Owner).ToString();

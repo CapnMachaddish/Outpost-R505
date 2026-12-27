@@ -1,0 +1,54 @@
+# Handle demands, warnings, theft and departure.
+- type: htnCompound
+  id: WGIntentCompound
+  branches:
+  # Done with them: it walks off, once, as far as it gets (the job's GoalEnded marks the walk over).
+  - preconditions:
+    - !type:MobJobPrecondition
+      job: Intent
+      stages:
+      - Leaving
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPickJobGoalOperator
+        job: Intent
+        targetKey: WGIntentDestination
+        rangeKey: WGIntentRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+        targetKey: WGIntentDestination
+        rangeKey: WGIntentRange
+  # The target is down: up to them, and what the endpoint calls for is taken.
+  - preconditions:
+    - !type:MobJobPrecondition
+      job: Intent
+      stages:
+      - Taking
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPickJobGoalOperator
+        job: Intent
+        targetKey: WGIntentDestination
+        defaultRangeKey: InteractRange
+        rangeKey: WGIntentRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+        targetKey: WGIntentDestination
+        rangeKey: WGIntentRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobStepOperator
+        job: Intent
+  # A hold-up or a warning: it stands with its weapon on them until that is answered.
+  - preconditions:
+    - !type:MobJobPrecondition
+      job: Intent
+      stages:
+      - Demanding
+      - Warning
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobStepOperator
+        job: Intent
+        inPlace: true

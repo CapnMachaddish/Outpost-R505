@@ -1,5 +1,6 @@
 using Content.Shared._Mono.ForceParent;
 using Content.Shared._Mono.ShipRepair.Components;
+using Content.Shared.Atmos.Components; // WOLFGATE(ShipRepair)
 using Content.Shared.Charges.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Popups;
@@ -39,7 +40,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
     /// <summary>
     /// Generate snapshot of grid repair data and store on grid.
     /// </summary>
-    public void GenerateRepairData(EntityUid gridUid)
+    public void GenerateRepairData(EntityUid gridUid, bool wgSend = true) // WOLFGATE(Drydock): a price quote takes a snapshot it doesn't keep
     {
         if (!TryComp<MapGridComponent>(gridUid, out var grid))
             return;
@@ -57,6 +58,9 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             if (mTileRef == null)
                 continue;
             var tileRef = mTileRef.Value;
+
+            if (WgIsPassageFloor(tileRef.Tile)) // WOLFGATE(DockingTube): an extended docking tube is no part of the hull to rebuild
+                continue;
 
             var gridIndices = tileRef.GridIndices;
             var chunk = GetCreateChunk(repairData, gridIndices);
@@ -79,6 +83,9 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             var childXform = Transform(childEnt);
             // only ents directly parented to grid and anchored
             if (childXform.ParentUid != gridUid || !childXform.Anchored)
+                continue;
+
+            if (WgIsInPassage(gridUid, grid, childXform.Coordinates)) // WOLFGATE(DockingTube): what stands in a docking tube goes when it does
                 continue;
 
             var query = new ShipRepairStoreQueryEvent(true);
@@ -112,11 +119,13 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                 ProtoIndex = paletteIndex,
                 OriginalEntity = GetNetEntity(childEnt),
                 Rotation = childXform.LocalRotation,
-                LocalPosition = localPos
+                LocalPosition = localPos,
+                WgPipeLayer = CompOrNull<AtmosPipeLayersComponent>(childEnt)?.CurrentPipeLayer, // WOLFGATE(ShipRepair): a vent's layer is set on the entity, not its prototype
             };
         }
 
-        Dirty(gridUid, repairData);
+        if (wgSend) // WOLFGATE(Drydock)
+            Dirty(gridUid, repairData);
     }
 
     public bool TryRepairTileTile(Entity<ShipRepairDataComponent> grid, Vector2i indices)

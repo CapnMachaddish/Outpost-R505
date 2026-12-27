@@ -1,0 +1,26 @@
+# The water in a Feroxi's gills, with the time left. A click opens them.
+- type: alert
+  id: WGFullGills
+  clickEvent: !type:WGLetBreathGoAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/filter.svg.192dpi.png
+  name: wg-full-gills-alert-name
+  description: wg-full-gills-alert-desc
+
+# A Feroxi offers a swimmer its fin.
+- type: alert
+  id: WGFinTowOffer
+  clickEvent: !type:WGAskAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/anchor.svg.192dpi.png
+  name: wg-fin-tow-offer-alert-name
+  description: wg-fin-tow-offer-alert-desc
+
+# Shown at both ends of a tow. A click lets go.
+- type: alert
+  id: WGFinTowHold
+  clickEvent: !type:WGLetGoFinAlertEvent
+  icons:
+  - /Textures/_WG/FontAwesome/Solid/eject.svg.192dpi.png
+  name: wg-fin-tow-hold-alert-name
+  description: wg-fin-tow-hold-alert-desc

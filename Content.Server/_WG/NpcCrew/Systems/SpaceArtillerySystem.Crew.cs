@@ -18,7 +18,7 @@ public sealed partial class SpaceArtillerySystem
             || sourceTransform.GridUid is not { } attacker || attacker == grid)
             return;
 
-        var ev = new WGCrewHullHitEvent(grid, attacker);
+        var ev = new WGCrewHullHitEvent(grid, attacker, hit.Damage.GetTotal().Float());
         RaiseLocalEvent(grid, ref ev, true);
     }
 }

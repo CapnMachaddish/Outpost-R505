@@ -11,14 +11,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.ArmorDeflection;
 
-/// <summary>Checks light rounds ricochet off the Juggernaut while rifles and armour-piercing rounds get through.</summary>
+/// <summary>Checks light rounds ricochet off the Juggernaut while heavier, piercing and grazing ones get through.</summary>
 [TestFixture]
 public sealed class WGArmorDeflectTest
 {
     private const string Suit = "ClothingOuterHardsuitJuggernaut";
 
-    private static readonly string[] Bounces = ["Bullet9x19mmFMJ", "Bullet9x19mmHP", "Bullet9x19mmRIP", "Bullet45_ACPFMJ"];
-    private static readonly string[] Penetrates = ["Bullet9x19mmPlasteelAP", "Bullet762x39mmFMJ", "Bullet762x51mmFMJ", "Bullet127x99mm"];
+    /// <summary>Light enough to bounce, but the Juggernaut lets them graze through.</summary>
+    private static readonly string[] Grazes = ["Bullet9x19mmFMJ", "Bullet45_ACPFMJ", "Bullet556x45mmFMJ", "Bullet68x52mmCaseless"];
+    private static readonly string[] Bounces = ["Bullet9x19mmHP", "Bullet9x19mmRIP", "Bullet45_ACPUranium", "Bullet762x39mmSubsonic"];
+    private static readonly string[] Penetrates = ["Bullet46x30mm", "Bullet762x39mmFMJ", "Bullet762x51mmFMJ", "Bullet127x99mm"];
 
     [Test]
     public async Task LightRoundsBounceAndHeavyOnesDoNot()
@@ -30,17 +32,21 @@ public sealed class WGArmorDeflectTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index<EntityPrototype>(Suit).TryComp<WGArmorDeflectComponent>(out var armor, factory), Is.True);
-            foreach (var id in Bounces)
+            void Check(string suit, string[] rounds, bool bounces)
             {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
-                Assert.That(WGArmorDeflectSystem.IsLightRound(armor!, round!), Is.True, $"{id} should ricochet.");
+                Assert.That(prototypes.Index<EntityPrototype>(suit).TryComp<WGArmorDeflectComponent>(out var armor, factory), Is.True, suit);
+                foreach (var id in rounds)
+                {
+                    Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
+                    Assert.That(WGArmorDeflectSystem.Bounces(armor!, round!, id), Is.EqualTo(bounces), $"{id} against {suit}");
+                }
             }
-            foreach (var id in Penetrates)
-            {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ProjectileComponent>(out var round, factory), Is.True, id);
-                Assert.That(WGArmorDeflectSystem.IsLightRound(armor!, round!), Is.False, $"{id} should get through.");
-            }
+
+            Check(Suit, Bounces, true);
+            Check(Suit, Grazes, false);
+            Check(Suit, Penetrates, false);
+            Check("ClothingOuterHardsuitUIDirector", Grazes, true);
+            Check("ClothingOuterHardsuitWizard", Grazes, true);
         });
 
         await pair.CleanReturnAsync();
@@ -59,17 +65,17 @@ public sealed class WGArmorDeflectTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var human = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity(Suit, coords);
+            var human = entities.Spawn("MobHuman", coords);
+            var suit = entities.Spawn(Suit, coords);
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
             Assert.That(entities.HasComponent<WGArmorDeflectWearerComponent>(human), Is.True);
 
-            var light = entities.SpawnEntity("Bullet9x19mmFMJ", new MapCoordinates(2, 0, mapId));
+            var light = entities.Spawn("Bullet9x19mmHP", new MapCoordinates(2, 0, mapId));
             var lightEv = new ProjectileReflectAttemptEvent(light, entities.GetComponent<ProjectileComponent>(light), false);
             entities.EventBus.RaiseLocalEvent(human, ref lightEv);
-            Assert.That(lightEv.Cancelled, Is.True, "A 9mm round ricochets off the plate.");
+            Assert.That(lightEv.Cancelled, Is.True, "A hollow-point 9mm round ricochets off the plate.");
 
-            var heavy = entities.SpawnEntity("Bullet762x51mmFMJ", new MapCoordinates(2, 0, mapId));
+            var heavy = entities.Spawn("Bullet762x51mmFMJ", new MapCoordinates(2, 0, mapId));
             var heavyEv = new ProjectileReflectAttemptEvent(heavy, entities.GetComponent<ProjectileComponent>(heavy), false);
             entities.EventBus.RaiseLocalEvent(human, ref heavyEv);
             Assert.That(heavyEv.Cancelled, Is.False, "A full-power rifle round gets through.");
@@ -95,7 +101,7 @@ public sealed class WGArmorDeflectTest
 
         bool Bounces()
         {
-            var round = entities.SpawnEntity("Bullet9x19mmFMJ", new MapCoordinates(2, 0, coords.MapId));
+            var round = entities.Spawn("Bullet9x19mmHP", new MapCoordinates(2, 0, coords.MapId));
             var ev = new ProjectileReflectAttemptEvent(round, entities.GetComponent<ProjectileComponent>(round), false);
             entities.EventBus.RaiseLocalEvent(human, ref ev);
             return ev.Cancelled;
@@ -105,9 +111,9 @@ public sealed class WGArmorDeflectTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            emitter = entities.SpawnEntity("WGEnergyShieldBulwark", coords);
-            Assert.That(inventory.TryEquip(human, entities.SpawnEntity(Suit, coords), "outerClothing", silent: true, force: true));
+            human = entities.Spawn("MobHuman", coords);
+            emitter = entities.Spawn("WGEnergyShieldBulwark", coords);
+            Assert.That(inventory.TryEquip(human, entities.Spawn(Suit, coords), "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryEquip(human, emitter, "neck", silent: true, force: true));
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(emitter, human, predicted: false), Is.True);
         });
@@ -138,12 +144,12 @@ public sealed class WGArmorDeflectTest
 
         await pair.Server.WaitAssertion(() =>
         {
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, human);
-            Assert.That(inventory.TryEquip(human, entities.SpawnEntity(Suit, map.GridCoords), "outerClothing", silent: true, force: true));
+            Assert.That(inventory.TryEquip(human, entities.SpawnAttachedTo(Suit, map.GridCoords), "outerClothing", silent: true, force: true));
             if (!field)
                 return;
-            var emitter = entities.SpawnEntity("WGEnergyShieldBulwark", map.GridCoords);
+            var emitter = entities.SpawnAttachedTo("WGEnergyShieldBulwark", map.GridCoords);
             Assert.That(inventory.TryEquip(human, emitter, "neck", silent: true, force: true));
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(emitter, human, predicted: false), Is.True);
         });

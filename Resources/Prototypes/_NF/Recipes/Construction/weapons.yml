@@ -54,17 +54,6 @@
   objectType: Item
 
 - type: construction
-  name: plasteel tipped bolt
-  id: CraftCrossbowBoltPlasteel
-  graph: CraftCrossbowBoltPlasteel
-  startNode: start
-  targetNode: CraftCrossbowBoltPlasteel
-  category: construction-category-weapons
-  description: Crossbow bolt with plasteel tip. Armor piercing.  C3-contraband.
-  icon: { sprite: _NF/Objects/Weapons/Guns/Projectiles/crossbow_bolts.rsi, state: icon-bolt-plasteel }
-  objectType: Item
-
-- type: construction
   name: explosive bolt
   id: CraftCrossbowBoltExplosive
   graph: CraftCrossbowBoltExplosive

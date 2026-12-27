@@ -27,6 +27,7 @@ public interface IBanManager
     public void CreateServerBan(NetUserId? target, string? targetUsername, NetUserId? banningAdmin, (IPAddress, int)? addressRange, ImmutableTypedHwid? hwid, uint? minutes, NoteSeverity severity, string reason);
     public HashSet<string>? GetRoleBans(NetUserId playerUserId);
     public HashSet<ProtoId<JobPrototype>>? GetJobBans(NetUserId playerUserId);
+    public bool HasRoleBanInForce(NetUserId playerUserId, string role); // WOLFGATE(Mentors): a timed mute ends mid-round
 
     /// <summary>
     /// Creates a job ban for the specified target, username or GUID

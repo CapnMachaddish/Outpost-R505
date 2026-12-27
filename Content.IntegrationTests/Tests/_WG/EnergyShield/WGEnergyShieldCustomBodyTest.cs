@@ -51,7 +51,7 @@ public sealed class WGEnergyShieldCustomBodyTest : InteractionTest
             SEntMan.System<ServerBodyRigSystem>().FitLimbs(SPlayer, hash, rig);
 
             var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            emitter = SEntMan.SpawnEntity("WGEnergyShieldCivilian", coords);
+            emitter = SEntMan.SpawnAttachedTo("WGEnergyShieldCivilian", coords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, emitter, "neck", silent: true, force: true));
             Assert.That(SEntMan.System<ItemToggleSystem>().TryActivate(emitter, SPlayer, predicted: false));
         });
@@ -62,14 +62,14 @@ public sealed class WGEnergyShieldCustomBodyTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var shooter = SEntMan.SpawnEntity("MobHuman", coords);
+            var shooter = SEntMan.SpawnAttachedTo("MobHuman", coords);
             var aim = SEntMan.GetComponent<TargetingComponent>(shooter);
             aim.Target = TargetBodyPart.Groin;
             aim.Limb = 1;
 
             var damage = new DamageSpecifier();
             damage.DamageDict["Piercing"] = FixedPoint2.New(10);
-            var bullet = SEntMan.SpawnEntity("Bullet45_ACPFMJ", coords);
+            var bullet = SEntMan.SpawnAttachedTo("Bullet45_ACPFMJ", coords);
             SEntMan.System<DamageableSystem>().TryChangeDamage(SPlayer, damage, origin: shooter, tool: bullet,
                 targetPart: TargetBodyPart.Groin);
         });

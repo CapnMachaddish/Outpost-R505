@@ -348,7 +348,7 @@ public sealed class LimbTargetingTest : InteractionTest
         {
             var at = _bodies.GetParentPartAndSlotOrNull(_first)!.Value;
             _bodies.DetachPart(at.Parent, at.Slot, _first);
-            var stray = SEntMan.SpawnEntity("LeftArmHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var stray = SEntMan.SpawnAttachedTo("LeftArmHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             SEntMan.EnsureComponent<WGLimbComponent>(stray).Order = SEntMan.GetComponent<WGLimbComponent>(_first).Order;
             Assert.That(_bodies.TryCreatePartSlotAndAttach(Torso, "left arm 7", stray, BodyPartType.Arm), Is.True);
             Assert.That(Hits(TargetBodyPart.LeftLeg, 1), Is.EquivalentTo(new[] { Torso }));
@@ -375,7 +375,13 @@ public sealed class LimbTargetingTest : InteractionTest
                     Is.EqualTo(new[] { ((byte) 1, "front Left leg"), ((byte) 2, "rear boldLeft leg") }));
                 Assert.That(scan.Limbs!.Single(l => l.Zone == TargetBodyPart.Groin).Name, Is.EqualTo("tail"));
                 Assert.That(scan.Limbs!.All(l => l.Diagnostic.HasFindings), Is.True);
+                Assert.That(scan.Missing, Is.Empty);
             });
+
+            var at = _bodies.GetParentPartAndSlotOrNull(_tail)!.Value;
+            _bodies.DetachPart(at.Parent, at.Slot, _tail);
+            var lost = SEntMan.System<HealthAnalyzerSystem>().BuildWoundDiagnostics(SPlayer)!.Missing;
+            Assert.That(lost.Select(l => l.Name), Is.EqualTo(new[] { "tail" }));
         });
     }
 
@@ -400,5 +406,25 @@ public sealed class LimbTargetingTest : InteractionTest
         await Client.WaitPost(() => CEntMan.EntityNetManager.SendSystemNetworkMessage(new WGTargetLimbEvent(1)));
         await RunTicks(10);
         Assert.That(targeting.Limb, Is.Zero, "The head holds only one.");
+    }
+
+    /// <summary>A player can only change where their own body aims, whatever body the message names.</summary>
+    [Test]
+    public async Task PickForAnotherBodyIsRefused()
+    {
+        EntityUid other = default;
+        await Server.WaitPost(() => other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
+        await RunTicks(10);
+        var own = SEntMan.GetComponent<TargetingComponent>(SPlayer).Target;
+        var before = SEntMan.GetComponent<TargetingComponent>(other).Target;
+        Assert.That(before, Is.Not.EqualTo(TargetBodyPart.Head));
+
+        var netOther = SEntMan.GetNetEntity(other);
+        await Client.WaitPost(() => CEntMan.EntityNetManager.SendSystemNetworkMessage(
+            new Content.Shared._Shitmed.Targeting.Events.TargetChangeEvent(netOther, TargetBodyPart.Head)));
+        await RunTicks(10);
+
+        Assert.That(SEntMan.GetComponent<TargetingComponent>(other).Target, Is.EqualTo(before), "Another body's aim was changed.");
+        Assert.That(SEntMan.GetComponent<TargetingComponent>(SPlayer).Target, Is.EqualTo(own));
     }
 }

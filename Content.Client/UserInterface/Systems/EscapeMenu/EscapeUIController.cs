@@ -7,6 +7,7 @@ using Content.Client.Lobby; // WOLFGATE(InRoundCreator)
 using Content.Client._WG.Roadmap; // WOLFGATE(Roadmap)
 using Content.Client._WG.SectorControl; // WOLFGATE(SectorControl)
 using Content.Client._WG.LoreBook; // WOLFGATE(LoreBook)
+using Content.Client._WG.Mentors; // WOLFGATE(Mentors)
 using Content.Client._WG.Unstuck; // WOLFGATE(Unstuck)
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Guidebook;
@@ -27,7 +28,8 @@ namespace Content.Client.UserInterface.Systems.EscapeMenu;
 [UsedImplicitly]
 public sealed partial class EscapeUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
 {
-    [Dependency] private IClientConsoleHost _console = default!;
+    // [Dependency] private IClientConsoleHost _console = default!;
+    [Dependency] private Content.Client._WG.JoinSteps.LeaveManager _leave = default!; // WOLFGATE(JoinSteps): was the console, for its two commands
     [Dependency] private IUriOpener _uri = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ChangelogUIController _changelog = default!;
@@ -102,6 +104,14 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
         };
         // WOLFGATE END
 
+        // WOLFGATE(Mentors) START: the Mentoring page in the game menu
+        _escapeWindow.MentoringButton.OnPressed += _ =>
+        {
+            CloseEscapeWindow();
+            UIManager.GetUIController<MentoringUIController>().ToggleWindow();
+        };
+        // WOLFGATE END
+
         // WOLFGATE(LoreBook) START: lore book entry in the game menu
         _escapeWindow.LoreBookButton.OnPressed += _ =>
         {
@@ -172,10 +182,10 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
         {
             CloseEscapeWindow();
             // WOLFGATE(Feedback) START: offer the end of shift survey before leaving
-            if (UIManager.GetUIController<FeedbackUIController>().TryOfferSurveyBeforeLeaving(() => _console.ExecuteCommand("disconnect")))
+            if (UIManager.GetUIController<FeedbackUIController>().TryOfferSurveyBeforeLeaving(() => _leave.Disconnect()))
                 return;
             // WOLFGATE END
-            _console.ExecuteCommand("disconnect");
+            _leave.Disconnect(); // WOLFGATE(JoinSteps): was the disconnect command
         };
 
         _escapeWindow.OptionsButton.OnPressed += _ =>
@@ -188,10 +198,10 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
         {
             CloseEscapeWindow();
             // WOLFGATE(Feedback) START: offer the end of shift survey before quitting
-            if (UIManager.GetUIController<FeedbackUIController>().TryOfferSurveyBeforeLeaving(() => _console.ExecuteCommand("quit")))
+            if (UIManager.GetUIController<FeedbackUIController>().TryOfferSurveyBeforeLeaving(() => _leave.Quit()))
                 return;
             // WOLFGATE END
-            _console.ExecuteCommand("quit");
+            _leave.Quit(); // WOLFGATE(JoinSteps): was the quit command
         };
 
         _escapeWindow.WikiButton.OnPressed += _ =>

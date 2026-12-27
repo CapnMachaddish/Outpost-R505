@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Shared._WG.BloodTrail;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.GroundCover;
 using Content.Shared.Gravity;
 using Content.Shared.Humanoid;
@@ -14,8 +16,9 @@ namespace Content.Client._WG.GroundCover;
 /// time, with the snow under them as it thins, fill in as fresh snow lands on them, and go when their tile is shoveled
 /// or melts bare.
 /// </summary>
-public sealed class WGSnowPrintsSystem : EntitySystem
+public sealed partial class WGSnowPrintsSystem : EntitySystem
 {
+    [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private WGGroundCoverSystem _cover = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -52,7 +55,7 @@ public sealed class WGSnowPrintsSystem : EntitySystem
     private int _seenVersion = -1;
 
     /// <summary>Prints laid and not yet gone.</summary>
-    public int Count { get; private set; }
+    public new int Count { get; private set; }
 
     /// <summary>Prints by grid and tile.</summary>
     public IReadOnlyDictionary<EntityUid, Dictionary<Vector2i, List<WGSnowPrint>>> Prints => _prints;
@@ -116,7 +119,7 @@ public sealed class WGSnowPrintsSystem : EntitySystem
     private void Walk()
     {
         var query = EntityQueryEnumerator<HumanoidAppearanceComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var xform))
+        while (query.MoveNext(out var uid, out var humanoid, out var xform))
         {
             if (xform.GridUid is not { } grid || xform.ParentUid != grid || !_cover.HasSnow(grid))
             {
@@ -132,7 +135,9 @@ public sealed class WGSnowPrintsSystem : EntitySystem
             }
 
             var delta = position - last.Position;
-            if (delta.LengthSquared() < StepSize * StepSize)
+            var size = _shape.Metrics(uid);
+            var stride = StepSize * size.Stride;
+            if (delta.LengthSquared() < stride * stride)
                 continue;
 
             var right = !last.Right;
@@ -145,12 +150,14 @@ public sealed class WGSnowPrintsSystem : EntitySystem
             if (depth < WGSnowCover.CoverFrom)
                 continue;
 
-            var facing = delta.ToWorldAngle();
+            // The way the body faces, not the way it moves, so walking backwards leaves prints pointing back.
+            var facing = xform.LocalRotation;
             var side = right ? facing + PrintRotation : facing;
             var kind = _inventory.TryGetSlotEntity(uid, ShoesSlot, out _)
                 ? WGSnowPrintKind.Shoes
+                : WGPawPrints.HasPaws(humanoid) ? WGSnowPrintKind.Paw
                 : right ? WGSnowPrintKind.BareRight : WGSnowPrintKind.BareLeft;
-            Lay(grid, tile, position + side.RotateVec(SideOffset), facing + PrintRotation, kind, depth);
+            Lay(grid, tile, position + side.RotateVec(SideOffset * size.Footprint), facing + PrintRotation, kind, depth, size.Footprint);
         }
 
         if (_walkers.Count == 0 || _timing.CurFrame % 600 != 0)
@@ -170,7 +177,7 @@ public sealed class WGSnowPrintsSystem : EntitySystem
     }
 
     /// <summary>Lays one print on a tile, making room on it if it's full.</summary>
-    public WGSnowPrint Lay(EntityUid grid, Vector2i tile, Vector2 position, Angle rotation, WGSnowPrintKind kind, int depth)
+    public WGSnowPrint Lay(EntityUid grid, Vector2i tile, Vector2 position, Angle rotation, WGSnowPrintKind kind, int depth, float scale = 1f)
     {
         if (!_prints.TryGetValue(grid, out var tiles))
         {
@@ -191,7 +198,7 @@ public sealed class WGSnowPrintsSystem : EntitySystem
             Count--;
         }
 
-        var print = new WGSnowPrint(grid, tile, position, rotation, kind, _timing.CurTime, depth);
+        var print = new WGSnowPrint(grid, tile, position, rotation, kind, _timing.CurTime, depth, scale);
         list.Add(print);
         _order.Enqueue(print);
         Count++;
@@ -278,10 +285,11 @@ public enum WGSnowPrintKind : byte
     BareLeft,
     BareRight,
     Shoes,
+    Paw,
 }
 
 /// <summary>One footprint in snow, in its grid's space.</summary>
-public sealed class WGSnowPrint(EntityUid grid, Vector2i tile, Vector2 position, Angle rotation, WGSnowPrintKind kind, TimeSpan laid, int depth)
+public sealed class WGSnowPrint(EntityUid grid, Vector2i tile, Vector2 position, Angle rotation, WGSnowPrintKind kind, TimeSpan laid, int depth, float scale = 1f)
 {
     public readonly EntityUid Grid = grid;
     public readonly Vector2i Tile = tile;
@@ -289,6 +297,9 @@ public sealed class WGSnowPrint(EntityUid grid, Vector2i tile, Vector2 position,
     public readonly Angle Rotation = rotation;
     public readonly WGSnowPrintKind Kind = kind;
     public readonly TimeSpan Laid = laid;
+
+    /// <summary>The footprint retains the body size at the time of the step.</summary>
+    public readonly float Scale = scale;
 
     /// <summary>Snow depth on its tile when it was laid.</summary>
     public readonly int Depth = depth;

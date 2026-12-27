@@ -37,7 +37,7 @@ public sealed class WGPdvArtificerTest
             Assert.That(groups, Does.Contain("WGPdvArtificerBelt"));
 
             var map = entities.System<SharedMapSystem>().CreateMap(out var mapId);
-            var card = entities.SpawnEntity("WGPdvArtificerIDCard", new MapCoordinates(0, 0, mapId));
+            var card = entities.Spawn("WGPdvArtificerIDCard", new MapCoordinates(0, 0, mapId));
             Assert.That(entities.GetComponent<PresetIdCardComponent>(card).JobName?.Id, Is.EqualTo(Job));
             entities.DeleteEntity(map);
         });

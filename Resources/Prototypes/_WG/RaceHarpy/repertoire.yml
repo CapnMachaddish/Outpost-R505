@@ -1,0 +1,223 @@
+# The emote a learned sound is made with. It has no trigger word, so it is never typed or picked from the emote menu.
+- type: emote
+  id: WGHarpyMimic
+  name: wg-harpy-mimic-emote
+  category: Vocal
+  available: false
+
+# Every sound a Harpy can learn, and what it learns it from. No guns, bombs, alarms, announcements or xenonids.
+- type: wgMimicSound
+  id: WGMimicAirlock
+  name: wg-harpy-sound-airlock
+  sound:
+    path: /Audio/Machines/airlock_open.ogg
+    params:
+      variation: 0.05
+  sources: [ Airlock ]
+
+- type: wgMimicSound
+  id: WGMimicWindoor
+  name: wg-harpy-sound-windoor
+  sound:
+    path: /Audio/Machines/windoor_open.ogg
+    params:
+      variation: 0.05
+  sources: [ BaseWindoor ]
+
+- type: wgMimicSound
+  id: WGMimicVending
+  name: wg-harpy-sound-vending
+  sound:
+    path: /Audio/Machines/machine_vend.ogg
+    params:
+      variation: 0.05
+  sources: [ VendingMachine ]
+
+- type: wgMimicSound
+  id: WGMimicMicrowave
+  name: wg-harpy-sound-microwave
+  sound:
+    path: /Audio/Machines/microwave_done_beep.ogg
+    params:
+      variation: 0.05
+  sources: [ KitchenMicrowave ]
+
+- type: wgMimicSound
+  id: WGMimicGrinder
+  name: wg-harpy-sound-grinder
+  sound:
+    path: /Audio/Machines/blender.ogg
+    params:
+      variation: 0.05
+  sources: [ KitchenReagentGrinder ]
+
+- type: wgMimicSound
+  id: WGMimicFax
+  name: wg-harpy-sound-fax
+  sound:
+    path: /Audio/Machines/printer.ogg
+    params:
+      variation: 0.05
+  sources: [ FaxMachineBase ]
+
+- type: wgMimicSound
+  id: WGMimicToilet
+  name: wg-harpy-sound-toilet
+  sound:
+    path: /Audio/Effects/Fluids/flush.ogg
+    params:
+      variation: 0.05
+  sources: [ BaseToilet ]
+
+- type: wgMimicSound
+  id: WGMimicArcade
+  name: wg-harpy-sound-arcade
+  sound:
+    path: /Audio/Machines/Arcade/sting_01.ogg
+    params:
+      variation: 0.05
+  sources: [ ArcadeBase ]
+
+- type: wgMimicSound
+  id: WGMimicKettle
+  name: wg-harpy-sound-kettle
+  sound:
+    path: /Audio/Effects/Chemistry/bubbles.ogg
+    params:
+      variation: 0.05
+  sources: [ Kettle, WGCookKettle ]
+
+- type: wgMimicSound
+  id: WGMimicBell
+  name: wg-harpy-sound-bell
+  sound:
+    path: /Audio/Items/desk_bell_ring.ogg
+    params:
+      variation: 0.05
+  sources: [ DeskBell ]
+
+- type: wgMimicSound
+  id: WGMimicHorn
+  name: wg-harpy-sound-horn
+  sound:
+    path: /Audio/Items/bikehorn.ogg
+    params:
+      variation: 0.05
+  sources: [ BikeHorn ]
+
+- type: wgMimicSound
+  id: WGMimicCat
+  name: wg-harpy-sound-cat
+  sound:
+    path: /Audio/Animals/cat_meow.ogg
+    params:
+      variation: 0.05
+  sources: [ MobCat ]
+
+- type: wgMimicSound
+  id: WGMimicDog
+  name: wg-harpy-sound-dog
+  sound:
+    path: /Audio/Animals/small_dog_bark_happy.ogg
+    params:
+      variation: 0.05
+  sources: [ MobCorgi, MobPibble ]
+
+- type: wgMimicSound
+  id: WGMimicCow
+  name: wg-harpy-sound-cow
+  sound:
+    path: /Audio/Animals/cow_moo.ogg
+    params:
+      variation: 0.05
+  sources: [ MobCow ]
+
+- type: wgMimicSound
+  id: WGMimicGoat
+  name: wg-harpy-sound-goat
+  sound:
+    path: /Audio/Animals/goat_bah.ogg
+    params:
+      variation: 0.05
+  sources: [ MobGoat ]
+
+- type: wgMimicSound
+  id: WGMimicChicken
+  name: wg-harpy-sound-chicken
+  sound:
+    path: /Audio/Animals/chicken_cluck_happy.ogg
+    params:
+      variation: 0.05
+  sources: [ MobChicken ]
+
+- type: wgMimicSound
+  id: WGMimicDuck
+  name: wg-harpy-sound-duck
+  sound:
+    path: /Audio/Animals/duck_quack_happy.ogg
+    params:
+      variation: 0.05
+  sources: [ MobDuckMallard ]
+
+- type: wgMimicSound
+  id: WGMimicGoose
+  name: wg-harpy-sound-goose
+  sound:
+    path: /Audio/Animals/goose_honk.ogg
+    params:
+      variation: 0.05
+  sources: [ MobGoose ]
+
+- type: wgMimicSound
+  id: WGMimicPig
+  name: wg-harpy-sound-pig
+  sound:
+    path: /Audio/Animals/pig_oink.ogg
+    params:
+      variation: 0.05
+  sources: [ MobPig ]
+
+- type: wgMimicSound
+  id: WGMimicFrog
+  name: wg-harpy-sound-frog
+  sound:
+    path: /Audio/Animals/frog_ribbit.ogg
+    params:
+      variation: 0.05
+  sources: [ MobFrog ]
+
+- type: wgMimicSound
+  id: WGMimicParrot
+  name: wg-harpy-sound-parrot
+  sound:
+    path: /Audio/Animals/parrot_raught.ogg
+    params:
+      variation: 0.05
+  sources: [ MobParrot ]
+
+- type: wgMimicSound
+  id: WGMimicPenguin
+  name: wg-harpy-sound-penguin
+  sound:
+    path: /Audio/Animals/penguin_squawk.ogg
+    params:
+      variation: 0.05
+  sources: [ MobPenguin ]
+
+- type: wgMimicSound
+  id: WGMimicFox
+  name: wg-harpy-sound-fox
+  sound:
+    path: /Audio/Animals/fox_squeak.ogg
+    params:
+      variation: 0.05
+  sources: [ MobFox ]
+
+- type: wgMimicSound
+  id: WGMimicMouse
+  name: wg-harpy-sound-mouse
+  sound:
+    path: /Audio/Animals/mouse_squeak.ogg
+    params:
+      variation: 0.05
+  sources: [ MobMouse ]

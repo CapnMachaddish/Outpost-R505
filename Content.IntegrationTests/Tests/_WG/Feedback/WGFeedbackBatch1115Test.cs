@@ -26,7 +26,7 @@ public sealed class WGFeedbackBatch1115Test
 
         await server.WaitAssertion(() =>
         {
-            var headset = server.EntMan.SpawnEntity("WGAsfClothingHeadset", map.GridCoords);
+            var headset = server.EntMan.SpawnAttachedTo("WGAsfClothingHeadset", map.GridCoords);
             var holder = server.EntMan.GetComponent<EncryptionKeyHolderComponent>(headset);
             Assert.That(holder.DefaultChannel, Is.EqualTo("WGAsf"));
             server.EntMan.DeleteEntity(headset);
@@ -67,8 +67,8 @@ public sealed class WGFeedbackBatch1115Test
         {
             var shipyard = entMan.System<ShipyardSystem>();
             var traders = entMan.System<TraderSystem>();
-            var trader = entMan.SpawnEntity("WGTraderShipyard", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            var card = entMan.SpawnEntity("PassengerIDCard", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            var trader = entMan.SpawnAttachedTo("WGTraderShipyard", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
             var comp = entMan.GetComponent<TraderComponent>(trader);
 
             Assert.That(traders.TryHoldItem((trader, comp), card), Is.True);

@@ -4,6 +4,7 @@
   abstract: true
   components:
   - type: MobMover
+  - type: CEZPhysics # WOLFGATE(Caverns): let the chassis walk between cavern levels
   - type: Mech
     maxEquipmentAmount: 2
   - type: MechAir
@@ -171,7 +172,7 @@
   - type: Sprite
     drawdepth: Mobs
     noRot: true
-    sprite: Objects/Specific/Mech/mecha.rsi
+    sprite: _WG/Resprites/Tgstation/Mechs/ripley.rsi # WOLFGATE(Resprites): modern tgstation Ripley sprites
     layers:
     - map: [ "enum.MechVisualLayers.Base" ]
       state: ripley

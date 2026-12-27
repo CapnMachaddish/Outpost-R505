@@ -1,5 +1,6 @@
 <!-- WOLFGATE(RoundSetup): roundSetup namespace mounts the live player lobby browser -->
 <!-- WOLFGATE(LobbyShenanigans): shenanigans namespace for the layer the lobby fun plays on -->
+<!-- WOLFGATE(TitleScreen): titleScreen and wgcp namespaces for the neon rule, the test merge panel and the countdown's shadow -->
 <lobbyUi:LobbyGui
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -11,6 +12,8 @@
     xmlns:lobbyUi="clr-namespace:Content.Client.Lobby.UI"
     xmlns:roundSetup="clr-namespace:Content.Client._WG.RoundSetup"
     xmlns:shenanigans="clr-namespace:Content.Client._WG.LobbyShenanigans"
+    xmlns:titleScreen="clr-namespace:Content.Client._WG.TitleScreen"
+    xmlns:wgcp="clr-namespace:Content.Client._WG.CharacterPreview"
     xmlns:info="clr-namespace:Content.Client.Info"
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
@@ -158,58 +161,86 @@
         <roundSetup:WGLobbyLayout Name="LobbyColumns" DockChat="True" HorizontalExpand="True" VerticalExpand="True" Margin="24 24 24 16">
             <BoxContainer Name="LeftSide" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="0">
                 <roundSetup:WGLobbyLayout Name="DefaultState" HeroLayout="True" HorizontalExpand="True" VerticalExpand="True">
-                    <BoxContainer Name="LobbyMenu" Orientation="Vertical" SeparationOverride="0" Margin="16 8 0 8">
-                        <BoxContainer Name="HeaderContainer" Access="Public" Orientation="Vertical" SeparationOverride="0">
-                            <RichTextLabel Name="ServerName" Access="Public" StyleClasses="LobbyTitle" />
-                            <PanelContainer StyleClasses="LobbyTitleRule" MinHeight="4" Margin="0 2 0 4" />
-                            <Label Name="StartTime" Access="Public" StyleClasses="LobbyStatus" />
-                        </BoxContainer>
-                        <Control MinHeight="20" />
-                        <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                            <Button Name="RoundSetupButton" Access="Public" TextAlign="Left" MinHeight="52"
-                                    Text="{Loc 'wg-round-setup-home-setup'}" StyleClasses="WGLobbyCrewAction" />
-                            <Button Name="ReadyButton" Access="Public" TextAlign="Left" MinHeight="52"
-                                    Text="{Loc 'wg-round-setup-home-ready'}" StyleClasses="LobbyNavPrimary" />
-                            <!-- WOLFGATE(Feedback): big green bug report and suggestion entry -->
-                            <Button Name="FeedbackButton" Access="Public" TextAlign="Left" MinHeight="52"
-                                    Text="{Loc 'wg-feedback-button'}" StyleClasses="LobbyNavPrimary ButtonColorGreen" />
-                        </BoxContainer>
-                        <Control MinHeight="12" />
+                    <BoxContainer Name="LobbyMenu" Orientation="Vertical" SeparationOverride="0" Margin="0 8 0 8">
                         <!-- Menu entries stay put and only the active crews scroll, while the window is tall enough.
                              A shorter one scrolls this whole page instead, so the crew list keeps its minimum height. -->
+                        <!-- WOLFGATE(TitleScreen): the title and main actions join the menu entries in the page, so one housing holds all three -->
                         <roundSetup:WGFadingScrollContainer Name="LobbyMenuPage" VerticalExpand="True" HorizontalExpand="True">
                             <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                <!-- WOLFGATE(TitleScreen): the housing round the title and menu, after Aphelion's lobby panel; the test merges below share its left edge -->
+                                <PanelContainer Name="LobbyHousing" StyleClasses="LobbyHousing" Margin="6 0 6 0">
+                                <!-- WOLFGATE(TitleScreen): the light behind the menu entry under the pointer -->
+                                <titleScreen:WGMenuGlow Name="MenuGlow" Access="Public" />
                                 <BoxContainer Orientation="Vertical" SeparationOverride="0">
-                                    <Button Name="CustomizeButton" Access="Public" TextAlign="Left"
-                                            Text="{Loc 'ui-lobby-customize-nav-button'}" StyleClasses="LobbyNav" />
-                                    <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public" TextAlign="Left"
-                                                        Text="{Loc 'ui-lobby-observe-button'}" StyleClasses="LobbyNav"
-                                                        WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
-                                    <vote:VoteCallMenuButton Name="CallVoteButton" TextAlign="Left" StyleClasses="LobbyNav" />
-                                    <Button Name="OptionsButton" Access="Public" TextAlign="Left"
-                                            Text="{Loc 'ui-lobby-options-button'}" StyleClasses="LobbyNav" />
-                                    <!-- WOLFGATE(LoreBook): lore book entry in the lobby menu -->
-                                    <Button Name="LoreBookButton" Access="Public" TextAlign="Left"
-                                            Text="{Loc 'wg-lore-book-button'}" StyleClasses="LobbyNav" />
-                                    <Button Name="AHelpButton" Access="Public" TextAlign="Left"
-                                            Text="{Loc 'ui-lobby-ahelp-nav-button'}" StyleClasses="LobbyNav" />
-                                    <Button Name="LeaveButton" Access="Public" TextAlign="Left"
-                                            Text="{Loc 'ui-lobby-leave-nav-button'}" StyleClasses="LobbyNav" />
+                                    <BoxContainer Name="HeaderContainer" Access="Public" Orientation="Vertical" SeparationOverride="0">
+                                        <!-- WOLFGATE(TitleScreen): the pixel wordmark, which stands in for the text title on skins that have it -->
+                                        <titleScreen:WGTitleWordmark Name="TitleWordmark" Access="Public" StyleClasses="LobbyTitleWordmark" HorizontalAlignment="Center" />
+                                        <!-- WOLFGATE(TitleScreen): the title sits centred over its neon rule -->
+                                        <RichTextLabel Name="ServerName" Access="Public" StyleClasses="LobbyTitle" HorizontalAlignment="Center" />
+                                        <!-- WOLFGATE(TitleScreen): the spectrum rule under the title drifts, glows and plays its effects -->
+                                        <titleScreen:WGNeonRule Name="TitleRule" Access="Public" StyleClasses="LobbyTitleRule" MinHeight="4" Margin="0 8 0 4" />
+                                        <!-- WOLFGATE(TitleScreen): the round start countdown moved above the character preview; this copy shows only while that column is hidden -->
+                                        <Label Name="MenuStartTime" Access="Public" StyleClasses="LobbyStatus" HorizontalAlignment="Center" Visible="False" />
+                                    </BoxContainer>
+                                    <Control MinHeight="20" />
+                                    <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                                        <Button Name="RoundSetupButton" Access="Public" TextAlign="Left" MinHeight="52"
+                                                Text="{Loc 'wg-round-setup-home-setup'}" StyleClasses="WGLobbyCrewAction" />
+                                        <Button Name="ReadyButton" Access="Public" TextAlign="Left" MinHeight="52"
+                                                Text="{Loc 'wg-round-setup-home-ready'}" StyleClasses="LobbyNavPrimary" />
+                                        <!-- WOLFGATE(Feedback): big green bug report and suggestion entry -->
+                                        <Button Name="FeedbackButton" Access="Public" TextAlign="Left" MinHeight="52"
+                                                Text="{Loc 'wg-feedback-button'}" StyleClasses="LobbyNavPrimary ButtonColorGreen" />
+                                    </BoxContainer>
+                                    <Control MinHeight="12" />
+                                    <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                        <Button Name="CustomizeButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'ui-lobby-customize-nav-button'}" StyleClasses="LobbyNav" />
+                                        <!-- WOLFGATE(LobbyManifest): players-only crew manifest between Character and Observe -->
+                                        <Button Name="WGCrewManifestButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'wg-lobby-manifest-button'}" StyleClasses="LobbyNav" />
+                                        <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public" TextAlign="Left"
+                                                            Text="{Loc 'ui-lobby-observe-button'}" StyleClasses="LobbyNav"
+                                                            WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
+                                        <vote:VoteCallMenuButton Name="CallVoteButton" TextAlign="Left" StyleClasses="LobbyNav" />
+                                        <Button Name="OptionsButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'ui-lobby-options-button'}" StyleClasses="LobbyNav" />
+                                        <!-- WOLFGATE(LoreBook): lore book entry in the lobby menu -->
+                                        <Button Name="LoreBookButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'wg-lore-book-button'}" StyleClasses="LobbyNav" />
+                                        <!-- WOLFGATE(MentorHelp): Mentor Help entry in the lobby menu, above the ahelp -->
+                                        <Button Name="MentorHelpButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'wg-mhelp-button'}" StyleClasses="LobbyNav" />
+                                        <Button Name="AHelpButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'ui-lobby-ahelp-nav-button'}" StyleClasses="LobbyNav" />
+                                        <Button Name="LeaveButton" Access="Public" TextAlign="Left"
+                                                Text="{Loc 'ui-lobby-leave-nav-button'}" StyleClasses="LobbyNav" />
+                                    </BoxContainer>
                                 </BoxContainer>
+                                <!-- WOLFGATE(TitleScreen): closes the housing -->
+                                </PanelContainer>
+                                <!-- WOLFGATE(TitleScreen): the crews line up with the menu text inside the housing -->
                                 <roundSetup:WGFadingScrollContainer Name="LobbyMenuScroll" VerticalExpand="True" HorizontalExpand="True"
-                                                                    MinHeight="120" Margin="0 12 0 0">
+                                                                    MinHeight="120" Margin="22 12 6 0">
                                     <roundSetup:WGRoundSetupLobbyPanel Name="ActiveCrews" VerticalExpand="True" />
                                 </roundSetup:WGFadingScrollContainer>
-                                <ScrollContainer HScrollEnabled="False" ReturnMeasure="True" MaxHeight="120" Margin="0 12 0 0">
+                                <!-- WOLFGATE(TitleScreen): the round info gives way to the test merge panel; the shift details are in the window title -->
+                                <ScrollContainer HScrollEnabled="False" ReturnMeasure="True" MaxHeight="120" Margin="0 12 0 0" Visible="False">
                                     <info:ServerInfo Name="ServerInfo" Access="Public" StyleClasses="LobbyInfo" />
                                 </ScrollContainer>
                             </BoxContainer>
                         </roundSetup:WGFadingScrollContainer>
+                        <!-- WOLFGATE(TitleScreen): test merges under the menu, from its housing's left edge to past its right one -->
+                        <titleScreen:WGTestMergePanel Name="TestMerges" Access="Public" Margin="6 8 0 0" />
                     </BoxContainer>
                     <BoxContainer Name="CharacterHero" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="0 16" SeparationOverride="8">
                         <!-- WOLFGATE(Symphony): the notice staff set from the SSymphony panel; hidden when there is none -->
                         <lobbyUi:SymphonyLobbyNotice Name="SymphonyNotice" />
                         <Control VerticalExpand="True" />
+                        <!-- WOLFGATE(TitleScreen): the round start countdown, centred over the character on the nameplate's shadow -->
+                        <wgcp:WGSoftShadow HorizontalAlignment="Center" SkipWhenBlank="True" Margin="0 0 0 10">
+                            <Label Name="StartTime" Access="Public" StyleClasses="LobbyStatus" HorizontalAlignment="Center" />
+                        </wgcp:WGSoftShadow>
                         <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Control VerticalExpand="True" />
@@ -237,6 +268,8 @@
         </PanelContainer>
     </BoxContainer>
     <PanelContainer Name="SkinScanlines" StyleClasses="LobbyScanlines" MouseFilter="Ignore" Visible="False" />
+    <!-- WOLFGATE(TitleScreen): the title's letters while they move, clear of the menu's edges -->
+    <titleScreen:WGWordmarkOverlay Name="WordmarkOverlay" Access="Public" />
     <!-- WOLFGATE(LobbyShenanigans): the layer the lobby fun plays on, over everything and never taking a click -->
     <shenanigans:LobbyShenanigansLayer Name="ShenaniganLayer" />
     <!-- WOLFGATE END -->

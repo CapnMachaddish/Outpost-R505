@@ -162,7 +162,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
             var move = SEntMan.GetComponent<MovementSpeedModifierComponent>(SPlayer);
             var sprint = move.BaseSprintSpeed;
             // The test's player is short of a hand.
-            var human = SEntMan.SpawnEntity(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var human = SEntMan.SpawnAttachedTo(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var before = Shape(human);
             SEntMan.DeleteEntity(human);
             var rig = Make(extreme);
@@ -276,7 +276,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Fit(Make(extreme));
-            var bola = SEntMan.SpawnEntity("Bola", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var bola = SEntMan.SpawnAttachedTo("Bola", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var comp = SEntMan.GetComponent<EnsnaringComponent>(bola);
             var system = SEntMan.System<SharedEnsnareableSystem>();
             Assert.That(system.TryEnsnare(SPlayer, bola, comp), Is.True);
@@ -325,8 +325,8 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
         {
             var hands = SEntMan.System<SharedHandsSystem>();
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var human = SEntMan.SpawnEntity(PlayerPrototype, at);
-            var items = new[] { "Wrench", "Crowbar" }.Select(item => SEntMan.SpawnEntity(item, at)).ToList();
+            var human = SEntMan.SpawnAttachedTo(PlayerPrototype, at);
+            var items = new[] { "Wrench", "Crowbar" }.Select(item => SEntMan.SpawnAttachedTo(item, at)).ToList();
             foreach (var item in items)
             {
                 Assert.That(hands.TryPickupAnyHand(human, item, checkActionBlocker: false, animate: false), Is.True);
@@ -349,7 +349,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var human = SEntMan.SpawnEntity(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var human = SEntMan.SpawnAttachedTo(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var movement = SEntMan.System<MovementSpeedModifierSystem>();
             var move = SEntMan.GetComponent<MovementSpeedModifierComponent>(human);
             movement.RefreshMovementSpeedModifiers(human);
@@ -412,7 +412,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var human = SEntMan.SpawnEntity(PlayerPrototype, at);
+            var human = SEntMan.SpawnAttachedTo(PlayerPrototype, at);
             var rig = _human.Clone();
             foreach (var side in new[] { BodyRigSide.Left, BodyRigSide.Right })
             {
@@ -425,7 +425,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
             var movement = SEntMan.System<MovementSpeedModifierSystem>();
             var move = SEntMan.GetComponent<MovementSpeedModifierComponent>(human);
             movement.RefreshMovementSpeedModifiers(human);
-            var shoes = SEntMan.SpawnEntity("ClothingShoesColorBlack", at);
+            var shoes = SEntMan.SpawnAttachedTo("ClothingShoesColorBlack", at);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(human, shoes, "shoes", silent: true, force: true), Is.True);
             movement.RefreshMovementSpeedModifiers(human);
             var sprint = move.SprintSpeedModifier;
@@ -448,7 +448,7 @@ public sealed class BodyRigExtremeBodiesTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Fit(Make(Extreme.TorsoHands));
-            mech = SEntMan.SpawnEntity("MechRipley", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            mech = SEntMan.SpawnAttachedTo("MechRipley", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<MechSystem>().TryInsert(mech, SPlayer, SEntMan.GetComponent<MechComponent>(mech)), Is.True);
             Assert.That(Held(), Is.EqualTo(4));
         });

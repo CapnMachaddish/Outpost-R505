@@ -1,5 +1,7 @@
 using System.Linq;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
+using Content.Shared._WG.Species; // WOLFGATE(Species)
 using Content.Shared.CriminalRecords.Systems;
 using Content.Shared.Security;
 using Content.Shared.StatusIcon;
@@ -89,7 +91,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
             var msg = new FormattedMessage();
             var fluent = Loc.GetString(fluentId, args);
             msg.AddMarkupPermissive(fluent);
-            return msg;
+            return msg.DropStrayClosings(); // WOLFGATE(MarkupTags): closing tags that close nothing are dropped
         }
 
         // Set personal info
@@ -104,7 +106,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
         ));
         TargetSpecies.SetMessage(GetLoc(
             "wanted-list-species-label",
-            ("species", record.TargetInfo.Species.ToLower())
+            ("species", WGSpeciesNames.Display(_prototypeManager, record.TargetInfo.Species).ToLower()) // WOLFGATE(Species): the name, not the prototype id
         ));
         TargetGender.SetMessage(GetLoc(
             "wanted-list-gender-label",
@@ -169,7 +171,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
 
                 HistoryTable.AddChild(new RichTextLabel()
                 {
-                    Text = $"[color=white]{history.Crime}[/color]",
+                    Text = $"[color=white]{FormattedMessage.EscapeText(history.Crime)}[/color]", // WOLFGATE(MarkupTags): shown as typed
                     HorizontalExpand = true,
                     VerticalAlignment = VAlignment.Top,
                     StyleClasses = { "LabelSubText" },
@@ -178,7 +180,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
 
                 HistoryTable.AddChild(new RichTextLabel()
                 {
-                    Text = $"[color=white]{history.InitiatorName}[/color]",
+                    Text = $"[color=white]{FormattedMessage.EscapeText(history.InitiatorName ?? string.Empty)}[/color]", // WOLFGATE(MarkupTags): shown as typed
                     StyleClasses = { "LabelSubText" },
                     VerticalAlignment = VAlignment.Top,
                 });

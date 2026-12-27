@@ -107,6 +107,7 @@
     damageMultiplier: 0.15
     repairRate: 0.0165
   - type: VehicleWheelItem
+    acidResistant: true
   - type: HardpointIntegrity
     maxIntegrity: 500
   - type: HardpointDamageModifier

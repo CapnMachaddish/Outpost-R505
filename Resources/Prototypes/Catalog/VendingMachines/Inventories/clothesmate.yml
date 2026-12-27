@@ -703,6 +703,30 @@
     WGClothingHeadTacticalMaidHeadband: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
     WGClothingUnderTacticalMaid: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
     WGClothingSuitTacticalMaidApron: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    # WOLFGATE(Moyo) START: the Moyo art project's Abyss outfits and heat gear
+    WGClothingUniformAbyssBasic: 2
+    WGClothingUniformAbyssCommoner: 2
+    WGClothingUniformAbyssCartel: 2
+    WGClothingUniformAbyssSailor: 2
+    WGClothingUniformAbyssSuit: 2
+    WGClothingHandsAbyssGloves: 2
+    WGClothingShoesAbyssThighhighs: 2
+    WGClothingOuterAbyssFormal: 2
+    WGClothingOuterArmorAbyssScout: 2
+    WGClothingOuterAbyssCartelOvercoat: 2
+    WGClothingNeckAbyssHoodedCloak: 2
+    WGClothingUniformMoyoColdSuit: 2
+    WGClothingNeckMoyoCoolingField: 2
+    # WOLFGATE END
+    # WOLFGATE(Scents) START: perfumes
+    WGPerfumeJasmine: 3
+    WGPerfumeCitrus: 3
+    WGPerfumeLavender: 3
+    WGPerfumePine: 3
+    WGPerfumeRose: 3
+    WGPerfumeSea: 3
+    # WOLFGATE END
+    WGClothingNeckShadeHood: 2 # WOLFGATE(RaceShadekin): the hood Shadekin wear in bright light
 
   contrabandInventory:
     ClothingMaskNeckGaiter: 2

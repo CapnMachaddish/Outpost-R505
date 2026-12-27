@@ -1,98 +1,131 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from shiptest at commmit https://github.com/shiptest-ss13/Shiptest/commit/440a15fb476a20d77ba28c1fe315c1b659032ce8, edited by Alekshhh | Edited, grayscaled and split into layers added decal sprites by erhardsteinhauer (discord/github)",
+  "copyright": "Resprited by Moro for WG, Original: Taken from shiptest at commmit https://github.com/shiptest-ss13/Shiptest/commit/440a15fb476a20d77ba28c1fe315c1b659032ce8, edited by Alekshhh | Edited, grayscaled and split into layers added decal sprites by erhardsteinhauer (discord/github)",
   "size": {
     "x": 32,
     "y": 32
   },
   "states": [
     {
-      "name": "base"
+      "name": "base",
+      "directions": 4
     },
     {
-      "name": "door"
+      "name": "door",
+      "directions": 4
     },
     {
-      "name": "open"
+      "name": "open",
+      "directions": 4
     },
     {
-      "name": "locked"
+      "name": "locked",
+      "directions": 4
     },
     {
-      "name": "unlocked"
+      "name": "unlocked",
+      "directions": 4
     },
     {
-      "name": "welded"
+      "name": "welded",
+      "directions": 4
     },
     {
-      "name": "door-decal-line-01"
+      "name": "door-decal-line-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-line-02"
+      "name": "door-decal-line-02",
+      "directions": 4
     },
     {
-      "name": "door-decal-line-03"
+      "name": "door-decal-line-03",
+      "directions": 4
     },
     {
-      "name": "door-decal-line-04"
+      "name": "door-decal-line-04",
+      "directions": 4
     },
     {
-      "name": "door-decal-captain-01"
+      "name": "door-decal-captain-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-cargo-01"
+      "name": "door-decal-cargo-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-cargo-02"
+      "name": "door-decal-cargo-02",
+      "directions": 4
     },
     {
-      "name": "door-decal-engi-01"
+      "name": "door-decal-engi-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-engi-02"
+      "name": "door-decal-engi-02",
+      "directions": 4
     },
     {
-      "name": "door-decal-engi-03"
+      "name": "door-decal-engi-03",
+      "directions": 4
     },
     {
-      "name": "door-decal-eva-01"
+      "name": "door-decal-eva-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-eva-02"
+      "name": "door-decal-eva-02",
+      "directions": 4
     },
     {
-      "name": "door-decal-hydro"
+      "name": "door-decal-hydro",
+      "directions": 4
     },
     {
-      "name": "door-decal-med-01"
+      "name": "door-decal-med-01",
+      "directions": 4
     },
     {
-      "name": "door-decal-fuel-plasma"
+      "name": "door-decal-fuel-plasma",
+      "directions": 4
     },
     {
-      "name": "door-decal-fuel-uranium"
+      "name": "door-decal-fuel-uranium",
+      "directions": 4
     },
     {
-      "name": "door-decal-fuel-welding"
+      "name": "door-decal-fuel-welding",
+      "directions": 4
     },
     {
-      "name": "door-decal-fuel-ame"
+      "name": "door-decal-fuel-ame",
+      "directions": 4
     },
     {
-      "name": "door-decal-l1-fire"
+      "name": "door-decal-l1-fire",
+      "directions": 4
     },
     {
-      "name": "door-decal-l2-rad"
+      "name": "door-decal-l2-rad",
+      "directions": 4
     },
     {
-      "name": "door-decal-l3-bio"
+      "name": "door-decal-l3-bio",
+      "directions": 4
     },
     {
-      "name": "door-decal-l4-expl"
+      "name": "door-decal-l4-expl",
+      "directions": 4
     },
     {
-      "name": "door-decal-null"
+      "name": "door-decal-null",
+      "directions": 4
+    },
+    {
+      "name": "unlocked-open",
+      "directions": 4
     }
   ]
 }

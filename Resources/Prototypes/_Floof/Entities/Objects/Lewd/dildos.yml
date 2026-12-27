@@ -1,0 +1,111 @@
+# WOLFGATE(AdultContent): adult items from Panta-Rhei
+# Commit ee9759ff3cd1a71023b86c0eec00bb6c2afd7475 of Euphoria-Station/Panta-Rhei, AGPL-3.0. Each prototype is only the plain
+# wrapping; WGAdultContent holds what is inside, for players with Adult content on.
+
+- type: entity
+  abstract: true
+  parent: WGAdultItemBase
+  id: BaseDildo
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 100
+  - type: MeleeWeapon
+    wideAnimationRotation: 180
+    attackRate: 1
+    angle: 90
+    damage:
+      types:
+        Blunt: 1
+  - type: StaminaDamageOnHit
+    damage: 10
+  - type: StaticPrice
+    price: 75
+
+- type: entity
+  parent: BaseDildo
+  id: AvianDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-AvianDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_avian.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: CanineDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-CanineDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_canine.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: CanineDildoRed
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-CanineDildoRed
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_canine_red.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: HorseDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-HorseDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_equine.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: DragonDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-DragonDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_dragon.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: NormalDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-NormalDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_human.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: TentacleDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-TentacleDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_tentacle.rsi
+      layers:
+      - state: icon
+
+- type: entity
+  parent: BaseDildo
+  id: DoubleDildo
+  components:
+  - type: WGAdultContent
+    look:
+      text: wg-adult-item-DoubleDildo
+      sprite: _Floof/Objects/Fun/Lewd/Toys/Dildos/dildo_double.rsi
+      layers:
+      - state: icon

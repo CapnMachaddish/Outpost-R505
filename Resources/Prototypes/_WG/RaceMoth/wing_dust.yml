@@ -1,0 +1,45 @@
+# Wing dust (WGWingDustSystem). The puff is only a picture: it hides nothing and lasts half a second.
+- type: entity
+  id: WGActionWingDust
+  name: Shake Your Wings
+  description: Dust settles on you, on everyone and everything within 1.5 tiles, and on the floor. It glitters in the light for 10 minutes, even over a cloak. Water or soap washes it off. You can't fly for the next minute, and it takes 5 minutes to grow back.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction # WGWingDustSystem sets the use delay from the component's wait
+    itemIconStyle: NoItem
+    icon: /Textures/_WG/FontAwesome/Solid/wand-magic-sparkles.svg.192dpi.png
+    iconColor: "#F2E3C2"
+    event: !type:WGWingDustActionEvent
+
+- type: entity
+  id: WGEffectWingDustPuff
+  name: wing dust
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Sprite
+    sprite: _CE/Effects/dust.rsi
+    state: dust
+    drawdepth: Effects
+    noRot: true
+    color: "#F2E3C2C0"
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: TimedDespawn
+    lifetime: 0.5
+
+# Dust on a floor. It has no sprite of its own: the glitter is drawn by WGWingDustOverlay. A mop or space cleaner on the
+# tile takes it (WolfmedCleanable), and so does water poured on it.
+- type: entity
+  id: WGWingDustOnFloor
+  name: wing dust
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: WolfmedCleanable
+  - type: WGWingDusted
+    spread: 0.45

@@ -3,13 +3,13 @@
 - type: guideEntry
   id: WGLoreBookGuide
   name: wg-lore-entry-guide
-  text: "/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.xml"
+  text: "/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.md"
   priority: 1
 
 - type: guideEntry
   id: WGFactionsGuide
   name: wg-lore-entry-factions-guide
-  text: "/ServerInfo/_WG/LoreBook/Guidebook/Factions.xml"
+  text: "/ServerInfo/_WG/LoreBook/Guidebook/Factions.md"
   priority: 1
   children:
   - WGAds

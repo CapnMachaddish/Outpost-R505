@@ -179,7 +179,7 @@ public sealed partial class WGRemadeLimbsSystem : SharedWGRemadeLimbsSystem
         EntityUid? dropped = null;
         if ((limb.Dropped ?? limb.Lying) is { } droppedState)
         {
-            var item = Spawn(comp.Item, coordinates.Offset(new Vector2(_random.NextFloat(-0.4f, 0.4f), _random.NextFloat(-0.4f, 0.4f))));
+            var item = SpawnAttachedTo(comp.Item, coordinates.Offset(new Vector2(_random.NextFloat(-0.4f, 0.4f), _random.NextFloat(-0.4f, 0.4f))));
             var severed = EnsureComp<WGSeveredLimbComponent>(item);
             severed.Rsi = comp.Rsi;
             severed.State = droppedState;

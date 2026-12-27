@@ -170,7 +170,7 @@ public sealed class WGHullTunnelTest
             {
                 for (var y = -1; y <= 1; y++)
                 {
-                    crew.Add(entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
+                    crew.Add(entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
                 }
             }
 
@@ -179,14 +179,14 @@ public sealed class WGHullTunnelTest
             {
                 var side = new Angle(Math.PI / 2 * (i % 4));
                 var at = centre.Position + side.RotateVec(new Vector2(4f, -1.5f + i / 4 * 0.25f));
-                var pellet = entities.SpawnEntity("Shrapnel90mmFlak", new MapCoordinates(at, centre.MapId));
+                var pellet = entities.Spawn("Shrapnel90mmFlak", new MapCoordinates(at, centre.MapId));
                 physics.SetLinearVelocity(pellet, side.RotateVec(new Vector2(-8f, 0f)));
                 physics.WakeBody(pellet);
             }
 
             // And someone adrift three metres from another burst, with nothing in between.
-            spacer = entities.SpawnEntity("MobHuman", new MapCoordinates(centre.Position + new Vector2(30f, 3f), centre.MapId));
-            var far = entities.SpawnEntity("Shrapnel90mmFlak", new MapCoordinates(centre.Position + new Vector2(30f, 0f), centre.MapId));
+            spacer = entities.Spawn("MobHuman", new MapCoordinates(centre.Position + new Vector2(30f, 3f), centre.MapId));
+            var far = entities.Spawn("Shrapnel90mmFlak", new MapCoordinates(centre.Position + new Vector2(30f, 0f), centre.MapId));
             physics.SetLinearVelocity(far, new Vector2(0f, 8f));
             physics.WakeBody(far);
         });
@@ -254,7 +254,7 @@ public sealed class WGHullTunnelTest
                 physics.SetBodyType(ship.Owner, Robust.Shared.Physics.BodyType.Dynamic);
                 transform.SetWorldPosition(ship.Owner,
                     centre.Position + new Vector2(MathF.Cos(bearing), MathF.Sin(bearing)) * range - new Vector2(0.5f, 0.5f));
-                var gun = entities.SpawnEntity(gunProto, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+                var gun = entities.SpawnAttachedTo(gunProto, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
                 physics.SetLinearVelocity(ship.Owner, shooterVelocity);
                 physics.SetLinearVelocity(map.Grid.Owner, hullVelocity);
                 physics.SetAngularVelocity(map.Grid.Owner, hullSpin);
@@ -312,7 +312,7 @@ public sealed class WGHullTunnelTest
                 var proto = !edge ? "Girder"
                     : corner ? (x == y ? "ShuttleWindowDiagonal" : "WallPlastitaniumDiagonal")
                     : x == 0 || y == 0 ? "ShuttleWindow" : "WallPlastitanium";
-                var spawned = entities.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                var spawned = entities.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
                 // A diagonal's solid half faces south-east unturned; turn it to face the room.
                 if (corner)
                 {
@@ -328,7 +328,7 @@ public sealed class WGHullTunnelTest
     private static void RaiseDeflector(Robust.UnitTesting.RobustIntegrationTest.ServerIntegrationInstance server,
         IEntityManager entities, TestMapData map)
     {
-        var generator = entities.SpawnEntity("WGShieldGeneratorDeflector", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+        var generator = entities.SpawnAttachedTo("WGShieldGeneratorDeflector", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
         server.ResolveDependency<Robust.Shared.Console.IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
         var shield = entities.GetComponent<Content.Shared._Crescent.ShipShields.ShipShieldedComponent>(map.Grid.Owner).Shield;
         entities.GetComponent<Content.Shared._Crescent.ShipShields.ShipShieldComponent>(shield).Source = generator;
@@ -346,7 +346,7 @@ public sealed class WGHullTunnelTest
         var flight = range / speed;
         var direction = Vector2.Normalize(centre.Position + aimOff + hullVelocity * flight - from);
 
-        var round = entities.SpawnEntity(prototype, new MapCoordinates(from, centre.MapId));
+        var round = entities.Spawn(prototype, new MapCoordinates(from, centre.MapId));
         transform.SetWorldRotation(round, direction.ToWorldAngle() + entities.GetComponent<ProjectileComponent>(round).Angle);
         physics.SetLinearVelocity(round, direction * speed);
         physics.WakeBody(round);

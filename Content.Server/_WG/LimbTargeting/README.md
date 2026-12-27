@@ -18,6 +18,10 @@ gives it, and a click on its card aims at it. The status dolls show the worst li
 The chassis panel and the synthetic HUD list every limb by name (`NamedLimbs`), and report as missing those the body was
 made with and nothing else.
 
+A body with `Targeting` can aim. `TakesLimbHits` says whether hits on it land on its own limbs: cyborgs, the players' and the
+computer's, have it off (`takesLimbHits: false` on `BaseBorgChassis`), so they aim but take hits whole, never evade one for
+want of the limb aimed at, and show no limb status. Ask `SharedBodySystem.TakesLimbHits`, not whether a body has `Targeting`.
+
 Not told apart: the autodoc and the NPC medic work through a zone's limbs one after another.
 
 Entry points: `WoundTargetResolver.Limbs` (which limb a hit or a treatment is for), `TargetingComponent.Limb` (the
@@ -61,11 +65,16 @@ choice), `WGLimbPlacesComponent` (the limbs a body was made with and their zones
 
 ## Non-modular edits
 
+- [`Content.Client/_Shitmed/Targeting/TargetingSystem.cs`](../../../Content.Client/_Shitmed/Targeting/TargetingSystem.cs)
+  - the limb status comes with the state
+  - a cyborg aims and has no limbs to show
+  - redraws the status doll once the server's limb status is in
 - [`Content.Client/_Shitmed/UserInterface/Systems/Targeting/TargetingUIController.cs`](../../../Content.Client/_Shitmed/UserInterface/Systems/Targeting/TargetingUIController.cs)
   - which of the zone's limbs
   - the server's answer to the last pick may not be here yet
   - any of the zone's limbs
   - the same zone again is the next of its limbs
+- [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): a cyborg has no limbs to pick
 - [`Content.Server/_Onyx/Medical/Tourniquet/TourniquetSystem.cs`](../../_Onyx/Medical/Tourniquet/TourniquetSystem.cs): of several limbs in the zone, the one picked or the worst that bleeds
 - [`Content.Server/_Onyx/Wounds/WoundHealingSystem.cs`](../../_Onyx/Wounds/WoundHealingSystem.cs)
   - of several limbs in the zone, the one picked or the worst that can be treated
@@ -74,15 +83,24 @@ choice), `WGLimbPlacesComponent` (the limbs a body was made with and their zones
 - [`Content.Server/_Shitmed/Medical/Surgery/SurgerySystem.cs`](../../_Shitmed/Medical/Surgery/SurgerySystem.cs)
   - names the limb operated on
   - the limb operated on, not another of its zone
-- [`Content.Server/_Shitmed/Targeting/TargetingSystem.cs`](../../_Shitmed/Targeting/TargetingSystem.cs): a zone picked anew is any of its limbs
+- [`Content.Server/_Shitmed/Targeting/TargetingSystem.cs`](../../_Shitmed/Targeting/TargetingSystem.cs)
+  - the message names the body, so any client could change where another player aims
+  - a zone picked anew is any of its limbs
 - [`Content.Server/Medical/HealingSystem.cs`](../../Medical/HealingSystem.cs): which of the zone's limbs
+- [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): a cyborg aims at limbs and has none to show
 - [`Content.Shared/_Onyx/Medical/HealthAnalyzerWoundDiagnostic.cs`](../../../Content.Shared/_Onyx/Medical/HealthAnalyzerWoundDiagnostic.cs): a custom body can have several limbs in one zone, and tails
 - [`Content.Shared/_Onyx/Targeting/TargetingSnapshotSystem.cs`](../../../Content.Shared/_Onyx/Targeting/TargetingSnapshotSystem.cs): which of the zone's limbs
 - [`Content.Shared/_Onyx/Wounds/WoundDamageRoutingSystem.cs`](../../../Content.Shared/_Onyx/Wounds/WoundDamageRoutingSystem.cs)
   - which of the zone's limbs
   - surgery hurts and heals the limb operated on, not another of its zone
   - the limb aimed at when it was thrown or fired
-- [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs): the worst of the limbs sharing a zone
+- [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs)
+  - a cyborg aims at limbs and has none
+  - or a hit on a cyborg would miss the limb it lacks
+  - the server owns the limb status; a client losing sight of a body took its limbs for severed
+  - the worst of the limbs sharing a zone
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs): of several limbs of the type, the one just reattached
+- [`Content.Shared/_Shitmed/Targeting/TargetingComponent.cs`](../../../Content.Shared/_Shitmed/Targeting/TargetingComponent.cs): the status doll redraws on each state
+- [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../../Content.Shared/Damage/Systems/DamageableSystem.cs): was HasComp\<TargetingComponent>, which a cyborg has to aim
 
 <!-- WOLFGATE-GENERATED END -->

@@ -249,7 +249,12 @@ public sealed partial class WGPyramidSystem : EntitySystem
                 continue;
 
             var distance = Vector2.Distance(eye.Position, wave.Event.Origin);
-            if (distance > wave.Event.Reach || distance > Front(wave))
+            if (distance > wave.Event.Reach)
+                continue;
+
+            // The song's singers will turn when it gets here.
+            _song.Brace();
+            if (distance > Front(wave))
                 continue;
 
             wave.Reached = true;
@@ -282,6 +287,9 @@ public sealed partial class WGPyramidSystem : EntitySystem
             var state = StateOf(uid);
             var map = _transform.GetMapCoordinates(uid, xform);
             _positions[uid] = map.Position;
+            // It can flicker with no warning, and turns the song when it does.
+            if (map.MapId == _eye.CurrentEye.Position.MapId)
+                _song.Brace();
             var strength = Strength(uid);
             Entity<SpriteComponent?> ent = (uid, sprite);
 

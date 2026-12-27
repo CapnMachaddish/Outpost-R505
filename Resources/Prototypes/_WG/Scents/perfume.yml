@@ -1,0 +1,84 @@
+- type: entity
+  parent: BaseItem
+  id: WGPerfumeBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _WG/Scents/perfume.rsi
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/vial.rsi
+  - type: StaticPrice
+    price: 20
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumeJasmine
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#e8b8d8"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentJasmine
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumeCitrus
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#f0a040"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentCitrus
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumeLavender
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#9060c0"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentLavender
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumePine
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#70b080"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentPine
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumeRose
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#c03050"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentRose
+
+- type: entity
+  parent: WGPerfumeBase
+  id: WGPerfumeSea
+  components:
+  - type: Sprite
+    layers:
+    - state: liquid
+      color: "#80c0e0"
+    - state: bottle
+  - type: WGPerfume
+    note: WGScentSea

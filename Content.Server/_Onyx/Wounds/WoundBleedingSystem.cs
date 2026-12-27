@@ -420,6 +420,7 @@ public sealed partial class WoundBleedingSystem : EntitySystem
 
         wound.Comp.BaseRate = wound.Comp.BleedingSeverity.Float() * behavior.Rate * bleedingMultiplier *
                               _configuration.GetCVar(Content.Shared._WG.Wolfmed.CCVar.WolfmedCVars.BleedRate); // WOLFGATE(Wolfmed): one knob for every bleed
+        wound.Comp.BaseRate *= WgSizeBleeding(core.HoldingPart); // WOLFGATE(CharacterSize): a large body bleeds faster from each wound
         if (behavior.AwakeMultiplier > 1f && TryGetBody(core.HoldingPart, out var patient) &&
             !HasComp<SleepingComponent>(patient))
             wound.Comp.BaseRate *= behavior.AwakeMultiplier;
@@ -484,6 +485,11 @@ public sealed partial class WoundBleedingSystem : EntitySystem
         var duration = Math.Clamp(core.Severity.Float() * secondsPerSeverity * behavior.ClottingMultiplier,
             minimum,
             maximum);
+        // WOLFGATE(InnateOrgans) START: thin blood takes longer to clot
+        if (TryGetBody(core.HoldingPart, out var wgHost) &&
+            TryComp(wgHost, out Content.Shared._WG.InnateOrgans.WGThinBloodComponent? wgThin))
+            duration *= wgThin.ClotTime;
+        // WOLFGATE END
         wound.Comp.AutomaticClottingStartedAt ??= _timing.CurTime;
         wound.Comp.AutomaticClottingAt = wound.Comp.AutomaticClottingStartedAt + TimeSpan.FromSeconds(duration);
 

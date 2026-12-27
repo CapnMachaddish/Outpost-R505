@@ -66,8 +66,12 @@ public sealed partial class BorgSwitchableTypeSystem : SharedBorgSwitchableTypeS
 
             _borgSystem.SetModuleWhitelist(chassisEnt, prototype.ModuleWhitelist);
 
+            var wgFitted = WgFittedModules(chassis); // WOLFGATE(Cyborgs): a second gripper module would bring a second ID card
             foreach (var module in prototype.DefaultModules)
             {
+                if (wgFitted.Contains(module.Id)) // WOLFGATE(Cyborgs)
+                    continue;
+
                 var moduleEntity = Spawn(module);
                 var borgModule = Comp<BorgModuleComponent>(moduleEntity);
                 _borgSystem.SetBorgModuleDefault((moduleEntity, borgModule), true);

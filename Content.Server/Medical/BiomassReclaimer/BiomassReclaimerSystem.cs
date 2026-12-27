@@ -138,7 +138,7 @@ namespace Content.Server.Medical.BiomassReclaimer
             _ambientSoundSystem.SetAmbience(uid, true);
         }
 
-        private void OnShutdown(EntityUid uid, ActiveBiomassReclaimerComponent component, ComponentShutdown args)
+        private void OnShutdown(EntityUid uid, ActiveBiomassReclaimerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             RemComp<JitteringComponent>(uid);
             _ambientSoundSystem.SetAmbience(uid, false);
@@ -219,6 +219,15 @@ namespace Content.Server.Medical.BiomassReclaimer
 
             if (args.Args.Used == null || args.Args.Target == null || !HasComp<BiomassReclaimerComponent>(args.Args.Target.Value))
                 return;
+
+            // WOLFGATE(LiveFixes) START: another body can have gone in since the do-after began, and a second start threw
+            if (EntityManager.IsQueuedForDeletion(args.Args.Used.Value) || !CanGib(reclaimer, args.Args.Used.Value))
+            {
+                if (HasComp<ActiveBiomassReclaimerComponent>(reclaimer))
+                    _popup.PopupEntity(Loc.GetString("wg-biomass-reclaimer-busy"), reclaimer, args.Args.User);
+                return;
+            }
+            // WOLFGATE END
 
             _adminLogger.Add(LogType.Action, LogImpact.Extreme, $"{ToPrettyString(args.Args.User):player} used a biomass reclaimer to gib {ToPrettyString(args.Args.Target.Value):target} in {ToPrettyString(reclaimer):reclaimer}");
             StartProcessing(args.Args.Used.Value, reclaimer);

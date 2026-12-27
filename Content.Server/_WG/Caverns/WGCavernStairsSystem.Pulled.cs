@@ -1,6 +1,9 @@
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._WG.Caverns;
+using Content.Shared._WG.Xenonids;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Robust.Shared.Containers;
@@ -70,6 +73,11 @@ public sealed partial class WGCavernStairsSystem
 
         if (to != from)
         {
+            // Live captives must be devoured before the xeno changes level.
+            if (HasComp<XenoComponent>(puller) && !HasComp<XenoComponent>(pulled) &&
+                TryComp<MobStateComponent>(pulled, out var mob) && mob.CurrentState != MobState.Dead)
+                return false;
+
             int offset;
             if (TryComp<WGCavernLayerComponent>(from, out var below) && below.Ground == to)
                 offset = 1;

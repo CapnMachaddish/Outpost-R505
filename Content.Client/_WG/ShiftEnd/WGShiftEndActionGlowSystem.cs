@@ -9,7 +9,7 @@ namespace Content.Client._WG.ShiftEnd;
 /// Puts a pulsing, shimmering glow on the action bar button that reopens the shift-end panel, for as long as a button
 /// holds that action.
 /// </summary>
-public sealed class WGShiftEndActionGlowSystem : EntitySystem
+public sealed partial class WGShiftEndActionGlowSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;

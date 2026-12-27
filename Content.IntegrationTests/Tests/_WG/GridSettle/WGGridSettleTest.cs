@@ -52,8 +52,8 @@ public sealed class WGGridSettleTest
 
             em.GetComponent<ShuttleComponent>(thrusting).ThrustDirections = DirectionFlag.North;
 
-            var console = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(piloted, 1.5f, 1.5f));
-            var pilot = em.SpawnEntity("MobHuman", new EntityCoordinates(piloted, 1.5f, 1.5f));
+            var console = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(piloted, 1.5f, 1.5f));
+            var pilot = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(piloted, 1.5f, 1.5f));
             // Kept conscious in vacuum, so the console doesn't drop it as a pilot.
             em.RemoveComponent<BarotraumaComponent>(pilot);
             em.RemoveComponent<RespiratorComponent>(pilot);

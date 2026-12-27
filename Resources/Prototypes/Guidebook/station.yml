@@ -1,7 +1,7 @@
 # - type: guideEntry
 #   id: SS14
 #   name: guide-entry-ss14
-#   text: "/ServerInfo/Guidebook/SpaceStation14.xml"
+#   text: "/ServerInfo/Guidebook/SpaceStation14.md" # WOLFGATE(Guidebook): Markdown page
 #   children:
 #   - Jobs # Frontier: made a separate category
 #   - Survival # Frontier: moved under Frontier
@@ -12,11 +12,11 @@
 # - type: guideEntry
 #   id: Glossary
 #   name: guide-entry-glossary
-#   text: "/ServerInfo/Guidebook/Glossary.xml"
+#   text: "/ServerInfo/Guidebook/Glossary.md" # WOLFGATE(Guidebook): Markdown page
 # End Frontier
 
 - type: guideEntry
   id: Survival
   name: guide-entry-survival
-  text: "/ServerInfo/Guidebook/Survival.xml"
+  text: "/ServerInfo/Guidebook/Survival.md" # WOLFGATE(Guidebook): Markdown page
   priority: 3 # Frontier

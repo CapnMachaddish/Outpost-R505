@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
+using Content.Shared._WG.Underwear;
 
 namespace Content.Client._WG.CharacterStudio;
 
@@ -20,6 +22,12 @@ public sealed record StudioMarking
 
     public CustomMarkingPlacement Placement { get; init; }
 
+    /// <summary>The facings placed elsewhere, as <see cref="CustomMarkingSides"/> has them.</summary>
+    public int Sides { get; init; }
+
+    /// <summary>Where it is drawn in a facing.</summary>
+    public CustomMarkingPlacement PlacementAt(int facing) => CustomMarkingSides.At(Placement, Sides, facing);
+
     /// <summary>The drawing, or null while it isn't here yet. Shared between states, so never drawn on.</summary>
     public CustomMarkingArt? Art { get; init; }
 
@@ -32,8 +40,8 @@ public sealed record StudioMarking
     /// <summary>Whether neither the library nor the character has it as it is here.</summary>
     public bool Unsaved => Hash == null
                            || (Entry is { } entry
-                               ? entry.Name != Name || entry.Placement != Placement || entry.Hash != Hash
-                               : Worn is not { } worn || worn.Placement != Placement);
+                               ? entry.Name != Name || entry.Placement != Placement || entry.Sides != Sides || entry.Hash != Hash
+                               : Worn is not { } worn || worn.Placement != Placement || worn.Sides != Sides);
 }
 
 /// <summary>
@@ -50,11 +58,11 @@ public sealed class StudioDocument
     /// <param name="Made">The new body it started as, which nobody has worked on yet.</param>
     private sealed record Source(int Key, int Entry, string? Hash, BodyRigData? Body, string Name, BodyRigData? Made = null);
 
-    private readonly record struct State(BodyRigData? Body, string Name, Source Source, IReadOnlyList<StudioMarking> Markings);
+    private readonly record struct State(BodyRigData? Body, string Name, Source Source, IReadOnlyList<StudioMarking> Markings, IReadOnlyList<WGOrganPick> Organs);
 
     private readonly List<State> _undo = new();
     private readonly List<State> _redo = new();
-    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>());
+    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>(), Array.Empty<WGOrganPick>());
     private int _lastKey;
     private int _lastSource;
 
@@ -67,6 +75,20 @@ public sealed class StudioDocument
     public BodyRigData? Body => _state.Body;
 
     public IReadOnlyList<StudioMarking> Markings => _state.Markings;
+
+    /// <summary>The organs picked for the character.</summary>
+    public IReadOnlyList<WGOrganPick> Organs => _state.Organs;
+
+    /// <param name="step">Whether it can be undone; what the character has already isn't.</param>
+    public void SetOrgans(IReadOnlyList<WGOrganPick> organs, bool step = true)
+    {
+        if (step)
+            Push();
+        else
+            EachStep(state => state with { Organs = organs });
+
+        _state = _state with { Organs = organs };
+    }
 
     /// <summary>Tells the body apart from others opened before and after it, through all edits of it.</summary>
     public int BodyKey => _state.Source.Key;
@@ -158,7 +180,7 @@ public sealed class StudioDocument
         Push();
         var keyed = markings.ConvertAll(marking => marking with { Key = ++_lastKey });
         var source = new Source(++_lastSource, entry, hash, changed || hash == null ? null : body, savedName);
-        _state = new State(body, name, source, keyed);
+        _state = new State(body, name, source, keyed, _state.Organs);
     }
 
     private void EachStep(Func<State, State> change)
@@ -218,10 +240,45 @@ public sealed class StudioDocument
         }
     }
 
+    /// <summary>Only a separate, untinted decoration with no dependents can become a garment without losing work.</summary>
+    public bool CanDetachGarment(int index)
+    {
+        return Body is { } body && index >= 0 && index < body.Parts.Count
+               && body.Parts[index] is { Kind: BodyRigKind.None, Tint: BodyRigTint.None, Mount.Length: 0, Abilities: BodyRigAbility.None, Visor: false } // WOLFGATE(RaceProtogen): nor a visor
+               && !body.Parts.Exists(part => part.Parent == index)
+               && !body.Anchors.Exists(anchor => anchor.Part == index)
+               && !body.Animations.Exists(animation => animation.Part == index || animation.Frames.Exists(frame => frame.Get(index) != null));
+    }
+
+    /// <summary>Moves an old garment out of the body's artwork in one undoable step.</summary>
+    public int? DetachGarment(int index, CustomMarkingPlacement placement, int? slot)
+    {
+        if (!CanDetachGarment(index) || Body is not { } body || UnderwearSlots.Of(placement) == UnderwearSlot.None)
+            return null;
+
+        var part = body.Parts[index];
+        var art = CustomMarkingArt.FromPixels(part.Pixels, size: body.Canvas);
+        if (art == null || art.IsBlank())
+            return null;
+
+        EditBody(copy => StudioBody.Remove(copy, index));
+        var drawing = new StudioMarking { Key = ++_lastKey, Art = art, Placement = placement, Slot = slot, Name = part.Name };
+        _state = _state with { Markings = new List<StudioMarking>(_state.Markings) { drawing } };
+        return drawing.Key;
+    }
+
     public void RemoveMarking(int key)
     {
         Push();
         _state = _state with { Markings = _state.Markings.Where(m => m.Key != key).ToList() };
+    }
+
+    /// <summary>Takes a marking away and gives another the drawing of both, as one step.</summary>
+    public void MergeMarking(int key, int onto, CustomMarkingArt art)
+    {
+        Push();
+        var merged = Changed(_state.Markings, onto, marking => marking with { Art = art, Hash = null });
+        _state = _state with { Markings = merged.Where(marking => marking.Key != key).ToList() };
     }
 
     /// <summary>Changes a marking, as a step of its own.</summary>

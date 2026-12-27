@@ -3,7 +3,7 @@ using Robust.Client.Graphics;
 namespace Content.Client._WG.WolfChem.Narcotics;
 
 /// <summary>Draws the exotic matter sense for the local player.</summary>
-public sealed class WGExoticSenseSystem : EntitySystem
+public sealed partial class WGExoticSenseSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
 

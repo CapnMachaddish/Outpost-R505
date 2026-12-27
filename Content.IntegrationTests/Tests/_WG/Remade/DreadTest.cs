@@ -34,7 +34,7 @@ using Robust.Shared.Timing;
 namespace Content.IntegrationTests.Tests._WG.Remade;
 
 /// <summary>Remembers each time the biohazard alarm starts to play.</summary>
-public sealed class WGDreadAlarmObserver : EntitySystem
+public sealed partial class WGDreadAlarmObserver : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 
@@ -63,7 +63,7 @@ public sealed class DreadTest
     /// <summary>A Scion with its Director removed, so a test sees only the dread.</summary>
     private static Entity<WGMonolithComponent> SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var uid = entMan.SpawnEntity("WGMonolithScion", at);
+        var uid = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(uid).BuildUp = false;
         entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
         var comp = entMan.GetComponent<WGMonolithComponent>(uid);
@@ -129,7 +129,7 @@ public sealed class DreadTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 0, 0));
             scion = SpawnScion(entMan, At(map, -20, 20), 5f);
-            var door = entMan.SpawnEntity("Airlock", At(map, 4, 0));
+            var door = entMan.SpawnAttachedTo("Airlock", At(map, 4, 0));
             entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
         await pair.RunTicksSync(30);
@@ -165,7 +165,7 @@ public sealed class DreadTest
         await server.WaitPost(() =>
         {
             observer.Plays.Clear();
-            host = entMan.SpawnEntity(null, map.GridCoords);
+            host = entMan.SpawnAttachedTo(null, map.GridCoords);
             alarm.Start(host, new SoundPathSpecifier(AlarmPath));
         });
         await pair.RunSeconds(1.5f);
@@ -377,7 +377,7 @@ public sealed class DreadTest
             scion = SpawnScion(entMan, At(other, 0, 0), resonance);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 0, 0));
             entMan.System<SharedGodmodeSystem>().EnableGodmode(crewman); // Or it cooks in the vacuum within four minutes.
-            shard =entMan.SpawnEntity(ShardProto, At(map, shardAway, 0));
+            shard =entMan.SpawnAttachedTo(ShardProto, At(map, shardAway, 0));
             entMan.GetComponent<WGMonolithShardComponent>(shard).Parent = scion;
             if (sanctuary)
                 entMan.AddComponent<WGRemadeSanctuaryComponent>(map.Grid.Owner);
@@ -529,8 +529,8 @@ public sealed class DreadTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             for (var x = -15; x <= 15; x += 3)
             {
-                ours.Add(entMan.SpawnEntity("PoweredSmallLight", At(map, x, -9)));
-                ours.Add(entMan.SpawnEntity("PoweredSmallLight", At(map, x, 9)));
+                ours.Add(entMan.SpawnAttachedTo("PoweredSmallLight", At(map, x, -9)));
+                ours.Add(entMan.SpawnAttachedTo("PoweredSmallLight", At(map, x, 9)));
             }
 
             // A second ship, nowhere near docked.
@@ -545,7 +545,7 @@ public sealed class DreadTest
 
             for (var x = 0; x < 3; x++)
             {
-                theirs.Add(entMan.SpawnEntity("PoweredSmallLight", new EntityCoordinates(other.Owner, new Vector2(x + 0.5f, 0.5f))));
+                theirs.Add(entMan.SpawnAttachedTo("PoweredSmallLight", new EntityCoordinates(other.Owner, new Vector2(x + 0.5f, 0.5f))));
             }
 
             scion = SpawnScion(entMan, At(map, 0, 0), resonance);
@@ -608,7 +608,7 @@ public sealed class DreadTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             for (var x = -20; x <= 20; x += 2)
             {
-                lights.Add(entMan.SpawnEntity("PoweredSmallLight", At(map, x, 12)));
+                lights.Add(entMan.SpawnAttachedTo("PoweredSmallLight", At(map, x, 12)));
             }
 
             scion = SpawnScion(entMan, At(map, 0, 0), 100f);

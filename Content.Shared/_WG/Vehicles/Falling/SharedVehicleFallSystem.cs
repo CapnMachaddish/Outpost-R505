@@ -97,6 +97,7 @@ public abstract partial class SharedVehicleFallSystem : EntitySystem
 
         UpdatesAfter.Add(typeof(GridVehicleMoverSystem));
 
+        InitializeStairs();
         SubscribeLocalEvent<VehicleFallComponent, VehicleOpenTileAttemptEvent>(OnOpenTile);
         SubscribeLocalEvent<VehicleFallComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
@@ -164,6 +165,7 @@ public abstract partial class SharedVehicleFallSystem : EntitySystem
 
     private void OnShutdown(Entity<VehicleFallComponent> ent, ref ComponentShutdown args)
     {
+        RemoveStairsAction(ent.Comp);
         _pending.Remove(ent.Owner);
         _retryAt.Remove(ent.Owner);
         _supportedPoses.Remove(ent.Owner);
@@ -404,9 +406,10 @@ public abstract partial class SharedVehicleFallSystem : EntitySystem
     }
 
     /// <summary>Floor on any grid at a point.</summary>
-    private bool HasFloorAt(MapId mapId, Vector2 world)
+    private bool HasFloorAt(MapId mapId, Vector2 world, EntityUid? requiredGrid = null)
     {
-        if (!_map.TryFindGridAt(mapId, world, out var grid, out var gridComp))
+        if (!_map.TryFindGridAt(mapId, world, out var grid, out var gridComp) ||
+            requiredGrid != null && grid != requiredGrid)
             return false;
 
         var tile = _map.WorldToTile(grid, gridComp, world);

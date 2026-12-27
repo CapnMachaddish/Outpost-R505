@@ -21,8 +21,8 @@ public sealed class ShipAccessDeadStationKeyTest
 
         await server.WaitAssertion(() =>
         {
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            var card = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
+            var card = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationRecordKeyStorageComponent>(card);
             server.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(7, station));
 

@@ -32,6 +32,8 @@ public sealed class WGLatticeTest
             server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, 0f);
             // A Coda site placed meanwhile brings anchors of its own.
             server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, false);
+            // And a Rest is an anchor.
+            server.CfgMan.SetCVar(Content.Shared._WG.Rests.WGRestCVars.Count, 0);
             lattice.Setup(map.MapUid);
 
             var anchors = new List<EntityUid>();
@@ -82,6 +84,7 @@ public sealed class WGLatticeTest
         {
             server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, WGLatticeEndgameCVars.AnchorFade.DefaultValue);
             server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, WGCodaSiteCVars.AutoPlace.DefaultValue);
+            server.CfgMan.SetCVar(Content.Shared._WG.Rests.WGRestCVars.Count, Content.Shared._WG.Rests.WGRestCVars.Count.DefaultValue);
         });
         await pair.CleanReturnAsync();
     }
@@ -103,7 +106,7 @@ public sealed class WGLatticeTest
         await server.WaitAssertion(() =>
         {
             lattice.Setup(map.MapUid);
-            wreck = entities.SpawnEntity("NFWreckDebrisSmall", new Robust.Shared.Map.MapCoordinates(new Vector2(72000f, 0f), map.MapId));
+            wreck = entities.Spawn("NFWreckDebrisSmall", new Robust.Shared.Map.MapCoordinates(new Vector2(72000f, 0f), map.MapId));
             var grid = entities.GetComponent<Robust.Shared.Map.Components.MapGridComponent>(wreck);
             var plating = new Robust.Shared.Map.Tile(server.ResolveDependency<Robust.Shared.Map.ITileDefinitionManager>()["Plating"].TileId);
             for (var x = 0; x < 6; x++)
@@ -163,7 +166,7 @@ public sealed class WGLatticeTest
             // A relay out in Dissonance anchors the space round it and leaves the Coda's edge where it was.
             var relay = new Vector2(0f, 46000f);
             Assert.That(lattice.Locate(map.MapUid, relay).Band, Is.EqualTo(2));
-            entities.SpawnEntity("WGLatticeAnchorRelayMarker", new Robust.Shared.Map.MapCoordinates(relay, map.MapId));
+            entities.Spawn("WGLatticeAnchorRelayMarker", new Robust.Shared.Map.MapCoordinates(relay, map.MapId));
             Assert.That(lattice.Locate(map.MapUid, relay + new Vector2(500f, 0f)).Band, Is.EqualTo(0), "the relay held no anchored space round it.");
             Assert.That(lattice.Locate(map.MapUid, new Vector2(0f, 67000f)).Band, Is.EqualTo(4), "the relay pushed the Coda's edge out.");
 

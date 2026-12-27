@@ -1,0 +1,144 @@
+  # Carps
+  
+  Space Carp are alien lifeforms that travel through space in schools. In the event a space station is in the path of a traveling school, anyone unlucky enough to be outside of the station's walls will be attacked.
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # Known Variants
+  # "Carp"
+  
+  A variant of the common space carp, evolved to "swim" through gravity. Equally dangerous.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobCarp"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 50 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s**[color=#a4885c]\*[/color]**
+  - **[color=#a4885c]Damage (type):[/color]** 5 [color=red]Slash[/color], 5 [color=yellow]Piercing[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier
+  
+  **[color=#a4885c]\*[/color]** - *an average human can run at 4.5 m/s and walk at 2.5 m/s.*
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Magicarp"
+  
+  A lesser version of spaceproof giant carp. It does not possess magical abilities.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobCarpMagic"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 50 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 5 [color=red]Slash[/color], 5 [color=yellow]Piercing[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Holocarp"
+  
+  Carp made out of holographic energies. Sadly for you, it is very much real.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  [color=#a4885c]Incorporeal[/color]: can only be damaged by melee attacks or energy weapons.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobCarpHolo"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 50 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 5 [color=red]Slash[/color], 5 [color=yellow]Piercing[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier, Incorporeal
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Rainbowcarp"
+  
+  "Wow such a shiny fishie!" you might say. Reasonable, but these are deadly nonetheless.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobCarpRainbow"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 50 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 5 [color=red]Slash[/color], 5 [color=yellow]Piercing[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Sharkminnow"
+  
+  A dangerous shark from the blackness of endless space, who loves to drink blood.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobShark"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 80 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 7 [color=red]Slash[/color], 5 [color=#9A54BF]Bloodloss[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Snake"
+  
+  A small but menacing poisonous snake, distant relative of purple snake from Kepler-283c.
+  
+  [color=#a4885c]Small[/color]: creature is small enough to pass under tables and airlocks.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobSnake"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 50 (death)
+  - **[color=#a4885c]Run speed:[/color]** 4.5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 3 [color=red]Slash[/color], 3 [color=#9A54BF]Bloodloss[/color], 4 [color=lime]Poison[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Small, Poison
+  
+  <GuideReagentEmbed Reagent="Toxin"/>
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # "Space Dragon"
+  
+  A flying leviathan, loosely related to space carps. Capable of rending doors with its powerful jaws and known to eat its victims whole.
+  
+  [color=#a4885c]Flier[/color]: creature levitates above the ground and can bypass low obstacles such as tables, machine frames, or railings without being blocked or slowed down.
+  
+  <Box>
+  <GuideEntityEmbed Entity="MobDragon"/>
+  </Box>
+  - **[color=#a4885c]Health thresholds:[/color]** 200 (death)
+  - **[color=#a4885c]Run speed:[/color]** 5 m/s
+  - **[color=#a4885c]Damage (type):[/color]** 15 [color=red]Slash[/color], 15 [color=yellow]Piercing[/color]
+  - **[color=#a4885c]Damage resistances:[/color]** none
+  - **[color=#a4885c]Special abilities:[/color]** Flier
+  
+  [bold][color=#a4885c]________________________________________________________________________[/color]
+  
+  # Mission Objectives
+  ## Elimination
+  <Box>
+  <GuideEntityEmbed Entity="MobDragon"/>
+  </Box>
+  Eliminate a large and dangerous creature - a [color=#a4885c]space dragon[/color] within given time constraints to earn a monetary reward.
+  
+  ## Destruction
+  <Box>
+  <GuideEntityEmbed Entity="CarpStatue"/>
+  </Box>
+  Destroy a certain number of [color=#a4885c]carp statues[/color] within given time constraints to earn a monetary reward.

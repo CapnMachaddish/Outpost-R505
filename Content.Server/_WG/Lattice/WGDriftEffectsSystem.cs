@@ -74,6 +74,14 @@ public sealed partial class WGDriftEffectsSystem : EntitySystem
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _next.Clear());
     }
 
+    /// <summary>The share of Drift that still gets through to a person whom somebody calms. 1 for everyone else.</summary>
+    public float CalmShare(EntityUid mob)
+    {
+        return TryComp<WGDriftCalmedComponent>(mob, out var calmed) && _timing.CurTime < calmed.Until
+            ? 1f - Math.Clamp(calmed.Share, 0f, 0.9f)
+            : 1f;
+    }
+
     /// <summary>Rolls this player's next hallucination, if one is due.</summary>
     public void Roll(ICommonSession session, EntityUid mob, float drift, WGLatticeProfilePrototype profile)
     {

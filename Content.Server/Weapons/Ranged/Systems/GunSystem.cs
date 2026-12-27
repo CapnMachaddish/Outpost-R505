@@ -111,7 +111,10 @@ public sealed partial class GunSystem : SharedGunSystem
 
         // get gun's fromEnt-relative velocity
         var gunVelocity = Vector2.Zero;
-        gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
+        // WOLFGATE(Weapons) START: the engine's velocity at a point leaves out the grid's spin, which then went into every shot
+        // gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
+        gunVelocity = WgInheritedVelocity(gunUid, fromEnt);
+        // WOLFGATE END
 
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);
@@ -353,7 +356,8 @@ public sealed partial class GunSystem : SharedGunSystem
     {
         DebugTools.Assert(!Deleted(otherEntity), "Impact sound entity was deleted");
 
-        filter ??= Filter.Pvs(otherEntity, entityManager: EntityManager);
+        // WOLFGATE(Performance): nothing here uses it and building it checks every player
+        // filter ??= Filter.Pvs(otherEntity, entityManager: EntityManager);
 
         // Like projectiles and melee,
         // 1. Entity specific sound

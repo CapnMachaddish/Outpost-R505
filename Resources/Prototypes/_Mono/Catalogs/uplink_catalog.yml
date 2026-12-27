@@ -259,7 +259,9 @@
     Telecrystal: 10
   categories:
   - UplinkImplants
-  conditions:
-  - !type:BuyerJobCondition
-      whitelist:
-      - Godfather
+# WOLFGATE(Underground) START: sell the Codespeak translator without the retired Godfather job
+#   conditions:
+#   - !type:BuyerJobCondition
+#       whitelist:
+#       - Godfather
+# WOLFGATE END

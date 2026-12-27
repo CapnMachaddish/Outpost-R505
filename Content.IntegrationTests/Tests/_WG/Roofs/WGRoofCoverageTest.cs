@@ -63,16 +63,16 @@ public sealed class WGRoofCoverageTest
                 roofs.SetRoof((grid, grid.Comp, null), index, true);
                 if (proto == null)
                     continue;
-                var uid = sEnt.SpawnEntity(proto, maps.GridTileToLocal(grid, grid.Comp, index));
+                var uid = sEnt.SpawnAttachedTo(proto, maps.GridTileToLocal(grid, grid.Comp, index));
                 if (!sEnt.GetComponent<TransformComponent>(uid).Anchored)
                     xforms.AnchorEntity(uid);
                 if (proto == "WallSolid")
                     wall = uid;
             }
 
-            inside = sEnt.SpawnEntity("MobHuman", maps.GridTileToLocal(grid, grid.Comp, new Vector2i(0, 0)));
-            outsider = sEnt.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(3f, 2f), ground.MapId));
-            above = sEnt.SpawnEntity("MobHuman", new EntityCoordinates(upper.Grid, 0.5f, 0.5f));
+            inside = sEnt.SpawnAttachedTo("MobHuman", maps.GridTileToLocal(grid, grid.Comp, new Vector2i(0, 0)));
+            outsider = sEnt.Spawn("MobHuman", new MapCoordinates(new Vector2(3f, 2f), ground.MapId));
+            above = sEnt.SpawnAttachedTo("MobHuman", new EntityCoordinates(upper.Grid, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, outsider);
         });
         await pair.RunTicksSync(15);
@@ -132,7 +132,7 @@ public sealed class WGRoofCoverageTest
             EntityUid ghost = default;
             await server.WaitPost(() =>
             {
-                ghost = sEnt.SpawnEntity(observer, new EntityCoordinates(upper.Grid, 0.5f, 0.5f));
+                ghost = sEnt.SpawnAttachedTo(observer, new EntityCoordinates(upper.Grid, 0.5f, 0.5f));
                 server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
             });
             await pair.RunTicksSync(15);

@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using Content.Client._WG.GameHub;
 using Content.Server._WG.GameHub;
+using Content.Server._WG.Synthetics;
 using Content.Server.CartridgeLoader;
 using Content.Server.Database;
 using Content.Shared._WG.GameHub;
+using Content.Shared._WG.Synthetics;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Construction.Components;
 using Content.Shared.VendingMachines;
@@ -77,12 +79,40 @@ public sealed class WGGameHubTest
             var (received, total) = data.GetProgress(Game);
             Assert.That(received, Is.EqualTo(total));
 
+            // A download saved under its older name is kept.
+            var files = client.ResolveDependency<IResourceManager>().UserData;
+            var folder = new ResPath("/wolfgate_games");
+            files.Rename(folder / "freedoom1.wad.dat", folder / "freedoom1.wad");
+            files.Rename(folder / "freedoom1.wad.dat.txt", folder / "freedoom1.wad.version");
+            data.SetManifest(Game, total, "testversion");
+            Assert.That(data.GetStatus(Game), Is.EqualTo(WGGameDataStatus.Ready), "An older download should still be used");
+            Assert.That(files.Exists(folder / "freedoom1.wad.dat"));
+
             using var file = data.OpenData(Game);
             Assert.That(file.Length, Is.EqualTo(total));
 
             var head = new byte[4];
             file.ReadExactly(head);
             Assert.That(System.Text.Encoding.ASCII.GetString(head), Is.EqualTo("IWAD"));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A game every client ships is ready at once, and has no levels to report.</summary>
+    [Test]
+    public async Task GameWithoutDataIsReady()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var data = client.ResolveDependency<WGGameDataManager>();
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.ProtoMan.Index<WGGamePrototype>(ClientHub.PowderToyGame).HasLeaderboard, Is.False);
+            Assert.That(client.ProtoMan.Index<WGGamePrototype>(Game).HasLeaderboard);
+            client.System<ClientHub>().RequestManifest(ClientHub.PowderToyGame);
+            Assert.That(data.GetStatus(ClientHub.PowderToyGame), Is.EqualTo(WGGameDataStatus.Ready));
         });
 
         await pair.CleanReturnAsync();
@@ -125,9 +155,9 @@ public sealed class WGGameHubTest
             server.CfgMan.SetCVar(WGGameHubCVars.MaxPrizesPerRound, 2);
 
             var session = server.PlayerMan.Sessions.Single();
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(session, player);
-            var cabinet = server.EntMan.SpawnEntity(Cabinet, map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords);
             var source = server.EntMan.GetNetEntity(cabinet);
 
             WGGameLevelCompleteEvent Report(int level, int percent)
@@ -159,6 +189,18 @@ public sealed class WGGameHubTest
 
             server.EntMan.DeleteEntity(cabinet);
             Assert.That(hub.CompleteLevel(Report(14, 100), session), Is.False, "A report needs a real source");
+
+            var self = new WGGameLevelCompleteEvent(server.EntMan.GetNetEntity(player), ClientHub.Doom2Game, 11, 0, 0, 0, 100);
+            Assert.That(hub.CompleteLevel(self, session), Is.False, "Flesh runs no games");
+            server.EntMan.EnsureComponent<WGChassisComponent>(player);
+            Assert.That(hub.CompleteLevel(self, session), "A synthetic runs Freedoom on its own chassis");
+
+            var synthetic = server.EntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var linked = new WGGameLevelCompleteEvent(server.EntMan.GetNetEntity(synthetic), ClientHub.Doom2Game, 11, 0, 0, 0, 100);
+            Assert.That(hub.CompleteLevel(linked, session), Is.False, "Someone else's chassis needs its panel open");
+            server.System<WGChassisPanelSystem>().Link(synthetic, player);
+            Assert.That(hub.CompleteLevel(linked, session), "A linked mechanic plays on the chassis");
+            server.EntMan.DeleteEntity(synthetic);
         });
 
         await pair.RunTicksSync(5);
@@ -196,9 +238,9 @@ public sealed class WGGameHubTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
-            cabinet = server.EntMan.SpawnEntity(Cabinet, map.GridCoords);
+            cabinet = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords);
 
             // No player: this client is the only one connected, and it ignores broadcasts of its own game.
             var broadcast = server.EntMan.EnsureComponent<WGGameBroadcastComponent>(cabinet);
@@ -245,6 +287,19 @@ public sealed class WGGameHubTest
     }
 
     [Test]
+    public async Task ThePlayersVolumeSettingReachesBystanders()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(ClientHub.BystanderGain(0), Is.Zero, "A muted game is still heard.");
+            Assert.That(ClientHub.BystanderGain(4), Is.EqualTo(0.5f), "Turning the game down did not turn it down for others.");
+            Assert.That(ClientHub.BystanderGain(15), Is.EqualTo(ClientHub.BystanderGain(8)), "Turning it up made it louder for others.");
+        });
+
+        await Task.CompletedTask;
+    }
+
+    [Test]
     public async Task ARowOfCabinetsStaysWithinTheLimits()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
@@ -256,11 +311,11 @@ public sealed class WGGameHubTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
 
-            far = server.EntMan.SpawnEntity(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(8, 0)));
-            near = server.EntMan.SpawnEntity(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            far = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(8, 0)));
+            near = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
 
             foreach (var cabinet in new[] { far, near })
             {
@@ -312,7 +367,7 @@ public sealed class WGGameHubTest
 
         await server.WaitAssertion(() =>
         {
-            var pda = server.EntMan.SpawnEntity("PassengerPDA", map.GridCoords);
+            var pda = server.EntMan.SpawnAttachedTo("PassengerPDA", map.GridCoords);
             var loaders = server.System<CartridgeLoaderSystem>();
             var programs = loaders.GetInstalled(pda).ToList();
 
@@ -335,16 +390,16 @@ public sealed class WGGameHubTest
             var inventory = server.ProtoMan.Index<VendingMachineInventoryPrototype>("WGWolfgateVendInventory");
             Assert.That(inventory.StartingInventory, Does.ContainKey("WGDoomArcadeFlatpack"));
 
-            var flatpack = server.EntMan.SpawnEntity("WGDoomArcadeFlatpack", map.GridCoords);
+            var flatpack = server.EntMan.SpawnAttachedTo("WGDoomArcadeFlatpack", map.GridCoords);
             var entity = server.EntMan.GetComponent<FlatpackComponent>(flatpack).Entity;
             Assert.That(entity?.Id, Is.EqualTo(Cabinet));
 
             Assert.That(inventory.StartingInventory, Does.ContainKey("WGFreedoom2ArcadeFlatpack"));
-            var phase2Pack = server.EntMan.SpawnEntity("WGFreedoom2ArcadeFlatpack", map.GridCoords);
+            var phase2Pack = server.EntMan.SpawnAttachedTo("WGFreedoom2ArcadeFlatpack", map.GridCoords);
             var phase2 = server.EntMan.GetComponent<FlatpackComponent>(phase2Pack).Entity;
             Assert.That(phase2?.Id, Is.EqualTo("WGFreedoom2Arcade"));
 
-            var cabinet = server.EntMan.SpawnEntity("WGFreedoom2Arcade", map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo("WGFreedoom2Arcade", map.GridCoords);
             Assert.That(server.EntMan.GetComponent<WGGameCabinetComponent>(cabinet).Game, Is.EqualTo(ClientHub.Doom2Game));
         });
 

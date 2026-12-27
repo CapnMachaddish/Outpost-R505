@@ -27,9 +27,9 @@ public sealed partial class WGSafeSpawnSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
 
     /// <summary>
-    /// Picks a random tile from the best tier: breathable and clear, breathable, enclosed and clear, enclosed,
-    /// beside the shuttle console. The later tiers cover airless hulls and one-seat pods. Tiles holding a gun are
-    /// never used.
+    /// Picks a random tile from the best tier: breathable and clear, breathable, pressurised and clear, pressurised,
+    /// enclosed and clear, enclosed, beside the shuttle console. The pressurised tiers cover hulls filled for species
+    /// that breathe nitrogen, the later ones airless hulls and one-seat pods. Tiles holding a gun are never used.
     /// </summary>
     public bool TryFindSafeFloor(EntityUid grid, out EntityCoordinates coordinates)
     {
@@ -55,11 +55,16 @@ public sealed partial class WGSafeSpawnSystem : EntitySystem
             var anchored = GetAnchored(grid, mapGrid, index);
             if (anchored == Anchored.Gun)
                 continue;
-            var tier = HasSafeAir(grid, map, index) ? 0 : IsEnclosed(grid, mapGrid, index) ? 2 : -1;
+            var tier = GetAir(grid, map, index) switch
+            {
+                Air.Breathable => 0,
+                Air.Pressurised => 2,
+                _ => IsEnclosed(grid, mapGrid, index) ? 4 : -1,
+            };
             if (tier >= 0 && anchored == Anchored.Fixture)
                 tier++;
             else if (tier < 0 && NearConsole(consoles, index))
-                tier = 4;
+                tier = 6;
             if (tier < 0)
                 continue;
             if (tier > best)
@@ -73,6 +78,13 @@ public sealed partial class WGSafeSpawnSystem : EntitySystem
                 coordinates = _turf.GetTileCenter(tileRef);
         }
         return count > 0;
+    }
+
+    private enum Air : byte
+    {
+        Unsafe,
+        Pressurised,
+        Breathable,
     }
 
     private enum Anchored : byte
@@ -97,15 +109,17 @@ public sealed partial class WGSafeSpawnSystem : EntitySystem
         return result;
     }
 
-    /// <summary>Requires near-standard air, mostly oxygen and nitrogen, so gas stores don't count.</summary>
-    private bool HasSafeAir(EntityUid grid, EntityUid map, Vector2i index)
+    /// <summary>Requires near-standard air, mostly oxygen and nitrogen, so gas stores don't count; short of oxygen it is only pressurised.</summary>
+    private Air GetAir(EntityUid grid, EntityUid map, Vector2i index)
     {
         if (_atmos.IsTileSpace(grid, map, index) || _atmos.GetTileMixture(grid, map, index) is not { } air ||
             air.TotalMoles <= 0f || air.Pressure is < MinPressure or > MaxPressure ||
             air.Temperature is < MinTemperature or > MaxTemperature)
-            return false;
+            return Air.Unsafe;
         var oxygen = air.GetMoles(Gas.Oxygen);
-        return oxygen / air.TotalMoles >= MinOxygen && (oxygen + air.GetMoles(Gas.Nitrogen)) / air.TotalMoles >= MinBreathable;
+        if ((oxygen + air.GetMoles(Gas.Nitrogen)) / air.TotalMoles < MinBreathable)
+            return Air.Unsafe;
+        return oxygen / air.TotalMoles >= MinOxygen ? Air.Breathable : Air.Pressurised;
     }
 
     /// <summary>Puts a pod's crew in its cockpit.</summary>

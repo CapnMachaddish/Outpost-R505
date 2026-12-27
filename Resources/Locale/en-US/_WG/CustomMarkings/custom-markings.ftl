@@ -8,7 +8,7 @@ wg-custom-marking-tile-edit = Right click to change it.
 wg-custom-marking-tile-new-tooltip = Draw a new marking.
 wg-custom-marking-default-name = Custom marking
 
-wg-custom-marking-library-title = Custom markings
+wg-custom-marking-library-title = Custom Markings
 wg-custom-marking-library-heading = Your marking library
 wg-custom-marking-library-hint = Draw your own markings and keep them here. A new marking is for the character that you drew it for. To use it on all your characters, select All characters. The server stores all the markings that you save. Other players can see them, and the server rules apply to them.
 wg-custom-marking-library-new = Draw new
@@ -153,6 +153,9 @@ wg-custom-marking-facing-north = Back
 wg-custom-marking-facing-east = Facing right
 wg-custom-marking-facing-west = Facing left
 
+wg-custom-marking-editor-sides = Set Each View
+wg-custom-marking-editor-sides-tooltip = Give the front, back, right and left views different placements. Ears can be below the hair from the front and above it from the sides, for example.
+wg-custom-marking-editor-sides-short = Different in some views
 wg-custom-marking-placement-behind = Behind the body
 wg-custom-marking-placement-behind-hint = The drawing is behind the body, and in front of a tail or wings that are there. If clothing hides a tail, it also hides the drawing on the tail.
 wg-custom-marking-placement-behind-short = Behind the body
@@ -185,6 +188,7 @@ wg-custom-marking-error-full = Your library is full. Delete a marking first.
 wg-custom-marking-error-blocked = An admin blocked this art.
 wg-custom-marking-error-daily = You cannot save more new drawings today. Try again tomorrow.
 wg-custom-marking-error-import = The file must be a 64x64 or 32x32 PNG, or an exported file of a marking.
+wg-custom-marking-error-import-large = This marking was drawn on a 64x64 body. To import it, select a character that has a 64x64 custom body.
 wg-custom-marking-error-export = The game cannot save the file.
 
 wg-custom-marking-admin-remove = Remove custom markings
@@ -203,3 +207,7 @@ wg-custom-marking-close-text = You have unsaved changes. If you save them, your 
 wg-custom-marking-close-save = Save
 wg-custom-marking-close-discard = Close without saving
 wg-custom-marking-close-keep = Keep editing
+
+wg-custom-marking-placement-undergarmentsocks = Socks
+wg-custom-marking-placement-undergarmentsocks-hint = Draw socks or stockings under shoes. They do not cover anatomy.
+wg-custom-marking-placement-undergarmentsocks-short = Socks

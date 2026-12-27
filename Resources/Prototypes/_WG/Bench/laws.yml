@@ -189,6 +189,28 @@
   maxFine: 40000
 
 - type: wgLaw
+  id: WGLawTheft
+  chapter: WGLawChapterPersons
+  order: 8
+  name: wg-law-theft
+  text: wg-law-theft-text
+  level: Citation
+  fine: 7500
+  minFine: 2500
+  maxFine: 15000
+
+- type: wgLaw
+  id: WGLawThreats
+  chapter: WGLawChapterPersons
+  order: 9
+  name: wg-law-threats
+  text: wg-law-threats-text
+  level: Citation
+  fine: 5000
+  minFine: 2000
+  maxFine: 10000
+
+- type: wgLaw
   id: WGLawHeaveTo
   chapter: WGLawChapterBench
   order: 1

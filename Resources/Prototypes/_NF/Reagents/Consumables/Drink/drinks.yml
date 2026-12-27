@@ -62,7 +62,7 @@
         amount: 0.03
       - !type:AdjustReagent
         reagent: Desoxyephedrine
-        amount: 0.25
+        amount: 0.04 # WOLFGATE(WolfChem): was 0.25, 25 times what the blood clears, so it piled up for an hour
   metamorphicSprite:
     sprite: _NF/Objects/Consumable/Drinks/ginandsonic.rsi
     state: icon_empty

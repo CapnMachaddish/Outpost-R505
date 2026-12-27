@@ -14,7 +14,7 @@ namespace Content.Server._WG.Remade.Garrison;
 /// Remade of it within forty metres to the attacker. Interaction is heard as a broadcast, since the Gifts hold the stone's own
 /// InteractUsing.
 /// </summary>
-public sealed class WGGarrisonSystem : EntitySystem
+public sealed partial class WGGarrisonSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;

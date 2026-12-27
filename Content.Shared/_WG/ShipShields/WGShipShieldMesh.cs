@@ -72,6 +72,26 @@ public sealed class WGShipShieldMesh
         Bounds = new Box2(Bounds.BottomLeft - new Vector2(InwardDepth), Bounds.TopRight + new Vector2(InwardDepth));
     }
 
+    /// <summary>The contours' edges as line segments, two points each.</summary>
+    public static Vector2[] OutlineSegments(Vector2[][] contours)
+    {
+        var count = 0;
+        foreach (var contour in contours)
+            count += contour.Length * 2;
+
+        var segments = new Vector2[count];
+        var next = 0;
+        foreach (var contour in contours)
+        {
+            for (var i = 0; i < contour.Length; i++)
+            {
+                segments[next++] = contour[i];
+                segments[next++] = contour[(i + 1) % contour.Length];
+            }
+        }
+        return segments;
+    }
+
     /// <summary>Returns positive distance inside the shield union and negative distance outside.</summary>
     public static float SignedDistance(Vector2[][] contours, Vector2 point)
     {

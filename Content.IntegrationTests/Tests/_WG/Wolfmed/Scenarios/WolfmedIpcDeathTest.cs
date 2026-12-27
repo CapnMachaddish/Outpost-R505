@@ -73,6 +73,9 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
     public async Task IpcFireScenarioTest()
     {
         await Pin();
+        // All three cross the pain-faint line at about 12 s, racing the patter's pat; when the reboot won, the pat came
+        // 10 s late and the core peaked past 530 K. The scenario is the core, so the faint stays out of it.
+        await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessPainOut, 100f);
         var s = new WolfmedScenario(SEntMan);
         var bodies = new EntityUid[3];
         for (var i = 0; i < bodies.Length; i++)
@@ -83,7 +86,7 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
             {
                 s.SetAir(map.MapUid, true);
                 s.KeepGrid(map.Grid);
-                bodies[index] = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+                bodies[index] = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             });
         }
 
@@ -254,8 +257,8 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            restored = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            restored = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });
@@ -322,8 +325,8 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            pulsed = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            pulsed = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });

@@ -1,5 +1,8 @@
 using System.Linq;
+using Content.Server._WG.Companies;
+using Content.Server._WG.Shipyard;
 using Content.Server.Shuttles.Components;
+using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.RoundSetup;
@@ -35,7 +38,9 @@ public sealed partial class WGRoundSetupSystem
             !lobby.Members.TryGetValue(session.UserId, out var member) || !member.Spawned)
             return false;
         error = "wg-round-setup-assign-ship-deed";
-        if (session.AttachedEntity is not { } body || !_shipCredentials.TryGetWornCard(body, out var card) ||
+        // An AI out in a cyborg left its ship's deed in its core.
+        if (session.AttachedEntity is not { } driven ||
+            !_shipCredentials.TryGetWornCard(CompOrNull<AiRemoteControllerComponent>(driven)?.AiHolder is { } ai && !TerminatingOrDeleted(ai) ? ai : driven, out var card) ||
             !TryComp<ShuttleDeedComponent>(card, out var deed) || deed.ShuttleUid is not { } assigned)
             return false;
         error = "wg-round-setup-assign-ship-gone";
@@ -46,8 +51,7 @@ public sealed partial class WGRoundSetupSystem
         if (CrewGrids(lobby).Contains(grid))
             return false;
         error = "wg-round-setup-assign-ship-other-crew";
-        if (_lobbies.Values.Any(other => other.Id != lobby.Id && CrewGrids(other).Contains(assigned)) ||
-            TryComp<WGShipAccessComponent>(grid, out var access) && access.CrewId is { } otherId && otherId != lobby.Id && _lobbies.ContainsKey(otherId))
+        if (ShipClaims(lobby, assigned).Any(other => KeepsClaim(other, assigned, session.UserId)))
             return false;
         error = "wg-round-setup-assign-ship-faction";
         if (lobby.Faction == WGCrewFaction.None ? _shipCredentials.IsFactionGrid(grid, out _) :
@@ -55,6 +59,56 @@ public sealed partial class WGRoundSetupSystem
             return false;
         error = string.Empty;
         return true;
+    }
+
+    /// <summary>The other crews a ship is bound to, as their crew ship or through its crew access.</summary>
+    private IEnumerable<Lobby> ShipClaims(Lobby lobby, EntityUid grid)
+    {
+        var linked = CompOrNull<WGShipAccessComponent>(grid)?.CrewId;
+        return _lobbies.Values.Where(other => other.Id != lobby.Id && (other.Id == linked || CrewGrids(other).Contains(grid)));
+    }
+
+    /// <summary>
+    /// Whether a crew still holds a ship against a deed holder outside it: they aren't its registered owner, so the card
+    /// may be taken or lent; a spawned member wears the ship's deed too; it is company property; or it is the hull of a
+    /// crash or doomed start.
+    /// </summary>
+    private bool KeepsClaim(Lobby crew, EntityUid grid, NetUserId holder)
+    {
+        if (!TryComp<ShipOwnershipComponent>(grid, out var ownership) || ownership.OwnerUserId != holder)
+            return true;
+        if (HasComp<WGCompanyHangarShipComponent>(grid) || CrewGrids(crew).Contains(grid) && !_ships.GetActiveGrids(crew.Id).Contains(grid))
+            return true;
+        return crew.Members.Values.Any(member => member.Spawned && member.Body is { } body && !TerminatingOrDeleted(body) &&
+            _shipCredentials.TryGetWornCard(body, out var card) && TryComp<ShuttleDeedComponent>(card, out var deed) && deed.ShuttleUid == grid);
+    }
+
+    /// <summary>
+    /// A ship its owner unassigned from their ID stops being any crew's ship, so nobody else arrives aboard it. A crew
+    /// keeps it on the same terms as against an owner who left: see <see cref="KeepsClaim"/>.
+    /// </summary>
+    private void OnDeedUnassigned(ref ShipDeedUnassignedEvent args)
+    {
+        if (!TryComp<ActorComponent>(args.Actor, out var actor) || TerminatingOrDeleted(args.Shuttle))
+            return;
+
+        var grid = args.Shuttle;
+        foreach (var lobby in _lobbies.Values.Where(lobby => lobby.Started && CrewGrids(lobby).Contains(grid)).ToArray())
+        {
+            if (KeepsClaim(lobby, grid, actor.PlayerSession.UserId))
+                continue;
+
+            _ships.ReleaseShip(lobby.Id, grid);
+            _shipHealth.Remove(lobby.Id);
+            if (TryComp<WGShipAccessComponent>(grid, out var access) && access.CrewId == lobby.Id)
+            {
+                SyncCrewShip((grid, access), null);
+                if (access.Mode == WGShipAccessMode.Crew)
+                    _shipAccess.SetMode((grid, access), WGShipAccessMode.Private);
+            }
+
+            NotifyCrew(lobby, Loc.GetString("wg-round-setup-ship-unassigned", ("ship", Name(grid))));
+        }
     }
 
     /// <summary>Lists crew-held deeds with reasons for unavailable ships, using character names only.</summary>
@@ -116,9 +170,17 @@ public sealed partial class WGRoundSetupSystem
     private bool CompleteShipChange(Lobby lobby, ICommonSession owner, EntityUid grid, out string error)
     {
         var previous = CrewGrids(lobby).ToArray();
+        var claims = ShipClaims(lobby, grid).ToArray();
         error = "wg-round-setup-assign-ship-gone";
         if (!_ships.AssignShip(lobby.Id, grid))
             return false;
+        // The deed holder took the ship with them when they left these crews.
+        foreach (var other in claims)
+        {
+            _ships.ReleaseShip(other.Id, grid);
+            _shipHealth.Remove(other.Id);
+            NotifyCrew(other, Loc.GetString("wg-round-setup-ship-taken", ("ship", Name(grid))));
+        }
         foreach (var old in previous)
         {
             if (TerminatingOrDeleted(old) || !TryComp<WGShipAccessComponent>(old, out var oldAccess) || oldAccess.CrewId != lobby.Id)

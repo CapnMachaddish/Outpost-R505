@@ -105,7 +105,7 @@ public sealed class TraitsTest
             Assert.That(conditionsTrait.Effects[1], Is.TypeOf<RemCompsEffect>());
             Assert.That(conditionsTrait.Effects[2], Is.TypeOf<SpawnItemInHandEffect>());
 
-            var mob = entMan.SpawnEntity("MobHuman", map.MapCoords);
+            var mob = entMan.Spawn("MobHuman", map.MapCoords);
             var traitSystem = entMan.System<TraitSystem>();
 
             Assert.That(traitSystem.WgTraitConditionsMet(mob, "PrisonGuard", conditionsTrait), Is.True,
@@ -150,6 +150,28 @@ public sealed class TraitsTest
             var movement = entMan.GetComponent<MovementSpeedModifierComponent>(mob);
             Assert.That(movement.BaseWalkSpeed, Is.EqualTo(1.23f),
                 "OverrideCompsEffect replaces the existing component.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A body an admin spawns from a character has no job, and still gets the character's traits (report 2547).</summary>
+    [Test]
+    public async Task JoblessSpawnGetsProfileTraits()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithTraitPreference("Pacifist", server.ProtoMan);
+            Assert.That(profile.TraitPreferences, Does.Contain(new ProtoId<TraitPrototype>("Pacifist")));
+
+            var mob = entMan.Spawn("MobHuman", map.MapCoords);
+            entMan.System<TraitSystem>().WgApplyProfileTraits(mob, pair.Player!, profile);
+            Assert.That(entMan.HasComponent<PacifiedComponent>(mob), Is.True, "The spawned body has none of its character's traits.");
         });
 
         await pair.CleanReturnAsync();

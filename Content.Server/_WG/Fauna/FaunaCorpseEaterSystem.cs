@@ -128,12 +128,12 @@ public sealed partial class FaunaCorpseEaterSystem : EntitySystem
             Wrap(ent, target, cocoonProto);
 
         if (ent.Comp.Spawn is { } spawn)
-            Spawn(spawn, Transform(ent).Coordinates);
+            SpawnAttachedTo(spawn, Transform(ent).Coordinates);
     }
 
     private void Wrap(Entity<FaunaCorpseEaterComponent> ent, EntityUid target, EntProtoId cocoonProto)
     {
-        var cocoon = Spawn(cocoonProto, Transform(target).Coordinates);
+        var cocoon = SpawnAttachedTo(cocoonProto, Transform(target).Coordinates);
         var container = _container.EnsureContainer<Container>(cocoon, ent.Comp.CocoonContainer);
         _container.Insert(target, container);
     }

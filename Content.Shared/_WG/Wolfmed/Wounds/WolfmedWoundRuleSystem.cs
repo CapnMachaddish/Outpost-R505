@@ -142,7 +142,11 @@ public sealed partial class WolfmedWoundRuleSystem : EntitySystem
 
         foreach (var rule in EnumerateRules(args.DamageType))
         {
-            if (!Matches(rule, part, args.Amount, cause, multiplier) ||
+            // The threshold can accumulate across a film. Severity still uses only this hit.
+            var exposure = rule.ID == "WGWolfmedRuleChemicalBurn"
+                ? FixedPoint2.Max(hit.CausticExposure, args.Amount)
+                : args.Amount;
+            if (!Matches(rule, part, exposure, cause, multiplier) ||
                 rule.Chance < 1f && !Roll(Math.Clamp(rule.Chance, 0f, 1f)))
                 continue;
 

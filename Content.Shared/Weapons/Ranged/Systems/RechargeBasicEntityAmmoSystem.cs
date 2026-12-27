@@ -14,6 +14,7 @@ public sealed partial class RechargeBasicEntityAmmoSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): plays the recharge sound
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
 
@@ -43,7 +44,8 @@ public sealed partial class RechargeBasicEntityAmmoSystem : EntitySystem
                 // We don't predict this because occasionally on client it may not play.
                 // PlayPredicted will still be predicted on the client.
                 if (_netManager.IsServer)
-                    _audio.PlayPvs(recharge.RechargeSound, uid);
+                    // _audio.PlayPvs(recharge.RechargeSound, uid);
+                    _wgLightSound.PlayPvs(recharge.RechargeSound, uid); // WOLFGATE(Performance): recharging makes no sound entity, and the silent sound no sound
             }
 
             if (ammo.Count == ammo.Capacity)

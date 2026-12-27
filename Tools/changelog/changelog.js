@@ -169,5 +169,83 @@ function writeChangelog(entry) {
     );
 }
 
-// Run main
-main();
+// WOLFGATE(Ci) START: with no PR_NUMBER, add every pull request merged into CHANGELOG_BASE since the newest entry
+// A time as whole seconds, or 0. Entry times carry seven decimals, which Date.parse need not accept.
+function seconds(time) {
+    return Math.floor(Date.parse(String(time || "").replace(/\.\d+/, "")) / 1000) || 0;
+}
+
+// Where to start looking: the newest entry's time, or CHANGELOG_LOOKBACK_DAYS before now when there are no entries.
+function startTime(entries, now) {
+    const newest = Math.max(0, ...entries.map((entry) => seconds(entry.time)));
+    const days = parseInt(process.env.CHANGELOG_LOOKBACK_DAYS || "7", 10);
+    return newest || now - days * 86400;
+}
+
+// The pull requests to add, oldest merge first: merged at or after since, and not in the changelog yet.
+function pick(pulls, entries, since) {
+    const known = new Set(entries.map((entry) => entry.url));
+    return pulls
+        .filter((pr) => pr.merged_at && seconds(pr.merged_at) >= since && !known.has(pr.html_url))
+        .sort((a, b) => seconds(a.merged_at) - seconds(b.merged_at) || a.number - b.number);
+}
+
+// A pull request's entry without its id, or null when its description has no changelog.
+function entryFor(pr) {
+    const body = (pr.body || "").replace(CommentRegex, "");
+    const headerMatch = HeaderRegex.exec(body);
+    if (!headerMatch) return null;
+
+    const changes = getChanges(body);
+    if (changes.length === 0) return null;
+
+    return {
+        author: headerMatch[1] || pr.user.login,
+        changes: changes,
+        time: pr.merged_at.replace("z", ".0000000+00:00").replace("Z", ".0000000+00:00"),
+        url: pr.html_url,
+    };
+}
+
+// Closed pull requests against base, newest update first, down to the first one last updated before since.
+async function closedSince(base, since) {
+    const pulls = [];
+    for (let page = 1; page <= 50; page++) {
+        const response = await axios.get(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/pulls`, {
+            params: { state: "closed", base: base, sort: "updated", direction: "desc", per_page: 100, page: page },
+        });
+        pulls.push(...response.data);
+        if (response.data.length < 100 || seconds(response.data[response.data.length - 1].updated_at) < since) return pulls;
+    }
+    throw new Error("More than 5000 pull requests changed since the newest entry; set PR_NUMBER and add them one at a time");
+}
+
+async function catchUp() {
+    const path = `../../${process.env.CHANGELOG_DIR}`;
+    const data = fs.existsSync(path) ? yaml.load(fs.readFileSync(path, "utf8")) : null;
+    const entries = (data && data.Entries) || [];
+    const since = startTime(entries, Math.floor(Date.now() / 1000));
+
+    // Every request is made before the first write, so a failed one leaves the file as it was.
+    const pulls = pick(await closedSince(process.env.CHANGELOG_BASE || "main", since), entries, since);
+
+    const added = [];
+    for (const pr of pulls) {
+        const entry = entryFor(pr);
+        if (!entry) continue;
+        writeChangelog({ author: entry.author, changes: entry.changes, id: getNextCLNumber(), time: entry.time, url: entry.url });
+        added.push(`#${pr.number}`);
+    }
+
+    console.log(`${pulls.length} merged since the newest entry, ${added.length} with a changelog: ${added.join(", ") || "none"}`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added.join(", ")}\n`);
+}
+
+// Run main, was main();
+if (require.main === module) {
+    if (process.env.PR_NUMBER) main();
+    else catchUp().catch((error) => { console.error(error); process.exit(1); });
+}
+
+module.exports = { seconds, startTime, pick, entryFor };
+// WOLFGATE END

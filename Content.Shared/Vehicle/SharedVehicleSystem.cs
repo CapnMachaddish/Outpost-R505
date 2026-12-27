@@ -201,6 +201,8 @@ public abstract partial class SharedVehicleSystem : EntitySystem
         if (TryComp<ActionsComponent>(riderUid, out var actions) && TryComp<UnpoweredFlashlightComponent>(uid, out var flashlight))
         {
             _actionsSystem.AddAction(riderUid, ref flashlight.ToggleActionEntity, flashlight.ToggleAction, uid, actions);
+            _actionsSystem.SetToggled(flashlight.ToggleActionEntity, flashlight.LightOn); // WOLFGATE(LazyActions): the action may be new and the light on
+            Dirty(uid, flashlight); // WOLFGATE(LazyActions)
         }
 
         if (component.HornSound != null)
@@ -362,7 +364,12 @@ public abstract partial class SharedVehicleSystem : EntitySystem
 
         foreach (var buckledEntity in strap.BuckledEntities)
         {
-            var buckleXform = Transform(buckledEntity);
+            // WOLFGATE START: a client can have a strap whose rider it was never sent
+            // var buckleXform = Transform(buckledEntity);
+            if (!TryComp(buckledEntity, out TransformComponent? buckleXform))
+                continue;
+            // WOLFGATE END
+
             _transform.SetLocalPositionNoLerp(buckleXform, strap.BuckleOffset);
         }
     }
@@ -391,7 +398,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     }
 
     /// Horn-only functions
-    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ComponentShutdown args)
+    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // Perf: If the entity is deleting itself, no reason to change these back.
         if (Terminating(uid))

@@ -1,11 +1,16 @@
 #nullable enable
+using System.Linq;
+using System.Numerics;
+using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Brutalize;
 using Content.Shared._WG.Xenonids.Crest;
 using Content.Shared._WG.Xenonids.Dodge;
 using Content.Shared._WG.Xenonids.Fortify;
+using Content.Shared._WG.Xenonids.Headbutt;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared.Actions;
+using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -26,11 +31,11 @@ public sealed class XenoLineTest
 
         await server.WaitAssertion(() =>
         {
-            var praetorian = entities.SpawnEntity("CMXenoPraetorian", map.GridCoords);
-            var dancer = entities.SpawnEntity("RMCXenoPraetorianDancer", map.GridCoords);
-            var defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
-            var crusher = entities.SpawnEntity("RMCXenoCrusher", map.GridCoords);
-            var charger = entities.SpawnEntity("RMCXenoCrusherCharger", map.GridCoords);
+            var praetorian = entities.SpawnAttachedTo("CMXenoPraetorian", map.GridCoords);
+            var dancer = entities.SpawnAttachedTo("RMCXenoPraetorianDancer", map.GridCoords);
+            var defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
+            var crusher = entities.SpawnAttachedTo("RMCXenoCrusher", map.GridCoords);
+            var charger = entities.SpawnAttachedTo("RMCXenoCrusherCharger", map.GridCoords);
 
             foreach (var xeno in new[] { praetorian, dancer, defender, crusher, charger })
             {
@@ -42,6 +47,38 @@ public sealed class XenoLineTest
             Assert.That(entities.HasComponent<XenoFortifyComponent>(defender), "The defender fortifies.");
             Assert.That(entities.HasComponent<XenoBrutalizeComponent>(crusher), "The crusher brutalizes.");
             Assert.That(entities.HasComponent<ActionsComponent>(defender), "Xenos get their action list.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A defender needs a direction to charge and can still headbutt a nearby target after an overlap.</summary>
+    [Test]
+    public async Task DefenderHeadbuttRequiresDirection()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var entities = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
+            var target = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var headbutt = new XenoHeadbuttActionEvent
+            {
+                Performer = defender,
+                Action = entities.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoHeadbuttActionEvent>(defender).Single(),
+                Target = target,
+            };
+
+            entities.EventBus.RaiseLocalEvent(defender, headbutt);
+            Assert.That(headbutt.Handled, Is.False);
+            Assert.That(entities.HasComponent<ThrownItemComponent>(defender), Is.False);
+
+            entities.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(Vector2.UnitX));
+            entities.EventBus.RaiseLocalEvent(defender, headbutt);
+            Assert.That(headbutt.Handled, Is.True);
+            Assert.That(entities.HasComponent<ThrownItemComponent>(defender), Is.True);
         });
 
         await pair.CleanReturnAsync();
@@ -60,8 +97,8 @@ public sealed class XenoLineTest
         EntityUid defender = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
             hives.SetHive(defender, hive);
         });
 

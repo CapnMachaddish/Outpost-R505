@@ -59,7 +59,7 @@ public sealed class WGPlanetScanReader
     /// <summary>Largest scope radius of a body without a Wolfgate surface, in metres.</summary>
     public const float MaxRadius = 1500f;
 
-    public const int SiteKindCount = (int) WGPlanetMapSiteKind.Depot + 1;
+    public const int SiteKindCount = (int) WGPlanetMapSiteKind.Hive + 1;
 
     /// <summary>Partial pressures that make air unbreathable or toxic, in kPa.</summary>
     private const float MinOxygen = 16f;

@@ -9,7 +9,7 @@ namespace Content.Client._WG.RadarMenu;
 /// </summary>
 public sealed class WGRadarContextMenu : Popup
 {
-    private const float Width = 220f;
+    private new const float Width = 220f;
 
     private readonly Label _title;
     private readonly Label _subtitle;

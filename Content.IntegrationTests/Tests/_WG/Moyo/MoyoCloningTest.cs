@@ -40,7 +40,7 @@ public sealed class MoyoCloningTest
             var minds = entMan.System<SharedMindSystem>();
             var bodies = entMan.System<SharedBodySystem>();
 
-            var source = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            var source = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
             var session = server.PlayerMan.Sessions.First();
             var mind = minds.CreateMind(session.UserId, "Tester");
             minds.TransferTo(mind, source, mind: mind.Comp);
@@ -49,7 +49,7 @@ public sealed class MoyoCloningTest
             var record = cloning.CreateRecord(source, out var failReason);
             Assert.That(record, Is.Not.Null, $"The body scanner refused a Moyo: {failReason}");
 
-            var pod = entMan.SpawnEntity("CloningPod", map.GridCoords);
+            var pod = entMan.SpawnAttachedTo("CloningPod", map.GridCoords);
             var podComp = entMan.GetComponent<CloningPodComponent>(pod);
             entMan.System<MaterialStorageSystem>().TryChangeMaterialAmount(pod, podComp.RequiredMaterial, 100000);
 

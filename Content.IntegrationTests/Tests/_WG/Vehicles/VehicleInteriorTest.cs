@@ -151,7 +151,7 @@ public sealed class VehicleInteriorTest
                 }
             }
 
-            rig.Vehicle = server.EntMan.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            rig.Vehicle = server.EntMan.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
         });
         await server.WaitRunTicks(5);
 
@@ -160,7 +160,7 @@ public sealed class VehicleInteriorTest
 
     private static EntityUid SpawnHuman(TestPair pair, Rig rig, Vector2 gridPosition)
     {
-        return pair.Server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Ground, gridPosition));
+        return pair.Server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Ground, gridPosition));
     }
 
     private static Vector2 Doorway(int index) => VehicleSpot + DoorwayOffsets[index];
@@ -351,7 +351,7 @@ public sealed class VehicleInteriorTest
 
             xform.SetLocalPositionRotation(map.Grid.Owner, new Vector2(30f, -12f), Angle.FromDegrees(90));
 
-            rig.Vehicle = entMan.SpawnEntity(Chassis, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            rig.Vehicle = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
             user = SpawnHuman(pair, rig, Doorway(0));
         });
         await server.WaitRunTicks(5);
@@ -508,7 +508,7 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             user = SpawnHuman(pair, rig, Doorway(0));
-            key = entMan.SpawnEntity("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
+            key = entMan.SpawnAttachedTo("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
 
             // The first use imprints the blank key, the second locks the vehicle.
             UseKey(pair, rig, key, user);
@@ -563,9 +563,9 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             user = SpawnHuman(pair, rig, Doorway(0));
-            key = entMan.SpawnEntity("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
-            cutters = entMan.SpawnEntity("Wirecutter", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 3f));
-            screwdriver = entMan.SpawnEntity("Screwdriver", new EntityCoordinates(rig.Map.Grid.Owner, 3f, 3f));
+            key = entMan.SpawnAttachedTo("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
+            cutters = entMan.SpawnAttachedTo("Wirecutter", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 3f));
+            screwdriver = entMan.SpawnAttachedTo("Screwdriver", new EntityCoordinates(rig.Map.Grid.Owner, 3f, 3f));
 
             UseKey(pair, rig, key, user);
             UseKey(pair, rig, key, user);
@@ -786,7 +786,7 @@ public sealed class VehicleInteriorTest
         var viewport = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            viewport = entMan.SpawnEntity("WGInteriorTestViewport", new EntityCoordinates(Interior(pair, rig).Grid, 1.5f, 2.5f));
+            viewport = entMan.SpawnAttachedTo("WGInteriorTestViewport", new EntityCoordinates(Interior(pair, rig).Grid, 1.5f, 2.5f));
             Assert.That(Activate(pair, user, viewport), Is.True, "The viewport did not react to being used.");
         });
         await server.WaitRunTicks(3);
@@ -837,7 +837,7 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             user = SpawnHuman(pair, rig, Doorway(0));
-            grenade = entMan.SpawnEntity("WGInteriorTestPrimedGrenade", new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
+            grenade = entMan.SpawnAttachedTo("WGInteriorTestPrimedGrenade", new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
         });
         await server.WaitRunTicks(3);
 
@@ -932,7 +932,7 @@ public sealed class VehicleInteriorTest
     /// <summary>Puts a wall on the tile at <paramref name="tile"/> and returns its entity.</summary>
     private static EntityUid SpawnWall(TestPair pair, Rig rig, Vector2i tile)
     {
-        return pair.Server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(rig.Ground, tile.X + 0.5f, tile.Y + 0.5f));
+        return pair.Server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(rig.Ground, tile.X + 0.5f, tile.Y + 0.5f));
     }
 
     private static Vector2 LocalPosition(TestPair pair, EntityUid uid)
@@ -958,7 +958,7 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             if (blockWithAVehicle)
-                entMan.SpawnEntity(Chassis, new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
+                entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
             else
                 SpawnWall(pair, rig, TileOf(Doorway(0)));
         });
@@ -1036,7 +1036,7 @@ public sealed class VehicleInteriorTest
             foreach (var tile in tiles)
             {
                 walls[tile] = tile == door
-                    ? server.EntMan.SpawnEntity("Airlock", new EntityCoordinates(rig.Ground, tile.X + 0.5f, tile.Y + 0.5f))
+                    ? server.EntMan.SpawnAttachedTo("Airlock", new EntityCoordinates(rig.Ground, tile.X + 0.5f, tile.Y + 0.5f))
                     : SpawnWall(pair, rig, tile);
             }
         });
@@ -1293,7 +1293,7 @@ public sealed class VehicleInteriorTest
                 }
             }
 
-            rig.Vehicle = entMan.SpawnEntity(proto, new EntityCoordinates(map.MapUid, VehicleSpot));
+            rig.Vehicle = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map.MapUid, VehicleSpot));
         });
         await server.WaitRunTicks(5);
 
@@ -1325,7 +1325,7 @@ public sealed class VehicleInteriorTest
                 foreach (var tile in tiles)
                 {
                     if (tile.X is 0 or 4 || tile.Y is 0 or 3)
-                        server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(ship, tile.X + 0.5f, tile.Y + 0.5f));
+                        server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ship, tile.X + 0.5f, tile.Y + 0.5f));
                 }
             });
             await server.WaitRunTicks(3);
@@ -1427,7 +1427,7 @@ public sealed class VehicleInteriorTest
         var other = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            other = entMan.SpawnEntity(Chassis, new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
+            other = entMan.SpawnAttachedTo(Chassis, new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0)));
             SpawnWall(pair, rig, TileOf(Doorway(1)));
         });
         await server.WaitRunTicks(3);
@@ -1569,7 +1569,7 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             puller = SpawnHuman(pair, rig, Doorway(0));
-            crate = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0) + new Vector2(0f, 0.9f)));
+            crate = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(rig.Map.Grid.Owner, Doorway(0) + new Vector2(0f, 0.9f)));
             second = SpawnHuman(pair, rig, Doorway(0));
         });
         await server.WaitRunTicks(3);
@@ -1705,8 +1705,8 @@ public sealed class VehicleInteriorTest
         await server.WaitPost(() =>
         {
             user = SpawnHuman(pair, rig, Doorway(0));
-            owner = entMan.SpawnEntity("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
-            stranger = entMan.SpawnEntity("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 3f));
+            owner = entMan.SpawnAttachedTo("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 2f));
+            stranger = entMan.SpawnAttachedTo("RMCVehicleKeyBlank", new EntityCoordinates(rig.Map.Grid.Owner, 2f, 3f));
 
             // The owner's key is imprinted and locks the vehicle.
             UseKey(pair, rig, owner, user);
@@ -2003,7 +2003,7 @@ public sealed class VehicleInteriorTest
 
         await server.WaitPost(() =>
         {
-            var viewport = entMan.SpawnEntity("WGInteriorTestViewport", new EntityCoordinates(Interior(pair, rig).Grid, 1.5f, 2.5f));
+            var viewport = entMan.SpawnAttachedTo("WGInteriorTestViewport", new EntityCoordinates(Interior(pair, rig).Grid, 1.5f, 2.5f));
             Assert.That(Activate(pair, user, viewport), Is.True, "The viewport did not react to being used.");
         });
         await server.WaitRunTicks(3);
@@ -2052,7 +2052,7 @@ public sealed class VehicleInteriorTest
             seat = DriverSeat(pair, rig);
             var seatCoordinates = entMan.GetComponent<TransformComponent>(seat).Coordinates;
             server.System<SharedTransformSystem>().SetCoordinates(user, seatCoordinates);
-            viewport = entMan.SpawnEntity("WGInteriorTestViewport", seatCoordinates.Offset(new Vector2(0f, 0.5f)));
+            viewport = entMan.SpawnAttachedTo("WGInteriorTestViewport", seatCoordinates.Offset(new Vector2(0f, 0.5f)));
         });
         await server.WaitRunTicks(3);
 

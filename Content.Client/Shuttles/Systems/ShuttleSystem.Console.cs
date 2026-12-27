@@ -35,9 +35,9 @@ public sealed partial class ShuttleSystem
         switch (mapObj)
         {
             case ShuttleBeaconObject beacon:
-                return XformSystem.ToMapCoordinates(GetCoordinates(beacon.Coordinates));
+                return XformSystem.ToMapCoordinates(GetCoordinates(beacon.Coordinates), false); // WOLFGATE: nullspace for one whose map or grid is gone
             case ShuttleExclusionObject exclusion:
-                return XformSystem.ToMapCoordinates(GetCoordinates(exclusion.Coordinates));
+                return XformSystem.ToMapCoordinates(GetCoordinates(exclusion.Coordinates), false); // WOLFGATE: nullspace for one whose map or grid is gone
             case GridMapObject grid:
                 var gridXform = Transform(grid.Entity);
 

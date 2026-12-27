@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The agent harness for a dev client. Its folder is mounted only by Tools/_WG/Harness/harness.py, and packaging leaves it out. -->
+  <PropertyGroup>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\..\..\..\bin\Content.Client.Harness\Assemblies\</OutputPath>
+    <OutputType>Library</OutputType>
+    <WarningsAsErrors>RA0032;nullable</WarningsAsErrors>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <Import Project="..\..\..\..\MSBuild\Content.props" />
+  <ItemGroup>
+    <PackageReference Include="SixLabors.ImageSharp" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <Import Project="..\..\..\..\RobustToolbox\Imports\Client.props" />
+  <Import Project="..\..\..\..\RobustToolbox\Imports\Shared.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Content.Client\Content.Client.csproj" />
+    <ProjectReference Include="..\..\..\..\Content.Shared\Content.Shared.csproj" />
+  </ItemGroup>
+  <!-- The client already has every one of these: a second copy in the mounted folder would be loaded as another module. -->
+  <ItemGroup>
+    <ProjectReference Update="@(ProjectReference)" Private="false" />
+  </ItemGroup>
+  <Import Project="..\..\..\..\RobustToolbox\MSBuild\Robust.Properties.targets" />
+
+  <Target Name="WGKeepOnlyHarness" AfterTargets="ResolveAssemblyReferences;ResolveReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
+    </ItemGroup>
+  </Target>
+</Project>

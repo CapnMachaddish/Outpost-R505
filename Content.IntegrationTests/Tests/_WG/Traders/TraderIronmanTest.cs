@@ -112,7 +112,7 @@ public sealed class TraderIronmanTest
             traderSys.RefreshTable((trader, comp));
             Assert.That(comp.Table, Is.Not.Null, "The dealer should have found its table.");
 
-            idCard = entMan.SpawnEntity(IdProto, counter);
+            idCard = entMan.SpawnAttachedTo(IdProto, counter);
             entMan.EnsureComponent<IdCardOwnerComponent>(idCard).UserId = session.UserId;
 
             Assert.That(traderSys.TryStartConversation((trader, comp), customer), Is.True,
@@ -150,7 +150,7 @@ public sealed class TraderIronmanTest
                 "The hull loaded for the refused sale should have been deleted.");
 
             // Cash on the counter is the hosted console's cash slot.
-            entMan.SpawnEntity(Cash, counter);
+            entMan.SpawnAttachedTo(Cash, counter);
             Assert.That(traderSys.GetZoneCash((trader, comp)), Is.EqualTo(CashAmount), "The cash should be on the counter.");
 
             shipyardSys.LastConsolePopup = null;
@@ -217,9 +217,9 @@ public sealed class TraderIronmanTest
             var frozen = bank.Balance;
             Assert.That(frozen, Is.GreaterThanOrEqualTo(Shortfall), "The account should cover the shortfall on paper.");
 
-            var idCard = entMan.SpawnEntity(IdProto, counter);
+            var idCard = entMan.SpawnAttachedTo(IdProto, counter);
             entMan.EnsureComponent<IdCardOwnerComponent>(idCard).UserId = session.UserId;
-            entMan.SpawnEntity(Cash, counter);
+            entMan.SpawnAttachedTo(Cash, counter);
             Assert.That(traderSys.GetZoneCash((trader, comp)), Is.EqualTo(CashAmount), "The cash should be on the counter.");
 
             // Card on the counter and cash a little short: a working account would be charged the rest.
@@ -258,12 +258,12 @@ public sealed class TraderIronmanTest
         mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(0, -1), map.Tile.Tile);
         mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
 
-        var trader = entMan.SpawnEntity(traderProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-        entMan.SpawnEntity(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+        var trader = entMan.SpawnAttachedTo(traderProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+        entMan.SpawnAttachedTo(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
         // A customer with a real session: an ID only counts as theirs against a player.
         mindSys.WipeMind(session.ContentData()?.Mind);
-        var customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+        var customer = entMan.SpawnAttachedTo(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
         var mind = mindSys.CreateMind(session.UserId).Owner;
         mindSys.TransferTo(mind, customer);
 

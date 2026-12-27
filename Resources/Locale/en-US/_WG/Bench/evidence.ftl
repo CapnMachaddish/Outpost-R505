@@ -1,0 +1,10 @@
+wg-evidence-contraband-pallet-console-menu-title = Court Evidence
+wg-evidence-contraband-console-menu-points-amount = { $amount } thalers
+wg-evidence-contraband-pallet-menu-no-goods-text = No evidence found
+wg-evidence-contraband-pallet-menu-appraisal-label = Reward:{" "}
+wg-evidence-contraband-pallet-menu-count-label = Pieces of Evidence:{" "}
+wg-evidence-contraband-pallet-appraise-button = Check Again
+wg-evidence-contraband-pallet-sell-button = Hand In
+wg-evidence-contraband-pallet-disclaimer = Set seized drugs and smuggling crates on the floor beside the console. It doesn't look inside bags or lockers.
+wg-evidence-none = There is no evidence worth a reward beside the console.
+wg-evidence-paid = The court pays you { $pay } thalers.

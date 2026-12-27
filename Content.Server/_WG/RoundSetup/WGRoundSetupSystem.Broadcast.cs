@@ -20,6 +20,9 @@ public sealed partial class WGRoundSetupSystem
     /// </summary>
     private const int StatesPerTick = 12;
 
+    /// <summary>Time a tick may spend on snapshots before the rest wait; at least one always goes.</summary>
+    private static readonly TimeSpan StateBudget = TimeSpan.FromMilliseconds(2);
+
     private readonly Dictionary<NetUserId, TimeSpan> _watchUntil = new();
     private readonly Dictionary<NetUserId, ICharacterProfile?> _portraitSources = new();
     private readonly Queue<NetUserId> _stateQueue = new();
@@ -112,9 +115,16 @@ public sealed partial class WGRoundSetupSystem
         }
     }
 
-    /// <summary>Sends up to <see cref="StatesPerTick"/> of the snapshots a flush queued, oldest first; once a tick.</summary>
+    /// <summary>
+    /// Sends up to <see cref="StatesPerTick"/> of the snapshots a flush queued, oldest first, within
+    /// <see cref="StateBudget"/>; once a tick.
+    /// </summary>
     private void SendQueuedStates()
     {
+        if (_stateQueue.Count == 0)
+            return;
+
+        var start = _timing.RealTime;
         for (var sent = 0; sent < StatesPerTick && _stateQueue.TryDequeue(out var user);)
         {
             _stateQueued.Remove(user);
@@ -123,6 +133,8 @@ public sealed partial class WGRoundSetupSystem
 
             SendState(session, refreshPortraits: false);
             sent++;
+            if (_timing.RealTime - start >= StateBudget)
+                break;
         }
     }
 }

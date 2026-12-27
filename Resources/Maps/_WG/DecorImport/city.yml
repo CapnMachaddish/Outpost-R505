@@ -6232,10 +6232,10 @@ entities:
     - type: LanguageSpeaker
       understoodLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       spokenLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       currentLanguage: TauCetiBasic
     - type: ActionsContainer
 - proto: DarkPackCigaretteShelf2
@@ -6370,10 +6370,10 @@ entities:
     - type: LanguageSpeaker
       understoodLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       spokenLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       currentLanguage: TauCetiBasic
     - type: ActionsContainer
 - proto: DarkPackCigaretteShelf3
@@ -6508,10 +6508,10 @@ entities:
     - type: LanguageSpeaker
       understoodLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       spokenLanguages:
       - TauCetiBasic
-      - RobotTalk
+      - Machine
       currentLanguage: TauCetiBasic
     - type: ActionsContainer
 - proto: DarkPackCityMap

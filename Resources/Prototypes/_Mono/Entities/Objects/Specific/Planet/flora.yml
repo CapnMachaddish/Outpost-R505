@@ -146,7 +146,7 @@
   abstract: true
   components:
   - type: SpriteFade
-  - type: Drain
+  # - type: Drain # WOLFGATE(Performance): does nothing without a solution, and every tree cost a visit
   - type: RangedDamageSound # WOLFGATE(Weapons): material bullet impacts
     soundGroups:
       Brute:
@@ -236,7 +236,7 @@
   description: Yep, it's a tree.
   components:
   - type: SpriteFade
-  - type: Drain
+  # - type: Drain # WOLFGATE(Performance): does nothing without a solution, and every tree cost a visit
   - type: RangedDamageSound # WOLFGATE(Weapons): material bullet impacts
     soundGroups:
       Brute:
@@ -307,7 +307,7 @@
   description: Yep, it's not a tree.
   components:
   - type: SpriteFade
-  - type: Drain
+  # - type: Drain # WOLFGATE(Performance): does nothing without a solution, and every tree cost a visit
   - type: RangedDamageSound # WOLFGATE(Weapons): material bullet impacts
     soundGroups:
       Brute:
@@ -411,12 +411,13 @@
   parent: BaseRock
   id: FloraBoulderCrocus
   components:
+  - type: WGPerchSpot # WOLFGATE(RaceHarpy): a boulder a bird can land on
   - type: Sprite
     sprite: _Mono/Objects/Flora/flora_rocks_crocus.rsi
     layers:
     - state: basalt_5
       map: ["random"]
-  - type: Drain
+  # - type: Drain # WOLFGATE(Performance): does nothing without a solution, and every tree cost a visit
   - type: RandomSprite
     available:
     - random:

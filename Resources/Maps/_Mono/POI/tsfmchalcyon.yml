@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:23:47
-  entityCount: 10751
+  entityCount: 10758
 maps: []
 grids:
 - 1
@@ -24186,6 +24186,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 32.5,31.5
+  - uid: 10758
+    components:
+    - type: Transform
+      parent: 1
+      pos: -19.5,-10.5
 - proto: CargoPalletSell
   entities:
   - uid: 3644
@@ -24282,6 +24287,26 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -14.5,-8.5
+  - uid: 10753
+    components:
+    - type: Transform
+      parent: 1
+      pos: -27.5,-10.5
+  - uid: 10754
+    components:
+    - type: Transform
+      parent: 1
+      pos: -26.5,-10.5
+  - uid: 10755
+    components:
+    - type: Transform
+      parent: 1
+      pos: -22.5,-10.5
+  - uid: 10756
+    components:
+    - type: Transform
+      parent: 1
+      pos: -21.5,-10.5
 - proto: CargoTelepad
   entities:
   - uid: 3661
@@ -30347,7 +30372,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -29.5,-7.5
-- proto: ClosetWallFireFilledRandom
+- proto: CabinetWallFireFilledRandom
   entities:
   - uid: 10715
     components:
@@ -30360,7 +30385,7 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -31.5,-13.5
-- proto: ClosetWallMaintenanceFilledRandom
+- proto: CabinetWallMaintenanceFilledRandom
   entities:
   - uid: 4753
     components:
@@ -30388,7 +30413,7 @@ entities:
           Oxygen: 1.8856695
           Nitrogen: 7.0937095
         immutable: False
-- proto: ClosetWallO2N2Filled
+- proto: CabinetWallO2N2Filled
   entities:
   - uid: 4756
     components:
@@ -30425,7 +30450,7 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,-0.5
-- proto: ClosetWallO2N2FilledRandom
+- proto: CabinetWallO2N2FilledRandom
   entities:
   - uid: 4762
     components:
@@ -31281,6 +31306,13 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+- proto: ComputerPalletConsoleNFNormalMarket
+  entities:
+  - uid: 10757
+    components:
+    - type: Transform
+      parent: 1
+      pos: -23.5,-10.5
 - proto: ComputerPowerMonitoring
   entities:
   - uid: 4878
@@ -54913,11 +54945,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -24.5,-9.5
-  - uid: 8130
-    components:
-    - type: Transform
-      parent: 1
-      pos: -24.5,-13.5
   - uid: 8131
     components:
     - type: Transform
@@ -55208,6 +55235,13 @@ entities:
       pos: 16.24588,25.546474
     - type: Physics
       canCollide: False
+- proto: SafetyDepositConsole
+  entities:
+  - uid: 10752
+    components:
+    - type: Transform
+      parent: 1
+      pos: 50.5,-1.5
 - proto: SalvageSpawnerScrapCommon
   entities:
   - uid: 8166
@@ -71063,7 +71097,7 @@ entities:
   - uid: 10603
     components:
     - type: MetaData
-      name: Krampus
+      name: shoots-the-vagrant
       desc: You'd better have been good this year.
     - type: Transform
       parent: 1
@@ -71224,73 +71258,99 @@ entities:
   entities:
   - uid: 10629
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: 25.5,10.5
   - uid: 10630
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: 16.5,4.5
   - uid: 10631
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: -9.5,-43.5
   - uid: 10632
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 38.5,-32.5
   - uid: 10633
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: -1.5,-48.5
   - uid: 10634
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 39.5,-13.5
   - uid: 10635
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -14.5,-48.5
   - uid: 10636
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 17.5,-48.5
   - uid: 10637
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 42.5,3.5
   - uid: 10638
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: -38.5,7.5
   - uid: 10639
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 15.5,32.5
   - uid: 10640
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: -38.5,-14.5
   - uid: 10641
     components:
+    - type: MetaData
+      name: shoots-the-vagrant
     - type: Transform
       parent: 1
       pos: -32.5,1.5
@@ -71441,6 +71501,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -10.5,-6.5
+  - uid: 10759
+    components:
+    - type: Transform
+      parent: 1
+      pos: -24.5,-13.5
 - proto: WGVendingMachineTsfOutfitter
   entities:
   - uid: 10747

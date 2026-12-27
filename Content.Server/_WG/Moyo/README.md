@@ -1,7 +1,8 @@
 # Moyo
 
 > **Advanced species.** A Moyo breaks most of the habits other species teach, and a player who has not read the
-> guidebook page runs a real risk of dying early and easily, veterans included: a hardsuit cooks them, water is
+> guidebook page runs a real risk of dying early and easily, veterans included: a hardsuit other than the abyssal one
+> cooks them unless they wear the cold suit under it, water is
 > spent by the void, by running and by their own core, the bare body takes more from blades, bullets, lasers, shocks
 > and flashes, and only deep-blue refills their deep-blue outside of natural regeneration: a deep-blue pack, or
 > deep-blue hung on a drip. No blood pack does, and copper only helps a living body rebuild it.
@@ -13,26 +14,38 @@ needs. In short: Moyo do not breathe and ignores pressure; in
 vacuum their membrane seals and they spend water instead of heat, freezing only once Parched and never overheating;
 they cannot slip;
 deep-blue runs through them instead of blood and poisons anyone else it gets into; cold barely touches them while
-heat, lasers, shocks and blades hurt more, and a hardsuit cooks them; plasma and uranium feed them. A vent on their back
+heat, lasers, shocks and blades hurt more, and a hardsuit other than the abyssal one cooks them unless a cold suit is
+under it; plasma and uranium feed them. A vent on their back
 clears radiation on its own, sheds the body's heat into the air once it runs hot, and gives them the Purge
 action, which dumps their radiation and toxin load on everyone in a 3 tile radius and fires by itself in a toxic coma. The
 membrane knits its own wounds for water but not when bleeding, and a lost arm, leg, hand or foot grows back. The antennae are a weak torch
 on the action bar, and the antennae and tail are coloured per layer in the creator; the torch takes the antenna tips'
 colour, and speech in light shows as a short pulse of it. A Moyo is issued the abyssal survival kit in place of a
 breather box. The tail is the default but can be
-taken off, as for every species. The body is matched to the human female's, so a Moyo wears every undergarment a human
-can and takes the default anatomy preset.
+taken off, as for every species. The body is matched to the human female's (a male Moyo's head and torso to the human
+male's), so a Moyo wears every undergarment a human can and takes the default anatomy preset.
+
+Four things help new players and the people around them. **Sense** also reads the Moyo's own water, heat and deep-blue,
+with the time left, and the body speaks up when a suit that will cook it goes on (**Feel** below). Anyone can water and
+cool a Moyo by pouring or spraying water on its bare membrane (**Just add water**). A Moyo right-clicks itself to pick
+one of five moods for its lights (**Mood of the lights**). The free Shelf-Born trait makes ordinary hardsuits and
+running safe, and takes the void, battery charging and regrowth away (**Shelf-Born**).
 
 The body is the Moyo's own art, copied from the art project's game-ready masters. `Mobs/Species/moyo_parts.rsi`
 holds the ten greyscale parts on the human female outline without ears (so every jumpsuit, the `jumpsuit-female`
 displacement map and the held-item positions fit as they do a human) and the `full` icon; the game tints the parts
-with the skin colour. Every sex wears the same `_f` head and torso: the Head and Chest layers look up a `Male`/`Female`
-variant of their base sprite by name, with no fallback, so `species.yml` declares those variants pointing at the same
-states. `Mobs/Customization/moyo_markings.rsi` holds the sixteen body markings as white masters split per body part,
+with the skin colour. A male profile wears `head_m` and `torso_m`, the human male head and torso reshaded the same way
+(Kiki, 2026-12-06; no male clothing variants are promised), and every other profile the `_f` pair: the Head and Chest
+layers look up a `Male`/`Female` variant of their base sprite by name, with no fallback, so `species.yml` declares both. `Mobs/Customization/moyo_markings.rsi` holds the sixteen body markings as white masters split per body part,
 and `Markings/moyo.yml` makes one marking prototype per part, so each draws on its own limb's layer and goes with the
 limb; the player picks a marking per part, as a lizard's stripes work. The defaults are the art project's colours.
-Every Moyo marking, antennae and tail included, is `unshaded`: the body is bioluminescent, so they show in the dark
-(the creator's Glow switch is therefore absent on them). The parts, wounds and meat are Moyo's own (see **Parts and
+Every body marking is `unshaded`: the body is bioluminescent, so they show in the dark (the creator's Glow switch is
+therefore absent on them). The antennae and tail are lit like the skin they grow from and only their tips glow:
+`layerShaders`, a per-sprite shader this module adds to `MarkingPrototype` (marked edits there and in the client's
+`HumanoidAppearanceSystem`), puts `unshaded` on the tip states alone. With no marking-wide shader the two get the Glow
+switch, which lights the whole of either (playtest of 2026-12-03; until then both glowed whole). By default the tips
+are a bright cyan (`#5ae2ff`) and the rest takes the skin colour, and the antenna tips are redrawn with opaque pixels,
+since their faint fade read as a smudge once the stalk stopped glowing (Kiki, 2026-12-06). The parts, wounds and meat are Moyo's own (see **Parts and
 wounds** below). The antennae, tail and the five pieces of Abyss clothing
 (suit, gloves, thigh-highs, formal dress, scout armour) are the commissioned Equinox SS13 art, converted by
 `Tools/_WG/Moyo/dmi_to_rsi.py` from the `.dmi` files; run it again to refresh the RSIs when the art changes. A
@@ -41,17 +54,123 @@ which the top-most Tail layer put on the chest and on whatever anatomy the profi
 tail state's south frame into a `_BEHIND` state that the marking maps to the `TailBehind` layer, under the body, and
 leaves the other facings in a `_FRONT` state, with `colorLinks` giving each half the same colour, the way the
 Genitals module splits every tail.
-The clothing is offered in character setup to Moyo only, in every jumpsuit, gloves, outer-clothing and shoes
+The clothing is offered in character setup to every species (Kiki, 2026-12-03; Moyo only before), in every
+jumpsuit, gloves, outer-clothing and shoes
 loadout group that carries the Meridian clothing, which is every job's: `Tools/_WG/Moyo/loadouts.py` writes those
-marked blocks, skips groups that already have one and strips the block from a group whose subgroup carries it (the
-loadout window lists both, so the Pilot and Mercenary tabs would show each piece twice); run it again after an
-upstream merge brings new groups. A commented-out line in a `subgroups` list no longer ends the list for the script,
+marked blocks, adds a new piece to every block that fills its slot, a hand-written one too, and strips the block from a
+group whose subgroup carries it (the loadout window lists both, so the Pilot and Mercenary tabs would show each piece
+twice) and from a hidden group no window shows, such as a role's badge or boots picked by default; run it again after
+an upstream merge brings new groups. A commented-out line in a `subgroups` list no longer ends the list for the script,
 which had left the Mercenary jumpsuit and outer-clothing tabs showing each piece twice. Two kinds of group it does not
 reach were filled by hand (playtest of 2026-11-30): `ContractorJumpsuit`, which has no Meridian jumpsuit block, so the
 Pilot and Mercenary jumpsuit groups now take the suit from it as a subgroup; and the twelve `WGShipCrew*OuterClothing`
 groups in `_WG/RoundSetup/loadout_groups.yml`, copies of the jobs' outer groups that have to be kept in step by hand.
 `Tools/_WG/Moyo/gen_moyo_icons.py` draws the module's alert and action icons, the
 Still Antennae toggle among them.
+
+The Moyo clothing, the Abyss pieces above and the outfits below, is recolourable since 2026-12-12 (Kiki: "greyscale
+as a straight conversion"): the art project split each sprite into one to three grey colour layers
+(`<state>-<n>-c<N>`, as the Gags module reads them), and each item's `WGGags` default colours rebuild today's look,
+within a few levels on most pixels (the scout armour's highlights shift most). Players pick colours in the loadout
+window and at the ClothesMate. The hooded cloak's hood follows the cloak's material once it is recoloured
+(`WGGagsParts`). The layered RSIs are the art project's, not the converters': running `dmi_to_rsi.py` or
+`outfits_to_rsi.py` again would put the single-colour sprites back.
+
+Six more outfits come from the Moyo art project (Kiki, 2026-12-07; `Entities/Clothing/outfits.yml`): four
+jumpsuits (basic and commoner bodysuits, cartel suit, sailor uniform), the cartel overcoat as outer clothing, and a
+hooded cloak for the neck whose hood toggles up as the stock hooded cloaks' do and hides hair and antennae. They are
+plain clothing for any species, with no armour, warmth or speed. Since 2026-12-12 they are in character setup too:
+`loadouts.py` gives every group that offers a slot they fill a "Moyo outfits" block of its own, ahead of the Meridian
+one, and the overcoat is in the twelve ship crew groups by hand. The ClothesMate sells them and the five Abyss pieces
+above (a marked block in `clothesmate.yml`), and the PMC liberation station the laminar blade below, beside the machete
+(`weaponryworks.yml`); `MoyoStockTest` fails for a piece with a Moyo sprite that no Contractor can pick or no vendor
+sells. The holo suit, royal suit, cartel royal suit and royal gown were
+packed with them and taken out again the same day: they wait for another art pass. The art is pixel art
+drawn with Claude and approved by Kiki, the cartel overcoat hand-drawn by Kiki, after the RimWorld mod "Moyo - From
+the Depth" by Nemonian (used with permission) and Kiki's reference images, CC-BY-SA-3.0.
+`Tools/_WG/Moyo/outfits_to_rsi.py` packs the art project's worn sheets into the RSIs and makes each icon from the
+south facing, since no icons were drawn; run it again when a sheet changes.
+
+Six rhinophore and seven tail variants come from the art project too (Kiki, 2026-12-11; handoff
+`HANDOFF-tails-rhinophores.md` in the art folder): `moyo_rhinophores.rsi` (48x48), `moyo_tails.rsi` and
+`moyo_tail_ribbon.rsi` (64x32), and thirteen markings in `Markings/moyo.yml` built like the antennae and tail. They are
+not tied to a species, so they carry no `speciesRestriction`; a species takes them where its marking limits give
+`HeadTop` or `Tail` a point, and on one `HeadTop` point they replace the ears. A species whose limits set
+`onlyWhitelisted` (Avali, Vox, arachnids and six more) is the exception: it takes only markings that name it, so the
+variants are not offered there. Each tail's south frame is drawn
+in its `_BEHIND` states already. The frilled tail is built on the commissioned Equinox tail; the other twelve are
+original, drawn by script for the art project and approved by Kiki, CC-BY-SA-3.0.
+
+Three additions of 2026-12-09:
+
+- **Digitigrade legs** (`leg_style.yml`, the LegStyle module's toggle). `Mobs/Species/digitigrade_moyo.rsi` is the
+  Moyo's own greyscale on the human digitigrade outline pixel for pixel, so the human suit, female jumpsuit and shoe
+  maps fit and the style copies the human one. The fourteen leg and foot markings are redrawn for these legs in
+  `Mobs/Customization/moyo_markings_digi.rsi` under the same state names (Kiki chose redrawn art over LegStyle's
+  automatic reshape, which broke the thin rings and seams in side views); the style's `markingSwaps` draws them in
+  place of the plantigrade ones and leaves them unreshaped. Kiki's ruling of 2026-12-01 stands: no taller shoe map,
+  so the Abyss thigh-highs are cut at the knee on these legs.
+- **The abyssal hardsuit** (`Entities/Clothing/hardsuit.yml`, Kiki's art from `aseprite/moyo_armor_1.png` and
+  `moyo_helmet_1.png`, packed by `outfits_to_rsi.py`). Since 2026-12-11 a child of the basic hardsuit and helmet, so
+  its armour, speed and prices are theirs; before that it had half their protection. `WGLoadoutMoyoAbyssHardsuit` sits
+  beside the basic hardsuit in every group that offers it, for every species, behind the same `ContractorT1` gate.
+  AstroVend, the EVA vendor, sells it beside the spatio hardsuit at the basic one's price (a marked line in
+  `astrovend.yml`): five in a station machine, and no limit at Otho Kessler's shop, which stocks from the POI machine.
+  It has no insulation of its own (`TemperatureProtection` at 1). `WGMoyoWaterFeedSystem` (`WGMoyoWaterFeedComponent`
+  on the suit) does that work instead:
+  - Heat out: all that a body has over its normal temperature, so the suit does not cook a Moyo, and a thousandth of
+    the rest, so space does not freeze one. It holds pressure, so the membrane stays open inside; before 2026-12-11 the
+    cold came straight in, and putting the helmet on in space (as internals need) took the skin from 310 to 209 K in
+    five seconds.
+  - Water: while a Moyo's internals draw on a tank with water vapour in it, wherever that tank is, the suit tops thirst
+    up to the Okay line, at most 2 thirst a second, at 144 thirst a mole (a mole of water is 18 u, and a unit drunk is
+    8 thirst). A tank that is not connected is left alone. Any other gas does nothing for a Moyo.
+  - Cooling: while that water flows, a thousandth of the heat outside gets in, the body is cooled to 1 K over normal
+    (6 kW at most, 0.0014 mol a kilojoule, the vent's own price), an overheated core follows, and running sheds its
+    heat as steam (`WGMoyoExertionSystem` asks `IsCooled`). Measured in the air of Fervidus, at 100 C and in its
+    caverns at 140 C: the skin holds at 311.2 K, against 373 K without.
+  The tanks are DeltaV's `WaterVaporTank` family (the Feroxi's), sold by the tank dispenser. A filled standard tank
+  holds 2.05 mol: about 49 minutes standing on Fervidus, 12 of running without a stop there, or an hour in station air.
+  The EVA vendor sells this suit as it is. `WGClothingOuterHardsuitAbyssRecolour` and its helmet are the same suit in
+  the art project's grey layers (2026-12-12), and it is the one the loadout gives, so its colours can be picked there;
+  the helmet's shell follows the suit's trim and its lights the suit's lights once those are recoloured.
+- **The laminar cartel blade** (`Entities/Objects/Weapons/laminar_blade.yml`, `WGMoyoLaminarBlade`; the art project's
+  sword handover of 2026-12-09, after Nemonian's `LMR_CBlade`). The machete's numbers (Slash 32, `DisarmMalus`, back or
+  suit storage), and 7 more slash when held in two hands. Its glow is a greyscale `-glow-c1` partner of
+  every state, drawn unshaded and recoloured as `WGGags` colour 1 (`#a855f7` by default); the Gags module's
+  `WGGlowPartnerLayers` adds the partners in hand and on the back, and loadout colours now reach an item packed into
+  storage. Its melee marks take the glow (`WGMeleeTintFromGags`) and a slash leaves a crescent echo
+  (`WGMeleeEcho`, `Effects/laminar_blade_echo.rsi`), both in the MeleeCombat module. Bodies have no layer for suit
+  storage, so an item there draws over everything, tails included; `WGClothingLayer` (`layer: back`) draws the blade at
+  the back slot's place in either slot, under the hair, neck slots and tail. `WGLoadoutMoyoLaminarBlade` sits
+  beside the machete in `ContractorFirearm` and the mercenary weapon group, for every species, at the machete's price.
+
+Heat gear for the Hot exped tier, 2026-12-12 (Kiki's rulings: a cold suit and a cooling field, both open to every
+species, and no stronger Moyo suits; `Entities/Clothing/heat_gear.yml`, the art project's art). In 50 C air a Moyo
+in a jumpsuit passes its heat damage line within a minute; with either piece it stays under the Hot alert, running
+or not, and 200 C air (Burning) overwhelms both:
+
+- **The cold suit** (`WGClothingUniformMoyoColdSuit`, jumpsuit slot), a body glove with coolant lines, built on the
+  stock greyscale jumpsuit so it fits every body that one does. It carries the hardsuit's `WGMoyoWaterFeed` from the
+  jumpsuit slot (`slot`), without the insulation (`insulates: false`): it lets heat out freely, and while the water
+  flows it takes the air's heat into the water as it arrives and cools the body as the hardsuit does, both from the
+  same 6 kW. So it works in open air and under any hardsuit or modsuit, and running sheds as steam. A body runs one
+  feed: the abyssal hardsuit's (`priority` 1) over the cold suit's. On anything without the sealed membrane it is
+  only clothing. Measured in 50 C air: the skin peaks at 311.2 K, with the Hot alert at 311.8 K; a filled tank
+  lasts about 8 1/2 minutes in that air in the open, longer under a hardsuit. 100 C open air overwhelms it.
+- **The cooling field** (`WGClothingNeckMoyoCoolingField`, neck slot, `WGMoyoCoolingFieldSystem`), a pendant on a
+  small cell (0.5 W, about 12 minutes on the cell it comes with), toggled by its action. Running, it holds off 95 %
+  of the heat the air brings in, up to 3 kW, and cools the body to 1 K over normal, up to 2 kW; inside it running
+  sheds as steam (`WGMoyoExertionSystem`). It covers air up to about 70 C and gives way above. It will not form
+  inside a suit that holds pressure (`PressureProtection` on the outer suit) or beside a running energy shield, and
+  a running one goes out when either arrives, with a popup: a body has three neck slots, so the shared slot alone
+  would not keep the two apart. It lights in its third colour, its gem
+  turns unshaded, and the client draws a faint rim in the field colour around the wearer
+  (`WGMoyoCoolingFieldVisualsSystem`, the EnergyShield module's skin shader with no cells); an examine line says so.
+
+The ClothesMate sells both, and `loadouts.py` puts the cold suit in every jumpsuit group and the field (at its price,
+400) in every neck group that carries the Meridian clothing, except the hidden ones. A body wearing two fields is in the
+field while either runs.
 
 Entry points: `WGMoyo` (species), `WGMobMoyo` (the mob, where every number sits), `WGDeepBlue` (the blood),
 `WGDeepBluePack` (the medic's pack for it), `WGMoyan` (the language), `WGOrganMoyoMacrochondria` and `WGOrganMoyoVent`
@@ -98,7 +217,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   Shivering is 3000 so a leaky softsuit in space settles near 250 K (a level-1 Cold alert, no slowdown)
   instead of 209 K; shivering never runs above normal, so the hardsuit case is unchanged. A Moyo does not sweat:
   `WGWarmth` on the mob names Moyo strings (`wg-moyo-warmth-*`) for the Warmth module's first warning, its
-  signs and the popup others see, through the fields the Warmth module exposes for that.
+  signs and the popup others see, through the fields the Warmth module exposes for that. Clothing that lets less than
+  half the heat through (`ownHeatBelow`, the banked fire's `openShare`) tells a Moyo on examine "Holds your own heat
+  in: you will cook in this." in place of "Shields you from heat" (Kiki, 2026-12-06), since running in it cooks one.
 - **Heat death.** A Moyo does not breathe, so heat stroke has no oxygen to drain: the deep-core
   (`WGOrganMoyoDeepCore`) sets `WolfmedBrain.heatStrokeDrains: false`, and Wolfmed cooks the organ itself at
   0.05 health a second instead (`heatStrokeDamageRate`), 15 health in five minutes past the heat line, with no
@@ -116,7 +237,15 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   the rest through `Gas`, 0.5 u a second each, and either way a unit is 1.5 hunger, with no Poison and no Toxins alert.
   Until the playtest of 2026-11-30 the `Gas` block had no Moyo conditions, so the vent poisoned a Moyo with every unit
   it handled and fed it nothing. Ten units, a sheet or a plasma ration, is 15 hunger, about 56 minutes of a Moyo's
-  slow hunger. Tritium is left harmful on purpose (Kiki, 2026-12-01): its `Poison` block irradiates every species and
+  slow hunger. A plasma sheet is food to a Moyo too (playtest of 2026-12-03; only liquid plasma was before): a marked
+  block gives `SheetPlasma` a `Food` that eats its 10 u `plasma` solution, one whole sheet a bite (`transferAmount`
+  10, so a bite never wastes half a sheet off a stack), with `requiresSpecialDigestion`, and tags it `WGMoyoEdible`,
+  which the Deep-Blue sac's `specialDigestible` whitelist takes, beside everything a human stomach takes. Every other
+  stomach refuses it. Eating works as any food's does, so a held stack goes bite by bite until the sac is full. Raw
+  `PlasmaOre` (and its `PlasmaOre1` and `PlasmaOre5` stacks) is food the same way since 2026-12-09, a marked block in
+  `ore.yml` eating its 10 u `plasmaore` solution one ore a bite; its `Tag` keeps `Ore` for the ore bags.
+  The fuel-grade plasma rods ships stock are not food: they hold no plasma solution. Fauna that eat loose food
+  (`FaunaCorpseEater` with `food`) take loose sheets as they take any food. Tritium is left harmful on purpose (Kiki, 2026-12-01): its `Poison` block irradiates every species and
   its `Gas` block now reaches a Moyo through the vent, about 35 Radiation for 10 u by the prototypes, which counts
   toward the Purge. Nitrous oxide and carbon dioxide act on a Moyo through the vent too, when injected.
 - **Organs** (`Body/organs.yml`, `Body/prototype.yml`). Five: the deep-core (brain slot), the abyssal eyes, the
@@ -140,7 +269,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 - **Macrochondria** (`WGOrganMoyoMacrochondria`, marker `WGMoyoMacrochondria`). The heart's Wolfmed data at 35
   health (five torso organs now share the hits and this one stands for three of them),
   a metabolizer with the heart's groups, the liver's `Alcohol` at 0.1 and `removeEmpty` over three reagents
-  a tick, the Moyo metabolizer type, a glow, a 9000 price and a 30 u plasma `fuel` solution for the grinder.
+  a tick, the Moyo metabolizer type, a glow, a 9000 price and a 30 u plasma `fuel` solution for the grinder. It sits in
+  the `heart` slot, so every heart augment blacklists `WGMoyo` (`_WG/Augments/augments.yml`, since 2026-12-11): one took
+  the membrane's seal and the plasma diet with no warning. Surgery in a round can still swap it.
 - **Vent** (`WGOrganMoyoVent`, `WGMoyoVentComponent`, `WGMoyoVentSystem`). Torso slot `vent`, 20 organ health,
   internal bleeding when destroyed. Clears 0.5 systemic Radiation a second, half that impaired, nothing failed
   or disabled, in any torso with a `vent` slot, which only the Moyo torso declares. It is the clearing organ too
@@ -263,14 +394,15 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   reagent at the rate of the last of the organ's groups that handles it, the Poison group's 0.1 u a second here as
   for iron in a human heart, so a unit of copper lasts ten seconds and makes 4 u of deep-blue. Kiki 2026-12-01: copper
   at 0.4, and no replacement blood type. **A dead Moyo** takes the pack and the drip, neither of which asks whether
-  the body lives; it metabolises nothing, so injected deep-blue and copper are used up for nothing in it, as any
-  chemical is in any dead body (Kiki 2026-12-01: leave it). A blood pack hung on a drip still gives a Moyo nothing;
-  the drip opens one and holds it. The pack wears the medical set's blue blood pack until the art project draws
-  one. Rejuvenation refills through the system.
+  the body lives; injected deep-blue and copper are used up for nothing in it (Kiki 2026-12-01: leave it), though
+  copper refills an arachnid's corpse: `WGMoyoDeepBlueRefill` with an `amount` skips a dead body. A blood pack hung on a drip still gives a Moyo nothing;
+  the drip opens one and holds it. The pack's icon is the medical set's blue blood pack until the art project draws
+  one; held, it shows the art project's teal in-hands (`Objects/Medical/deep_blue_pack.rsi`, `heldPrefix:
+  deep-blue`), not the ointment tube every healing item inherits. Rejuvenation refills through the system.
 - **Lungless words** (`WolfmedConsciousness words: moyo` on the mob). Wolfmed reads the analyzer's and the explanation
   card's strings through `WolfmedVitalsText.Worded`, which prefers a `-moyo` key where the locale has one: the arrest
-  a Moyo falls into from blood loss reads "deep-blue starved" where a human reads "no oxygen", the transfuse aid says
-  "transfuse deep-blue", and "Not breathing" is left out (an empty `-moyo` string hides the line). Alerts and the
+  a Moyo falls into from blood loss reads "Deep-Blue starved" where a human reads "no oxygen", the transfuse aid says
+  "transfuse Deep-Blue", and "Not breathing" is left out (an empty `-moyo` string hides the line). Alerts and the
   client's brain line still say "oxygenation": the alert prototypes are shared by every species and the brain line
   is the deep-core's deep-blue supply, which is what the word means for a Moyo.
 - **Tissue** (`WGMoyoTissueComponent` on every Moyo part and organ, `WGMoyoRejectionSystem`,
@@ -311,6 +443,40 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   records no user, so it is everyone close), each live Moyo within three tiles rolls 5 % plus 3 for every node
   already open plus 5 for every level of the node's depth, 60 at most, for a flare: three seconds paralysed and
   20 kJ into the body, about seven kelvin, past the burn line; the vent takes it back out for water.
+- **Feel** (`WGMoyoFeelSystem`, `WGMoyoFeelComponent`, `WGMoyoHeatForecast`). The Sense action also reads the body
+  itself, a line each:
+  - Water: the time until Parched, from what `ThirstSystem` takes in each band of thirst plus what the other systems
+    spend now: the seal (`WGSealedMembraneSystem.GetDrain`), the vent's steam, running, knitting and the open core. In a
+    suit whose water flows it names no time, since the tank decides it.
+  - Heat: the skin, the burn line and the time until one reaches the other. `WGMoyoHeatForecast` steps the regulator,
+    the air, the vent and any cooling a second at a time, as their systems run, with the shares of heat read off what the
+    body wears now. It looks 15 minutes ahead. Change one of those systems and change its step here; `MoyoFeelTest` puts
+    a Moyo in a hardsuit and waits for it to burn when told.
+  - Deep-blue, in percent.
+  Times are "about", to the half minute, and hold for what the body does at that moment: a Moyo that starts to run
+  spends more. Half a second after something is put on the body judges it, and a suit that lets out less than half its
+  heat and will burn it gets a large popup with the time, or one that says it is cooking now if the skin is past the
+  burn line already. It says so once until that suit comes off, so opening the
+  helmet doesn't repeat it, and not at all while the antennae are stilled. The abyssal hardsuit lets the heat out, and a
+  cold suit with water under a hardsuit carries it off, so neither is spoken of.
+- **Just add water** (`WGMoyoDouseSystem`, `WGMoyoDouseComponent`). Water that lands on the body (`WGSurfaceTouchEvent`)
+  gives 4 thirst a unit, half of a drink's 8, up to the Okay line, and takes 1 kJ of skin heat a unit, down to
+  1 K over normal, with an overheated core pulled after it. A full splash is 20 units: 80 thirst and about 7 K. Water
+  hotter than that line cools nothing. A suit and helmet that both hold pressure keep it out, vacuum boils it off, and a
+  dead body gains nothing.
+  Where the water comes from: a splash, a swung bucket and a spray bottle or extinguisher take their dose out of the
+  container. A shower takes it out of its tank but touches with twice what it sprayed, and a vapour touches everyone it
+  passes, so the membrane takes in 40 units at once and 2 a second after that (`mostUnits`, `unitsPerSecond`). Rain and
+  clean pools and seas never raise a touch. Dirty ones do, every 2 s and never used up, so the system passes over a
+  touch raised while `WGSeaSpillSystem.Sampling` is set. A dose of any size poured on a wading Moyo counts: the weakest
+  bottle sprays one unit. Smoke and foam aren't used up by who they touch either. They react without a
+  `WGSurfaceTouchEvent`, which is what this system listens to. Puddles only touch who slips, and a Moyo doesn't.
+- **Cold water swimming** (`WGSwimThermal` on the mob, from the Liquids module; Kiki, 2026-12-23). In deep water a
+  Moyo's swimming speed and effort follow the water's temperature: 1.3 and 0.5 at 4 °C or colder, 1.2 and 0.65 at
+  12 °C, 1 from 22 to 26 °C (Neris's surface sea, 25 °C), 0.85 and 1.25 at 32 °C, 0.7 and 1.5 at
+  38 °C or warmer. On Neris that is about 1.1 diving over a channel and 1.3 in a trench. Lakes are too shallow to swim in,
+  so they give nothing. It stacks with fins and the cap at land speed, and a sealed suit keeps it at 1. Examining oneself
+  while swimming says when the water helps or hinders. Shelf-Born keeps the same curve.
 - **Open Core** (`WGMoyoCoreChargeSystem`, `WGMoyoCoreChargeComponent`, action `WGActionMoyoCharge`, a toggle). While
   on, once a second, whatever the active hand holds that has a battery (a cell, or a device with a cell slot or a
   battery of its own, guns included) gains up to 15 charge times the throttle; each unit leaves 600 J in the body
@@ -325,8 +491,9 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   to be opened first (`OpenableSystem.IsClosed`, checked both where the verb is offered and where it acts).
 - **Clothing cut for a Moyo** (`WGSpeciesWearComponent`, `WGSpeciesWearSystem` in Shared). An item with the
   component lists the species that can wear it and refuses the `BeingEquippedAttemptEvent` of anyone else with a
-  popup. The Abyss scout armour carries it: at 1.1 speed it is faster than any stock armour, so it stays on the body
-  it was cut for; its price and loadout are an open balance note. It recycles as 300 durathread and 100 steel, not the
+  popup. Nothing carries it now: the Abyss scout armour did, since at 1.1 speed it is faster than any stock armour,
+  until the wardrobe opened to every species (Kiki, 2026-12-03: keep the speed, take it back if players metagame it).
+  Its price and loadout are an open balance note. It recycles as 300 durathread and 100 steel, not the
   armour vest's plasteel plates, so it never scraps for more than its light protection sells for. The Abyss thigh-highs lost their `NoSlip`: the mob
   already carries it, and shoes that carried it were a free pair of galoshes for everyone else.
 - **Surgery and death** (marked edits under `WOLFGATE(Wolfmed)`, Wolfmed DECISIONS 2026-11-24). A fresh deep-core,
@@ -340,11 +507,11 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   voice range; ghosts still see it. Those who do not know it see the flashing and no words. A whisper in light goes
   through the same check, from a second marked line in `ChatSystem.SendEntityWhisper`.
 - **Glow** (`WGMoyoGlowSystem`, `WGMoyoGlowComponent` on the mob). The antenna torch takes the colour the player gave
-  the antenna tips: on `ProfileLoadFinishedEvent` the system reads colour layer 1 of the `WGMoyoAntennae` marking off
-  the body and sets the torch's `PointLight` to it, opaque, with a dark pick's brightness (HSV value) raised to 0.6
-  (`minimumBrightness`) and its hue kept, so near-black tips still make a torch. The tips have no default colour of
-  their own, so an untouched character's torch is its skin colour, brightened. A bare spawn loads the species'
-  default profile, as every humanoid does, so its torch is its default tips' colour too; only a body without the
+  the antenna tips: on `ProfileLoadFinishedEvent` the system reads colour layer 1 of the first of `markings` the body
+  wears (`WGMoyoAntennae` or one of the six rhinophore variants, all with their tips second) and sets the torch's `PointLight` to it, opaque, with a dark pick's brightness (HSV value) raised to 0.6
+  (`minimumBrightness`) and its hue kept, so near-black tips still make a torch. The tips default to a bright cyan
+  (`#5ae2ff`, Kiki, 2026-12-06), so an untouched character's torch is that cyan. A bare spawn loads the species'
+  default profile, as every humanoid does, so its torch is its default tips' colour too; a body without the
   marking keeps the prototype's cyan. The emag's random colour still lands on top. The colour follows the profile
   at spawn only; markings changed mid-round would need their own event. Speech in light shows: on `EntitySpokeEvent`
   in `WGMoyoLight` the system spawns `WGMoyoLightSpeechFlash` on the speaker, a 0.4 s fading light of radius 1.5 in
@@ -352,9 +519,32 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   inside a container. Bystanders see it whether or not they can read the words, so light-speech in the dark gives the
   speaker away. `ChatSystem` is not edited for it. The macrochondria's light and the night-vision tint stay cyan (Kiki:
   internals stay the same).
+- **Mood of the lights** (`WGMoyoMoodGlowComponent`, `WGMoyoMoodPattern`, `WGMoyoMoodLight` and `WGMoyoMoodSystem` in Shared,
+  `WGMoyoMoodGlowSystem` on the server, `WGMoyoMoodGlowVisualsSystem` on the client). A Moyo right-clicks itself and
+  picks one of five moods, or Steady, from the Glow mood menu: no button on the action bar. The server keeps and sends
+  only the choice. Each client sets the torch's energy every frame (`WGMoyoMoodLight`), so a pulse costs no traffic.
+  Pulses are at least 0.6 s apart in every pattern. A mood can change once a second, and however often it does the
+  client waits for a fast pulse to finish and then fades to the new mood for a second before its pulses start, so a
+  switch can't bring two pulses closer together either. Darken Bright Flashes (`wg.dark_flash`) leaves 30 % of each pulse. The mood shows, in light and on
+  examine, only while the torch is on and the Moyo is alive. A cloaked Moyo's torch is not drawn at all, mood or none.
+  The markings' own glow doesn't pulse.
+- **Shelf-Born** (`Traits/shelf_born.yml`, `WGMoyoShelfBornComponent`, `WGMoyoShelfBornSystem`). A free trait for Moyo
+  only, for people trying the race. The trait adds one component, and its startup changes the body:
+  - Lost: `WGSealedMembrane` and `PressureImmunity`, so vacuum hurts as it hurts a human (0.5 Blunt and 0.1 Heat before
+    scaling, where the mob's own `Barotrauma` has 0.15 Blunt) and the skin freezes; the abyss's
+    cold resistance, for a human's damage line (260 K), damage (0.1 Cold) and slowdown, which Wolfmed's hypothermia
+    lines, the warmth warnings and the Sense bands follow; `WGMoyoCoreCharge` with its action;
+    and every slot `WGMoyoRegrowth` grows. That component stays with no slots, since it also gives a hollow head its
+    eyes and markings and seals a stump. Without the membrane the abyssal and cold suits' water feed does nothing.
+  - Gained: no `WGMoyoExertion`, so running is free, and 2000 J/s of metabolic heat in place of 3000. In a
+    sealed suit the regulator is all that sheds heat, 2900 J/s at most. That leaves a full Moyo 100 J/s that cooks it,
+    and a Shelf-Born one nothing. Examining a hardsuit no longer says it will cook the wearer.
+  The rest of the race stays, its weakness to blades, bullets and lasers included. The component goes over to a clone,
+  whose fresh body loses the same parts. It isn't offered to a synthetic body, and no other trait works on the parts it
+  takes: Platelet Factories stays closed to every Moyo, as the membrane still knits.
 - **Survival kit** (`Entities/Objects/Survival/survival_kit.yml`, `Loadouts/survival.yml`). A Moyo was in neither
   breather list and spawned with no survival box. `WGBoxSurvivalMoyo`, the abyssal survival kit, is the Mono box with
-  the air swapped for what a Moyo runs out of: two water bottles, one deep-blue pack, a plasma ration
+  the air swapped for what a Moyo runs out of: two water bottles, one Deep-Blue pack, a plasma ration
   (`WGFoodMoyoPlasmaRation`, a sealed 10 u pouch of liquid plasma, poison to anyone else), the emergency medipen, a
   green signal flare, the flare gun, the pocket crowbar and the mass scanner. That fills the fifteen cells; the hand
   flare was left out for room, since the antennae are a torch, and the space medipen because its leporazine cancels
@@ -362,8 +552,10 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   and a whitelist on it would be refused on the client. `WGEmergencyMoyo` sits in the seven `Survival` groups and
   `WGContractorBoxSurvivalMoyo`, with a hidden gate, in `ContractorBoxSurvival` and `NfsdBoxSurvival`, each beside the
   synthetic box and gated on the species. A prisoner gets a bare tank and no box, so a Moyo prisoner gets the Moyo
-  equivalent, `WGPrisonerWaterMoyo`: a water bottle in the tank's pocket and one in hand. The box overlay and the
-  ration are stock sprites until the art project's are in.
+  equivalent, `WGPrisonerWaterMoyo`: a water bottle in the tank's pocket and one in hand. The kit is the stock box
+  with the art project's abyss-wave label (`Objects/Storage/abyssal_kit.rsi`), and the ration is the art project's
+  pouch (`Objects/Consumable/plasma_ration.rsi`), torn open once opened through `OpenableVisuals`, with four-facing
+  in-hands (playtest of 2026-12-03; both wore stock sprites before).
 
 - **Grown in the biofabricator** (`Body/grown.yml`, `Recipes/biofabricator.yml`, a marked block in the
   `MedicalSynthLimbsStatic` pack). Asked for by a medic on 2026-12-02: no organ grows back and neither does the head,
@@ -383,16 +575,32 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
 
 ## Not done yet
 
-- Sprites for the typing indicator, the meat and the deep-blue pack, which still wear Slime or medical art, and the
-  armour and weapon art (drawn, game-ready, not yet in the fork). The voice is the slime's too.
+- Sprites for the typing indicator, the meat and the Deep-Blue pack's icon, which still wear Slime or medical art, and the
+  heavy armour and rifle art (drawn, game-ready, not yet in the fork). The voice is the slime's too.
 - Gradual pressure adaptation (they are simply immune for now).
 - The Octopus and Red subspecies from the design notes, as marking and colour sets.
-- A hydration pack: the Moyo equivalent of an oxygen tank for long walks outside.
+- A hydration pack for a Moyo outside the abyssal hardsuit: the suit's water feed only runs while it is worn.
+- In-hand sprites for the abyssal hardsuit and helmet, and an unshaded layer for their light strips.
 - Sprites for the sidebar abilities are placeholders still.
-- Sprites for the abyssal survival kit's overlay and the plasma ration, which wear the stock water tank overlay and a
-  tinted ration wrapper.
 
 ## Verification
+
+`MoyoFeelTest` puts a Moyo in a basic hardsuit and checks that it burns within half a minute of the time it was told,
+that the suit is spoken of once while it is on and again once it is put on anew, that stilled antennae and the abyssal
+hardsuit keep it quiet, that a Moyo burning already is told so, and that water in the void lasts as long as the body says.
+
+`MoyoDouseTest` pours water on a Moyo and checks the half worth, the Okay line, the cooling line, the 40 units, and that
+a sealed suit, vacuum and death stop it. Water smoke and a dirty pool give nothing, and the smallest puff of spray in
+that pool does.
+
+`MoyoMoodGlowTest` samples every pattern for a minute and fails on two pulses within half a second, and does the
+same for every three moods switched as fast as allowed and faster. It checks that Darken Bright Flashes softens them, that the mood needs lit lights and no cloak to show, that it stays, that it can't be
+changed twice in a moment or while down, and that a mood set on
+the server dims, blinks and hides that Moyo's torch on a client.
+
+`MoyoShelfBornTest` applies the trait as a spawn does, to a Moyo and to a human, who doesn't get it; checks that the
+parts are gone, that cold and pressure do to it what they do to a human, and that a clone is the same; and keeps a Shelf-Born Moyo in a basic hardsuit for two minutes in air and
+one in vacuum, unharmed, and bare in vacuum, where it is hurt and freezes.
 
 `MoyoFabricatorTest` checks that the biofabricator has a recipe for every organ of the Moyo body prototype but the
 deep-core, that everything it grows for a Moyo is Moyo tissue, that the grown macrochondria holds no plasma, that a
@@ -405,8 +613,9 @@ The Wolfmed range map (`Resources/Maps/_WG/Wolfmed/wolfmed_range.yml`) carries o
 regenerated with `WolfmedRangeMapGenerator` once Moyo joined the round-start species; `WolfmedRangeMapTest` checks it.
 
 `MoyoArtTest` loads, on a client, every base sprite of the species with the `Male`/`Female` variants the head and torso
-look up, every Moyo marking (checking its category has points), every Moyo part's sprite and every Moyo organ's sprite
-with its in-hand states, and fails on a state the RSI lacks, which nothing server-side would notice. `MoyoSpeciesTest` spawns the mob and checks the no-breathing, no-slip, pressure, blood, five-organ body (no
+look up, every Moyo marking, the unrestricted `WGMoyo` variants included (checking its category has points and its `layerShaders` name its own states), every Moyo
+part's sprite, every Moyo organ's sprite with its in-hand states, and the kit, ration and Deep-Blue pack art with the
+opened pouch and the ration's and the pack's in-hands (the kit is held as the stock box is), and fails on a state the RSI lacks, which nothing server-side would notice. `MoyoSpeciesTest` spawns the mob and checks the no-breathing, no-slip, pressure, blood, five-organ body (no
 liver or kidneys, the sac in the stomach slot), membrane, vent
 and purge setup, that every part is a Moyo part on the Moyo profile and a burn on one is a Moyo burn the analyzer
 lists by that name, that deep-blue poisons a human but not a Moyo, and that every clothing prototype, the meat, a
@@ -417,7 +626,7 @@ heals 30 Bloodloss for one pack, and refuses a full one; has a medic click a pac
 same 30 u and 30 Bloodloss; hangs 50 u of deep-blue on a drip for a living and a dead Moyo that make none of their
 own and checks that all of it arrives with its Bloodloss, and that a hung blood pack gives nothing; doses a living
 and a dead Moyo with copper and checks 0.4 u a second and no Poison in the first and nothing in the second; then stops a Moyo's and a human's hearts for blood and checks
-the analyzer's lines and the card read "deep-blue starved" and nothing about breathing for the Moyo and "oxygen" and
+the analyzer's lines and the card read "Deep-Blue starved" and nothing about breathing for the Moyo and "oxygen" and
 "Not breathing" for the human. It also knits a bruised and burnt Moyo for half a minute and checks that Brute and
 Burn come off and Bloodloss does not, that the water is paid, that nothing knits while the body bleeds or is Parched,
 and that Platelet Factories is refused to the species and taken off a Moyo given it. Its second knitting case
@@ -436,19 +645,43 @@ holds, that a parched Moyo cools, and that air leaves the membrane open, and sea
 walled tile to check it radiates back to normal with its vent quiet, spending no more water than the seal's own and
 taking no cold. `MoyoVentTest` feeds uranium to a Moyo
 and a human, feeds both 10 u of plasma and checks the Moyo gains about 15 hunger with no Poison and no Toxins alert
-while the human is poisoned, checks the vent's radiation and toxin clearance rates (the toxin one whole, impaired and with the vent
+while the human is poisoned, has a Moyo eat off a stack of plasma sheets (10 u in the sac for each sheet gone) that a
+human refuses, while the Moyo can still eat bread, checks the vent's radiation and toxin clearance rates (the toxin one whole, impaired and with the vent
 out of the body, when the analyzer reads "No filtration organ"), fires a purge next to a human, checks that a toxic coma fires it
 by reflex (and that 100 Poison while awake does not), seals two Moyo at 326 K on one walled tile, one with its
 exhaust switched off, and checks that the air warms and the vented core falls faster than the control's, and runs a
 minute of heat stroke on a Moyo and a human to check that only the human's oxygenation drains and only the Moyo's
-core cooks. `MoyoFrailtyTest`'s regrowth case also checks that the stump keeps its infection risk while it bleeds and
+core cooks. `MoyoFrailtyTest`'s running case runs a watered Moyo and a Parched one with its exhaust off for a minute
+beside one at rest and checks the watered runner pays 18 thirst and warms no more than the one at rest, while the
+Parched one warms over a kelvin more. It holds each body against its own mean before running, over every tick of
+whole seconds: the regulator and the air exchange land on different ticks (the air's set by the entity id), so the
+skin saws by 0.9 K and two bodies doing the same can sit 0.8 K apart. Its regrowth case also checks that the stump keeps its infection risk while it bleeds and
 loses it for good once the bleeding is stopped and the membrane seals it, and that the marking the lost arm wore goes
 with the arm and comes back clear on the regrown one, fading in over a minute. `MoyoGlowTest` loads a profile with
 orange antenna tips and one with near-black tips and checks the torch's colour, brightness and hue, then speaks in
 Moyan (no pulse), in light (one pulse in the torch's colour, a second message held back by the cooldown, gone within a
-second) and whispers in light (the small pulse). `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
+second) and whispers in light (the small pulse); on a client doll it checks every layer of the antennae and tail, and of a rhinophore and tail variant: only the tips are
+unshaded, and the whole of both once the Glow switch is on. It also loads lure rhinophores with orange tips and checks
+the torch, and that every marking the torch reads has its tips as layer 1. `MoyoLightSpeechTest` joins a client to a
+Moyo spawned as a player and checks that it knows speech in light on the server and in its language menu, reads
+another Moyo's light, and sees its own by `^lux` and with the language picked; it also has a Moyo speak and whisper in
+every language with a chat wrap of its own and builds the speech bubble for each. `MoyoOutfitsTest` checks that the ClothesMate
+sells each outfit, that each has a name, a description, its slot, an icon and four worn facings, and that the cloak
+worn on the neck puts its hood up. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
 a Contractor, the plain and the hidden survival group, and checks the Moyo carries one kit packed as listed and the
-human none, then spawns both as prisoners and checks the Moyo's two bottles of water.
+human none, then spawns both as prisoners and checks the Moyo's two bottles of water. `MoyoVentTest`'s food case runs
+for plasma ore as well as sheets. `MoyoDigitigradeTest` loads a digitigrade profile on a client and checks that the
+legs and feet are drawn from `digitigrade_moyo.rsi`, that the knee rings and stockings fade come from the redrawn set
+with no displacement, no leg mask and still unshaded, and that all of it goes back on plantigrade legs; it also checks
+that each of the fourteen leg and foot marking states has its redrawn twin. `MoyoHardsuitTest` dresses a Moyo in the
+abyssal hardsuit and helmet with a tank on its internals and checks: from the Thirsty line, 14 to 23 thirst and 0.10 to
+0.17 mol of vapour in ten seconds, from the tank storage and from the suit storage slot; that a Moyo at the Okay line
+stays there for under 0.02 mol; that an empty tank, and a full one that is not connected, give nothing, and a human gets
+nothing; that two minutes at 100 and at 140 C, half of them at a run, leave skin and core under the vent's line and no
+heat damage, while the same suit with its tank closed heats up; that a minute in space, on oxygen or water, freezes
+neither a Moyo nor a human; that the same minute with no tank is as harmless with the helmet on or off, Parched or not,
+and with or without a macrochondria; that armour, explosion resistance and speed are the basic suit's; that a warm Moyo's
+heat all gets out and a cool one's does not; and that both AstroVends sell it, priced like the basic suit.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -462,16 +695,23 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Content.Server/_WG/Moyo/WGMoyoAbyssalSightSystem.cs`](WGMoyoAbyssalSightSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoConductiveComponent.cs`](WGMoyoConductiveComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoConductiveSystem.cs`](WGMoyoConductiveSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoCoolingFieldSystem.cs`](WGMoyoCoolingFieldSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoCoreChargeComponent.cs`](WGMoyoCoreChargeComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoCoreChargeSystem.cs`](WGMoyoCoreChargeSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBlueComponent.cs`](WGMoyoDeepBlueComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBluePackComponent.cs`](WGMoyoDeepBluePackComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBlueRefill.cs`](WGMoyoDeepBlueRefill.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoDeepBlueSystem.cs`](WGMoyoDeepBlueSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoDouseComponent.cs`](WGMoyoDouseComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoDouseSystem.cs`](WGMoyoDouseSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoExertionComponent.cs`](WGMoyoExertionComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoExertionSystem.cs`](WGMoyoExertionSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoFeelComponent.cs`](WGMoyoFeelComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoFeelSystem.cs`](WGMoyoFeelSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoGlowComponent.cs`](WGMoyoGlowComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoGlowSystem.cs`](WGMoyoGlowSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoHeatForecast.cs`](WGMoyoHeatForecast.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoMoodGlowSystem.cs`](WGMoyoMoodGlowSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoOrganVisualsSystem.cs`](WGMoyoOrganVisualsSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoPurgeComponent.cs`](WGMoyoPurgeComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoPurgeSystem.cs`](WGMoyoPurgeSystem.cs)
@@ -483,36 +723,63 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Content.Server/_WG/Moyo/WGMoyoRejectionSystem.cs`](WGMoyoRejectionSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoSensesComponent.cs`](WGMoyoSensesComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoSensesSystem.cs`](WGMoyoSensesSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoShelfBornComponent.cs`](WGMoyoShelfBornComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoShelfBornSystem.cs`](WGMoyoShelfBornSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoTasteComponent.cs`](WGMoyoTasteComponent.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoTasteSystem.cs`](WGMoyoTasteSystem.cs)
 - [`Content.Server/_WG/Moyo/WGMoyoVentSystem.cs`](WGMoyoVentSystem.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoWaterFeedComponent.cs`](WGMoyoWaterFeedComponent.cs)
+- [`Content.Server/_WG/Moyo/WGMoyoWaterFeedSystem.cs`](WGMoyoWaterFeedSystem.cs)
 - [`Content.Server/_WG/Moyo/WGSealedMembraneComponent.cs`](WGSealedMembraneComponent.cs)
 - [`Content.Server/_WG/Moyo/WGSealedMembraneSystem.cs`](WGSealedMembraneSystem.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Moyo/SharedTemperatureSystem.Moyo.cs`](../../../Content.Shared/_WG/Moyo/SharedTemperatureSystem.Moyo.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoCoolingFieldComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoCoolingFieldComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoEvents.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoEvents.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoMacrochondriaComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMacrochondriaComponent.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodGlowComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodGlowComponent.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodLight.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodLight.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodPattern.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodPattern.cs)
+- [`Content.Shared/_WG/Moyo/WGMoyoMoodSystem.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoMoodSystem.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoOrganVisuals.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoOrganVisuals.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoTissueComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoTissueComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGMoyoVentComponent.cs`](../../../Content.Shared/_WG/Moyo/WGMoyoVentComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGSpeciesWearComponent.cs`](../../../Content.Shared/_WG/Moyo/WGSpeciesWearComponent.cs)
 - [`Content.Shared/_WG/Moyo/WGSpeciesWearSystem.cs`](../../../Content.Shared/_WG/Moyo/WGSpeciesWearSystem.cs)
 
+### Client
+
+- [`Content.Client/_WG/Moyo/WGMoyoCoolingFieldVisualsSystem.cs`](../../../Content.Client/_WG/Moyo/WGMoyoCoolingFieldVisualsSystem.cs)
+- [`Content.Client/_WG/Moyo/WGMoyoMoodGlowVisualsSystem.cs`](../../../Content.Client/_WG/Moyo/WGMoyoMoodGlowVisualsSystem.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoArtTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoCloningTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoDigitigradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoDigitigradeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoDouseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoDouseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFabricatorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFeelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFeelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoFrailtyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoGlowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMoodGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMoodGlowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoPlayerSpawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoRevivalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoShelfBornTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoShelfBornTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs)
 
@@ -529,6 +796,9 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/_WG/Moyo/Damage/modifier_sets.yml`](../../../Resources/Prototypes/_WG/Moyo/Damage/modifier_sets.yml)
 - [`Resources/Prototypes/_WG/Moyo/Datasets/names.yml`](../../../Resources/Prototypes/_WG/Moyo/Datasets/names.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/abyss.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/abyss.yml)
+- [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/hardsuit.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/hardsuit.yml)
+- [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/heat_gear.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/heat_gear.yml)
+- [`Resources/Prototypes/_WG/Moyo/Entities/Clothing/outfits.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Clothing/outfits.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Effects/light_speech.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Effects/light_speech.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Effects/purge.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Effects/purge.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Food/meat.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Food/meat.yml)
@@ -537,15 +807,19 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Prototypes/_WG/Moyo/Entities/Mobs/Species/moyo.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Mobs/Species/moyo.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Objects/Medical/deep_blue_pack.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Objects/Medical/deep_blue_pack.yml)
 - [`Resources/Prototypes/_WG/Moyo/Entities/Objects/Survival/survival_kit.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Objects/Survival/survival_kit.yml)
+- [`Resources/Prototypes/_WG/Moyo/Entities/Objects/Weapons/laminar_blade.yml`](../../../Resources/Prototypes/_WG/Moyo/Entities/Objects/Weapons/laminar_blade.yml)
 - [`Resources/Prototypes/_WG/Moyo/Guidebook/medical.yml`](../../../Resources/Prototypes/_WG/Moyo/Guidebook/medical.yml)
 - [`Resources/Prototypes/_WG/Moyo/Guidebook/species.yml`](../../../Resources/Prototypes/_WG/Moyo/Guidebook/species.yml)
 - [`Resources/Prototypes/_WG/Moyo/Language/moyan.yml`](../../../Resources/Prototypes/_WG/Moyo/Language/moyan.yml)
+- [`Resources/Prototypes/_WG/Moyo/leg_style.yml`](../../../Resources/Prototypes/_WG/Moyo/leg_style.yml)
 - [`Resources/Prototypes/_WG/Moyo/Loadouts/moyo.yml`](../../../Resources/Prototypes/_WG/Moyo/Loadouts/moyo.yml)
 - [`Resources/Prototypes/_WG/Moyo/Loadouts/survival.yml`](../../../Resources/Prototypes/_WG/Moyo/Loadouts/survival.yml)
 - [`Resources/Prototypes/_WG/Moyo/Recipes/biofabricator.yml`](../../../Resources/Prototypes/_WG/Moyo/Recipes/biofabricator.yml)
 - [`Resources/Prototypes/_WG/Moyo/species.yml`](../../../Resources/Prototypes/_WG/Moyo/species.yml)
 - [`Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml`](../../../Resources/Prototypes/_WG/Moyo/Stacks/stacks.yml)
 - [`Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml`](../../../Resources/Prototypes/_WG/Moyo/Surgery/surgeries.yml)
+- [`Resources/Prototypes/_WG/Moyo/tags.yml`](../../../Resources/Prototypes/_WG/Moyo/tags.yml)
+- [`Resources/Prototypes/_WG/Moyo/Traits/shelf_born.yml`](../../../Resources/Prototypes/_WG/Moyo/Traits/shelf_born.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/look.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/look.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/treatment_procedures.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/treatment_procedures.yml)
 - [`Resources/Prototypes/_WG/Moyo/Wounds/wounds.yml`](../../../Resources/Prototypes/_WG/Moyo/Wounds/wounds.yml)
@@ -557,10 +831,24 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 ### Textures
 
 - [`Resources/Textures/_WG/Moyo/Clothing/Hands/abyss_gloves.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Hands/abyss_gloves.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Head/abyss_hardsuit_helmet.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Head/abyss_hardsuit_helmet.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Head/abyss_hardsuit_helmet_recolour.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Head/abyss_hardsuit_helmet_recolour.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Head/cloak_hood.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Head/cloak_hood.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Neck/cooling_field_emitter.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Neck/cooling_field_emitter.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Neck/hooded_cloak.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Neck/hooded_cloak.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_hardsuit_recolour.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_hardsuit_recolour.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi/)
 - [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/abyss_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/basic_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cartel_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/cold_suit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/cold_suit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/`](../../../Resources/Textures/_WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi/)
+- [`Resources/Textures/_WG/Moyo/Effects/laminar_blade_echo.rsi/`](../../../Resources/Textures/_WG/Moyo/Effects/laminar_blade_echo.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/antennae.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/charge.rsi/)
 - [`Resources/Textures/_WG/Moyo/Interface/Actions/purge.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Actions/purge.rsi/)
@@ -569,61 +857,107 @@ human none, then spawns both as prisoners and checks the Moyo's two bottles of w
 - [`Resources/Textures/_WG/Moyo/Interface/Alerts/radiation.rsi/`](../../../Resources/Textures/_WG/Moyo/Interface/Alerts/radiation.rsi/)
 - [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_antennae.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_antennae.rsi/)
 - [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_markings.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_markings.rsi/)
+- [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_markings_digi.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_markings_digi.rsi/)
+- [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_rhinophores.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_rhinophores.rsi/)
 - [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tail.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tail.rsi/)
+- [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tail_ribbon.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tail_ribbon.rsi/)
+- [`Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tails.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Customization/moyo_tails.rsi/)
+- [`Resources/Textures/_WG/Moyo/Mobs/Species/digitigrade_moyo.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Species/digitigrade_moyo.rsi/)
 - [`Resources/Textures/_WG/Moyo/Mobs/Species/moyo_organs.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Species/moyo_organs.rsi/)
 - [`Resources/Textures/_WG/Moyo/Mobs/Species/moyo_parts.rsi/`](../../../Resources/Textures/_WG/Moyo/Mobs/Species/moyo_parts.rsi/)
+- [`Resources/Textures/_WG/Moyo/Objects/Consumable/plasma_ration.rsi/`](../../../Resources/Textures/_WG/Moyo/Objects/Consumable/plasma_ration.rsi/)
+- [`Resources/Textures/_WG/Moyo/Objects/Medical/deep_blue_pack.rsi/`](../../../Resources/Textures/_WG/Moyo/Objects/Medical/deep_blue_pack.rsi/)
+- [`Resources/Textures/_WG/Moyo/Objects/Storage/abyssal_kit.rsi/`](../../../Resources/Textures/_WG/Moyo/Objects/Storage/abyssal_kit.rsi/)
+- [`Resources/Textures/_WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi/`](../../../Resources/Textures/_WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi/)
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml)
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md)
 
 ### Tools
 
 - [`Tools/_WG/Moyo/dmi_to_rsi.py`](../../../Tools/_WG/Moyo/dmi_to_rsi.py)
 - [`Tools/_WG/Moyo/gen_moyo_icons.py`](../../../Tools/_WG/Moyo/gen_moyo_icons.py)
 - [`Tools/_WG/Moyo/loadouts.py`](../../../Tools/_WG/Moyo/loadouts.py)
+- [`Tools/_WG/Moyo/outfits_to_rsi.py`](../../../Tools/_WG/Moyo/outfits_to_rsi.py)
 
 ## Non-modular edits
 
+- [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs): a sprite's own shader, as the Moyo antennae and tail tips have
 - [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs): a Moyo makes its own deep-blue at a flat rate (WGMoyoDeepBlueSystem) and takes none from outside
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
   - a whisper in light needs a line of sight too
   - speech in light needs a line of sight
 - [`Content.Server/Stunnable/Systems/StunOnCollideSystem.cs`](../../Stunnable/Systems/StunOnCollideSystem.cs): the target may scale the stun and knockdown it takes; a conductive body takes longer
+- [`Content.Shared/Humanoid/Markings/MarkingPrototype.cs`](../../../Content.Shared/Humanoid/Markings/MarkingPrototype.cs): a shader per sprite, so only part of a marking glows
 - [`Resources/migration.yml`](../../../Resources/migration.yml): the Moyo gave its liver and kidneys up to the vent and the macrochondria
-- [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): a Moyo's membrane knits itself (WGMoyoRegenerationSystem) and cannot take this on top
+- [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Contractor/gun.yml): the laminar cartel blade, beside the machete
+- [`Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Crocus/dockworker_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/MedicalDispatch/universal_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_Mono/Loadouts/Mercenary/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Mercenary/gun.yml): the laminar cartel blade, beside the machete
+- [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
+  - the Moyo's hardsuit beside the spatio
+  - Infinite, the Moyo's hardsuit beside the spatio
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml): Infinite, the Moyo's blood pack beside the blood packs
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/weaponryworks.yml): Infinite, the laminar cartel blade beside the machete
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
-  - the Moyo wardrobe, Moyo only
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+  - the abyssal hardsuit, beside the basic one
   - a Moyo's kit, in place of the breather boxes
-- [`Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml): the Moyo wardrobe, Moyo only
+- [`Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/doc_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/janitor_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/mail_carrier_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfdetective_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml)
-  - the Moyo wardrobe, Moyo only
+  - the Moyo wardrobe, for every species
   - a Moyo's kit, in place of the breather boxes
-- [`Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml): the Moyo wardrobe, Moyo only
+- [`Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/pal_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/prisoner_loadout_groups.yml)
-  - the Moyo wardrobe, Moyo only
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
   - water for a Moyo, in place of the tank it cannot use
-- [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the Moyo wardrobe, Moyo only
-- [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml): the Moyo wardrobe, Moyo only
+- [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml): the Moyo wardrobe, for every species
+- [`Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/valet_loadout_groups.yml)
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/undershirt.yml): a Moyo wears every undergarment a human can
 - [`Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml`](../../../Resources/Prototypes/_RMC14/Entities/Mobs/Customization/Markings/underwear.yml): a Moyo wears every undergarment a human can
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml): the Moyo art project's Abyss outfits and heat gear
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml): the Moyo's blood pack; a blood pack does nothing for one
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/wallmed.yml): the Moyo's blood pack, beside the blood packs; a blood pack does nothing for one
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/undergarments.yml): a Moyo wears every undergarment a human can
+- [`Resources/Prototypes/Entities/Objects/Materials/ore.yml`](../../../Resources/Prototypes/Entities/Objects/Materials/ore.yml): a Moyo eats raw plasma ore as it eats plasma sheets, one ore a bite; others refuse it
+- [`Resources/Prototypes/Entities/Objects/Materials/Sheets/other.yml`](../../../Resources/Prototypes/Entities/Objects/Materials/Sheets/other.yml)
+  - a Moyo eats plasma sheets, one sheet a bite, and other species refuse them
+  - the Deep-Blue sac's whitelist
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): what a medic needs to know about a Moyo
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml)
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml)
   - a Moyo's kit, in place of the breather boxes
-  - the Moyo wardrobe, Moyo only
+  - the Moyo outfits, for every species
+  - the Moyo wardrobe, for every species
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)
   - copper is what a Moyo builds deep-blue from, and no poison to one
   - copper rebuilds a living Moyo's deep-blue, at the rate it rebuilds an arachnid's blood

@@ -52,6 +52,7 @@ public sealed partial class PathfindingSystem
         SubscribeLocalEvent<TileChangedEvent>(OnTileChange);
         _transform.OnGlobalMoveEvent += OnMoveEvent;
         WgInitializeBuild(); // WOLFGATE(Performance): how chunks are dirtied and built
+        WgInitializeIdleGrids(); // WOLFGATE(Performance): how long a grid nobody walks on waits
     }
 
     private void OnTileChange(ref TileChangedEvent ev)
@@ -66,7 +67,7 @@ public sealed partial class PathfindingSystem
     }
 
 
-    private void OnGridPathShutdown(EntityUid uid, GridPathfindingComponent component, ComponentShutdown args)
+    private void OnGridPathShutdown(EntityUid uid, GridPathfindingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         foreach (var chunk in component.Chunks)
         {
@@ -94,10 +95,18 @@ public sealed partial class PathfindingSystem
 
         // We defer chunk updates because rebuilding a navmesh is hella costly
         // Still run even when paused.
-        var query = AllEntityQuery<GridPathfindingComponent>();
-
-        while (query.MoveNext(out var uid, out var comp))
+        // WOLFGATE(Performance) START: only the grids with something to rebuild, not every rock and ship on the server
+        // var query = AllEntityQuery<GridPathfindingComponent>();
+        // while (query.MoveNext(out var uid, out var comp))
+        foreach (var uid in WgDirtyGrids())
         {
+            if (!TryComp<GridPathfindingComponent>(uid, out var comp) || comp.DirtyChunks.Count == 0)
+            {
+                _wgDirtyGrids.Remove(uid);
+                continue;
+            }
+            // WOLFGATE END
+
             var pathfinding = new Entity<GridPathfindingComponent>(uid, comp);
             // TODO: Dump all this shit and just do it live it's probably fast enough.
             if (comp.DirtyChunks.Count == 0 ||
@@ -106,6 +115,11 @@ public sealed partial class PathfindingSystem
             {
                 continue;
             }
+
+            // WOLFGATE(Performance) START: a grid with no NPC aboard and no path asked for waits until it settles
+            if (WgPutsOff(uid, comp, curTime))
+                continue;
+            // WOLFGATE END
 
             var dirtyPortals = comp.DirtyPortals;
             dirtyPortals.Clear();
@@ -395,6 +409,7 @@ public sealed partial class PathfindingSystem
         var chunks = comp.DirtyChunks;
         // TODO: Change these args around.
         chunks.Add(GetOrigin(coordinates, gridUid));
+        _wgDirtyGrids.Add(gridUid); // WOLFGATE(Performance): UpdateGrid looks only at these
     }
 
     private void DirtyChunkArea(EntityUid gridUid, Box2 aabb)
@@ -419,6 +434,8 @@ public sealed partial class PathfindingSystem
 
             chunks.Add(sampledPoint);
         }
+
+        _wgDirtyGrids.Add(gridUid); // WOLFGATE(Performance): UpdateGrid looks only at these
     }
 
     private GridPathfindingChunk GetChunk(Vector2i origin, EntityUid uid, GridPathfindingComponent? component = null)
@@ -495,6 +512,7 @@ public sealed partial class PathfindingSystem
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
                 var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
+                var wgHazard = wgTiles != null ? WgChunkHazard(x, y) : WgHazardTile(grid, tilePos); // WOLFGATE(Numob): anchored hazards such as lava
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();
@@ -557,8 +575,10 @@ public sealed partial class PathfindingSystem
                         var collisionMask = 0x0;
                         var collisionLayer = 0x0;
                         var damage = 0f;
-                        // WOLFGATE(NpcCrew): whether only loose crates block this point
+                        // WOLFGATE(Numob): whether only loose crates block this point
                         var movable = (bool?) null;
+                        // WOLFGATE(NpcNav): whether everything solid at this point can be climbed
+                        var climbable = (bool?) null;
                         // WOLFGATE(NpcNav): door, access and climb flags belong to the points an entity covers, not every later point in the tile
                         flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
 
@@ -624,9 +644,16 @@ public sealed partial class PathfindingSystem
 
                             // If entity doesn't intersect this node (e.g. thindows) then ignore it.
                             if (!colliding)
+                            // WOLFGATE(NpcNav) START: one that adds no collision to what is already here may still bar the way over
+                            //     continue;
+                            {
+                                if (climbable == true && WgBarsClimb(ent, xform, fixtures, localPos))
+                                    climbable = false;
                                 continue;
+                            }
+                            // WOLFGATE END
 
-                            // WOLFGATE(NpcCrew): one solid thing that is not a loose crate rules out shoving
+                            // WOLFGATE(Numob): one solid thing that is not a loose crate rules out shoving
                             movable = (movable ?? true) && IsShovable(ent, xform);
 
                             if (_accessQuery.HasComponent(ent))
@@ -639,10 +666,19 @@ public sealed partial class PathfindingSystem
                                 flags |= PathfindingBreadcrumbFlag.Door;
                             }
 
-                            if (_climbableQuery.HasComponent(ent))
-                            {
-                                flags |= PathfindingBreadcrumbFlag.Climb;
-                            }
+                            // WOLFGATE(Numob) START: a blast door shut is no way through for anyone
+                            if (_doorQuery.TryGetComponent(ent, out var wgDoor) && !wgDoor.BumpOpen && !wgDoor.ClickOpen
+                                && !wgDoor.CanPry)
+                                flags |= PathfindingBreadcrumbFlag.Sealed;
+                            // WOLFGATE END
+
+                            // WOLFGATE(NpcNav) START: a window on a table, barbed wire or an autodoc is no way over
+                            // if (_climbableQuery.HasComponent(ent))
+                            // {
+                            //     flags |= PathfindingBreadcrumbFlag.Climb;
+                            // }
+                            climbable = (climbable ?? true) && _climbableQuery.HasComponent(ent) && !WgRefusesClimbers(ent);
+                            // WOLFGATE END
 
                             if (_destructibleQuery.TryGetComponent(ent, out var damageable))
                             {
@@ -658,14 +694,22 @@ public sealed partial class PathfindingSystem
                         }
                         */
 
-                        // WOLFGATE(NpcCrew) START: mark points held only by loose crates; flags carry over between points, this must not
+                        // WOLFGATE(NpcNav) START: set once everything solid here has been seen
+                        if (climbable == true)
+                            flags |= PathfindingBreadcrumbFlag.Climb;
+                        // WOLFGATE END
+
+                        // WOLFGATE(Numob) START: mark points held only by loose crates; flags carry over between points, this must not
                         var pointFlags = movable == true ? flags | PathfindingBreadcrumbFlag.Movable : flags;
                         // WOLFGATE END
+                        // WOLFGATE(Numob): a hazard tile keeps its flag on every point, for opt-in routes
+                        if (wgHazard)
+                            pointFlags |= PathfindingBreadcrumbFlag.Hazard;
 
                         var crumb = new PathfindingBreadcrumb()
                         {
                             Coordinates = new Vector2i(xOffset, yOffset),
-                            // WOLFGATE(NpcCrew): per-point flags
+                            // WOLFGATE(Numob): per-point flags
                             // Data = new PathfindingData(flags, collisionLayer, collisionMask, damage),
                             Data = new PathfindingData(pointFlags, collisionLayer, collisionMask, damage),
                         };

@@ -171,7 +171,7 @@ public sealed partial class WolfmedShutdownSystem : EntitySystem
             slot.StartingItem is not { } starting || slot.ContainerSlot is not { } container)
             return false;
 
-        var cell = Spawn(starting, Transform(body).Coordinates);
+        var cell = SpawnAttachedTo(starting, Transform(body).Coordinates);
         if (!_container.Insert(cell, container))
         {
             Del(cell);

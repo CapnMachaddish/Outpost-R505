@@ -80,6 +80,10 @@ public sealed partial class FireControlSystem
     private void WgUpdateCombatState(EntityUid uid, FireControlConsoleComponent console,
         FireControlConsoleBoundInterfaceState state)
     {
+        // The console's shutdown refreshes the UI; since v299 its settings may already be gone, and can't come back.
+        if (TerminatingOrDeleted(uid))
+            return;
+
         var settings = EnsureComp<WGCombatConsoleComponent>(uid);
         settings.NextTelemetry = _timing.CurTime + TimeSpan.FromSeconds(0.25);
         settings.NextRadarTelemetry = _timing.CurTime + TimeSpan.FromSeconds(1);

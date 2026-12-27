@@ -5,9 +5,7 @@
 - type: entity
   parent: BoxBaseSurvivalMono
   id: WGBoxSurvivalMoyo
-  name: abyssal survival kit
-  description: A survival box packed for a Moyo. Water for the membrane, deep-blue for the body, a plasma ration for the core, and the standard flare gun and tools.
-  suffix: Moyo
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: StorageFill
     contents:
@@ -38,8 +36,9 @@
       - SurvivalBox
       - SignalFlareLaunchable
       - SignalFlareLauncher
-  # The stock water tank overlay until the art project draws an abyssal one.
+  # The stock box with the kit's own abyss-wave label.
   - type: Sprite
     layers:
     - state: internals
-    - state: watertank
+    - sprite: _WG/Moyo/Objects/Storage/abyssal_kit.rsi
+      state: abyssal-wave

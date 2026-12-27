@@ -1,7 +1,7 @@
 - type: guideEntry
   id: Shipyard
   name: guide-entry-shipyard
-  text: "/ServerInfo/_NF/Guidebook/Shipyard.xml"
+  text: "/ServerInfo/_NF/Guidebook/Shipyard.md" # WOLFGATE(Guidebook): Markdown page
   priority: 6
   children:
   - ShipyardNFROperation
@@ -14,14 +14,14 @@
 - type: guideEntry
   id: ShipyardTakeaway
   name: guide-entry-shipyard-takeaway
-  text: "/ServerInfo/_Mono/Guidebook/Shipyard/Takeaway.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Shipyard/Takeaway.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: ShipyardMotleyAnne
   name: guide-entry-shipyard-motley-anne
-  text: "/ServerInfo/_Mono/Guidebook/Shipyard/MotleyAnne.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Shipyard/MotleyAnne.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: ShipyardNFROperation
   name: guide-entry-shipyard-nfr
-  text: "/ServerInfo/_Mono/Guidebook/Shipyard/NFRManual.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Shipyard/NFRManual.md" # WOLFGATE(Guidebook): Markdown page

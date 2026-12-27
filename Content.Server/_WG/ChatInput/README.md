@@ -21,6 +21,9 @@ spaces when the message is sent (`ChatUIController.WgFoldNewlines`).
 - **Shift+Enter.** `WGChatNewline` is Shift+Return, a larger combo than Return, and the engine drops the plain Return
   bindings when a larger combo matches unless it has `allowSubCombs`. It has it, so in any other text box (the ahelp,
   the feedback windows) Shift+Enter falls through to `TextNewline` and starts a new line as it always did.
+- **Tab.** For staff, Tab (or the channel cycle key) after an "@" completes an online player's username, and Ctrl+Tab
+  goes back through the names; anywhere else it cycles the channel as before (`WGChatInputEdit.EditKeyBindDown`, see
+  `StaffMentions`).
 - **Diagnostics.** An F1 report records the bindings on Enter and T in the order the engine tries them, marking rebound
   and held ones (`FeedbackUIController.KeyBindingOrder`).
 
@@ -35,10 +38,12 @@ Beside the input:
   in orange, and red past the limit (`WGChatRemaining`). "Show characters left" in Options makes it always or never;
 - the compose button opens the composer, `WGChatComposeWindow`. It is held down while a composer is open, and pressing it
   again closes the composer, which keeps its draft (`ChatInputBox.WgToggleComposer`);
+- the emoji button opens ColoTalk's emoji picker (`WGEmojiPicker`, NanoChat) and puts the pick in at the cursor. It
+  shows only while the message goes to LOOC or OOC, the game chat that takes emoji (`ChatInputBox.WgUpdateEmojiButton`);
 - the help button opens `WGChatHelpPopup`: the channel prefixes, radio keys, emphasis syntax and the input's keys;
 - the filter button has a tooltip.
 
-The compose, help and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
+The compose, emoji, help and filter buttons are one strip (`ChatInputBox.WgButtons`): no gaps, each its icon and a 5 px margin, drawn
 as pieces of one bar with only the ends rounded (`WgStripBox`). The row is lined up in `ChatInputBox.WgEvenRow`: the
 three take the size of the largest of them, and the channel selector and a one-line input take their height.
 Everything beside the input sits at the bottom of the row, so the buttons stay where they are while the input grows
@@ -52,7 +57,8 @@ A message that isn't sent stays where it was typed, and that box flashes red and
 - What the client can tell is caught before anything is sent: over the limit, nothing to send, a channel the body
   can't use, or OOC or LOOC switched off (`ChatUIController.WgCannotSend`).
 - The server tells the sender's client with `WGChatRefusedEvent` (`WGChatRefusalSystem`, `IChatManager.WgRefuse`) when
-  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), and a
+  it refuses: the count or size rate limit, a length limit, a body that can't speak or emote (muted, say), a message
+  with nothing left once its emoji or tags are taken out, and a
   subtle emote's own checks. The client remembers the last message it sent for three seconds
   (`ChatUIController.WgOnRefused`) and puts it back: into the chat box if that is still empty, or into a reopened
   composer set as it was. The event carries no text, so a refusal of something else within those seconds, such as a
@@ -65,6 +71,10 @@ Shift+Enter, as in the chat box) starts a new line and Ctrl+Enter sends. Closed 
 and channel apart from the chat box (`ChatUIController.WgComposerDraft`), and the next composer starts from it; nothing
 goes back into the chat box. With no draft of its own it takes the chat box's when it opens. Writing in it shows the
 typing indicator, as the chat box does.
+
+The editor in the window is `WGComposer`, a control that other windows can use: the text box, the emphasis buttons, an
+optional preview, the characters-left counter and Send. The window adds the channel and target lists, the notes under
+the text box and the typing indicator.
 
 - It picks its own channel from a list at the top right, starting on the chat box's. The list has the player's radio
   channels under Radio, in the channel selector's order, and a message sent on one goes out with its key
@@ -81,8 +91,10 @@ typing indicator, as the chat box does.
   has a frame in the AGS colour. Each AGS entry starts with a crossed-out sign and a ghost in the AGS colour
   (`WGCrossOutGlyph`), Subtle with its own icon, and each says on hover who sees it. The AGS key opens the composer on
   an AGS (`WGChatComposeWindow.PickAgs`).
-- Bold, Italic and Small buttons put the emphasis delimiters around the selection, take them off again, or start an
-  empty pair at the caret (`WGChatFormatEdit`, a pure helper with unit tests). They read the same spans the converter
+- One row of icon buttons (`WGFormatButton`) formats the text, each named in its tooltip. Bold, Italic and Small put the
+  emphasis delimiters around the selection, take them off again, or start an empty pair at the caret
+  (`WGChatFormatEdit`, a pure helper with unit tests). Color, Gradient and Effect are the `ChatFormatting` module's, and
+  the first two show the colors they last put on. They read the same spans the converter
   does (`WGChatEmphasis.Spans`), so the result always nests: a selection that cuts through an emphasised stretch takes
   all of it, the same emphasis inside a stretch is taken out of it, and one inside the selection is absorbed. They are
   off on channels that show the delimiters as typed.
@@ -129,14 +141,13 @@ Every chat channel, radio channel and the input's three buttons have a Font Awes
 where it is shown (`WGChatChannelIcons`): on the selector, beside each row of the channel list, and in the button strip.
 A radio channel names its own with `wgIcon` on its `radioChannel` prototype; one without falls back to a headset.
 
-The icons live in `Resources/Textures/_WG/ChatInput/Icons` as SVGs and 32 px PNGs drawn at 16 px with linear filtering,
-made by `Tools/_WG/ChatInput/gen_chat_icons.py` from the Font Awesome Free 6.7.2 package. To add one, add its name to the
-script's list and run it (its docstring has the steps).
+The icons are the rendered textures of the shared Font Awesome set in `Resources/Textures/_WG/FontAwesome/Solid` (see
+the FontAwesome module's README). To add one, add its name to the list in `Tools/_WG/FontAwesome/font_awesome.py` and
+render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192dpi.png`.
 
 ## Credits
 
-- Icons: [Font Awesome Free](https://fontawesome.com) 6.7.2 by Fonticons, Inc., CC BY 4.0 (the icons; the fonts are
-  SIL OFL 1.1 and aren't used). Licence text in `Resources/Textures/_WG/ChatInput/Icons/LICENSE-FontAwesome.txt`.
+- Icons: [Font Awesome Free](https://fontawesome.com) by Fonticons, Inc., CC BY 4.0, from the FontAwesome module.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -168,10 +179,13 @@ script's list and run it (its docstring has the steps).
 - [`Content.Client/_WG/ChatInput/ChatUIController.Radio.cs`](../../../Content.Client/_WG/ChatInput/ChatUIController.Radio.cs)
 - [`Content.Client/_WG/ChatInput/WGChatChannelIcons.cs`](../../../Content.Client/_WG/ChatInput/WGChatChannelIcons.cs)
 - [`Content.Client/_WG/ChatInput/WGChatComposeWindow.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.cs)
+- [`Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs)
 - [`Content.Client/_WG/ChatInput/WGChatHelpPopup.cs`](../../../Content.Client/_WG/ChatInput/WGChatHelpPopup.cs)
 - [`Content.Client/_WG/ChatInput/WGChatInputEdit.cs`](../../../Content.Client/_WG/ChatInput/WGChatInputEdit.cs)
 - [`Content.Client/_WG/ChatInput/WGChatPreview.cs`](../../../Content.Client/_WG/ChatInput/WGChatPreview.cs)
 - [`Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs`](../../../Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs)
+- [`Content.Client/_WG/ChatInput/WGComposer.cs`](../../../Content.Client/_WG/ChatInput/WGComposer.cs)
+- [`Content.Client/_WG/ChatInput/WGFormatButton.cs`](../../../Content.Client/_WG/ChatInput/WGFormatButton.cs)
 - [`Content.Client/_WG/ChatInput/WGIconOptionButton.cs`](../../../Content.Client/_WG/ChatInput/WGIconOptionButton.cs)
 - [`Content.Client/_WG/ChatInput/WGRemainingBar.cs`](../../../Content.Client/_WG/ChatInput/WGRemainingBar.cs)
 
@@ -191,162 +205,6 @@ script's list and run it (its docstring has the steps).
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/ChatInput/chat-input.ftl`](../../../Resources/Locale/en-US/_WG/ChatInput/chat-input.ftl)
-
-### Textures
-
-- [`Resources/Textures/_WG/ChatInput/Icons/anchor.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/anchor.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/anchor.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/anchor.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/anchor.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/anchor.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/attributions.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/attributions.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/bell-concierge.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/boxes-stacked.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/brain.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/brain.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/brain.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/brain.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/brain.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/brain.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/briefcase.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/briefcase.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/briefcase.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/briefcase.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/briefcase.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/briefcase.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/building-flag.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/building-flag.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/building-flag.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/building-flag.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/building-flag.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/building-flag.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/building.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/building.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/building.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/building.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/building.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/building.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/chess-king.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/chess-king.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/chess-king.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/chess-king.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/chess-king.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/chess-king.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/circle-question.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/circle-question.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/comment-dots.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/comment.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/comment.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/comment.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/comment.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/compass.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/compass.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/compass.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/compass.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/compass.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/compass.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/crown.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/crown.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/crown.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/crown.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/crown.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/crown.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/ear-listen.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/eye-low-vision.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/filter.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/filter.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/filter.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/filter.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/filter.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/filter.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/flask.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/flask.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/flask.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/flask.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/flask.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/flask.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/ghost.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/ghost.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/ghost.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/ghost.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/ghost.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/ghost.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/globe.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/globe.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/globe.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/globe.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/globe.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/globe.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/handcuffs.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/headset.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/headset.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/headset.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/headset.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/headset.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/headset.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/kit-medical.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/LICENSE-FontAwesome.txt`](../../../Resources/Textures/_WG/ChatInput/Icons/LICENSE-FontAwesome.txt)
-- [`Resources/Textures/_WG/ChatInput/Icons/mask.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/mask.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/mask.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/mask.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/mask.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/mask.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/masks-theater.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/microchip.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/microchip.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/microchip.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/microchip.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/microchip.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/microchip.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/microphone-lines.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/pen-to-square.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/people-group.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/people-group.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/people-group.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/people-group.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/people-group.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/people-group.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/person-military-rifle.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/phone.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/phone.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/phone.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/phone.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/phone.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/phone.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/radio.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/radio.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/radio.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/radio.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/radio.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/radio.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/robot.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/robot.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/robot.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/robot.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/robot.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/robot.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/satellite.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/satellite.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/shield-halved.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/shuttle-space.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/skull-crossbones.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/staff-snake.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/star.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/star.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/star.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/star.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/star.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/star.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/street-view.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/street-view.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/sun.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/sun.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/sun.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/sun.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/sun.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/sun.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/terminal.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/terminal.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/terminal.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/terminal.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/terminal.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/terminal.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/tower-broadcast.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/user-secret.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/user-secret.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/user-secret.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/user-secret.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/user-secret.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/user-secret.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/walkie-talkie.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/wand-magic-sparkles.svg.192dpi.png.yml)
-- [`Resources/Textures/_WG/ChatInput/Icons/worm.svg`](../../../Resources/Textures/_WG/ChatInput/Icons/worm.svg)
-- [`Resources/Textures/_WG/ChatInput/Icons/worm.svg.192dpi.png`](../../../Resources/Textures/_WG/ChatInput/Icons/worm.svg.192dpi.png)
-- [`Resources/Textures/_WG/ChatInput/Icons/worm.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/ChatInput/Icons/worm.svg.192dpi.png.yml)
-
-### Tools
-
-- [`Tools/_WG/ChatInput/gen_chat_icons.py`](../../../Tools/_WG/ChatInput/gen_chat_icons.py)
 
 ## Non-modular edits
 
@@ -381,6 +239,7 @@ script's list and run it (its docstring has the steps).
   - a ghost's Local key opens dead chat
   - was input.Text.Length
   - Escape keeps the draft unless the player asked for it cleared
+  - this comes a frame late, after the compose window has said it is focused
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../Chat/Managers/ChatManager.cs): the sender's client puts the text back
 - [`Content.Server/Chat/Managers/ChatManager.RateLimit.cs`](../../Chat/Managers/ChatManager.RateLimit.cs): the sender's client is told, so it puts the text back
 - [`Content.Server/Chat/Managers/IChatManager.cs`](../../Chat/Managers/IChatManager.cs): tells the sender's client its message was refused

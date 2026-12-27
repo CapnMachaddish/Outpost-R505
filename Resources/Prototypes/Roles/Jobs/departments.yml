@@ -155,6 +155,7 @@
   roles:
   - Borg
   - StationAi
+  - WGShipAi # WOLFGATE(ShipAi): a department ban covers the ship AI job
   editorHidden: true # Frontier
   primary: false # Frontier
 

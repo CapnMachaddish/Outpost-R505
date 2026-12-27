@@ -764,13 +764,13 @@
   - !type:TileNotBlocked {}
 
 - type: construction
-  name: "pool table"
+  name: "billiards table"
   id: DecorBuildCoyoteTableSnooker
   graph: DecorBuildCoyoteTableSnooker
   startNode: start
   targetNode: built
   category: construction-category-furniture
-  description: "A cloth surfaced pool table for that bar themed aesthetic! Bring over the brews! Bring a cue to play."
+  description: "A cloth surfaced billiards table for that bar themed aesthetic! Bring over the brews! Bring a cue to play."
   icon:
     sprite: _WG/DecorImport/Structures/Furniture/Tables/games.rsi
     state: nv_pooltable

@@ -29,20 +29,20 @@ public sealed class WGFeedbackBatch1205XenoVisionTest
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<XenoComponent>(out _, factory))
+                    if (proto.Abstract || !proto.TryComp<XenoComponent>(out _, factory))
                         continue;
 
                     xenos++;
-                    Assert.That(proto.TryGetComponent<WGXenoVisionComponent>(out _, factory), Is.True,
+                    Assert.That(proto.TryComp<WGXenoVisionComponent>(out _, factory), Is.True,
                         $"{proto.ID} is a xeno without xeno vision.");
-                    Assert.That(proto.TryGetComponent<NightVisionComponent>(out _, factory), Is.True,
+                    Assert.That(proto.TryComp<NightVisionComponent>(out _, factory), Is.True,
                         $"{proto.ID} is a xeno without the night vision its xeno vision runs on.");
                 }
 
                 Assert.That(xenos, Is.GreaterThan(0), "no xeno prototypes found.");
 
                 var human = server.ProtoMan.Index<EntityPrototype>("MobHuman");
-                Assert.That(human.TryGetComponent<WGXenoVisionComponent>(out _, factory), Is.False,
+                Assert.That(human.TryComp<WGXenoVisionComponent>(out _, factory), Is.False,
                     "humans see through walls like xenos.");
             });
         });

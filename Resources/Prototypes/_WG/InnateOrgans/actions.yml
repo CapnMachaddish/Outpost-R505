@@ -1,0 +1,105 @@
+- type: entity
+  id: WGActionReadyStrike
+  name: Ready venom
+  description: Your next unarmed hit within 5 seconds injects venom. People nearby will notice.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 6
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: venom
+    event: !type:WGReadyStrikeActionEvent {}
+
+- type: entity
+  id: WGActionFillContainer
+  name: Fill container
+  description: Empty your gland into the container in your hand.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: fill
+    event: !type:WGFillContainerActionEvent {}
+
+- type: entity
+  id: WGActionEcho
+  name: Echolocate
+  description: Click your tongue to hear every creature within 9 tiles, even through walls or in the dark. Others hear the click. It needs air to carry.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 8
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: echo
+    event: !type:WGEchoActionEvent {}
+
+- type: entity
+  id: WGActionSonarClick
+  name: Click
+  description: Click once and hear the shape of what is within 14 tiles and in the open. Others hear it too. It needs air to carry.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1.5
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: click
+    event: !type:WGEchoActionEvent {}
+
+- type: entity
+  id: WGActionSteadyClicks
+  name: Steady clicks
+  description: Click softly every 4 seconds, until you stop it. Only someone within 3 tiles hears it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: steady
+    iconOn:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: steady_on
+    event: !type:WGSteadyClicksActionEvent {}
+
+- type: entity
+  id: WGActionToggleGlow
+  name: Toggle glow
+  description: Dim your glow, or let it shine again. It won't dim while you're hurt.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: glow
+    event: !type:WGToggleGlowActionEvent {}
+
+- type: entity
+  id: WGActionWebUp
+  name: Web up
+  description: Tie someone up in silk. They have to be strapped to a bed, or lying next to a wall. Takes 6 seconds and a lot of food.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 2
+    range: 1.5
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    whitelist:
+      components:
+      - MobState
+    icon:
+      sprite: _WG/InnateOrgans/organ_actions.rsi
+      state: web
+    event: !type:WGWebUpActionEvent {}

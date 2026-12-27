@@ -159,13 +159,13 @@ public sealed partial class WGCrewTest
                 SEntMan.DeleteEntity(restricted);
                 SEntMan.DeleteEntity(normal);
                 Assert.That(work.Advance(deck, "restricted-repair", WGCrewObjectiveKind.Repair, default), Is.EqualTo("working"));
-                Assert.That(work.Destination(crew, out var destination), Is.True);
+                Assert.That(work.Goal(crew, out var destination), Is.True);
                 Assert.That(destination, Is.EqualTo(normalPosition), "Skip the unsupported snapshot entry before assigning work.");
             });
             await WaitUntil(() =>
             {
-                work.Perform(crew);
-                return !work.Destination(crew, out _);
+                WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
+                return !work.Goal(crew, out _);
             }, 900, () => "The supported wall should rebuild through the ordinary SRD do-after.");
             await Server.WaitAssertion(() =>
             {
@@ -201,10 +201,10 @@ public sealed partial class WGCrewTest
             if (gridRestricted)
                 SEntMan.EnsureComponent<ShipRepairRestrictComponent>(deck).ToolWhitelist = new EntityWhitelist { Components = ["Actor"] };
             else
-                SEntMan.GetComponent<ShipRepairToolComponent>(crew).EnableEntityRepair = false;
+                SEntMan.GetComponent<ShipRepairToolComponent>(CarriedSrd(SEntMan, crew)).EnableEntityRepair = false;
             var work = Server.System<WGCrewWorkSystem>();
             Assert.That(work.Advance(deck, "repair-modes", WGCrewObjectiveKind.Repair, default), Is.EqualTo("complete"));
-            Assert.That(work.Destination(crew, out _), Is.False, "Do not queue an SRD interaction the normal tool will reject.");
+            Assert.That(work.Goal(crew, out _), Is.False, "Do not queue an SRD interaction the normal tool will reject.");
         });
     }
 }

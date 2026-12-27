@@ -2,6 +2,8 @@ using System.IO;
 using System.Numerics;
 using System.Text;
 using Content.Client._WG.EventStaff;
+using Content.Client._WG.MentorHelp;
+using Content.Client._WG.Reconnect;
 using Content.Client.UserInterface.Systems.Bwoink;
 using Content.Shared._WG.AHelpTickets;
 using Content.Shared._WG.EventStaff;
@@ -19,10 +21,11 @@ namespace Content.Client._WG.AHelpTickets;
 /// happened, Submit. Once a ticket is filed, or staff write first, it turns into the conversation as message bubbles,
 /// with the ticket's number and state on top and an export to a text file.
 /// </summary>
-public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
+public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IFileDialogManager _fileDialog = default!;
+    [Dependency] private ReconnectManager _reconnect = default!;
 
     private readonly NetUserId _owner;
 
@@ -61,6 +64,9 @@ public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
 
     /// <summary>The kind of issue the player picked on the form.</summary>
     public AHelpCategory Category => _category?.Category ?? AHelpCategory.Player;
+
+    /// <summary>The topic picker, so Mentor Help can take a how-to question.</summary>
+    public AHelpCategorySelector? CategorySelector => _category;
 
     public event Action? OnClose;
     public event Action? OnOpen;
@@ -148,6 +154,7 @@ public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
         _window.OnOpen += () => OnOpen?.Invoke();
 
         var layout = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        layout.AddChild(new MentorHelpAHelpHeader());
         layout.AddChild(new AHelpTicketStatusLabel());
 
         _relayLabel = new RichTextLabel { Visible = _relayActive };
@@ -162,7 +169,10 @@ public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
         layout.AddChild(_chatView = BuildChat());
         _window.Contents.AddChild(layout);
 
-        _chat?.SetSeen(_tickets.OwnStatus?.StaffSeen ?? false);
+        _firstMessage!.TextRope = new Rope.Leaf(_reconnect.AHelpDraft.Form);
+        _chat!.Input.Text = _reconnect.AHelpDraft.Line;
+
+        _chat.SetSeen(_tickets.OwnStatus?.StaffSeen ?? false);
         ShowView();
     }
 
@@ -245,6 +255,15 @@ public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
         if (text.Length == 0)
             return;
 
+        // A how-to question goes to Mentor Help, which resets the topic once it has sent it; the form stays either way.
+        if (_category is { HowTo: true })
+        {
+            SendMessageAction?.Invoke(_owner, text, true, false);
+            if (!_category.HowTo)
+                _firstMessage.TextRope = new Rope.Leaf(string.Empty);
+            return;
+        }
+
         SendMessageAction?.Invoke(_owner, text, true, false);
         _firstMessage.TextRope = new Rope.Leaf(string.Empty);
         _talking = true;
@@ -326,6 +345,9 @@ public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
     {
         if (_tickets != null)
             _tickets.OwnStatusChanged -= OnStatus;
+
+        if (_firstMessage != null && _chat != null)
+            _reconnect.AHelpDraft = (Rope.Collapse(_firstMessage.TextRope), _chat.Input.Text);
 
         _window?.Dispose();
         _window = null;

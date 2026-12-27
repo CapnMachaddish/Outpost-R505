@@ -38,7 +38,7 @@ public sealed class WGAtmosBreachTest
         var miner = EntityUid.Invalid;
         server.CfgMan.SetCVar(WGAtmosBreachCVars.LoopSeconds, 10f);
 
-        await server.WaitPost(() => miner = entMan.SpawnEntity("GasMinerNitrogen", At(grid, new Vector2i(2, 3))));
+        await server.WaitPost(() => miner = entMan.SpawnAttachedTo("GasMinerNitrogen", At(grid, new Vector2i(2, 3))));
         await pair.RunSeconds(5);
         await server.WaitAssertion(() => Assert.That(entMan.HasComponent<WGBreachShutoffComponent>(miner), Is.False,
             "The miner was shut off before the room had vented long enough."));
@@ -49,7 +49,7 @@ public sealed class WGAtmosBreachTest
             Assert.That(entMan.HasComponent<WGBreachShutoffComponent>(miner), Is.True, "The miner feeding the hole wasn't shut off.");
             Assert.That(entMan.GetComponent<AtmosDeviceComponent>(miner).JoinedGrid, Is.Null, "The miner is still in the atmos loop.");
             Assert.That(Markers(entMan, grid), Is.Empty.Or.All.EqualTo(new Vector2(Hole.X + 0.5f, Hole.Y + 0.5f)), "A marker is away from the hole.");
-            entMan.SpawnEntity("WallSolid", At(grid, Hole));
+            entMan.SpawnAttachedTo("WallSolid", At(grid, Hole));
         });
 
         await pair.RunSeconds(20);
@@ -133,7 +133,7 @@ public sealed class WGAtmosBreachTest
         var vent = EntityUid.Invalid;
         server.CfgMan.SetCVar(WGAtmosBreachCVars.LoopSeconds, 4f);
 
-        await server.WaitPost(() => vent = entMan.SpawnEntity("GasPassiveVent", At(grid, Hole)));
+        await server.WaitPost(() => vent = entMan.SpawnAttachedTo("GasPassiveVent", At(grid, Hole)));
         var quieted = false;
         for (var i = 0; i < 5; i++)
         {
@@ -179,7 +179,7 @@ public sealed class WGAtmosBreachTest
             foreach (var (index, _) in tiles)
             {
                 if ((index.X is 0 or Edge || index.Y is 0 or Edge) && index != Hole)
-                    entMan.SpawnEntity("WallSolid", At(map.Grid, index));
+                    entMan.SpawnAttachedTo("WallSolid", At(map.Grid, index));
             }
 
             entMan.EnsureComponent<GridAtmosphereComponent>(map.Grid);

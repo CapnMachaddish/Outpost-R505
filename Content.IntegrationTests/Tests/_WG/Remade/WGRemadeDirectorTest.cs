@@ -9,17 +9,22 @@ using Content.Server._WG.Remade.Monolith;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Pathfinding;
+using Content.Server.Temperature.Components;
 using Content.Shared._WG.Remade;
+using Content.Shared.Atmos.Components;
 using Content.Shared.CCVar;
+using Content.Shared.Damage;
 using Content.Shared.DragDrop;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Tiles;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Remade;
@@ -54,7 +59,7 @@ public sealed class WGRemadeDirectorTest
     /// </summary>
     internal static EntityUid SpawnCrewman(TestPair pair, EntityCoordinates coordinates)
     {
-        var crewman = pair.Server.EntMan.SpawnEntity("MobCarp", coordinates);
+        var crewman = pair.Server.EntMan.SpawnAttachedTo("MobCarp", coordinates);
         pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, crewman);
         return crewman;
     }
@@ -100,6 +105,29 @@ public sealed class WGRemadeDirectorTest
         return text.ToString();
     }
 
+    /// <summary>How the crewman is, for a failure message: with them dead nothing comes, and the damage says what killed them.</summary>
+    private static string DescribeCrewman(TestPair pair, EntityUid crewman)
+    {
+        var entMan = pair.Server.EntMan;
+        if (entMan.Deleted(crewman))
+            return "crewman deleted";
+
+        var transforms = entMan.System<SharedTransformSystem>();
+        var here = transforms.GetMapCoordinates(crewman);
+        var damage = entMan.GetComponent<DamageableComponent>(crewman).Damage.DamageDict
+            .Where(entry => entry.Value > 0)
+            .Select(entry => $"{entry.Key} {entry.Value}");
+        var others = entMan.AllEntities<MobStateComponent>()
+            .Where(mob => mob.Owner != crewman && transforms.GetMapCoordinates(mob.Owner).MapId == here.MapId)
+            .Select(mob => $"{entMan.ToPrettyString(mob.Owner)} at {transforms.GetMapCoordinates(mob.Owner).Position}");
+        return $"crewman {entMan.GetComponent<MobStateComponent>(crewman).CurrentState} at {here.Position}, "
+            + $"damage [{string.Join(", ", damage)}], "
+            + $"{entMan.GetComponentOrNull<TemperatureComponent>(crewman)?.CurrentTemperature:F0} K, "
+            + $"mass {entMan.GetComponentOrNull<PhysicsComponent>(crewman)?.FixturesMass:F1}, "
+            + $"on fire {entMan.GetComponentOrNull<FlammableComponent>(crewman)?.OnFire}, "
+            + $"other mobs [{string.Join(", ", others)}]";
+    }
+
     internal static async Task RunUntil(TestPair pair, Func<bool> done, int seconds)
     {
         var ticks = seconds * 60 / 15;
@@ -124,18 +152,19 @@ public sealed class WGRemadeDirectorTest
         var entMan = server.EntMan;
         var timing = server.ResolveDependency<IGameTiming>();
         EntityUid scion = default;
+        EntityUid crewman = default;
 
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
-            SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            crewman = SpawnCrewman(pair, At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             var hold = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
             hold.FirstQuietMin = 12f;
             hold.FirstQuietMax = 12f;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
-            entMan.SpawnEntity("GasVentPump", At(map, 20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
         });
 
         var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
@@ -149,7 +178,7 @@ public sealed class WGRemadeDirectorTest
         await RunUntil(pair, () => director.Horde.Count > 0, 15);
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Has.Count.EqualTo(1), "the sighting was more than one Remade.");
+            Assert.That(director.Horde, Has.Count.EqualTo(1), $"the sighting wasn't exactly one Remade: {DescribeCrewman(pair, crewman)}.");
             var behaviour = entMan.GetComponent<WGRemadeBehaviourComponent>(director.Horde.First());
             Assert.That(behaviour.Sighting || behaviour.Mode is WGRemadeMode.Retreat or WGRemadeMode.Hidden, Is.True, "the sighting came to fight.");
             Assert.That(timing.CurTime, Is.LessThan(director.FirstWaveAt), "the sighting came after the quiet spell.");
@@ -174,11 +203,11 @@ public sealed class WGRemadeDirectorTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
             // Too far off for the crewman to see, and it lets the wave come in.
-            entMan.SpawnEntity("GasVentPump", At(map, 20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
         });
 
         await pair.RunSeconds(2f);
@@ -208,7 +237,7 @@ public sealed class WGRemadeDirectorTest
         float Nearest() => director.Horde.Min(remade => (transforms.GetWorldPosition(remade) - transforms.GetWorldPosition(crewman)).Length());
         await server.WaitAssertion(() =>
         {
-            Assert.That(director.Horde, Is.Not.Empty, "no wave came.");
+            Assert.That(director.Horde, Is.Not.Empty, $"no wave came: {entMan.System<WGRemadeDirectorSystem>().DescribeWave(scion)}; {DescribeCrewman(pair, crewman)}.");
             Assert.That(director.Horde.Select(remade => entMan.GetComponent<MetaDataComponent>(remade).EntityPrototype?.ID), Is.EqualTo(new[] { WaveMob }));
             startDistance = Nearest();
             Assert.That(startDistance, Is.GreaterThan(14f), "the wave came in where the crewman could see it.");
@@ -226,6 +255,61 @@ public sealed class WGRemadeDirectorTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// With no way in out of the crew's sight the Director looks again and sends its wave once there is one. The try
+    /// used to count as a finished wave, and the crewman was left alone for minutes after it.
+    /// </summary>
+    [Test]
+    public async Task AWaveWaitsForAWayIn()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var directors = entMan.System<WGRemadeDirectorSystem>();
+        EntityUid scion = default;
+        EntityUid crewman = default;
+
+        await server.WaitPost(() =>
+        {
+            LayDeck(pair, map);
+            crewman = SpawnCrewman(pair, At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
+            entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
+            entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
+        });
+        // Now and then the carp died in the vacuum before the wave, and nothing comes for a dead one.
+        await server.WaitPost(() => entMan.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(pair.Player!.AttachedEntity!.Value));
+        await pair.RunSeconds(2f);
+
+        var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
+        await server.WaitPost(() =>
+        {
+            director.Phase = WGRemadeDirectorPhase.Stalk;
+            director.PhaseEnd = server.ResolveDependency<IGameTiming>().CurTime;
+        });
+        await pair.RunSeconds(3f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<MobStateComponent>(crewman).CurrentState, Is.EqualTo(MobState.Alive),
+                $"the crewman died before there was a way in: {DescribeCrewman(pair, crewman)}.");
+            Assert.That(director.NoWaySince, Is.Not.Null, $"it didn't try for a wave: {directors.DescribeWave(scion)}.");
+            Assert.That(director.Phase, Is.EqualTo(WGRemadeDirectorPhase.Stalk), $"it gave the wave up: {directors.DescribeWave(scion)}.");
+            Assert.That(director.Horde, Is.Empty, "a Remade came in where the crewman could see it.");
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
+            directors.ForgetVents();
+        });
+
+        await RunUntil(pair, () => director.Horde.Count > 0, 10);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(director.Horde, Is.Not.Empty, $"no wave came once there was a way in: {directors.DescribeWave(scion)}; {DescribeCrewman(pair, crewman)}.");
+            Assert.That(director.NoWaySince, Is.Null);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task TheDirectorSleepsWithNoCrewNear()
     {
@@ -237,7 +321,7 @@ public sealed class WGRemadeDirectorTest
 
         await server.WaitPost(() =>
         {
-            scion = entMan.SpawnEntity("WGMonolithScion", map.GridCoords);
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", map.GridCoords);
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 60f;
         });
@@ -266,11 +350,11 @@ public sealed class WGRemadeDirectorTest
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
-            corpse = entMan.SpawnEntity("MobHuman", At(map, 4, 0));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 4, 0));
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
             // NPCs sleep with no living player near, and this one is too far off to draw the Infector.
             SpawnCrewman(pair, At(map, -20, -20));
-            entMan.SpawnEntity("WGRemadeInfector", At(map, 0, 0));
+            entMan.SpawnAttachedTo("WGRemadeInfector", At(map, 0, 0));
         });
 
         await RunUntil(pair, () => entMan.HasComponent<WGRemadeConvertingComponent>(corpse), 30);
@@ -300,10 +384,10 @@ public sealed class WGRemadeDirectorTest
 
         await server.WaitPost(() =>
         {
-            var scion = entMan.SpawnEntity("WGMonolithScion", map.GridCoords);
+            var scion = entMan.SpawnAttachedTo("WGMonolithScion", map.GridCoords);
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
-            corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
         });
 
@@ -336,13 +420,13 @@ public sealed class WGRemadeDirectorTest
         {
             // Apart, or the bodies push off each other and that breaks the do-after.
             LayDeck(pair, map);
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 0, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 30f;
-            var tap = entMan.SpawnEntity("WGMonolithTap", At(map, 2, 0));
-            var user = entMan.SpawnEntity("MobHuman", At(map, 2, 2));
-            corpse = entMan.SpawnEntity("MobHuman", At(map, 2, 1));
-            suit = entMan.SpawnEntity("ClothingOuterBioGeneral", At(map, 4, 4));
+            var tap = entMan.SpawnAttachedTo("WGMonolithTap", At(map, 2, 0));
+            var user = entMan.SpawnAttachedTo("MobHuman", At(map, 2, 2));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 2, 1));
+            suit = entMan.SpawnAttachedTo("ClothingOuterBioGeneral", At(map, 4, 4));
             Assert.That(entMan.System<InventorySystem>().TryEquip(corpse, suit, "outerClothing", force: true));
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
 
@@ -376,7 +460,7 @@ public sealed class WGRemadeDirectorTest
             // A small deck, so a Growth Monolith's share of it is quick to fill.
             CorruptionTest.LayDeck(pair, map, 8);
             limit = WGCorruptionSystem.Limit(WGMonolithStage.Growth, entMan.System<WGCorruptionSystem>().HullTiles(map.Grid.Owner));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 0, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 0, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
@@ -405,7 +489,7 @@ public sealed class WGRemadeDirectorTest
         await server.WaitPost(() =>
         {
             entMan.EnsureComponent<Content.Server._WG.Remade.Corruption.WGRemadeSanctuaryComponent>(map.Grid.Owner);
-            scion = entMan.SpawnEntity("WGMonolithScion", map.GridCoords);
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", map.GridCoords);
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             var monolith = entMan.GetComponent<WGMonolithComponent>(scion);
             monolith.Resonance = 40f;

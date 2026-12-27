@@ -3,15 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using Content.Server._WG.EmoteVoices;
+using Content.Server._WG.Voice;
 using Content.Server.Chat.Systems;
 using Content.Server.Database;
 using Content.Server.Polymorph.Systems;
 using Content.Shared._WG.EmoteVoices;
+using Content.Shared._WG.Voice;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Cloning;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
+using Content.Shared.Speech;
 using Content.Shared.Speech.Components;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +42,7 @@ public sealed class EmoteVoiceTest
     private const string ClassicScream = "WGScreamClassic";
     private const string ClownLaugh = "WGLaughClown";
     private const string SilentScream = "WGScreamNone";
+    private const string BirdTrill = "WGExtraTrillBird";
     private const string MaleHuman = "MaleHuman";
     private const string FemaleHuman = "FemaleHuman";
 
@@ -60,8 +64,14 @@ public sealed class EmoteVoiceTest
             {
                 foreach (var voice in proto.EnumeratePrototypes<EmoteVoicePrototype>())
                 {
-                    Assert.That(voice.Emote == EmoteVoiceRules.Scream || voice.Emote == EmoteVoiceRules.Laugh,
-                        $"{voice.ID} is for {voice.Emote}, which the creator has no picker for.");
+                    Assert.That(proto.HasIndex(voice.Emote), $"{voice.ID} is for {voice.Emote}, which does not exist.");
+                    if (EmoteVoiceRules.IsExtra(voice))
+                    {
+                        var emote = proto.Index(voice.Emote);
+                        Assert.That(emote.Category.HasFlag(EmoteCategory.Vocal), $"{voice.ID} is for an emote no voice plays.");
+                        Assert.That(emote.ChatTriggers, Is.Not.Empty, $"{voice.ID} is for an emote the menu leaves out.");
+                    }
+
                     Assert.That(loc.HasString(voice.Name), $"{voice.ID} has no string for its name {voice.Name}.");
 
                     var sounds = Sounds(voice).ToList();
@@ -145,7 +155,7 @@ public sealed class EmoteVoiceTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(mob, voiced);
         });
 
@@ -208,11 +218,11 @@ public sealed class EmoteVoiceTest
         EntityUid? child = null;
         await server.WaitPost(() =>
         {
-            source = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            source = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(source, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithScreamVoice(ClassicScream));
 
             // CloningSystem's order: spawn the species prototype, copy the appearance, raise CloningEvent on the source.
-            clone = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            clone = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.CloneAppearance(source, clone);
             var ev = new CloningEvent(source, clone);
             entMan.EventBus.RaiseLocalEvent(source, ref ev);
@@ -231,6 +241,107 @@ public sealed class EmoteVoiceTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Extra emotes can be used and heard, the pitch covers every vocal emote, and both go with the next profile.</summary>
+    [Test]
+    public async Task ExtraEmotesAndPitchTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var proto = server.ProtoMan;
+        var map = await pair.CreateTestMap();
+        var humanoid = entMan.System<SharedHumanoidAppearanceSystem>();
+        var plain = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithSex(Sex.Male);
+        var trill = proto.Index<EmoteVoicePrototype>(BirdTrill);
+        const float pitch = 1.2f;
+
+        await server.WaitAssertion(() =>
+        {
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            humanoid.LoadProfile(mob, plain);
+            var speech = entMan.GetComponent<SpeechComponent>(mob);
+            var own = speech.AllowedEmotes.ToList();
+            Assert.That(own, Does.Not.Contain(trill.Emote));
+
+            humanoid.LoadProfile(mob, plain.WithExtraEmotes(new ProtoId<EmoteVoicePrototype>[] { BirdTrill }).WithEmotePitch(pitch));
+            var sounds = entMan.GetComponent<VocalComponent>(mob).EmoteSounds!;
+            var male = proto.Index<EmoteSoundsPrototype>(MaleHuman);
+            Assert.Multiple(() =>
+            {
+                Assert.That(speech.AllowedEmotes, Does.Contain(trill.Emote));
+                Assert.That(Describe(sounds.Sounds["Trill"]), Is.EqualTo(Describe(trill.Sound!)));
+                Assert.That(sounds.Sounds["Trill"].Params.Pitch, Is.EqualTo(trill.Params.Pitch * pitch).Within(0.001f));
+                Assert.That(sounds.Sounds["Cough"].Params.Pitch, Is.EqualTo(male.GeneralParams!.Value.Pitch * pitch).Within(0.001f));
+
+                // Machine and body noises come from sets of their own.
+                var machine = proto.Index<EmoteSoundsPrototype>("UnisexSilicon");
+                var beep = machine.GeneralParams ?? machine.Sounds["Beep"].Params;
+                Assert.That(entMan.System<EmoteVoiceSystem>().AtPitch(mob, machine, "Beep").Pitch,
+                    Is.EqualTo(beep.Pitch * pitch).Within(0.001f));
+            });
+
+            humanoid.LoadProfile(mob, plain);
+            Assert.Multiple(() =>
+            {
+                Assert.That(speech.AllowedEmotes, Is.EqualTo(own), "The extra emote stayed with a profile that has none.");
+                Assert.That(entMan.GetComponent<VocalComponent>(mob).EmoteSounds, Is.SameAs(male));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>What a modified client can send comes back as a few known extras and a pitch inside the slider.</summary>
+    [Test]
+    public async Task ExtraEmoteValidationTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var proto = server.ProtoMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var extras = EmoteVoiceRules.SanitizeExtras(new ProtoId<EmoteVoicePrototype>[]
+            {
+                default, "WGNoSuchVoice", ClassicScream, BirdTrill, "WGExtraTrillCat", "WGExtraPurr", "WGExtraChirp", "WGExtraMeow",
+            }, proto);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(extras.Select(e => e.Id), Is.EqualTo(new[] { BirdTrill, "WGExtraPurr", "WGExtraChirp" }));
+                Assert.That(EmoteVoiceRules.SanitizeExtras(null, proto), Is.Empty);
+                Assert.That(EmoteVoiceRules.SanitizePitch(50f), Is.EqualTo(EmoteVoiceRules.MaxPitch));
+                Assert.That(EmoteVoiceRules.SanitizePitch(-1f), Is.EqualTo(EmoteVoiceRules.MinPitch));
+                Assert.That(EmoteVoiceRules.SanitizePitch(float.NaN), Is.EqualTo(EmoteVoiceRules.DefaultPitch));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The voice settings' JSON keeps the voice, and one saved before the extras reads as none.</summary>
+    [Test]
+    public void ExtraEmoteStorageTest()
+    {
+        var voice = SpeechVoiceJson.ToStored(new SpeechVoice { Pitch = 1.5f });
+        var extras = new ProtoId<EmoteVoicePrototype>[] { BirdTrill };
+        var stored = EmoteVoiceJson.AddTo(voice, extras, 1.2f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(EmoteVoiceJson.AddTo(voice, Array.Empty<ProtoId<EmoteVoicePrototype>>(), EmoteVoiceRules.DefaultPitch), Is.EqualTo(voice));
+            Assert.That(SpeechVoiceJson.FromStored(stored).Pitch, Is.EqualTo(1.5f).Within(0.001f));
+            Assert.That(EmoteVoiceJson.ExtrasFromStored(stored), Is.EqualTo(extras));
+            Assert.That(EmoteVoiceJson.PitchFromStored(stored), Is.EqualTo(1.2f).Within(0.001f));
+
+            foreach (var old in new[] { null, string.Empty, voice, "not json", "[]" })
+            {
+                Assert.That(EmoteVoiceJson.ExtrasFromStored(old), Is.Empty);
+                Assert.That(EmoteVoiceJson.PitchFromStored(old), Is.EqualTo(EmoteVoiceRules.DefaultPitch));
+            }
+        });
     }
 
     /// <summary>EnsureValid drops unknown voices and voices for the other emote, and the preview ignores the latter.</summary>
@@ -291,7 +402,9 @@ public sealed class EmoteVoiceTest
         var user = new NetUserId(Guid.NewGuid());
         var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
             .WithScreamVoice(ClassicScream)
-            .WithLaughVoice(ClownLaugh);
+            .WithLaughVoice(ClownLaugh)
+            .WithExtraEmotes(new ProtoId<EmoteVoicePrototype>[] { BirdTrill })
+            .WithEmotePitch(1.2f);
         await db.InitPrefsAsync(user, profile);
         var plain = HumanoidCharacterProfile.DefaultWithSpecies("Human");
         await db.SaveCharacterSlotAsync(user, plain, 1);
@@ -303,6 +416,10 @@ public sealed class EmoteVoiceTest
         {
             Assert.That(loaded.ScreamVoice?.Id, Is.EqualTo(ClassicScream));
             Assert.That(loaded.LaughVoice?.Id, Is.EqualTo(ClownLaugh));
+            Assert.That(loaded.ExtraEmotes.Select(e => e.Id), Is.EqualTo(new[] { BirdTrill }));
+            Assert.That(loaded.EmotePitch, Is.EqualTo(1.2f).Within(0.001f));
+            Assert.That(loadedPlain.ExtraEmotes, Is.Empty);
+            Assert.That(loadedPlain.EmotePitch, Is.EqualTo(EmoteVoiceRules.DefaultPitch));
             Assert.That(loadedPlain.ScreamVoice, Is.Null);
             Assert.That(loadedPlain.LaughVoice, Is.Null);
         });

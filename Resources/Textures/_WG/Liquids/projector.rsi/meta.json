@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "copyright": "Original pixel art created for Wolfgate.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "industrial"
+    },
+    {
+      "name": "industrial-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "industrial-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "military"
+    },
+    {
+      "name": "military-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "military-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "fill-1"
+    },
+    {
+      "name": "fill-2"
+    },
+    {
+      "name": "fill-3"
+    },
+    {
+      "name": "fill-4"
+    }
+  ]
+}

@@ -22,8 +22,8 @@ public sealed class WGNpcDownedShootingTest
         {
             var entMan = server.EntMan;
             var combat = entMan.System<NPCCombatSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(mob, gun, checkActionBlocker: false), Is.True);
 
             Assert.That(combat.CanNpcShoot(mob), Is.True, "a healthy NPC cannot shoot");

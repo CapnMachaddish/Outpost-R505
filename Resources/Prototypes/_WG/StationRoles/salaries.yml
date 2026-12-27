@@ -1,5 +1,6 @@
 # Hourly wages of station roles. The ID is the job's ID. Jobs left out earn nothing: free agents with no assigned
-# work (Contractor, TsfCivilian, WGAsfColonist, Fugitive, Godfather) and borgs, which have no bank.
+# work (Contractor, Mercenary, TsfCivilian, PdvCivilian, WGAsfColonist, Borg) and the Viper Group's cyborg (WGViperBorg).
+# Only a player who joins a station in the job is paid, so ghost roles and the cyborgs an AI drives earn nothing.
 # Wages are paid in full and draw on no sector account (a role may still name one with `account`, and a short account
 # then pays everyone on it a share); the sector accounts are left to their leaders.
 
@@ -62,6 +63,10 @@
   id: TsfInfantry
   wage: 10000
 
+- type: wgStationSalary
+  id: TsfBorg
+  wage: 10000
+
 # PDV.
 - type: wgStationSalary
   id: PirateCaptain
@@ -93,6 +98,10 @@
 
 - type: wgStationSalary
   id: PdvInfantry
+  wage: 10000
+
+- type: wgStationSalary
+  id: PdvBorg
   wage: 10000
 
 # Mieyo. Not doubled.

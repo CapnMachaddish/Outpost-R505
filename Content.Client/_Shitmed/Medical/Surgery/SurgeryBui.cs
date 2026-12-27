@@ -49,8 +49,12 @@ public sealed partial class SurgeryBui : BoundUserInterface
     }
 
     // Re-runs Update with the stored state so the anatomy filter follows the viewer's consent.
+    // Skipped once the window is gone: a disposed window has no layout, and View would throw on it.
     private void Refilter()
     {
+        if (_window is not { Disposed: false })
+            return;
+
         if (State is SurgeryBuiState state)
             Update(state);
     }

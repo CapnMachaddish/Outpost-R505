@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo tail and rhinophore variants drawn for Wolfgate by the Moyo SS14 art project, 2026-12-11 (script-drawn, reviewed and approved by Kiki). The Moyo species and look are by Nemonian (RimWorld mod 'Moyo - From the Depth'), used with permission. The frilled tail is built on the Moyo tail commissioned for Wolfgate, first added to Equinox SS13 in commit 04319fcc63f414e0b0986b4b70827f534feeeffc (PR #155) by GitHub user Michiyamenotehifunana.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "slim_slug_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "slim_slug_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "slim_slug_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "slim_slug_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "slim_slug_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "slim_slug_tips_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "squid_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "squid_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "squid_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "squid_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "squid_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "squid_tips_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "twin_tentacles_tips_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "dumbo_tips_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "frilled_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "frilled_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "frilled_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "frilled_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "frilled_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "frilled_tips_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "veil_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "veil_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "veil_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "veil_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "veil_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "veil_tips_BEHIND",
+      "directions": 4
+    }
+  ]
+}

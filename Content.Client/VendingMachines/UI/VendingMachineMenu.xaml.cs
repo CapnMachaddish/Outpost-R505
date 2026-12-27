@@ -103,7 +103,7 @@ namespace Content.Client.VendingMachines.UI
             if (data is not VendorItemsListData { ItemProtoID: var protoID, ItemText: var text })
                 return;
 
-            button.AddChild(new VendingMachineItem(protoID, text));
+            button.AddChild(WgProductRow(new VendingMachineItem(protoID, text), protoID)); // WOLFGATE(AdultContent): an adult product's own icon, for those who may see it
 
             button.ToolTip = text;
             button.StyleBoxOverride = _styleBox;
@@ -117,6 +117,8 @@ namespace Content.Client.VendingMachines.UI
         {
             UpdateBalance(balance); // Frontier
             UpdateCashSlotBalance(cashSlotBalance); // Frontier
+            WgShowTerms(); // WOLFGATE(ShipCommand): say why the viewer's prices differ, if they do
+            WgAdultTitle(); // WOLFGATE(AdultContent): an adult machine's real name, for those who may read it
 
             if (inventory.Count == 0 && VendingContents.Visible)
             {
@@ -155,10 +157,12 @@ namespace Content.Client.VendingMachines.UI
                     _dummies.Add(entry.ID, dummy);
                 }
 
-                var itemName = Identity.Name(dummy, _entityManager);
+                var itemName = WgProductName(entry.ID, dummy, Identity.Name(dummy, _entityManager)); // WOLFGATE(AdultContent): an adult product's real name, for those who may read it
                 var cost = 0; // mono
                 if (requiresCash) // frontier
                     cost = WgLivePrice(entry.ID, GetPrice(entry, prototype, priceModifier)); // WOLFGATE(TradeGoods): trade vendors show the station's live price
+                // WOLFGATE(ShipCommand): the viewer's own price, from their standing or a ship's rules, where it differs
+                cost = WgCustomerPrice(entry.ID, cost);
 
                 string itemText;
 

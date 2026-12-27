@@ -85,7 +85,7 @@
       projectile:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.1,-0.1,0.1,0.3"
+          bounds: "-0.1,-0.4,0.1,0" # WOLFGATE(Weapons): the long end trailed behind the bullet, into whoever stood behind the shooter
         hard: false
         mask:
         - Impassable
@@ -181,25 +181,6 @@
     fireStacks: 0.4 # Mono
   - type: Tracer # Mono
     color: "#D1B479FF"
-    length: 3
-
-- type: entity
-  id: BaseBulletAP
-  name: base bullet armor-piercing
-  parent: BaseBullet
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-    layers:
-    - state: piercing
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 11 # 20% decrease
-    ignoreResistances: true
-  - type: Tracer # Mono
-    color: "#71C978FF"
     length: 3
 
 - type: entity
@@ -595,7 +576,6 @@
   - type: Reflective
     reflective:
     - Energy
-
 
 - type: entity
   parent: AnomalousParticleDelta

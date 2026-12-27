@@ -35,21 +35,21 @@ public sealed class ShipCopySaveTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
             var coords = new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f));
 
-            var lathe = entMan.SpawnEntity("Autolathe", coords);
+            var lathe = entMan.SpawnAttachedTo("Autolathe", coords);
             var recipe = server.ProtoMan.EnumeratePrototypes<LatheRecipePrototype>().First();
             entMan.GetComponent<LatheComponent>(lathe).Queue.Add(new LatheRecipeBatch(recipe, 0, 1, null));
 
-            var console = entMan.SpawnEntity("Paper", coords);
+            var console = entMan.SpawnAttachedTo("Paper", coords);
             // The field is restricted to the console's own system.
             typeof(GeneralStationRecordConsoleComponent).GetField(nameof(GeneralStationRecordConsoleComponent.Filter))!
                 .SetValue(entMan.AddComponent<GeneralStationRecordConsoleComponent>(console),
                     new StationRecordsFilter(StationRecordFilterType.Name, "x"));
 
-            var rod = entMan.SpawnEntity("Paper", coords);
+            var rod = entMan.SpawnAttachedTo("Paper", coords);
             entMan.EnsureComponent<DamageOnInteractComponent>(rod);
 
             // Same store as CrateSyndicateSurplusBundle; its random contents aren't what's being tested.
-            var store = entMan.SpawnEntity("Paper", coords);
+            var store = entMan.SpawnAttachedTo("Paper", coords);
             entMan.EnsureComponent<StoreComponent>(store);
 
             Assert.That(shipyard.TrySaveShip(grid.Owner, out var data), Is.True);
@@ -90,8 +90,8 @@ public sealed class ShipCopySaveTest
         {
             var grid = maps.CreateGridEntity(map.MapId);
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            var store = entMan.SpawnEntity("Paper", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
-            entMan.EnsureComponent<StoreComponent>(store).AccountOwner = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var store = entMan.SpawnAttachedTo("Paper", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            entMan.EnsureComponent<StoreComponent>(store).AccountOwner = entMan.Spawn(null, MapCoordinates.Nullspace);
 
             // Loading logs the reference it can't resolve as an error, which is expected here.
             var failureLevel = pair.ServerLogHandler.FailureLevel;

@@ -111,7 +111,7 @@ public sealed partial class WGShipModuleSystem : EntitySystem
         _poweredHelms.Clear();
         _shieldsOn.Clear();
         // With no module fitted anywhere there is nothing to keep current.
-        if (EntityManager.Count<WGShipModuleBayComponent>() > 0)
+        if (Count<WGShipModuleBayComponent>() > 0)
         {
             var helms = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
             while (helms.MoveNext(out var uid, out _, out var xform))
@@ -234,11 +234,13 @@ public sealed partial class WGShipModuleSystem : EntitySystem
 
     /// <summary>
     /// Fits a module into a slot, replacing whatever was there; it starts with full charges. False when the slot is out
-    /// of range or the module already sits in another slot, since a ship carries each module once.
+    /// of range, the module already sits in another slot, since a ship carries each module once, or another slot holds
+    /// one of its family.
     /// </summary>
     public bool Fit(EntityUid grid, int slot, ProtoId<WGShipModulePrototype> module)
     {
-        if (slot < 0 || slot >= WGShipModulesComponent.SlotCount || FittedSlot(grid, module) is { } other && other != slot)
+        if (slot < 0 || slot >= WGShipModulesComponent.SlotCount || FittedSlot(grid, module) is { } other && other != slot
+            || ConflictSlot(grid, slot, module) != null)
             return false;
 
         var bay = EnsureComp<WGShipModuleBayComponent>(grid);
@@ -260,6 +262,24 @@ public sealed partial class WGShipModuleSystem : EntitySystem
         foreach (var fitted in bay.Fitted)
         {
             if (fitted.Module == module)
+                return fitted.Slot;
+        }
+
+        return null;
+    }
+
+    /// <summary>Another slot than this one whose module is of the same family, which rules the module out; null for none.</summary>
+    public int? ConflictSlot(EntityUid grid, int slot, ProtoId<WGShipModulePrototype> module)
+    {
+        if (!TryComp<WGShipModuleBayComponent>(grid, out var bay)
+            || !_prototype.TryIndex(module, out var prototype)
+            || prototype.Family == WGShipModuleFamily.None)
+            return null;
+
+        foreach (var fitted in bay.Fitted)
+        {
+            if (fitted.Slot != slot && fitted.Module != module
+                && _prototype.TryIndex(fitted.Module, out var other) && other.Family == prototype.Family)
                 return fitted.Slot;
         }
 

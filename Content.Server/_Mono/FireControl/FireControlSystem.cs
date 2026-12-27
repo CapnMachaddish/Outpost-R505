@@ -84,7 +84,7 @@ public sealed partial class FireControlSystem : EntitySystem
             Disconnect(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, FireControlServerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, FireControlServerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         Disconnect(uid, component);
     }
@@ -117,7 +117,7 @@ public sealed partial class FireControlSystem : EntitySystem
             Unregister(uid, component);
     }
 
-    private void OnControllableShutdown(EntityUid uid, FireControllableComponent component, ComponentShutdown args)
+    private void OnControllableShutdown(EntityUid uid, FireControllableComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (component.ControllingServer != null && TryComp<FireControlServerComponent>(component.ControllingServer, out var server))
         {
@@ -217,8 +217,7 @@ public sealed partial class FireControlSystem : EntitySystem
         server.Controlled.Clear();
         server.UsedProcessingPower = 0;
 
-        var query = EntityQueryEnumerator<FireControllableComponent>();
-
+        var query = AllEntityQuery<FireControllableComponent>(); // WOLFGATE(ColdStorage): paused guns of a grid in stasis still count
         while (query.MoveNext(out var controllable, out var controlComp))
         {
             if (_xform.GetGrid(controllable) == grid && EntityManager.GetComponent<TransformComponent>(controllable).Anchored)
@@ -497,7 +496,7 @@ public sealed partial class FireControlSystem : EntitySystem
             return false;
 
         // Check if the weapon is ready to fire
-        if (!CanFire(weapon, comp, noServer))
+        if (!CanFire(weapon, comp, noServer) || _wgPlanetFire.Restricted(weapon)) // WOLFGATE(ShipCombat): check direct fire before spending the cooldown
             return false;
 
         // Get weapon and target positions

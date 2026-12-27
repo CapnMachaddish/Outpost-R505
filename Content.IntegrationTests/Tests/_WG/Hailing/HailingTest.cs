@@ -13,6 +13,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Power.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Speech.Components;
 using Content.Shared._Mono.Detection;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.ShipPa;
@@ -146,7 +147,11 @@ public sealed partial class HailingTest : InteractionTest
             Assert.That(own.State, Is.EqualTo(HailState.Connected), "Only the person on the call may close it.");
 
             Raise(_console, new HailSayMessage("  Heave to and\nprepare to be boarded.  "), SPlayer);
+
+            // A line goes out under the voice heard, which a voice mask changes the same way.
+            SEntMan.EnsureComponent<VoiceOverrideComponent>(_otherPilot).NameOverride = "Somebody Else";
             Assert.That(hailing.Say(_otherConsole, _otherPilot, "No."), Is.True);
+            Assert.That(own.Log[^1].Sender, Is.EqualTo("Somebody Else"), "A hail gave away the name behind a changed voice.");
             Assert.That(hailing.Say(_otherConsole, SPlayer, "Someone else's console."), Is.False,
                 "Only the person on the call can transmit from a console.");
 
@@ -381,7 +386,7 @@ public sealed partial class HailingTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            var speaker = SEntMan.SpawnEntity("WGWallmountShipPaSpeaker", new EntityCoordinates(_otherGrid, new Vector2(0.5f, 1.5f)));
+            var speaker = SEntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", new EntityCoordinates(_otherGrid, new Vector2(0.5f, 1.5f)));
             var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(speaker);
             power.NeedsPower = false;
             power.Powered = true;
@@ -432,7 +437,7 @@ public sealed partial class HailingTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            var chair = SEntMan.SpawnEntity("Chair", new EntityCoordinates(MapData.Grid, new Vector2(0.5f, 0.5f)));
+            var chair = SEntMan.SpawnAttachedTo("Chair", new EntityCoordinates(MapData.Grid, new Vector2(0.5f, 0.5f)));
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             SEntMan.System<ShuttleConsoleSystem>().AddPilot(_console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(_console));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(SPlayer, SPlayer, chair), Is.True);
@@ -764,7 +769,7 @@ public sealed partial class HailingTest : InteractionTest
             Floor(_otherGrid);
             Transform.SetWorldPosition(_otherGrid, OtherShipPosition);
             _otherConsole = SpawnConsole(_otherGrid);
-            _otherPilot = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(_otherGrid, new Vector2(0.5f, 0.5f)));
+            _otherPilot = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(_otherGrid, new Vector2(0.5f, 0.5f)));
         });
 
         // A console already open when it first reaches the client is a different engine path from real play.
@@ -802,7 +807,7 @@ public sealed partial class HailingTest : InteractionTest
 
     private EntityUid SpawnConsole(EntityUid grid)
     {
-        var console = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+        var console = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
         // The power update is throttled, so don't wait on it to notice.
         var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(console);
         power.NeedsPower = false;

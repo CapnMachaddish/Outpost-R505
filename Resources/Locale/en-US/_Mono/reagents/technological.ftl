@@ -1,5 +1,6 @@
-reagent-name-nanite-fuel = Nanites
-reagent-desc-nanite-fuel = Nanobots used for repairing.
+# WOLFGATE(Synthetics): named apart from the nanites that repair a Synth
+reagent-name-nanite-fuel = nanite fuel
+reagent-desc-nanite-fuel = Fuel for nanite applicators. It is poisonous to drink and repairs nobody.
 
 reagent-name-superconductant = superconductant
 reagent-desc-superconductant = Despite its name it's actually not a superconductor and is instead just copper oxide, but nonetheless a useful component in high-speed electronics.

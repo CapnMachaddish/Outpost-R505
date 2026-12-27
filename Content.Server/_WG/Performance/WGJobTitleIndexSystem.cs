@@ -6,7 +6,7 @@ namespace Content.Server._WG.Performance;
 /// <summary>
 /// Finds a job by its localised name in a map built once, instead of localising every job prototype on each lookup.
 /// </summary>
-public sealed class WGJobTitleIndexSystem : EntitySystem
+public sealed partial class WGJobTitleIndexSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

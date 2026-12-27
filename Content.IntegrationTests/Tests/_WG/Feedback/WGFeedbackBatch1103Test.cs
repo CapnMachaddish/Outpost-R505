@@ -38,9 +38,9 @@ public sealed class WGFeedbackBatch1103Test
 
         await pair.Server.WaitAssertion(() =>
         {
-            var actor = em.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            var store = em.SpawnEntity("VendingMachineSyndieContraband", map.GridCoords);
+            var store = em.SpawnAttachedTo("VendingMachineSyndieContraband", map.GridCoords);
             em.System<StoreSystem>().ToggleUi(actor, store);
         });
         await pair.RunTicksSync(30);
@@ -104,7 +104,7 @@ public sealed class WGFeedbackBatch1103Test
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<ChameleonClothingComponent>(out var comp, factory) || comp.Default == null)
+                    if (proto.Abstract || !proto.TryComp<ChameleonClothingComponent>(out var comp, factory) || comp.Default == null)
                         continue;
 
                     var valid = server.ProtoMan.TryIndex<EntityPrototype>(comp.Default, out var target)
@@ -129,7 +129,7 @@ public sealed class WGFeedbackBatch1103Test
         {
             var ghostRoles = em.System<GhostRoleSystem>();
             var minds = em.System<SharedMindSystem>();
-            var mob = em.SpawnEntity("MobLetoferolHorrorGhostrole", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobLetoferolHorrorGhostrole", map.GridCoords);
             var role = em.GetComponent<GhostRoleComponent>(mob);
 
             var mind = minds.CreateMind(null);
@@ -173,7 +173,7 @@ public sealed class WGFeedbackBatch1103Test
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index<EntityPrototype>("MobResomi");
-            Assert.That(proto.TryGetComponent<LanguageKnowledgeComponent>(out var known, server.EntMan.ComponentFactory), Is.True);
+            Assert.That(proto.TryComp<LanguageKnowledgeComponent>(out var known, server.EntMan.ComponentFactory), Is.True);
             Assert.That(known!.SpokenLanguages.Select(l => l.Id), Does.Contain("Scratch"));
             Assert.That(known.UnderstoodLanguages.Select(l => l.Id), Does.Contain("Scratch"));
         });

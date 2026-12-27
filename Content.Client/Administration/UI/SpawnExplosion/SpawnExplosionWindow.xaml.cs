@@ -68,6 +68,7 @@ public sealed partial class SpawnExplosionWindow : DefaultWindow
 
     protected override void EnteredTree()
     {
+        base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
         SetLocation();
         UpdateExplosionTypeOptions();
     }

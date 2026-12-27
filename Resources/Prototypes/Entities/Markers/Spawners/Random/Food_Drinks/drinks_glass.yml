@@ -107,6 +107,7 @@
       - DrinkShakeWhite
       - DrinkTheMartinez
       - DrinkMoonshineGlass
+      - DrinkPomegranateJuiceGlass # WOLFGATE(DrinkPorts): pomegranates from The Den
     chance: 0.8
     offset: 0.0
     #rare

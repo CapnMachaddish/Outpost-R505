@@ -27,6 +27,7 @@ public sealed partial class WGCrewTest
     {
         var deck = await CreateDeck(new Vector2(6, 0), 9, gravity: true);
         EntityUid cowardUid = default, visitorUid = default;
+        var before = 0f;
         await Server.WaitAssertion(() =>
         {
             // A coward only runs where there is air to run to.
@@ -46,31 +47,31 @@ public sealed partial class WGCrewTest
             var punch = new DamageSpecifier { DamageDict = { ["Blunt"] = 5 } };
             Server.System<DamageableSystem>().TryChangeDamage(struck, punch, ignoreResistances: true, origin: visitor);
 
-            Assert.That(Memories(struck).ContainsKey(visitor), Is.True, "The struck hand answers for himself.");
+            Assert.That(crewSystem.HasGrudge(struck, visitor), Is.True, "The struck hand answers for himself.");
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(struck).Struck.ContainsKey(visitor), Is.True,
                 "The blow is his own, so he may go after the attacker unseen.");
-            Assert.That(Memories(officer).ContainsKey(visitor), Is.True, "The radio officer takes on whoever attacks his crew.");
+            Assert.That(crewSystem.HasGrudge(officer, visitor), Is.True, "The radio officer takes on whoever attacks his crew.");
             Assert.That(Server.System<NpcFactionSystem>().GetHostiles(officer), Does.Contain(visitor));
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(officer).Struck.ContainsKey(visitor), Is.False,
                 "A crewmate's blow does not send him after someone unseen.");
-            Assert.That(Memories(bystander).ContainsKey(visitor), Is.True, "Another hand stands by his crewmate.");
-            Assert.That(Memories(pilot).ContainsKey(visitor), Is.False, "The helm stays manned.");
-            Assert.That(Server.System<WGCrewShelterSystem>().IsSheltering(coward), Is.True, "A coward takes shelter.");
+            Assert.That(crewSystem.HasGrudge(bystander, visitor), Is.True, "Another hand stands by his crewmate.");
+            Assert.That(crewSystem.HasGrudge(pilot, visitor), Is.False, "The helm stays manned.");
+            Assert.That(crewSystem.IsSheltering(coward), Is.True, "A coward panics (numob wariness) instead of fighting.");
+            // Panic runs through numob's tree, so the coward's brain is on (ConvoyCrew turns it off).
+            Server.System<Content.Server.NPC.HTN.HTNSystem>().SetHTNEnabled((coward, SEntMan.GetComponent<Content.Server.NPC.HTN.HTNComponent>(coward)), true);
             cowardUid = coward;
             visitorUid = visitor;
             SEntMan.RemoveComponent<Content.Server.NPC.HTN.HTNComponent>(visitor);
             Server.System<SharedTransformSystem>().SetCoordinates(visitor, new EntityCoordinates(deck, new Vector2(4.5f, 1.5f)));
+            before = (SEntMan.GetComponent<TransformComponent>(coward).LocalPosition - new Vector2(4.5f, 1.5f)).Length();
         });
         await RunTicks(Ticks(3));
         await Server.WaitAssertion(() =>
         {
-            var post = SEntMan.GetComponent<WGCrewComponent>(cowardUid).Post;
-            Assert.That(post, Is.Not.Null);
             var from = SEntMan.GetComponent<TransformComponent>(visitorUid).LocalPosition;
-            Assert.That((post!.Value.Position - from).Length(), Is.GreaterThan(3f), "With a stranger beside him the coward runs for somewhere far from him.");
+            var now = (SEntMan.GetComponent<TransformComponent>(cowardUid).LocalPosition - from).Length();
+            Assert.That(now, Is.GreaterThan(before), $"With a stranger beside him the coward runs from him (numob's flee). wary={Server.System<Content.Server._WG.Numob.MobWarySystem>().GetState(cowardUid)} morale={Server.System<Content.Server._WG.Numob.MobMoraleSystem>().GetState(cowardUid)} {Describe(cowardUid)}");
         });
-
-        Dictionary<EntityUid, TimeSpan> Memories(EntityUid uid) => SEntMan.GetComponent<NPCRetaliationComponent>(uid).AttackMemories;
     }
 
     /// <summary>A stranger a Warn crew noticed aboard, who stays past his time, is taken on by the crew's fighters.</summary>
@@ -94,8 +95,7 @@ public sealed partial class WGCrewTest
         {
             Assert.That(Server.System<WGCrewSecuritySystem>().OverstayedWarning(deck, "batch-warn", visitor), Is.True,
                 "The stranger stayed past his time.");
-            var memories = SEntMan.GetComponent<NPCRetaliationComponent>(officer).AttackMemories;
-            Assert.That(memories.ContainsKey(visitor), Is.True, "The officer takes him on as an attacker.");
+            Assert.That(Server.System<WGCrewSystem>().HasGrudge(officer, visitor), Is.True, "The officer takes him on as an attacker.");
             Assert.That(Server.System<NpcFactionSystem>().GetHostiles(officer), Does.Contain(visitor));
         });
     }

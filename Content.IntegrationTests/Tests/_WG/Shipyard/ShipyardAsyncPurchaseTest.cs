@@ -144,7 +144,7 @@ public sealed class ShipyardAsyncPurchaseTest
         // A purchase needs a bank account behind the buyer, even one the cash covers.
         entMan.EnsureComponent<BankAccountComponent>(customer);
 
-        var cash = entMan.SpawnEntity(Cash, map.GridCoords);
+        var cash = entMan.SpawnAttachedTo(Cash, map.GridCoords);
         var receiver = entMan.GetComponent<CreditReceiverComponent>(console);
         Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(console, receiver.CashSlotName, cash, null), Is.True);
         IronmanShipPurchaseTest.OpenListing(entMan, console, customer);

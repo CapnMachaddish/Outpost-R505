@@ -1,32 +1,31 @@
 using System.Numerics;
+using Content.Client._WG.FontAwesome;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 
 namespace Content.Client._WG.PdaUi;
 
 /// <summary>
-/// Window chrome glyphs, drawn from the same icon font as <see cref="PdaProgramIcons"/> so every
+/// Window chrome glyphs from the shared Font Awesome set, as <see cref="PdaProgramIcons"/> are, so every
 /// button has the same visual weight whatever its source art.
 /// </summary>
 public static class PdaIcons
 {
-    private static readonly ResPath IconPath = new("/Textures/_WG/PdaUi/ui_icons.rsi");
+    public static readonly SpriteSpecifier Home = WGFontAwesome.Sprite("house");
+    public static readonly SpriteSpecifier Settings = WGFontAwesome.Sprite("gear");
+    public static readonly SpriteSpecifier Info = WGFontAwesome.Sprite("circle-info");
+    public static readonly SpriteSpecifier Light = WGFontAwesome.Sprite("lightbulb");
+    public static readonly SpriteSpecifier Pen = WGFontAwesome.Sprite("pen-nib");
+    public static readonly SpriteSpecifier Id = WGFontAwesome.Sprite("id-card");
+    public static readonly SpriteSpecifier Pai = WGFontAwesome.Sprite("robot");
+    public static readonly SpriteSpecifier Close = WGFontAwesome.Sprite("xmark");
+    public static readonly SpriteSpecifier Clock = WGFontAwesome.Sprite("clock");
+    public static readonly SpriteSpecifier Power = WGFontAwesome.Sprite("power-off");
+    public static readonly SpriteSpecifier Program = WGFontAwesome.Sprite("table-list");
+    public static readonly SpriteSpecifier Disk = WGFontAwesome.Sprite("hard-drive");
+    public static readonly SpriteSpecifier Eject = WGFontAwesome.Sprite("eject");
 
-    public static readonly SpriteSpecifier Home = Rsi("home");
-    public static readonly SpriteSpecifier Settings = Rsi("settings");
-    public static readonly SpriteSpecifier Info = Rsi("info");
-    public static readonly SpriteSpecifier Light = Rsi("light");
-    public static readonly SpriteSpecifier Pen = Rsi("pen");
-    public static readonly SpriteSpecifier Id = Rsi("id");
-    public static readonly SpriteSpecifier Pai = Rsi("pai");
-    public static readonly SpriteSpecifier Close = Rsi("close");
-    public static readonly SpriteSpecifier Clock = Rsi("clock");
-    public static readonly SpriteSpecifier Power = Rsi("power");
-    public static readonly SpriteSpecifier Program = Rsi("program");
-    public static readonly SpriteSpecifier Disk = Rsi("disk");
-    public static readonly SpriteSpecifier Eject = Rsi("eject");
-
-    public static readonly SpriteSpecifier Logo = Rsi("paw");
+    public static readonly SpriteSpecifier Logo = WGFontAwesome.Sprite("paw");
 
     /// <summary>Sets the sprite and scales it to fit the given square, whatever the source resolution.</summary>
     public static void Apply(AnimatedTextureRect target, SpriteSpecifier specifier, float size)
@@ -39,10 +38,5 @@ public static class PdaIcons
             return;
 
         target.DisplayRect.TextureScale = new Vector2(size / texture.Width, size / texture.Height);
-    }
-
-    private static SpriteSpecifier.Rsi Rsi(string state)
-    {
-        return new SpriteSpecifier.Rsi(IconPath, state);
     }
 }

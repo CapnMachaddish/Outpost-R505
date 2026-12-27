@@ -58,10 +58,14 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     private static readonly int[] FillThresholds = { 0, 10, 25, 50, 75, 80, 90 };
 
     private static readonly ProtoId<DamageTypePrototype> Piercing = "Piercing";
-    private static readonly ProtoId<ReagentPrototype> PackColourReagent = "Blood";
+    private static readonly ProtoId<ReagentPrototype> PackColourReagent = "WGUniversalGlobin";
+
+    /// <summary>What a pack gives a hemophage, who takes it as a blood meal rather than as their own blood.</summary>
+    private static readonly string PackReagent = Content.Server._WG.BloodChemistry.WGBloodChemistrySystem.UniversalGlobin.Id;
 
     [Dependency] private Content.Server._WG.MeridianTraits.Hemophage.WGHemophageSystem _wgHemophage = default!;
     [Dependency] private Content.Server._WG.Moyo.WGMoyoDeepBlueSystem _wgDeepBlue = default!;
+    [Dependency] private Content.Server._WG.BloodChemistry.WGBloodChemistrySystem _wgBloodChemistry = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -296,7 +300,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
             return 0f;
 
         var room = (blood.MaxVolume - blood.Volume).Float();
-        if (_wgHemophage.BloodRoom(body) is { } reserveRoom) // MeridianTraits: a hemophage's reserve takes blood too
+        if (_wgHemophage.InfusionRoom(body, PackReagent) is { } reserveRoom) // MeridianTraits: a hemophage's reserve takes a pack's globin too
             room = reserveRoom.Float();
         units = MathF.Min(units, room);
         var given = 0f;
@@ -314,7 +318,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
             }
 
             var take = MathF.Min(units, opened);
-            if (!_wgHemophage.TryGiveBlood(body, FixedPoint2.New(take)) &&
+            if (!_wgHemophage.TryGiveBlood(body, FixedPoint2.New(take), PackReagent) && // MeridianTraits: as globin, full worth with nausea
                 !_bloodstream.TryModifyBloodLevel(body, FixedPoint2.New(take), bloodstream))
                 break;
 
@@ -360,9 +364,10 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     }
 
     /// <summary>
-    /// Hypospray-style injection of a beaker or jug. The patient's own blood reagent in it goes back into their blood,
-    /// and so do a dead patient's volume fluids; everything else goes into the chemical stream. What does not fit stays
-    /// in the container.
+    /// Hypospray-style injection of a beaker or jug. Universal globin and donor blood go through the blood chemistry's
+    /// transfusion first. The patient's own blood reagent left in it goes back into their blood (a hemophage's reserve,
+    /// a Moyo's deep-blue), and so do a dead patient's volume fluids; everything else goes into the chemical stream.
+    /// What does not fit stays in the container.
     /// </summary>
     private void InjectSolution(Entity<WolfmedIvDripComponent> ent, EntityUid container, EntityUid patient, float units)
     {
@@ -371,6 +376,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
             return;
 
         var taken = _solutions.SplitSolution(soln.Value, FixedPoint2.Min(FixedPoint2.New(units), solution.Volume));
+        _wgBloodChemistry.Transfuse((patient, bloodstream), taken); // BloodChemistry: globin and donor blood
         var own = taken.SplitSolutionWithOnly(taken.Volume, bloodstream.BloodReagent.Id);
         var leftover = new Solution();
 
@@ -419,7 +425,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     /// </summary>
     private void GiveAsBlood(EntityUid patient, BloodstreamComponent bloodstream, Solution fluid, bool ownBlood = true)
     {
-        var room = (ownBlood ? _wgHemophage.BloodRoom(patient) : null) ?? // MeridianTraits: a hemophage's reserve takes blood too
+        var room = (ownBlood ? _wgHemophage.InfusionRoom(patient) : null) ?? // MeridianTraits: a hemophage's reserve takes blood too, thinned
             (_solutions.ResolveSolution(patient, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var blood)
                 ? blood.AvailableVolume
                 : FixedPoint2.Zero);
@@ -881,10 +887,8 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
         {
             var max = (container is { } stack ? _stacks.GetMaxCount(stack) : 1) * _unitsPerPack;
             fraction = max > 0f ? PackUnitsLeft(container, ent.Comp.PackOpened) / max : 0f;
-            var reagent = ent.Comp.Patient is { } patient && TryComp(patient, out BloodstreamComponent? stream)
-                ? stream.BloodReagent
-                : PackColourReagent;
-            colour = _protos.TryIndex(reagent, out var proto) ? proto.SubstanceColor : Color.DarkRed;
+            // BloodChemistry: a pack holds universal globin whoever it is feeding.
+            colour = _protos.TryIndex(PackColourReagent, out var proto) ? proto.SubstanceColor : Color.DarkRed;
         }
         else if (TryGetSolution(container.Value, out _, out var solution))
         {

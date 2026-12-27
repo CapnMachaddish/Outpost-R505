@@ -1,0 +1,43 @@
+# The visor, which the doll of the character creator has too.
+- type: entity
+  id: WGProtogenVisorBody
+  abstract: true
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadProtogen
+    # The art is dark grey, so a colour has to be lit to show on it.
+    art:
+      ProtogenVisor:
+        state: visor_protogen
+        light: 2.6
+      ProtogenAltVisor:
+        state: altvisor_screen_protogen
+        light: 2.6
+
+# A Synth's is there once its player makes one, and takes the place of the visor marking.
+- type: entity
+  id: WGSynthVisorBody
+  abstract: true
+  components:
+  - type: WGProtogenVisor
+    optional: true
+    head: WGVisorHeadSynth
+    above: [ Head, Snout ]
+    replaces:
+    - SynthVisor
+    - SynthVisorStarCross
+    # Smooth dark glass without a rim.
+    start: "1|Classic,100,100,0,0,0,0,100|1b1f2a,7fe0ff,8a93a3,0,1,6,0,1,1,0,0"
+
+# What only a Protogen can do. MobProtogen inherits it.
+- type: entity
+  parent: WGProtogenVisorBody
+  id: WGProtogenBody
+  abstract: true
+  components:
+  - type: WGNightWatch
+  - type: WGPairedFriend
+  # Points the way to the friend, and only while they are down.
+  - type: WGDownedFriendSense
+    range: 40
+  - type: WGRamstickEater

@@ -1,4 +1,5 @@
 using Content.Client._WG.ChatFilters;
+using Content.Client._WG.ChatTabs;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
@@ -18,6 +19,7 @@ public sealed partial class ChannelFilterPopup
 
         WgFilters = new WGChatFilterPanel();
         HighlightsVBox.AddChild(WgFilters);
+        HighlightsVBox.AddChild(new WGMutedSpeakersPanel());
         HighlightsVBox.Margin = new Thickness(8, 10);
 
         // The job, company or ship may have changed since the popup was last open.

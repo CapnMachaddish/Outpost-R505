@@ -2,6 +2,8 @@ using Content.Shared._WG.Lathe;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
+using Content.Shared.Materials;
+using Content.Shared.Research.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Lathe;
@@ -9,6 +11,14 @@ namespace Content.Shared.Lathe;
 public abstract partial class SharedLatheSystem
 {
     [Dependency] private SharedFabricationSiloSystem _siloStock = default!;
+
+    /// <summary>
+    /// How much of a material a lathe can put into a recipe, counting its linked silo.
+    /// </summary>
+    protected virtual int WgMaterialAmount(EntityUid uid, LatheRecipePrototype recipe, ProtoId<MaterialPrototype> material)
+    {
+        return _materialStorage.GetMaterialAmount(uid, material);
+    }
 
     /// <summary>
     /// Reagent a lathe can draw from its beaker slot and its linked chemical silo.

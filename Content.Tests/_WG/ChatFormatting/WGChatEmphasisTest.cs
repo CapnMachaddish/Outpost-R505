@@ -86,4 +86,16 @@ public sealed class WGChatEmphasisTest
             new WGEmphasisSpan(5, 7, '|'),
         }));
     }
+
+    [Test]
+    [TestCase("^can you not please?^", true, "a whole message in small")]
+    [TestCase("^quiet^ then loud", true, "small at the start")]
+    [TestCase("^canHello", false, "a language prefix")]
+    [TestCase("^canHello ^quiet^", false, "a language prefix before small text")]
+    [TestCase("^^", false, "an empty pair stays as typed")]
+    [TestCase("hello ^quiet^", false, "small that doesn't open the message")]
+    public void SmallAtTheStartIsNotALanguagePrefix(string input, bool expected, string reason)
+    {
+        Assert.That(WGChatEmphasis.OpensSmall(input), Is.EqualTo(expected), reason);
+    }
 }

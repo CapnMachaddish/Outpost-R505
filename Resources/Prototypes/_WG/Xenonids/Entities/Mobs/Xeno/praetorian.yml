@@ -21,8 +21,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      450: Critical
+      550: Dead
   - type: Xeno
     role: CMXenoPraetorian
     actionIds:
@@ -51,7 +51,7 @@
     maxPlasma: 800
     plasmaRegenOnWeeds: 3
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 15
     explosionArmor: 40
   - type: MeleeWeapon
     armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
@@ -174,6 +174,8 @@
     name: rmc-xeno-valkyrie-name
     description: rmc-xeno-valkyrie-description
     popup: rmc-xeno-valkyrie-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoPraetorian
   - type: XenoPheromones
     pheromonesMultiplier: 3
     pheroSuffix: strong
@@ -204,7 +206,7 @@
         components:
         - XenoHeavy
   - type: CMArmor
-    xenoArmor: 35
+    xenoArmor: 20
   - type: XenoClaws
     clawType: VerySharp
   - type: XenoTailFountain
@@ -228,7 +230,7 @@
   - type: Sprite
     sprite: _WG/Xenonids/Mobs/Xenonids/Praetorian/dancer_praetorian.rsi
   - type: XenoRegen
-    critHealMultiplier: 0.4455  # 35% increased regeneration
+    critHealMultiplier: 0.27  # 35% increased regeneration
     standHealingMultiplier: 0.567
     restHealMultiplier: 1.35
   - type: XenoCappedPheromones
@@ -249,8 +251,10 @@
     name: rmc-xeno-dancer-name
     description: rmc-xeno-dancer-description
     popup: rmc-xeno-dancer-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoPraetorian
   - type: CMArmor
-    xenoArmor: 20
+    xenoArmor: 10
   - type: XenoClaws
     clawType: Sharp
   - type: XenoFinesse
@@ -281,8 +285,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      590: Critical
-      690: Dead
+      400: Critical
+      500: Dead
   - type: Xeno
     actionIds:
     - ActionXenoRest
@@ -298,6 +302,8 @@
     name: rmc-xeno-vanguard-name
     description: rmc-xeno-vanguard-description
     popup: rmc-xeno-vanguard-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoPraetorian
   - type: XenoClaws
     clawType: Sharp
   - type: XenoShield
@@ -349,6 +355,8 @@
     name: rmc-xeno-oppressor-name
     description: rmc-xeno-oppressor-description
     popup: rmc-xeno-oppressor-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoPraetorian
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
     baseSprintSpeed: 3.5
@@ -370,7 +378,7 @@
   - type: XenoClaws
     clawType: Sharp
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 15
     explosionArmor: 60
   - type: StunOnExplosionReceived
     weak: false

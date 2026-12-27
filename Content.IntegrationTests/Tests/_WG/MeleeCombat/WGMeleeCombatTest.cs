@@ -14,12 +14,16 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Gravity;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Inventory;
 using Content.Shared.MouseRotator;
 using Content.Shared.Movement.Components;
+using Content.Shared.Standing;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -147,9 +151,28 @@ public sealed class WGMeleeCombatTest
                     continue;
 
                 var body = server.ProtoMan.Index(species.Prototype);
-                Assert.That(body.TryGetComponent<WGMeleeCombatantComponent>(out _, factory), $"{species.ID} ({body.ID}) has no melee combatant.");
-                Assert.That(body.TryGetComponent<StaminaComponent>(out _, factory), $"{species.ID} ({body.ID}) has no stamina to spend.");
+                Assert.That(body.TryComp<WGMeleeCombatantComponent>(out _, factory), $"{species.ID} ({body.ID}) has no melee combatant.");
+                Assert.That(body.TryComp<StaminaComponent>(out _, factory), $"{species.ID} ({body.ID}) has no stamina to spend.");
             }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A new stamina threshold has the tired speed looked at on the next update, as spent stamina does.</summary>
+    [Test]
+    public async Task AChangedStaminaThresholdIsNoticed()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+        await pair.Server.WaitRunTicks(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var combatant = rig.Entities.GetComponent<WGMeleeCombatantComponent>(rig.Defender);
+            combatant.StaminaChanged = false;
+            rig.Entities.System<StaminaSystem>().SetModifier(rig.Defender, 1.5f,
+                comp: rig.Entities.EnsureComponent<StaminaModifierComponent>(rig.Defender));
+            Assert.That(combatant.StaminaChanged);
         });
 
         await pair.CleanReturnAsync();
@@ -221,6 +244,60 @@ public sealed class WGMeleeCombatTest
             offhand.Offhand = true;
             Assert.That(combat.Stat(rig.Attacker, rig.AttackerKnife, WGMeleeStat.GuardArc), Is.EqualTo(baseArc + 30f).Within(0.001f),
                 "An off-hand item adds to its holder's numbers.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task OniHoldOutAndHitATenthHarder()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair, defender: "MobOni");
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var combat = rig.Combat;
+            var human = combat.Stat(rig.Attacker, rig.AttackerKnife, WGMeleeStat.BreathRegen);
+            Assert.That(combat.Stat(rig.Defender, null, WGMeleeStat.BreathRegen), Is.EqualTo(human * 0.5f).Within(0.001f),
+                "An oni breathes at half rate.");
+            Assert.That(combat.Stat(rig.Defender, rig.Defender, WGMeleeStat.BreathRegen), Is.EqualTo(human * 0.5f).Within(0.001f),
+                "Fighting unarmed doesn't apply the body's numbers twice.");
+            Assert.That(rig.Entities.GetComponent<StaminaComponent>(rig.Defender).CritThreshold,
+                Is.GreaterThan(rig.Entities.GetComponent<StaminaComponent>(rig.Attacker).CritThreshold), "An oni has the deeper pool.");
+
+            var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+            float Damage(EntityUid weapon) => melee.GetDamage(weapon, rig.Defender).GetTotal().Float();
+            var armed = Damage(rig.AttackerKnife);
+            var unarmed = Damage(rig.Defender);
+            rig.Entities.RemoveComponent<BonusMeleeDamageComponent>(rig.Defender);
+            Assert.That(armed, Is.EqualTo(Damage(rig.AttackerKnife) * 1.1f).Within(0.05f), "An oni hits a tenth harder with a weapon.");
+            Assert.That(unarmed, Is.EqualTo(Damage(rig.Defender) * 1.1f).Within(0.05f), "An oni hits a tenth harder with its fists.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AFlooredFighterGuardsButCantSwing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(rig.Entities.System<StandingStateSystem>().Down(rig.Defender, dropHeldItems: false));
+            Assert.That(rig.Combat.CanFight(rig.Defender), Is.False, "A floored fighter can't swing or dodge.");
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)), "A floored fighter can still guard.");
+        });
+
+        await pair.RunTicksSync(5);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(rig.Def.Guarding, "The guard holds on the floor.");
+            Assert.That(rig.Combat.TryDefend(rig.Attacker, rig.Defender, rig.AttackerKnife, rig.KnifeMelee, false), Is.True,
+                "A floored guard stops the blow.");
         });
 
         await pair.CleanReturnAsync();
@@ -636,7 +713,9 @@ public sealed class WGMeleeCombatTest
             // Landing a melee hit on a gunner briefly staggers their shooting.
             combat.LowerGuard(rig.Defender);
             Assert.That(hands.TryPickup(rig.Defender, gun, checkActionBlocker: false, animate: false));
-            Assert.That(combat.TryDefend(rig.Attacker, rig.Defender, rig.AttackerKnife, rig.KnifeMelee, false), Is.False);
+            rig.KnifeMelee.NextAttack = rig.Now;
+            Assert.That(rig.Entities.System<SharedMeleeWeaponSystem>()
+                .AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
             var gunComp = rig.Entities.GetComponent<Content.Shared.Weapons.Ranged.Components.GunComponent>(gun);
             var shot = new Content.Shared.Weapons.Ranged.Events.ShotAttemptedEvent
             {
@@ -653,6 +732,42 @@ public sealed class WGMeleeCombatTest
             var rateEv = new Content.Shared.Weapons.Ranged.Events.QueryFireRateMultiplierEvent(1f);
             rig.Entities.EventBus.RaiseLocalEvent(rifle, ref rateEv);
             Assert.That(rateEv.ReloadTimeMul, Is.GreaterThan(1f), "Crowding a two-handed rifle slows its fire rate.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Hits that deal under the threshold don't hold a gunner's fire; one over it does.</summary>
+    [Test]
+    public async Task OnlyAHitThatHurtsStaggersAGunner()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+        var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var gun = rig.Entities.Spawn("WeaponPistolMk58", rig.Coords);
+            rig.Entities.EnsureComponent<MeleeWeaponComponent>(gun);
+            Assert.That(rig.Entities.System<SharedHandsSystem>()
+                .TryPickup(rig.Defender, gun, checkActionBlocker: false, animate: false));
+            Assert.That(rig.Combat.Stat(rig.Attacker, rig.AttackerKnife, WGMeleeStat.GunFlinchMinDamage), Is.EqualTo(3f));
+
+            bool HitFor(int blunt)
+            {
+                rig.KnifeMelee.Damage = new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } };
+                rig.KnifeMelee.NextAttack = rig.Now;
+                var before = rig.Total(rig.Defender);
+                Assert.That(melee.AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
+                Assert.That(rig.Total(rig.Defender), Is.GreaterThan(before), $"The {blunt}-damage hit didn't land.");
+                return rig.Entities.TryGetComponent(rig.Defender, out WGMeleeStatusComponent status) &&
+                       status.ShootStaggerUntil > rig.Now;
+            }
+
+            for (var i = 0; i < 4; i++)
+                Assert.That(HitFor(1), Is.False, "A feeble hit staggered a gunner.");
+
+            Assert.That(HitFor(12), Is.True, "A solid hit didn't stagger a gunner.");
         });
 
         await pair.CleanReturnAsync();
@@ -1063,6 +1178,37 @@ public sealed class WGMeleeCombatTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task ALandedLightBlowIsFree()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair, defenderArmed: true);
+        var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var price = rig.Combat.LightCost(rig.Attacker, rig.AttackerKnife);
+
+            float Swing()
+            {
+                var before = rig.Stamina(rig.Attacker);
+                rig.KnifeMelee.NextAttack = rig.Now;
+                Assert.That(melee.AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
+                return rig.Stamina(rig.Attacker) - before;
+            }
+
+            Assert.That(Swing(), Is.Zero.Within(0.01f), "A light blow that lands costs its swinger nothing.");
+            Assert.That(rig.Att.LightChain, Is.Zero, "...and doesn't build the chain.");
+
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            rig.Def.ParryWindowEnd = rig.Now;
+            Assert.That(Swing(), Is.EqualTo(price).Within(0.01f), "One a guard stops pays in full.");
+            Assert.That(rig.Att.LightChain, Is.EqualTo(1), "...and builds the chain.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Concussive gauntlets ran out of stamina within seconds of mining: swings at walls and rocks are free.</summary>
     [Test]
     public async Task BreakingThingsCostsNoStamina()
@@ -1273,6 +1419,7 @@ public sealed class WGMeleeCombatTest
         await server.WaitAssertion(() =>
         {
             // Hold the AI still; the guard reaction only needs the NPC to be one.
+            rig.Entities.GetComponent<Content.Server.NPC.HTN.HTNComponent>(rig.Defender).SleepPlayerCheckRangeOverride = NPCSystem.ManualSleepRange;
             rig.Entities.System<NPCSystem>().SleepNPC(rig.Defender);
             rig.Entities.System<SharedCombatModeSystem>().SetInCombatMode(rig.Defender, true);
             // Facing north, away from the attacker in the south.
@@ -1301,6 +1448,148 @@ public sealed class WGMeleeCombatTest
             Assert.That(rig.Def.Guarding, "An NPC facing a windup guards against it.");
             Assert.That(rig.Def.ParryWindowEnd, Is.LessThanOrEqualTo(rig.Def.GuardRaisedAt), "An NPC guards but never parries.");
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task LoweredHandShieldSoaksNothing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var hands = rig.Entities.System<SharedHandsSystem>();
+            var damageable = rig.Entities.System<DamageableSystem>();
+
+            FixedPoint2 Soaked(string shieldId, bool worn = false, bool stowed = false)
+            {
+                var shield = rig.Entities.Spawn(shieldId, rig.Coords);
+                Assert.That(hands.TryPickup(rig.Defender, shield, checkActionBlocker: false, animate: false));
+                if (stowed)
+                {
+                    var containers = rig.Entities.System<SharedContainerSystem>();
+                    var bag = rig.Entities.Spawn(null, rig.Coords);
+                    Assert.That(containers.Insert(shield, containers.EnsureContainer<Container>(bag, "test")));
+                }
+
+                if (worn)
+                    Assert.That(rig.Entities.System<InventorySystem>().TryEquip(rig.Defender, shield, "back", force: true), "A shield can be worn on the back.");
+                var damage = new DamageSpecifier();
+                damage.DamageDict["Blunt"] = FixedPoint2.New(10);
+                damageable.TryChangeDamage(rig.Defender, damage, origin: rig.Attacker);
+                var soaked = rig.Total(shield);
+                rig.Entities.DeleteEntity(shield);
+                return soaked;
+            }
+
+            Assert.That(Soaked("RiotShield"), Is.EqualTo(FixedPoint2.Zero), "A lowered riot shield takes no share of a blow.");
+            Assert.That(Soaked("HeavyBallisticShield"), Is.GreaterThan(FixedPoint2.Zero), "The heavy ballistic shield still blocks lowered.");
+            Assert.That(Soaked("HeavyBallisticShield", worn: true), Is.EqualTo(FixedPoint2.Zero), "A shield worn on the back takes no share of a blow.");
+            Assert.That(Soaked("HeavyBallisticShield", stowed: true), Is.EqualTo(FixedPoint2.Zero), "A shield put away in a bag takes no share of a blow.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task RaisedShieldMeetsShotsFromTheFront()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var combat = rig.Combat;
+            var damageable = rig.Entities.System<DamageableSystem>();
+            var shield = rig.Entities.Spawn("RiotShield", rig.Coords);
+            Assert.That(rig.Entities.System<SharedHandsSystem>().TryPickup(rig.Defender, shield, checkActionBlocker: false, animate: false));
+            var behind = rig.Entities.Spawn("MobHuman", new MapCoordinates(0, 1, rig.Coords.MapId));
+            Assert.That(combat.HeldShield(rig.Defender), Is.EqualTo(shield));
+
+            void Hit(EntityUid from)
+            {
+                var damage = new DamageSpecifier();
+                damage.DamageDict["Blunt"] = FixedPoint2.New(10);
+                damageable.TryChangeDamage(rig.Defender, damage, origin: from);
+            }
+
+            Assert.That(combat.ShieldCovers(rig.Defender, shield, combat.IncomingDirection(rig.Defender, null, rig.Attacker)), Is.False,
+                "A lowered shield covers nothing.");
+
+            Assert.That(combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            Assert.That(combat.ShieldCovers(rig.Defender, shield, combat.IncomingDirection(rig.Defender, null, rig.Attacker)),
+                "A shield raised in a guard covers its front.");
+            Assert.That(combat.ShieldCovers(rig.Defender, shield, combat.IncomingDirection(rig.Defender, null, behind)), Is.False,
+                "A raised shield doesn't cover its holder's back.");
+
+            // The rig stands in vacuum, whose barotrauma may already have landed during setup; measure from here.
+            var start = rig.Total(rig.Defender);
+            var stamina = rig.Stamina(rig.Defender);
+            Hit(rig.Attacker);
+            Assert.That(rig.Total(rig.Defender), Is.EqualTo(start), "A raised shield takes a hit from the front.");
+            Assert.That(rig.Total(shield), Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(rig.Stamina(rig.Defender), Is.GreaterThan(stamina), "The guard pays for what its shield takes.");
+
+            var soaked = rig.Total(shield);
+            Hit(behind);
+            Assert.That(rig.Total(rig.Defender), Is.GreaterThan(start), "A hit from behind gets past a raised shield.");
+            Assert.That(rig.Total(shield), Is.EqualTo(soaked));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ShoveIntoGuardOnlyWinds()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var stamina = rig.Entities.System<StaminaSystem>();
+            var comp = rig.Entities.GetComponent<StaminaComponent>(rig.Defender);
+
+            void Shove()
+            {
+                stamina.TakeStaminaDamage(rig.Defender, comp.CritThreshold - 5f - comp.StaminaDamage);
+                var shove = new DisarmedEvent(rig.Defender, rig.Attacker, 0.25f);
+                rig.Entities.EventBus.RaiseLocalEvent(rig.Defender, ref shove);
+            }
+
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            Shove();
+            Assert.That(comp.Critical, Is.False, "A shove into a raised guard only winds its target.");
+            Assert.That(rig.Stamina(rig.Defender), Is.GreaterThan(comp.CritThreshold - 5f), "The guarded shove still costs stamina.");
+
+            rig.Combat.GuardKey(rig.Defender, false);
+            Shove();
+            Assert.That(comp.Critical, "An unguarded shove can still floor a winded fighter.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A parried attacker that is deleted leaves no reference behind in the parrier's networked state.</summary>
+    [Test]
+    public async Task ADeletedAttackerLeavesNoAutoDefendSource()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            Assert.That(rig.Combat.TryDefend(rig.Attacker, rig.Defender, rig.AttackerKnife, rig.KnifeMelee, false));
+            Assert.That(rig.Def.AutoDefendSource, Is.EqualTo(rig.Attacker), "A parry remembers the attacker.");
+            rig.Entities.DeleteEntity(rig.Attacker);
+        });
+
+        await pair.Server.WaitRunTicks(2);
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(rig.Def.AutoDefendSource, Is.Null, "A deleted attacker is forgotten."));
 
         await pair.CleanReturnAsync();
     }

@@ -1,0 +1,71 @@
+# The sections of the ghost menu's Places tab, in order. A new station sorts itself: into Factions when most of the jobs it
+# offers belong to a company or its grid carries one, else into Stations & Outposts. List it under `stations` only when it
+# belongs somewhere else.
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesCaelestinus
+  name: wg-ghost-orbit-places-caelestinus
+  order: 0
+  icon: landmark
+  hue: Green
+  stations: [ Frontier ]
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesFactions
+  name: wg-ghost-orbit-places-factions
+  order: 10
+  icon: flag
+  hue: Orange
+  kind: Faction
+  companies:
+    # The Union's freeport. The Viper Group only rents an office there, but offers more jobs.
+    USSPCamelot: USSP
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesAnchors
+  name: wg-ghost-orbit-places-anchors
+  order: 20
+  icon: anchor
+  hue: Violet
+  kind: Anchor
+  stations: [ ZetaNode ]
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesPlanets
+  name: wg-ghost-orbit-places-planets
+  order: 30
+  icon: earth-americas
+  hue: Blue
+  entities: [ PlanetEntity, StarEntity ]
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesStations
+  name: wg-ghost-orbit-places-stations
+  order: 40
+  icon: house
+  hue: Yellow
+  kind: Station
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesSites
+  name: wg-ghost-orbit-places-sites
+  order: 50
+  icon: location-dot
+  hue: Teal
+  kind: PlanetSite
+  folded: true
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesOther
+  name: wg-ghost-orbit-places-other
+  order: 60
+  icon: circle-question
+  kind: Other
+
+- type: wgGhostPlaces
+  id: WGGhostPlacesObjects
+  name: wg-ghost-orbit-places-objects
+  order: 70
+  icon: cube
+  kind: Object
+  folded: true

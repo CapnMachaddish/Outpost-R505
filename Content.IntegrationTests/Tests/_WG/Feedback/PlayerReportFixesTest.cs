@@ -55,7 +55,7 @@ public sealed class PlayerReportFixesTest
 
             EntityUid Body(bool isHeretic)
             {
-                var body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entMan.EnsureComponent<ContrabandComponent>(body).TurnInValues["Doubloon"] = 250;
                 if (isHeretic)
                     entMan.AddComponent<HereticComponent>(body);
@@ -63,12 +63,12 @@ public sealed class PlayerReportFixesTest
                 return body;
             }
 
-            var pallet = entMan.SpawnEntity("ContrabandPalletPirate", map.GridCoords);
+            var pallet = entMan.SpawnAttachedTo("ContrabandPalletPirate", map.GridCoords);
             Assert.That(entMan.GetComponent<TransformComponent>(pallet).Anchored, "The pallet needs to be anchored to sell from.");
             heretic = Body(true);
             corpse = Body(false);
 
-            var console = entMan.SpawnEntity("ComputerContrabandPalletConsolePirate", map.GridCoords);
+            var console = entMan.SpawnAttachedTo("ComputerContrabandPalletConsolePirate", map.GridCoords);
             var message = new ContrabandPalletSellMessage { Actor = console };
             entMan.EventBus.RaiseLocalEvent(console, message);
         });
@@ -101,9 +101,9 @@ public sealed class PlayerReportFixesTest
         await server.WaitAssertion(() =>
         {
             var mindSys = entMan.System<SharedMindSystem>();
-            body = entMan.SpawnEntity("MobAvali", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobAvali", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(pair.Player!.UserId).Owner, body);
-            var mask = entMan.SpawnEntity("ClothingMaskGasVoiceChameleon", map.GridCoords);
+            var mask = entMan.SpawnAttachedTo("ClothingMaskGasVoiceChameleon", map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(body, mask, "mask", silent: true, force: true));
             entMan.GetComponent<VoiceMaskComponent>(mask).VoiceMaskSpeechVerb = Style;
         });
@@ -138,8 +138,8 @@ public sealed class PlayerReportFixesTest
 
         await server.WaitAssertion(() =>
         {
-            var diona = entMan.SpawnEntity("MobDiona", map.GridCoords);
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var diona = entMan.SpawnAttachedTo("MobDiona", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var jump = typeof(ShuttleSystem).GetMethod("DoTheDinosaur", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(jump, Is.Not.Null, "DoTheDinosaur moved; repoint this test.");
@@ -168,7 +168,7 @@ public sealed class PlayerReportFixesTest
 
         await server.WaitPost(() =>
         {
-            lizard = entMan.SpawnEntity("MobReptilian", map.GridCoords);
+            lizard = entMan.SpawnAttachedTo("MobReptilian", map.GridCoords);
             var biotypes = entMan.System<WGBiotypeSystem>();
             biotypes.Apply(lizard, biotype, protos.Index<SpeciesPrototype>(ReptilianProto));
             Assert.That(biotypes.GetBiotype(lizard), Is.EqualTo(biotype), "The lizard didn't become this biotype.");
@@ -181,7 +181,7 @@ public sealed class PlayerReportFixesTest
             grown = claws.Claws[2];
             claws.ClawStage = grown;
 
-            var cutters = entMan.SpawnEntity("Wirecutter", map.GridCoords);
+            var cutters = entMan.SpawnAttachedTo("Wirecutter", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(lizard, cutters), "The lizard couldn't hold the wirecutters.");
             entMan.System<SharedInteractionSystem>().UserInteraction(lizard, entMan.GetComponent<TransformComponent>(lizard).Coordinates, lizard);
         });

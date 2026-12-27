@@ -68,7 +68,7 @@ public sealed class WGDrydockTerminalTest
             MobileDrydockTest.Stock(pair, crane);
 
             var mindSys = server.System<SharedMindSystem>();
-            hand = em.SpawnEntity("MobHuman", map.GridCoords);
+            hand = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mind = mindSys.CreateMind(null, "Dock Hand");
             mindSys.TransferTo(mind, hand, mind: mind.Comp);
         });
@@ -209,8 +209,8 @@ public sealed class WGDrydockTerminalTest
             var mind = mindSys.CreateMind(null, "Random Stranger");
             mindSys.TransferTo(mind, guest, mind: mind.Comp);
 
-            var terminal = em.SpawnEntity(Terminal, map.GridCoords);
-            var console = em.SpawnEntity("WGComputerDrydock", map.GridCoords);
+            var terminal = em.SpawnAttachedTo(Terminal, map.GridCoords);
+            var console = em.SpawnAttachedTo("WGComputerDrydock", map.GridCoords);
             Link(links, terminal, console);
 
             Assert.Multiple(() =>

@@ -33,6 +33,7 @@ public sealed partial class VoiceMaskSystem : EntitySystem
     private void OnTransformSpeakerName(Entity<VoiceMaskComponent> entity, ref InventoryRelayedEvent<TransformSpeakerNameEvent> args)
     {
         args.Args.VoiceName = GetCurrentVoiceName(entity);
+        args.Args.WgDisguised = true; // WOLFGATE(ChatFormatting): the speaker's voice colour would show through
         args.Args.SpeechVerb = entity.Comp.VoiceMaskSpeechVerb ?? args.Args.SpeechVerb;
     }
 

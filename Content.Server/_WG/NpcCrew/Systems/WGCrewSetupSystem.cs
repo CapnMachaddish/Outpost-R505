@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Administration.Systems;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Shared._Mono.Company;
@@ -39,11 +41,13 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private WGPilotDutySystem _pilots = default!;
     [Dependency] private WGRadioOperatorSystem _radio = default!;
+    [Dependency] private NumobSystem _numob = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private AdminVesselSpawnSystem _vessels = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private Robust.Shared.Random.IRobustRandom _random = default!;
 
     public override void Initialize()
@@ -69,7 +73,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
         });
     }
 
-    /// <summary>The ship a crewman belongs to: his current job's ship, else his post's grid, else the grid he stands on.</summary>
+    /// <summary>The ship a crewman belongs to: its current job's ship, else its post's grid, else the grid it stands on.</summary>
     public EntityUid? CrewGrid(EntityUid uid, WGCrewComponent crew, TransformComponent? xform = null)
     {
         if (_work.HomeGrid(uid) is { } home)
@@ -79,11 +83,11 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
         return (xform ?? Transform(uid)).GridUid;
     }
 
-    /// <summary>Every crewman of a crew, wherever he currently stands.</summary>
+    /// <summary>Every crewman of a crew, wherever it currently stands.</summary>
     private List<EntityUid> Members(EntityUid grid, string group)
     {
         var members = new List<EntityUid>();
-        var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var query = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
             if (crew.Group == group && CrewGrid(uid, crew, xform) == grid)
@@ -112,7 +116,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     }
 
     /// <summary>
-    /// A dead crewman somebody has carried off his ship is theirs to keep: he stops being crew and stays where he lies.
+    /// A dead crewman somebody has carried off its ship is theirs to keep: it stops being crew and stays where it lies.
     /// </summary>
     private bool LeaveCorpse(EntityUid uid, EntityUid? ship)
     {
@@ -128,7 +132,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     {
         var members = new List<EntityUid>();
         var ships = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var query = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
             if (crew.Group != group)
@@ -277,7 +281,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
                 _crew.SetEngagement(mob, engagement);
             else if (profile != null && profile.Engagement.TryGetValue(post.Role, out var manner))
                 _crew.SetEngagement(mob, manner);
-            // A coward never fights, even when struck: he takes shelter instead.
+            // A coward never fights, even when struck: it takes shelter instead.
             if (post.Engagement == null && profile != null && profile.Cowards.TryGetValue(post.Role, out var chance)
                 && _random.Prob(Math.Clamp(chance, 0f, 1f)))
                 _crew.SetEngagement(mob, WGCrewEngagement.Never);
@@ -364,7 +368,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
                 continue;
             var xform = Transform(swap.Old);
             var rotation = xform.LocalRotation;
-            var spawned = Spawn(swap.New, xform.Coordinates);
+            var spawned = SpawnAttachedTo(swap.New, xform.Coordinates);
             QueueDel(swap.Old);
             _transform.SetLocalRotation(spawned, rotation);
             if (!Transform(spawned).Anchored)
@@ -425,6 +429,9 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
             radio.FactionChannel = mission.Faction == "PirateNF" ? null : WGCrewCommsSystem.FactionChannel(mission.Company);
             radio.CallsForHelp = mission.CallsForHelp;
         }
+
+        // Its skill, and a spawner's loadout offset set just before, are numob traits.
+        _numob.ReapplyTraits(mob);
     }
 
     /// <summary>Updates crew settings and issues the selected immediate flight order.</summary>
@@ -553,6 +560,9 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
             return false;
         }
 
+        // Posts, the pilot and the crew are looked up, and a ship in stasis has them paused.
+        _stasis.Wake(grid);
+
         if (action == WGCrewSetupAction.Plan)
         {
             if (IsTooLarge(grid))
@@ -583,8 +593,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
         }
         else if (action is WGCrewSetupAction.Pause or WGCrewSetupAction.Resume or WGCrewSetupAction.Skip)
         {
-            var queued = _objectives.Snapshot().FirstOrDefault(row => row.Grid == net && row.Group == group)?.Objectives.Count > 0;
-            if (!queued)
+            if (!_objectives.TryGetQueue(grid, group, out var queue) || queue.Count == 0)
             {
                 response.Message = Loc.GetString("wg-crew-setup-no-queue");
                 return false;

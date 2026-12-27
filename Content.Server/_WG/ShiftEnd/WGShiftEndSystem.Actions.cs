@@ -1,8 +1,10 @@
 using Content.Server._NF.CryoSleep;
+using Content.Server._WG.BankLedger;
 using Content.Server.Station.Components;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.SafetyDepositBox.Components;
 using Content.Shared._WG.ScratchTickets;
 using Content.Shared.Database;
@@ -18,7 +20,7 @@ public sealed partial class WGShiftEndSystem
     /// <summary>The body a player acts with from the panel, if it can bank.</summary>
     private EntityUid? Actor(ICommonSession session)
     {
-        return Active && session.AttachedEntity is { } body && HasComp<BankAccountComponent>(body) ? body : null;
+        return Active && session.AttachedEntity is { } body && CanBank(body) ? body : null;
     }
 
     private void Tell(EntityUid body, string message)
@@ -28,12 +30,14 @@ public sealed partial class WGShiftEndSystem
 
     public void SellShip(ICommonSession session)
     {
-        if (Actor(session) is not { } body)
+        if (!Active || session.AttachedEntity is not { } body || !MayOpen(body))
             return;
 
+        // An AI is told by the sale itself, which ends its round.
+        var ai = !CanBank(body);
         if (!_shipyard.TryShiftEndSell(body, out var refusal))
-            Tell(body, refusal ?? Loc.GetString("wg-shift-end-ship-refused"));
-        else
+            Tell(session.AttachedEntity ?? body, refusal ?? Loc.GetString("wg-shift-end-ship-refused"));
+        else if (!ai)
             Tell(body, Loc.GetString("wg-shift-end-ship-sold"));
     }
 
@@ -51,6 +55,7 @@ public sealed partial class WGShiftEndSystem
         if (Actor(session) is not { } body || amount <= 0)
             return;
 
+        using var ledgerReason = EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-shift-end"));
         if (!_bank.TryBankWithdraw(body, amount))
         {
             Tell(body, Loc.GetString("bank-atm-menu-transaction-denied"));
@@ -89,7 +94,7 @@ public sealed partial class WGShiftEndSystem
         var taxes = new List<(SectorBankAccount Account, int Tax)>();
         var deposit = total;
         if (_proto.TryIndex(AtmProto, out var atm)
-            && atm.TryGetComponent<BankATMComponent>(out var atmComp, EntityManager.ComponentFactory))
+            && atm.TryComp<BankATMComponent>(out var atmComp, EntityManager.ComponentFactory))
         {
             foreach (var (account, coeff) in atmComp.TaxAccounts)
             {
@@ -102,7 +107,11 @@ public sealed partial class WGShiftEndSystem
             }
         }
 
-        if (!_bank.TryBankDeposit(body, Math.Max(0, deposit)))
+        bool deposited;
+        using (EntityManager.System<WGBankLedgerSystem>().Reason(WGBankLedgerKind.Cash, Loc.GetString("wg-bank-ledger-note-shift-end")))
+            deposited = _bank.TryBankDeposit(body, Math.Max(0, deposit));
+
+        if (!deposited)
         {
             Tell(body, Loc.GetString("bank-atm-menu-transaction-denied"));
             return;
@@ -167,7 +176,7 @@ public sealed partial class WGShiftEndSystem
 
         // Only the sizes the deposit console sells.
         if (!_proto.TryIndex(BoxConsoleProto, out var consoleProto)
-            || !consoleProto.TryGetComponent<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory)
+            || !consoleProto.TryComp<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory)
             || box != console.SmallBoxProto && box != console.MediumBoxProto && box != console.LargeBoxProto)
         {
             return;
@@ -256,7 +265,7 @@ public sealed partial class WGShiftEndSystem
             return;
         }
 
-        if (_shipyard.FoundOrganics(body, GetEntityQuery<MobStateComponent>(), GetEntityQuery<TransformComponent>()) is { } passenger)
+        if (_shipyard.FoundOrganics(body, GetEntityQuery<MobStateComponent>(), GetEntityQuery<TransformComponent>(), wgStoring: true) is { } passenger)
         {
             Tell(body, Loc.GetString("wg-shift-end-cryo-passenger", ("name", passenger)));
             return;

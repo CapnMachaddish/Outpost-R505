@@ -74,7 +74,7 @@
     iffColor: "#9B4DFF"
     deed: null
 
-# A sweep: a lone Wyrm flying a route through held space and home. The route is set by the campaign.
+# A sweep: a Wyrm and a Razor fighter flying a route through held space and home. The route is set by the campaign.
 - type: wgEncounter
   id: WGAdsSweep
   name: wg-ads-name-sweep
@@ -104,9 +104,33 @@
     disengageRange: 1000
     iffColor: "#9B4DFF"
     deed: null
+  - key: wing
+    navigation: WGCrewNavigationRaider
+    side: ads
+    faction: WGAds
+    distress: false
+    company: WGAds
+    profile: WGCrewProfileAds
+    vessels: [ WGAdsRazor ]
+    deckhands: 0
+    captain: false
+    engineer: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    offset: 160, 0
+    warnRange: 1200
+    attackRange: 700
+    zoneLines: wg-ads-zone
+    zoneTargets: Interrogate
+    disengage: Disable
+    disengageRange: 1000
+    iffColor: "#9B4DFF"
+    deed: null
+    objectives:
+    - kind: Escort
+      target: lead
 
-# The conflict boat: a Wyrm sent to contest a cell another faction holds, or to run a player ship down and disable it.
-# The campaign flies it to the cell, and it holds there once it arrives.
+# The conflict boats: a Wyrm and a Razor fighter sent to contest a cell another faction holds, or to run a player ship
+# down and disable it. The campaign flies the Wyrm to the cell, and it holds there once it arrives.
 - type: wgEncounter
   id: WGAdsInterdictor
   name: wg-ads-name-interdictor
@@ -138,6 +162,31 @@
     deed: null
     objectives:
     - kind: Hold
+  - key: wing
+    navigation: WGCrewNavigationRaider
+    side: ads
+    faction: WGAds
+    distress: false
+    company: WGAds
+    profile: WGCrewProfileAds
+    vessels: [ WGAdsRazor ]
+    deckhands: 0
+    captain: false
+    engineer: false
+    roles: [ WGCrewPilot, WGCrewGunner ]
+    offset: 160, 0
+    evades: false
+    warnRange: 1200
+    attackRange: 700
+    zoneLines: wg-ads-zone
+    zoneTargets: Interrogate
+    disengage: Disable
+    disengageRange: 1000
+    iffColor: "#9B4DFF"
+    deed: null
+    objectives:
+    - kind: Escort
+      target: lead
 
 # The dreadnought: a Wyvern raised at tier 5 with one directive, the Reavers' strongholds. A ship under way, not a
 # platform: the campaign flies it at the nearest standing stronghold and sets it on the hub, and with none standing it

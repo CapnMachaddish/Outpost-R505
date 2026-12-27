@@ -1,5 +1,13 @@
 # Luggage tugs (Content.Server/_WG/Tugs/README.md). Names and descriptions are in Resources/Locale/en-US/_WG/Tugs/tugs.ftl.
 
+- type: examinableDamage
+  id: WGTugDamage
+  messages:
+  - wg-tug-damage-1
+  - wg-tug-damage-2
+  - wg-tug-damage-3
+  - wg-tug-damage-4
+
 # A sit-on tug driven by the CMU grid mover. It has no interior: whoever buckles into it is the operator.
 - type: entity
   id: WGLuggageTug
@@ -46,6 +54,8 @@
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallic
+  - type: ExaminableDamage
+    messages: WGTugDamage
   # A full-speed wall hit costs about 55 (WGVehicleImpactDamageSystem, Light), so a dozen wreck it. A wrecked tug breaks
   # up loudly into scrap where it stood rather than vanishing.
   - type: Destructible
@@ -98,6 +108,10 @@
   - type: VehicleSound
     hornSound: /Audio/Effects/double_beep.ogg
     hornCooldown: 1
+    collisionSound:
+      path: /Audio/Effects/metal_thud1.ogg
+      params:
+        volume: -2
     mobCollisionSound:
       path: /Audio/Effects/metal_thud1.ogg
       params:

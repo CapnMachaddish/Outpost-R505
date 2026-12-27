@@ -1,0 +1,35 @@
+- type: entity
+  id: WGBlackwireSkimmer
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/access_breaker.rsi
+    state: icon
+    color: "#df9fff"
+  - type: Item
+    size: Small
+    sprite: Objects/Tools/access_breaker.rsi
+  - type: WGBlackwireSkimmer
+
+- type: entity
+  id: WGBlackwireToken
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-y
+  - type: Item
+    size: Tiny
+  - type: WGBlackwireToken
+
+- type: wgContract
+  id: WGContractBlackwire
+  contractor: WGContractorCaelMarshals
+  weight: 0
+  category: Salvage
+  tier: 2
+  title: wg-wire-recovery
+  briefing: wg-wire-brief
+  reward: 1, 1
+  minutes: 15
+  objective: !type:WGContractResponse

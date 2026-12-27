@@ -48,7 +48,7 @@ public sealed class TradeRewardsTest
             chute = TradeTestWorld.MarketChute(entMan, map);
             var grid = map.Grid.Owner;
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test far yard");
-            var seller = entMan.SpawnEntity(null, map.GridCoords);
+            var seller = entMan.SpawnAttachedTo(null, map.GridCoords);
             const string hauler = "WG rush test hauler";
             entMan.System<MetaDataSystem>().SetEntityName(seller, hauler);
 
@@ -67,7 +67,7 @@ public sealed class TradeRewardsTest
 
             // A crate whose carrier ship is gone credits the seller.
             var orphan = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Metals);
-            var sunk = entMan.SpawnEntity(null, map.GridCoords);
+            var sunk = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.GetComponent<WGTradeOriginComponent>(orphan).Carrier = sunk;
             entMan.DeleteEntity(sunk);
             Assert.DoesNotThrow(() => market.Sell(chute, orphan, seller), "A sale threw on a deleted carrier.");
@@ -126,7 +126,7 @@ public sealed class TradeRewardsTest
 
             var chute = TradeTestWorld.MarketChute(entMan, map);
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test far yard");
-            var seller = entMan.SpawnEntity(null, map.GridCoords);
+            var seller = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var profile = market.Profile(map.Grid.Owner);
             market.SetVendorStock(map.Grid.Owner, Metals, (int) (profile.StockTarget * 1.2f));

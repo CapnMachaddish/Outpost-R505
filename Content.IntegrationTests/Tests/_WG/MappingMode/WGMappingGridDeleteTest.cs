@@ -101,7 +101,7 @@ public sealed class WGMappingGridDeleteTest
             }
 
             mapSys.SetTiles(grid, newGrid.Comp, tiles);
-            entMan.SpawnEntity("WGMappingModeTestFixture", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
+            entMan.SpawnAttachedTo("WGMappingModeTestFixture", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
             xformSys.SetCoordinates(observer, new EntityCoordinates(grid, standing));
             Assert.That(entMan.GetComponent<TransformComponent>(observer).ParentUid, Is.EqualTo(grid));
 
@@ -220,7 +220,7 @@ public sealed class WGMappingGridDeleteTest
                 mapSys.SetTile(stray, strayGrid.Comp, new Vector2i(x, 0), plating);
             }
 
-            entMan.SpawnEntity("WGMappingModeTestFixture", new EntityCoordinates(stray, new Vector2(1.5f, 0.5f)));
+            entMan.SpawnAttachedTo("WGMappingModeTestFixture", new EntityCoordinates(stray, new Vector2(1.5f, 0.5f)));
 
             RaiseAs(entMan, b, new WGMappingDeleteGridRequest(entMan.GetNetEntity(stray)));
         });

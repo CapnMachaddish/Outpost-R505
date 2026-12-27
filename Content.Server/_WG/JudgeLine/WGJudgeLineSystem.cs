@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Bank;
+using Content.Server._WG.BankLedger;
 using Content.Server._WG.Bench;
 using Content.Server._WG.Companies;
 using Content.Server._WG.Encounters.Components;
@@ -11,6 +12,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.CartridgeLoader;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
+using Content.Shared._WG.BankLedger;
 using Content.Shared._WG.Encounters;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Chat;
@@ -48,6 +50,7 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private WGBankLedgerSystem _ledger = default!;
     [Dependency] private CartridgeLoaderSystem _cartridgeLoader = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -220,7 +223,10 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
             return false;
 
         var fee = _config.GetCVar(JudgeLineCVars.Fee);
-        if (!_bank.TryBankWithdraw(caller, fee))
+        bool paid;
+        using (_ledger.Reason(WGBankLedgerKind.Payment, Loc.GetString("wg-bank-ledger-note-judge-line")))
+            paid = _bank.TryBankWithdraw(caller, fee);
+        if (!paid)
         {
             refusal = Loc.GetString("wg-judgeline-refuse-funds", ("fee", fee));
             return false;
@@ -419,7 +425,9 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     {
         if (refund && call.Fee > 0)
         {
-            var refunded = !TerminatingOrDeleted(call.Caller) && _bank.TryBankDeposit(call.Caller, call.Fee, tax: false);
+            bool refunded;
+            using (_ledger.Reason(WGBankLedgerKind.Refund, Loc.GetString("wg-bank-ledger-note-judge-line")))
+                refunded = !TerminatingOrDeleted(call.Caller) && _bank.TryBankDeposit(call.Caller, call.Fee, tax: false);
             if (!refunded)
             {
                 _adminLog.Add(LogType.Action, LogImpact.High,

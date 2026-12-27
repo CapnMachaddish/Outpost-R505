@@ -171,7 +171,7 @@
       - id: Brutepack
         name: bruise pack
       - id: Bloodpack
-        name: blood pack
+        name: universal globin pack # WOLFGATE(BloodChemistry): the pack's new name
       - id: Ointment
         name: ointment
     - name: Species Specific
@@ -355,7 +355,7 @@
       - id: Brutepack
         name: bruise pack
       - id: Bloodpack
-        name: blood pack
+        name: universal globin pack # WOLFGATE(BloodChemistry): the pack's new name
       - id: Ointment
         name: ointment
     - name: Species Specific

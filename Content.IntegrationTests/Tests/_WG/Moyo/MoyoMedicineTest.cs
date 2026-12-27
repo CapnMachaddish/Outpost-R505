@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._Onyx.Wounds;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Life;
@@ -45,7 +46,7 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 [TestFixture]
 public sealed class MoyoMedicineTest : WolfmedGameTest
 {
-    private static readonly ProtoId<TraitPrototype> PlateletFactories = "PlateletFactories";
+    private static readonly ProtoId<WGOrganOptionPrototype> MendingMarrow = "WGMendingMarrow";
 
     /// <summary>A Moyo that makes no deep-blue of its own, so every unit that moves is the drip's.</summary>
     [TestPrototypes]
@@ -71,9 +72,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, human = default, pack = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pack = SEntMan.SpawnEntity("WGDeepBluePack", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pack = SEntMan.SpawnAttachedTo("WGDeepBluePack", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -135,9 +136,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, medic = default, pack = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pack = SEntMan.SpawnEntity("WGDeepBluePack", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pack = SEntMan.SpawnAttachedTo("WGDeepBluePack", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -228,7 +229,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
             {
                 var (label, item, left, dead) = cases[i];
                 var at = map.GridCoords.Offset(new Vector2(0f, i * 3f));
-                bodies[i] = SEntMan.SpawnEntity("WGMoyoTestNoRefill", at.Offset(new Vector2(1f, 0f)));
+                bodies[i] = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", at.Offset(new Vector2(1f, 0f)));
                 var blood = SEntMan.GetComponent<BloodstreamComponent>(bodies[i]);
                 Assert.That(bloodstream.TryModifyBloodLevel(bodies[i], -(blood.BloodMaxVolume * (1f - left))), $"{label}: could not bleed the body.");
                 damageable.ChangeDamage(bodies[i], new DamageSpecifier { DamageDict = { ["Bloodloss"] = FixedPoint2.New(100) } },
@@ -239,9 +240,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                     Assert.That(life.Kill(bodies[i]), $"{label}: the fixture could not kill the body.");
                 }
 
-                var uid = SEntMan.SpawnEntity("WGWolfmedIvDrip", at);
+                var uid = SEntMan.SpawnAttachedTo("WGWolfmedIvDrip", at);
                 var drip = (uid, SEntMan.GetComponent<WolfmedIvDripComponent>(uid));
-                items[i] = SEntMan.SpawnEntity(item, at);
+                items[i] = SEntMan.SpawnAttachedTo(item, at);
                 if (item == "Beaker")
                 {
                     Assert.That(solutions.TryGetFitsInDispenser(items[i], out var soln, out _), $"{label}: the beaker holds nothing.");
@@ -313,8 +314,8 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         float livingBefore = 0f, deadBefore = 0f;
         await server.WaitAssertion(() =>
         {
-            living = SEntMan.SpawnEntity("WGMoyoTestNoRefill", map.GridCoords);
-            dead = SEntMan.SpawnEntity("WGMoyoTestNoRefill", map.GridCoords.Offset(new Vector2(3f, 0f)));
+            living = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", map.GridCoords);
+            dead = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", map.GridCoords.Offset(new Vector2(3f, 0f)));
             foreach (var (body, left) in new[] { (living, 0.8f), (dead, 0.4f) })
             {
                 var blood = SEntMan.GetComponent<BloodstreamComponent>(body);
@@ -377,13 +378,13 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index(PlateletFactories).SpeciesBlacklist.Contains("WGMoyo"),
-                "Platelet Factories is still offered to a Moyo.");
+            Assert.That(prototypes.Index(MendingMarrow).SpeciesBlacklist.Contains("WGMoyo"),
+                "Mending marrow is still offered to a Moyo.");
 
             var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);
             var damage = SEntMan.GetComponent<DamageableComponent>(moyo);
@@ -457,8 +458,8 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -491,12 +492,12 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                 Assert.That(controlVitals, Does.Contain("Not breathing"), $"The human's vitals line reads {controlVitals}.");
                 Assert.That(controlCard, Does.Contain("oxygen").And.Contain("Not breathing"), $"The human's card reads:\n{controlCard}");
 
-                Assert.That(state, Does.Contain("deep-blue starved").And.Not.Contain("oxygen"), $"The Moyo's state line reads {state}.");
+                Assert.That(state, Does.Contain("Deep-Blue starved").And.Not.Contain("oxygen"), $"The Moyo's state line reads {state}.");
                 Assert.That(vitals, Does.Not.Contain("breathing").IgnoreCase, $"The Moyo's vitals line reads {vitals}.");
-                Assert.That(card, Does.Contain("deep-blue starved").And.Not.Contain("oxygen").And.Not.Contain("breathing"),
+                Assert.That(card, Does.Contain("Deep-Blue starved").And.Not.Contain("oxygen").And.Not.Contain("breathing"),
                     $"The Moyo's card reads:\n{card}");
 
-                Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", report.Words), Is.EqualTo("transfuse deep-blue"));
+                Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", report.Words), Is.EqualTo("transfuse Deep-Blue"));
                 Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", null), Is.EqualTo("transfuse"));
                 Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-arrest", report.Words), Is.EqualTo(WolfmedVitalsText.Worded("wolfmed-vitals-aid-arrest", null)),
                     "A key with no Moyo string should fall back to the plain one.");
@@ -522,7 +523,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         var thirstSystem = server.System<ThirstSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

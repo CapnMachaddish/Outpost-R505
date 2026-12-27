@@ -10,6 +10,7 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Body.Components;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Moyo;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Body.Part;
@@ -20,7 +21,9 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
 using Content.Shared.Light.Components;
 using Content.Shared.Slippery;
+using Content.Shared.Traits;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -46,6 +49,39 @@ public sealed class MoyoSpeciesTest
         "WGDeepBluePack",
     };
 
+    /// <summary>
+    /// The character creator offers a Moyo no augment for the heart slot and drops one a saved Moyo has: the
+    /// macrochondria sits there, and without it the membrane never seals (reported 2026-12-11). A human keeps them all.
+    /// </summary>
+    [Test]
+    public async Task NoAugmentTakesTheMacrochondriaTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var proto = server.ProtoMan;
+        var factory = server.ResolveDependency<IComponentFactory>();
+
+        await server.WaitAssertion(() =>
+        {
+            var hearts = WGAugmentRules.AugmentsFor("Human", WGAugmentSlot.Heart, proto, factory).ToList();
+            Assert.That(hearts, Has.Count.GreaterThanOrEqualTo(5), "A human lost its heart augments.");
+            Assert.That(WGAugmentRules.AugmentsFor("WGMoyo", WGAugmentSlot.Heart, proto, factory), Is.Empty, "A Moyo is offered a heart augment.");
+
+            foreach (var heart in hearts)
+            {
+                var saved = new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Heart] = new WGAugmentChoice(heart.ID, null) };
+                var none = new List<ProtoId<TraitPrototype>>();
+                Assert.Multiple(() =>
+                {
+                    Assert.That(WGAugmentRules.Validate("WGMoyo", saved, none, proto, factory), Is.Empty, $"A saved Moyo keeps {heart.ID}.");
+                    Assert.That(WGAugmentRules.Validate("Human", saved, none, proto, factory), Is.Not.Empty, $"A saved human lost {heart.ID}.");
+                });
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task MoyoBodySetupTest()
     {
@@ -58,7 +94,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -78,7 +114,7 @@ public sealed class MoyoSpeciesTest
                 Assert.That(body.GetBodyOrgans(moyo).Count(), Is.EqualTo(5),
                     "A Moyo has a deep-core, eyes, a macrochondria, a deep-blue sac and a vent, and nothing else.");
                 Assert.That(body.GetBodyOrganEntityComps<StomachComponent>(moyo).Select(sac => entMan.GetComponent<MetaDataComponent>(sac).EntityName),
-                    Is.EqualTo(new[] { "deep-blue sac" }), "The stomach slot should hold the deep-blue sac, which eating and drinking look for.");
+                    Is.EqualTo(new[] { "Deep-Blue sac" }), "The stomach slot should hold the deep-blue sac, which eating and drinking look for.");
                 Assert.That(body.GetBodyOrganEntityComps<WGMoyoMacrochondriaComponent>(moyo), Is.Not.Empty, "A Moyo should have a macrochondria.");
                 Assert.That(body.GetBodyOrganEntityComps<WGMoyoVentComponent>(moyo), Is.Not.Empty, "A Moyo should have a vent.");
                 Assert.That(entMan.HasComponent<WGMoyoPurgeComponent>(moyo), "The vent should grant the purge.");
@@ -108,7 +144,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -155,8 +191,8 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default, human = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -194,7 +230,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunSeconds(15);
 
@@ -230,7 +266,7 @@ public sealed class MoyoSpeciesTest
         {
             foreach (var proto in Spawnable)
             {
-                var uid = entMan.SpawnEntity(proto, map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 Assert.That(entMan.EntityExists(uid), $"{proto} did not spawn.");
             }
         });

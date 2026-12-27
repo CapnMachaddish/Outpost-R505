@@ -48,12 +48,12 @@ public sealed class CarcinomaPimpleTest
             for (var y = -5; y <= 5; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
             var grid = map.Grid.Owner;
-            outsiderPimple = entMan.SpawnEntity(Pimple, new EntityCoordinates(grid, 0.5f, 0.5f));
-            outsider = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
-            fleshPimple = entMan.SpawnEntity(Pimple, new EntityCoordinates(grid, 15.5f, 0.5f));
-            flesh = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 16.5f, 0.5f));
+            outsiderPimple = entMan.SpawnAttachedTo(Pimple, new EntityCoordinates(grid, 0.5f, 0.5f));
+            outsider = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 1.5f, 0.5f));
+            fleshPimple = entMan.SpawnAttachedTo(Pimple, new EntityCoordinates(grid, 15.5f, 0.5f));
+            flesh = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 16.5f, 0.5f));
             server.System<NpcFactionSystem>().AddFaction(flesh, "Chimera");
-            farPimple = entMan.SpawnEntity(Pimple, new EntityCoordinates(grid, -4.5f, 0.5f));
+            farPimple = entMan.SpawnAttachedTo(Pimple, new EntityCoordinates(grid, -4.5f, 0.5f));
         });
         await pair.RunSeconds(1);
 

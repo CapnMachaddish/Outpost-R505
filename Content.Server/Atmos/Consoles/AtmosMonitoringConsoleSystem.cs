@@ -104,6 +104,9 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
             if (!TryComp<MapGridComponent>(ent, out var grid))
                 continue;
 
+            if (WGDropPipeMap(ent)) // WOLFGATE(Performance): every piece of a broken hull walked every pipe on the server
+                continue;
+
             RebuildAtmosPipeGrid(ent, grid);
         }
 
@@ -347,6 +350,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
 
         // Add or update the chunks on the associated grid
         _gridAtmosPipeChunks[gridUid] = allChunks;
+        _wgUnmapped.Remove(gridUid); // WOLFGATE(Performance): mapped whole, so single tiles update it again
 
         // Update the consoles that are on the same grid
         var queryConsoles = AllEntityQuery<AtmosMonitoringConsoleComponent, TransformComponent>();
@@ -362,6 +366,9 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
 
     private void RebuildSingleTileOfPipeNetwork(EntityUid gridUid, MapGridComponent grid, EntityCoordinates coords)
     {
+        if (_wgUnmapped.Contains(gridUid)) // WOLFGATE(Performance): its next console maps it whole
+            return;
+
         if (!_gridAtmosPipeChunks.TryGetValue(gridUid, out var allChunks))
             allChunks = new Dictionary<Vector2i, AtmosPipeChunk>();
 

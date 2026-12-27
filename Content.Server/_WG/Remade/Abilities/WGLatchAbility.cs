@@ -7,8 +7,9 @@ namespace Content.Server._WG.Remade.Abilities;
 
 /// <summary>
 /// A crouch and a leap at someone's face. If it lands it clings: it rides the victim, tearing at them every second, and
-/// slows them, until it's killed, shaken off after a while or the victim drops. Parts of a divider use it. A head that
-/// holds on until its victim dies turns the body (<see cref="TurnsBody"/>).
+/// slows them, until it's killed, thrown off by the victim thrashing about, lets go after a while or the victim drops.
+/// Hoppers and the parts of a divider use it. A head that holds on until its victim dies turns the body
+/// (<see cref="TurnsBody"/>).
 /// </summary>
 public sealed partial class WGLatchAbility : WGAbility
 {
@@ -131,6 +132,7 @@ public sealed partial class WGLatchAbility : WGAbility
             _phase = Phase.Latched;
             _clingEnd = ctx.Now + TimeSpan.FromSeconds(Hold);
             _nextBite = ctx.Now;
+            ctx.System.Holds.AddRider(ctx.Owner, prey, Slow);
             ctx.System.Elite.SetSolid(ctx.Owner, false);
             ctx.System.Popup(Loc.GetString("wg-remade-elite-latch", ("mob", ctx.Owner), ("target", prey)), prey, PopupType.LargeCaution);
             return true;
@@ -145,7 +147,10 @@ public sealed partial class WGLatchAbility : WGAbility
             ctx.System.Roster.Land(ctx.Owner);
 
         if (_phase is Phase.Latched or Phase.Turning)
+        {
+            ctx.System.Holds.RemoveRider(ctx.Owner, _victim);
             ctx.System.Elite.SetSolid(ctx.Owner, true);
+        }
 
         _phase = Phase.Idle;
     }
@@ -169,7 +174,8 @@ public sealed partial class WGLatchAbility : WGAbility
             return true;
         }
 
-        if (ctx.System.IsDead(_victim) || ctx.Now >= _clingEnd)
+        // Thrown off: the victim thrashed until it lost its grip.
+        if (ctx.System.IsDead(_victim) || ctx.Now >= _clingEnd || !ctx.System.Holds.IsRiding(ctx.Owner, _victim))
             return false;
 
         ctx.System.Elite.Cling(ctx.Owner, _victim);
@@ -179,7 +185,6 @@ public sealed partial class WGLatchAbility : WGAbility
         Bites++;
         _nextBite = ctx.Now + TimeSpan.FromSeconds(Interval);
         ctx.System.Roster.Strike(ctx.Owner, _victim, Damage);
-        ctx.System.Roster.Slow(_victim, Interval * 2f, Slow);
         ctx.System.Swell(_victim, Interval * 2f);
         ctx.System.Play(_victim, BiteSound);
         return true;

@@ -6,6 +6,7 @@ using Content.Server.Administration.Managers;
 using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
 using Content.Server.Station.Systems;
+using Content.Server.Traits;
 using Content.Shared._WG.Administration;
 using Content.Shared.Administration;
 using Content.Shared.Database;
@@ -29,6 +30,7 @@ public sealed partial class SpawnOutfitCommand : LocalizedEntityCommands
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
     [Dependency] private MindSystem _mind = default!;
+    [Dependency] private TraitSystem _traits = default!;
 
     public override string Command => WolfgateAdminCommands.SpawnOutfit;
 
@@ -82,11 +84,15 @@ public sealed partial class SpawnOutfitCommand : LocalizedEntityCommands
             return;
         }
 
-        var mob = _stationSpawning.SpawnPlayerMob(targetXform.Coordinates, null, GetProfile(body, player), null);
+        var profile = GetProfile(body, player);
+        var mob = _stationSpawning.SpawnPlayerMob(targetXform.Coordinates, null, profile, null);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
 
+        // Before the traits, as at a job spawn: an adult one asks its player's setting.
         if (control)
             _mind.ControlMob(player.UserId, mob);
+
+        _traits.WgApplyProfileTraits(mob, player, profile);
 
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.Medium,
             $"{player.Name} spawned {EntityManager.ToPrettyString(mob):mob} ({body} body) wearing {gear.ID} at {EntityManager.ToPrettyString(target.Value):target}{(control ? " and took control" : "")}");

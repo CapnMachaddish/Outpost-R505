@@ -96,7 +96,7 @@ public sealed class CrashScenarioTest
             Assert.That(turf.TryGetTileRef(first, out var tile), Is.True);
             Assert.That(turf.IsSpace(tile!.Value), Is.False);
             Assert.That(turf.IsTileBlocked(tile.Value, CollisionGroup.MobMask), Is.False);
-            actor = em.SpawnEntity("MobHuman", first);
+            actor = em.SpawnAttachedTo("MobHuman", first);
             Assert.That(system.TryGetCountdown(actor, out _), Is.False);
             var helm = FindShuttleConsole(em, hull);
             Assert.That(helm, Is.Not.EqualTo(EntityUid.Invalid));
@@ -234,7 +234,7 @@ public sealed class CrashScenarioTest
             Assert.That(em.GetComponent<WGCrashScenarioComponent>(crashed).Crashed, Is.True);
             if (helm != EntityUid.Invalid && em.GetComponent<TransformComponent>(helm).Anchored)
             {
-                var actor = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(helm).Coordinates);
+                var actor = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(helm).Coordinates);
                 var open = new ActivatableUIOpenAttemptEvent(actor);
                 em.EventBus.RaiseLocalEvent(helm, open);
                 Assert.That(open.Cancelled, Is.False,
@@ -323,7 +323,7 @@ public sealed class CrashScenarioTest
             Assert.That(inherited.LobbyId, Is.EqualTo(lobby));
             Assert.That(inherited.DescendAt, Is.EqualTo(original.DescendAt));
             Assert.That(inherited.Started, Is.True);
-            var survivorBody = em.SpawnEntity("MobHuman", new EntityCoordinates(fragment, 0.5f, 0.5f));
+            var survivorBody = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(fragment, 0.5f, 0.5f));
             Assert.That(system.TryGetCountdown(survivorBody, out var inheritedDeadline), Is.True);
             Assert.That(inheritedDeadline, Is.EqualTo(original.DescendAt));
             em.DeleteEntity(first.EntityId);

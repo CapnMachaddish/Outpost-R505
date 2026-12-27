@@ -3,6 +3,7 @@ using System.Text;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 
 namespace Content.Shared._WG.BodyRig;
 
@@ -117,6 +118,12 @@ public static class BodyRigRules
         HumanoidVisualLayers.Fire,
     };
 
+    /// <summary>The marking categories a body can be drawn with over it, when its player has it so.</summary>
+    public static readonly MarkingCategories[] Underwear =
+    {
+        MarkingCategories.UndergarmentTop, MarkingCategories.UndergarmentBottom, MarkingCategories.UndergarmentSocks,
+    };
+
     /// <summary>Whether a body replaces this humanoid layer, and so hides it and the markings on it.</summary>
     public static bool HidesLayer(HumanoidVisualLayers layer)
     {
@@ -139,6 +146,36 @@ public static class BodyRigRules
     public static bool IsAnatomy(BodyRigAnchorSlot slot)
     {
         return slot is BodyRigAnchorSlot.Breasts or BodyRigAnchorSlot.Penis or BodyRigAnchorSlot.Vagina;
+    }
+
+    /// <summary>Garments follow the chosen part when an anchor overrides their automatic fit.</summary>
+    public static bool IsUnderwear(BodyRigAnchorSlot slot)
+    {
+        return slot is BodyRigAnchorSlot.Undershirt or BodyRigAnchorSlot.Bottoms or BodyRigAnchorSlot.Socks;
+    }
+
+    /// <summary>The part to move with when switching from automatic fitting to a manual anchor.</summary>
+    public static int GarmentPart(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Socks)
+        {
+            var foot = body.Parts.FindIndex(p => p.Kind == BodyRigKind.Foot);
+            return foot >= 0 ? foot : body.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+        }
+
+        var region = GarmentRegion(body, slot);
+        return body.GetAnchor(region)?.Part ?? BodyRigAnatomy.DefaultPart(body, region);
+    }
+
+    /// <summary>The chest or lower-body anchor used to start a manual fit.</summary>
+    public static BodyRigAnchorSlot GarmentRegion(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Undershirt)
+            return BodyRigAnchorSlot.Breasts;
+
+        return body.GetAnchor(BodyRigAnchorSlot.Penis) == null && body.GetAnchor(BodyRigAnchorSlot.Vagina) != null
+            ? BodyRigAnchorSlot.Vagina
+            : BodyRigAnchorSlot.Penis;
     }
 
     /// <summary>Whether a slot's anchors are each for one part, rather than for the body.</summary>
@@ -208,7 +245,8 @@ public static class BodyRigRules
     /// <summary>Whether a part has what a part's anchor is for.</summary>
     public static bool TakesAnchor(BodyRigPart part, BodyRigAnchorSlot slot)
     {
-        return slot == BodyRigAnchorSlot.Mount ? part.Mount.Length > 0 : Can(part, BodyRigAbility.Holds);
+        // What is in a pocket isn't drawn.
+        return slot == BodyRigAnchorSlot.Mount ? part.Mount.Length > 0 && part.Mount != PocketMount : Can(part, BodyRigAbility.Holds);
     }
 
     /// <summary>A part and all it is attached to, as bits: it shows while all of them are present.</summary>
@@ -222,6 +260,21 @@ public static class BodyRigRules
         }
 
         return chain;
+    }
+
+    /// <summary>The gear mount that is a pocket: any small item fits, and it counts as a part that holds items.</summary>
+    public const string PocketMount = "WGGearMountPocket";
+
+    /// <summary>How many parts are pockets.</summary>
+    public static int CountPockets(BodyRigData rig)
+    {
+        return rig.Parts.Count(part => part.Mount == PocketMount);
+    }
+
+    /// <summary>What counts against the limit on parts that hold items: those that do, and pockets.</summary>
+    public static int CountHolders(BodyRigData rig)
+    {
+        return Count(rig, BodyRigAbility.Holds) + CountPockets(rig);
     }
 
     /// <summary>How many parts have gear mounts.</summary>
@@ -560,7 +613,7 @@ public static class BodyRigRules
     public static bool CarriesCore(BodyRigPart part)
     {
         return part.Kind is BodyRigKind.None or BodyRigKind.Torso
-               || part.Kind == BodyRigKind.Segment && part.Abilities == BodyRigAbility.None;
+               || part.Kind == BodyRigKind.Segment && (part.Abilities & ~BodyRigAbility.Wing) == 0;
     }
 
     /// <summary>The parts the torso or the head is drawn on that they may not be.</summary>
@@ -713,7 +766,7 @@ public static class BodyRigRules
                 || !Enum.IsDefined(part.Kind) || !Enum.IsDefined(part.Side) || !Enum.IsDefined(part.Tint)
                 || part.Colour is < 0 or > White
                 || part.Wears?.Length != WarpedSlots.Length || !Array.TrueForAll(part.Wears, wear => Enum.IsDefined(wear))
-                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves)) != 0
+                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves | BodyRigAbility.Wing)) != 0
                 || !IsValidMount(part.Mount)
                 || part.Parent < -1 || part.Parent >= count || part.Parent == i)
             {
@@ -726,7 +779,7 @@ public static class BodyRigRules
                     return "wg-body-rig-error-invalid";
             }
 
-            if (part.Abilities != BodyRigAbility.None && !TakesAbilities(part.Kind))
+            if ((part.Abilities & ~BodyRigAbility.Wing) != 0 && !TakesAbilities(part.Kind))
                 return "wg-body-rig-error-abilities";
 
             // What the kind always does is not stored, so equal bodies store equal bytes.
@@ -764,8 +817,8 @@ public static class BodyRigRules
         if (Count(rig, BodyRigKind.Segment) > MaxSegments)
             return "wg-body-rig-error-segments";
 
-        fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Holds));
-        if (Count(rig, BodyRigAbility.Holds) > limits.MaxHolders)
+        fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Holds) || p.Mount == PocketMount);
+        if (CountHolders(rig) > limits.MaxHolders)
             return "wg-body-rig-error-holders";
 
         fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Moves));
@@ -781,6 +834,11 @@ public static class BodyRigRules
         fault = rig.Parts.FindLastIndex(p => p.Mount.Length > 0);
         if (CountMounts(rig) > Math.Min(MaxMountsCap, limits.MaxMounts))
             return "wg-body-rig-error-mounts";
+
+        // WOLFGATE(RaceProtogen) START: one visor, on a decoration
+        if (Content.Shared._WG.RaceProtogen.Visor.WGVisorParts.Fault(rig, out fault) is { } misplacedVisor)
+            return misplacedVisor;
+        // WOLFGATE END
 
         if (limits.Fair && !limits.Loose)
         {
@@ -859,13 +917,14 @@ public static class BodyRigRules
             }
 
             var anatomy = IsAnatomy(anchor.Slot);
-            var placed = anatomy && !frame;
+            var attached = anatomy || IsUnderwear(anchor.Slot);
+            var placed = attached && !frame;
             if (!placed && !IsPartAnchor(anchor.Slot))
                 anchor.Part = -1;
-            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !anatomy && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
+            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !attached && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
                 return "wg-body-rig-error-invalid";
 
-            if (!placed)
+            if (!placed || !anatomy)
                 anchor.Draw = BodyRigDraw.Top;
 
             if (!anatomy)
@@ -877,7 +936,7 @@ public static class BodyRigRules
             else if (!IsScale(anchor.Slot, anchor.Scale))
                 return "wg-body-rig-error-invalid";
 
-            if (!seen.Add((anchor.Slot, anatomy ? -1 : anchor.Part)))
+            if (!seen.Add((anchor.Slot, attached ? -1 : anchor.Part)))
                 return "wg-body-rig-error-invalid";
 
             for (var f = 0; f < Facings; f++)
@@ -953,7 +1012,7 @@ public static class BodyRigRules
     /// <summary>What a body's parts cost in points beyond a human's; one that lacks some of a human's has points back.</summary>
     public static int Cost(BodyRigData rig, BodyRigCosts costs)
     {
-        var holders = Count(rig, BodyRigAbility.Holds) - HumanHands;
+        var holders = CountHolders(rig) - HumanHands;
         var movers = Count(rig, BodyRigAbility.Moves) - HumanLegs;
         return (holders > 0 ? holders * costs.ExtraHolder : holders * costs.MissingHolder)
                + (movers > 0 ? movers * costs.ExtraMover : movers * costs.MissingMover)

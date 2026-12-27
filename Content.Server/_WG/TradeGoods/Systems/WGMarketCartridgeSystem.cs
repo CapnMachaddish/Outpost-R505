@@ -146,11 +146,47 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
         return !underground && good != null && _contraband.AtDropOnly(good);
     }
 
-    /// <summary>Whether someone belongs to an underground company, and so sees the hidden markets.</summary>
+    /// <summary>Whether someone sees the hidden markets.</summary>
     public bool SeesUnderground(EntityUid holder)
     {
-        return CompOrNull<CompanyComponent>(holder)?.CompanyName is { } company
+        if (TryComp<WGUndergroundLookComponent>(holder, out var look) && _timing.CurTime < look.Until)
+            return true;
+
+        return EntityManager.System<Contracts.WGContractSystem>().KnowsHollow(holder)
+               || CompOrNull<CompanyComponent>(holder)?.CompanyName is { } company
                && _proto.Index(WGTradeMarketSystem.DefaultProfile).UndergroundCompanies.Contains(company);
+    }
+
+    /// <summary>The goods selling furthest above their usual price, each at its best station; hidden markets only for those who see them.</summary>
+    public List<(string Good, string Station, int Amount)> BestSales(EntityUid holder, int count)
+    {
+        var sees = SeesUnderground(holder);
+        var best = new Dictionary<string, (string Station, int Amount, float Factor)>();
+        foreach (var station in Sector().Stations)
+        {
+            if (station.Underground && !sees)
+                continue;
+
+            foreach (var price in station.Prices)
+            {
+                if (!best.TryGetValue(price.Good, out var current) || price.Amount > current.Amount)
+                    best[price.Good] = (station.Name, price.Amount, price.Factor);
+            }
+        }
+
+        return best.Where(pair => pair.Value.Factor > 1f)
+            .OrderByDescending(pair => pair.Value.Factor)
+            .Take(Math.Max(0, count))
+            .Select(pair => (pair.Key, pair.Value.Station, pair.Value.Amount))
+            .ToList();
+    }
+
+    /// <summary>Grants someone a look at the hidden markets until a time, or extends one they hold.</summary>
+    public void GrantUndergroundLook(EntityUid holder, TimeSpan until)
+    {
+        var look = EnsureComp<WGUndergroundLookComponent>(holder);
+        if (until > look.Until)
+            look.Until = until;
     }
 
     /// <summary>What one loader's Market app shows right now, hidden markets included for those who see them.</summary>
@@ -178,7 +214,7 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
         var ev = new WGMarketPrivateStateEvent(GetNetEntity(loader), state);
         foreach (var actor in _ui.GetActors(loader, loaderComp.UiKey))
         {
-            if (TryComp<ActorComponent>(actor, out var actorComp))
+            if (actor == Transform(loader).ParentUid && TryComp<ActorComponent>(actor, out var actorComp))
                 RaiseNetworkEvent(ev, actorComp.PlayerSession);
         }
 
@@ -279,7 +315,8 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
                     continue;
 
                 card.Prices.Add(new WGMarketPrice(_market.GoodName(good), quote.Amount, quote.Factor,
-                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), quote.Factor >= profile.Highlight, null, Shelf(grid, good, profile)));
+                    Loc.GetString(quote.Reason), _cargo.GoodWeight(good), quote.Factor >= profile.Highlight, null, Shelf(grid, good, profile),
+                    _market.RefillLeft(grid, dispenser, good)));
             }
 
             station.Prices.Sort((a, b) => b.Amount.CompareTo(a.Amount));
@@ -287,7 +324,7 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
 
         // Trade vendors list what the station charges; a station with vendors and no chute still gets a card.
         var vendorGrids = new HashSet<EntityUid>();
-        var vendors = EntityQueryEnumerator<WGTradeVendorComponent, TransformComponent>();
+        var vendors = AllEntityQuery<WGTradeVendorComponent, TransformComponent>(); // a station in stasis still lists its prices
         while (vendors.MoveNext(out _, out _, out var vendorXform))
         {
             if (vendorXform.GridUid is { } grid && _market.IsMarketMap(vendorXform.MapID))
@@ -486,7 +523,7 @@ public sealed partial class WGMarketCartridgeSystem : EntitySystem
 
     /// <summary>
     /// One copy's state: the shared prices and alerts, and its holder's own alerts. Hidden markets and alerts naming them
-    /// go only to holders of an underground company.
+    /// go only to holders who know the market.
     /// </summary>
     private WGMarketUiState State(EntityUid loader, MarketSnapshot sector, out bool underground)
     {

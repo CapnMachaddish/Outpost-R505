@@ -19,3 +19,7 @@ public sealed partial class WGHullReattachDoAfterEvent : SimpleDoAfterEvent
 /// <summary>Raised on a section, server side, once a reattach passed its checks; the handler merges it into the hull.</summary>
 [ByRefEvent]
 public readonly record struct WGHullReattachEvent(EntityUid Hull);
+
+/// <summary>Raised when a part is rebuilt from a repair snapshot, by a repair device, a drydock or an admin.</summary>
+[ByRefEvent]
+public readonly record struct WGShipPartRebuiltEvent(EntityUid Part);

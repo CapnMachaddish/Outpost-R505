@@ -20,6 +20,7 @@ using ClientGroundCoverSystem = Content.Client._WG.GroundCover.WGGroundCoverSyst
 using ClientSnowSlowSystem = Content.Client._WG.GroundCover.WGSnowSlowSystem;
 using ClientInputSystem = Robust.Client.GameObjects.InputSystem;
 using ClientSnowPrintsSystem = Content.Client._WG.GroundCover.WGSnowPrintsSystem;
+using ClientPrintKind = Content.Client._WG.GroundCover.WGSnowPrintKind;
 
 namespace Content.IntegrationTests.Tests._WG.GroundCover;
 
@@ -52,7 +53,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), PatchyDepth(x));
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-6.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-6.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -118,7 +119,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), Deep);
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -160,7 +161,7 @@ public sealed class SnowWalkTest
             Setup(pair, map.Grid);
             server.System<WGGroundCoverSystem>().SetDepth(map.Grid, covered, WGSnowCover.UnitsPerLevel);
             server.System<WGGroundCoverSystem>().SetDepth(map.Grid, new Vector2i(1, 0), WGSnowCover.CoverFrom - 1);
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -205,7 +206,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), Middling);
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -240,6 +241,58 @@ public sealed class SnowWalkTest
             var tiles = client.System<ClientSnowPrintsSystem>().Prints[cGrid];
             Assert.That(tiles.ContainsKey(printed), Is.False, "Prints outlived the shoveled snow.");
             Assert.That(tiles.ContainsKey(printed + new Vector2i(1, 0)), Is.True, "Shoveling one tile wiped its neighbour's prints.");
+        });
+
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A barefoot Vulpkanin walking backwards leaves paw prints, and they point the way it faces.</summary>
+    [Test]
+    public async Task PawPrintsPointTheWayTheWalkerFaces()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var sEntMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var west = Direction.West.ToAngle();
+        EntityUid mob = default;
+
+        await server.WaitPost(() =>
+        {
+            Setup(pair, map.Grid);
+            var cover = server.System<WGGroundCoverSystem>();
+            for (var x = -2; x <= 8; x++)
+            {
+                for (var y = -2; y <= 2; y++)
+                    cover.SetDepth(map.Grid, new Vector2i(x, y), Middling);
+            }
+
+            mob = sEntMan.SpawnAttachedTo("MobVulpkanin", new EntityCoordinates(map.Grid, new Vector2(-1.5f, 0.5f)));
+            server.System<SharedTransformSystem>().SetLocalRotation(mob, west);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
+        });
+
+        await pair.RunTicksSync(pair.SecondsToTicks(2));
+        await client.WaitPost(() => client.System<ClientSnowPrintsSystem>().Clear());
+        for (var x = -1.5f; x <= 6.5f; x += 0.25f)
+        {
+            var at = x;
+            await server.WaitPost(() =>
+                server.System<SharedTransformSystem>().SetLocalPosition(mob, new Vector2(at, 0.5f)));
+            await pair.RunTicksSync(1);
+        }
+
+        await pair.RunTicksSync(5);
+        var cGrid = client.EntMan.GetEntity(sEntMan.GetNetEntity(map.Grid.Owner));
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.System<ClientSnowPrintsSystem>().Prints.TryGetValue(cGrid, out var tiles), Is.True, "The walk left no prints.");
+            var prints = tiles!.Values.SelectMany(l => l).ToList();
+            Assert.That(prints.Select(p => p.Kind), Is.All.EqualTo(ClientPrintKind.Paw));
+            // The sprite points up, so a print is turned half round from the way its walker faces.
+            Assert.That(prints.Select(p => (p.Rotation - Angle.FromDegrees(180)).GetCardinalDir()), Is.All.EqualTo(west.GetCardinalDir()));
         });
 
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));

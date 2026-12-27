@@ -97,14 +97,14 @@ public sealed partial class WGRoundSetupLobbyTest
             else
             {
                 server.System<GameTicker>().StartRound(force: true);
-                station = server.EntMan.SpawnEntity("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
+                station = server.EntMan.Spawn("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
                 var jobs = server.System<StationJobsSystem>();
                 foreach (var job in WGFactionCrewPolicy.Jobs(faction))
                     Assert.That(jobs.TrySetJobSlot(station, job, 1, createSlot: true), Is.True);
             }
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
             {
-                var host = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var host = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
                 server.EntMan.AddComponent<StationSectorServiceHostComponent>(host);
             }
         });

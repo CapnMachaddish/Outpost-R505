@@ -131,6 +131,13 @@ namespace Content.Shared.Administration
         Event = 1 << 22,
         // WOLFGATE END
 
+        // WOLFGATE(Guidebook) START: guidebook editor flag
+        /// <summary>
+        ///     Approves, rejects and publishes players' suggested guidebook page edits.
+        /// </summary>
+        Guidebook = 1 << 23,
+        // WOLFGATE END
+
         /// <summary>
         ///     DeltaV - The ability to whitelist people. Either this permission or +BAN is required for remove.
         /// </summary>

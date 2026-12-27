@@ -29,7 +29,7 @@ namespace Content.Server._WG.ShipCommand;
 /// <see cref="WGRecoveryPadComponent.Access"/>, measured against the ship's standings (<see cref="WGShipCommandSystem"/>);
 /// on a grid with no command lists only admins count. Every recall goes in the admin log and the ship's service log.
 /// </summary>
-public sealed class WGRecoveryPadSystem : EntitySystem
+public sealed partial class WGRecoveryPadSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _admin = default!;
@@ -216,7 +216,7 @@ public sealed class WGRecoveryPadSystem : EntitySystem
     {
         var result = new List<WGRecoveryPadEntry>();
         var from = _transform.GetMapCoordinates(pad);
-        var minds = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
+        var minds = AllEntityQuery<MindContainerComponent, MobStateComponent, TransformComponent>();
         while (minds.MoveNext(out var uid, out _, out _, out var xform))
         {
             if (xform.MapID != from.MapId || !Reaches(pad, uid) || Condition(uid) is not { } condition)

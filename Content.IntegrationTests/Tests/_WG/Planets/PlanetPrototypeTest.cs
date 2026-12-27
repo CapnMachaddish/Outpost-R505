@@ -124,7 +124,7 @@ public sealed class PlanetPrototypeTest
             for (var i = 0; i < Prototypes.Length; i++)
             {
                 var coords = new EntityCoordinates(grid.Owner, new Vector2(i * 3 + 1.5f, 1.5f));
-                spawned[Prototypes[i]] = entMan.SpawnEntity(Prototypes[i], coords);
+                spawned[Prototypes[i]] = entMan.SpawnAttachedTo(Prototypes[i], coords);
             }
         });
 

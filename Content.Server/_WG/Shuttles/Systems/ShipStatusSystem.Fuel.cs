@@ -21,10 +21,17 @@ public sealed partial class ShipStatusSystem
 
     private readonly Dictionary<EntityUid, ShipFuelSummary> _fuelReserves = new();
 
-    /// <summary>Samples installed fuel once per grid sweep, including stopped machinery.</summary>
+    /// <summary>
+    /// Samples the fuel installed on some grids, including in stopped machinery, and keeps what the others had. It goes
+    /// through every generator in the game, so the periodic sweep does it once an interval for all its grids.
+    /// </summary>
     private void GatherFuel(HashSet<EntityUid> grids)
     {
-        _fuelReserves.Clear();
+        foreach (var swept in grids)
+        {
+            _fuelReserves.Remove(swept);
+        }
+
         var generators = EntityQueryEnumerator<FuelGeneratorComponent, TransformComponent>();
         while (generators.MoveNext(out var uid, out _, out var xform))
         {

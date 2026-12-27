@@ -68,6 +68,30 @@ public sealed class PlanetRoadDressingPlannerTest
         });
     }
 
+    /// <summary>A site beside a long road takes only the tiles next to it: what is left either side still counts.</summary>
+    [Test]
+    public void ASiteSplitsAStretchInTwo()
+    {
+        var centre = new HashSet<Vector2i>();
+        for (var x = 0; x <= 60; x++)
+            centre.Add(new Vector2i(x, 0));
+
+        var whole = WGRoadDressingPlanner.Stretches(centre, 4, 16);
+        Assert.That(whole, Has.Count.EqualTo(1));
+        Assert.That(whole[0].Axis, Is.EqualTo(WGRoadAxis.EastWest));
+
+        var split = WGRoadDressingPlanner.Stretches(centre, 4, 16, (tile, _) => tile.X is < 25 or > 35);
+        Assert.That(split, Has.Count.EqualTo(2));
+        Assert.Multiple(() =>
+        {
+            Assert.That(split[0].Run[^1], Is.EqualTo(new Vector2i(24, 0)));
+            Assert.That(split[1].Run[0], Is.EqualTo(new Vector2i(36, 0)));
+            Assert.That(split.Sum(stretch => stretch.Run.Count), Is.EqualTo(whole[0].Run.Count - 11));
+            Assert.That(WGRoadDressingPlanner.Stretches(centre, 4, 30, (tile, _) => tile.X is < 25 or > 35), Is.Empty,
+                "Neither part is long enough.");
+        });
+    }
+
     [Test]
     public void AShoulderShowsItsKerbToTheRoad()
     {

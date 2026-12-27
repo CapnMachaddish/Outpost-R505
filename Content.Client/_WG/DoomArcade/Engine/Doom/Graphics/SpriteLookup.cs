@@ -193,7 +193,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 
 
 
-        private class SpriteInfo
+        private sealed class SpriteInfo
         {
             public Patch[] Patches;
             public bool[] Flip;

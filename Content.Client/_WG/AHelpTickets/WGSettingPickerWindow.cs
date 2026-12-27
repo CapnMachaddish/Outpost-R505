@@ -8,7 +8,7 @@ using Robust.Client.UserInterface.CustomControls;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Picks a setting from the options window, searched by name or tab, to share in a ticket as a link.</summary>
-public sealed class WGSettingPickerWindow : DefaultWindow
+public sealed partial class WGSettingPickerWindow : DefaultWindow
 {
     [Dependency] private IUserInterfaceManager _ui = default!;
 
@@ -19,7 +19,8 @@ public sealed class WGSettingPickerWindow : DefaultWindow
     /// <summary>The staffer picked a setting, by its key.</summary>
     public event Action<string>? Picked;
 
-    public WGSettingPickerWindow()
+    /// <param name="hint">The line under the search box, saying what picking one does.</param>
+    public WGSettingPickerWindow(string hint = "wg-ahelp-setting-hint")
     {
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("wg-ahelp-setting-title");
@@ -33,7 +34,7 @@ public sealed class WGSettingPickerWindow : DefaultWindow
 
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         box.AddChild(_search);
-        box.AddChild(new Label { Text = Loc.GetString("wg-ahelp-setting-hint"), StyleClasses = { "LabelSubText" } });
+        box.AddChild(new Label { Text = Loc.GetString(hint), StyleClasses = { "LabelSubText" } });
         box.AddChild(new ScrollContainer
         {
             VerticalExpand = true,

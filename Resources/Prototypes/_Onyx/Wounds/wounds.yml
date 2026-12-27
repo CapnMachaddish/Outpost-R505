@@ -60,6 +60,10 @@
       Hand: 0.01
       Leg: 0.02
       Foot: 0.01
+      # WOLFGATE(InnateOrgans) START: picked organs can sit in these parts
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
     maxAffected: 2
 
 - type: bodyPartProfile
@@ -142,6 +146,14 @@
       Head: 0.05
       # WOLFGATE(Wolfmed): D9: Chest 0.04 + Groin 0.04 -> Torso 0.04 (see IpcBodyPartProfile above).
       Torso: 0.04
+      # WOLFGATE(InnateOrgans) START: a picked organ can sit in a limb, where without a chance nothing could hurt it
+      Arm: 0.02
+      Hand: 0.01
+      Leg: 0.02
+      Foot: 0.01
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
 
 - type: bodyPartProfile
   id: CyberneticBodyPartProfile
@@ -205,6 +217,14 @@
       Head: 0.05
       # WOLFGATE(Wolfmed): D9: Chest 0.04 + Groin 0.04 -> Torso 0.04 (see IpcBodyPartProfile above).
       Torso: 0.04
+      # WOLFGATE(InnateOrgans) START: a picked organ can sit in a limb, where without a chance nothing could hurt it
+      Arm: 0.02
+      Hand: 0.01
+      Leg: 0.02
+      Foot: 0.01
+      Tail: 0.02
+      Segment: 0.02
+      # WOLFGATE END
 
 - type: fractureProfile
   id: OrganicFractureProfile

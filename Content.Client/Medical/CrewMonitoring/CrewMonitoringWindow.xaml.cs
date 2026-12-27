@@ -41,6 +41,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         _spriteSystem = _entManager.System<SpriteSystem>();
 
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        InitTracking(); // WOLFGATE(Wolfmed): the sort picker
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -69,6 +70,8 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
     public void ShowSensors(List<SuitSensorStatus> sensors, EntityUid monitor, EntityCoordinates? monitorCoords)
     {
         ClearOutDatedData();
+        UpdateWolfmedTrends(sensors); // WOLFGATE(Wolfmed): compare consecutive vitals samples
+        _shown = (sensors, monitor, monitorCoords); // WOLFGATE(Wolfmed): kept to show again when the sorting changes
 
         // No server label
         if (sensors.Count == 0)
@@ -83,6 +86,15 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         var orderedSensors = sensors.OrderBy(n => n.Name).OrderBy(j => j.Job);
         var assignedSensors = new HashSet<SuitSensorStatus>();
         var departments = sensors.SelectMany(d => d.JobDepartments).Distinct().OrderBy(n => n);
+
+        // WOLFGATE(Wolfmed) START: sorted by distance or condition, everyone is in one list with no departments
+        if (SortSensors(sensors) is { } sorted)
+        {
+            PopulateDepartmentList(sorted);
+            assignedSensors.UnionWith(sorted);
+            departments = Enumerable.Empty<string>().OrderBy(n => n);
+        }
+        // WOLFGATE END
 
         // Create department labels and populate lists
         foreach (var department in departments)
@@ -238,7 +250,12 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
                 Margin = new Thickness(0, 1, 3, 0),
             };
 
-            statusIcon.SetFromSpriteSpecifier(specifier);
+            // WOLFGATE(Wolfmed) START: share condition symbols with medical HUDs for vitals transmissions.
+            if (sensor.Reading is { } reading)
+                SetWolfmedMeter(statusIcon, reading);
+            else
+                statusIcon.SetFromSpriteSpecifier(specifier);
+            // WOLFGATE END
             statusIcon.DisplayRect.TextureScale = new Vector2(2f, 2f);
 
             statusContainer.AddChild(statusIcon);
@@ -252,6 +269,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
             };
 
             statusContainer.AddChild(nameLabel);
+            AddWolfmedStatus(mainContainer, sensor); // WOLFGATE(Wolfmed): show condition and trend alongside location
 
             // User job container
             var jobContainer = new BoxContainer()
@@ -286,6 +304,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
 
             jobContainer.AddChild(jobLabel);
             // End Frontier
+            AddTracking(mainContainer, sensor); // WOLFGATE(Wolfmed): distance and a waypoint button
 
             // Add user coordinates to the navmap
             if (coordinates != null && NavMap.Visible && _blipTexture != null)

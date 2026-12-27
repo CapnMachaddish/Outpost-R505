@@ -328,7 +328,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         var hasMatchingDeed = false;
 
         // Find all deed components (either on the ID or pointing to this ID)
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
+        var query = AllEntityQuery<ShuttleDeedComponent>(); // WOLFGATE(ColdStorage): a deed on a paused holder still counts
         while (query.MoveNext(out var entity, out var deed))
         {
             // Check if this is for the same shuttle
@@ -413,7 +413,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         // Get the voucher's UID
         var voucherUid = voucher.ToString();
         var deedFound = false;
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
+        var query = AllEntityQuery<ShuttleDeedComponent>(); // WOLFGATE(ColdStorage): a deed on a paused holder still counts
 
         while (query.MoveNext(out var entity, out var deed))
         {
@@ -487,7 +487,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         // Get the voucher's UID
         var voucherUid = voucher.ToString();
         var deedFound = false;
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
+        var query = AllEntityQuery<ShuttleDeedComponent>(); // WOLFGATE(ColdStorage): a deed on a paused holder still counts
 
         while (query.MoveNext(out var entity, out var deed))
         {
@@ -640,7 +640,7 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         var deeds = new List<(EntityUid Entity, ShuttleDeedComponent Component)>();
 
         // Find all deed components (either on the ID or pointing to this ID)
-        var query = EntityQueryEnumerator<ShuttleDeedComponent>();
+        var query = AllEntityQuery<ShuttleDeedComponent>(); // WOLFGATE(ColdStorage): a deed on a paused holder still counts
         while (query.MoveNext(out var entity, out var deed))
         {
             // Case 1: The deed is on this ID card
@@ -825,13 +825,14 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
             // Log.Debug("TryGrantGuestAccess: Granted guest access to ID card {0}", cardUid);
         }
         Dirty(gridUid, guestAccess);
-        _wgShipAccess.OnGuestAccessGranted(gridUid, user); // WOLFGATE(ShipAccess): a guest's card also joins the allow list
+        var wgDoorsKeyed = _wgShipAccess.OnGuestAccessGranted(gridUid, user, console); // WOLFGATE(ShipAccess): a guest's card also joins the allow list
 
         // Log.Debug("TryGrantGuestAccess: Successfully granted guest access to user {0} on grid {1}", user, gridUid);
 
         // Play sound and show popup
         _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/id_swipe.ogg"), console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-guest-access-granted"), console, user);
+        if (wgDoorsKeyed) // WOLFGATE(ShipAccess): a guest the doors can't be keyed to is told why instead
+            Popup.PopupEntity(Loc.GetString("shuttle-console-guest-access-granted"), console, user);
     }
 
     /// <summary>
@@ -856,13 +857,14 @@ public sealed partial class ShuttleConsoleLockSystem : SharedShuttleConsoleLockS
         // Grant guest access to the cyborg
         guestAccess.GuestCyborgs.Add(cyborg);
         Dirty(gridUid, guestAccess);
-        _wgShipAccess.OnGuestAccessGranted(gridUid, cyborg); // WOLFGATE(ShipAccess): a borg's card joins the allow list too, so its doors open
+        var wgDoorsKeyed = _wgShipAccess.OnGuestAccessGranted(gridUid, cyborg, console); // WOLFGATE(ShipAccess): a borg's card joins the allow list too, so its doors open
 
         // Log.Debug("TryGrantCyborgGuestAccess: Successfully granted guest access to cyborg {0} on grid {1}", cyborg, gridUid);
 
         // Play sound and show popup
         _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/id_swipe.ogg"), console);
-        Popup.PopupEntity(Loc.GetString("shuttle-console-guest-access-granted"), console, cyborg);
+        if (wgDoorsKeyed) // WOLFGATE(ShipAccess): a borg the doors can't be keyed to is told why instead
+            Popup.PopupEntity(Loc.GetString("shuttle-console-guest-access-granted"), console, cyborg);
     }
 
     /// <summary>

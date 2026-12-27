@@ -69,6 +69,12 @@ public sealed partial class AdminLogManager
             {
                 players.Add(player.Player.UserId.UserId);
             }
+            // WOLFGATE(PlayerPanel) START: a log can name an account that isn't connected
+            else if (value is Content.Server._WG.PlayerPanel.WGLogAccount wgAccount)
+            {
+                players.Add(wgAccount.Player);
+            }
+            // WOLFGATE END
         }
 
         return (JsonSerializer.SerializeToDocument(parsed, _jsonOptions), players);

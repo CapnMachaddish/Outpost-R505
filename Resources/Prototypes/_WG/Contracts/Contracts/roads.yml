@@ -1,0 +1,110 @@
+# Road sweeps (a sweep with a planet): drive one stretch of a world's roads and reach each point in turn, on foot or at
+# the wheel. A reached point may set off an ambush or turn up a roadside cache. Pay sits with the surface work of the
+# same tier: less fighting than clearing a site, more ground to cover.
+
+- type: wgContract
+  id: WGContractMarshalsRoadPatrol
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 2
+  title: wg-contract-marshals-road-patrol
+  briefing: wg-contract-marshals-road-patrol-brief
+  reward: 45000, 55000
+  deposit: 1000
+  minutes: 60
+  weight: 1
+  crewBonus: 0.25
+  objective: !type:WGContractSweep
+    points: 3, 4
+    perPoint: 5000
+    range: 10
+    roadSpacing: 90
+    ambushChance: 0.5
+    # Raiders working the roads the Reaver patrols drive.
+    ambush:
+    - entity: MobSyndicateFootsoldier
+      count: 2, 3
+    cacheChance: 0.2
+    planet:
+      worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak ]
+
+- type: wgContract
+  id: WGContractMarshalsRoadClearance
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-road-clearance
+  briefing: wg-contract-marshals-road-clearance-brief
+  reward: 80000, 95000
+  deposit: 2000
+  minutes: 75
+  weight: 0.7
+  minCrew: 2
+  crewBonus: 0.25
+  objective: !type:WGContractSweep
+    points: 4, 4
+    perPoint: 8000
+    range: 10
+    roadSpacing: 110
+    ambushChance: 0.75
+    cacheChance: 0.15
+    planet:
+      worlds: [ WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceThrascias ]
+      hostiles: 3, 5
+
+- type: wgContract
+  id: WGContractColonialRoadSurvey
+  contractor: WGContractorColonialDevelopment
+  category: Science
+  tier: 2
+  title: wg-contract-coldev-road-survey
+  briefing: wg-contract-coldev-road-survey-brief
+  reward: 40000, 48000
+  deposit: 1000
+  minutes: 60
+  weight: 1
+  objective: !type:WGContractSweep
+    points: 3, 4
+    perPoint: 4000
+    range: 10
+    roadSpacing: 100
+    ambushChance: 0.3
+    cacheChance: 0.3
+    planet:
+      worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceThrascias ]
+      hostiles: 2, 4
+
+# Found by the road at a sweep's point: a little for the trouble, nothing worth farming.
+- type: entity
+  parent: CrateGenericSteel
+  id: WGContractRoadsideCache
+  name: roadside cache
+  description: A dented crate someone stashed off the road and never came back for.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: WGContractRoadsideCacheLoot
+
+- type: entityTable
+  id: WGContractRoadsideCacheLoot
+  table: !type:AllSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - id: Brutepack
+      - id: Ointment
+      - id: Gauze
+    - id: FoodSnackNutribrick
+      amount: !type:RangeNumberSelector
+        range: 1, 2
+    - id: FlashlightLantern
+      prob: 0.5
+    - !type:GroupSelector
+      children:
+      - id: SpaceCash250
+        weight: 3
+      - id: SpaceCash500
+        weight: 2
+      - id: SpaceCash1000
+        weight: 1

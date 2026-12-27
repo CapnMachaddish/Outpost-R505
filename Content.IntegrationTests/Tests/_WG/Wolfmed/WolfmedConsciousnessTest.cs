@@ -108,7 +108,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mobState = entities.System<MobStateSystem>();
             var damage = entities.System<DamageableSystem>();
 
@@ -131,7 +131,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
             Assert.That(mobState.IsDead(body), Is.False);
 
             // The control: no WoundHost, so nothing changed for it.
-            var plain = entities.SpawnEntity("WolfmedConscPlainMob", map.GridCoords);
+            var plain = entities.SpawnAttachedTo("WolfmedConscPlainMob", map.GridCoords);
             damage.TryChangeDamage(plain, Spec("Blunt", 60), ignoreResistances: true);
             Assert.That(entities.System<MobStateSystem>().IsCritical(plain), Is.True,
                 "a mob without WoundHost stopped crossing its own thresholds.");
@@ -156,7 +156,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             var pain = entities.System<PainSystem>();
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var comp = entities.GetComponent<WolfmedConsciousnessComponent>(body);
@@ -214,9 +214,9 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
-            var pen = entities.SpawnEntity("EmergencyMedipen", map.GridCoords);
-            var airlock = entities.SpawnEntity("Airlock", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
+            var pen = entities.SpawnAttachedTo("EmergencyMedipen", map.GridCoords);
+            var airlock = entities.SpawnAttachedTo("Airlock", map.GridCoords);
             var blocker = entities.System<ActionBlockerSystem>();
             var downed = entities.System<WolfmedDownedSystem>();
 
@@ -256,7 +256,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var pain = entities.System<PainSystem>();
             var relief = entities.System<WolfmedPainReliefSystem>();
@@ -307,7 +307,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var relief = entities.System<WolfmedPainReliefSystem>();
-            var body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             var window = TimeSpan.FromSeconds(60);
 
             // The three weak reagents in the game, at their own strengths.
@@ -354,7 +354,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var bloodstream = entities.System<BloodstreamSystem>();
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var relief = entities.System<WolfmedPainReliefSystem>();
@@ -407,7 +407,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var comp = entities.GetComponent<WolfmedConsciousnessComponent>(body);
@@ -451,7 +451,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var pain = entities.System<PainSystem>();
             var parts = graph.GetBodyChildren(body).ToList();
@@ -511,7 +511,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             // M2 (plan §3.4): a dose now asks for a target, and sedation climbs toward it at wolfmed.sedation_rise.
             entities.System<WolfmedPainReliefSystem>()
                 .AddDose(body, "opiate", WolfmedPainReliefTier.Strong, 10f, TimeSpan.FromSeconds(60), 1.5f);
@@ -551,7 +551,7 @@ public sealed class WolfmedConsciousnessTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedConscBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedConscBody", map.GridCoords);
             // A full external pressure is the worst input there is, and BRAIN pushes arrest and hypoxia
             // through this same seam. The fixture carries no organs, so the seam is driven directly.
             entities.System<WolfmedConsciousnessSystem>().SetExternalPressure(body, "test", 1f);

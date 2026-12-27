@@ -28,6 +28,8 @@
   # WOLFGATE(TradeGoods) START: contraband system component to prevent selection as a contraband dropoff point
   - type: WGContrabandDropExempt
   # WOLFGATE END
+  # WOLFGATE(ColdWar): the shield can't be shot down while the war level is COLD
+  - type: WGPeaceShield
   - type: IFF
     color: "#047abd"
     readOnly: true

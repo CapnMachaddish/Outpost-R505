@@ -3,7 +3,9 @@ using Robust.Shared.Timing;
 using System.Numerics;
 using Content.Client._WG.BodyRig;
 using Content.Client.Resources;
+using Content.Shared._WG.CustomItems;
 using Content.Shared._WG.ExamineCard;
+using Content.Shared._WG.MarkupTags;
 using Content.Shared.Mobs;
 using Content.Shared.StatusIcon;
 using Robust.Client.GameObjects;
@@ -30,6 +32,7 @@ public sealed class ExamineCardControl : PanelContainer
     public const float ConditionMaxHeight = 150f;
     public const float RemarksMaxHeight = 90f;
     public const int WornVisibleRows = 3;
+    public const float CustomItemsMaxHeight = 110f;
 
     /// <summary>Fixed width of a wound row's part name, so its icons always wrap in the same space.</summary>
     private const float WoundNameWidth = 58f;
@@ -302,6 +305,16 @@ public sealed class ExamineCardControl : PanelContainer
         };
         SetStatus(Array.Empty<ExamineCardChip>());
 
+        // How the character looks or feels at the moment, in its player's words.
+        if (!string.IsNullOrEmpty(card.RightNow))
+        {
+            left.AddChild(Rule(InkFaded.WithAlpha(0.5f), new Thickness(8, 0, 4, 5)));
+            left.AddChild(Text(Loc.GetString("wg-examine-card-right-now"), small, InkFaded, margin: new Thickness(8, 0, 4, 3)));
+            var line = new RichTextLabel { MaxWidth = ContentWidth, Margin = new Thickness(8, 0, 4, 6) };
+            line.SetMessage(FormattedMessage.FromUnformatted(card.RightNow), defaultColor: Ink);
+            left.AddChild(line);
+        }
+
         // The character's description, cut off, with a toggle for the whole of it beside the card.
         _description = new BoxContainer
         {
@@ -351,6 +364,15 @@ public sealed class ExamineCardControl : PanelContainer
             left.AddChild(worn);
         }
 
+        if (card.CustomItems.Count > 0)
+        {
+            left.AddChild(Rule(InkFaded.WithAlpha(0.6f), new Thickness(8, 0, 4, 0)));
+            left.AddChild(Text(Loc.GetString("wg-examine-card-custom-items"), small, InkFaded, margin: new Thickness(8, 4, 4, 2)));
+            var custom = ScrollList(CustomItemList(card.CustomItems), CustomItemsMaxHeight);
+            custom.Margin = new Thickness(8, 0, 4, 8);
+            left.AddChild(custom);
+        }
+
         // Whatever examine text no rule folded away.
         _remarks = new BoxContainer
         {
@@ -394,6 +416,11 @@ public sealed class ExamineCardControl : PanelContainer
             VerticalAlignment = VAlignment.Center,
             Margin = new Thickness(8, 3, 0, 3),
         });
+
+        // An on-duty mentor's crown plate beside the mark (Mentors module).
+        if (Content.Client._WG.Mentors.WGMentorSigil.For(target, entities) is { } sigil)
+            footerRow.AddChild(sigil);
+
         footerRow.AddChild(_footer);
         root.AddChild(new PanelContainer { PanelOverride = Box(band.WithAlpha(BandAlpha), null, 0), Children = { footerRow } });
     }
@@ -446,6 +473,28 @@ public sealed class ExamineCardControl : PanelContainer
             list.AddChild(Chip(chip, _small));
         }
         _status.AddChild(ScrollList(list, StatusMaxHeight));
+    }
+
+    /// <summary>The items in view that their owner named or described, each with what it really is.</summary>
+    private static BoxContainer CustomItemList(IReadOnlyList<WGCustomItemLine> items)
+    {
+        var list = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Margin = new Thickness(0, 0, ScrollGutter, 0),
+        };
+        foreach (var item in items)
+        {
+            foreach (var line in item.WornLines())
+            {
+                var label = new RichTextLabel { MaxWidth = ContentWidth - ScrollGutter };
+                label.SetMessage(FormattedMessage.FromMarkupPermissive(line), defaultColor: Ink);
+                list.AddChild(label);
+            }
+        }
+
+        return list;
     }
 
     /// <summary>A list that keeps its size and scrolls once it would grow past the height given.</summary>
@@ -614,7 +663,7 @@ public sealed class ExamineCardControl : PanelContainer
                 ink.PushTag(node);
         }
         ink.TrimEnd();
-        return ink;
+        return ink.DropStrayClosings();
     }
 
     /// <summary>Prints leftover examine text in the card's ink, without its own colours, which were picked for a dark tooltip.</summary>

@@ -21,6 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
+    [Virtual]
     public class Thinker
     {
         private Thinker prev;

@@ -44,6 +44,7 @@ public sealed partial class DroneControlSystem : EntitySystem
         SubscribeLocalEvent<DroneControlConsoleComponent, DroneConsoleTargetMessage>(OnTargetMsg);
 
         SubscribeLocalEvent<DroneControlComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
+        WgInitializePark(); // WOLFGATE(Drones): the Park order
 
         _controlQuery = GetEntityQuery<DroneControlComponent>();
     }
@@ -101,6 +102,14 @@ public sealed partial class DroneControlSystem : EntitySystem
 
     private void OnPacketReceived(Entity<DroneControlComponent> ent, ref DeviceNetworkPacketEvent args)
     {
+        // WOLFGATE(Drones) START: a Park order carries no target
+        if (args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? order) && order == Content.Shared._WG.Drones.WGDroneParkMessage.Command)
+        {
+            _wgPark.Park(ent);
+            return;
+        }
+        // WOLFGATE END
+
         if (!args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? cmd)
             || !TryComp<HTNComponent>(ent, out var htn)
             || !args.Data.TryGetValue(DroneConsoleConstants.TargetCoords, out EntityCoordinates coords)

@@ -14,6 +14,9 @@ public sealed class TurretControllerBoundUserInterface : BoundUserInterface
 
     protected override void Open()
     {
+        // WOLFGATE(LiveFixes): without this the window drops the states sent to it, and closing it never reaches the server
+        base.Open();
+
         if (UiKey is not DeployableTurretControllerUiKey)
         {
             Close();

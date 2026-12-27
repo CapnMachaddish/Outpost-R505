@@ -53,17 +53,33 @@ public sealed partial class GunSystem
             }
 
             var parent = _transform.GetParentUid(uid);
+            if (burstGun.NextFire > Timing.CurTime)
+            {
+                // Letting go of the trigger drops the aim of a gun whose counter isn't 0, so a held one keeps it at 0.
+                if (burstGun.ShotCounter != 0 && _damageableQuery.HasComp(parent))
+                {
+                    burstGun.ShotCounter = 0;
+                    EntityManager.DirtyField(uid, burstGun, nameof(GunComponent.ShotCounter));
+                }
+
+                continue;
+            }
+
             if (_damageableQuery.HasComp(parent))
                 AttemptShoot(parent, uid, burstGun, burstGun.ShootCoordinates ?? new EntityCoordinates(uid, burstGun.DefaultDirection));
             else
                 AttemptShoot(uid, uid, burstGun);
         }
 
-        var query = EntityQueryEnumerator<AutoShootGunComponent, GunComponent>();
+        // Every ship gun has the component and nearly all of them are idle, so the gun is read only once one is on.
+        var query = EntityQueryEnumerator<AutoShootGunComponent>();
 
-        while (query.MoveNext(out var uid, out var autoShoot, out var gun))
+        while (query.MoveNext(out var uid, out var autoShoot))
         {
-            if (gun.BurstActivated)
+            if (autoShoot.RemainingTime <= TimeSpan.Zero && !autoShoot.Enabled)
+                continue;
+
+            if (!TryComp(uid, out GunComponent? gun) || gun.BurstActivated)
                 continue;
 
             // WOLFGATE END
@@ -78,6 +94,10 @@ public sealed partial class GunSystem
                 {
                     autoShoot.RemainingTime -= TimeSpan.FromSeconds(frameTime);
                 }
+
+                // WOLFGATE(Performance): a gun still cooling down can't fire
+                if (gun.NextFire > Timing.CurTime)
+                    continue;
 
                 AttemptShoot(uid, uid, gun);
             }
@@ -180,7 +200,7 @@ public sealed partial class GunSystem
             EnableGun(uid, component);
     }
 
-    private void OnGunShutdown(EntityUid uid, AutoShootGunComponent component, ComponentShutdown args)
+    private void OnGunShutdown(EntityUid uid, AutoShootGunComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         DisableGun(uid, component);
     }

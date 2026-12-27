@@ -61,6 +61,11 @@ public sealed partial class StationAiOverlay : Overlay
         _entManager.TryGetComponent(gridUid, out MapGridComponent? grid);
         _entManager.TryGetComponent(gridUid, out BroadphaseComponent? broadphase);
 
+        // WOLFGATE(Cyborgs) START: an AI looking out of its core has none of the ship's cameras
+        if (WgFromCore)
+            grid = null;
+        // WOLFGATE END
+
         var invMatrix = args.Viewport.GetWorldToLocalMatrix();
         _accumulator -= (float) _timing.FrameTime.TotalSeconds;
 
@@ -106,17 +111,25 @@ public sealed partial class StationAiOverlay : Overlay
         // Not on a grid
         else
         {
+            // WOLFGATE(Cyborgs) START: off a grid this was a black screen; now it is what is near the core, with static round it
             worldHandle.RenderInRenderTarget(res.StencilTexture!, () =>
             {
+                if (WgNearSight is not { } near)
+                    return;
+
+                worldHandle.SetTransform(invMatrix);
+                worldHandle.DrawCircle(near.Position, near.Radius, Color.White);
             },
             Color.Transparent);
 
             worldHandle.RenderInRenderTarget(res.StaticTexture!,
             () =>
             {
-                worldHandle.SetTransform(Matrix3x2.Identity);
-                worldHandle.DrawRect(worldBounds, Color.Black);
+                worldHandle.SetTransform(invMatrix);
+                worldHandle.UseShader(_proto.Index(CameraStaticShader).Instance());
+                worldHandle.DrawRect(worldBounds, Color.White);
             }, Color.Black);
+            // WOLFGATE END
         }
 
         // Use the lighting as a mask

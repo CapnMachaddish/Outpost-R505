@@ -58,12 +58,12 @@ public sealed class PhotographyTest
 
         await server.WaitAssertion(() =>
         {
-            var photoUid = entMan.SpawnEntity(PhotoProto, map.GridCoords);
+            var photoUid = entMan.SpawnAttachedTo(PhotoProto, map.GridCoords);
             var photo = entMan.GetComponent<PhotoComponent>(photoUid);
             photo.Hash = Hash;
             photo.Thumbnail = "thumbnail";
 
-            var holder = entMan.SpawnEntity(null, map.GridCoords);
+            var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
             var gallery = entMan.AddComponent<PhotoGalleryComponent>(holder);
             gallery.Photos.Add(new PhotoGalleryEntry { Hash = Hash });
             gallery.Photos.Add(new PhotoGalleryEntry { Hash = new string('B', 64) });
@@ -96,8 +96,8 @@ public sealed class PhotographyTest
             var fire = entMan.System<FlammableSystem>();
             var blast = new DamageSpecifier(server.ProtoMan.Index<DamageTypePrototype>("Heat"), 5);
 
-            var album = entMan.SpawnEntity(AlbumProto, map.GridCoords);
-            var photo = entMan.SpawnEntity(PhotoProto, map.GridCoords);
+            var album = entMan.SpawnAttachedTo(AlbumProto, map.GridCoords);
+            var photo = entMan.SpawnAttachedTo(PhotoProto, map.GridCoords);
             var flammable = entMan.GetComponent<FlammableComponent>(photo);
             FixedPoint2 Damage() => entMan.GetComponent<DamageableComponent>(photo).TotalDamage;
 
@@ -124,7 +124,7 @@ public sealed class PhotographyTest
     private static EntityUid SpawnOwnedAlbum(IEntityManager entMan, Robust.Shared.Map.EntityCoordinates coords,
         string id)
     {
-        var album = entMan.SpawnEntity(AlbumProto, coords);
+        var album = entMan.SpawnAttachedTo(AlbumProto, coords);
         var owner = entMan.ComponentFactory.GetComponent<PhotoAlbumOwnerComponent>();
         owner.AlbumId = id;
         entMan.AddComponent(album, owner);

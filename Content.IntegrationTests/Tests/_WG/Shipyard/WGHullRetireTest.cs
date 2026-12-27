@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.Shipyard;
+using Content.Server.Shuttles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Log;
 using Robust.Shared.Map;
@@ -209,6 +210,47 @@ public sealed class WGHullRetireTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>From the moment it is sold a hull counts as gone: a card's deed gives no ship and a shipyard won't take it.</summary>
+    [Test]
+    public async Task ASoldHullIsNoLongerAShip()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var retire = entMan.System<WGHullRetireSystem>();
+        var shipyard = entMan.System<ShipyardSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid hull = default;
+        await server.WaitAssertion(() =>
+        {
+            hull = CreateHull(entMan, map.Tile.Tile, 300);
+            entMan.EnsureComponent<ShuttleComponent>(hull);
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", map.GridCoords);
+            Assert.That(shipyard.GrantDeed(hull, card, "Owner"), Is.True);
+            Assert.Multiple(() =>
+            {
+                Assert.That(retire.IsRetiring(hull), Is.False);
+                Assert.That(shipyard.TryGetDeedShip(card, out _), Is.True, "Precondition: the deed gives no ship.");
+            });
+
+            retire.Retire(hull);
+            Assert.That(entMan.EntityExists(hull), Is.True, "Precondition: the hull went at once.");
+            var sale = shipyard.TrySellShuttle(map.Grid.Owner, hull, card, out var bill);
+            Assert.Multiple(() =>
+            {
+                Assert.That(retire.IsRetiring(hull), Is.True);
+                Assert.That(shipyard.TryGetDeedShip(card, out _), Is.False, "The deed still gives the sold hull.");
+                Assert.That(sale.Error, Is.EqualTo(ShipyardSystem.ShipyardSaleError.InvalidShip));
+                Assert.That(bill, Is.Zero);
+            });
+        });
+
+        await RunUntil(pair, () => entMan.Deleted(hull));
+        await server.WaitAssertion(() => Assert.That(retire.IsRetiring(hull), Is.False));
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task GhostStaysBehind()
     {
@@ -226,7 +268,7 @@ public sealed class WGHullRetireTest
             var xforms = entMan.System<SharedTransformSystem>();
             xforms.SetMapCoordinates(hull, new MapCoordinates(new Vector2(3000f, 0f), map.MapId));
 
-            ghost = entMan.SpawnEntity("MobObserver", new EntityCoordinates(hull, new Vector2(0.5f, 0.5f)));
+            ghost = entMan.SpawnAttachedTo("MobObserver", new EntityCoordinates(hull, new Vector2(0.5f, 0.5f)));
             players.SetAttachedEntity(players.Sessions.First(), ghost);
             entMan.System<WGHullRetireSystem>().Retire(hull);
         });
@@ -252,7 +294,7 @@ public sealed class WGHullRetireTest
         var coords = new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f));
         for (var i = 0; i < crates; i++)
         {
-            entMan.SpawnEntity(Crate, coords);
+            entMan.SpawnAttachedTo(Crate, coords);
         }
 
         return grid.Owner;

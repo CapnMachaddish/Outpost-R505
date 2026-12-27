@@ -71,8 +71,8 @@ public sealed class ZLevelJumpTest
 
         await server.WaitPost(() =>
         {
-            mob = em.SpawnEntity("MobHuman", at);
-            boots = em.SpawnEntity("ClothingShoesBootsJump", at);
+            mob = em.SpawnAttachedTo("MobHuman", at);
+            boots = em.SpawnAttachedTo("ClothingShoesBootsJump", at);
             Assert.That(inventory.TryEquip(mob, boots, "shoes", force: true), Is.True);
         });
         await pair.RunTicksSync(30);

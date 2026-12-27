@@ -36,8 +36,8 @@ public sealed partial class StressTestMovementSystem : EntitySystem
                 stressTest.Progress -= 1;
             }
 
-            var x = MathF.Sin(stressTest.Progress * MathHelper.TwoPi);
-            var y = MathF.Cos(stressTest.Progress * MathHelper.TwoPi);
+            var x = MathF.Sin(stressTest.Progress * MathF.Tau); // WOLFGATE(EngineCompat): engine v297 removed MathHelper.TwoPi
+            var y = MathF.Cos(stressTest.Progress * MathF.Tau); // WOLFGATE(EngineCompat): engine v297 removed MathHelper.TwoPi
 
             _transform.SetWorldPosition((uid, transform), stressTest.Origin + new Vector2(x, y) * 5);
         }

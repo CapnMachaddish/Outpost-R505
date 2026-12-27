@@ -250,7 +250,7 @@
     proto: ContractorT2
   price: 0 # Mono
   equipment:
-    neck: ClothingNeckPonchoArctic
+    neck: ClothingNeckPonchoBlack
 
 - type: loadout
   id: ContractorClothingNeckUIOvercoat # Monolith

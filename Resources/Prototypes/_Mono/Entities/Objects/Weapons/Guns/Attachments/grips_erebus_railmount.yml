@@ -144,6 +144,7 @@
   description: A UBGL designed to be mounted to TSF longarms to provide a lightweight option for fire-support and utility.
   suffix: Grip, TSF mount
   components:
+  - type: WGDeliberateAttack # WOLFGATE(HoldToAttack): a press for every shot
   - type: Sprite
     sprite: _Mono/Objects/Weapons/Guns/Attachments/Grips/erebus_railmount.rsi
     state: ubgl_qlg

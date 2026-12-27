@@ -6,9 +6,11 @@ using System.Numerics;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.NpcCrew.Systems;
 using Content.Server.Ame.Components;
 using Content.Server.Storage.Components;
 using Content.Shared._WG.Encounters;
+using Content.Shared._WG.NpcCrew;
 using Content.Shared.Ame.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -136,9 +138,9 @@ public sealed partial class WGEncounterTest
 
             // The dredger burns chemicals; an antimatter reactor with a full jar is set in its hold, with no jars stowed for it.
             var tiles = Server.System<Content.Server._WG.NpcCrew.Systems.WGCrewPlannerSystem>().HoldTiles(ship, 8);
-            var ame = SEntMan.SpawnEntity("AmeController", tiles[^1]);
+            var ame = SEntMan.SpawnAttachedTo("AmeController", tiles[^1]);
             Assert.That(SEntMan.GetComponent<TransformComponent>(ame).Anchored, Is.True);
-            var jar = SEntMan.SpawnEntity("AmeJar", tiles[^1]);
+            var jar = SEntMan.SpawnAttachedTo("AmeJar", tiles[^1]);
             Assert.That(SEntMan.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>()
                 .TryInsert(ame, SEntMan.GetComponent<AmeControllerComponent>(ame).FuelSlot, jar, null), Is.True);
             Assert.That(Jars(FuelCrate(ship)!.Value), Is.Zero);
@@ -216,6 +218,13 @@ public sealed partial class WGEncounterTest
             Assert.That(engineers, Is.Not.Empty);
             foreach (var uid in engineers)
                 SEntMan.DeleteEntity(uid);
+            // Leave only noncombatants available so no guard can stand in for the engineer.
+            var hands = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
+            while (hands.MoveNext(out var uid, out var member))
+            {
+                if (member.Group == state.Group && member.Duty == WGCrewDuties.Guard)
+                    Server.System<WGCrewSystem>().SetEngagement((uid, member), WGCrewEngagement.Never);
+            }
             Assert.That(Server.System<WGEncounterSystem>().HasLivingEngineer(state), Is.False);
 
             ame = AmeOn(ship);

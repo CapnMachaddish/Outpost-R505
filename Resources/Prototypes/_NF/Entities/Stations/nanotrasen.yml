@@ -42,6 +42,7 @@
   - NFBaseStationCargo
   - StandardFrontierOutpost
   - BaseStationCargoMarket
+  - BaseStationRecords # WOLFGATE: TSFMC Industry and ASF Lantern Post spawn crew, whose IDs had no record to key ship doors to
   categories: [ HideSpawnMenu ]
 
   # Station with records, for shuttle purchases and/or player spawning

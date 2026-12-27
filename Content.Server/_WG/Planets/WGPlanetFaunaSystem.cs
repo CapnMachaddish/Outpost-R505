@@ -39,6 +39,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         public readonly EntityCoordinates Coordinates = coordinates;
         public readonly ProtoId<EntityTablePrototype> Table = table;
         public TimeSpan NextSpawn;
+        public Func<EntityCoordinates, bool>? Prepare;
         public EntityUid? Source;
         public TimeSpan Cooldown = SiteCooldown;
         public LinkedListNode<(EntityUid, Vector2i)>? Order;
@@ -58,6 +59,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         SubscribeLocalEvent<WGPlanetFaunaSpawnerComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGPlanetWildlifeComponent, DamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<WGPlanetWildlifeComponent, EntParentChangedMessage>(OnParentChanged);
+        InitializeCorpses();
     }
 
     private void OnDamage(Entity<WGPlanetWildlifeComponent> ent, ref DamageChangedEvent args)
@@ -69,7 +71,10 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
     private void OnParentChanged(Entity<WGPlanetWildlifeComponent> ent, ref EntParentChangedMessage args)
     {
         if (args.Transform.ParentUid != ent.Comp.Ground)
+        {
             ent.Comp.Protected = true;
+            ent.Comp.Taken = true;
+        }
     }
 
     private void OnMapInit(Entity<WGPlanetFaunaSpawnerComponent> ent, ref MapInitEvent args)
@@ -108,6 +113,17 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         _sites.Add((ground, cell), site);
     }
 
+    /// <summary>Register a natural encounter without creating a disposable map marker.</summary>
+    public void AddEncounter(EntityCoordinates coordinates, ProtoId<EntityTablePrototype> table,
+        Func<EntityCoordinates, bool>? prepare = null)
+    {
+        var cell = new Vector2i((int) MathF.Floor(coordinates.X / 8), (int) MathF.Floor(coordinates.Y / 8));
+        var key = (coordinates.EntityId, cell);
+        if (_sites.Count >= MaxSites || _sites.ContainsKey(key))
+            return;
+        _sites.Add(key, new Site(coordinates, table) { Order = _siteOrder.AddLast(key), Prepare = prepare });
+    }
+
     public override void Update(float frameTime)
     {
         if (_timing.CurTime < _nextUpdate)
@@ -119,21 +135,21 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         {
             if (session.AttachedEntity is not { } uid || !TryComp(uid, out TransformComponent? xform))
                 continue;
-            AddObserver(xform);
+            AddObserver(xform, _observers);
             if (xform.MapUid is { } ground && HasComp<BiomeComponent>(ground))
                 _visitors.Add(_transform.WithEntityId(xform.Coordinates, ground));
             // Orbital/atmospheric viewers protect animals they can see, but never seed surface encounters.
             foreach (var view in session.ViewSubscriptions)
                 if (TryComp(view, out TransformComponent? eye))
-                    AddObserver(eye);
+                    AddObserver(eye, _observers);
         }
         RefreshPopulation(_observers, _visitors);
     }
 
-    private void AddObserver(TransformComponent xform)
+    private void AddObserver(TransformComponent xform, List<EntityCoordinates> to)
     {
         if (xform.MapUid is { } ground && HasComp<BiomeComponent>(ground))
-            _observers.Add(_transform.WithEntityId(xform.Coordinates, ground));
+            to.Add(_transform.WithEntityId(xform.Coordinates, ground));
     }
 
     /// <summary>One bounded ecology pass. Coordinates are surface-local observer positions.</summary>
@@ -146,6 +162,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
             if (TerminatingOrDeleted(uid) || !TryComp<MobStateComponent>(uid, out var state) || state.CurrentState == MobState.Dead)
             {
                 _expired.Add(uid);
+                NoteCorpse(uid, ground);
                 continue;
             }
             var wildlife = Comp<WGPlanetWildlifeComponent>(uid);
@@ -166,6 +183,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         }
         foreach (var uid in _expired)
             _living.Remove(uid);
+        RetireCorpses(observers);
         foreach (var key in new List<(EntityUid, Vector2i)>(_sites.Keys))
             if (TerminatingOrDeleted(key.Item1) ||
                 _sites[key].Source is { } source &&
@@ -184,6 +202,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
                 candidates.Add(site);
         }
         var spawned = 0;
+        var preparations = 4;
         // Random sampling avoids a directional bias toward the first biome chunks enumerated.
         for (var attempts = 0; candidates.Count > 0 && attempts < 64 && spawned < 4; attempts++)
         {
@@ -222,6 +241,9 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
                 }
                 if (!found) continue;
             }
+            // Streaming a distant encounter must stay bounded even when every location is obstructed.
+            if (site.Prepare != null && (preparations-- <= 0 || !site.Prepare(spawnCoordinates)))
+                continue;
             var tile = _turf.GetTileRef(spawnCoordinates);
             if (tile is not { } turf || turf.GridUid != ground || turf.Tile.IsEmpty ||
                 _turf.IsTileBlocked(turf, CollisionGroup.MobMask))
@@ -232,8 +254,11 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
                 if (_living.Count >= MaxTotal || local >= MaxPerPlanet || nearby >= MaxNearby || spawned >= 4)
                     break;
                 var uid = EntityManager.CreateEntityUninitialized(prototype, spawnCoordinates);
-                RemComp<GhostRoleComponent>(uid);
-                RemComp<GhostTakeoverAvailableComponent>(uid);
+                if (!HasComp<WGPlanetWildlifeKeepsRoleComponent>(uid))
+                {
+                    RemComp<GhostRoleComponent>(uid);
+                    RemComp<GhostTakeoverAvailableComponent>(uid);
+                }
                 EntityManager.InitializeAndStartEntity(uid);
                 if (!HasComp<MobStateComponent>(uid))
                 {

@@ -19,6 +19,7 @@
                 <ui:OptionSlider Name="HeatHazeStrengthSlider" Title="{Loc 'ui-options-wg-heat-haze-strength'}" />
                 <CheckBox Name="ShockwaveCheckBox" Text="{Loc 'ui-options-wg-shockwave'}" />
                 <ui:OptionSlider Name="ShockwaveStrengthSlider" Title="{Loc 'ui-options-wg-shockwave-strength'}" />
+                <ui:OptionSlider Name="ShipShieldBrightnessSlider" Title="{Loc 'ui-options-wg-ship-shield-brightness'}" ToolTip="{Loc 'ui-options-wg-ship-shield-brightness-tooltip'}" MouseFilter="Pass" />
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

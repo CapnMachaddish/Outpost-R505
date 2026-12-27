@@ -37,7 +37,11 @@ Distribution: each item gets a theme from its typepath (security, medical, cargo
 group gets the items whose theme matches one of the roles using it and whose slot is the group's. Faction
 roles (TSFMC, USSP, PDV, MMC, Viper Group, ASF) keep their uniforms. Civilian roles also get the recolourable
 bunny outfit. Vending machines get their department's items; ClothesMate gets the everyday civilian clothes.
-AutoDrobe's recolourable items never run out. Adult, admin and antagonist items go nowhere.
+AutoDrobe's recolourable items never run out. Adult, admin and antagonist items go nowhere here; the adult
+vending machine of the AdultContent module lists the adult masks it sells itself.
+
+Adult masks look, and are named, like a plain mask. What they are goes into WGAdultContent, which the server sends only
+to players with Adult content on.
 
 Run from the repository root (requires Pillow and PyYAML):
     python Tools/_WG/MeridianClothing/port.py --source <Meridian-Rift checkout> [--report <file>]
@@ -144,7 +148,12 @@ FUNCTION = [
 ]
 # Parents that only keep warm: their items are distributed like clothing.
 MILD = {"ClothingOuterWinterCoat"}
-WARM = [("/obj/item/clothing/suit/hooded/wintercoat", "ClothingOuterWinterCoat")]
+# These parents only keep warm, hold a knife or add the armband slots, so their items are distributed like clothing too.
+WARM = [
+    ("/obj/item/clothing/suit/hooded/wintercoat", "ClothingOuterWinterCoat"),
+    ("/obj/item/clothing/shoes/jackboots/toeless", "ClothingShoesMilitaryBase"),
+    ("/obj/item/clothing/accessory/armband", "WGRMCNeckArmbandBase"),
+]
 
 # Typepath words that leave a type out wherever it sits.
 LEFT_OUT = re.compile(r"/chameleon|/mod\b|/debug|/shielded|/space_ninja|/abductor|/changeling|/infiltrator")
@@ -152,6 +161,9 @@ LEFT_OUT = re.compile(r"/chameleon|/mod\b|/debug|/shielded|/space_ninja|/abducto
 LEFT_OUT_FILES = re.compile(r"donator")
 # Source files whose types are adult items, whatever their typepath says.
 ADULT_FILES = re.compile(r"lewd")
+
+# Slots whose adult items are plain to players with Adult content off, and what those players see instead.
+PLAIN = {"mask": ("Clothing/Mask/sterile.rsi", "plain mask", "A plain mask.")}
 
 # HUD glasses by name word -> the Wolfgate HUD with that job; other HUDs are clothing only.
 HUDS = [("security", "ClothingEyesHudSecurity"), ("sec", "ClothingEyesHudSecurity"),
@@ -364,6 +376,10 @@ def mechanics(src, t, item, parent):
         m.component("  - type: NoSlip")
         m.protective = True
 
+    if slot == "shoes" and re.search(r"(?<!w)heel", t):
+        m.component("  - type: FootstepModifier", "    footstepSoundCollection:", "      collection: FootstepHighHeels",
+                    "      params:", "        variation: 0.09")
+
     slowdown = num("slowdown")
     if slowdown and slowdown > 0:
         modifier = round(max(0.5, 1 - 0.2 * slowdown), 2)
@@ -443,6 +459,11 @@ class Planned:
     @property
     def loadout(self):
         return ID_PREFIX + "Loadout" + self.id[len(ID_PREFIX):]
+
+    @property
+    def plain(self):
+        """What a player with Adult content off sees: (RSI, name, description), or None for an ordinary item."""
+        return PLAIN.get(self.item.slot) if self.theme == "adult" else None
 
     @property
     def distributed(self):
@@ -539,6 +560,9 @@ class Port:
         parent = PARENTS[slot]
         if slot == "outerClothing" and POCKETED.search(t):
             parent = "ClothingOuterStorageBase"
+        # Webbing and drop pouches hold things, as the RMC neck pouches do.
+        if t.startswith("/obj/item/clothing/accessory/webbing"):
+            parent = "WGRMCNeckPouchBase"
         return parent, False
 
     @staticmethod
@@ -667,9 +691,26 @@ class Port:
                 lines.append('%s  color: "%s"' % (indent, p.item.colors[color - 1]))
         return lines
 
+    def _look(self, p):
+        """The WGAdultContent component: the item's own name and sprites, which the prototype itself doesn't show."""
+        item = p.item
+        lines = ["  - type: WGAdultContent", "    look:", "      text: wg-adult-item-%s" % p.id,
+                 "      sprite: %s/%s.rsi" % (TEXTURE_ROOT, p.rsi), "      layers:"]
+        lines += self._layers_yaml(p, "icon", "      ")
+        lines += ["      worn:", "        %s:" % item.slot]
+        lines += self._layers_yaml(p, source.EQUIPPED[item.slot], "        ")
+        held = [side for side in ("left", "right") if item.gags and "inhand-" + side in p.states]
+        if held:
+            lines.append("      held:")
+        for side in held:
+            lines.append("        %s:" % side)
+            lines += self._layers_yaml(p, "inhand-" + side, "        ")
+        return lines
+
     def _prototype(self, p):
         item = p.item
-        sprite = "%s/%s.rsi" % (TEXTURE_ROOT, p.rsi)
+        sprite = p.plain[0] if p.plain else "%s/%s.rsi" % (TEXTURE_ROOT, p.rsi)
+        gags = item.gags and not p.plain    # layers in the prototype's own sprites
         equipped = source.EQUIPPED[item.slot]
         lines = [
             "- type: entity",
@@ -679,7 +720,7 @@ class Port:
             "  - type: Sprite",
             "    sprite: %s" % sprite,
         ]
-        if item.gags:
+        if gags:
             lines.append("    layers:")
             lines += self._layers_yaml(p, "icon", "    ")
         else:
@@ -688,15 +729,17 @@ class Port:
         if item.slot == "ears":
             # Headsets carry a radio, so ear wear has the plain clothing base and names its slot itself.
             lines.append("    slots: [ears]")
-        if item.gags:
+        if gags:
             lines += ["    clothingVisuals:", "      %s:" % item.slot]
             lines += self._layers_yaml(p, equipped, "      ")
-        if item.gags and ("inhand-left" in p.states or "inhand-right" in p.states):
+        if gags and ("inhand-left" in p.states or "inhand-right" in p.states):
             lines += ["  - type: Item", "    inhandVisuals:"]
             for side in ("left", "right"):
                 if "inhand-" + side in p.states:
                     lines.append("      %s:" % side)
                     lines += self._layers_yaml(p, "inhand-" + side, "      ")
+        if p.plain:
+            lines += self._look(p)
         hides = [(layer, SLOT_FLAG[item.slot]) for flag, layer in HIDES
                  if item.flags_inv & source.FLAGS_INV[flag] and item.slot in SLOT_FLAG]
         if hides:
@@ -727,6 +770,9 @@ class Port:
     @staticmethod
     def _names(p):
         lines = ["ent-%s = %s" % (p.id, ftl_text(p.item.name))]
+        if p.plain:
+            lines = ["ent-%s = %s" % (p.id, p.plain[1]), "    .desc = %s" % p.plain[2],
+                     "wg-adult-item-%s = %s" % (p.id, ftl_text(p.item.name))]
         if p.item.desc:
             lines.append("    .desc = %s" % ftl_text(p.item.desc))
         else:

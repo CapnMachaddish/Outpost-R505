@@ -61,6 +61,7 @@ public sealed partial class TransformableContainerSystem : EntitySystem
             entity.Comp.Transformed = true;
         }
 
+        WgUpdateAdultLook(entity); // WOLFGATE(AdultContent): an adult drink's real name, for those who may read it
         _nameMod.RefreshNameModifiers(entity.Owner);
     }
 

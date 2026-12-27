@@ -390,7 +390,7 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
 
 
 
-        private class NumberWidget
+        private sealed class NumberWidget
         {
             public int X;
             public int Y;
@@ -398,20 +398,20 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
             public Patch[] Patches;
         }
 
-        private class PercentWidget
+        private sealed class PercentWidget
         {
             public NumberWidget NumberWidget = new NumberWidget();
             public Patch Patch;
         }
 
-        private class MultIconWidget
+        private sealed class MultIconWidget
         {
             public int X;
             public int Y;
             public Patch[] Patches;
         }
 
-        private class Patches
+        private sealed class Patches
         {
             public Patch Background;
             public Patch[] TallNumbers;

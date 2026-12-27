@@ -1,0 +1,281 @@
+# Everyone without Aphrodisiacs on reads the plain names, as the AdultContent module does it.
+- type: reagent
+  id: WGRoseglow
+  parent: BaseJuice
+  name: wg-intimacy-roseglow-name
+  desc: wg-intimacy-roseglow-desc
+  wgAdult: wg-intimacy-roseglow
+  wgAdultToggle: WGAphrodisiacs
+  physicalDesc: reagent-physical-desc-sweet
+  flavor: cherry
+  color: "#D64678"
+  recognizable: true
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.01
+      effects:
+      - !type:SatiateThirst
+        factor: 0.3
+      - !type:WGAphrodisiacDose
+
+- type: reaction
+  id: WGRoseglow
+  requiredMixerCategories: [ Shake ]
+  reactants:
+    JuiceBerry:
+      amount: 2
+    JuiceCherry:
+      amount: 1
+    SodaWater:
+      amount: 1
+  products:
+    WGRoseglow: 4
+
+- type: reagent
+  id: WGSunbright
+  parent: BaseJuice
+  name: wg-intimacy-sunbright-name
+  desc: wg-intimacy-sunbright-desc
+  wgAdult: wg-intimacy-sunbright
+  wgAdultToggle: WGAphrodisiacs
+  physicalDesc: reagent-physical-desc-tropical
+  flavor: pineapple
+  color: "#FFB553"
+  recognizable: true
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.01
+      effects:
+      - !type:SatiateThirst
+        factor: 0.3
+      - !type:WGAphrodisiacDose
+
+- type: reaction
+  id: WGSunbright
+  requiredMixerCategories: [ Shake ]
+  reactants:
+    JuicePineapple:
+      amount: 2
+    JuiceApple:
+      amount: 1
+    SodaWater:
+      amount: 1
+  products:
+    WGSunbright: 4
+
+# Strength by units in the blood. InteractionDrinkSystem reads it so the effects stay private to the player.
+- type: wgDrugProfile
+  id: WGPrivateDose
+  family: Empathogen
+  decay: 0.012
+  legal: true
+  quiet: true
+  tiers:
+  - min: 1
+    overlay: 0.12
+  - min: 4
+    overlay: 0.24
+  - min: 8
+    overlay: 0.38
+
+- type: reagent
+  id: WGRoseglowExtract
+  parent: WGRoseglow
+  name: wg-intimacy-roseglow-extract-name
+  desc: wg-intimacy-roseglow-extract-desc
+  wgAdult: wg-intimacy-roseglow-extract
+  wgAdultToggle: WGAphrodisiacs
+  color: "#D64579"
+
+- type: reaction
+  id: WGRoseglowExtract
+  minTemp: 345
+  reactants:
+    WGRoseglow:
+      amount: 4
+    Sugar:
+      amount: 1
+  products:
+    WGRoseglowExtract: 2
+
+- type: entity
+  id: WGRoseglowGlass
+  parent: DrinkGlass
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowGlass
+  - type: WGPrivateDose
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGRoseglow
+          Quantity: 10
+
+- type: entity
+  id: WGRoseglowTablet
+  parent: Pill
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowTablet
+  - type: WGPrivateDose
+  - type: Pill
+    pillType: 16
+  - type: Sprite
+    state: pill16
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGRoseglow
+          Quantity: 4
+
+- type: entity
+  id: WGRoseglowProgram
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowProgram
+  - type: WGPrivateDose
+    effect: Roseglow
+    level: 8
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#D64579"
+    - state: plug
+
+- type: reagent
+  id: WGSunbrightExtract
+  parent: WGSunbright
+  name: wg-intimacy-sunbright-extract-name
+  desc: wg-intimacy-sunbright-extract-desc
+  wgAdult: wg-intimacy-sunbright-extract
+  wgAdultToggle: WGAphrodisiacs
+  color: "#FFBB56"
+
+- type: reaction
+  id: WGSunbrightExtract
+  minTemp: 345
+  reactants:
+    WGSunbright:
+      amount: 4
+    Sugar:
+      amount: 1
+  products:
+    WGSunbrightExtract: 2
+
+- type: entity
+  id: WGSunbrightGlass
+  parent: DrinkGlass
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightGlass
+  - type: WGPrivateDose
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGSunbright
+          Quantity: 10
+
+- type: entity
+  id: WGSunbrightTablet
+  parent: Pill
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightTablet
+  - type: WGPrivateDose
+  - type: Pill
+    pillType: 8
+  - type: Sprite
+    state: pill8
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGSunbright
+          Quantity: 4
+
+- type: entity
+  id: WGSunbrightProgram
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightProgram
+  - type: WGPrivateDose
+    effect: Sunbright
+    level: 8
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+    layers:
+    - state: body
+      color: "#FFBB56"
+    - state: plug
+
+- type: alert
+  id: WGRoseglow
+  icons:
+  - sprite: /Textures/Effects/hearts.rsi
+    state: hearts
+  name: wg-intimacy-alert-roseglow
+  description: wg-intimacy-alert-roseglow-desc
+
+- type: alert
+  id: WGSunbright
+  icons:
+  - sprite: /Textures/Interface/Alerts/temperature.rsi
+    state: hot1
+  name: wg-intimacy-alert-sunbright
+  description: wg-intimacy-alert-sunbright-desc
+
+# The venom of an aphrodisiac gland. LullSystem has what it does; a 4u dose lasts a little over three minutes.
+- type: reagent
+  id: WGLull
+  name: wg-intimacy-lull-name
+  desc: wg-intimacy-lull-desc
+  wgAdult: wg-intimacy-lull
+  wgAdultToggle: WGAphrodisiacs
+  physicalDesc: reagent-physical-desc-viscous
+  flavor: sweet
+  color: "#8A5CC7"
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.02
+      effects:
+      - !type:WGAphrodisiacDose
+
+- type: alert
+  id: WGLulled
+  icons:
+  - sprite: /Textures/_WG/Intimacy/gland_actions.rsi
+    state: lulled
+  name: wg-lull-alert
+  description: wg-lull-alert-desc

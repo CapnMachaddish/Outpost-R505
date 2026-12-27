@@ -36,7 +36,7 @@ wolfmed-card-bar = Time your brain has
 # countdown's seconds are the card's only number.
 wolfmed-card-countdown = COMING ROUND IN { $seconds } S
 wolfmed-card-countdown-none = COMING ROUND: ∞
-wolfmed-card-breathing-depressed = Breathing slowed
+wolfmed-card-breathing-depressed = Breathing depressed
 wolfmed-card-breathing-gasping = Gasping for air
 wolfmed-card-breathing-none = Not breathing
 wolfmed-card-breathing-laboured = Breathing laboured

@@ -42,7 +42,7 @@ public sealed class WGLooseCouplingPopupTest
 
         await server.WaitAssertion(() =>
         {
-            body = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             leg = entMan.System<SharedBodySystem>()
                 .GetBodyChildrenOfType(body, BodyPartType.Leg, symmetry: BodyPartSymmetry.Left).First().Id;
@@ -79,7 +79,7 @@ public sealed class WGLooseCouplingPopupTest
 
         await server.WaitAssertion(() =>
         {
-            var coil = entMan.SpawnEntity("CableApcStack", map.GridCoords);
+            var coil = entMan.SpawnAttachedTo("CableApcStack", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(body, coil), Is.True);
             entMan.GetComponent<TargetingComponent>(body).Target = TargetBodyPart.LeftLeg;
             var interact = new AfterInteractEvent(body, coil, body, map.GridCoords, true);

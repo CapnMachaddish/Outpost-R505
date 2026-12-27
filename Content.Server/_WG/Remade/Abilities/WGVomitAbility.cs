@@ -62,6 +62,8 @@ public sealed partial class WGVomitAbility : WGAbility
         Needs.Add(WGRemadeLimbStat.Fire);
     }
 
+    public override bool TargetsChassis => true;
+
     public override float SpeedModifier => _winding ? 0f : 1f;
 
     public override WGAbilityResult TryStart(in WGAbilityContext ctx)
@@ -91,6 +93,12 @@ public sealed partial class WGVomitAbility : WGAbility
 
         Vomits++;
         ctx.System.Play(ctx.Owner, VomitSound);
+        if (ctx.System.IsChassis(_target) && ctx.System.CanSee(ctx.Owner, _target, Range))
+        {
+            ctx.System.CorrodeChassis(ctx.Owner, _target);
+            Hits++;
+        }
+
         var half = Angle.FromDegrees(Arc / 2f);
         var aim = new Angle(_aim);
         foreach (var prey in ctx.System.Prey(ctx.Owner, Range))

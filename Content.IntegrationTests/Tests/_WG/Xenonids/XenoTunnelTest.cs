@@ -1,6 +1,7 @@
 #nullable enable
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared._WG.RMCCore.Pulling;
 using Content.Shared._WG.Xenonids.Burrow;
@@ -37,9 +38,9 @@ public sealed class XenoTunnelTest
     {
         var pair = await PoolManager.GetServerClient();
         var entities = pair.Server.ResolveDependency<IEntityManager>();
-        var map = await pair.CreateTestMap();
+        var map = await WolfmedGameTest.CreateTestMap(pair);
         EntityUid hive = default;
-        await pair.Server.WaitPost(() => hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace));
+        await pair.Server.WaitPost(() => hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace));
         return new Setup(pair, entities, map, hive);
     }
 
@@ -79,7 +80,7 @@ public sealed class XenoTunnelTest
         await server.WaitPost(() =>
         {
             tunnel = SpawnTunnel(s, spot, "test tunnel");
-            xeno = s.Entities.SpawnEntity("CMXenoDrone", spot);
+            xeno = s.Entities.SpawnAttachedTo("CMXenoDrone", spot);
             PutInTunnel(s, tunnel, xeno);
         });
         await s.Pair.RunTicksSync(5);
@@ -144,12 +145,12 @@ public sealed class XenoTunnelTest
         await server.WaitPost(() =>
         {
             tunnel = SpawnTunnel(s, spot, "test tunnel");
-            xeno = s.Entities.SpawnEntity("CMXenoDrone", spot);
+            xeno = s.Entities.SpawnAttachedTo("CMXenoDrone", spot);
             PutInTunnel(s, tunnel, xeno);
-            human = s.Entities.SpawnEntity("MobHuman", new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f));
-            shovel = s.Entities.SpawnEntity("Shovel", spot);
-            etool = s.Entities.SpawnEntity("CMEntrenchingTool", spot);
-            crowbar = s.Entities.SpawnEntity("Crowbar", spot);
+            human = s.Entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f));
+            shovel = s.Entities.SpawnAttachedTo("Shovel", spot);
+            etool = s.Entities.SpawnAttachedTo("CMEntrenchingTool", spot);
+            crowbar = s.Entities.SpawnAttachedTo("Crowbar", spot);
         });
         await s.Pair.RunTicksSync(5);
 
@@ -180,24 +181,21 @@ public sealed class XenoTunnelTest
         await s.Pair.RunSeconds(22);
         await server.WaitAssertion(() => AssertEjectedAlive(s, tunnel, xeno));
 
-        // An unfolded entrenching tool digs too; the first human is suffocating by now, so a fresh one does it.
+        // Keep the ejected drone clear of the digger during the second fill.
         EntityUid second = default;
-        EntityUid digger = default;
-        await server.WaitPost(() =>
-        {
-            second = SpawnTunnel(s, spot, "second tunnel");
-            digger = s.Entities.SpawnEntity("MobHuman", new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f));
-        });
         await server.WaitAssertion(() =>
         {
-            Assert.That(toggle.TryActivate(etool, digger), "Unfolds the entrenching tool.");
-            Assert.That(hands.TryPickupAnyHand(digger, etool), "Picks up the unfolded entrenching tool.");
+            s.Entities.DeleteEntity(xeno);
+            second = SpawnTunnel(s, spot, "second tunnel");
+            Assert.That(hands.TryDrop(human, shovel), "Drops the shovel.");
+            Assert.That(toggle.TryActivate(etool, human), "Unfolds the entrenching tool.");
+            Assert.That(hands.TryPickupAnyHand(human, etool), "Picks up the unfolded entrenching tool.");
         });
         await s.Pair.RunSeconds(1);
         await server.WaitAssertion(() =>
         {
-            Assert.That(interaction.InteractUsing(digger, etool, second, spot), "The entrenching tool is used on the tunnel.");
-            Assert.That(s.Entities.HasComponent<ActiveDoAfterComponent>(digger), "An unfolded entrenching tool starts the fill do-after.");
+            Assert.That(interaction.InteractUsing(human, etool, second, spot), "The entrenching tool is used on the tunnel.");
+            Assert.That(s.Entities.HasComponent<ActiveDoAfterComponent>(human), "An unfolded entrenching tool starts the fill do-after.");
         });
         await s.Pair.RunSeconds(32);
         await server.WaitAssertion(() => Assert.That(s.Entities.Deleted(second), "The second tunnel is filled."));
@@ -232,7 +230,7 @@ public sealed class XenoTunnelTest
             origin = SpawnTunnel(s, new EntityCoordinates(s.Map.Grid, 0.5f, 0.5f), "origin");
             sameGrid = SpawnTunnel(s, new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f), "same grid");
             otherGrid = SpawnTunnel(s, new EntityCoordinates(other, 0.5f, 0.5f), "other grid");
-            xeno = s.Entities.SpawnEntity("CMXenoDrone", new EntityCoordinates(s.Map.Grid, 0.5f, 0.5f));
+            xeno = s.Entities.SpawnAttachedTo("CMXenoDrone", new EntityCoordinates(s.Map.Grid, 0.5f, 0.5f));
             PutInTunnel(s, origin, xeno);
         });
         await s.Pair.RunTicksSync(5);
@@ -272,7 +270,7 @@ public sealed class XenoTunnelTest
             var other = SecondGrid(s);
             otherCoords = new EntityCoordinates(other, 0.5f, 0.5f);
             sameCoords = new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f);
-            burrower = s.Entities.SpawnEntity("CMXenoBurrower", new EntityCoordinates(s.Map.Grid, 0.5f, 0.5f));
+            burrower = s.Entities.SpawnAttachedTo("CMXenoBurrower", new EntityCoordinates(s.Map.Grid, 0.5f, 0.5f));
             var ev = new BurrowedEvent(true);
             s.Entities.EventBus.RaiseLocalEvent(burrower, ref ev, false);
         });
@@ -321,11 +319,11 @@ public sealed class XenoTunnelTest
         EntityUid other = default;
         await server.WaitPost(() =>
         {
-            aghost = s.Entities.SpawnEntity("AdminObserver", spot);
-            ghost = s.Entities.SpawnEntity("MobObserver", spot);
-            human = s.Entities.SpawnEntity("MobHuman", spot);
-            drone = s.Entities.SpawnEntity("CMXenoDrone", spot);
-            other = s.Entities.SpawnEntity("CMXenoDrone", spot);
+            aghost = s.Entities.SpawnAttachedTo("AdminObserver", spot);
+            ghost = s.Entities.SpawnAttachedTo("MobObserver", spot);
+            human = s.Entities.SpawnAttachedTo("MobHuman", spot);
+            drone = s.Entities.SpawnAttachedTo("CMXenoDrone", spot);
+            other = s.Entities.SpawnAttachedTo("CMXenoDrone", spot);
         });
         await s.Pair.RunTicksSync(5);
 

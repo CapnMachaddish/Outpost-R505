@@ -13,3 +13,9 @@ public readonly record struct WGPlanetHopStartedEvent(EntityUid Hull, EntityCoor
 /// <summary>A hull and the grids docked to it have come out on the target map.</summary>
 [ByRefEvent]
 public readonly record struct WGPlanetHopCompletedEvent(EntityUid Hull, EntityUid MapUid);
+
+/// <summary>
+/// Raised as a hull is about to hop into a world's orbit from the sector; a handler may refuse it with a reason.
+/// </summary>
+[ByRefEvent]
+public record struct WGOrbitEntryAttemptEvent(EntityUid Hull, EntityUid Orbit, EntityUid Planet, bool Cancelled, string Reason);

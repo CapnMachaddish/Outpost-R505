@@ -133,7 +133,6 @@ public sealed partial class ShipScenarioTest
     /// </summary>
     [TestCase(WGCrewFaction.VG, ShipyardConsoleUiKey.Viper, "Leviathan")]
     [TestCase(WGCrewFaction.USSP, ShipyardConsoleUiKey.Ussp, "Buran")]
-    [TestCase(WGCrewFaction.Underground, ShipyardConsoleUiKey.Syndicate, "Mudskipper")]
     public async Task FactionShipyardCatalog(WGCrewFaction faction, ShipyardConsoleUiKey group, string flagship)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
@@ -214,7 +213,7 @@ public sealed partial class ShipScenarioTest
         await SetProfile(pair, slot, original.WithoutAllTraitPreferences().WithBankBalance(10000));
         await server.WaitAssertion(() =>
         {
-            var active = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var active = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
             server.EntMan.EnsureComponent<VesselComponent>(active).VesselId = "WGRoundSetupPurchaseTestLimited";
             server.EntMan.EnsureComponent<ShipActivityComponent>(active);
             Assert.That(system.TryPrepare(19106, "WGRoundSetupPurchaseTestLimited", out _, out var reason), Is.True, reason);
@@ -273,10 +272,12 @@ public sealed partial class ShipScenarioTest
         await SetProfile(pair, slot, charged.WithBankBalance(10000 - Price + 250));
         var other = (HumanoidCharacterProfile) preferences.GetPreferences(player.UserId).Characters[alternate];
         await SetProfile(pair, alternate, other.WithBankBalance(7000));
+        await pair.Client.WaitPost(() => clientPreferences.SelectCharacter(alternate));
+        await PoolManager.WaitUntil(server, () => preferences.GetPreferences(player.UserId).SelectedCharacterIndex == alternate, maxTicks: 120);
         await server.WaitAssertion(() =>
         {
-            Assert.That(preferences.GetPreferences(player.UserId).SelectedCharacterIndex, Is.EqualTo(alternate));
             system.Rollback(19103);
+            Assert.That(preferences.GetPreferences(player.UserId).SelectedCharacterIndex, Is.EqualTo(alternate), "A refund cannot switch the character.");
             Assert.That(Balance(pair, slot), Is.EqualTo(10250), "Refund must preserve money earned after purchase.");
             Assert.That(Balance(pair, alternate), Is.EqualTo(7000), "Changing character cannot redirect a refund.");
             system.Rollback(19103);
@@ -292,7 +293,11 @@ public sealed partial class ShipScenarioTest
         });
 
         await SetProfile(pair, slot, original);
-        await pair.Client.WaitPost(() => clientPreferences.DeleteCharacter(alternate));
+        await pair.Client.WaitPost(() =>
+        {
+            clientPreferences.SelectCharacter(slot);
+            clientPreferences.DeleteCharacter(alternate);
+        });
         await PoolManager.WaitUntil(server, () => !preferences.GetPreferences(player.UserId).Characters.ContainsKey(alternate), maxTicks: 120);
         await ReturnToLobby(pair);
         await pair.CleanReturnAsync();
@@ -451,7 +456,7 @@ public sealed partial class ShipScenarioTest
             Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(ticker.DefaultMap, vessel.ShuttlePath,
                 out var loaded, offset: new Vector2(800, 800)), Is.True);
             var central = loaded!.Value.Owner;
-            var station = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = em.Spawn(null, MapCoordinates.Nullspace);
             em.EnsureComponent<StationDataComponent>(station);
             em.EnsureComponent<StationSectorServiceHostComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, central);
@@ -499,7 +504,7 @@ public sealed partial class ShipScenarioTest
     {
         if (pair.Server.System<SectorServiceSystem>().GetServiceEntity().Valid)
             return null;
-        var host = pair.Server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+        var host = pair.Server.EntMan.Spawn(null, MapCoordinates.Nullspace);
         pair.Server.EntMan.AddComponent<StationSectorServiceHostComponent>(host);
         Assert.That(pair.Server.System<SectorServiceSystem>().GetServiceEntity().Valid, Is.True);
         return host;

@@ -1,0 +1,172 @@
+# Fracta: the shattered planet, ringed with its own rubble. Fervidus's basalt with the mantle laid open: magma at the
+# surface and more ore than any world of the sector. Thin, dead air and little gravity. Built the first time a ship comes.
+
+- type: planetType
+  id: WGPlanetFracta
+  name: Fracta
+  # Drawn in pieces round a molten heart (Resources/Textures/_WG/Rests/Shaders/shattered_planet.swsl).
+  shader: WGShatteredPlanet
+  earthMass: 0.35
+  rotation: 0.9
+  palette: PaletteBarrenRocky
+  liquid: LiquidMagma
+  rings: StandardRings
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 4.5
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 7.5
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.0
+
+- type: wgPlanetSurface
+  id: WGSurfaceFracta
+  planetType: WGPlanetFracta
+  ground: WGFractaSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisFracta
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-fracta
+  hazards:
+  - wg-planet-scan-hazard-air
+  - wg-planet-scan-hazard-lava
+  - wg-planet-scan-hazard-wildlife
+  gravity: 0.55
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 240.15
+      moles: [0, 30, 10]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#8e8a86"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGFractaSurface
+  biome: WGBiomeFracta
+  mapName: wg-planet-fracta-surface
+  mapLight: "#a39a92"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 240.15
+    moles: [0, 30, 10]
+
+- type: biomeTemplate
+  id: WGBiomeFracta
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorBasalt
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGOpenBasalt
+  # The ore the breaking laid bare: wide seams over the borrowed ground's own.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorBasalt, WGFloorFervidusAshRock]
+    entities: [MonoPlanetmapOreBasalt]
+    threshold: 0.6
+    noise: { seed: 441, noiseType: OpenSimplex2, frequency: 0.02 }
+  # Its own animals (Rests/life.yml): the ore itself, up and walking.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorBasalt, WGFloorFervidusAshRock]
+    entities: [WGFaunaFracta]
+    threshold: 0.965
+    noise: { seed: 465, noiseType: OpenSimplex2, frequency: 3 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherFracta
+  planetType: WGPlanetFracta
+  storms:
+  - main: WGAshLight
+  - telegraph: WGAshLight
+    main: WGAshStorm
+    end: WGAshLight
+  wolfWeathers:
+    WGAshLight: WGAshfall
+    WGAshStorm: WGAshStorm
+  initialHour: 12
+  dayTemperatureSwing: 3
+  weatherTemperature:
+    WGAshLight: 2
+    WGAshStorm: 4
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceFracta
+  planetType: WGPlanetFracta
+  loops:
+  - path: /Audio/_WG/Planets/Worlds/fervidus/fervidus_ambience_loop_2.ogg
+  - path: /Audio/_WG/Planets/Worlds/fervidus/fervidus_ambience_loop_4.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/o_ambience_disaster_fire1.ogg
+  oneShots:
+  - path: /Audio/Magic/rumble.ogg
+  loopVolume: -9
+  hullVolumeOffset: -6
+  oneShotVolume: -9
+  minInterval: 60
+  maxInterval: 130
+
+# Under it: the Open Seams, cut like Fervidus's caverns.
+- type: wgCavern
+  id: WGCavernFracta
+  surface: WGSurfaceFracta
+  name: wg-cavern-fracta-name
+  level: WGCavernFractaLevel
+  seedOffset: 8059
+  roofColor: "#1c0803"
+  ambience: WGCavernAmbienceFervidus
+  shaftLight: 0.45
+  mouths:
+    style: Blob
+    minTiles: 8
+    maxTiles: 18
+    elongation: 1.8
+    roughness: 0.3
+    cellSize: 96
+    groundTiles: [FloorBasalt, WGFloorFervidusAshRock]
+    avoid: [FloorLavaEntity, MonoPlanetmapOreBasalt]
+    landingTile: WGCavernFloorAsh
+    shade: WGCavernShadeFervidus
+    stairs: WGCavernStairsFervidus
+    rim: [BasaltOne, BasaltThree]
+
+- type: planet
+  id: WGCavernFractaLevel
+  biome: WGCavernBiomeFracta
+  mapName: wg-cavern-fracta-map
+  mapLight: "#c48b71"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 413.15
+    moles: [0, 60, 40]
+
+- type: biomeTemplate
+  id: WGCavernBiomeFracta
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeFervidus

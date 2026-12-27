@@ -1,3 +1,4 @@
+using Content.Shared._NF.Bank; // WOLFGATE(Currency)
 using System.Linq;
 using Content.Server.Administration;
 using Content.Server.Database;
@@ -51,7 +52,7 @@ public sealed partial class CurrencyBalanceCommand : LocalizedCommands
         try
         {
             var balance = await _coins.GetMonoCoinsBalanceAsync(userId);
-            shell.WriteLine($"{playerName} has ${balance}");
+            shell.WriteLine($"{playerName} has {BankSystemExtensions.ToSpesoString(balance)}"); // WOLFGATE(Currency): amounts carry the thaler sign
         }
         catch (Exception ex)
         {

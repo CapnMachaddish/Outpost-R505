@@ -31,7 +31,7 @@
                 <Label Text="{Loc 'vending-machine-menu-cash-slot-label'}"
                     StyleClasses="LabelKeyText" />
                 <Label Name="CashSlotLabel"
-                    Text="$0" />
+                    Text="Þ0" />
             </BoxContainer>
         </GridContainer>
         </PanelContainer>

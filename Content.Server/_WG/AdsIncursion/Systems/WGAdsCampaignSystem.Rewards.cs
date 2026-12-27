@@ -105,7 +105,7 @@ public sealed partial class WGAdsCampaignSystem
         return (bounty, paid);
     }
 
-    /// <summary>A bounty in spesos scaled by the population bracket and the paid attacking ships; credits are per head and stay as they are.</summary>
+    /// <summary>A bounty in thalers scaled by the population bracket and the paid attacking ships; credits are per head and stay as they are.</summary>
     private int Scaled(WGAdsCampaignPrototype campaign, EntityUid encounter, int bounty)
     {
         var population = PlayerPositions(_territory.SectorMap).Count;
@@ -120,7 +120,7 @@ public sealed partial class WGAdsCampaignSystem
         return _rewards.ScaleForShips(encounter, (int) (bounty * scale), campaign.ShipBountyScale, campaign.MaxShipBountyScale);
     }
 
-    /// <summary>A bounty as an encounter reward with the first navy's credits, and the other navies' credits as rewards of no spesos.</summary>
+    /// <summary>A bounty as an encounter reward with the first navy's credits, and the other navies' credits as rewards of no thalers.</summary>
     private static (WGEncounterReward Reward, List<WGEncounterReward> Extra) Rewards(WGAdsCampaignPrototype campaign, int spesos,
         Func<WGReaverCreditGrant, int> amount)
     {

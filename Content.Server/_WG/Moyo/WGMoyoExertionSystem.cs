@@ -1,6 +1,7 @@
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
+using Content.Shared._WG.Moyo;
 using Content.Shared.Gravity;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -24,6 +25,7 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
     [Dependency] private ThirstSystem _thirst = default!;
+    [Dependency] private WGMoyoWaterFeedSystem _waterFeed = default!;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
@@ -63,31 +65,39 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
     /// <summary>Applies this many seconds of running to the body.</summary>
     public void Exert(Entity<WGMoyoExertionComponent> ent, float seconds)
     {
+        var (water, watts) = GetCost(ent);
+        if (water > 0f && TryComp(ent, out ThirstComponent? thirst))
+            _thirst.ModifyThirst(ent, thirst, -water * seconds);
+
+        if (watts > 0f)
+            _temperature.ChangeHeat(ent, watts * seconds, ignoreHeatResistance: true);
+    }
+
+    /// <summary>What a second of running costs the body here: thirst where its heat can leave, or that heat in joules.</summary>
+    public (float Water, float Watts) GetCost(Entity<WGMoyoExertionComponent> ent)
+    {
         if (!TryComp(ent, out TemperatureComponent? temperature))
-            return;
+            return (0f, 0f);
 
         if (TryComp(ent, out ThirstComponent? thirst) &&
             thirst.CurrentThirst > thirst.ThirstThresholds[ThirstThreshold.Parched] &&
             CanShed(ent, temperature, out var free))
-        {
-            if (!free)
-                _thirst.ModifyThirst(ent, thirst, -ent.Comp.ThirstPerSecond * seconds);
+            return (free ? 0f : ent.Comp.ThirstPerSecond, 0f);
 
-            return;
-        }
-
-        _temperature.ChangeHeat(ent, ent.Comp.SprintWatts * seconds, ignoreHeatResistance: true, temperature);
+        return (0f, ent.Comp.SprintWatts);
     }
 
     /// <summary>
     /// Whether the heat of running can leave the body, and whether the air is cold enough to take it without steam.
-    /// A sealed membrane sheds into vacuum; otherwise what the body wears has to let heat through, and the air must
-    /// not be hotter than the skin.
+    /// A sealed membrane sheds into vacuum, a suit's water carries the heat off anywhere and a cooling field is cold air
+    /// to steam into; otherwise what the body wears has to let heat through, and the air must not be hotter than the
+    /// skin.
     /// </summary>
     private bool CanShed(Entity<WGMoyoExertionComponent> ent, TemperatureComponent temperature, out bool free)
     {
         free = false;
-        if (TryComp(ent, out WGSealedMembraneComponent? membrane) && membrane.Sealed)
+        if (TryComp(ent, out WGSealedMembraneComponent? membrane) && membrane.Sealed || _waterFeed.IsCooled(ent) ||
+            HasComp<WGMoyoCoolingFieldWearerComponent>(ent))
             return true;
 
         // The same probe the vent reads: a hardsuit and helmet let a thousandth through.

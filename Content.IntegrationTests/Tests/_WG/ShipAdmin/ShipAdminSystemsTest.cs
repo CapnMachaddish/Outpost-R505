@@ -92,7 +92,7 @@ public sealed class ShipAdminSystemsTest
             Assert.That(ships.SetShieldStrength(session, map.Grid.Owner, 50f, out result), Is.False, "A grid with no shield generator has none to set.");
             var gridComp = entMan.GetComponent<MapGridComponent>(grid);
             var floor = entMan.System<SharedMapSystem>().GetAllTiles(grid, gridComp).First().GridIndices;
-            entMan.SpawnEntity(ShieldProto, new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
+            entMan.SpawnAttachedTo(ShieldProto, new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
             Assert.That(ships.SetShieldStrength(session, grid, 150f, out result), Is.False, "Strength is a percentage.");
             Assert.That(ships.SetShieldStrength(session, grid, 40f, out result), Is.True, result);
             Assert.That(ships.BuildDetail(grid)!.ShieldPercent, Is.EqualTo(40));

@@ -18,10 +18,6 @@
     rootTask:
       task: WGCavernWalkerCompound
     blackboard:
-      FollowCloseRange: !type:Single
-        1.5
-      FollowRange: !type:Single
-        3
       IdleRange: !type:Single
         2
 

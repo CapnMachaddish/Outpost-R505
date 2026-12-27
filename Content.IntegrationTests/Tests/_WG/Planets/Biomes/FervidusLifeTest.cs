@@ -180,7 +180,7 @@ public sealed class FervidusLifeTest
             var x = -6f;
             foreach (var id in Mobs.Concat(Plants))
             {
-                spawned.Add(entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, x, 0.5f)));
+                spawned.Add(entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, x, 0.5f)));
                 x += 2f;
             }
         });
@@ -215,18 +215,20 @@ public sealed class FervidusLifeTest
         EntityUid plant = default, near = default, native = default, far = default;
         await server.WaitPost(() =>
         {
-            plant = entMan.SpawnEntity("WGFloraFireBlossom", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            near = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.9f));
-            native = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.9f, 0.5f));
-            far = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
+            plant = entMan.SpawnAttachedTo("WGFloraFireBlossom", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            near = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.9f));
+            native = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.9f, 0.5f));
+            far = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
             server.System<NpcFactionSystem>().AddFaction(native, "Xeno");
         });
         await pair.RunSeconds(1.5f);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(Damage(pair, near, "Heat"), Is.GreaterThan(Damage(pair, far, "Heat")), "Standing in it should burn.");
-            Assert.That(Damage(pair, native, "Heat"), Is.EqualTo(Damage(pair, far, "Heat")), "The planet's natives are spared.");
+            // The hot air hurts each body a little on its own second, so two of them can be one such tick apart.
+            var burn = Damage(pair, near, "Heat");
+            Assert.That(burn, Is.GreaterThan(Damage(pair, far, "Heat") * 2), "Standing in it should burn.");
+            Assert.That(Damage(pair, native, "Heat") * 2, Is.LessThan(burn), "The planet's natives are spared.");
         });
         await pair.CleanReturnAsync();
     }
@@ -241,9 +243,9 @@ public sealed class FervidusLifeTest
         EntityUid target = default, bystander = default;
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGFloraPlasmaSpitter", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            target = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
-            bystander = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -7.5f, -7.5f));
+            entMan.SpawnAttachedTo("WGFloraPlasmaSpitter", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            target = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
+            bystander = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -7.5f, -7.5f));
         });
         await pair.RunSeconds(2.5f);
 
@@ -254,8 +256,8 @@ public sealed class FervidusLifeTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGFloraAshLung", new EntityCoordinates(map.Grid.Owner, -4.5f, 4.5f));
-            entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -4.5f, 5.5f));
+            entMan.SpawnAttachedTo("WGFloraAshLung", new EntityCoordinates(map.Grid.Owner, -4.5f, 4.5f));
+            entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -4.5f, 5.5f));
         });
         await pair.RunSeconds(1.5f);
 
@@ -291,25 +293,25 @@ public sealed class FervidusLifeTest
             };
             foreach (var (plantId, produce) in expected)
             {
-                var plant = entMan.SpawnEntity(plantId, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var plant = entMan.SpawnAttachedTo(plantId, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 var before = Count(produce);
                 harvest.Harvest((plant, entMan.GetComponent<WGRegrowingHarvestComponent>(plant)), null);
                 Assert.That(Count(produce), Is.GreaterThan(before), $"{plantId} should yield {produce}.");
             }
 
-            var shroom = entMan.SpawnEntity("WGAshShroom", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            var shroom = entMan.SpawnAttachedTo("WGAshShroom", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             Assert.That(Reagent(shroom, "Toxin"), Is.GreaterThan(FixedPoint2.Zero), "Raw ash shrooms are mildly toxic.");
-            var soup = entMan.SpawnEntity("WGFoodSoupAshcap", new EntityCoordinates(map.Grid.Owner, 1.5f, 1.5f));
+            var soup = entMan.SpawnAttachedTo("WGFoodSoupAshcap", new EntityCoordinates(map.Grid.Owner, 1.5f, 1.5f));
             Assert.That(Reagent(soup, "Toxin"), Is.EqualTo(FixedPoint2.Zero), "The soup is safe.");
-            var pod = entMan.SpawnEntity("WGCactusWaterPod", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
+            var pod = entMan.SpawnAttachedTo("WGCactusWaterPod", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
             Assert.That(Reagent(pod, "Water"), Is.GreaterThan(FixedPoint2.Zero), "The cactus holds water.");
-            var bloom = entMan.SpawnEntity("WGFireBlossomBloom", new EntityCoordinates(map.Grid.Owner, 2.5f, 1.5f));
+            var bloom = entMan.SpawnAttachedTo("WGFireBlossomBloom", new EntityCoordinates(map.Grid.Owner, 2.5f, 1.5f));
             Assert.That(bloom, Is.Not.EqualTo(EntityUid.Invalid));
 
             var protos = server.ResolveDependency<IPrototypeManager>();
             var fizz = protos.Index<Content.Shared.Kitchen.FoodRecipePrototype>("RecipeWGBlossomFizz");
             Assert.That(fizz.IngredientsSolids.ContainsKey("WGFireBlossomBloom"), Is.True);
-            Assert.That(entMan.SpawnEntity(fizz.Result, new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f)), Is.Not.EqualTo(EntityUid.Invalid));
+            Assert.That(entMan.SpawnAttachedTo(fizz.Result, new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f)), Is.Not.EqualTo(EntityUid.Invalid));
             var soupRecipe = protos.Index<Content.Shared.Kitchen.FoodRecipePrototype>("RecipeWGAshShroomSoup");
             Assert.That(soupRecipe.IngredientsSolids.ContainsKey("WGAshShroom"), Is.True);
         });

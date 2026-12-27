@@ -12,7 +12,7 @@ namespace Content.Server._WG.Lattice;
 /// The Coda won't be named. A living speaker who says the word stumbles on it, and feels it catch; a hand writing it
 /// breaks off the same way. The Choir, who are at home in it, say and write it plainly.
 /// </summary>
-public sealed class WGCodaTabooSystem : EntitySystem
+public sealed partial class WGCodaTabooSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

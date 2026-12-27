@@ -18,6 +18,8 @@ namespace Content.Server.Construction.Completions
             if (string.IsNullOrEmpty(FromContainer) || string.IsNullOrEmpty(ToContainer))
                 return;
 
+            entityManager.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid); // WOLFGATE(LazyParts): parts still left as data move too
+
             var containerSystem = entityManager.EntitySysManager.GetEntitySystem<ContainerSystem>();
             var containerManager = entityManager.EnsureComponent<ContainerManagerComponent>(uid);
 

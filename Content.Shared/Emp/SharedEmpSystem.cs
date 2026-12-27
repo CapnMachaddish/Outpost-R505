@@ -124,7 +124,14 @@ public abstract partial class SharedEmpSystem : EntitySystem
 
         // TODO: replace with PredictedSpawn once it works with animated sprites
         if (ev.Affected && _net.IsServer)
-            Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+        // WOLFGATE(Emp) START: a container can release a pulse while its other contents still have a terminating parent
+        {
+            // Spawn(EmpDisabledEffectPrototype, Transform(uid).Coordinates);
+            var coordinates = Transform(uid).Coordinates;
+            if (!TerminatingOrDeleted(coordinates.EntityId))
+                Spawn(EmpDisabledEffectPrototype, coordinates);
+        }
+        // WOLFGATE END
 
         if (!ev.Disabled)
             return ev.Affected;

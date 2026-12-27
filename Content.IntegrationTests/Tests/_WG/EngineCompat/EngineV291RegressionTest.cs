@@ -62,7 +62,7 @@ public sealed class EngineV291RegressionTest
 
         await server.WaitPost(() =>
         {
-            var station = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
             server.EntMan.EnsureComponent<StationDataComponent>(station);
             data = server.EntMan.EnsureComponent<SalvageExpeditionDataComponent>(station);
         });
@@ -102,7 +102,7 @@ public sealed class EngineV291RegressionTest
         EntityUid marker = default;
         var position = new Vector2(500f, 500f);
 
-        await server.WaitPost(() => marker = server.EntMan.SpawnEntity("SpawnDroneBasicSmall", new MapCoordinates(position, map.MapId)));
+        await server.WaitPost(() => marker = server.EntMan.Spawn("SpawnDroneBasicSmall", new MapCoordinates(position, map.MapId)));
         await server.WaitRunTicks(5);
 
         await server.WaitAssertion(() =>

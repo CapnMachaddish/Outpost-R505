@@ -1,5 +1,8 @@
 using System.Linq;
+using Content.Client._WG.FactionLock;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
+using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -266,6 +269,8 @@ public sealed partial class WGRoundSetupWindow
                 faction.SelectId((int) _newFaction);
                 faction.OnItemSelected += args => { _newFaction = (WGCrewFaction) args.Id; Redraw(); };
                 card.AddChild(faction);
+                if (state.FieldCompanies.Length > 0)
+                    card.AddChild(Description("faction-no-company"));
             }
             var unavailable = scenario == WGRoundScenario.Crashlanded && !state.CrashlandedAvailable ||
                 scenario == WGRoundScenario.Doomed && !state.DoomedAvailable ||
@@ -276,22 +281,39 @@ public sealed partial class WGRoundSetupWindow
                 WGRoundScenario.Doomed => "doomed-unavailable",
                 _ => "crash-unavailable",
             };
+            // A faction lock names itself instead of the general eligibility reason.
+            var unavailableText = Text(unavailableReason);
+            if (scenario == WGRoundScenario.FactionShip && FactionLockReason(_newFaction) is { } lockReason)
+                unavailableText = lockReason;
             if (unavailable)
-                card.AddChild(Description(unavailableReason));
+                card.AddChild(PlainDescription(unavailableText));
             var create = Button("create", () => SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.Create)
             {
-                CompanyId = CreateCompany(state),
+                CompanyId = scenario == WGRoundScenario.FactionShip ? null : CreateCompany(state),
                 Scenario = scenario,
                 Faction = scenario == WGRoundScenario.FactionShip ? _newFaction : WGCrewFaction.None,
                 Title = _newTitle,
                 Description = _newDescription,
             }), unavailable || !state.CanJoin);
-            create.ToolTip = create.Disabled ? Text(unavailable ? unavailableReason : "disabled-join") : null;
+            create.ToolTip = create.Disabled ? unavailable ? unavailableText : Text("disabled-join") : null;
             CheckDescription(create, () => _newDescription);
             create.Name = "RoundSetupCreate" + scenario;
             card.AddChild(create);
             _body.AddChild(Panel(card));
         }
+    }
+
+    /// <summary>Why the selected character's faction lock keeps it out of a faction's crew, or null when it doesn't.</summary>
+    private string? FactionLockReason(WGCrewFaction faction)
+    {
+        if (!_entities.TrySystem<WGFactionLockClientSystem>(out var locks))
+            return null;
+        foreach (var job in WGFactionCrewPolicy.Jobs(faction))
+        {
+            if (_prototypes.TryIndex<JobPrototype>(job, out var prototype) && !locks.IsAllowed(prototype, null, out var reason))
+                return reason.ToString();
+        }
+        return null;
     }
 
     /// <summary>Separates personal preparation from the host's crew and access tools.</summary>
@@ -342,7 +364,8 @@ public sealed partial class WGRoundSetupWindow
                 if (host && WGRoundSetupPolicy.IsShip(lobby.Scenario) && member is { Spawned: false })
                 {
                     _body.SeparationOverride = 6;
-                    _pageScroll.VScrollEnabled = false;
+                    // What a ship's AI can't do takes a few lines, which don't always fit a small window.
+                    _pageScroll.VScrollEnabled = member.Job == WGShipAiRules.Job;
                     if (!lobby.Started)
                         BuildScenarioSelector(state, lobby);
                     BuildCrewCompanyRow(lobby, state);
@@ -388,7 +411,7 @@ public sealed partial class WGRoundSetupWindow
         {
             selector.AddItem(Text("faction-start", ("faction", Text("faction-" + faction.ToString().ToLowerInvariant()))), 10 + (int) faction);
             if (!state.Factions.Contains(faction))
-                selector.DisableItem(selector.ItemCount - 1, Text("faction-unavailable"));
+                selector.DisableItem(selector.ItemCount - 1, FactionLockReason(faction) ?? Text("faction-unavailable"));
         }
         selector.SelectId(lobby.Scenario == WGRoundScenario.FactionShip ? 10 + (int) lobby.Faction : (int) lobby.Scenario);
         selector.OnItemSelected += args => SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.ChangeScenario)
@@ -485,16 +508,20 @@ public sealed partial class WGRoundSetupWindow
                 SetReady(lobby.Id, false);
             else
             {
-                _confirmingJoin = true;
-                SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.ConfirmJoin)
+                var job = member.RoleId is { } roleId ? lobby.Roles.FirstOrDefault(role => role.Id == roleId)?.Job : member.Job;
+                _entities.System<WGFactionLockClientSystem>().ConfirmJobs(job == null ? Array.Empty<string>() : new[] { job }, () =>
                 {
-                    LobbyId = lobby.Id,
-                    PaymentRevision = payment?.Revision,
-                    Title = lobby.Host == member.UserId && _settingsDirty ? _draftTitle : null,
-                    Description = lobby.Host == member.UserId && _settingsDirty ? _draftDescription : null,
-                    Access = _draftAccess,
-                    AllowLateJoin = _draftLateJoin,
-                    RoleName = lobby.Host == member.UserId && _personalTitleDirty ? _personalTitle : null,
+                    _confirmingJoin = true;
+                    SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.ConfirmJoin)
+                    {
+                        LobbyId = lobby.Id,
+                        PaymentRevision = payment?.Revision,
+                        Title = lobby.Host == member.UserId && _settingsDirty ? _draftTitle : null,
+                        Description = lobby.Host == member.UserId && _settingsDirty ? _draftDescription : null,
+                        Access = _draftAccess,
+                        AllowLateJoin = _draftLateJoin,
+                        RoleName = lobby.Host == member.UserId && _personalTitleDirty ? _personalTitle : null,
+                    });
                 });
             }
         }, !member.Ready && (!eligible || !canPurchase), !eligible ? "ready-needs-job" :

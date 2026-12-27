@@ -19,8 +19,7 @@ public sealed partial class XenoAcidMineComponent : Component
     [DataField, AutoNetworkedField]
     public bool Empowered;
 
-    //1 for a 3x3 area.
-    //Only really used for the ability indicator now.
+    /// <summary>Radius in tiles of the square blast pattern.</summary>
     [DataField, AutoNetworkedField]
     public int AcidMineRadius = 1;
 

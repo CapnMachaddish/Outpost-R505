@@ -80,7 +80,7 @@ public sealed partial class GunSystem
         volley.FromEnt = MapManager.TryFindGridAt(fromMap, out var gridUid, out _)
             ? TransformSystem.WithEntityId(fromCoordinates, gridUid)
             : TransformSystem.ToCoordinates(fromMap);
-        volley.GunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(volley.FromEnt);
+        volley.GunVelocity = WgInheritedVelocity(gunUid, volley.FromEnt);
         return volley;
     }
 
@@ -103,7 +103,7 @@ public sealed partial class GunSystem
         if (volley.Shot == null)
             return;
 
-        var round = Spawn(cartridge.Prototype, volley.FromEnt);
+        var round = SpawnAttachedTo(cartridge.Prototype, volley.FromEnt);
         if (!PredictRound(volley, round))
             Del(round);
     }
@@ -166,7 +166,7 @@ public sealed partial class GunSystem
         var fired = PredictProjectile(volley, round, angles[0].ToVec());
         for (var i = 1; i < spread.Count; i++)
         {
-            var pellet = Spawn(spread.Proto, volley.FromEnt);
+            var pellet = SpawnAttachedTo(spread.Proto, volley.FromEnt);
             if (!PredictProjectile(volley, pellet, angles[i].ToVec()))
                 Del(pellet);
         }

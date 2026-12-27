@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using Content.Server.Administration;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Monolith;
 using Content.Shared._WG.Remade;
@@ -25,6 +26,7 @@ public sealed partial class WGRemadeCommand : LocalizedEntityCommands
     [Dependency] private WGRemadeDirectorSystem _director = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
 
     /// <summary>How far from the admin a site placed with "here" lies, in metres.</summary>
     private const float HereOffset = 400f;
@@ -219,6 +221,10 @@ public sealed partial class WGRemadeCommand : LocalizedEntityCommands
             return;
         }
 
+        // A Scion in stasis would keep its old stage.
+        if (EntityManager.GetComponent<TransformComponent>(target).GridUid is { } site)
+            _stasis.Wake(site);
+
         EntityManager.GetComponent<WGMonolithComponent>(target).Resonance = value;
         shell.WriteLine(Loc.GetString("cmd-wg_remade-resonance", ("scion", EntityManager.GetNetEntity(target).ToString()),
             ("value", value.ToString("0.#", CultureInfo.InvariantCulture))));
@@ -231,7 +237,7 @@ public sealed partial class WGRemadeCommand : LocalizedEntityCommands
         var bestWild = false;
         var bestDistance = float.MaxValue;
         var admin = shell.Player?.AttachedEntity;
-        var query = EntityManager.EntityQueryEnumerator<WGMonolithComponent, TransformComponent>();
+        var query = EntityManager.AllEntityQueryEnumerator<WGMonolithComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
             var wild = _sites.IsWild(uid);
@@ -258,7 +264,7 @@ public sealed partial class WGRemadeCommand : LocalizedEntityCommands
                 ? Loc.GetString("cmd-wg_remade-status-yes")
                 : reason)));
 
-        var query = EntityManager.EntityQueryEnumerator<WGMonolithComponent, TransformComponent>();
+        var query = EntityManager.AllEntityQueryEnumerator<WGMonolithComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var monolith, out var xform))
         {
             var signal = EntityManager.GetComponentOrNull<WGScionSignalComponent>(uid);

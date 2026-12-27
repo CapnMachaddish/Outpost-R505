@@ -32,7 +32,7 @@ public sealed class MappingMapsTest
         await server.WaitAssertion(() =>
         {
             var grid = testMap.Grid;
-            server.EntMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
 
             Assert.That(maps.TrySave(grid, "../escape", false, out _), Is.False, "Names can't leave the save folder.");
             Assert.That(maps.TrySave(grid, "wg_test_save", false, out var path), Is.True);

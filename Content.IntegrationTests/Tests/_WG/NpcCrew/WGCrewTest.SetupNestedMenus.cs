@@ -229,7 +229,7 @@ public sealed partial class WGCrewTest
                 for (var i = 0; i < 60; i++)
                 {
                     var received = false;
-                    await Client.WaitPost(() => received = UiField<List<GhostOrbitTarget>>(warpWindow, "_targets").Any(target => target.Entity == third));
+                    await Client.WaitPost(() => received = orbitSystem.Model.Targets.Any(target => target.Entity == third));
                     if (received && warpReplies.Any(reply => reply.Targets.Any(target => target.Entity == third)))
                         break;
                     await RunTicks(1);
@@ -237,7 +237,7 @@ public sealed partial class WGCrewTest
                 await Client.WaitAssertion(() =>
                 {
                     Assert.That(requests.OfType<GhostOrbitRequestEvent>(), Is.Not.Empty, "The real Ghost Warp window must reach the server.");
-                    Assert.That(UiField<List<GhostOrbitTarget>>(warpWindow, "_targets").Any(target => target.Entity == third), Is.True,
+                    Assert.That(orbitSystem.Model.Targets.Any(target => target.Entity == third), Is.True,
                         "Ghost Warp must display the server's known destination.");
                 });
             }

@@ -1,7 +1,7 @@
 wg-xeno-announce-unknown-location = Unknown
 ui-options-header-rmc-xeno = Xenonid
-ui-options-function-cm-xeno-wide-swing = Xenonid thrust attack
-ui-options-function-rmc-xeno-rest = Xenonid rest
+ui-options-function-cm-xeno-wide-swing = Xenonid Thrust Attack
+ui-options-function-rmc-xeno-rest = Xenonid Rest
 ui-options-function-rmc-resist = Resist
 wg-xeno-hive-chat-wrap = [color={$color}][bold]{$name}[/bold] hiveminds, "{$message}"[/color]
 wg-xeno-hive-chat-no-hive = We have no hive to hear us.

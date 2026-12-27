@@ -7,11 +7,12 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.GroundCover;
 
 /// <summary>Draws footprints over the snow cover, under entities.</summary>
-public sealed class WGSnowPrintsOverlay : Overlay
+public sealed partial class WGSnowPrintsOverlay : Overlay
 {
     [Dependency] private IEntityManager _entMan = default!;
 
     private static readonly ResPath Rsi = new("/Textures/_WG/BloodTrail/footprints.rsi");
+    private static readonly ResPath PawRsi = new("/Textures/Effects/crayondecals.rsi");
 
     /// <summary>A trodden-in blue grey, so prints read as hollows in the snow.</summary>
     private static readonly Color Tint = new(0.48f, 0.55f, 0.68f, 0.55f);
@@ -38,6 +39,7 @@ public sealed class WGSnowPrintsOverlay : Overlay
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-left-bare-human")),
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-right-bare-human")),
             _sprite.Frame0(new SpriteSpecifier.Rsi(Rsi, "footprint-shoes")),
+            _sprite.Frame0(new SpriteSpecifier.Rsi(PawRsi, "pawprint")),
         };
     }
 
@@ -69,7 +71,7 @@ public sealed class WGSnowPrintsOverlay : Overlay
                     if (alpha <= 0f)
                         continue;
 
-                    var box = Box2.CenteredAround(print.Position, Vector2.One);
+                    var box = Box2.CenteredAround(print.Position, Vector2.One * print.Scale);
                     handle.DrawTextureRect(_textures[(int) print.Kind], new Box2Rotated(box, print.Rotation, print.Position),
                         Tint.WithAlpha(Tint.A * alpha));
                 }

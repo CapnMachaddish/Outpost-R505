@@ -46,7 +46,7 @@ public sealed class WGMappingAtmosFixTest
             // A pasted window still points at the grid it was copied from.
             var other = mapSys.CreateGridEntity(entMan.GetComponent<MapComponent>(session.RootMap).MapId);
             mapSys.SetTile(other, other.Comp, new Vector2i(10, 10), plating);
-            window = entMan.SpawnEntity("ReinforcedWindow", new EntityCoordinates(grid, 0.5f, 0.5f));
+            window = entMan.SpawnAttachedTo("ReinforcedWindow", new EntityCoordinates(grid, 0.5f, 0.5f));
             entMan.GetComponent<DeltaPressureComponent>(window).GridUid = other;
         });
 
