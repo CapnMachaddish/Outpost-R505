@@ -10,6 +10,8 @@
   category: Large # 1157 tiles
   group: Shipyard
   shuttlePath: /SharedMaps/_WG/Community/espial.yml
+  tags:
+  - WGAiVessel
   guidebookPage: null
   class:
   - Capital
