@@ -76,9 +76,6 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - Wolfgate entities sit in module folders
   - those ships are in _WG now, listed below
   - Wolfgate vessels and map prototypes sit in module folders
-- [`.github/workflows/benchmarks.yml`](../../../.github/workflows/benchmarks.yml)
-  - v4.2.2 runs on a Node version GitHub dropped
-  - GitHub drops the set-output command; outputs go in a file
 - [`.github/workflows/build-map-renderer.yml`](../../../.github/workflows/build-map-renderer.yml)
   - render only when the renderer, client drawing code or the engine changes
   - v4.2.2 runs on a Node version GitHub dropped
@@ -121,12 +118,6 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
   - default token permissions are read-only
   - v0.5.5 runs on a Node version GitHub dropped
-- [`.github/workflows/labeler-stable.yml`](../../../.github/workflows/labeler-stable.yml)
-  - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
-  - default token permissions are read-only
-- [`.github/workflows/labeler-staging.yml`](../../../.github/workflows/labeler-staging.yml)
-  - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
-  - default token permissions are read-only
 - [`.github/workflows/labeler-untriaged.yml`](../../../.github/workflows/labeler-untriaged.yml): default token permissions are read-only
 - [`.github/workflows/nf-mapchecker.yml`](../../../.github/workflows/nf-mapchecker.yml)
   - Wolfgate entities, vessels and map prototypes, which sit in module folders
@@ -150,11 +141,6 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 - [`.github/workflows/publish-changelog.yml`](../../../.github/workflows/publish-changelog.yml)
   - re-enabled, posts the Wolfgate changelog
   - v4.2.2 runs on a Node version GitHub dropped
-- [`.github/workflows/publish-testing.yml`](../../../.github/workflows/publish-testing.yml)
-  - disabled, publish_multi_request.py has no real CDN; publish.yml's fork_id input replaces this
-  - v4.2.2 runs on a Node version GitHub dropped
-  - v4.1.0 runs on a Node version GitHub dropped
-  - was wizards-testing
 - [`.github/workflows/publish.yml`](../../../.github/workflows/publish.yml)
   - manual-only publishing
   - test merge, request id and fork id inputs
@@ -187,12 +173,15 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - v5 runs on a Node version GitHub dropped
   - was Monolith's bot account
 - [`.github/workflows/validate-rgas.yml`](../../../.github/workflows/validate-rgas.yml)
+  - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - run the same validator without pulling its base image from Docker Hub
 - [`.github/workflows/validate-rsis.yml`](../../../.github/workflows/validate-rsis.yml)
+  - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - v3 runs on a Node version GitHub dropped
 - [`.github/workflows/validate_mapfiles.yml`](../../../.github/workflows/validate_mapfiles.yml)
+  - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - run the same validator without pulling its base image from Docker Hub
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml)
@@ -202,6 +191,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
   - tests for modules.py's pull request check
   - edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
 - [`.github/workflows/yaml-linter.yml`](../../../.github/workflows/yaml-linter.yml)
+  - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - v4.1.0 runs on a Node version GitHub dropped
 - [`.gitignore`](../../../.gitignore): written by Tools/_WG/Ci/test_merge.py in a test merge build; never committed

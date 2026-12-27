@@ -3,14 +3,10 @@
 #
 # Header: files whose SPDX header named MPL-2.0 in Monolith at ace02e2ef6e^, the commit before Monolith #2749 took the
 # headers out, followed through later renames.
-.github/Schemas/rga.yml
-.github/workflows/benchmarks.yml
 .github/workflows/check-crlf.yml
 .github/workflows/labeler-needsreview.yml
 .github/workflows/labeler-review.yml
 .github/workflows/labeler-size.yml
-.github/workflows/labeler-stable.yml
-.github/workflows/labeler-staging.yml
 .github/workflows/labeler-untriaged.yml
 .github/workflows/no-submodule-update.yml
 .github/workflows/rsi-diff.yml

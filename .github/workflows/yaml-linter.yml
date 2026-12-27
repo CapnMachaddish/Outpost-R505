@@ -2,7 +2,7 @@ name: YAML Linter
 
 on:
   push:
-    branches: [ main, staging, stable ]
+    branches: [ main ] # WOLFGATE(Ci): was main, staging and stable; the last two were never branches here
   merge_group:
   pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
