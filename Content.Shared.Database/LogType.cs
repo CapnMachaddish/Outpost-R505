@@ -555,4 +555,9 @@ public enum LogType
     /// <summary>Powder Toy creations shared to the gallery, deleted, removed and restored.</summary>
     WGPowderToy = 12498,
     // WOLFGATE END
+
+    // WOLFGATE(PlayerPanel) START: what staff do in the Player Panel
+    /// <summary>Staff used an action of the Player Panel.</summary>
+    WGPlayerPanel = 12499,
+    // WOLFGATE END
 }

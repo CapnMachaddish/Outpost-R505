@@ -1,7 +1,7 @@
 # LogInvestigator
 
 The admin log window, rebuilt for investigations (`wg.admin_logs.investigator`, on by default; `adminlogs`, the
-entity Logs verb and the Player Panel's Logs button open it).
+entity Logs verb and the Player Panel's Open Full Search button open it).
 
 - **Query:** a round and a round-time window (`-15` means 15 minutes ago on the current round; Last 5/15/60 min fill
   it in), players (any of them, or only logs involving all of them), entities, categories of log types
@@ -149,7 +149,6 @@ log their damage under the `damage` key.
   - the requested order was dropped
   - a request replaced by a newer one is cancelled, not an error
   - the next page starts after the last row sent, in either order
-- [`Content.Server/Administration/PlayerPanelEui.cs`](../../Administration/PlayerPanelEui.cs): open on the player, not a text search for their name
 - [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../Administration/Systems/AdminVerbSystem.cs): the investigator filters by the entity itself
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
   - "all players" means the log involves every one of them, as in the cache

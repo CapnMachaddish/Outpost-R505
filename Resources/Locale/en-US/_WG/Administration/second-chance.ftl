@@ -14,9 +14,6 @@ wg-second-chance-declined = {$player} declined their second chance.
 wg-second-chance-failed = {$player} accepted their second chance, but the body is gone or taken.
 wg-second-chance-error-no-body = That player has no body or ghost to offer a second chance through.
 
-## Player Panel
-wg-player-panel-second-chance = Second Chance
-
 ## Player prompt
 wg-second-chance-prompt-title = Second Chance
 wg-second-chance-prompt-message = An admin is offering you a second chance. Return to [bold]{$name}[/bold], fully healed?

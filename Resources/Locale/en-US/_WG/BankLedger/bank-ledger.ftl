@@ -58,7 +58,8 @@ wg-bank-ledger-note-bio-order = Mutations
 wg-bank-ledger-note-order-board = Order board: { $order }
 
 # Staff ledger (Player Panel)
-wg-bank-ledger-admin-button = Bank ledger
+wg-bank-ledger-section = Bank
+wg-bank-ledger-admin-button = Bank Ledger
 wg-bank-ledger-admin-button-tooltip = Open this player's bank ledger and their company's full ledger.
 wg-bank-ledger-admin-title = Bank ledger: { $player }
 wg-bank-ledger-admin-failed = This player's ledger could not be read.

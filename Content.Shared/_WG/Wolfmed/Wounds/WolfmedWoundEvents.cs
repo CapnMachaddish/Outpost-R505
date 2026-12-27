@@ -99,7 +99,7 @@ public record struct WolfmedAntibioticEvent(float Units, bool Treated = false);
 
 /// <summary>
 /// A rejuvenate has just cleared this entity's wounds. <paramref name="Target"/> is a wound host, or a
-/// detached part that was healed on its own.
+/// detached part that was healed on its own. <paramref name="Staff"/> is set for a heal by staff, which clears more.
 /// </summary>
 /// <remarks>
 /// Broadcast because both <c>WoundHostComponent</c> and <c>WoundableComponent</c> already own their
@@ -107,7 +107,7 @@ public record struct WolfmedAntibioticEvent(float Units, bool Treated = false);
 /// tissue and a tourniquet on the parts) is not a wound and so survives the clear.
 /// </remarks>
 [ByRefEvent]
-public readonly record struct WolfmedRejuvenateEvent(EntityUid Target);
+public readonly record struct WolfmedRejuvenateEvent(EntityUid Target, bool Staff);
 
 /// <summary>Prying one embedded object out of a wound.</summary>
 [Serializable, NetSerializable]

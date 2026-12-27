@@ -260,3 +260,12 @@ wg-id-provide-printed = Their card was gone, so a new ID and PDA were printed in
 }
 wg-id-provide-returned = Their ID, back in its PDA, is in their hands.
 wg-id-provide-new-pda = Their ID is in their hands, in a new PDA, since their old one was gone.
+
+## Player Panel
+wg-ahelp-assist-section = Help
+wg-ahelp-assist-unstick = Unstick
+wg-ahelp-assist-unstick-tooltip = Moves the player out of whatever they're stuck in, to the nearest clear floor.
+wg-ahelp-assist-id = Provide ID/PDA
+wg-ahelp-assist-id-tooltip = Finds the player's own ID, puts it back in its PDA and puts it in their hands. If the card is gone, prints a new pair.
+wg-ahelp-assist-loadout = Provide Loadout
+wg-ahelp-assist-not-in-body = The player has to be connected and in their body for that.

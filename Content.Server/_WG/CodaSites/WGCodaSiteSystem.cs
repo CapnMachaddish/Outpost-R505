@@ -475,7 +475,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                 continue;
 
             cot.Treated = true;
-            _rejuvenate.PerformRejuvenate(patient);
+            _rejuvenate.PerformRejuvenate(patient, staff: false);
             _driftMind.Add(patient, cot.Drift, WGDriftFlavour.Unmooring);
             _popup.PopupEntity(Loc.GetString("wg-codasite-hospice-healed"), patient, patient, PopupType.Medium);
             MarkHealed(patient, uid);

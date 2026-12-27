@@ -5,7 +5,10 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Shitmed.Medical.Surgery;
 using Content.Server._WG.BodyRig;
 using Content.Server._WG.Synthetics;
+using Content.Server.Administration.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._Shitmed.Medical.Surgery.Steps.Parts;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared.Body.Components;
@@ -268,6 +271,29 @@ public sealed class BodyRigReattachTest : InteractionTest
                 Assert.That(SEntMan.GetComponent<MetaDataComponent>(second).EntityName, Is.EqualTo(rig.Parts[part].Name));
                 Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Count, Is.EqualTo(4));
                 Assert.That(Humanoid.BodyRigPresent, Is.EqualTo(ulong.MaxValue));
+            });
+        });
+    }
+
+    /// <summary>A heal by staff between putting a limb on and sealing it closes the surgery, so it switches the limb on itself.</summary>
+    [Test]
+    public async Task AStaffHealFinishesAHalfDoneReattach()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var rig = Fit(Much());
+            var arm = Limbs.Shows[Find(rig, BodyRigKind.Arm, BodyRigSide.Left, 1)];
+            var off = new BodyPartEnableChangedEvent(false);
+            SEntMan.EventBus.RaiseLocalEvent(arm, ref off);
+            SEntMan.EnsureComponent<BodyPartReattachedComponent>(arm);
+            Assert.That(SEntMan.GetComponent<BodyPartComponent>(arm).Enabled, Is.False, "Precondition: the limb waits for its seal.");
+
+            SEntMan.System<RejuvenateSystem>().PerformRejuvenate(SPlayer);
+            Assert.Multiple(() =>
+            {
+                Assert.That(SEntMan.HasComponent<BodyPartReattachedComponent>(arm), Is.False);
+                Assert.That(SEntMan.GetComponent<BodyPartComponent>(arm).Enabled, Is.True);
+                Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Count, Is.EqualTo(4));
             });
         });
     }

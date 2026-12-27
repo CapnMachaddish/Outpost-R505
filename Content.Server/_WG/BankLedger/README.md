@@ -35,7 +35,7 @@ No row is lost, doubled or given to another character:
 
 ## Staff tools
 
-- **Player Panel → Bank ledger** (Admin): every stored row of any of the player's characters (online or offline, with a
+- **Player Panel → Record → Bank Ledger** (Admin): every stored row of any of the player's characters (online or offline, with a
   character picker), and their company as its owner sees it: balance, members and ranks, and its newest 500 ledger rows
   unfiltered. Each view is written to the admin log.
 - `bankledger <player> [count] [slot]` (Admin) prints a character's newest rows (25 unless told otherwise, 200 at most) and
@@ -63,6 +63,7 @@ No row is lost, doubled or given to another character:
 - [`Content.Server/_WG/BankLedger/ShipyardSystem.BankLedger.cs`](ShipyardSystem.BankLedger.cs)
 - [`Content.Server/_WG/BankLedger/StationSpawningSystem.BankLedger.cs`](StationSpawningSystem.BankLedger.cs)
 - [`Content.Server/_WG/BankLedger/WGBankLedgerCommands.cs`](WGBankLedgerCommands.cs)
+- [`Content.Server/_WG/BankLedger/WGBankLedgerSection.cs`](WGBankLedgerSection.cs)
 - [`Content.Server/_WG/BankLedger/WGBankLedgerSystem.Admin.cs`](WGBankLedgerSystem.Admin.cs)
 - [`Content.Server/_WG/BankLedger/WGBankLedgerSystem.cs`](WGBankLedgerSystem.cs)
 - [`Content.Server/_WG/BankLedger/WGBankLedgerWrite.cs`](WGBankLedgerWrite.cs)
@@ -79,8 +80,8 @@ No row is lost, doubled or given to another character:
 
 ### Client
 
-- [`Content.Client/_WG/BankLedger/PlayerPanel.BankLedger.cs`](../../../Content.Client/_WG/BankLedger/PlayerPanel.BankLedger.cs)
 - [`Content.Client/_WG/BankLedger/WGBankLedgerAdminWindow.cs`](../../../Content.Client/_WG/BankLedger/WGBankLedgerAdminWindow.cs)
+- [`Content.Client/_WG/BankLedger/WGBankLedgerControl.cs`](../../../Content.Client/_WG/BankLedger/WGBankLedgerControl.cs)
 - [`Content.Client/_WG/BankLedger/WGBankLedgerSystem.cs`](../../../Content.Client/_WG/BankLedger/WGBankLedgerSystem.cs)
 - [`Content.Client/_WG/BankLedger/WGBankLedgerWindow.cs`](../../../Content.Client/_WG/BankLedger/WGBankLedgerWindow.cs)
 
@@ -95,7 +96,6 @@ No row is lost, doubled or given to another character:
 
 ## Non-modular edits
 
-- [`Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs`](../../../Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs): staff open the player's bank ledger
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - each character's bank history
   - a character's bank history goes with the character, newest first
