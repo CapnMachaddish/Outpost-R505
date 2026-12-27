@@ -18273,3 +18273,29 @@ Entries:
   id: 110154
   time: '2026-12-27T20:48:30.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1493
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        AIs can speak with their ship. The Body Language wheel (Insert) makes it
+        nod, laugh, point, lead, mourn or salute with its lamps, doors and hull.
+    - type: Add
+      message: >-
+        Everyone can knock on walls, doors, lamps and consoles, and the other
+        side hears it. Where an AI is aboard you can also pat, lean on, slap or
+        shush the ship.
+    - type: Add
+      message: >-
+        Ships with an AI breathe, flinch when hit, and wake when a mind enters
+        the core.
+    - type: Add
+      message: >-
+        Machine species plugged into a helm can nod and shake with the ship's
+        lamps.
+    - type: Add
+      message: >-
+        Ship Gestures and Ship Reflexes in the Accessibility options set how
+        much of this you see, and Ship Body Volume how loud it is.
+  id: 110155
+  time: '2026-12-27T20:59:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1494
