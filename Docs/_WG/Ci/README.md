@@ -56,6 +56,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGLobbyScreenResetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGLobbyScreenResetTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Ci/WGRoundMapStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGRoundMapStationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs)
@@ -212,7 +213,9 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 - [`Content.IntegrationTests/Tests/Networking/SimplePredictReconcileTest.cs`](../../../Content.IntegrationTests/Tests/Networking/SimplePredictReconcileTest.cs)
   - send states on the tick thread so none reaches the client a tick late and short its buffer
   - restore for the next test on this pair
-- [`Content.MapRenderer/Program.cs`](../../../Content.MapRenderer/Program.cs): GitHub drops the set-output command; outputs go in a file
+- [`Content.MapRenderer/Program.cs`](../../../Content.MapRenderer/Program.cs)
+  - a render that throws fails the process once every map is tried; each was `continue`
+  - GitHub drops the set-output command; outputs go in a file
 - [`Content.Packaging/ClientPackaging.cs`](../../../Content.Packaging/ClientPackaging.cs)
   - the client download leaves its debug files out; the server package keeps them
   - sizes for the log, and the debug files for server packages made before the client
@@ -225,6 +228,7 @@ Monolith's and Wolfgate's contributors to `Resources/Credits/GitHub.txt` and kee
 - [`Content.Tests/Content.Tests.csproj`](../../../Content.Tests/Content.Tests.csproj): tests write prototype ids out, and make prototypes and patterns on the spot
 - [`Directory.Packages.props`](../../../Directory.Packages.props): pinned past the known vulnerabilities in what the EF Core design tools pull in
 - [`Pow3r/Pow3r.csproj`](../../../Pow3r/Pow3r.csproj): old .NET Core packages its graphics libraries name; this developer tool never ships
+- [`Resources/Prototypes/Maps/debug.yml`](../../../Resources/Prototypes/Maps/debug.yml): dev_map.yml names its station grid NFDev; under the old key, Dev, a round on this map had no station
 - [`Tools/changelog/changelog.js`](../../../Tools/changelog/changelog.js)
   - was getHighestCLNumber() + 1
   - new entry ids never go below CHANGELOG_START_ID
