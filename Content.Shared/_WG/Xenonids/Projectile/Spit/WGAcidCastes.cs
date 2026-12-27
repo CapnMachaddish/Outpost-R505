@@ -43,7 +43,7 @@ public sealed partial class WGDespoilerComponent : Component
 {
     [DataField] public int Pressure;
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
-    public TimeSpan LastGain = TimeSpan.FromSeconds(-1);
+    public TimeSpan LastGain;
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan EmpoweredUntil;
 }
