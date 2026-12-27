@@ -185,6 +185,8 @@ jobs:
       run: dotnet test --no-build --configuration DebugOpt Content.Tests/Content.Tests.csproj -- NUnit.ConsoleOut=0 NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
 
     - name: Run Content.IntegrationTests
+      id: tests # WOLFGATE(Ci): the step below reads how this one ended
+      continue-on-error: true # WOLFGATE(Ci): a failure is decided by the step below, which runs the failed tests again
       shell: pwsh
       run: |
         $env:DOTNET_gcServer=1
@@ -213,6 +215,37 @@ jobs:
         # Through the environment, so the filter's quotes never meet the shell.
         SHARD_WHERE: ${{ matrix.shard.where }}
         # WOLFGATE END
+
+    # WOLFGATE(Ci) START: a failed test runs again alone; one that then passes failed by chance and is recorded, not failed
+    # Tools/_WG/Ci/retry_failed.py decides what is run again and what the second run proves. It retries nothing when
+    # the run crashed, hung, failed more than five tests, or failed a test in a file the pull request changes; the
+    # shard then fails as it did before.
+    - name: Run the failed tests again
+      # Anything but a pass comes here, so no way of failing can slip through as a pass.
+      if: steps.tests.outcome != 'success'
+      shell: pwsh
+      run: |
+        $where = python3 Tools/_WG/Ci/retry_failed.py plan test_results
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $env:DOTNET_gcServer=1
+        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
+        dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --blame-hang-timeout 10m --blame-hang-dump-type none --results-directory "$(pwd)/test_results/retry/blame" -- "NUnit.Where=$where" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results/retry"
+        python3 Tools/_WG/Ci/retry_failed.py report test_results --shard "$env:SHARD_NAME"
+        exit $LASTEXITCODE
+      env:
+        SHARD_NAME: ${{ matrix.shard.name }}
+        GH_TOKEN: ${{ github.token }}
+
+    # Small and kept longer than the results, so Tools/_WG/Ci/flaky_tests.py can count these without the full results.
+    - name: Upload the record of tests that failed by chance
+      if: always() && hashFiles('test_results/flaky.json') != ''
+      uses: actions/upload-artifact@v6
+      with:
+        name: flaky-tests-${{ matrix.shard.name }}
+        path: test_results/flaky.json
+        retention-days: 30
+        overwrite: true
+    # WOLFGATE END
 
     - name: Archive NUnit3 test results.
       if: always()

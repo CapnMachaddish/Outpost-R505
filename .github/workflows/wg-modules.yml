@@ -38,6 +38,11 @@ jobs:
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/Ci/test_modules.py
 
+    # WOLFGATE(Ci): tests for what the test workflow runs again and what it counts as passed
+    - name: Test retry_failed.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_retry_failed.py
+
     # WOLFGATE(ClothingLayer): fails when a clothing sprite was added or changed without regenerating the shapes list
     - name: Check clothing shapes
       if: ${{ !cancelled() }}

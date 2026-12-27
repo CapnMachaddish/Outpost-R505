@@ -43,6 +43,15 @@ Repository tooling run by GitHub Actions; nothing in game.
 - Each shard caps the test host's GC heap at 10.5 GiB and adds 6 GB of swap, so a shard outgrowing its 16 GB runner
   fails a named test instead of losing the runner. `memory_watch.sh` prints the runner's memory into the job log every minute, and
   `WGTestMemoryLog` writes the host's memory after every test to `memory.tsv` in the shard's NUnit artifact.
+- A shard whose tests fail runs the failed tests again, alone, in a new test host (`retry_failed.py`). A test that
+  passes the second time failed by chance, or depends on what ran before it: the shard passes, the run carries a
+  "Failed, then passed alone" warning naming the test, and the shard uploads a `flaky-tests-<shard>` artifact. A
+  test that fails again fails the shard. Nothing is run again when the run crashed or hung, when more than five
+  tests failed, or when a failed test is in a test file the pull request changes; those fail as before.
+  `test_retry_failed.py` tests these rules, and `wg-modules.yml` runs it.
+- `flaky_tests.py` counts those records by test over the last 14 days. `.github/workflows/wg-flaky-tests.yml` runs
+  it once a day with `--issue`, which rewrites the issue "Tests That Fail by Chance". The second run only keeps such
+  a test from blocking other work; the issue is the list of tests to fix.
 
 Its marked edits are the publish workflows, the separate Wolfgate changelog (`Resources/Changelog/Wolfgate.yml`,
 entry ids from 100000), which `publish-changelog.yml` posts to Discord, and the credits workflow, which adds
@@ -74,11 +83,13 @@ refuses the built-in token; it can exempt the deploy key.
 - [`Tools/_WG/Ci/actions_discord_pr_notify.py`](../../../Tools/_WG/Ci/actions_discord_pr_notify.py)
 - [`Tools/_WG/Ci/build_warnings.json`](../../../Tools/_WG/Ci/build_warnings.json)
 - [`Tools/_WG/Ci/build_warnings.py`](../../../Tools/_WG/Ci/build_warnings.py)
+- [`Tools/_WG/Ci/flaky_tests.py`](../../../Tools/_WG/Ci/flaky_tests.py)
 - [`Tools/_WG/Ci/memory_watch.sh`](../../../Tools/_WG/Ci/memory_watch.sh)
 - [`Tools/_WG/Ci/modules.py`](../../../Tools/_WG/Ci/modules.py)
 - [`Tools/_WG/Ci/modules.yml`](../../../Tools/_WG/Ci/modules.yml)
 - [`Tools/_WG/Ci/mpl-2.0.txt`](../../../Tools/_WG/Ci/mpl-2.0.txt)
 - [`Tools/_WG/Ci/publish_github_artifact.py`](../../../Tools/_WG/Ci/publish_github_artifact.py)
+- [`Tools/_WG/Ci/retry_failed.py`](../../../Tools/_WG/Ci/retry_failed.py)
 - [`Tools/_WG/Ci/shard_matrix.py`](../../../Tools/_WG/Ci/shard_matrix.py)
 - [`Tools/_WG/Ci/shards.json`](../../../Tools/_WG/Ci/shards.json)
 - [`Tools/_WG/Ci/shards.py`](../../../Tools/_WG/Ci/shards.py)
@@ -86,6 +97,7 @@ refuses the built-in token; it can exempt the deploy key.
 - [`Tools/_WG/Ci/test_changelog.js`](../../../Tools/_WG/Ci/test_changelog.js)
 - [`Tools/_WG/Ci/test_merge.py`](../../../Tools/_WG/Ci/test_merge.py)
 - [`Tools/_WG/Ci/test_modules.py`](../../../Tools/_WG/Ci/test_modules.py)
+- [`Tools/_WG/Ci/test_retry_failed.py`](../../../Tools/_WG/Ci/test_retry_failed.py)
 - [`Tools/_WG/Ci/test_shard_matrix.py`](../../../Tools/_WG/Ci/test_shard_matrix.py)
 - [`Tools/_WG/Ci/validate-schema/action.yml`](../../../Tools/_WG/Ci/validate-schema/action.yml)
 
@@ -109,7 +121,10 @@ refuses the built-in token; it can exempt the deploy key.
   - split the integration tests over nine runners; each runs one shard of the plan in shards.json
   - the compile job built once; shards unpack its binaries
   - unit tests run once, on the shard the plan gives them
+  - the step below reads how this one ended
+  - a failure is decided by the step below, which runs the failed tests again
   - run one shard of the plan, with a hang timeout, a GC heap cap and memory logs
+  - a failed test runs again alone; one that then passes failed by chance and is recorded, not failed
   - one artifact per shard
   - a pull request can't add warnings to Wolfgate files
   - report failure instead of skipping when a shard fails; a skipped required check counts as passed
@@ -202,12 +217,14 @@ refuses the built-in token; it can exempt the deploy key.
   - was main, staging and stable; the last two were never branches here
   - v4.2.2 runs on a Node version GitHub dropped
   - run the same validator without pulling its base image from Docker Hub
+- [`.github/workflows/wg-flaky-tests.yml`](../../../.github/workflows/wg-flaky-tests.yml): keeps the issue "Tests That Fail by Chance" up to date from the records the test shards upload
 - [`.github/workflows/wg-main-red.yml`](../../../.github/workflows/wg-main-red.yml): posts to Discord when a Build & Test Debug run on main fails, and once when main passes again
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml)
   - checks the module docs and non-modular edits with Tools/_WG/Ci/modules.py (see AGENTS.md)
   - v4.2.2 runs on a Node version GitHub dropped
   - v3 runs on a Node version GitHub dropped
   - tests for modules.py's pull request check
+  - tests for what the test workflow runs again and what it counts as passed
   - tests for which merged pull requests the hourly changelog adds, and what an entry holds
   - tests for which changes add the Shipyard shard to the test run
   - edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
