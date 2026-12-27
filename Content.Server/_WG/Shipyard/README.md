@@ -12,7 +12,7 @@ Reach (`WGReach`), a crewed civilian capital ship with a full set of departments
 
 The seller is paid at once. `WGHullRetireSystem` then parks the sold hull on a paused map and copies and deletes it 4 ms
 per tick, so a sale doesn't stall the server. Before a copy, after `BeforeSerializationEvent` has run,
-`ShipyardSystem.WGPruneDeadKeys` drops storage, device link and clothing entries that point off the hull, since two of
+`WGHullCopyEvent` lets a system delete what must not be resold, and `ShipyardSystem.WGPruneDeadKeys` drops storage, device link and clothing entries that point off the hull, since two of
 them in one dictionary would fail the save. If something aboard is deleted before the copy reaches it, the copy starts
 over without it, up to three times. A fourth such deletion fails the copy rather than stripping entities that were
 fine: the resale copy is lost, so the ship never reaches the used lot, and the seller is still paid. One deleted after it was written stays in the
@@ -56,6 +56,7 @@ between players keep their own air.
 - [`Content.Server/_WG/Shipyard/UsedShipMarketSystem.cs`](UsedShipMarketSystem.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.cs`](UsedShipReinitSystem.cs)
 - [`Content.Server/_WG/Shipyard/UsedShipReinitSystem.PipeGas.cs`](UsedShipReinitSystem.PipeGas.cs)
+- [`Content.Server/_WG/Shipyard/WGHullCopyEvent.cs`](WGHullCopyEvent.cs)
 - [`Content.Server/_WG/Shipyard/WGHullRetireSystem.cs`](WGHullRetireSystem.cs)
 - [`Content.Server/_WG/Shipyard/WGSavedPipeGasComponent.cs`](WGSavedPipeGasComponent.cs)
 - [`Content.Server/_WG/Shipyard/WGShipAirComponent.cs`](WGShipAirComponent.cs)

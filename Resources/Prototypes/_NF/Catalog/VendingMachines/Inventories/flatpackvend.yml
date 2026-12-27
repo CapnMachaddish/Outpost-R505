@@ -38,6 +38,7 @@
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
     SpaceHeaterFlatpack: 4294967295 # WOLFGATE(Feedback): heating for ships with cold-blooded crew
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    WGHullTidyMagnetFlatpack: 4294967295 # WOLFGATE(TidyMagnet): hull tidy magnets for ships
     # WOLFGATE(Billiards) START: billiards tables are furniture
     WGBilliardsTableFlatpack: 4294967295 # Infinite
     WGBilliardsTableLargeFlatpack: 4294967295 # Infinite

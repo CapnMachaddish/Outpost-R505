@@ -61,6 +61,7 @@
   - SpaceHeaterMachineCircuitBoard
   - WGBilgePumpMachineCircuitboard # WOLFGATE(Liquids): print bilge pump boards at a circuit imprinter
   - WGWeatherForecastComputerCircuitboard # WOLFGATE(Planets): weather forecast console board
+  - WGHullTidyMagnetMachineCircuitboard # WOLFGATE(TidyMagnet): hull tidy magnet board
 
 ## Dynamic
 

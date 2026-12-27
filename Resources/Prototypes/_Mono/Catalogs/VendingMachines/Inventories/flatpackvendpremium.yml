@@ -47,6 +47,7 @@
     WGVendingMachineLuvvitsFlatpack: 4294967295 # WOLFGATE(BritishFood): the pie vendor is bought here, as tg's imported vendors are by cargo
     WGVendingMachineAvaliPantryFlatpack: 4294967295 # WOLFGATE(AvaliCuisine): the Avali pantry vendor is bought here too
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    WGHullTidyMagnetFlatpack: 4294967295 # WOLFGATE(TidyMagnet): hull tidy magnets for ships
     # WOLFGATE(Billiards) START: billiards tables are furniture, and Marcus Delgado sells this list
     WGBilliardsTableFlatpack: 4294967295 # Infinite
     WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
