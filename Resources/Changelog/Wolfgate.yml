@@ -18450,3 +18450,56 @@ Entries:
   id: 110164
   time: '2026-12-28T02:14:54.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1500
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Pick how your character's steps sound without shoes under Walking Sound
+        in the Appearance tab.
+  id: 110165
+  time: '2026-12-28T02:45:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1462
+- author: antanananat
+  changes:
+    - type: Add
+      message: New icons for Lawbringer's ammo modes courtesy of Sketch!
+    - type: Add
+      message: New sounds for switching ammo types on the Lawbringer
+    - type: Add
+      message: New upgrades for the Lawbringer available in the CC techfab
+    - type: Add
+      message: Lawbringers can now be printed in the CC techfab
+    - type: Add
+      message: >-
+        DT-12 Lawbringers now come with a biometric lock, with only the Judges
+        and Overseer being able to use them. Anyone else receives a mild shock,
+        and the weapon refuses to fire. The lock can be overridden by an emag,
+        and re-engaged by a demag.
+    - type: Add
+      message: >-
+        Caelestinus Judges managed to unlock their lathe's hidden, forgotten
+        perhaps, recipes to upgrade their service weapon.
+    - type: Tweak
+      message: Lawbringer's damage was adjusted
+    - type: Tweak
+      message: >-
+        Lawbringer's description, lore etc was changed, it's now a hybrid
+        kinetic-energy firearm capable of rapid ammunition fabrication through
+        an unknown, esoteric technology linked to the monolithic crystal it uses
+        as a battery.
+  id: 110166
+  time: '2026-12-28T02:45:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1497
+- author: Sushiburger
+  changes:
+    - type: Tweak
+      message: >-
+        Grand Vizier and Colonel now spawn with their suit gauranteed. So they
+        can spawn with an outer of choice.
+    - type: Tweak
+      message: >-
+        Grand Vizier and Colonel suits now have extra passives, making them
+        equivalent.
+  id: 110167
+  time: '2026-12-28T02:46:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1485
