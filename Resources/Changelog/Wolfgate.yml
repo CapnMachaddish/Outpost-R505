@@ -18599,3 +18599,21 @@ Entries:
   id: 110173
   time: '2026-12-28T16:00:50.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1513
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Making the game window small while at a ship's helm no longer closes the
+        game.
+  id: 110174
+  time: '2026-12-28T16:45:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1512
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: >-
+        Fixed the changelog lagging badly when open or scrolling at some UI
+        scales and window sizes.
+  id: 110175
+  time: '2026-12-28T17:35:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1518
