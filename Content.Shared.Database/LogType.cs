@@ -561,6 +561,11 @@ public enum LogType
     WGPowderToy = 12498,
     // WOLFGATE END
 
+    // WOLFGATE(AiStaff) START: what AIs do to doors and air, and what staff do to AIs
+    /// <summary>An AI bolted, shocked or forced a door or changed an air alarm, or staff played with an AI.</summary>
+    WGShipAi = 12506,
+    // WOLFGATE END
+
     // WOLFGATE(PlayerPanel) START: what staff do in the Player Panel
     /// <summary>Staff used an action of the Player Panel.</summary>
     WGPlayerPanel = 12499,

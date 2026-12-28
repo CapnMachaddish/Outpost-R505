@@ -67,6 +67,26 @@ public sealed partial class WGAiSightSystem
         return (_blind.Contains(viewer) ? 0 : WGAiSightLayer.Unseen) | (_loose.Contains(viewer) ? 0 : WGAiSightLayer.Far);
     }
 
+    /// <summary>Whether a camera shows somebody aboard, from the kept picture. Null on a ship without an AI looking round.</summary>
+    public bool? IsShown(EntityUid person)
+    {
+        var xform = Transform(person);
+        return xform.GridUid is { } grid && _ships.TryGetValue(grid, out var ship) && ship.Ready && TryComp<MapGridComponent>(grid, out var map)
+            ? ship.Map.IsFull(_map.LocalToTile(grid, map, xform.Coordinates))
+            : null;
+    }
+
+    /// <summary>Whether an AI's own cameras show the place of something, on any ship. True for an AI without a picture of its ship.</summary>
+    public bool ShowsPlace(EntityUid ai, EntityUid thing)
+    {
+        if (Transform(ai).GridUid is not { } grid || !_ships.TryGetValue(grid, out var ship) || !TryComp<MapGridComponent>(grid, out var map))
+            return true;
+
+        return ship.Ready
+            && Transform(thing).MapID == Transform(grid).MapID
+            && ship.Map.IsFull(_map.WorldToLocal(grid, map, _transform.GetWorldPosition(thing)).Floored());
+    }
+
     /// <summary>Whether an AI is kept from seeing people no camera shows.</summary>
     public bool IsBlind(EntityUid viewer) => _blind.Contains(viewer);
 

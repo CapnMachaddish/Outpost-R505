@@ -4,10 +4,12 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Cyborgs;
+using Content.Server._WG.AiCockpit;
 using Content.Server._WG.AiCoreCell;
 using Content.Server._WG.AiSight;
 using Content.Server._WG.Cyborgs;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._WG.AiCockpit;
 using Content.Shared._WG.AiCoreCell;
 using Content.Shared._WG.AiSight;
 using Content.Shared.Emp;
@@ -137,6 +139,48 @@ public sealed class WGAiSightTest
 
         await server.WaitPost(() => server.CfgMan.SetCVar(AiSightCVars.Eyes, true));
         await Finish(pair);
+    }
+
+    /// <summary>A click on another ship is only answered where the AI's own cameras look, so it finds nothing it can't see.</summary>
+    [Test]
+    public async Task AnotherShipIsOnlyNamedInSightTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var brain = await WakeAi(pair, map);
+
+        EntityUid seen = default, hidden = default;
+        await server.WaitPost(() =>
+        {
+            seen = OnAnotherShip(new Vector2(3f, 3f));
+            hidden = OnAnotherShip(new Vector2(3f, 60f));
+        });
+        var answers = entMan.System<WGAiAnswerSystem>();
+        var named = false;
+        for (var tick = 0; tick < 600 && !named; tick++)
+        {
+            await pair.RunTicksSync(1);
+            await server.WaitPost(() => named = answers.WhyNot(brain, seen) == WGAiRefusal.OtherShip);
+        }
+
+        Assert.That(named, "The console a camera shows is never named as another ship's.");
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(answers.WhyNot(brain, hidden), Is.Null, "The answer gives away a console no camera shows.");
+        });
+        await Finish(pair);
+        return;
+
+        EntityUid OnAnotherShip(Vector2 place)
+        {
+            var maps = entMan.System<SharedMapSystem>();
+            var other = maps.CreateGridEntity(map.MapId);
+            entMan.System<SharedTransformSystem>().SetCoordinates(other, new EntityCoordinates(map.MapUid, place));
+            maps.SetTile(other.Owner, other.Comp, Vector2i.Zero, map.Tile.Tile);
+            return entMan.SpawnAttachedTo(Console, new EntityCoordinates(other.Owner, new Vector2(0.5f, 0.5f)));
+        }
     }
 
     /// <summary>A cloak holds against machines.</summary>

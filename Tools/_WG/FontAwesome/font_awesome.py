@@ -59,6 +59,8 @@ TEXTURES = {
         "envelope", "coins", "tag", "file-signature",
         # Modsuits
         "lock", "lock-open", "wifi", "arrow-up", "arrow-down", "plug", "bolt", "floppy-disk", "thumbtack",
+        # Cyborgs: the View Alarm action
+        "triangle-exclamation",
     }),
     "regular": sorted({
         # Modsuits

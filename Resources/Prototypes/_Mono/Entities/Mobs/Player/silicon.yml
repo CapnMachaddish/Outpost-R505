@@ -134,6 +134,7 @@
     actions:
     - WGActionAiHologram # WOLFGATE(Cyborgs): the AI picks its hologram
     - WGActionAiSystems # WOLFGATE(Cyborgs): the ship's consoles and alarms in one menu
+    - WGActionAiFind # WOLFGATE(AiCockpit): search the ship by name
     - WGActionAiViewAlarm # WOLFGATE(Cyborgs): moves the AI's view to the latest alarm
     - WGActionShipBody # WOLFGATE(ShipBody): the ship speaks with its lamps, doors and hull
     - ActionJumpToCore
@@ -152,6 +153,8 @@
         type: RadialSelectorMenuBUI
       enum.WGAiSystemsUiKey.Key: # WOLFGATE(Cyborgs): the ship systems menu
         type: WGAiSystemsBoundUserInterface
+      enum.WGAiFindUiKey.Key: # WOLFGATE(AiCockpit): the search of the ship
+        type: WGAiFindBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:
@@ -1048,6 +1051,8 @@
         type: RadialSelectorMenuBUI
       enum.WGAiSystemsUiKey.Key:
         type: WGAiSystemsBoundUserInterface
+      enum.WGAiFindUiKey.Key: # WOLFGATE(AiCockpit): the search of the ship
+        type: WGAiFindBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:

@@ -31,7 +31,7 @@ public sealed partial class StationAiSystem
 
     protected override void WGLogDoorChange(EntityUid ai, EntityUid door, WGDoorState before, WGDoorState after)
     {
-        _wgAdminLog.Add(LogType.Action, LogImpact.Low,
+        _wgAdminLog.Add(LogType.WGShipAi, LogImpact.Low,
             $"{ToPrettyString(ai):player} changed {ToPrettyString(door):door} as its AI: bolts {before.Bolted} to {after.Bolted}, emergency access {before.Emergency} to {after.Emergency}, shock {before.Electrified} to {after.Electrified}");
     }
 }

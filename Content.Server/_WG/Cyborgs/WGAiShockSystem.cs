@@ -61,7 +61,7 @@ public sealed partial class WGAiShockSystem : EntitySystem
 
             _electrocution.SetElectrified((door, electrified), true);
             _audio.PlayPvs(electrified.AirlockElectrifyDisabled, door); // The two sounds' names are swapped in the component.
-            _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(warning.Ai):player} shocked {ToPrettyString(door):door} as its AI");
+            _adminLog.Add(LogType.WGShipAi, LogImpact.Low, $"{ToPrettyString(warning.Ai):player} shocked {ToPrettyString(door):door} as its AI");
         }
     }
 

@@ -250,6 +250,11 @@ public abstract partial class SharedStationAiSystem
 
     private void ShowDeviceNotRespondingPopup(EntityUid toEntity)
     {
+        // WOLFGATE(AiCockpit) START: a click that is answered in words needs no plain line
+        if (WGHoldsNotResponding(toEntity))
+            return;
+        // WOLFGATE END
+
         var currentTime = _timing.CurTime;
 
         // Check if we're still in cooldown.
@@ -265,6 +270,7 @@ public abstract partial class SharedStationAiSystem
         // Update the last popup time and show the popup.
         _lastDeviceNotRespondingPopup[toEntity] = currentTime;
         _popup.PopupClient(Loc.GetString("ai-device-not-responding"), toEntity, PopupType.MediumCaution);
+        WGSayNotResponding(toEntity); // WOLFGATE(AiCockpit): the client doesn't foresee it for a click
     }
 
     private void OnHeldComponentRemove(Entity<StationAiHeldComponent> ent, ref ComponentRemove args)

@@ -377,6 +377,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ShuttleRotateLeft);
             AddButton(ContentKeyFunctions.ShuttleRotateRight);
             AddButton(Content.Shared._WG.ShipFacing.WGShipFacingKeys.WGShuttleFaceCursor); // WOLFGATE(ShipFacing): turn toward the cursor
+            AddButton(Content.Shared._WG.AiCockpit.WGAiCockpitKeys.WGAiFreeEye); // WOLFGATE(AiCockpit): an AI frees its view at the helm
             AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGToggleShipShields); // WOLFGATE(ShipShields): shield hotkey
             AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGVentShipHeat); // WOLFGATE(ShipShields): vent hotkey
             AddButton(ContentKeyFunctions.ShuttleBrake);

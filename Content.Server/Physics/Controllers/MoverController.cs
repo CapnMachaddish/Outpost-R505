@@ -172,6 +172,11 @@ public sealed partial class MoverController : SharedMoverController
     {
         args.GotInput = true;
 
+        // WOLFGATE(AiCockpit) START: nobody steers the ship while its AI steers its view, with the facing key neither
+        if (HasComp<Content.Shared._WG.AiCockpit.WGAiFreeEyeComponent>(entity))
+            return;
+        // WOLFGATE END
+
         if (Paused(args.ShuttleUid) || !CanPilot(args.ShuttleUid) || !HasComp<PhysicsComponent>(args.ShuttleUid))
             return;
 

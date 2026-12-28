@@ -298,7 +298,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
                 addr = netConn.Address;
             }
 
-            _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {ToPrettyString(uid)} mode to {args.Mode}");
+            _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor):player} changed {ToPrettyString(uid)} mode to {args.Mode}"); // WOLFGATE(AiStaff): an AI's venting is logged with the rest it does
             SetMode(uid, addr, args.Mode, false);
         }
         else
@@ -311,7 +311,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
     {
         component.AutoMode = args.Enabled;
 
-        _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {ToPrettyString(uid)} auto mode to {args.Enabled}");
+        _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor):player} changed {ToPrettyString(uid)} auto mode to {args.Enabled}"); // WOLFGATE(AiStaff)
         UpdateUI(uid, component);
     }
 
@@ -320,9 +320,9 @@ public sealed partial class AirAlarmSystem : EntitySystem
         if (AccessCheck(uid, args.Actor, component))
         {
             if (args.Gas != null)
-                _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {args.Address} {args.Gas} {args.Type} threshold using {ToPrettyString(uid)}");
+                _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {args.Address} {args.Gas} {args.Type} threshold using {ToPrettyString(uid)}"); // WOLFGATE(AiStaff)
             else
-                _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {args.Address} {args.Type} threshold using {ToPrettyString(uid)}");
+                _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {args.Address} {args.Type} threshold using {ToPrettyString(uid)}"); // WOLFGATE(AiStaff)
 
             SetThreshold(uid, args.Address, args.Type, args.Threshold, args.Gas);
         }
@@ -337,7 +337,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
         if (AccessCheck(uid, args.Actor, component)
             && _deviceList.ExistsInDeviceList(uid, args.Address))
         {
-            _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} changed {args.Address} settings using {ToPrettyString(uid)}");
+            _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor):player} changed {args.Address} settings using {ToPrettyString(uid)}"); // WOLFGATE(AiStaff)
 
             SetDeviceData(uid, args.Address, args.Data);
         }
@@ -360,7 +360,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
             case GasVentPumpData ventData:
                 foreach (string addr in component.VentData.Keys)
                 {
-                    _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to vent {addr}");
+                    _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to vent {addr}"); // WOLFGATE(AiStaff)
                     SetData(uid, addr, args.Data);
                 }
                 break;
@@ -368,7 +368,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
             case GasVentScrubberData scrubberData:
                 foreach (string addr in component.ScrubberData.Keys)
                 {
-                    _adminLogger.Add(LogType.AtmosDeviceSetting, LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to scrubber {addr}");
+                    _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied settings to scrubber {addr}"); // WOLFGATE(AiStaff)
                     SetData(uid, addr, args.Data);
                 }
                 break;
@@ -376,6 +376,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
             case AtmosSensorData sensorData:
                 foreach (string addr in component.SensorData.Keys)
                 {
+                    _adminLogger.Add(WgLogType(args.Actor), LogImpact.Medium, $"{ToPrettyString(args.Actor)} copied thresholds to sensor {addr}"); // WOLFGATE(AiStaff): this one had no log
                     SetAllThresholds(uid, addr, sensorData);
                 }
                 break;
