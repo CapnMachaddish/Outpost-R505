@@ -175,7 +175,8 @@ Enable `wg.intimacy_urination_enabled` and the normal physical fluid prerequisit
 Opt into Physical fluids and Bladder simulation. `BladderSystem` counts voluntary sips up to 60 u.
 Right-click a toilet or yourself for the floor option. The verb shows your current volume. No liquid
 enters the world. A puddle is a client-side sprite (`BladderPuddle`), sent only to players with Bladder
-simulation on who come near it, and it fades by itself after four minutes. Only eligible viewers with
+simulation on who come near it, and it fades by itself after four minutes. The right-click menu doesn't list
+it. Over space, water or a pool the floor option uses nothing and says that it needs a dry floor. Only eligible viewers with
 the bladder and nearby preferences receive incidental streams and sounds.
 
 Bladder accidents are separately opt-in. Staying full for 30 seconds after the warning leaves a
@@ -587,6 +588,7 @@ The [attributions](../../../Resources/Audio/_WG/Intimacy/attributions.yml) link 
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimateOrganTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimateOrganTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/PregnancyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/PregnancyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/PrivateServicesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/PrivateServicesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Intimacy/WGBladderFloorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/WGBladderFloorTest.cs)
 
 ### Unit tests
 

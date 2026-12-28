@@ -549,6 +549,9 @@ public abstract partial class SharedStationAiSystem : EntitySystem
 
     private void OnAiRemove(Entity<StationAiCoreComponent> ent, ref EntRemovedFromContainerMessage args)
     {
+        if (args.Container.ID != StationAiCoreComponent.Container) // WOLFGATE(AiCoreCell): a cell or a deed card taken out is not the AI leaving
+            return;
+
         if (_timing.ApplyingState)
             return;
 

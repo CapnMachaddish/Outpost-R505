@@ -674,6 +674,7 @@ wg-bladder-full = Your bladder feels full. Right-click a toilet or yourself for 
 wg-bladder-floor = Urinate on floor ({ $units }/{ $capacity } u)
 wg-bladder-toilet = Use toilet ({ $units }/{ $capacity } u)
 wg-bladder-release = You relieve yourself.
+wg-bladder-no-floor = You need a dry floor or a toilet for that.
 wg-bladder-warning = Your bladder is full. You have 30 seconds to find relief or turn off bladder accidents.
 wg-bladder-accident = You can't hold it any more and wet yourself.
 

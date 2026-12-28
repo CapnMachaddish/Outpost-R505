@@ -156,7 +156,10 @@ public sealed partial class BladderSystem : EntitySystem
             if (onFloor && _turf.GetContentTileDefinition(tile!.Value) is not ({ WGLiquidDepth: > 0 } or { WGBedDepth: > 0 } or { WGBasinDepth: > 0 }))
                 AddPuddle(user, amount);
             else if (!accident)
+            {
+                _popup.PopupEntity(Loc.GetString("wg-bladder-no-floor"), user, user);
                 return 0;
+            }
 
             if (accident)
                 bladder.DryAt = _time.CurTime + DryTime;

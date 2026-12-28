@@ -31,6 +31,9 @@
     layers:
     - sprite: Fluids/puddle.rsi
       state: splat0
+  # Nameless, and nothing can be done with it.
+  - type: Tag
+    tags: [ HideContextMenu ]
 
 # Nothing makes it any more, but a saved ship may still have some.
 - type: reagent
