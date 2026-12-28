@@ -75,6 +75,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Sericulture;
 using Content.Shared.Standing;
+using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Traits.Assorted;
 using Content.Shared.UserInterface;
@@ -1354,6 +1355,30 @@ public sealed class InnateOrganTest
             Ent.DeleteEntity(map.MapUid);
         });
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>One strike of dream venom holds its status long enough for the screen effect, which stays hidden up to 10 seconds.</summary>
+    [Test]
+    public async Task DreamVenomShowsTest()
+    {
+        EntityUid target = default;
+        await Run(() =>
+        {
+            var body = Spawn("MobHuman", Pick("WGVenomGland", WGAugmentSlot.LeftHand).With("venom", "WGVenomDream"));
+            target = Spawn("MobHuman");
+            Ready(body, Organ(body, "wg_innate_venom"));
+            Hit(body, target);
+        }, async () =>
+        {
+            await _server.WaitRunTicks(_server.Timing.TickRate * 10);
+            await _server.WaitAssertion(() =>
+            {
+                Assert.That(_server.System<StatusEffectsSystem>().TryGetTime(target, "SeeingRainbows", out var time), Is.True);
+                var (start, end) = time!.Value;
+                Assert.That((end - start).TotalSeconds, Is.EqualTo(100).Within(5), "20 seconds for each unit, started once.");
+                Assert.That((end - _server.Timing.CurTime).TotalSeconds, Is.InRange(80, 95), "It runs down.");
+            });
+        });
     }
 
     /// <summary>A tumor picked for a heart makes a hemophage, and picking another heart leaves no trace of it.</summary>

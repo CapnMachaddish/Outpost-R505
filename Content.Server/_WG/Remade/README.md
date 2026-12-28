@@ -579,6 +579,7 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.IntegrationTests/Tests/_WG/Remade/SyntheticConversionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/SyntheticConversionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/TormentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/TormentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/VariantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/VariantsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Remade/WallDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WallDescriptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WGRemadeDirectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WGRemadeDirectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WGRemadeSliceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WGRemadeSliceTest.cs)

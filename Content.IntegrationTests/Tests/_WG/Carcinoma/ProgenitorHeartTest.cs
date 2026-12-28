@@ -31,6 +31,7 @@ using Robust.Shared.Audio.Components;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using static Content.IntegrationTests.Tests._WG.Caverns.CavernFixture;
@@ -42,6 +43,27 @@ namespace Content.IntegrationTests.Tests._WG.Carcinoma;
 [TestOf(typeof(WGProgenitorHeartSystem))]
 public sealed class ProgenitorHeartTest
 {
+    /// <summary>The heart's description takes a crew from the first touch to the bank.</summary>
+    [Test]
+    public async Task DescriptionExplainsTheHarvest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var description = pair.Server.ProtoMan.Index<EntityPrototype>("WGProgenitorHeart").Description;
+            Assert.Multiple(() =>
+            {
+                Assert.That(description, Does.Contain("grow an ichor bladder"));
+                Assert.That(description, Does.Contain("within five metres"));
+                Assert.That(description, Does.Contain("waves of defenders"));
+                Assert.That(description, Does.Contain("tear the bladder free"));
+                Assert.That(description, Does.Contain("deposit ATM"));
+                Assert.That(description, Does.Contain("Chimera mutations"));
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>The Gut has room for a heart on its real cavern seed.</summary>
     [Test]
     public async Task GutPlacesHeart()

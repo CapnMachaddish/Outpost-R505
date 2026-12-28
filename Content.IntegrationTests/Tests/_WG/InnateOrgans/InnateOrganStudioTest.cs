@@ -24,6 +24,7 @@ using Content.Shared.Preferences;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using ClientBodyRigSystem = Content.Client._WG.BodyRig.BodyRigSystem;
 using ServerBodyRigSystem = Content.Server._WG.BodyRig.BodyRigSystem;
@@ -165,6 +166,39 @@ public sealed class InnateOrganStudioTest : InteractionTest
             search.Text = string.Empty;
             Call("FillOrgans");
             Assert.That(Shown("OrganWGNightEyes"), Is.False);
+        });
+    }
+
+    /// <summary>The organs of an open group are set in from its header, and picked ones are not.</summary>
+    [Test]
+    public async Task GroupedOrgansAreIndentedTest()
+    {
+        await Client.WaitPost(() =>
+        {
+            _window.AddOrgan("WGVenomGland", WGAugmentSlot.Chest);
+            _window.OpenOrganGroups(true);
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() =>
+        {
+            float Left(string name) => Under(_window).Single(control => control.Name == name).GlobalPosition.X;
+            var header = Left("OrganGroupSenses");
+            Assert.That(Left("MoreWGNightEyes") - header, Is.EqualTo(24).Within(0.5f), "As far as the group's name.");
+            Assert.That(Left("MoreWGVenomGland") - header, Is.LessThan(24), "Picked organs are under no group.");
+        });
+    }
+
+    /// <summary>A closed organ is marked when it has a limit, and hovering over it tells that limit.</summary>
+    [Test]
+    public async Task LimitShowsOnHoverTest()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            _window.OpenOrganGroups(true);
+            var line = Under(_window).Single(control => control.Name == "MoreWGNightEyes");
+            Assert.That(line.ToolTip, Does.StartWith(Loc.GetString("wg-organ-night-eyes-desc")));
+            Assert.That(line.ToolTip, Does.EndWith(Loc.GetString("wg-organ-night-eyes-limit")));
+            Assert.That(Under(line).Count(control => control.Name == "LimitWGNightEyes"), Is.EqualTo(1));
         });
     }
 
