@@ -20,6 +20,7 @@ using Content.Shared.Chat;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.ChatInput;
@@ -39,6 +40,37 @@ public sealed class WGChatInputTest
             Assert.That(ChatUIController.WgFoldNewlines(ChatSelectChannel.Emotes, "one\r\ntwo"), Is.EqualTo("one\ntwo"));
             Assert.That(ChatUIController.WgFoldNewlines(ChatSelectChannel.LOOC, "one\ntwo"), Is.EqualTo("one\ntwo"));
         });
+    }
+
+    /// <summary>A box squeezed below one character, as beside the shields in a small cockpit, still lays out its text.</summary>
+    [Test]
+    public async Task ASqueezedBoxKeepsRoomForItsText()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        await pair.Client.WaitAssertion(() =>
+        {
+            var input = new WGChatInputEdit();
+            pair.Client.ResolveDependency<IUserInterfaceManager>().StateRoot.AddChild(input);
+            input.SetText("Talk\u2026");
+            var room = new Vector2(9, 30);
+            input.Measure(room);
+            Assert.DoesNotThrow(() => input.Arrange(UIBox2.FromDimensions(Vector2.Zero, room)));
+            Assert.That(input.Edit.Width, Is.GreaterThanOrEqualTo(WGChatInputEdit.MinTextWidth));
+            input.Orphan();
+
+            // A narrow row drops the buttons it can do without, and shows them again once there is room.
+            var box = new ChatInputBox();
+            pair.Client.ResolveDependency<IUserInterfaceManager>().StateRoot.AddChild(box);
+            foreach (var (width, shown) in new[] { (400, true), (184, false), (400, true) })
+            {
+                box.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(width, 40)));
+                Assert.That(box.WgComposeButton.Visible, Is.EqualTo(shown), $"The composer button at {width}");
+                Assert.That(box.WgHelpButton.Visible, Is.EqualTo(shown), $"The help button at {width}");
+                Assert.That(box.FilterButton.Visible, Is.True);
+            }
+            box.Orphan();
+        });
+        await pair.CleanReturnAsync();
     }
 
     [Test]

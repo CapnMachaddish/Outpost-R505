@@ -90,7 +90,7 @@ public sealed partial class WGCockpitTcasPanel : Control
             _fontSkin = skin.Id;
         }
         var gap = 4 * UIScale;
-        var width = (PixelWidth - gap) / 2;
+        var width = MathF.Max(0, (PixelWidth - gap) / 2);
         var lampSize = new Vector2(width, 52 * UIScale);
         var phase = _reading.LampsAt(_timing.RealTime);
         DrawLamp(handle, UIBox2.FromDimensions(Vector2.Zero, lampSize), _caution, skin.Caution, phase.Caution);
@@ -105,8 +105,8 @@ public sealed partial class WGCockpitTcasPanel : Control
         var skin = WGInstrumentTheme.Skin;
         var inner = WGConsoleAnnunciator.Face(handle, box, UIScale, color, lit);
         var text = lit ? WGInstrumentTheme.Digital ? color : skin.Ink : skin.TextMuted;
-        Text(handle, _small, _tcas, new UIBox2(inner.Left + 3 * UIScale, box.Top + 7 * UIScale, inner.Right - 3 * UIScale, box.Top + 25 * UIScale), text);
-        Text(handle, _large, caption, new UIBox2(inner.Left + 3 * UIScale, box.Top + 23 * UIScale, inner.Right - 3 * UIScale, box.Top + 46 * UIScale), text);
+        Text(handle, _small, _tcas, WGGaugeScale.Box(inner.Left + 3 * UIScale, box.Top + 7 * UIScale, inner.Right - 3 * UIScale, box.Top + 25 * UIScale), text);
+        Text(handle, _large, caption, WGGaugeScale.Box(inner.Left + 3 * UIScale, box.Top + 23 * UIScale, inner.Right - 3 * UIScale, box.Top + 46 * UIScale), text);
     }
 
     private void Text(DrawingHandleScreen handle, Font font, string text, UIBox2 box, Color color)
