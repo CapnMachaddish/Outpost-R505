@@ -18503,3 +18503,73 @@ Entries:
   id: 110167
   time: '2026-12-28T02:46:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1485
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Taking the power cell or deed card out of an AI core no longer renames
+        the AI or takes its view away.
+    - type: Fix
+      message: >-
+        Wet spots are no longer listed in the right-click menu, and you are told
+        when there is no dry floor to use.
+  id: 110168
+  time: '2026-12-28T15:20:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1509
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Ctrl+Backspace deletes the previous word in every multi-line text box.
+    - type: Fix
+      message: Muted automated speakers no longer make the radio sound.
+    - type: Fix
+      message: The Contracts app's tabs fit their names as soon as it opens.
+  id: 110169
+  time: '2026-12-28T15:21:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1511
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Your game no longer reloads everything when an alien artifact's update
+        arrives before all of its parts.
+    - type: Fix
+      message: The helm of a ship that can't be piloted now says why it won't undock.
+    - type: Fix
+      message: >-
+        Latched flesh ticks sit on the body they bit and lie beside you when
+        pulled off.
+    - type: Fix
+      message: >-
+        The Cyberware and Bioaugments buttons no longer overflow in a narrow
+        window.
+    - type: Fix
+      message: Mentor Help shows the whole name of whoever claimed a question.
+    - type: Tweak
+      message: Crew Setup labels are in Title Case.
+    - type: Fix
+      message: The Deuteranopia trait's description no longer shows a broken character.
+  id: 110170
+  time: '2026-12-28T15:21:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1514
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: AIs are told why a click did nothing.
+    - type: Add
+      message: AIs can search their ship with Find and jump to what it finds.
+    - type: Add
+      message: Holding H at the helm lets an AI move its view.
+    - type: Add
+      message: >-
+        Staff can speak to an AI, raise false alarms on its board and ring its
+        bell from the right-click menu of its core.
+    - type: Tweak
+      message: >-
+        The AI's View Alarm action has a warning sign, and Find has the
+        magnifying glass.
+    - type: Tweak
+      message: What AIs do to doors and air alarms has its own log type, WGShipAi.
+  id: 110171
+  time: '2026-12-28T15:21:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1507
