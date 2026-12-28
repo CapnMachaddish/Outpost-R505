@@ -580,6 +580,7 @@ The [attributions](../../../Resources/Audio/_WG/Intimacy/attributions.yml) link 
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyClimaxTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyClimaxTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyContactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyContactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyHoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyHoldTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyRideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyRideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySceneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySceneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySessionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySessionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyTest.cs)

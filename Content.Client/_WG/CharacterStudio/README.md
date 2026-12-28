@@ -41,6 +41,7 @@ body** to turn the species artwork into editable parts. Hair, facial hair and un
   wrong with the body is said beside them, and clicking that goes to the part at fault.
 - **Tasks**, in the body's inspector, lists all of that and what was likely forgotten: parts drawn in some
   facings only, attached to nothing, wearing nothing or holding items nowhere in particular. Each goes to its place.
+  The layers of a tail count together: a view one of them draws isn't missing from the others.
 - **Body stats** lists what the body changes in play next to a human's (`BodyRigShapeSystem.Stats`). It is a column of its
   own on a screen with room for one, and otherwise takes the inspector's place until something is picked.
 - The **library** at the top holds saved bodies and markings. Save keeps what changed there; Save and wear also puts
@@ -112,6 +113,7 @@ or marking at a time with the pauses the server asks for, and what was drawn on 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/CharacterStudio/CharacterStudioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterStudio/CharacterStudioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CharacterStudio/StudioTailChecklistTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterStudio/StudioTailChecklistTest.cs)
 
 ### Unit tests
 

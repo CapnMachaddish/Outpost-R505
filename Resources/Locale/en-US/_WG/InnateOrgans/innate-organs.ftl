@@ -16,7 +16,7 @@ wg-organ-small-stomach-desc = Half the room for food and drink.
 wg-organ-small-stomach-limit = Smaller meals, and more of them.
 wg-organ-night-eyes = Night eyes
 wg-organ-night-eyes-desc = Night vision you can switch on and off.
-wg-organ-night-eyes-limit = Brightly lit rooms glare, and right under a lamp or in a flashlight you're nearly blind and shoot wide. Lights coming on white your sight out. Flashes last twice as long. Sunglasses stop all of it, but you can't use night vision through them.
+wg-organ-night-eyes-limit = With night vision on, brightly lit rooms glare, and right under a lamp or in a flashlight you're nearly blind and shoot wide. Lights coming on white your sight out. Flashes last twice as long either way. Sunglasses stop all of it, but you can't use night vision through them.
 wg-organ-sonar-sight = Sonar dome
 wg-organ-sonar-sight-desc = Replaces your eyes. Click to see the outline of everything within 14 tiles, and noises show you what's around them. Darkness, smoke and flashes don't matter.
 wg-organ-sonar-sight-limit = You're blind: nothing has colour, and people have no face or name. Others hear the clicks. In vacuum or while deaf you can only feel what's next to you, and too much gunfire deafens you. You can't read paper, photos or camera screens.
@@ -60,7 +60,7 @@ wg-organ-glow-strips-limit = You can dim them, but not while you're badly damage
 
 wg-organ-low-light-optics = Low-light optics
 wg-organ-low-light-optics-desc = Night vision you can switch on and off.
-wg-organ-low-light-optics-limit = Brightly lit rooms glare, and right under a lamp or in a flashlight you're nearly blind and shoot wide. Lights coming on white your sight out. Flashes last twice as long. Sunglasses stop all of it, but you can't use night vision through them.
+wg-organ-low-light-optics-limit = With night vision on, brightly lit rooms glare, and right under a lamp or in a flashlight you're nearly blind and shoot wide. Lights coming on white your sight out. Flashes last twice as long either way. Sunglasses stop all of it, but you can't use night vision through them.
 wg-organ-sonar-array = Sonar array
 wg-organ-sonar-array-desc = Replaces your optics. Ping to see the outline of everything within 14 tiles, and noises show you what's around them. Darkness, smoke and flashes don't matter.
 wg-organ-sonar-array-limit = You're blind: nothing has colour, and people have no face or name. Others hear the pings. In vacuum or while deaf you can only feel what's next to you, and too much gunfire deafens you. You can't read paper, photos or camera screens.

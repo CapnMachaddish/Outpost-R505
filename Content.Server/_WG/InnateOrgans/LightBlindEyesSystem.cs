@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._WG.InnateOrgans;
 
-/// <summary>Blinds eyes made for the dark by how much light falls on them. The client draws the glare itself.</summary>
+/// <summary>Blinds eyes made for the dark by how much light falls on them while their night vision is on. The client draws the glare itself.</summary>
 public sealed partial class LightBlindEyesSystem : EntitySystem
 {
     [Dependency] private BlurryVisionSystem _blur = default!;
@@ -62,15 +62,15 @@ public sealed partial class LightBlindEyesSystem : EntitySystem
         return MathF.Ceiling(ent.Comp.Glare * ent.Comp.MaxBlur * 2f) / 2f;
     }
 
-    /// <summary>The glare an amount of light gives, in tenths so that walking about doesn't change it all the time.</summary>
+    /// <summary>
+    /// The glare an amount of light gives, in tenths so that walking about doesn't change it all the time. None while night vision is off.
+    /// </summary>
     public float GlareAt(Entity<WGLightBlindEyesComponent> ent, float light)
     {
-        if (light <= ent.Comp.Threshold)
+        if (light <= ent.Comp.Threshold || !TryComp<NightVisionComponent>(ent, out var vision) || !vision.Enabled)
             return 0f;
 
-        var glare = (light - ent.Comp.Threshold) / (ent.Comp.FullLight - ent.Comp.Threshold);
-        if (TryComp<NightVisionComponent>(ent, out var vision) && vision.Enabled)
-            glare += ent.Comp.NightVisionGlare;
+        var glare = (light - ent.Comp.Threshold) / (ent.Comp.FullLight - ent.Comp.Threshold) + ent.Comp.NightVisionGlare;
         return MathF.Min(1f, MathF.Ceiling(glare * 10f) / 10f);
     }
 

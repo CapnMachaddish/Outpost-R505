@@ -111,6 +111,9 @@ public static class StudioChecklist
         // Decoration is often on one side only.
         if (part.Kind != BodyRigKind.None)
         {
+            if (part.Kind == BodyRigKind.Tail)
+                drawn = Enumerable.Range(0, BodyRigRules.Facings).Where(f => TailDrawn(body, index, f)).ToList();
+
             foreach (var facing in new[] { South, North })
             {
                 if (!drawn.Contains(facing))
@@ -135,6 +138,19 @@ public static class StudioChecklist
             tasks.Add(new StudioTask("wg-character-studio-task-unreachable", false, index, 0, UI.StudioMode.Clothing));
         else if (slots.TrueForAll(dressing => dressing is StudioDressing.Bare or StudioDressing.Uncovered or StudioDressing.Under))
             tasks.Add(new StudioTask("wg-character-studio-task-bare", false, index, 0, UI.StudioMode.Clothing));
+    }
+
+    /// <summary>
+    /// Whether a tail or another layer of it has art in a facing. A species tail is often two parts, one behind the
+    /// body and one in front: tails attached to the same part, or a decoration that kept the tail's name.
+    /// </summary>
+    private static bool TailDrawn(BodyRigData body, int index, int facing)
+    {
+        var tail = body.Parts[index];
+        return Parts(body, other => other == tail
+                                    || other.Kind == BodyRigKind.Tail && other.Parent == tail.Parent
+                                    || other.Kind is BodyRigKind.Tail or BodyRigKind.None && other.Name == tail.Name)
+            .Exists(part => StudioBody.Centre(body, part, facing) != null);
     }
 
     /// <summary>Whether items held by a part are where they should be without being placed: the first hand of its side.</summary>

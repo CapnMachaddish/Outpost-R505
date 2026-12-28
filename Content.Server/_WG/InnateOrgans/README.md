@@ -28,9 +28,9 @@ Organs for private interactions (`adult: true`) are free, have a limit of 3 and 
   draws them. Loud shots within 8 metres add strain that wears off; 12 at once deafen and blur for 6 seconds. Ear
   protection stops it.
 - **Night eyes:** `LightBlindEyesSystem` turns the light of the lamps around, which leaves out daylight, into `Glare` from 0
-  to 1: none in an ordinary lit room, about 0.5 in a bright one, 1 right under strong lamps. It blurs, widens
-  shots (`GlareAimSystem`) and is drawn by `GlareOverlay`, where a sudden rise whites the view out. Anything worn that stops
-  flashes stops it, and their night vision with it (`ShadedEyesSystem`).
+  to 1 while night vision is on: none in an ordinary lit room, about 0.8 in a bright one, 1 right under strong lamps. With
+  night vision off there is none. It blurs, widens shots (`GlareAimSystem`) and is drawn by `GlareOverlay`, where a sudden
+  rise whites the view out. Anything worn that stops flashes stops it, and their night vision with it (`ShadedEyesSystem`).
 - **Sonar dome and array:** `WGSonarSight` replaces the eyes. Its owner counts as blind (`SonarSightSystem`), and it grants echo
   ears with a longer reach, so clicks, air, deafness and gunfire work the same. Steady clicks are faint and carry 3 tiles, since
   they repeat every 4 seconds.

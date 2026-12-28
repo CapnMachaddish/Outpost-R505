@@ -44,6 +44,7 @@ public sealed partial class CustomMarkingCanvas : Control
     private readonly CustomMarkingSystem _system;
     private readonly HashSet<int> _erasable = new();
     private readonly HashSet<int> _hair = new();
+    private readonly CustomMarkingShaderBrush _shaders = new();
     private CustomMarkingEraseBrush? _brush;
     private EntityUid? _erasableBody;
     private int _erasableLayers;
@@ -178,9 +179,10 @@ public sealed partial class CustomMarkingCanvas : Control
             var left = LeftOut(body, sprite);
             var origin = _system.CanvasOffset(body, Size);
             var hair = _system.HairPlace(body, Placement, Size, Facing);
-            DrawBody(handle, sprite, Facing, 0, depth, PixelSize, brush, _erasable, left, Size, origin, hair);
+            var shaders = ShadersFor(body, sprite);
+            DrawBody(handle, sprite, Facing, 0, depth, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
             DrawArt(handle, cell);
-            DrawBody(handle, sprite, Facing, depth, int.MaxValue, PixelSize, brush, _erasable, left, Size, origin, hair);
+            DrawBody(handle, sprite, Facing, depth, int.MaxValue, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
         }
         else
         {
@@ -260,6 +262,13 @@ public sealed partial class CustomMarkingCanvas : Control
             if (!CustomMarkingSketch.InTip(Brush, offset.X, offset.Y + 1))
                 handle.DrawLine(box.BottomLeft, box.BottomRight, colour);
         }
+    }
+
+    /// <summary>What to draw a body's reshaped layers with in the facing shown.</summary>
+    internal CustomMarkingShaderBrush ShadersFor(EntityUid body, SpriteComponent sprite)
+    {
+        _shaders.Set(_system, (body, sprite), Facing);
+        return _shaders;
     }
 
     /// <summary>
@@ -439,6 +448,7 @@ public sealed partial class CustomMarkingCanvas : Control
     /// <paramref name="size"/>. <see cref="CustomMarkingBodySampler"/> draws through this too, so what the colour
     /// picker reads is what the canvas shows.
     /// </summary>
+    /// <param name="shaders">What to draw reshaped layers with, set to the same sprite and facing.</param>
     /// <param name="erase">What to draw erased layers with, or null to draw every layer whole.</param>
     /// <param name="erasable">The indices of the layers erasing applies to.</param>
     /// <param name="leftOut">The indices of layers not to draw at all.</param>
@@ -452,6 +462,7 @@ public sealed partial class CustomMarkingCanvas : Control
         int from,
         int to,
         Vector2 size,
+        CustomMarkingShaderBrush shaders,
         CustomMarkingEraseBrush? erase = null,
         HashSet<int>? erasable = null,
         HashSet<int>? leftOut = null,
@@ -479,22 +490,18 @@ public sealed partial class CustomMarkingCanvas : Control
                 || spriteLayer is not SpriteComponent.Layer { Visible: true, Blank: false, CopyToShaderParameters: null } layer)
                 continue;
 
-            var texture = layer.Texture;
-            if (layer.ActualRsi is { } rsi && rsi.TryGetState(layer.State, out var state))
-                texture = state.GetFrame(state.RsiDirections == RsiDirectionType.Dir1 ? RsiDirection.South : (RsiDirection) facing, 0);
-
-            if (texture == null)
+            if (CustomMarkingSystem.FrameOf(layer, facing) is not { } texture)
                 continue;
 
-            var drawn = (Vector2) texture.Size * cell;
+            var drawn = texture.Size * Vector2.Abs(layer.Scale) * cell;
             var offset = layer.Offset - origin;
             var centre = size / 2f + new Vector2(offset.X, -offset.Y) * EyeManager.PixelsPerMeter * cell;
-            var erased = erase != null && erasable != null && erasable.Contains(index);
-            if (erased)
-                handle.UseShader(erase!.For(texture.Size));
+            var shader = erase != null && erasable != null && erasable.Contains(index) ? erase.For(texture.Size) : shaders.For(index);
+            if (shader != null)
+                handle.UseShader(shader);
 
             DrawTurned(handle, texture, UIBox2.FromDimensions(centre - drawn / 2f, drawn), -layer.Rotation, layer.Color * sprite.Color, layer.Scale.X < 0);
-            if (erased)
+            if (shader != null)
                 handle.UseShader(null);
         }
 
@@ -581,12 +588,13 @@ public sealed partial class CustomMarkingCanvas : Control
         _panned = null;
     }
 
-    /// <summary>What was made to draw erased layers goes when the canvas leaves the screen; it is made again if needed.</summary>
+    /// <summary>What was made to draw erased and reshaped layers goes when the canvas leaves the screen; it is made again if needed.</summary>
     protected override void ExitedTree()
     {
         base.ExitedTree();
         _brush?.Dispose();
         _brush = null;
+        _shaders.Dispose();
     }
 }
 

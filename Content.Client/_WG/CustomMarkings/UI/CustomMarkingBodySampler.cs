@@ -24,6 +24,7 @@ public sealed partial class CustomMarkingBodySampler : Control
     private Rgba32[] _pixels = new Rgba32[Frame * Frame];
     private readonly HashSet<int> _erasable = new();
     private readonly HashSet<int> _hair = new();
+    private readonly CustomMarkingShaderBrush _shaders = new();
     private CustomMarkingEraseBrush? _brush;
     private IRenderTexture? _target;
     private EntityUid? _sampledBody;
@@ -105,10 +106,11 @@ public sealed partial class CustomMarkingBodySampler : Control
             leftOut = _hair;
         }
 
+        _shaders.Set(system, (body, sprite), facing);
         handle.RenderInRenderTarget(_target, () =>
         {
             handle.SetTransform(Matrix3x2.Identity);
-            CustomMarkingCanvas.DrawBody(handle, sprite, facing, 0, int.MaxValue, new Vector2(size, size), brush, _erasable, leftOut, size, origin, hair);
+            CustomMarkingCanvas.DrawBody(handle, sprite, facing, 0, int.MaxValue, new Vector2(size, size), _shaders, brush, _erasable, leftOut, size, origin, hair);
         }, Color.Transparent);
 
         _target.CopyPixelsToMemory<Rgba32>(image =>
@@ -140,6 +142,7 @@ public sealed partial class CustomMarkingBodySampler : Control
         _target = null;
         _brush?.Dispose();
         _brush = null;
+        _shaders.Dispose();
         _sampledBody = null;
     }
 }
