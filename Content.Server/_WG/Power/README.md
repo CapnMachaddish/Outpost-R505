@@ -43,6 +43,7 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Power/WGLargeApcTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Power/WGLargeApcTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Power/WGReceiverClientStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Power/WGReceiverClientStateTest.cs)
 
 ### Prototypes
 
@@ -60,6 +61,10 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 
 ## Non-modular edits
 
+- [`Content.Client/Power/Components/ApcPowerReceiverComponent.cs`](../../../Content.Client/Power/Components/ApcPowerReceiverComponent.cs): read from the prototype like the server, which never sends values that match it
+- [`Content.Client/Power/EntitySystems/PowerReceiverSystem.cs`](../../../Content.Client/Power/EntitySystems/PowerReceiverSystem.cs)
+  - see OnGetState
+  - gives prediction a state to roll back to before the server has sent one
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs): pipes spawn on the reactor's grid, so a ship over the ground doesn't anchor them to it
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs): pipes spawn on the turbine's grid, so a ship over the ground doesn't anchor them to it
 - [`Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/SharedTurbineSystem.cs`](../../../Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/SharedTurbineSystem.cs): a mended turbine gets half its blades back and stays shut until it is set up

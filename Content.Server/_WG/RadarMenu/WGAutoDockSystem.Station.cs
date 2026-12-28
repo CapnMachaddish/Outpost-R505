@@ -67,6 +67,9 @@ public sealed partial class WGAutoDockSystem
     /// <summary>Starts keeping station on a grid. False, with the pilot told why, when the helm can't.</summary>
     public bool TryKeepStation(Entity<ShuttleConsoleComponent> console, EntityUid target, float distance, EntityUid? pilot)
     {
+        if (RefusesPilot(console, pilot))
+            return false;
+
         if (!float.IsFinite(distance) || !TryGetShip(console, target, out var ship) || !OnRadar(console, target))
         {
             Tell(console, pilot, "wg-radar-menu-dock-out-of-reach");

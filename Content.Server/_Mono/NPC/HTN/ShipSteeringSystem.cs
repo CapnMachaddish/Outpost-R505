@@ -9,6 +9,7 @@ using Content.Shared._Mono.Weapons.Ranged.Components;
 using Content.Shared._NF.Shuttles.Events;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Projectiles;
+using Content.Shared.Shuttles.Components; // WOLFGATE(Shuttles)
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -65,6 +66,15 @@ public sealed partial class ShipSteeringSystem : EntitySystem
 
     private void OnSteererGetInputs(Entity<ShipSteererComponent> ent, ref GetShuttleInputsEvent args)
     {
+        // WOLFGATE(Shuttles) START: a ship nobody may pilot takes no steering, whoever set it
+        if (HasComp<PreventPilotComponent>(Transform(ent).GridUid))
+        {
+            ent.Comp.WGLastInput = null;
+            args.GotInput = true;
+            return;
+        }
+        // WOLFGATE END
+
         // WOLFGATE(Performance) START: steering works every other tick and holds its input between, saving its scans
         if (ent.Comp.WGLastInput is { } held && !WGTickSpread.Due(ent, _wgTiming.CurTick, WGSteeringPeriod))
         {

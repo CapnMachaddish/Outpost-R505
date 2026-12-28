@@ -264,6 +264,7 @@ public sealed partial class WGUnstuckSystem : EntitySystem
         var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
         var origin = new Vector2i((int) MathF.Floor(local.X / grid.Comp.TileSize), (int) MathF.Floor(local.Y / grid.Comp.TileSize));
         var map = xform.MapUid ?? grid.Owner;
+        FindBarriers(xform.MapID);
 
         // Someone who was out in space never comes out inside, nor the other way round. Where they were on another map, before
         // a portal or a jump, says nothing.
@@ -283,8 +284,8 @@ public sealed partial class WGUnstuckSystem : EntitySystem
 
     /// <summary>
     /// Picks the clear floor tile, or with <paramref name="space"/> the clear space tile, nearest the entity's exact
-    /// position, so it comes out on the side it was mostly on. A tile behind another wall doesn't count, a tile where the
-    /// body would overlap a structure doesn't either, and breathable air only breaks a tie.
+    /// position, so it comes out on the side it was mostly on. A tile behind another wall or outside the map's barrier
+    /// doesn't count, a tile where the body would overlap a structure doesn't either, and breathable air only breaks a tie.
     /// </summary>
     private bool TryFindNearest(
         Entity<MapGridComponent> grid,
@@ -318,7 +319,9 @@ public sealed partial class WGUnstuckSystem : EntitySystem
                 continue;
 
             // The whole body must fit; only a contact's worth is allowed, so one exactly a corridor wide still does.
-            if (FindSolid(frame, mapId, Vector2.Transform(center, matrix), frame.Radius - ContactSlop) != null
+            var world = Vector2.Transform(center, matrix);
+            if (BeyondBarrier(world)
+                || FindSolid(frame, mapId, world, frame.Radius - ContactSlop) != null
                 || BehindWall(grid, local, center, origin, indices, frame))
                 continue;
 

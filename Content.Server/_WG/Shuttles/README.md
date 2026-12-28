@@ -61,6 +61,10 @@ The helm takes a turn rate limit beside its speed limit, in degrees a second. It
 input to it: a pilot, several pilots, the facing key or the autopilot. A ship knocked past the limit slows to it with its own
 thrust when it next turns. The limit is not saved with the ship.
 
+A ship nobody may pilot (`PreventPilotComponent`: the bus, the arrivals shuttle, a capital still being built) keeps its docks
+at its own helm, and its helm takes no autopilot. A ship docked to it can still undock from its own helm. Gas ports and
+drydocks (`WGVisitorDocks`) are let off, as they are for docking (`DockingSystem.PreventPilot.cs`).
+
 Autopilot arrival, cancellation and manual takeover use the supplied disengagement cue credited to gandalf.
 The mono import supports positional audio and plays at -7 dB; other console and navigation cues retain their sounds.
 
@@ -127,6 +131,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 
 - [`Content.Server/_WG/Shuttles/ApplyIFFFlagsToDockedShipsSystem.Wolfgate.cs`](ApplyIFFFlagsToDockedShipsSystem.Wolfgate.cs)
 - [`Content.Server/_WG/Shuttles/DockedHostIffFlagsComponent.cs`](DockedHostIffFlagsComponent.cs)
+- [`Content.Server/_WG/Shuttles/DockingSystem.PreventPilot.cs`](DockingSystem.PreventPilot.cs)
 - [`Content.Server/_WG/Shuttles/FTLAntiCollisionSystem.DockedGroup.cs`](FTLAntiCollisionSystem.DockedGroup.cs)
 - [`Content.Server/_WG/Shuttles/MoverController.HeldInput.cs`](MoverController.HeldInput.cs)
 - [`Content.Server/_WG/Shuttles/MoverController.TurnLimit.cs`](MoverController.TurnLimit.cs)
@@ -207,6 +212,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FtlGroupMassTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FtlGroupMassTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLToDockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLToDockTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/PreventPilotHelmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/PreventPilotHelmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/RadarDisplaySettingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/RadarDisplaySettingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipFuelTelemetryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipFuelTelemetryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipHullConstructionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipHullConstructionTest.cs)
@@ -291,14 +297,17 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
   - the done flag is per ship, not on the shared operator
   - every ship shares this operator, so its flag let one ship's stop silence another's arrival
 - [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../_Mono/NPC/HTN/ShipSteeringSystem.cs)
+  - a ship nobody may pilot takes no steering, whoever set it
   - a helm sent to a point on another ship stops beside it instead of ramming it
   - keep off the hull aimed at
   - a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
   - a helm's autopilot doesn't dodge what is docked to its own ship
   - the circle sits on the middle of the hull, not on a grid origin that can lie well off it
+- [`Content.Server/_Mono/Shuttles/Systems/ShuttleConsoleSystem.Autopilot.cs`](../../_Mono/Shuttles/Systems/ShuttleConsoleSystem.Autopilot.cs): a ship nobody may pilot, such as the bus, takes no autopilot either
 - [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): the helm's turn rate limit holds for every pilot and the autopilot
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): shortband calls from a player ship carry its name
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
+- [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs): a ship nobody may pilot won't undock from its own helm
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)
   - the docked grids arrive too, so check their hulls as well as the pilot's
   - a docked grid may reach another hull

@@ -91,8 +91,8 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
 - Lantern Post clears drones within 1.5 km and keeps world-gen debris out of 800 m, like Hokkaido and Camelot.
 - Access (`faction.yml`): every role has `WGAsf` (private rooms), all but the Colonist have `WGAsfBridge`, the
   Enforcer and Envoy have `WGAsfSecurity` (the post and its lockers), and only the Envoy has `WGAsfCommand` (the
-  envoy office). The shipyard console checks the ASF company, not ID access, since the buyer's ID sits in its
-  slot; `AsfAccessTest` covers this.
+  envoy office, and the job slots at the station records console). The shipyard console checks the ASF company, not ID
+  access, since the buyer's ID sits in its slot; `AsfAccessTest` covers this.
 - Each role has a purple PDA with its own trim and an ID card whose symbol copies its job icon.
 - Official clothing: `WGAsfClothingUniformService`, `WGAsfClothingHeadBeret`, `WGAsfClothingOuterGreatcoat`.
   `Entities/clothing_wardrobe.yml` adds 19 more pieces, including the backpack, satchel and duffel the drobe sells.

@@ -453,7 +453,8 @@ namespace Content.Server.Shuttles.Systems
             if (WgDockLockRefusesUndock(uid, dock, args.Actor)) // WOLFGATE(DockLock): a locked port won't undock from its own helm
                 return;
 
-            if (!CanUndock(dock))
+            if (!CanUndock(dock)
+                || WgPreventPilotHolds(uid, dock)) // WOLFGATE(Shuttles): a ship nobody may pilot won't undock from its own helm
             {
                 _popup.PopupCursor(Loc.GetString("shuttle-console-undock-fail"));
                 return;
@@ -590,7 +591,8 @@ namespace Content.Server.Shuttles.Systems
                 if (WgClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
                     continue;
 
-                if (!CanUndock(dock))
+                if (!CanUndock(dock)
+                    || WgPreventPilotHolds(uid, dock)) // WOLFGATE(Shuttles): a ship nobody may pilot won't undock from its own helm
                 {
                     continue;
                 }
