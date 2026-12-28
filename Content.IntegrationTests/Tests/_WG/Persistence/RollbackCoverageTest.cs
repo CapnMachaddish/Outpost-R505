@@ -75,7 +75,7 @@ public sealed class RollbackCoverageTest
             "genitals", "scream_voice", "laugh_voice", "headshot_url", "mismatched_parts", "custom_markings",
             "body_rig", "body_rig_underwear", "hidden_underwear", "marking_glow", "cyborg_description", "leg_stance",
             "biotype", "blood_color", "blood_chemistry", "chat_font", "voice_color", "combat_music",
-            "typing_indicator", "message_sound", "speech_voice", "innate_organs",
+            "typing_indicator", "message_sound", "speech_voice", "innate_organs", "walking_sound",
         }),
         ["preference"] = (new[] { "mono_coins" }, new[] { "preference_id", "user_id", "selected_character_slot", "admin_ooc_color" }),
     };

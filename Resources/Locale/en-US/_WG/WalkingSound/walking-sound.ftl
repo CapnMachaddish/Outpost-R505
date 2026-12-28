@@ -1,0 +1,12 @@
+wg-walking-sound-label = Walking Sound
+wg-walking-sound-tooltip = How your steps sound without shoes. Default uses your species' own.
+wg-walking-sound-default = Default
+wg-walking-sound-heels = High Heels
+wg-walking-sound-boots = Boots
+wg-walking-sound-mechanical = Mechanical
+wg-walking-sound-spurs = Spurs
+wg-walking-sound-slither = Slither
+wg-walking-sound-hooves = Hooves
+wg-walking-sound-play = Play
+wg-walking-sound-pause = Pause
+wg-walking-sound-silent = Your species walks silently without shoes.

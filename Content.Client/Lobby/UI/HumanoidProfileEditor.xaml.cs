@@ -715,6 +715,7 @@ namespace Content.Client.Lobby.UI
             InitializeBiotype(); // WOLFGATE(Biotype)
             InitializeLostTraits(); // WOLFGATE(Biotype)
             InitializeChatFont(); // WOLFGATE(ChatFont)
+            InitializeWalkingSound(); // WOLFGATE(WalkingSound)
             InitializeVoiceColor(); // WOLFGATE(ChatFormatting)
             InitializeTypingBubble(); // WOLFGATE(TypingBubble)
             InitializeLegStyle(); // WOLFGATE(LegStyle)
@@ -1406,6 +1407,7 @@ namespace Content.Client.Lobby.UI
             _entManager.System<MetaDataSystem>().SetEntityName(PreviewDummy, Profile.Name);
             SetBodyRigDirection(); // WOLFGATE(BodyRig): a custom body's anchors follow the preview's facing
             ShowVisorMood(); // WOLFGATE(RaceProtogen): the mood being edited stays on the new doll
+            UpdateWalkingSoundPreview(); // WOLFGATE(WalkingSound): the default follows the species and tail
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -1463,6 +1465,7 @@ namespace Content.Client.Lobby.UI
             UpdateInnateOrgans(); // WOLFGATE(InnateOrgans)
             UpdateAugments(); // WOLFGATE(Augments)
             UpdateChatFont(); // WOLFGATE(ChatFont)
+            UpdateWalkingSound(); // WOLFGATE(WalkingSound)
             UpdateVoiceColor(); // WOLFGATE(ChatFormatting)
             UpdateTypingBubble(); // WOLFGATE(TypingBubble)
             UpdateSexControls();
@@ -1609,6 +1612,7 @@ namespace Content.Client.Lobby.UI
                 return;
 
             _entManager.System<HumanoidAppearanceSystem>().LoadProfile(PreviewDummy, Profile);
+            UpdateWalkingSoundPreview(); // WOLFGATE(WalkingSound): the default follows the species and tail
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();

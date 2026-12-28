@@ -1117,6 +1117,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("voice_color");
 
+                    b.Property<string>("WalkingSound")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("walking_sound");
+
                     b.Property<float>("Width")
                         .HasColumnType("REAL")
                         .HasColumnName("width");

@@ -5,6 +5,7 @@
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
          xmlns:wgh="clr-namespace:Content.Client._WG.Humanoid"
+         xmlns:wgws="clr-namespace:Content.Client._WG.WalkingSound"
          xmlns:wgg="clr-namespace:Content.Client._WG.Genitals.UI"
          xmlns:tr="clr-namespace:Content.Client._WG.Traits.UI"
          xmlns:wga="clr-namespace:Content.Client._WG.Augments.UI"
@@ -318,6 +319,13 @@
                                         <Label Text="{Loc 'wg-biotype-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
                                         <Control HorizontalExpand="True" />
                                         <BoxContainer Name="BiotypeSwitch" MinWidth="240" ToolTip="{Loc 'wg-biotype-tooltip'}" />
+                                    </BoxContainer>
+                                    <!-- WOLFGATE(WalkingSound): shoeless step sound, and the wgws xmlns (HumanoidProfileEditor.WalkingSound.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-walking-sound-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                                        <Control HorizontalExpand="True" />
+                                        <OptionButton Name="WalkingSoundButton" MinWidth="180" ToolTip="{Loc 'wg-walking-sound-tooltip'}" />
+                                        <wgws:WGWalkingSoundPreviewButton Name="WalkingSoundPreview" MinWidth="32" />
                                     </BoxContainer>
                                     <!-- WOLFGATE(ChatFont): the font the character's speech is shown in (HumanoidProfileEditor.ChatFont.cs) -->
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">

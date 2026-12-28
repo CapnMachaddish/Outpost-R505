@@ -1,0 +1,4 @@
+- files: ["horsewalk_1.ogg", "horsewalk_2.ogg", "horsewalk_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from Ochre Valley (sound/foley/footsteps/hoof), by way of Mythos commit 5d7151b66c914fd4c3840d0495a4146481b8b121"
+  source: "https://github.com/Ochre-Valley/Ochre-Valley/tree/a80545af36d6d451642a659284912f860d1006e8/sound/foley/footsteps/hoof"
