@@ -18628,3 +18628,52 @@ Entries:
   id: 110176
   time: '2026-12-28T18:45:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1519
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Organs in Character Studio are indented under their group and show their
+        limits on hover.
+    - type: Tweak
+      message: The progenitor heart's description explains the whole harvest.
+    - type: Tweak
+      message: Wall descriptions name the Remade instead of the chimera.
+    - type: Fix
+      message: Dream venom's screen effect shows, and lasts about 100 seconds a strike.
+  id: 110177
+  time: '2026-12-28T23:38:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1521
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Added a research disk case that sweeps up research point disks and hands
+        them all in at an R&D server.
+    - type: Tweak
+      message: >-
+        Characters can wear eight custom markings, and drawn underwear and socks
+        no longer count against them.
+    - type: Tweak
+      message: >-
+        Species can have 6 head markings and 2 each for tails, horns or top
+        ears, and side ears.
+  id: 110178
+  time: '2026-12-28T23:39:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1522
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Marrish is shorter for listeners who don't speak it.
+    - type: Add
+      message: >-
+        Drydock repair vouchers and repair credit fit in wallets and pay from
+        there.
+    - type: Add
+      message: Added an omnizine allergy that uses no allergy point.
+    - type: Tweak
+      message: The examine card lists held items before worn ones.
+    - type: Add
+      message: Added a setting that puts Scream on the action bar when you spawn.
+  id: 110179
+  time: '2026-12-28T23:39:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1520
