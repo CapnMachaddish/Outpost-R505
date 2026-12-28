@@ -23,8 +23,9 @@ Entry points: `WGTidyMagnetSystem`, in parts: the walk, scans and holds; `Rules`
 (the window, linking and picking); `Staff` (the admin verbs). On the client, `WGTidyMagnetPickSystem` does the picking in the
 world. `WGTidyMagnetRulesPrototype` holds the rules.
 
-Every sprite and sound belongs to another part of the game: the ore magnet for both units,
-the red laser's beam, a smoke puff and the laser gun's shot. All are named in
+The laser's sound is `Resources/Audio/_WG/TidyMagnet/levy_laser.ogg`, a short clip from a chess video meme; its
+author and license are not known. Every sprite and other sound belongs to another part of the game: the ore magnet for
+both units, the red laser's beam and a smoke puff. All are named in
 `Resources/Prototypes/_WG/TidyMagnet/tidy_magnet.yml`.
 
 ## Settings
@@ -168,6 +169,11 @@ Rollback: nothing of value is saved. Ships last one round, and a resale copy is 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/TidyMagnet/tidy_magnet.ftl`](../../../Resources/Locale/en-US/_WG/TidyMagnet/tidy_magnet.ftl)
+
+### Audio
+
+- [`Resources/Audio/_WG/TidyMagnet/attributions.yml`](../../../Resources/Audio/_WG/TidyMagnet/attributions.yml)
+- [`Resources/Audio/_WG/TidyMagnet/levy_laser.ogg`](../../../Resources/Audio/_WG/TidyMagnet/levy_laser.ogg)
 
 ### Guidebook
 
