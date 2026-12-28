@@ -46,9 +46,12 @@ medical officer's hardsuit's.
 
 - [`Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs`](../../../Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs): balaclavas have their own slot
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml): hides a face together with eyewear, as neck gaiters and bandanas do
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml): Vizier now defaults to armor, as they spawn with their suit guaranteed.
 - [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
   - Adding TSFMC prescription glasses to their loadouts
+  - Colonel gets prescription glasses as an option.
   - Modifying Brigmedic group to include prescription glasses.
+  - Colonel now defaults to dress coat, as they spawn with their suit guaranteed.
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the maid hardsuit beside the spatio
   - Infinite, the maid hardsuit beside the spatio
