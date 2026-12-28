@@ -60,7 +60,7 @@
     heart: 0.75
   tourniquetOnset: 600
   warnFraction: 0.6
-  reattachGrace: 300
+  reattachGrace: 1200 #  300 -> 1200 - 5 minute rot timer for limbs was overly punishing for players where it's quite hard to find severed limbs often anyhow
   necrosisWound: WGWolfmedNecrosisWound
   necrosisSeverity: 60
 
