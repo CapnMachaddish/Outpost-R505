@@ -1,7 +1,9 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.ShipPa;
 using Content.Server._Mono.NPC.HTN;
 using Content.Server._WG.Drydock;
 using Content.Server._WG.RadarMenu;
@@ -13,6 +15,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Events;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
@@ -50,6 +53,40 @@ public sealed class PreventPilotHelmTest
             Assert.That(em.GetComponent<DockingComponent>(station.Dock).Docked, Is.Not.EqualTo(undocks));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The player at the bus' helm is told once why it stays docked, and nothing is said when a ship undocks.</summary>
+    [Test]
+    public async Task HelmSaysWhyItStaysDocked([Values] bool preventPilot, [Values] bool undockAll)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var (bus, _) = await DockedDecks(pair);
+        var observer = pair.Client.System<ShipPaFeedbackObserver>();
+        var reason = string.Empty;
+
+        await server.WaitPost(() =>
+        {
+            reason = server.ResolveDependency<ILocalizationManager>().GetString("wg-undock-refuse-prevent-pilot");
+            if (preventPilot)
+                em.EnsureComponent<PreventPilotComponent>(bus.Grid);
+        });
+
+        observer.CursorPopups.Clear();
+        await server.WaitAssertion(() =>
+        {
+            var user = SpawnUser(em, bus.Helm);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, user);
+            RequestUndock(em, bus.Helm, bus.Dock, undockAll, user);
+            Assert.That(em.GetComponent<DockingComponent>(bus.Dock).Docked, Is.EqualTo(preventPilot));
+        });
+        await pair.RunTicksSync(10);
+
+        Assert.That(observer.CursorPopups.Count(popup => popup.Message == reason), Is.EqualTo(preventPilot ? 1 : 0));
+
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
         await pair.CleanReturnAsync();
     }
 
@@ -156,9 +193,14 @@ public sealed class PreventPilotHelmTest
         await pair.CleanReturnAsync();
     }
 
-    private static void RequestUndock(IEntityManager em, EntityUid helm, EntityUid dock, bool all)
+    private static EntityUid SpawnUser(IEntityManager em, EntityUid helm)
     {
-        var user = em.SpawnAttachedTo(null, new EntityCoordinates(em.GetComponent<TransformComponent>(helm).GridUid!.Value, new Vector2(1.5f, 0.5f)));
+        return em.SpawnAttachedTo(null, new EntityCoordinates(em.GetComponent<TransformComponent>(helm).GridUid!.Value, new Vector2(1.5f, 0.5f)));
+    }
+
+    private static void RequestUndock(IEntityManager em, EntityUid helm, EntityUid dock, bool all, EntityUid? actor = null)
+    {
+        var user = actor ?? SpawnUser(em, helm);
         if (all)
         {
             em.EventBus.RaiseLocalEvent(helm, new UndockAllRequestMessage(new List<NetEntity> { em.GetNetEntity(dock) })

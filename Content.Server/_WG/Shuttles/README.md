@@ -62,8 +62,9 @@ input to it: a pilot, several pilots, the facing key or the autopilot. A ship kn
 thrust when it next turns. The limit is not saved with the ship.
 
 A ship nobody may pilot (`PreventPilotComponent`: the bus, the arrivals shuttle, a capital still being built) keeps its docks
-at its own helm, and its helm takes no autopilot. A ship docked to it can still undock from its own helm. Gas ports and
-drydocks (`WGVisitorDocks`) are let off, as they are for docking (`DockingSystem.PreventPilot.cs`).
+at its own helm, which says so when asked to undock, and its helm takes no autopilot. A ship docked to it can still undock
+from its own helm. Gas ports and drydocks (`WGVisitorDocks`) are let off, as they are for docking
+(`DockingSystem.PreventPilot.cs`).
 
 Autopilot arrival, cancellation and manual takeover use the supplied disengagement cue credited to gandalf.
 The mono import supports positional audio and plays at -7 dB; other console and navigation cues retain their sounds.
@@ -248,6 +249,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/ship-view.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/shuttle-camera.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/turn-limit.ftl)
+- [`Resources/Locale/en-US/_WG/Shuttles/undocking.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/undocking.ftl)
 
 ### Audio
 
@@ -307,7 +309,11 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): the helm's turn rate limit holds for every pilot and the autopilot
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): shortband calls from a player ship carry its name
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
-- [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs): a ship nobody may pilot won't undock from its own helm
+- [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs)
+  - a ship nobody may pilot won't undock from its own helm, and says why
+  - a port was refused because nobody may pilot this ship
+  - a ship nobody may pilot won't undock from its own helm
+  - say once why ports stayed docked
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)
   - the docked grids arrive too, so check their hulls as well as the pilot's
   - a docked grid may reach another hull

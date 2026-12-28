@@ -1,5 +1,6 @@
 using Content.Server._WG.Drydock;
 using Content.Server.Shuttles.Components;
+using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 
 namespace Content.Server.Shuttles.Systems;
@@ -17,5 +18,11 @@ public sealed partial class DockingSystem
         return !CanShuttleUndock(ship)
                && !dock.Comp.DockType.HasFlag(DockType.Gas)
                && !HasComp<WGVisitorDocksComponent>(ship);
+    }
+
+    /// <summary>Tells a helm's user why its ship stays docked.</summary>
+    private void WgTellPreventPilotHeld(EntityUid user)
+    {
+        _popup.PopupCursor(Loc.GetString("wg-undock-refuse-prevent-pilot"), user, PopupType.SmallCaution);
     }
 }

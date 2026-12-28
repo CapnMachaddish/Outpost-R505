@@ -5,6 +5,7 @@ using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client._WG.AHelpTickets;
 using Content.Client._WG.ChatInput;
 using Content.Client._WG.Mentors;
+using Content.Client._WG.ShipAccess;
 using Content.Client._WG.ShipAdmin;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.MentorHelp;
@@ -195,7 +196,7 @@ public sealed partial class MentorHelpWindow : DefaultWindow
     // The right: the selected question and what can be done with it.
     private readonly BoxContainer _sideColumn = SideBox();
     private readonly ScrollContainer _side;
-    private readonly Label _headerTitle = Line();
+    private readonly WGWrappedLabel _headerTitle = new() { HorizontalExpand = true, MouseFilter = MouseFilterMode.Stop };
     private readonly Label _headerName = Line();
     private readonly Label _headerTags = Line(sub: true);
     private readonly GridContainer _actionGrid = Grid(1);

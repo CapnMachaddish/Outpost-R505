@@ -93,6 +93,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitsUiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitsUiTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traits/TraitTextTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitTextTest.cs)
 
 ### Prototypes
 

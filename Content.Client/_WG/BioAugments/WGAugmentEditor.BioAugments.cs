@@ -65,7 +65,8 @@ public sealed partial class WGAugmentEditor
         _bioButton.Text = Loc.GetString("wg-bio-tab");
         _cyberButton.OnPressed += _ => ShowBio(false);
         _bioButton.OnPressed += _ => ShowBio(true);
-        return new BoxContainer { Orientation = LayoutOrientation.Horizontal, Children = { _cyberButton, _bioButton } };
+        // One above the other where the column is too narrow for both.
+        return new WrapContainer { SeparationOverride = 4, CrossSeparationOverride = 4, Children = { _cyberButton, _bioButton } };
     }
 
     private void ShowBio(bool enabled)

@@ -21,7 +21,7 @@
     factions:
     - Chimera
   - type: Sprite
-    drawdepth: Mobs
+    drawdepth: OverMobs # seen on the body it is latched to
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       sprite: Mobs/Aliens/Xenos/spacetick.rsi

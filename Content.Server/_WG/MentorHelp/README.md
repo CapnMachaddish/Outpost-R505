@@ -203,6 +203,7 @@ tinted with the other buttons.
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHeaderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHeaderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs)

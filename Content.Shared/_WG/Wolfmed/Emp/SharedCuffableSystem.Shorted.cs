@@ -51,7 +51,8 @@ public abstract partial class SharedCuffableSystem
     /// <summary>A hand that was off when it was cut off changes no hand count, so the cuffs are checked here too.</summary>
     private void WgOnPartRemoved(Entity<CuffableComponent> ent, ref BodyPartRemovedEvent args)
     {
-        if (ent.Comp.CuffedHandCount == 0 || TerminatingOrDeleted(ent))
+        // Checked before the cuffs: a client can delete a body whose cuff container was never made.
+        if (_net.IsClient || TerminatingOrDeleted(ent) || ent.Comp.CuffedHandCount == 0)
             return;
 
         var ev = new HandCountChangedEvent(ent);

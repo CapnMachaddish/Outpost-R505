@@ -61,6 +61,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
         TargetBodyPart.RightFoot,
     };
 
+    private static readonly Direction[] PutDownSides = { Direction.South, Direction.West, Direction.East, Direction.North };
+
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.2);
     private static readonly TimeSpan LeapLandingGrace = TimeSpan.FromSeconds(0.5);
 
@@ -203,6 +205,23 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             return;
 
         args.Handled = RemoveFromHost(ent, host);
+        if (args.Handled)
+            PutDownBeside(ent, host);
+    }
+
+    /// <summary>Puts a tick just pulled off down where it can be seen to be off, on the first side with room for it.</summary>
+    private void PutDownBeside(Entity<WGFleshTickComponent> tick, EntityUid host)
+    {
+        var origin = _transform.GetMapCoordinates(host);
+        foreach (var side in PutDownSides)
+        {
+            var beside = origin.Offset(side.ToVec() * tick.Comp.PutDownDistance);
+            if (!_interaction.InRangeUnobstructed(host, beside, tick.Comp.PutDownDistance + 0.1f))
+                continue;
+
+            _transform.SetWorldPosition(tick.Owner, beside.Position);
+            return;
+        }
     }
 
     /// <summary>Starts pulling a latched tick off its host, who may be the user or somebody else.</summary>
@@ -361,11 +380,37 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             return false;
         }
 
+        // A bite lands from up to a tile away, and what is embedded stays where it was.
+        _transform.SetLocalPosition(tick.Owner, FreeSpot(tick, target));
         tick.Comp.ProtectedFromRetirement = true;
         if (playSound)
             _audio.PlayPvs(BiteSound, tick.Owner, AudioParams.Default.WithMaxDistance(12f));
         _popup.PopupEntity(Loc.GetString("wg-flesh-tick-latched"), target, target, PopupType.MediumCaution);
         return true;
+    }
+
+    /// <summary>A place on the host that no other tick has, so that each can be seen and clicked.</summary>
+    private Vector2 FreeSpot(Entity<WGFleshTickComponent> tick, EntityUid host)
+    {
+        var taken = new List<Vector2>();
+        if (TryComp<EmbeddedContainerComponent>(host, out var container))
+        {
+            foreach (var other in container.EmbeddedObjects)
+            {
+                if (other != tick.Owner && HasComp<WGFleshTickComponent>(other))
+                    taken.Add(Transform(other).LocalPosition);
+            }
+        }
+
+        var spots = Math.Max(1, tick.Comp.MaxTicksPerHost);
+        for (var i = 0; i < spots; i++)
+        {
+            var spot = Angle.FromDegrees(360f * i / spots).RotateVec(new Vector2(0f, tick.Comp.LatchedDistance));
+            if (!taken.Exists(at => at.EqualsApprox(spot, 0.01f)))
+                return spot;
+        }
+
+        return Vector2.Zero;
     }
 
     public bool Pulse(Entity<WGFleshTickComponent> tick)

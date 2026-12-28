@@ -453,12 +453,19 @@ namespace Content.Server.Shuttles.Systems
             if (WgDockLockRefusesUndock(uid, dock, args.Actor)) // WOLFGATE(DockLock): a locked port won't undock from its own helm
                 return;
 
-            if (!CanUndock(dock)
-                || WgPreventPilotHolds(uid, dock)) // WOLFGATE(Shuttles): a ship nobody may pilot won't undock from its own helm
+            if (!CanUndock(dock))
             {
                 _popup.PopupCursor(Loc.GetString("shuttle-console-undock-fail"));
                 return;
             }
+
+            // WOLFGATE(Shuttles) START: a ship nobody may pilot won't undock from its own helm, and says why
+            if (WgPreventPilotHolds(uid, dock))
+            {
+                WgTellPreventPilotHeld(args.Actor);
+                return;
+            }
+            // WOLFGATE END
 
             Undock(dock);
         }
@@ -577,6 +584,7 @@ namespace Content.Server.Shuttles.Systems
             WgDockLockHoldAll(uid, args.DockEntities, args.Actor); // WOLFGATE(DockLock): locked ports stay docked
 
             var undockedAny = false;
+            var held = false; // WOLFGATE(Shuttles): a port was refused because nobody may pilot this ship
 
             foreach (var dockEntity in args.DockEntities)
             {
@@ -591,15 +599,30 @@ namespace Content.Server.Shuttles.Systems
                 if (WgClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
                     continue;
 
-                if (!CanUndock(dock)
-                    || WgPreventPilotHolds(uid, dock)) // WOLFGATE(Shuttles): a ship nobody may pilot won't undock from its own helm
+                if (!CanUndock(dock))
                 {
                     continue;
                 }
 
+                // WOLFGATE(Shuttles) START: a ship nobody may pilot won't undock from its own helm
+                if (WgPreventPilotHolds(uid, dock))
+                {
+                    held = true;
+                    continue;
+                }
+                // WOLFGATE END
+
                 Undock(dock);
                 undockedAny = true;
             }
+
+            // WOLFGATE(Shuttles) START: say once why ports stayed docked
+            if (held)
+            {
+                WgTellPreventPilotHeld(args.Actor);
+                return;
+            }
+            // WOLFGATE END
 
             if (!undockedAny)
             {
