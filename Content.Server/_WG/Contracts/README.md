@@ -552,6 +552,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs)
 

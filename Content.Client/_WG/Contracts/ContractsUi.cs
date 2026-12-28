@@ -61,6 +61,7 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
     public event Action<string>? OnCallIn;
 
     private readonly Dictionary<WGContractBoardWindow.Tab, WGContractTabButton> _tabs = new();
+    private readonly BoxContainer _tabRow;
     private readonly WGContractSwitch _view;
     private readonly Label _character;
     private readonly Label _customs;
@@ -163,7 +164,7 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
                 BackgroundColor = WGContractTheme.Panel, BorderColor = WGContractTheme.Line, BorderThickness = new Thickness(0, 0, 0, 1),
             },
         };
-        var tabRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(4, 0, 10, 0) };
+        _tabRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(4, 0, 10, 0) };
         foreach (var tab in Enum.GetValues<WGContractBoardWindow.Tab>())
         {
             // Six tabs and the chart switch share the app's width, so the tabs keep their padding small.
@@ -174,10 +175,10 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
                 SetTab(tab);
             };
             _tabs[tab] = button;
-            tabRow.AddChild(button);
+            _tabRow.AddChild(button);
         }
 
-        tabRow.AddChild(new Control { HorizontalExpand = true });
+        _tabRow.AddChild(new Control { HorizontalExpand = true });
         _view = new WGContractSwitch(10, 9f, 24f, Loc.GetString("wg-contract-view-map"), Loc.GetString("wg-contract-view-list"))
         {
             VerticalAlignment = VAlignment.Center,
@@ -188,8 +189,8 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
             SetView(index == 0);
         };
         _view.Pick(_mapView ? 0 : 1);
-        tabRow.AddChild(_view);
-        tabBar.AddChild(tabRow);
+        _tabRow.AddChild(_view);
+        tabBar.AddChild(_tabRow);
         _top.AddChild(tabBar);
 
         _careerBar = new BoxContainer { Orientation = LayoutOrientation.Horizontal, Margin = new Thickness(10, 8, 10, 8) };
@@ -309,6 +310,8 @@ public sealed partial class ContractsUiFragment : BoxContainer, IPdaProgramSize
         _tabs[WGContractBoardWindow.Tab.History].Title = Loc.GetString("wg-contract-tab-history");
         _tabs[WGContractBoardWindow.Tab.Standing].Title = Loc.GetString("wg-contract-tab-standing");
         _tabs[WGContractBoardWindow.Tab.Favours].Title = Loc.GetString("wg-contract-tab-favours");
+        // The customs line showing or hiding moves the tabs, and the row is then measured from above without being laid out again.
+        _tabRow.InvalidateMeasure();
         _customs.Visible = state.Customs != null;
         _customs.Text = _customs.ToolTip = state.Customs ?? string.Empty;
         _character.Text = state.Character ?? Loc.GetString("wg-contract-chip-no-character");

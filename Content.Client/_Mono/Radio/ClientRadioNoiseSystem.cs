@@ -1,5 +1,7 @@
+using Content.Client._WG.ChatTabs; // WOLFGATE(ChatTabs)
 using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.Radio;
+using Robust.Client.UserInterface; // WOLFGATE(ChatTabs)
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -13,6 +15,7 @@ public sealed partial class ClientRadioNoiseSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!; // WOLFGATE(ChatTabs)
 
     public override void Initialize()
     {
@@ -24,6 +27,10 @@ public sealed partial class ClientRadioNoiseSystem : EntitySystem
     {
         // Only play radio noise if the player has the option enabled
         if (!_cfg.GetCVar(MonoCVars.RadioNoiseEnabled))
+            return;
+
+        // WOLFGATE(ChatTabs): a speaker the player muted makes no noise
+        if (_ui.GetUIController<ChatTabsUIController>().IsMuted(ev.WgAnnouncer))
             return;
 
         // Get the entity from the network event

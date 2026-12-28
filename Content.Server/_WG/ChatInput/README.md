@@ -188,6 +188,7 @@ render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192d
 - [`Content.Client/_WG/ChatInput/WGFormatButton.cs`](../../../Content.Client/_WG/ChatInput/WGFormatButton.cs)
 - [`Content.Client/_WG/ChatInput/WGIconOptionButton.cs`](../../../Content.Client/_WG/ChatInput/WGIconOptionButton.cs)
 - [`Content.Client/_WG/ChatInput/WGRemainingBar.cs`](../../../Content.Client/_WG/ChatInput/WGRemainingBar.cs)
+- [`Content.Client/_WG/ChatInput/WGWordBackspaceUIController.cs`](../../../Content.Client/_WG/ChatInput/WGWordBackspaceUIController.cs)
 
 ### Integration tests
 

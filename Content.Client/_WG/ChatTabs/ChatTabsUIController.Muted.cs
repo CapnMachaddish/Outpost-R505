@@ -31,7 +31,13 @@ public sealed partial class ChatTabsUIController
     /// <summary>Whether a line is from a muted speaker. Only a line the server marks as automated can be.</summary>
     public bool IsMuted(ChatMessage msg)
     {
-        return msg.WgAnnouncer is { } name && _muted.Contains(name);
+        return IsMuted(msg.WgAnnouncer);
+    }
+
+    /// <summary>Whether an automated speaker is muted; never for a line that names none.</summary>
+    public bool IsMuted(string? announcer)
+    {
+        return announcer != null && _muted.Contains(announcer);
     }
 
     /// <summary>Hides an automated speaker's radio lines on every tab.</summary>

@@ -96,7 +96,7 @@ public sealed partial class CorticalBorerInfestedSystem : EntitySystem
             var wgOwn = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().ForRecipient(args.Msg.Message, borerActor.PlayerSession.UserId);
             _netMan.ServerSendMessage(ReferenceEquals(wgOwn, args.Msg.Message) ? args.Msg : new Content.Shared.Chat.MsgChatMessage { Message = wgOwn }, borerActor.PlayerSession.Channel);
             // WOLFGATE END
-            var radioBorerNoiseEvent = new RadioNoiseEvent(GetNetEntity(args.Headset), args.Channel.ID);
+            var radioBorerNoiseEvent = new RadioNoiseEvent(GetNetEntity(args.Headset), args.Channel.ID, args.Msg.Message.WgAnnouncer); // WOLFGATE(ChatTabs): names an automated speaker, for muting
             RaiseNetworkEvent(radioBorerNoiseEvent, borerActor.PlayerSession);
         }
     }
