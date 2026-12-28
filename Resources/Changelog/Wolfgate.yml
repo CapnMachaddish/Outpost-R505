@@ -18617,3 +18617,14 @@ Entries:
   id: 110175
   time: '2026-12-28T17:35:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1518
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Floating beside a ship that stops or turns hard no longer pins you to
+        its walls.
+    - type: Fix
+      message: Ships floating on deep water can move, turn and dock.
+  id: 110176
+  time: '2026-12-28T18:45:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1519
