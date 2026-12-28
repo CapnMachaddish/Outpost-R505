@@ -6,7 +6,10 @@ ship ran on without it. Off a grid, `SharedMoverController` now does both relati
 the mob left it (`WgGridFrame`), taken once as it floats off and kept on `WGGridMomentumComponent` until it stands on
 a grid again. The velocity is dropped once the mob is more
 than 4 m from that grid, or the grid is gone, and it slows against the map as upstream has it: kept for good, it drove
-the mob on at the ship's speed through anything it hit or tried to hold on to. Reading a nearby ship's velocity live instead dragged floating mobs along with any ship that sped up or
+the mob on at the ship's speed through anything it hit or tried to hold on to. It is also dropped once the ship's
+velocity where the mob is comes closer to standing still than to the kept velocity, that is when the ship stops, turns
+hard or turns back; before, a mob beside a stopped ship was pressed against its walls. A ship that speeds up or only
+slows a little keeps its hold. Reading a nearby ship's velocity live instead dragged floating mobs along with any ship that sped up or
 turned beside them, and mispredicted on the client.
 
 `WGGridMomentumSystem` clears a grid from every `WGGridMomentumComponent` the moment the grid is removed
