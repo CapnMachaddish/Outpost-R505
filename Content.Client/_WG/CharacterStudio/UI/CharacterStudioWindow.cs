@@ -179,8 +179,14 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <summary>Whether characters may have custom bodies on this server.</summary>
     private bool BodiesEnabled => _cfg.GetCVar(BodyRigCVars.Enabled);
 
-    /// <summary>Most markings a character can wear.</summary>
+    /// <summary>Most markings a character can wear, the free underwear ones not counted.</summary>
     private int MaxWorn => Math.Min(_cfg.GetCVar(CustomMarkingCVars.MaxWorn), CustomMarkingRules.MaxWornCap);
+
+    /// <summary>Whether another marking can be opened here and worn at a placement.</summary>
+    private bool HasRoom(CustomMarkingPlacement placement)
+    {
+        return CustomMarkingRules.HasRoom(_doc.Markings.Select(marking => marking.Placement), placement, MaxWorn);
+    }
 
     /// <summary>The part picked, or null when something else is.</summary>
     private BodyRigPart? PickedPart =>

@@ -437,7 +437,8 @@ public sealed partial class CharacterStudioWindow
         var worn = new List<CustomMarking>();
         foreach (var marking in _doc.Markings)
         {
-            if (uid == _body && (marking.Key == PickedMarking?.Key || _hiddenMarkings.Contains(marking.Key)) || worn.Count >= MaxWorn)
+            if (uid == _body && (marking.Key == PickedMarking?.Key || _hiddenMarkings.Contains(marking.Key))
+                || !CustomMarkingRules.HasRoom(worn, marking.Placement, MaxWorn))
                 continue;
 
             if (DraftOf(marking) is { } key)
@@ -627,7 +628,7 @@ public sealed partial class CharacterStudioWindow
         if (error == null && _erasedTooMuch)
             error = Loc.GetString("wg-custom-marking-editor-erase-too-much", ("percent", CustomMarkingErase.MinKeptPercent));
 
-        if (error == null && _doc.Markings.Count > MaxWorn)
+        if (error == null && !CustomMarkingRules.Fits(_doc.Markings.Select(m => m.Placement), MaxWorn))
             error = Loc.GetString("wg-character-studio-error-worn", ("max", MaxWorn));
 
         _errorButton.Visible = error != null;

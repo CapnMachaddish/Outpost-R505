@@ -1008,6 +1008,35 @@ public sealed class CharacterStudioTest : InteractionTest
         });
     }
 
+    /// <summary>With as many markings on as allowed, each underwear slot still takes a drawing and nothing else does.</summary>
+    [Test]
+    public async Task UnderwearFitsBesideAFullCharacter()
+    {
+        var max = Client.CfgMan.GetCVar(CustomMarkingCVars.MaxWorn);
+        await Client.WaitAssertion(() =>
+        {
+            CloseStudio(_window);
+            _profile = _profile.WithCustomMarkings(Enumerable.Range(0, max)
+                .Select(i => new CustomMarking(i.ToString("x64"), CustomMarkingPlacement.Skin)));
+            _window = Open();
+            Assert.That(Doc.Markings, Has.Count.EqualTo(max));
+
+            _window.OpenGarment(UnderwearSlot.Top);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            Assert.That(Doc.Markings, Has.Count.EqualTo(max + 2));
+            Assert.That(Control<BaseButton>("_addMarking").Disabled, Is.True);
+            Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+            var heading = Loc.GetString("wg-character-studio-markings", ("count", max), ("max", max));
+            Assert.That(Descendants(Control<StudioLayerTree>("_tree")).OfType<Label>().Select(label => label.Text), Does.Contain(heading));
+
+            // Moved to the skin, the last one is one too many.
+            Doc.EditMarking(Doc.Markings[^1].Key, m => m with { Placement = CustomMarkingPlacement.Skin });
+            Invoke("AfterEdit");
+            Assert.That(Control<Button>("_errorButton").Text,
+                Is.EqualTo(Loc.GetString("wg-character-studio-error-worn", ("max", max))));
+        });
+    }
+
     /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>
     [Test]
     public async Task TypedNumbersStayInBounds()

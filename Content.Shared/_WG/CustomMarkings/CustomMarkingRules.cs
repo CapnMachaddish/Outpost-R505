@@ -1,4 +1,6 @@
+using System.Linq;
 using System.Text;
+using Content.Shared._WG.Underwear;
 
 namespace Content.Shared._WG.CustomMarkings;
 
@@ -62,7 +64,7 @@ public static class CustomMarkingRules
 
     public const int MaxNameLength = 32;
 
-    /// <summary>Most custom markings a body can wear, whatever the server setting says.</summary>
+    /// <summary>Most custom markings a body can wear, underwear included, whatever the server setting says.</summary>
     public const int MaxWornCap = 16;
 
     /// <summary>Most hashes one art request may name.</summary>
@@ -107,7 +109,46 @@ public static class CustomMarkingRules
     }
 
     /// <summary>
-    /// The usable part of a worn list: well-formed hashes and known placements, each pair once, up to
+    /// How many markings worn at these placements count towards the limit. The first in each underwear slot is free;
+    /// another in the same slot counts like any other marking.
+    /// </summary>
+    public static int CountWorn(IEnumerable<CustomMarkingPlacement> worn)
+    {
+        var count = 0;
+        var free = UnderwearSlot.None;
+        foreach (var placement in worn)
+        {
+            var slot = UnderwearSlots.Of(placement);
+            if (slot == UnderwearSlot.None || (free & slot) != 0)
+                count++;
+            else
+                free |= slot;
+        }
+
+        return count;
+    }
+
+    /// <summary>Whether one character may wear markings at all these placements.</summary>
+    public static bool Fits(IEnumerable<CustomMarkingPlacement> worn, int max)
+    {
+        var all = worn.ToList();
+        return all.Count == 0 || max > 0 && all.Count <= MaxWornCap && CountWorn(all) <= max;
+    }
+
+    /// <summary>Whether a marking can go on at a placement beside those already worn.</summary>
+    public static bool HasRoom(IEnumerable<CustomMarkingPlacement> worn, CustomMarkingPlacement placement, int max)
+    {
+        return Fits(worn.Append(placement), max);
+    }
+
+    /// <summary>As the other overload, for a worn list.</summary>
+    public static bool HasRoom(IEnumerable<CustomMarking> worn, CustomMarkingPlacement placement, int max)
+    {
+        return HasRoom(worn.Select(marking => marking.Placement), placement, max);
+    }
+
+    /// <summary>
+    /// The usable part of a worn list: well-formed hashes and known placements, each pair once, as far as they fit
     /// <paramref name="max"/>. Order is kept, as later markings draw over earlier ones.
     /// </summary>
     public static List<CustomMarking> Clean(IEnumerable<CustomMarking>? worn, int max)
@@ -116,16 +157,15 @@ public static class CustomMarkingRules
         if (worn == null)
             return clean;
 
-        max = Math.Min(max, MaxWornCap);
-
         foreach (var crafted in worn)
         {
-            if (clean.Count >= max)
+            if (clean.Count >= MaxWornCap)
                 break;
 
             var marking = crafted;
             marking.Sides = CustomMarkingSides.Clean(marking.Placement, marking.Sides);
-            if (IsValidHash(marking.Hash) && Enum.IsDefined(marking.Placement) && !clean.Contains(marking))
+            if (IsValidHash(marking.Hash) && Enum.IsDefined(marking.Placement) && !clean.Contains(marking)
+                && HasRoom(clean, marking.Placement, max))
                 clean.Add(marking);
         }
 
@@ -140,7 +180,7 @@ public static class CustomMarkingRules
         if (worn.Remove(marking))
             return true;
 
-        if (worn.Count >= max)
+        if (!HasRoom(worn, marking.Placement, max))
             return false;
 
         worn.Add(marking);
@@ -149,8 +189,8 @@ public static class CustomMarkingRules
 
     /// <summary>
     /// Brings a worn list up to date with a library entry that was just saved: a changed entry the character
-    /// wears is swapped for its new form in place, and a new entry is put on if there is room. Returns whether
-    /// the list changed.
+    /// wears is swapped for its new form in place, and a new entry is put on if there is room. One moved off an
+    /// underwear slot comes off if it no longer fits. Returns whether the list changed.
     /// </summary>
     /// <param name="before">The entry as it was, or null when it is new.</param>
     public static bool ApplySaved(List<CustomMarking> worn, CustomMarkingEntry? before, CustomMarkingEntry saved, int max)
@@ -158,7 +198,7 @@ public static class CustomMarkingRules
         var marking = saved.ToWorn();
         if (before is not { } old)
         {
-            if (worn.Count >= max || worn.Contains(marking))
+            if (worn.Contains(marking) || !HasRoom(worn, marking.Placement, max))
                 return false;
 
             worn.Add(marking);
@@ -170,7 +210,7 @@ public static class CustomMarkingRules
             return false;
 
         worn.RemoveAt(at);
-        if (!worn.Contains(marking))
+        if (!worn.Contains(marking) && HasRoom(worn, marking.Placement, max))
             worn.Insert(at, marking);
 
         return true;

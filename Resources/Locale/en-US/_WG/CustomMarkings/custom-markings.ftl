@@ -42,7 +42,7 @@ wg-custom-marking-scope-character = For this character only.
 
 wg-custom-marking-reason-loading = Loading...
 wg-custom-marking-reason-library-full = Your library is full ({ $limit } markings). Delete a marking first.
-wg-custom-marking-reason-worn-full = This character wears { $max } markings, which is the maximum. Take one off first.
+wg-custom-marking-reason-worn-full = This character wears { $max } markings, which is the maximum. Take one off first. One top, one bottom and one pair of socks don't count towards the limit.
 wg-custom-marking-reason-unsaved-character = Save this character first. You can then keep a marking for this character only.
 
 wg-custom-marking-editor-group-draw = Draw
