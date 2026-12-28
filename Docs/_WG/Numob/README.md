@@ -1478,6 +1478,8 @@ What to look for, and where:
   ship or its leash home grid: suit, helmet, mask, tank, magboots, jetpack. It uses what it wears, carries or finds
   in storage there. A mob with none stays in good air. Its internals are `MobEva`'s. A crewman in a void kit is
   sealed, so bad air sends it for nothing. It still fetches magboots or a jetpack when its hostile is off-grid.
+  A body bad air can't hurt (`MobEvaSystem.HurtByBadAir`), such as any `MobHumanoidHostileBase`, never fetches a
+  suit, helmet, mask, tank or jetpack.
   - It dresses when the air on its tile or the next tile of its path is bad (`dressOnBadAir`), or when its hostile
     is off any grid or on a grid it cannot walk to (`dressOnHostileAway`) and within `awayRange` tiles (40 on Eva, 0
     for any distance). The second reason also works in a fight, before the mob would hide from a hostile it cannot

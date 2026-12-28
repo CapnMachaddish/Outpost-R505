@@ -27,7 +27,7 @@ public sealed partial class WGStuckBreakerComponent : Component
     [DataField]
     public float WallTime = 3f;
 
-    /// <summary>What it leaves alone, like a Monolith or its own growths.</summary>
+    /// <summary>What it leaves alone, stuck, charging or slamming, like a Monolith or its own growths.</summary>
     [DataField]
     public EntityWhitelist? Spare;
 

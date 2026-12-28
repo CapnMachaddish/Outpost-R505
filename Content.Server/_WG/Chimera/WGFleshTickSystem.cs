@@ -4,11 +4,15 @@ using Content.Shared._CE.ZLevels.Damage;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Chimera;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -17,9 +21,11 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -67,8 +73,11 @@ public sealed partial class WGFleshTickSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private WoundTargetResolver _targets = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedProjectileSystem _projectiles = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tags = default!;
@@ -90,6 +99,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
         SubscribeLocalEvent<WGFleshTickComponent, LandEvent>(OnLand);
         SubscribeLocalEvent<WGFleshTickComponent, CEZFallingDamageCalculateEvent>(OnFallDamage);
         SubscribeLocalEvent<WGFleshTickComponent, InteractHandEvent>(OnInteractHand);
+        SubscribeLocalEvent<WGFleshTickComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<WGFleshTickComponent, WGFleshTickPullOffDoAfterEvent>(OnPulledOff);
         SubscribeLocalEvent<WGFleshTickComponent, DamageChangedEvent>(OnDamageChanged);
         SubscribeLocalEvent<WGFleshTickComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
@@ -163,14 +174,65 @@ public sealed partial class WGFleshTickSystem : EntitySystem
     private void OnInteractHand(Entity<WGFleshTickComponent> ent, ref InteractHandEvent args)
     {
         ent.Comp.ProtectedFromRetirement = true;
-        if (ent.Comp.Host != args.User)
-            return;
-
-        if (!TryComp<EmbeddableProjectileComponent>(ent, out var embedded) || embedded.EmbeddedIntoUid != args.User)
+        if (args.Handled || ent.Comp.Host == null)
             return;
 
         args.Handled = true;
-        Detach(ent);
+        TryStartPullOff(ent, args.User);
+    }
+
+    // Alt-clicking a verb works in combat mode, where a plain click attacks instead.
+    private void OnGetVerbs(Entity<WGFleshTickComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || ent.Comp.Host == null ||
+            args.User == ent.Owner)
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("wg-flesh-tick-pull-off-verb"),
+            Priority = 10,
+            Act = () => TryStartPullOff(ent, user),
+        });
+    }
+
+    private void OnPulledOff(Entity<WGFleshTickComponent> ent, ref WGFleshTickPullOffDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || ent.Comp.Host is not { } host)
+            return;
+
+        args.Handled = RemoveFromHost(ent, host);
+    }
+
+    /// <summary>Starts pulling a latched tick off its host, who may be the user or somebody else.</summary>
+    public bool TryStartPullOff(Entity<WGFleshTickComponent> tick, EntityUid user)
+    {
+        if (tick.Comp.Host == null)
+            return false;
+
+        var hasHands = TryComp<HandsComponent>(user, out var hands);
+        if (hasHands && !_hands.TryGetEmptyHand(user, out _, hands))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-flesh-tick-pull-off-no-hand"), user, user);
+            return false;
+        }
+
+        // The bite itself must not break the pull, and one pair of hands pulls one tick at a time.
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
+            user,
+            tick.Comp.PullOffDelay,
+            new WGFleshTickPullOffDoAfterEvent(),
+            tick.Owner,
+            target: tick.Owner)
+        {
+            NeedHand = hasHands,
+            BreakOnHandChange = false,
+            BreakOnDropItem = false,
+            DistanceThreshold = 2f,
+            CancelDuplicate = false,
+            DuplicateCondition = DuplicateConditions.SameEvent,
+        });
     }
 
     private void OnDamageChanged(Entity<WGFleshTickComponent> ent, ref DamageChangedEvent args)
@@ -302,6 +364,7 @@ public sealed partial class WGFleshTickSystem : EntitySystem
         tick.Comp.ProtectedFromRetirement = true;
         if (playSound)
             _audio.PlayPvs(BiteSound, tick.Owner, AudioParams.Default.WithMaxDistance(12f));
+        _popup.PopupEntity(Loc.GetString("wg-flesh-tick-latched"), target, target, PopupType.MediumCaution);
         return true;
     }
 

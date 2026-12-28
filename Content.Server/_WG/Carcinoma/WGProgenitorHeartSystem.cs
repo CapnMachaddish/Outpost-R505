@@ -201,14 +201,17 @@ public sealed partial class WGProgenitorHeartSystem : EntitySystem
         if (remaining <= TimeSpan.Zero)
         {
             ent.Comp.RecoverAt = null;
+            if (ent.Comp.RecoveringPulse)
+                _ambient.SetVolume(ent, ent.Comp.BeatVolume);
             ent.Comp.RecoveringPulse = false;
             _appearance.SetData(ent, WGRegrowingHarvestVisuals.Harvested, false);
-            _ambient.SetVolume(ent, -4f);
             ResetHeart(ent);
         }
         else if (!ent.Comp.RecoveringPulse && remaining <= TimeSpan.FromMinutes(30))
         {
             ent.Comp.RecoveringPulse = true;
+            if (TryComp<AmbientSoundComponent>(ent, out var beat))
+                ent.Comp.BeatVolume = beat.Volume;
             _ambient.SetVolume(ent, -18f);
             _ambient.SetAmbience(ent, true);
         }

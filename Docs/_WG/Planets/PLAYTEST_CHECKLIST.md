@@ -145,7 +145,7 @@ Do not report these.
 ## Flesh ticks and pustule traps
 
 - Spawn a flesh tick (`WGMobFleshTick`) near a non-Chimera humanoid. It should jump, remain visibly attached, and play one bite sound when it successfully latches. Confirm recurring damage affects the attachment site, blood declines, and Natural Letoferol accumulates gradually.
-- Click the attached tick to remove it. Feeding must stop immediately on removal or death; removal must not leave a hidden attached entity. Chimera allies should not be attacked.
+- Click the attached tick with an empty hand, or alt-click it with any hand free (this also works in combat mode), and wait 1.5 seconds to pull it off. Another player can pull it off the host the same way. Feeding must stop immediately on removal or death; removal must not leave a hidden attached entity. Chimera allies should not be attacked.
 - An unlatched wandering tick occasionally plays a hunt vocalization. Death plays one death sound, without leaving a vocalization loop running.
 - Approach an intact flesh pustule as a non-Chimera character. It should burst once, release exactly three ticks and a Natural Letoferol spill, then remain visibly popped. Repeated approaches must not release more ticks.
 - Use the Chimera planting action on hive biomass, then try bare ground, an occupied trap tile, and an inaccessible location. Only the valid biomass location should accept a new pustule.

@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Server.Atmos.Components;
-using Content.Server.Body.Components;
 using Content.Server.NPC.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -154,8 +153,8 @@ public sealed partial class MobEvaGearSystem : EntitySystem
     /// <summary>Whether the mob has a reason to be in pressure gear: bad air, or a hostile it cannot walk to.</summary>
     private bool WantedAlone(Entity<MobEvaGearComponent> ent)
     {
-        // A mob that neither breathes nor feels pressure has no use for the gear.
-        if (!HasComp<RespiratorComponent>(ent) && !HasComp<BarotraumaComponent>(ent))
+        // A body bad air can't hurt has no use for the gear, and would only take it from those who need it.
+        if (!_eva.HurtByBadAir(ent))
             return false;
 
         var comp = ent.Comp;

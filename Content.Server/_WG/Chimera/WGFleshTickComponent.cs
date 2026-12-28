@@ -20,7 +20,11 @@ public sealed partial class WGFleshTickComponent : Component
     public float PulseInterval = 2f;
 
     [DataField]
-    public FixedPoint2 InjectionAmount = FixedPoint2.New(1);
+    public FixedPoint2 InjectionAmount = FixedPoint2.New(0.5);
+
+    /// <summary>How long it takes to pull a latched tick off by hand.</summary>
+    [DataField]
+    public TimeSpan PullOffDelay = TimeSpan.FromSeconds(1.5);
 
     [DataField]
     public FixedPoint2 BloodDrain = FixedPoint2.New(1);

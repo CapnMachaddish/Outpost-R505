@@ -2,7 +2,7 @@ namespace Content.Server._WG.Fragments;
 
 /// <summary>
 /// A fragment's heart; breaking it freezes which factions count as aboard for the joint bonus. Only someone standing on
-/// the fragment within <see cref="Reach"/> can hurt it, so ship guns and bombs set off outside do nothing.
+/// the fragment within <see cref="Reach"/> can hurt it, so ship guns and bombs set off outside do nothing. The Remade never hurt it.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGFragmentHeartComponent : Component

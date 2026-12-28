@@ -35,7 +35,9 @@ with a default mind a key letter counts only before a space, so `+run` and `+loo
 
 Additions to Monolith's Chimera flesh faction. Flesh trees grow pustules that can be harvested and thrown or planted
 on Chimera biomass; a pustule bursts into flesh ticks that leap onto, latch to and feed on nearby mobs. Chimera get a
-plant-pustule action.
+plant-pustule action. A latched tick comes off by hand after 1.5 seconds (`pullOffDelay` on `WGFleshTick`), pulled by the
+host or anyone beside them: click it with an empty hand, or alt-click it with any hand free, which also works in combat
+mode.
 
 Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTreeSystem` (harvest from trees) and
 `WGFleshTickSystem` (tick behaviour). Prototypes are in `Resources/Prototypes/_WG/Chimera`.
@@ -64,6 +66,7 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 
 - [`Content.Shared/_WG/Chimera/FleshPustuleActionEvent.cs`](../../../Content.Shared/_WG/Chimera/FleshPustuleActionEvent.cs)
 - [`Content.Shared/_WG/Chimera/FleshTreeVisuals.cs`](../../../Content.Shared/_WG/Chimera/FleshTreeVisuals.cs)
+- [`Content.Shared/_WG/Chimera/WGFleshTickPullOffDoAfterEvent.cs`](../../../Content.Shared/_WG/Chimera/WGFleshTickPullOffDoAfterEvent.cs)
 
 ### Integration tests
 
