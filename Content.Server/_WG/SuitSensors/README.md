@@ -23,6 +23,7 @@ sensors stay as they are, and a value that isn't on offer counts as the default.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/SuitSensors/WGPausedCrewServerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SuitSensors/WGPausedCrewServerTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/SuitSensors/WGSignatureVerbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SuitSensors/WGSignatureVerbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SuitSensors/WGSuitSensorSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SuitSensors/WGSuitSensorSpawnTest.cs)
 
 ### Localization
@@ -31,6 +32,9 @@ sensors stay as they are, and a value that isn't on offer counts as the default.
 
 ## Non-modular edits
 
+- [`Content.Server/_Mono/Radar/ToggleableSignatureSystem.cs`](../../_Mono/Radar/ToggleableSignatureSystem.cs)
+  - others can switch it on a wearer who is dead or otherwise unable to act, like the suit sensors
+  - worn clothing never counts as accessible to anyone but its wearer
 - [`Content.Server/DeviceNetwork/Systems/SingletonDeviceNetServerSystem.cs`](../../DeviceNetwork/Systems/SingletonDeviceNetServerSystem.cs)
   - a server asleep with its base
   - a server asleep with its base hands over, or suits linked to it are never shown

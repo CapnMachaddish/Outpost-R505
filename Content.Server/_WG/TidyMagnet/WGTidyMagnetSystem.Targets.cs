@@ -151,7 +151,9 @@ public sealed partial class WGTidyMagnetSystem
 
             case TidyTargetKind.Storage:
                 var storage = Comp<StorageComponent>(target.Uid!.Value);
-                if (!_storage.CanInsert(target.Uid.Value, item, out _, storage, ignoreLocation: true))
+                // Its own whitelist too: a trash bag takes paper only from a hand.
+                if (_whitelist.IsWhitelistFail(storage.Whitelist, item) ||
+                    !_storage.CanInsert(target.Uid.Value, item, out _, storage, ignoreLocation: true))
                     return TidyRoom.Refused;
                 return _storage.TryGetAvailableGridSpace((target.Uid.Value, storage), item, out _)
                     ? TidyRoom.Fits

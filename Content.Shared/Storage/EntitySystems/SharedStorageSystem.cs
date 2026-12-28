@@ -542,6 +542,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
                     || !_itemQuery.TryGetComponent(entity, out var itemComp) // Need comp to get item size to get weight
                     || !_prototype.TryIndex(itemComp.Size, out var itemSize)
                     || !CanInsert(uid, entity, out _, storageComp, item: itemComp)
+                    || _whitelistSystem.IsWhitelistFail(storageComp.Whitelist, entity) // WOLFGATE(Cleaning): a sweep leaves what goes in only by hand
                     || !_interactionSystem.InRangeUnobstructed(args.User, entity))
                 {
                     continue;
@@ -1062,7 +1063,12 @@ public abstract partial class SharedStorageSystem : EntitySystem
             return false;
         }
 
-        if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt) ||
+        // WOLFGATE(Cleaning) START: some items go in only by hand
+        // if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt) ||
+        if (_whitelistSystem.IsWhitelistFail(storageComp.Whitelist, insertEnt)
+            && !(TryComp<Content.Shared._WG.Cleaning.WGHandInsertComponent>(uid, out var byHand)
+                && _whitelistSystem.IsWhitelistPass(byHand.Whitelist, insertEnt)) ||
+            // WOLFGATE END
             _whitelistSystem.IsBlacklistPass(storageComp.Blacklist, insertEnt))
         {
             reason = "comp-storage-invalid-container";

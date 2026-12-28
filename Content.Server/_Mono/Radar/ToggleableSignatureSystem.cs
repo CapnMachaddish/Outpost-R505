@@ -1,4 +1,5 @@
 using Content.Server.Popups;
+using Content.Shared.ActionBlocker; // WOLFGATE(SuitSensors)
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Verbs;
@@ -9,6 +10,7 @@ public sealed partial class ToggleableSignatureSystem : EntitySystem
 {
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!; // WOLFGATE(SuitSensors)
 
     public override void Initialize()
     {
@@ -22,7 +24,8 @@ public sealed partial class ToggleableSignatureSystem : EntitySystem
     // if this is made an alternative verb it conflicts with (un)locking on borgs
     private void OnVerb(Entity<ToggleableSignatureComponent> ent, ref GetVerbsEvent<Verb> args)
     {
-        if (!args.CanAccess || !args.CanInteract)
+        // WOLFGATE(SuitSensors): others can switch it on a wearer who is dead or otherwise unable to act, like the suit sensors
+        if (!args.CanInteract || !args.CanAccess && !CanReachOnHelplessWearer(ent, args.User))
             return;
 
         var verb = new Verb
@@ -32,6 +35,15 @@ public sealed partial class ToggleableSignatureSystem : EntitySystem
         };
         args.Verbs.Add(verb);
     }
+
+    // WOLFGATE(SuitSensors) START: worn clothing never counts as accessible to anyone but its wearer
+    /// <summary>Whether the user can reach this item on someone who can't act, such as a corpse.</summary>
+    private bool CanReachOnHelplessWearer(EntityUid item, EntityUid user)
+    {
+        return _interaction.CanAccessEquipment(user, item)
+            && !_actionBlocker.CanInteract(Transform(item).ParentUid, null);
+    }
+    // WOLFGATE END
 
     private void OnExamine(Entity<ToggleableSignatureComponent> ent, ref ExaminedEvent args)
     {

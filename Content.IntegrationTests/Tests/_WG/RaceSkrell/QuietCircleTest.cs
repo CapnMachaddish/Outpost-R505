@@ -1,6 +1,8 @@
 #nullable enable
 using System.Linq;
+using System.Numerics;
 using Content.Client.UserInterface.Systems.Chat;
+using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.RaceSkrell.Circle;
 using Content.Server._WG.RaceSkrell.Mind;
@@ -102,6 +104,76 @@ public sealed class QuietCircleTest
             Assert.That(entMan.GetComponent<WGSkrellCircleComponent>(skrell).Members, Is.Empty);
             Assert.That(entMan.HasComponent<CollectiveMindComponent>(skrell), Is.False, "the channel stays after the circle");
             server.PlayerMan.SetAttachedEntity(stranger, null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The chat box takes +q from the moment a circle forms around a body already in play, and stops when it ends.</summary>
+    [Test]
+    public async Task TheChatBoxSpeaksIntoACircleJoinedInPlay()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var entMan = server.EntMan;
+        var map = await SkrellTestKit.Deck(pair);
+        var circles = entMan.System<WGSkrellCircleSystem>();
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
+        var chat = ui.GetUIController<ChatUIController>();
+        var friend = await server.AddDummySession("friend");
+
+        EntityUid skrell = default, human = default;
+        await server.WaitPost(() =>
+        {
+            skrell = SkrellTestKit.PlaceSafe(entMan, map, SkrellTestKit.Skrell, 1, 1);
+            human = SkrellTestKit.PlaceSafe(entMan, map, "MobHuman", 2, 1);
+            server.PlayerMan.SetAttachedEntity(pair.Player, skrell);
+            server.PlayerMan.SetAttachedEntity(friend, human);
+            SkrellTestKit.SetWater(entMan, skrell, 600f);
+        });
+        await pair.RunTicksSync(10);
+        Assert.That(chat.CanSendChannels.HasFlag(ChatSelectChannel.CollectiveMind), Is.False, "the channel is there before the circle");
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(circles.TryInvite((skrell, entMan.GetComponent<WGSkrellCircleComponent>(skrell)), human), Is.True);
+            Assert.That(entMan.System<WGPlayerAskSystem>().TryAccept(human, Ask), Is.True);
+        });
+        await pair.RunTicksSync(10);
+
+        await client.WaitAssertion(() =>
+        {
+            var box = new ChatBox { SetSize = new Vector2(400, 300) };
+            ui.WindowRoot.AddChild(box);
+            try
+            {
+                box.ChatInput.Input.SetText($"+q {Words}");
+                chat.SendMessage(box, ChatSelectChannel.Local);
+            }
+            finally
+            {
+                box.Orphan();
+                chat.UnregisterChat(box);
+            }
+        });
+        await pair.RunTicksSync(20);
+
+        await client.WaitAssertion(() =>
+        {
+            var said = chat.History.Where(line => line.Msg.Message.Contains(Words)).Select(line => line.Msg.Channel).ToArray();
+            Assert.That(said, Is.EqualTo(new[] { ChatChannel.CollectiveMind }), "the words didn't go to the circle, and only there");
+            Assert.That(chat.SelectableChannels.HasFlag(ChatSelectChannel.CollectiveMind), Is.True, "the channel can't be picked");
+        });
+
+        await server.WaitPost(() => entMan.RemoveComponent<WGSkrellLinkedComponent>(human));
+        await pair.RunTicksSync(10);
+        Assert.That(entMan.HasComponent<CollectiveMindComponent>(skrell), Is.False);
+        Assert.That(chat.CanSendChannels.HasFlag(ChatSelectChannel.CollectiveMind), Is.False, "the channel stays after the circle");
+
+        await server.WaitPost(() =>
+        {
+            server.PlayerMan.SetAttachedEntity(friend, null);
+            server.PlayerMan.SetAttachedEntity(pair.Player, null);
         });
         await pair.CleanReturnAsync();
     }

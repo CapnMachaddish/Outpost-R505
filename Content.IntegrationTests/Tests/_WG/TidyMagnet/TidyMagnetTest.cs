@@ -399,6 +399,32 @@ public sealed class TidyMagnetTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A trash bag takes flat paper only from a hand, so a magnet linked to one leaves it.</summary>
+    [Test]
+    public async Task TrashBagGetsTrashButNoFlatPaper()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var em = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid bag = default, paper = default, scrap = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            var (grid, magnet) = Station(pair, map.MapId);
+            bag = Drop(pair, grid, "TrashBag", 5.5f, 4.5f);
+            magnet.Comp.Target = bag;
+            paper = Drop(pair, grid, "Paper", 7.5f, 7.5f);
+            scrap = Drop(pair, grid, "PaperScrap", 3.5f, 7.5f);
+        });
+        await Settle(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<TransformComponent>(scrap).ParentUid, Is.EqualTo(bag), "Crumpled paper should go in the bag.");
+            Assert.That(TileOf(pair, paper), Is.EqualTo(new Vector2i(7, 7)), "Flat paper should stay where it lay.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task DisposalUnitGetsTrashButNoCardsOrFullBags()
     {
