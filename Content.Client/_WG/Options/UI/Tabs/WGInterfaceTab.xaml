@@ -12,6 +12,7 @@
                 <CheckBox Name="HideRoundEndNameCheckBox" Text="{Loc 'wg-round-end-name-option'}" ToolTip="{Loc 'wg-round-end-name-option-tooltip'}" />
                 <CheckBox Name="ShowMentorIconsCheckBox" Text="{Loc 'wg-mentor-option-show-icons'}" ToolTip="{Loc 'wg-mentor-option-show-icons-tooltip'}" />
                 <CheckBox Name="ContractNewcomerStoriesCheckBox" Text="{Loc 'wg-contract-option-newcomer-stories'}" />
+                <CheckBox Name="ScreamOnBarCheckBox" Text="{Loc 'wg-emote-option-scream-on-bar'}" ToolTip="{Loc 'wg-emote-option-scream-on-bar-tooltip'}" />
                 <Label Text="{Loc 'ui-options-general-cursor'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="DropDownScreentips" Title="{Loc 'ui-options-wg-screentips'}" />
                 <ui:OptionColorSlider Name="ScreentipColorSlider"

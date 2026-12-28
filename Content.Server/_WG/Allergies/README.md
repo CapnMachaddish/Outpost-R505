@@ -3,7 +3,7 @@
 Allergies a player gives their character, and one tolerance. The trait editor's Allergies tab lets a character take up to
 three allergens (food, drink or medicine) and one severity trait: mild itches and sneezes, moderate (the default) vomits
 as well, and severe also swells the throat shut. They are ordinary traits, saved by prototype ID like any other, and
-free: the category has its own three points.
+free: the category has its own three points. Omnizine is rare enough to cost none of them, so it can be a fourth.
 
 While an allergen is in the blood the reaction builds: hives after 9 seconds, vomiting after 24 and the throat after 45.
 It leaves up to 10 u of histamine. It eases over a minute once the allergen is gone. Diphenhydramine ends it in 15 seconds, and any epinephrine in
@@ -37,6 +37,7 @@ trait effect), `WGReagentToleranceComponent` with the `WGNotTolerated` reagent c
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Allergies/WGAllergyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Allergies/WGAllergyTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Allergies/WGOmnizineAllergyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Allergies/WGOmnizineAllergyTest.cs)
 
 ### Prototypes
 

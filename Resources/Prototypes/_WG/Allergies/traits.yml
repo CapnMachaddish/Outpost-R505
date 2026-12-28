@@ -1,6 +1,6 @@
-# Allergies: each allergen costs one of the category's three points, so a character has three at most. They are kept as
-# ordinary traits, so nothing new is saved. A trait here adds to one component through an effect; the severity traits
-# change how bad every allergy of the character is, which is moderate without one.
+# Allergies: each allergen but omnizine costs one of the category's three points, so a character has three at most and
+# omnizine. They are kept as ordinary traits, so nothing new is saved. A trait here adds to one component through an
+# effect; the severity traits change how bad every allergy of the character is, which is moderate without one.
 - type: traitCategory
   id: WGAllergies
   name: wg-trait-category-allergies
@@ -311,6 +311,22 @@
   effects:
   - !type:WGAllergyEffect
     allergens: [ WGWolfmedOpiate ]
+
+# Rare enough to cost no point, so it can go on top of three others.
+- type: trait
+  id: WGAllergyOmnizine
+  name: trait-wg-allergy-omnizine-name
+  description: trait-wg-allergy-omnizine-desc
+  category: WGAllergies
+  cost: 0
+  biotypeBlacklist:
+  - Synthetic
+  blacklist:
+    components:
+    - BorgChassis
+  effects:
+  - !type:WGAllergyEffect
+    allergens: [ Omnizine ]
 
 # The other way round: a stomach that takes what poisons the rest of its species.
 - type: trait
