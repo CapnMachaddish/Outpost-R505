@@ -889,6 +889,10 @@ public abstract partial class SharedGunSystem : EntitySystem
             User // GoobStation change - User for NoWieldNeeded
         );
 
+        // WOLFGATE(Weapons): the rabbit is right sometimes - vests and spread reduction
+        if (TryComp<Content.Shared._Goobstation.Weapons.AmmoSelector.AmmoSelectorComponent>(gun.Owner, out var selector))
+            Content.Shared._WG.Weapons.WGLawbringerModeSystem.ApplyBaseSpread(selector, ref ev);
+
         // Begin DeltaV additions
         // Raise an event at the user of the gun so they have a chance to modify the gun's details.
         if (gun.Comp.Holder != null)

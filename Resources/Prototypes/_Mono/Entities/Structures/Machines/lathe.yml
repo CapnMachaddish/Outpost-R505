@@ -911,6 +911,7 @@
     - SecurityWeaponsStatic
     - MonoCaelestinusVouchersStatic
     - MonoAttachmentsStatic # WOLFGATE(Weapons): give judges attachments
+    - WGLawbringerStatic # WOLFGATE(Weapons): Fabricate the Lawbringer and its chips at the Caelestinus security techfab
     - WGEnergyShieldPatrolStatic # WOLFGATE(EnergyShield): civilian and patrol energy shield emitters
     dynamicPacks:
     - SecurityEquipment

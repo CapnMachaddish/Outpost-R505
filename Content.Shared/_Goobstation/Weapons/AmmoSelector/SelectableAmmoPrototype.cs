@@ -15,6 +15,12 @@ public sealed partial class SelectableAmmoPrototype : IPrototype
     [DataField(required: true)]
     public SpriteSpecifier Icon = default!;
 
+    // WOLFGATE(Weapons) START: Tint greyscale selector icons independently of the gun light
+    /// <summary>Optional tint for the radial menu icon.</summary>
+    [DataField]
+    public Color? IconColor;
+    // WOLFGATE END
+
     [DataField(required: true)]
     public string Desc = default!;
 
@@ -29,6 +35,12 @@ public sealed partial class SelectableAmmoPrototype : IPrototype
 
     [DataField]
     public SoundSpecifier? SoundGunshot;
+
+    // WOLFGATE(Weapons) START: Support individual mode announcements.
+    /// <summary>Optional audio path played when the user selects this mode.</summary>
+    [DataField]
+    public string? SoundSelect;
+    // WOLFGATE END
 
     [DataField]
     public float FireRate = 8f;
