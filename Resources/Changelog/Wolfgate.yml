@@ -18354,3 +18354,99 @@ Entries:
   id: 110158
   time: '2026-12-27T21:57:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1054
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A borer inside a host can no longer unbuckle or handle things.
+    - type: Fix
+      message: Animals controlled by a borer can emote and speak.
+    - type: Fix
+      message: The Remade no longer break the heart they guard.
+    - type: Tweak
+      message: >-
+        Flesh ticks are pulled off by hand over a moment, and it works in combat
+        mode.
+    - type: Tweak
+      message: The Progenitor Heart's beat carries further.
+    - type: Fix
+      message: Crew bodies go into reclaimers again.
+    - type: Fix
+      message: Hostile NPCs leave armour and EVA gear in crates.
+    - type: Add
+      message: Reavers warn you before they harvest, and you can get away.
+  id: 110159
+  time: '2026-12-28T02:14:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1501
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: The bus and other public shuttles can't be undocked by passengers.
+    - type: Fix
+      message: Only the Envoy can change Lantern Post's job slots.
+    - type: Fix
+      message: Unstick Me keeps you inside a planet's barrier.
+    - type: Fix
+      message: New freezers and heaters show as off until switched on.
+    - type: Fix
+      message: Empty vehicle ammo boxes are removed when the loader finishes them.
+  id: 110160
+  time: '2026-12-28T02:14:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1502
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: +q and other mind channels work after you join one during a round.
+    - type: Fix
+      message: Bar stools stay upright when you turn on them.
+    - type: Fix
+      message: A trash bag picks up a sheet of paper you click with it.
+    - type: Fix
+      message: You can switch on the signature of someone who can't act.
+  id: 110161
+  time: '2026-12-28T02:14:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1503
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Tidy magnets have a new laser sound.
+  id: 110162
+  time: '2026-12-28T02:14:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1505
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        An AI whose cyborg dies returns to its core and is no longer turned into
+        a ghost.
+    - type: Fix
+      message: AIs can start and stop the fuel generators on their own ship.
+    - type: Fix
+      message: The My Ship chat filter works for an AI that owns its ship.
+    - type: Fix
+      message: Examining an AI's core or its cyborg shows the AI's headshot.
+    - type: Fix
+      message: >-
+        Plants made younger by cryoxadone or necrosol fruit again after their
+        usual wait.
+  id: 110163
+  time: '2026-12-28T02:14:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1506
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Bright light no longer glares while your night vision is switched off.
+    - type: Fix
+      message: HUDs and glasses sit on a custom body's eyes.
+    - type: Fix
+      message: Custom bodies with a tail can thump.
+    - type: Fix
+      message: The Skrell shared dream garden is lit.
+    - type: Fix
+      message: The Character Studio canvas draws moved and scaled layers in place.
+    - type: Fix
+      message: The Studio checklist no longer calls a two-layer tail's art missing.
+    - type: Fix
+      message: A carried character no longer drifts away from their carrier.
+  id: 110164
+  time: '2026-12-28T02:14:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1500
