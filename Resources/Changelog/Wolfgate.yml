@@ -18573,3 +18573,20 @@ Entries:
   id: 110171
   time: '2026-12-28T15:21:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1507
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: A ship whose AI is out in a cyborg no longer breathes or keeps its mood.
+    - type: Fix
+      message: >-
+        Ships without a lit lamp gesture with their door lights and consoles
+        instead of only knocking on the hull.
+    - type: Fix
+      message: A hit no longer ends a ship's mood when its reflexes are off.
+    - type: Fix
+      message: >-
+        Ship gestures no longer stop before the last lamp or door, or lose their
+        first sound.
+  id: 110172
+  time: '2026-12-28T15:21:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1508
