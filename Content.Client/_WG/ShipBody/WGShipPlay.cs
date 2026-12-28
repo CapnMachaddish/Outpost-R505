@@ -35,7 +35,8 @@ public sealed class WGShipPlay
     public int Ahead;
     public float AheadSince;
 
-    public bool Over => Age >= Gesture.Length + LongestWait;
+    /// <summary>Whether it is played to the end. A slow fade takes longer than some gestures do.</summary>
+    public bool Over => Age >= MathF.Max(Gesture.Length, Slow ? WGGestureScore.SlowFade : 0f) + LongestWait;
 }
 
 /// <summary>What is wanted of one lamp, door or thruster this frame.</summary>

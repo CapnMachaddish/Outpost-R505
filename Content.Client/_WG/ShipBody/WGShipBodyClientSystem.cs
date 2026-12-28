@@ -109,6 +109,10 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
         if (!IsShip)
             return;
 
+        // It may be gone since the wheel opened.
+        if (Deleted(target))
+            target = null;
+
         _last = gesture;
         RaiseNetworkEvent(new WGShipGestureRequest { Gesture = gesture, Target = GetNetEntity(target) });
     }
@@ -241,12 +245,15 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
             return;
 
         // A hand that stays has one mark, and takes it along when it goes.
-        _marks.RemoveAll(mark => msg.Touch == WGShipTouch.LetGo && mark.Place == msg.Place && mark.Touch is WGShipTouch.Hold or WGShipTouch.Lean);
-        if (msg.Touch != WGShipTouch.LetGo)
+        if (msg.Touch == WGShipTouch.LetGo)
+        {
+            _marks.RemoveAll(mark => mark.Hold == msg.Hold);
+        }
+        else
         {
             if (_marks.Count >= MostMarks)
                 _marks.RemoveAt(0);
-            _marks.Add(new WGShipTouchMark { Touch = msg.Touch, Ship = ship.Value, Place = msg.Place, Length = MathF.Max(0.5f, msg.Length) });
+            _marks.Add(new WGShipTouchMark { Touch = msg.Touch, Ship = ship.Value, Place = msg.Place, Hold = msg.Hold, Length = MathF.Max(0.5f, msg.Length) });
         }
 
         var volume = SharedAudioSystem.GainToVolume(_cfg.GetCVar(WGShipBodyCVars.Volume));
@@ -305,6 +312,9 @@ public sealed class WGShipTouchMark
     public WGShipTouch Touch;
     public EntityUid Ship;
     public Vector2 Place;
+
+    /// <summary>Which hold it shows, or 0 for a touch that is over at once.</summary>
+    public int Hold;
     public float Length;
     public float Age;
 }

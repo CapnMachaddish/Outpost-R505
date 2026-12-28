@@ -24,6 +24,9 @@ public sealed partial class WGShipBodyPlayerSystem
 
     private readonly List<double> _sounded = new();
 
+    /// <summary>How many sounds this client has started. Tests read it.</summary>
+    public int SoundsPlayed { get; private set; }
+
     private void PlayVoice(WGShipPlay play, WGGestureTrack track, int index)
     {
         if (track.Sound == null)
@@ -32,9 +35,17 @@ public sealed partial class WGShipBodyPlayerSystem
         var times = play.Gesture.KnockBack && play.Message.Beats is { } beats ? beats : track.At;
         while (play.Sounded[index] < times.Count && play.Age >= times[play.Sounded[index]])
         {
-            var turn = play.Sounded[index]++;
-            if (!play.Silent && play.Age - times[turn] < TooLate && Source(play, track, turn) is { } from)
+            var turn = play.Sounded[index];
+            if (!play.Silent && play.Age - times[turn] < TooLate)
+            {
+                // The ship's parts may not be found yet, so it waits for them until it is too late.
+                if (Source(play, track, turn) is not { } from)
+                    return;
+
                 Sound(track.Sound, from);
+            }
+
+            play.Sounded[index]++;
         }
     }
 
@@ -76,7 +87,7 @@ public sealed partial class WGShipBodyPlayerSystem
         if (part == WGGesturePart.Hull)
             return new EntityCoordinates(play.Ship, whole ? Listener(play.Ship) ?? play.Message.Place : play.Message.Place);
 
-        Gather(play, part);
+        Gather(play, part, from == WGGesturePart.Lamps);
         if (play.Message.Side != Vector2.Zero)
             _taking.RemoveAll(taker => Vector2.Dot(taker.Position - play.Message.Place, play.Message.Side) < 0f);
 
@@ -100,6 +111,7 @@ public sealed partial class WGShipBodyPlayerSystem
             return;
 
         _sounded.Add(_clock);
+        SoundsPlayed++;
         var how = sound.Params
             .AddVolume(SharedAudioSystem.GainToVolume(_volume))
             .WithVariation(0.05f)

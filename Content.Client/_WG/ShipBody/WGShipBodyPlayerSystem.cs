@@ -35,10 +35,6 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
-    /// <summary>The most lamps of one ship this client moves, nearest to the view first, and the most of its doors.</summary>
-    private const int MostLamps = 64;
-    private const int MostDoors = 30;
-
     /// <summary>Seconds between two looks for the parts of ships, and until a ship nothing asks about is forgotten.</summary>
     private const float PartsAge = 1f;
     private const float PartsKept = 5f;
@@ -75,6 +71,9 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
 
     private bool _still;
     private float _volume = 1f;
+
+    /// <summary>Whether this player wants slow fades, for what plays and for what finds its way back after it.</summary>
+    private bool Calm => _still || _view == WGShipGestureView.SlowFades;
 
     /// <summary>Gestures playing now. Tests read it.</summary>
     public IReadOnlyList<WGShipPlay> Plays => _plays;
@@ -163,26 +162,13 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
             Message = msg,
             Gesture = gesture,
             Ship = ship,
-            Slow = _still || _view == WGShipGestureView.SlowFades,
+            Slow = Calm,
             Silent = quiet,
             Depth = msg.Depth * (quiet ? 0.5f : 1f),
             Sounded = new int[gesture.Tracks.Count],
         };
 
-        var span = TryComp<MapGridComponent>(ship, out var grid) ? Furthest(grid.LocalAABB, msg.Place) : 0f;
-        foreach (var track in gesture.Tracks)
-        {
-            var steps = track.Order switch
-            {
-                WGGestureOrder.Turns => msg.Lamps?.Count ?? MostLamps,
-                WGGestureOrder.Outward or WGGestureOrder.Inward => gesture.Reach == WGGestureReach.Ship ? span : 10f,
-                _ => 0f,
-            };
-            play.LongestWait = MathF.Max(play.LongestWait, steps * track.Step);
-        }
-
-        if (gesture.KnockBack && msg.Beats is { Count: > 0 } beats)
-            play.LongestWait = MathF.Max(play.LongestWait, beats[^1]);
+        play.LongestWait = WGGestureScore.LongestWait(gesture, msg, CompOrNull<MapGridComponent>(ship)?.LocalAABB ?? default);
 
         if (msg.Lead == WGGesturePart.Hull)
         {
@@ -194,14 +180,6 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
         }
 
         return play;
-    }
-
-    /// <summary>How far the furthest corner of a hull is from a place aboard.</summary>
-    private static float Furthest(Box2 hull, Vector2 place)
-    {
-        var x = MathF.Max(MathF.Abs(hull.Left - place.X), MathF.Abs(hull.Right - place.X));
-        var y = MathF.Max(MathF.Abs(hull.Bottom - place.Y), MathF.Abs(hull.Top - place.Y));
-        return MathF.Sqrt(x * x + y * y);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -374,7 +352,7 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
             return;
 
         var hull = CompOrNull<MapGridComponent>(play.Ship)?.LocalAABB ?? default;
-        var furthest = track.Order == WGGestureOrder.Inward ? Furthest(hull, play.Message.Place) : 0f;
+        var furthest = track.Order == WGGestureOrder.Inward ? WGGestureScore.Furthest(hull, play.Message.Place) : 0f;
         for (var i = 0; i < _taking.Count; i++)
         {
             var (uid, position) = _taking[i];
@@ -461,7 +439,7 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
     /// <summary>Fills in which parts take a track now.</summary>
     private void Take(WGShipPlay play, WGGestureTrack track, WGGesturePart part)
     {
-        Gather(play, part);
+        Gather(play, part, track.Part == WGGesturePart.Lamps);
 
         // The one ahead is counted along the whole way, seen or not, so it is picked by name.
         if (track.Pick == WGGesturePick.Ahead)
@@ -476,8 +454,11 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
         Choose(play, track, part);
     }
 
-    /// <summary>Lists the parts of one kind that are in a gesture and in view, without the shushed ones.</summary>
-    private void Gather(WGShipPlay play, WGGesturePart part)
+    /// <summary>
+    /// Lists the parts of one kind that are in a gesture and in view, without the shushed ones. Where doors stand in for the lamps of a whole
+    /// ship, all of them do, and not only those the gesture names.
+    /// </summary>
+    private void Gather(WGShipPlay play, WGGesturePart part, bool standIn)
     {
         _taking.Clear();
         var named = part switch
@@ -486,6 +467,7 @@ public sealed partial class WGShipBodyPlayerSystem : EntitySystem
             WGGesturePart.Screens => play.Message.Screens,
             WGGesturePart.Plumes => null,
             WGGesturePart.Leaves or WGGesturePart.Shiver when play.Gesture.Reach == WGGestureReach.Ship => null,
+            WGGesturePart.Doors when standIn && play.Message.Lamps == null => null,
             _ => play.Message.Doors,
         };
         if (named != null)

@@ -71,8 +71,8 @@ public sealed partial class WGShipBodySystem : EntitySystem
     /// <summary>How far from its place a gesture is sent, in tiles, when it is about a person or takes less than the whole ship.</summary>
     private const float SentTo = 30f;
 
-    /// <summary>The longest the parts of a gesture wait for their turns, for how long one may still be playing.</summary>
-    private static readonly TimeSpan LongestTurns = TimeSpan.FromSeconds(12);
+    /// <summary>How much longer than by the score a gesture may play on a client, which can be behind or play it as a slow fade.</summary>
+    private static readonly TimeSpan Behind = TimeSpan.FromSeconds(4);
 
     /// <summary>The number of the last performance.</summary>
     private int _id;
@@ -168,6 +168,7 @@ public sealed partial class WGShipBodySystem : EntitySystem
             view = link.Eye;
         }
         else if (HasComp<StationAiHeldComponent>(being)
+                 && _stationAi.WGBodyOf(being) == being
                  && _stationAi.TryGetCore(being, out var core)
                  && Transform(core.Owner).Anchored
                  && core.Comp?.RemoteEntity is { } eye)
@@ -219,7 +220,8 @@ public sealed partial class WGShipBodySystem : EntitySystem
             target = null;
 
         var (body, mind) = Wake(ship);
-        var place = viewXform.LocalPosition;
+        var looks = PlaceOf(ship, view);
+        var place = looks;
         if (gesture.KnockBack)
         {
             if (mind.Knocks.Count == 0)
@@ -236,20 +238,20 @@ public sealed partial class WGShipBodySystem : EntitySystem
 
         // What it is about is where it happens; a way starts at its person, or at the view when nobody is there.
         if (target is { } about && gesture.Route == WGGestureRoute.None)
-            place = Transform(about).LocalPosition;
+            place = PlaceOf(ship, about);
         else if (person is { } start)
-            place = Transform(start).LocalPosition;
+            place = PlaceOf(ship, start);
 
         var now = _timing.CurTime;
         if (!gesture.Warning && IsShushed(mind, Tile(ship, place), now))
             return WGGestureResult.Shushed;
 
         // A way can lead into a shushed room from outside it.
-        if (!gesture.Warning && target is { } end && IsShushed(mind, Tile(ship, Transform(end).LocalPosition), now))
+        if (!gesture.Warning && target is { } end && IsShushed(mind, TileOf(ship, end), now))
             return WGGestureResult.Shushed;
 
         var msg = new WGShipGestureEvent { Gesture = gesture.ID, Place = place };
-        FindParts(ship, gesture, msg, target, viewXform.LocalPosition);
+        FindParts(ship, gesture, msg, target, looks);
         if (gesture.ID == DockKiss.Id && msg.Doors is not { Count: > 0 })
             return WGGestureResult.NotDocked;
 
@@ -343,7 +345,7 @@ public sealed partial class WGShipBodySystem : EntitySystem
         return !_containers.IsEntityInContainer(about)
                && !(TryComp<StealthComponent>(about, out var stealth) && stealth.Enabled
                     && _stealth.GetVisibility(about, stealth) < stealth.ExamineThreshold)
-               && Sees(ship, Transform(about).LocalPosition);
+               && Sees(ship, PlaceOf(ship, about));
     }
 
     /// <summary>Whether a camera shows a place aboard.</summary>
@@ -358,14 +360,13 @@ public sealed partial class WGShipBodySystem : EntitySystem
     {
         EntityUid? best = null;
         var nearest = float.MaxValue;
-        var from = Transform(view).LocalPosition;
+        var from = PlaceOf(ship, view);
         foreach (var person in _lookup.GetEntitiesInRange<MobStateComponent>(Transform(view).Coordinates, PersonRange))
         {
-            var xform = Transform(person);
-            if (xform.GridUid != ship.Owner || _mobState.IsDead(person))
+            if (Transform(person).GridUid != ship.Owner || _mobState.IsDead(person))
                 continue;
 
-            var distance = (xform.LocalPosition - from).LengthSquared();
+            var distance = (PlaceOf(ship, person) - from).LengthSquared();
             if (distance >= nearest || !Sees(ship, person))
                 continue;
 
@@ -436,7 +437,7 @@ public sealed partial class WGShipBodySystem : EntitySystem
         var now = _timing.CurTime;
         mind.Playing.RemoveAll(running => now >= running.Until);
         mind.Playing.Add(new WGRunningGesture(msg.Id, gesture.Warning, gesture.Outside, IsWhole(gesture) ? null : msg.Place, target, person,
-            now + TimeSpan.FromSeconds(gesture.Length) + LongestTurns));
+            now + TimeSpan.FromSeconds(gesture.Length + WGGestureScore.LongestWait(gesture, msg, ship.Comp.LocalAABB)) + Behind));
         return msg.Id;
     }
 
@@ -475,7 +476,7 @@ public sealed partial class WGShipBodySystem : EntitySystem
         bool IsShushedAt(EntityUid? about)
         {
             return about is { } uid && !TerminatingOrDeleted(uid) && Transform(uid).GridUid == ship.Owner
-                   && IsShushed(mind, Tile(ship, Transform(uid).LocalPosition), now);
+                   && IsShushed(mind, TileOf(ship, uid), now);
         }
     }
 }

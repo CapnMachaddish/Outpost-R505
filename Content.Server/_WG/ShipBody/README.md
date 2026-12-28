@@ -4,11 +4,12 @@ A ship with a mind in it speaks with its lamps, doors and hull. An AI in its cor
 plugged into the helm (module HelmLink) can nod and shake. The ship also breathes, flinches and wakes by itself, and the crew can lay a hand on
 it. All of it is a picture: no door opens, no lamp is switched and no air moves, and the server's own lamps never change.
 
-**For the ship.** The Body Language action or its key (`Insert`) opens the wheel; `PageUp` nods and `PageDown` shakes. With the key, the gesture is about
+**For the ship.** The Body Language action or its key (`Insert`, or `Shift+Insert` in the SS13 layout) opens the wheel; `PageUp` nods and `PageDown` shakes. With the key, the gesture is about
 what is under the mouse. End the Mood lets go of Sulk, Mourning and Play Dead. Reflexes switches off what the ship does by itself.
 
 **For the crew.** Right-click a wall, door, lamp or console, Touch the Ship: Knock works everywhere and is heard on both sides of a wall. Where somebody
-is the ship there are also Pat, Hold, Lean, Slap and Shush. Shushing at a helm quiets the whole ship until a helm lifts it, and ends what plays; only those aboard can do either. The ship's mind learns where a hand is and that it
+is the ship there are also Pat, Hold, Lean, Slap and Shush. Shushing at a helm quiets the whole ship and ends what plays. It wears off by itself after `wg.ship_body.shush_minutes`, and
+only a helm can lift it sooner; only those aboard can do either. The ship's mind learns where a hand is and that it
 is, say, small and cold, never whose it is. A knock tells the knocker nothing: hearing what is behind a wall stays with the Vox (module RaceVox).
 
 **For each player.** Game Options > Wolfgate > Accessibility: Ship Gestures (Full, Slow Fades, Words Only, Off), Ship Reflexes (Full, Quiet, Off) and Write
@@ -26,7 +27,8 @@ prototype with a name, words and an icon.
 - **Client** (`WGShipBodyPlayerSystem`): plays the score on the parts it can see. Breath and mood lie under gestures; of gestures the newest wins.
 - **Giving lamps back.** The client keeps what it last wrote to a lamp. If the lamp shows anything else, the server changed it, and that is its new true look. It
   writes brightness and colour and never whether a lamp is on, so one that is off, broken or without power stays dark.
-- **A ship without power.** The lamps' part goes to the first of these that works in the room: lamps, door lights, consoles, a knock in the hull. When the core
+- **A ship without power.** The lamps' part goes to the first of these that works in the room: lamps, door lights, consoles, a knock in the hull. A gesture of the
+  whole ship goes by the whole ship; a mood stays with the lamps. When the core
   itself has no power the AI makes no gestures, and its mood, breath and running gestures end within a second.
 
 ## Limits

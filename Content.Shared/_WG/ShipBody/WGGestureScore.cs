@@ -8,6 +8,10 @@ public static class WGGestureScore
     /// <summary>Seconds a slow fade takes there and back.</summary>
     public const float SlowFade = 1.5f;
 
+    /// <summary>The most lamps of one ship a client moves, nearest to its view first, and the most of its doors or thrusters.</summary>
+    public const int MostLamps = 64;
+    public const int MostDoors = 30;
+
     /// <summary>How much of a gesture's depth a slow fade keeps.</summary>
     private const float SlowDepth = 0.6f;
 
@@ -83,6 +87,51 @@ public static class WGGestureScore
 
     /// <summary>The level a part has when nothing plays.</summary>
     public static float Rest(WGGesturePart part) => part == WGGesturePart.Lamps ? 1f : 0f;
+
+    /// <summary>
+    /// The longest any part of a performance waits for its turn, in seconds. The client plays that much longer, and the server keeps the
+    /// performance in mind for as long.
+    /// </summary>
+    public static float LongestWait(WGShipGesturePrototype gesture, WGShipGestureEvent msg, Box2 hull)
+    {
+        var whole = gesture.Reach == WGGestureReach.Ship;
+        var longest = gesture.KnockBack && msg.Beats is { Count: > 0 } beats ? beats[^1] : 0f;
+        foreach (var track in gesture.Tracks)
+        {
+            var steps = track.Order switch
+            {
+                WGGestureOrder.Turns => Taking(track, msg, whole),
+                WGGestureOrder.Outward or WGGestureOrder.Inward => whole ? Furthest(hull, msg.Place) : 10f,
+                _ => 0f,
+            };
+            longest = MathF.Max(longest, steps * track.Step);
+        }
+
+        return longest;
+    }
+
+    /// <summary>The most parts that take a track, with what stands in for lamps.</summary>
+    private static int Taking(WGGestureTrack track, WGShipGestureEvent msg, bool whole)
+    {
+        var standIn = track.Part == WGGesturePart.Lamps;
+        return (standIn ? msg.Lead : track.Part) switch
+        {
+            WGGesturePart.Lamps => msg.Lamps?.Count ?? MostLamps,
+            WGGesturePart.Screens => msg.Screens?.Count ?? 0,
+            WGGesturePart.Doors when !(standIn && msg.Lamps == null) => msg.Doors?.Count ?? MostDoors,
+            WGGesturePart.Leaves or WGGesturePart.Shiver when !whole => msg.Doors?.Count ?? MostDoors,
+            WGGesturePart.Hull => 0,
+            _ => MostDoors,
+        };
+    }
+
+    /// <summary>How far the furthest corner of a hull is from a place aboard.</summary>
+    public static float Furthest(Box2 hull, Vector2 place)
+    {
+        var x = MathF.Max(MathF.Abs(hull.Left - place.X), MathF.Abs(hull.Right - place.X));
+        var y = MathF.Max(MathF.Abs(hull.Bottom - place.Y), MathF.Abs(hull.Top - place.Y));
+        return MathF.Sqrt(x * x + y * y);
+    }
 
     /// <summary>
     /// The moments a lamp's part sets off from rest, which is when a hull with nothing else to move is knocked on.
