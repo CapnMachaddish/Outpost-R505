@@ -18590,3 +18590,12 @@ Entries:
   id: 110172
   time: '2026-12-28T15:21:43.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1508
+- author: antanananat
+  changes:
+    - type: Tweak
+      message: >-
+        it now takes 20 minutes for limbs to fully rot and become unusable (was
+        5 before)
+  id: 110173
+  time: '2026-12-28T16:00:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1513
