@@ -71,6 +71,7 @@ Entry points: `WGShipAiRules` (the job and the tag), `WGAiDeedSystem` and `WGAiD
 - [`Content.Server/_WG/ShipAi/WGAiCoreReservedComponent.cs`](WGAiCoreReservedComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedCoreComponent.cs`](WGAiDeedCoreComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedServerSystem.cs`](WGAiDeedServerSystem.cs)
+- [`Content.Server/_WG/ShipAi/WGAiOwnedShipSystem.cs`](WGAiOwnedShipSystem.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpEui.cs`](WGAiSellUpEui.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpSystem.cs`](WGAiSellUpSystem.cs)
 - [`Content.Server/_WG/ShipAi/WGAiShipNameSystem.cs`](WGAiShipNameSystem.cs)
@@ -79,6 +80,7 @@ Entry points: `WGShipAiRules` (the job and the tag), `WGAiDeedSystem` and `WGAiD
 
 - [`Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs)
+- [`Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs`](../../../Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiRules.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiRules.cs)

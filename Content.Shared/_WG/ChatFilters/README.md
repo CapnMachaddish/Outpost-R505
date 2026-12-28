@@ -11,7 +11,8 @@ Players set them in the popup the funnel button beside the chat box opens, next 
   character or after a promotion. The words come from the client's own copy of the game state
   (`WGChatFiltersUIController.ReadIdentity`): the body's name, Mono's `CompanyComponent` for the faction and its
   initials, and the ID card for the job title, the player company and its tag (`WGCompanyIdComponent`) and the ship
-  its deed is for, named without the registry suffix. They are read again every five seconds and when the popup opens.
+  its deed is for, named without the registry suffix. An AI's deed is in its core, out of the client's reach, so the server
+  names the ship it owns (`WGAiOwnedShipComponent`, module ShipAi); an AI has no job to look for. They are read again every five seconds and when the popup opens.
 - **Other words** are the player's own words and phrases, added in a box and removed with the button beside each.
   They apply to every character.
 
@@ -64,6 +65,7 @@ Entry points: `WGChatFiltersUIController` (`Apply`, `SetQuick`, `AddTerm`, `Remo
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/ChatFilters/WGAiShipFilterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFilters/WGAiShipFilterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFilters/WGChatFiltersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFilters/WGChatFiltersTest.cs)
 
 ### Unit tests

@@ -7,6 +7,9 @@ who examines the character within details range while their face is visible, by 
 name instead of "Unknown", sees it inline in the examine tooltip as a
 128px thumbnail that smoothly grows to full size while hovered (`HeadshotPortrait`).
 
+An AI's headshot shows on its core and on the cyborg it is out in, while the player it belongs to is that AI
+(`HeadshotSystem.Ai.cs`).
+
 A second, adult headshot is set from the Add adult headshot button under the adult description on the Anatomy tab.
 It is stored with the anatomy (`GenitalProfile.NsfwHeadshotUrl`, the `headshot` key of the anatomy JSON) and kept
 only on a body eligible for anatomy. It shows nowhere but the adult panel the heart opens on the examine card, so
@@ -37,6 +40,7 @@ included; empty allows any public host) and `wg.headshot.max_download_kb`.
 
 - [`Content.Server/_WG/Headshot/HeadshotComponent.cs`](HeadshotComponent.cs)
 - [`Content.Server/_WG/Headshot/HeadshotFetcher.cs`](HeadshotFetcher.cs)
+- [`Content.Server/_WG/Headshot/HeadshotSystem.Ai.cs`](HeadshotSystem.Ai.cs)
 - [`Content.Server/_WG/Headshot/HeadshotSystem.cs`](HeadshotSystem.cs)
 
 ### Shared
@@ -58,6 +62,7 @@ included; empty allows any public host) and `wg.headshot.max_download_kb`.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Headshot/HeadshotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Headshot/HeadshotTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Headshot/WGAiHeadshotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Headshot/WGAiHeadshotTest.cs)
 
 ### Unit tests
 

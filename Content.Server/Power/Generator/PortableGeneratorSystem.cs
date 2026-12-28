@@ -4,6 +4,7 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.DoAfter;
 using Content.Shared.Power.Generator;
+using Content.Shared.Silicons.StationAi; // WOLFGATE(Cyborgs)
 using Content.Shared.Verbs;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
@@ -83,7 +84,7 @@ public sealed partial class PortableGeneratorSystem : SharedPortableGeneratorSys
         {
             BreakOnDamage = true,
             BreakOnMove = true,
-            NeedHand = true,
+            NeedHand = !HasComp<StationAiHeldComponent>(user), // WOLFGATE(Cyborgs): an AI has no hands and starts it from its core
             BreakOnDropItem = false,
         });
     }

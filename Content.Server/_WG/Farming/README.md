@@ -63,6 +63,7 @@ project (art CC BY-SA 3.0). Everything here is sold at the Homestead Supply vend
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Farming/CryoxadoneHarvestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Farming/CryoxadoneHarvestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Farming/FarmGuardsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Farming/FarmGuardsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Farming/FarmingDataTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Farming/FarmingDataTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Farming/GreenhouseRoofTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Farming/GreenhouseRoofTest.cs)
@@ -126,5 +127,6 @@ project (art CC BY-SA 3.0). Everything here is sold at the Homestead Supply vend
 
 - [`Content.Server/Animals/Systems/EggLayerSystem.cs`](../../Animals/Systems/EggLayerSystem.cs): pass the eggs to animal mood to roll their quality
 - [`Content.Server/Botany/Systems/PlantHolderSystem.cs`](../../Botany/Systems/PlantHolderSystem.cs): pass the harvest to farming to roll its quality
+- [`Content.Server/EntityEffects/Effects/PlantMetabolism/PlantCryoxadone.cs`](../../EntityEffects/Effects/PlantMetabolism/PlantCryoxadone.cs): keeps the wait for the next harvest when the plant gets younger
 
 <!-- WOLFGATE-GENERATED END -->

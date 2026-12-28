@@ -165,6 +165,8 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   breaks it. Hooked into the Corvax-Next `AiRemoteControlSystem` by marked edits. A marked guard in its
   `ReturnMindIntoAi` leaves the AI in its borg when the core has been destroyed, where it used to throw on the
   deleted brain.
+- **A cyborg that dies** (`WGAiShellDeathSystem`) sends the AI driving it back to its core. The link stays, and the AI can take the
+  cyborg again once it is repaired, but not before.
 - **Faction company**: the TSFMC and PDV AI brains carry `Company`, so they pass their faction's requisition station
   and overwatch console readers. So do the TSF and PDV borg chassis, so built and ghost-role borgs (and an AI
   controlling one) pass them too, not only job-spawned borgs.
@@ -273,6 +275,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiSaveSystem.cs`](WGAiSaveSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiShellDeathSystem.cs`](WGAiShellDeathSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiShockSystem.cs`](WGAiShockSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiShockWarningComponent.cs`](WGAiShockWarningComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiSystemsMenuSystem.cs`](WGAiSystemsMenuSystem.cs)
@@ -363,8 +366,10 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiFaultsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiFaultsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiGeneratorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiGeneratorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiHelmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiHelmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiLeaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiLeaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShellDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShellDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs)
@@ -418,6 +423,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs)
   - a core that is loose or without power works nothing
   - a borg the AI already controlled stays reachable off the core's grid
+  - moving in a dead cyborg makes a ghost of the AI
   - the AI lets go of the helm, or its core goes on flying the ship
   - named first, so what hears the player arrive in the cyborg can tell that an AI drives it
   - lets this AI reconnect once the borg leaves the grid
@@ -437,6 +443,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - grants on shared trigger words bypass availability, not entity restrictions
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs): the winner taking the role already removed it, and removing it again logs a warning
+- [`Content.Server/Power/Generator/PortableGeneratorSystem.cs`](../../Power/Generator/PortableGeneratorSystem.cs): an AI has no hands and starts it from its core
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): an AI, which clicks the helm from afar, is told why nothing opens
 - [`Content.Server/Silicons/Borgs/BorgSwitchableTypeSystem.cs`](../../Silicons/Borgs/BorgSwitchableTypeSystem.cs): a second gripper module would bring a second ID card
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
@@ -609,6 +616,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - four beakers, two were not enough to mix anything
   - to read the patient without swapping modules
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): the AI-Cyborg Network Device
+- [`Resources/Prototypes/Entities/Structures/Power/Generation/portable_generator.yml`](../../../Resources/Prototypes/Entities/Structures/Power/Generation/portable_generator.yml): a ship's AI works its generators
 - [`Resources/Prototypes/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/Loadouts/role_loadouts.yml): a hat on the chassis
 - [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml)
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)

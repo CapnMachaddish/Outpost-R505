@@ -2,6 +2,7 @@ using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.ChatFilters;
 using Content.Shared._WG.Companies;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Access.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
@@ -208,6 +209,10 @@ public sealed partial class WGChatFiltersUIController : UIController
                 && _entities.TryGetComponent(grid, out MetaDataComponent? gridMeta))
                 ship = WGChatQuickFilters.ShipName(gridMeta.EntityName);
         }
+
+        // An AI's deed stays in its core, so the server names its ship.
+        if (ship.Length == 0 && _entities.TryGetComponent(body, out WGAiOwnedShipComponent? owned))
+            ship = WGChatQuickFilters.ShipName(owned.Ship);
 
         return new WGChatIdentity(meta.EntityName, job, faction, company, tag, ship);
     }

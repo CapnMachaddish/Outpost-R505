@@ -36,6 +36,7 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
 
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private WGAiRemoteLinkSystem _aiLink = default!; // WOLFGATE(Cyborgs)
+    [Dependency] private WGAiShellDeathSystem _wgShellDeath = default!; // WOLFGATE(Cyborgs)
 
     public override void Initialize()
     {
@@ -125,6 +126,9 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (!_aiLink.CanReach(ai, entity))
             return;
         // WOLFGATE END
+
+        if (_wgShellDeath.RefusesDead(ai, entity)) // WOLFGATE(Cyborgs): moving in a dead cyborg makes a ghost of the AI
+            return;
 
         if (TryComp(entity, out IntrinsicRadioTransmitterComponent? transmitter))
         {

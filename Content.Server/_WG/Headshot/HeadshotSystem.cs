@@ -73,6 +73,7 @@ public sealed partial class HeadshotSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<HeadshotComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<HeadshotComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
+        InitializeAi();
         SubscribeNetworkEvent<HeadshotRequestEvent>(OnRequest);
         SubscribeNetworkEvent<HeadshotPreviewRequestEvent>(OnPreviewRequest);
 
@@ -111,6 +112,7 @@ public sealed partial class HeadshotSystem : EntitySystem
 
         var headshot = EnsureComp<HeadshotComponent>(ev.Mob);
         headshot.SpawnName = Name(ev.Mob);
+        headshot.Player = ev.Player.UserId;
         headshot.Url = url;
         headshot.Hash = null;
         headshot.NsfwUrl = nsfwUrl;
@@ -226,15 +228,21 @@ public sealed partial class HeadshotSystem : EntitySystem
 
     private void OnExamined(Entity<HeadshotComponent> ent, ref ExaminedEvent args)
     {
-        if (ent.Comp.Hash is not { } hash
+        Show(ent, ent.Comp, args);
+    }
+
+    /// <summary>Shows a headshot on what is being examined, to an examiner near enough to see its face.</summary>
+    private void Show(EntityUid examined, HeadshotComponent headshot, ExaminedEvent args)
+    {
+        if (headshot.Hash is not { } hash
             || !args.IsInDetailsRange
             || !_cfg.GetCVar(HeadshotCVars.Enabled)
             || !TryComp<ActorComponent>(args.Examiner, out var actor)
-            || !IsFaceVisible(ent))
+            || !IsFaceVisible(examined))
             return;
 
         Allow(actor.PlayerSession, hash);
-        RaiseNetworkEvent(new HeadshotShowEvent(GetNetEntity(ent), hash), actor.PlayerSession);
+        RaiseNetworkEvent(new HeadshotShowEvent(GetNetEntity(examined), hash), actor.PlayerSession);
     }
 
     /// <summary>Revoke outstanding adult portrait downloads, leaving normal requests intact.</summary>
@@ -365,6 +373,12 @@ public sealed partial class HeadshotSystem : EntitySystem
     }
 
     private void OnGetVerbs(Entity<HeadshotComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        AddRemoveVerb(ent, args);
+    }
+
+    /// <summary>Lets staff take a character's headshots away.</summary>
+    private void AddRemoveVerb(Entity<HeadshotComponent> ent, GetVerbsEvent<Verb> args)
     {
         if (!TryComp<ActorComponent>(args.User, out var actor)
             || !_admin.HasAdminFlag(actor.PlayerSession, AdminFlags.Admin))
