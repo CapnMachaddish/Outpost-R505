@@ -18978,3 +18978,28 @@ Entries:
   id: 110198
   time: '2026-12-29T21:40:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1541
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        New blood and dirt on the floor no longer resends every mark in the area
+        to nearby players, which should cut delay in long fights.
+    - type: Fix
+      message: >-
+        A cyborg or IPC that moves into an AI core keeps the radio channels of
+        the encryption keys in its body.
+    - type: Fix
+      message: >-
+        Someone plugged into a helm can use holopads in view of the ship's
+        cameras, and consoles they can't use no longer flash open.
+    - type: Fix
+      message: >-
+        Drills and other swung tools no longer set off welding fuel tanks.
+        Bullets, explosions and heat still do.
+    - type: Fix
+      message: >-
+        A Diona can turn back to its own colours with Default in the Turn the
+        Season menu.
+  id: 110199
+  time: '2026-12-29T21:45:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1532
