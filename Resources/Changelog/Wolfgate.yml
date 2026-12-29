@@ -18781,3 +18781,41 @@ Entries:
   id: 110187
   time: '2026-12-29T12:35:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1540
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can wash your hands at a sink, which cleans your skin and gloves and
+        rinses blood off your outer clothes.
+    - type: Add
+      message: >-
+        Rags, towels and mops can be wetted at a sink and wrung out from its
+        menu.
+  id: 110188
+  time: '2026-12-29T12:35:52.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1542
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        A mass scanner opens its screen when activated on the floor and uses
+        power only while the screen is open.
+    - type: Fix
+      message: >-
+        Chimeras can no longer take a vehicle's driver or gunner seats. They can
+        still ride as passengers.
+    - type: Fix
+      message: >-
+        A Feroxi's shed tooth fits in a boot's knife slot, stabs for 5 piercing
+        damage, slices food and butchers.
+    - type: Fix
+      message: The Underground radio channel works again.
+    - type: Tweak
+      message: Safety deposit boxes refuse headsets, handheld radios and radio jammers.
+    - type: Tweak
+      message: >-
+        A handheld crew monitor opens its screen when activated on the floor and
+        can no longer be switched on without it.
+  id: 110189
+  time: '2026-12-29T12:36:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1537
