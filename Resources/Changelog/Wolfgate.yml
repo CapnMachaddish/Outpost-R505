@@ -18819,3 +18819,12 @@ Entries:
   id: 110189
   time: '2026-12-29T12:36:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1537
+- author: jdeuce22
+  changes:
+    - type: Tweak
+      message: >-
+        Refitted the TSF Fracture into a faster frontline brawler that can
+        actually take a hit.
+  id: 110190
+  time: '2026-12-29T18:39:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1137
