@@ -39,6 +39,7 @@ public sealed partial class SharedCharacterSizeSystem : EntitySystem
         SubscribeLocalEvent<BodyRigShapeComponent, VentEnterAttemptEvent>(OnVent);
         SubscribeLocalEvent<BodyRigShapeComponent, CEZFallingDamageCalculateEvent>(OnFall);
         SubscribeLocalEvent<WGShoulderRideComponent, VentEnterAttemptEvent>(OnRideVent);
+        SubscribeLocalEvent<WGShoulderRideComponent, BuckleAttemptEvent>(OnCarrierBuckle);
     }
 
     private void RefreshMotion(bool enabled)

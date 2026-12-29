@@ -108,6 +108,7 @@ feeding and the hull limit.
 
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenobiology/VolatileSlimeCellTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/VolatileSlimeCellTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs)
 
 ### Prototypes

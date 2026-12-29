@@ -132,6 +132,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/BodyDensityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CarriedDeletedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CarriedDeletedTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CharacterSize/CarrierSeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CarrierSeatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/IndoorHeightTest.cs)
@@ -161,6 +162,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 ## Non-modular edits
 
+- [`Content.Client/Alerts/ClientAlertsSystem.cs`](../../../Content.Client/Alerts/ClientAlertsSystem.cs): a copy, or a predicted alert is written into the saved server state and never rolled back
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): show stature and measured mass
 - [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs): fit native wing sheets wider than the largest character frame
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml)
