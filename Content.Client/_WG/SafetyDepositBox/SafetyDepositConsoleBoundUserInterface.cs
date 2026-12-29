@@ -25,6 +25,7 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
         _window.OnDepositPressed += OnDepositPressed;
         _window.OnWithdrawPressed += OnWithdrawPressed;
         _window.OnReclaimPressed += OnReclaimPressed;
+        _window.OnRenamePressed += OnRenamePressed;
     }
 
     private void OnPurchasePressed(EntProtoId boxSize)
@@ -45,6 +46,11 @@ public sealed class SafetyDepositConsoleBoundUserInterface : BoundUserInterface
     private void OnReclaimPressed(Guid boxId)
     {
         SendMessage(new SafetyDepositReclaimMessage(boxId));
+    }
+
+    private void OnRenamePressed(Guid boxId, string name)
+    {
+        SendMessage(new SafetyDepositRenameMessage(boxId, name));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

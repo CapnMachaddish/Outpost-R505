@@ -20,6 +20,7 @@ using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Intimacy;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Actions;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Humanoid;
@@ -683,6 +684,50 @@ public sealed class IntimateOrganTest : IntimacySceneTest
         await Pair.Server.WaitAssertion(() => Assert.That(Em.HasComponent<WGEntrancedComponent>(Target), Is.False));
 
         Angle Toward() => (transform.GetWorldPosition(Source) - transform.GetWorldPosition(Target)).ToWorldAngle();
+
+        WGEntrancedComponent Trance() => Em.GetComponent<WGEntrancedComponent>(Target);
+    });
+
+    /// <summary>Eyes catch someone three tiles away, measured between the bodies, and hold them for ten, and for a minute out of reach (suggestion 2758).</summary>
+    [Test]
+    public Task TranceReach() => Play(new SceneSetup(), async () =>
+    {
+        var hypnosis = Em.System<HypnosisSystem>();
+        var transform = Em.System<SharedTransformSystem>();
+        var home = transform.GetMapCoordinates(Target);
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Give(Pick("WGHypnoticEyes", WGAugmentSlot.Head));
+            Consents("WGIntimacy", "WGHypnosis");
+            var action = Pair.Server.ResolveDependency<IPrototypeManager>().Index<EntityPrototype>("WGActionHypnotize");
+            Assert.That(action.TryComp<EntityTargetActionComponent>(out var target, Em.ComponentFactory), Is.True);
+            Assert.That(target!.Range, Is.EqualTo(Eyes().Comp.Range), "The action reaches as far as the gaze.");
+            transform.SetMapCoordinates(Source, home.Offset(new Vector2(4.5f, 0)));
+            Assert.That(hypnosis.TryEntrance(Eyes(), Source, Target), Is.False, "Too far to start.");
+            transform.SetMapCoordinates(Source, home.Offset(new Vector2(3.2f, 0)));
+            Assert.That(hypnosis.TryEntrance(Eyes(), Source, Target), Is.True);
+            transform.SetMapCoordinates(Source, home.Offset(new Vector2(9.5f, 0)));
+        });
+        await Pair.RunTicksSync(Second * 2);
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Trance().Apart, Is.Null, "Within reach.");
+            transform.SetMapCoordinates(Source, home.Offset(new Vector2(12, 0)));
+        });
+        await Pair.RunTicksSync(Second * 2);
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Trance().Apart, Is.Not.Null, "Out of reach.");
+            Trance().Apart -= TimeSpan.FromSeconds(50);
+        });
+        await Pair.RunTicksSync(Second * 2);
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(Em.HasComponent<WGEntrancedComponent>(Target), Is.True, "It holds for a minute.");
+            Trance().Apart -= TimeSpan.FromSeconds(10);
+        });
+        await Pair.RunTicksSync(Second * 2);
+        await Pair.Server.WaitAssertion(() => Assert.That(Em.HasComponent<WGEntrancedComponent>(Target), Is.False));
 
         WGEntrancedComponent Trance() => Em.GetComponent<WGEntrancedComponent>(Target);
     });

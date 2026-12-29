@@ -24,6 +24,9 @@ safety-deposit-console-box-lost = Lost
 safety-deposit-console-box-small = small safety deposit box
 safety-deposit-console-box-medium = medium safety deposit box
 safety-deposit-console-box-large = large safety deposit box
+safety-deposit-console-rename = Rename this box.
+safety-deposit-console-rename-out = Deposit this box to rename it here, or use a hand labeler on it.
+safety-deposit-console-rename-placeholder = Box name
 
 # Purchase confirmation
 safety-deposit-console-confirm-title = Confirm Purchase
@@ -41,6 +44,7 @@ safety-deposit-console-error-no-character-data = Error: Could not load character
 safety-deposit-console-error-no-bank-account = Error: No bank account found.
 safety-deposit-console-error-insufficient-funds = Insufficient funds. You need { wg-currency-sign }{$cost}, but only have { wg-currency-sign }{$bank} in bank and { wg-currency-sign }{$savings} in savings.
 safety-deposit-console-error-transaction-failed = Transaction failed.
+safety-deposit-console-error-box-busy = That box is still being saved. Try again in a moment.
 safety-deposit-console-error-save-item = Couldn't save {THE($item)}. Nothing was deposited. Remove it and try again.
 safety-deposit-console-purchase-success = Safety deposit box purchased! Box ID: {$id}...
 safety-deposit-console-error-no-box-in-slot = Please insert a safety deposit box.

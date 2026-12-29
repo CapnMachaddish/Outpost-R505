@@ -41,7 +41,7 @@ Rook has 22 templates. The seven circulating offers draw from 20 templates, incl
 - Short shipment also takes storage crates sealed when a routed NPC hauler loads them. Opening the crate or changing its contents breaks the seal. Someone on the job pulls the crate to the fence or assigned drop and uses the chute. Rook pays through the contract with no separate advance for storage crates.
 - Each sealed NPC crate sold at the fence adds 75,000 heat immediately, including sales outside a contract. Settlement deducts only the heat already charged to that player on that job. Base heat by tier runs from 60-90k, 100-200k, 180-280k, 300-450k and 550-600k.
 - On tiers 3 through 5, each crew member who is already hot with a live Customs warrant when the job is signed earns 10% extra on their final cash share and 1, 2 or 3 personal TC respectively. Advances and deposits earn no bonus. The warrant is based on the share earned, including the bonus.
-- WGContractSystem.Contacts handles trader requests and personal reservations. WGHollowStandingCondition checks restricted listings at display and purchase. The night window inherits its catalogue from `VendingMachineSyndieContraband` (UndergroundVend). Listings costing 25 TC or more cycle in three groups every half hour, with two groups available at once. On map init, only this machine's listings gain standing requirements of 250, 750, 1750 and 3500 at base prices of 15, 25, 40 and 70 TC.
+- WGContractSystem.Contacts handles trader requests and personal reservations. WGHollowStandingCondition checks restricted listings at display and purchase. The night window inherits its catalogue from `VendingMachineSyndieContraband` (UndergroundVend). Listings costing 25 TC or more cycle in three groups every half hour, with two groups available at once. Examining the window up close says how many are out and when they come back (`WGHollowVendorSystem`). On map init, only this machine's listings gain standing requirements of 250, 750, 1750 and 3500 at base prices of 15, 25, 40 and 70 TC.
 - WGContractSystem.Opportunities checks handoffs to players at staffed ports and tracks individual crates on NPC runs. Under the counter and Second-hand goods use manifest parcels so players can source goods through trade or other RP. Under the counter and Private order require the full original doses in the pens and bricks. The contract system checks them again at delivery.
 
 WGContractSystem.Evidence checks witnesses and recorded ship hits. The lead's own crew are never witnesses. A quiet recovery, courier run or download against a named client incurs 25% less heat. Witnesses add 125,000, as do tier-five hits. Destroying a targeted freighter with combat credit adds 400,000. Identified work costs 25 standing per tier with the affected client. A crew member who is away keeps account heat even when there is no body for a warrant.
@@ -65,6 +65,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 - [`Content.Server/_WG/Underground/WGBlackwireComponents.cs`](WGBlackwireComponents.cs)
 - [`Content.Server/_WG/Underground/WGHollowComponents.cs`](WGHollowComponents.cs)
 - [`Content.Server/_WG/Underground/WGHollowStandingCondition.cs`](WGHollowStandingCondition.cs)
+- [`Content.Server/_WG/Underground/WGHollowVendorSystem.cs`](WGHollowVendorSystem.cs)
 
 ### Integration tests
 
@@ -75,6 +76,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/HollowCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/HollowCrewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/HollowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/HollowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Underground/HollowVendorExamineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/HollowVendorExamineTest.cs)
 
 ### Prototypes
 

@@ -417,6 +417,15 @@
     blip:
       radarColor: CornflowerBlue
       scale: 0.5
+  # WOLFGATE(SuitSensors) START: sensors the cyborg can switch on for the crew monitor, off at first
+  - type: SuitSensor
+    wgBuiltIn: true
+    randomMode: false
+  # No frequencies here: a transponder (BaseBorgTransponder) sets its own on this component.
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    savableAddress: false
+  # WOLFGATE END
   - type: Magboots
   - type: AccessGrantable
   - type: MovementAlwaysTouching

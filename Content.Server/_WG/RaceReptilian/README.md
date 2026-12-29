@@ -18,6 +18,7 @@ prototype `WGReptilianBody`, which `BaseMobReptilian` inherits.
   One use every 30 minutes. Refused in cuffs, while stunned, without a tail marking or when the tail is a naga's lower body.
   The tail stays in the marking set and only its layers are hidden (`WGTailGoneComponent`), so the character is never
   changed. `WGDroppedTail` stays on the floor in the tail's colour (`WGSkinTintComponent`) and twitches for 2 minutes.
+  It can be eaten, and holds the same as a piece of raw lizard meat.
 - **Shed skin** (`WGShedSkinSystem`): an hour after arriving or last shedding, the skin goes dull and 20 seconds of keeping still
   takes it off whole, with what was on it (`WGCoatingSystem.WashBody`). The new skin loses heat 25% faster for 5 minutes.
   `WGShedSkin` is a keepsake in the lizard's colour: it hangs on a wall (`WGHungSkinSystem`) or makes one leather on a

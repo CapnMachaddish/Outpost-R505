@@ -233,6 +233,9 @@ wg-intimacy-intensity-Normal = Normal
 wg-intimacy-intensity-Gentle = Gentle
 wg-intimacy-intensity-Strong = Strong
 wg-intimacy-boundary-hint = Allow incoming actions by category. Changes are saved on this device. Internal also controls pregnancy attempts. Intimate controls external deposits.
+wg-intimacy-blocked-heading = Blocked This Round
+wg-intimacy-unblock = Unblock
+wg-intimacy-unblock-hint = You and this player can start private interactions with each other again.
 wg-intimacy-no-care = You have no personal effects to manage.
 wg-intimacy-solo-care = Open Personal interactions on yourself to manage pregnancy or eggs.
 

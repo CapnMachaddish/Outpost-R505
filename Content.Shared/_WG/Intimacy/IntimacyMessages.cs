@@ -374,7 +374,7 @@ public sealed partial class IntimacyActionPrototype : IPrototype
 public readonly record struct InteractionFinish(IntimacyCommand Command,
     ConceptionRoute Route = ConceptionRoute.None, NetEntity Vessel = default);
 
-/// <summary>Stop, Settle, End and Block can also use an earlier revision from the same session.</summary>
+/// <summary>Stop, Settle, End, Block and Unblock can also use an earlier revision from the same session.</summary>
 [Serializable, NetSerializable]
 public enum IntimacyCommand : byte
 {
@@ -383,7 +383,7 @@ public enum IntimacyCommand : byte
     Climax, SelfFace, FinishOnFloor, FillVessel, FinishExternal, FinishFace, FinishInternal, FinishConceive, FinishEggs,
     SetFinish, HoldBack, ToggleKnot, AttachedTouch, AttachedRest,
     Wipe, ReleaseFluid, ClearPregnancy, Lock, Unlock, UnlockPartner, SafetyRelease,
-    StartSide, StopSide, Order,
+    StartSide, StopSide, Order, Unblock,
 }
 
 /// <summary>Which participant draws in front on both clients, relative to the viewer.</summary>
@@ -423,7 +423,8 @@ public sealed class IntimacyRequest(int revision, IntimacyCommand command, strin
     GenitalSlotFlags partnerFocus = GenitalSlotFlags.None, NetEntity vessel = default,
     PairPose stance = PairPose.Free, bool embrace = false,
     PartnerHold hold = PartnerHold.None, InteractionLayer layer = InteractionLayer.Automatic,
-    InteractionFinish finish = default, bool once = false, TranceOrder order = TranceOrder.None) : EntityEventArgs
+    InteractionFinish finish = default, bool once = false, TranceOrder order = TranceOrder.None,
+    int block = 0) : EntityEventArgs
 {
     public readonly int Revision = revision;
     public readonly IntimacyCommand Command = command;
@@ -442,6 +443,9 @@ public sealed class IntimacyRequest(int revision, IntimacyCommand command, strin
     public readonly InteractionFinish Finish = finish;
     public readonly bool Once = once;
     public readonly TranceOrder Order = order;
+
+    /// <summary>The <see cref="BlockedPlayer.Id"/> to unblock.</summary>
+    public readonly int Block = block;
 }
 
 /// <summary>Phases of a private session as seen by one participant.</summary>
@@ -494,6 +498,9 @@ public sealed class IntimacyView : EntityEventArgs
     /// <summary>The running action ends with its next beat, so the panel keeps the list of actions open.</summary>
     public bool Single;
     public IntimacyGroup[] Blocked = Array.Empty<IntimacyGroup>();
+
+    /// <summary>Players this one blocked for the round.</summary>
+    public BlockedPlayer[] RoundBlocks = Array.Empty<BlockedPlayer>();
     public bool CanClimax;
     public float ClimaxIn;
     /// <summary>Climax outcomes are available for this action, before or at full pleasure.</summary>
@@ -579,6 +586,10 @@ public sealed class IntimacyView : EntityEventArgs
     /// <summary>Why someone with an ovipositor can't lay eggs now. A reason that lies with the partner is never named.</summary>
     public string? LayProblem;
 }
+
+/// <summary>A round block, with the character name from when it was set.</summary>
+[Serializable, NetSerializable]
+public readonly record struct BlockedPlayer(int Id, string Name);
 
 /// <summary>One open, reachable refillable item.</summary>
 [Serializable, NetSerializable]

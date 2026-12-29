@@ -18,6 +18,9 @@ carry no markers; check them on an upstream merge:
 - If an item or its contents fail to serialize, the deposit stops before the box moves or the database changes.
   The console names the affected item so the player can remove it and retry.
 - `SafetyDepositConsoleWindow.xaml.cs`: the unnamed box label uses `safety-deposit-console-box-unnamed`.
+- `SafetyDepositBoxSystem.Rename.cs` and `SafetyDepositConsoleWindow.Rename.cs` are Wolfgate's own: the pen in a stored box's
+  row renames it, 50 characters at most, and an empty name brings the default one back. It writes the same nickname a hand
+  label leaves on deposit, so the box comes out with that label. A box that is out can't be renamed at the console.
 - The locale moved from `Resources/Locale/en-US/_WG/` into `Resources/Locale/en-US/_WG/SafetyDepositBox/`, and the
   prototype, the `SafetyDepositBox` tag and the textures moved from the `_WG` roots into `SafetyDepositBox` module
   folders.
@@ -98,6 +101,7 @@ carry no markers; check them on an upstream merge:
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Layout.cs`](SafetyDepositBoxSystem.Layout.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Loading.cs`](SafetyDepositBoxSystem.Loading.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Refused.cs`](SafetyDepositBoxSystem.Refused.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Rename.cs`](SafetyDepositBoxSystem.Rename.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Timers.cs`](SafetyDepositBoxSystem.Timers.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositSlotComponent.cs`](SafetyDepositSlotComponent.cs)
 
@@ -117,6 +121,7 @@ carry no markers; check them on an upstream merge:
 ### Client
 
 - [`Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleBoundUserInterface.cs`](../../../Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleBoundUserInterface.cs)
+- [`Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.Rename.cs`](../../../Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.Rename.cs)
 - [`Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.xaml`](../../../Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.xaml)
 - [`Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.xaml.cs`](../../../Content.Client/_WG/SafetyDepositBox/SafetyDepositConsoleWindow.xaml.cs)
 - [`Content.Client/_WG/SafetyDepositBox/SafetyDepositPurchaseConfirmWindow.xaml`](../../../Content.Client/_WG/SafetyDepositBox/SafetyDepositPurchaseConfirmWindow.xaml)
@@ -132,6 +137,8 @@ carry no markers; check them on an upstream merge:
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Cyborgs.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Modules.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Rename.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositBoxWithdrawTest.Rename.cs)
+- [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositRenameWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositRenameWindowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/SafetyDepositBox/SafetyDepositStateTest.cs)
 
 ### Prototypes
@@ -166,5 +173,6 @@ carry no markers; check them on an upstream merge:
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): the Godfather's exclusive sidearm can't be banked
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): was Ginormous; a hardsuit fits a medium or large deposit box
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the default 4x4 Huge shape, so the suit fits a deposit box like the rest
+- [`Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.md`](../../../Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.md): how to name a box
 
 <!-- WOLFGATE-GENERATED END -->

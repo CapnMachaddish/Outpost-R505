@@ -82,6 +82,7 @@ public sealed partial class IntimacySystem
                 }
             }
             _reproduction.Describe(who.Body, view);
+            view.RoundBlocks = BlockedBy(who.Player);
             view.Orders = Orders(s, who);
             view.Denied = Denied(s, who);
             if (!s.Solo)

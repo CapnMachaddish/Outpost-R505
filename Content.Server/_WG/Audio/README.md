@@ -30,7 +30,8 @@ the `WolfgateMusicPause` partials. `WGAudioBudgetSystem` caps how many network s
 burst of hundreds of clips (a large crash) can't exhaust audio sources. On the server, break, landing and impact
 sounds are each held to a handful a second (`WGSoundBudget`), counted per grid, or per map for things on no grid, so
 a crash on one ship never mutes another. `WGGaspSoundSystem` swaps the realistic gasps for the classic ones, or silences
-them, by the player's audio option (`GaspCVars`). `WGLoopDopplerSystem` takes Doppler off looping sounds on the client, which
+them, by the player's audio option (`GaspCVars`). `WGGeigerVolumeSystem` turns Geiger counter clicks down by the
+player's Geiger Counter Volume (`GeigerCVars`), down to silence; the counter's readout stays. `WGLoopDopplerSystem` takes Doppler off looping sounds on the client, which
 works around an OpenAL Soft 1.24.3 crash (a pitched-up loop overruns the mix buffer). `WGDetachedAudioSystem` mutes positional sounds left in
 nullspace, such as a loop on something out of view, which the lobby's listener would otherwise hear. The admin panel and the play command are in Administration; settings are in
 `InternetSoundCVars`.
@@ -100,6 +101,7 @@ the main thread waits only while the samples (10 to 50 MB) are copied to OpenAL.
 - [`Content.Client/_WG/Audio/WGAudioPreloadSystem.cs`](../../../Content.Client/_WG/Audio/WGAudioPreloadSystem.cs)
 - [`Content.Client/_WG/Audio/WGDetachedAudioSystem.cs`](../../../Content.Client/_WG/Audio/WGDetachedAudioSystem.cs)
 - [`Content.Client/_WG/Audio/WGGaspSoundSystem.cs`](../../../Content.Client/_WG/Audio/WGGaspSoundSystem.cs)
+- [`Content.Client/_WG/Audio/WGGeigerVolumeSystem.cs`](../../../Content.Client/_WG/Audio/WGGeigerVolumeSystem.cs)
 - [`Content.Client/_WG/Audio/WGLoopDopplerSystem.cs`](../../../Content.Client/_WG/Audio/WGLoopDopplerSystem.cs)
 - [`Content.Client/_WG/Audio/WGToggleLoopStopSystem.cs`](../../../Content.Client/_WG/Audio/WGToggleLoopStopSystem.cs)
 

@@ -58,3 +58,5 @@ wg-hollow-regular = "Ask me about private work before you go." Standing with Roo
 wg-hollow-reliable = "I've got a travelling case set aside if you want one." Standing with Rook is { $points }.
 wg-hollow-connected = "Have a look at the new stock in the night window." Standing with Rook is { $points }.
 wg-hollow-store = The Filthy Grail
+wg-hollow-restock-one = { $item } is out of stock. It comes back in { $time }.
+wg-hollow-restock = { $count } items are out of stock. They come back in { $time }.

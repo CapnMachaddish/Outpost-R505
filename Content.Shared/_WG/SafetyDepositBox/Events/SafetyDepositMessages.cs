@@ -52,3 +52,22 @@ public sealed class SafetyDepositReclaimMessage : BoundUserInterfaceMessage
         BoxId = boxId;
     }
 }
+
+/// <summary>
+/// Message to give a stored box a name of the owner's own, or none.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class SafetyDepositRenameMessage : BoundUserInterfaceMessage
+{
+    /// <summary>The most characters a name can have, as many as a hand labeler writes.</summary>
+    public const int MaxLength = 50;
+
+    public Guid BoxId;
+    public string Name;
+
+    public SafetyDepositRenameMessage(Guid boxId, string name)
+    {
+        BoxId = boxId;
+        Name = name;
+    }
+}

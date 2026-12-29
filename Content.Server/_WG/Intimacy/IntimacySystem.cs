@@ -61,7 +61,10 @@ public sealed partial class IntimacySystem : EntitySystem
     private readonly Dictionary<EntityUid, Session> _sessions = new();
     private readonly Dictionary<NetUserId, TimeSpan> _openAfter = new();
     private readonly Dictionary<(NetUserId From, NetUserId To), TimeSpan> _contactAfter = new();
-    private readonly HashSet<(NetUserId From, NetUserId To)> _blocked = new();
+
+    /// <summary>Round blocks. The player in To set them, and only they can lift them.</summary>
+    private readonly Dictionary<(NetUserId From, NetUserId To), RoundBlock> _blocked = new();
+    private int _lastBlock;
     private readonly Dictionary<EntityUid, TimeSpan> _recoverUntil = new();
     private int _revision;
     private TimeSpan _nextCheck;
@@ -175,7 +178,7 @@ public sealed partial class IntimacySystem : EntitySystem
     private bool MayContact(ICommonSession from, ICommonSession to)
     {
         var pair = (from.UserId, to.UserId);
-        return !_blocked.Contains(pair) && !_blocked.Contains((to.UserId, from.UserId))
+        return !_blocked.ContainsKey(pair) && !_blocked.ContainsKey((to.UserId, from.UserId))
             && _time.CurTime >= _contactAfter.GetValueOrDefault(pair);
     }
 

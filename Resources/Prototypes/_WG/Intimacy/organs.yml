@@ -244,7 +244,7 @@
   components:
   - type: EntityTargetAction
     useDelay: 10
-    range: 2
+    range: 3
     canTargetSelf: false
     itemIconStyle: NoItem
     whitelist:

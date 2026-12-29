@@ -13,7 +13,7 @@ Closing the panel prevents the other player reopening it for two minutes. Wrap u
 pose and lets either player start another at once. Stop also releases poses and gives the player who stopped two
 minutes to restart first. The other player sees the remaining wait. The interaction verb is disabled while you
 are in a session and hidden on someone who is. A round block follows the accounts across
-body changes and reconnects. Block for the round asks for a second press. End session leaves at once. Admin logs under `WGAnatomy` record paired starts, stops, blocks and ends
+body changes and reconnects. Block for the round asks for a second press. The player who set a block can lift it on the Boundaries page, also from Personal interactions. End session leaves at once. Admin logs under `WGAnatomy` record paired starts, stops, blocks, unblocks and ends
 with player names. They omit action, destination and character settings. Active actions return to the
 catalogue after three minutes. Pausing stops that clock. A pause ends the action after ten minutes.
 An idle panel has no time limit. It closes when either player leaves, moves out of reach or can no longer take part.
@@ -207,7 +207,7 @@ anyone in combat mode or unconscious, and every refusal about the target reads t
 
 ### Hypnotic eyes
 
-An organ from the character studio (`HypnosisSystem`). Its owner holds the gaze of someone within two tiles for four
+An organ from the character studio (`HypnosisSystem`). Its owner holds the gaze of someone within three tiles for four
 seconds. It only works on adults who opted in to Private interactions and Hypnosis, and every refusal reads the same, so it
 tells nobody what a player opted in to.
 
@@ -221,7 +221,7 @@ roots them for 30 seconds, and beg at any depth, don't come from the second dept
 come. All of them end when the entranced player snaps out.
 
 Clicking the alert ends it at once and keeps the same eyes off them for two minutes. Using the gaze on them again lets them
-go. Any damage, combat mode, sleep, dark eyewear, a round block, a withdrawn opt-in or 20 seconds more than seven tiles away
+go. Any damage, combat mode, sleep, dark eyewear, a round block, a withdrawn opt-in or a minute more than ten tiles away
 or out of sight ends it too. Admin logs under `WGAnatomy` record each trance and suggestion.
 
 ### Aphrodisiac drinks
