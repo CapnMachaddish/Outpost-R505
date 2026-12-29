@@ -39,6 +39,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
     private void UpdateSprite(EntityUid uid, HumanoidAppearanceComponent component, SpriteComponent sprite) // WOLFGATE(Genitals): entity id for the anatomy hooks
     {
+        ReserveWingsLayer(uid, sprite); // WOLFGATE(Species): wings picked with Mismatched Parts have a layer to draw on
         UpdateLayers(component, sprite);
         ApplyMarkingSet(uid, component, sprite); // WOLFGATE(Genitals)
 

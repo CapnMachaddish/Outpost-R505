@@ -8,6 +8,7 @@
   - type: HumanoidAppearance
     species: Reptilian
     hideLayersOnEquip:
+    - Hair # WOLFGATE(Species): helmets cover the hair
     - Snout
 #    - HeadTop # WWDP - Because visible horns its cool
     - HeadSide
@@ -192,6 +193,7 @@
   - type: HumanoidAppearance
     species: Reptilian
     hideLayersOnEquip: # WWDP
+    - Hair # WOLFGATE(Species): helmets cover the hair
     - Snout
 #    - HeadTop # WWDP - Because visible horns its cool
     - HeadSide
