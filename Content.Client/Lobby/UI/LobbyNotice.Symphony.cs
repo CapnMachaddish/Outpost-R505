@@ -40,6 +40,27 @@ public sealed class SymphonyLobbyNotice : PanelContainer
     private readonly StyleBoxFlat _box;
     private SymphonyLobbyNoticeSystem? _system;
 
+    // WOLFGATE(TitleScreen) START: the panel's title screen fields restyle the card's text and can hide the card
+    private bool _shown = true;
+
+    /// <summary>The card's heading.</summary>
+    public Label Heading => _title;
+
+    /// <summary>The card's text.</summary>
+    public RichTextLabel Body => _body;
+
+    /// <summary>False keeps the card hidden even while there is a notice.</summary>
+    public bool Shown
+    {
+        get => _shown;
+        set
+        {
+            _shown = value;
+            Visible = value && _system?.Current != null;
+        }
+    }
+    // WOLFGATE END
+
     public SymphonyLobbyNotice()
     {
         Visible = false;
@@ -103,6 +124,6 @@ public sealed class SymphonyLobbyNotice : PanelContainer
         body.AddMarkupPermissive(notice.Body ?? "");
         _body.SetMessage(body);
         _body.Visible = !string.IsNullOrWhiteSpace(notice.Body);
-        Visible = true;
+        Visible = _shown; // WOLFGATE(TitleScreen): a card the panel hid stays hidden
     }
 }

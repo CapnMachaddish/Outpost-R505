@@ -39,10 +39,16 @@ public sealed partial class WGTitleScreenSystem : EntitySystem
     /// <summary>Raised when the panel clicks a letter for everyone.</summary>
     public event Action<WGLetterReaction, int>? LetterPressed;
 
+    /// <summary>What the panel set for the title screen's text fields, as the server last said.</summary>
+    public WGTitleFieldSettings FieldSettings { get; private set; } = new();
+
+    /// <summary>Raised when the fields' values arrive.</summary>
+    public event Action? FieldsChanged;
+
     /// <summary>What the title was last built from, so it is only rebuilt when that changes.</summary>
     private (WGServerStatusEvent? Status, bool Started, long Minutes)? _shownFor;
 
-    /// <summary>Listens for the status, test merges, neon and letter settings the server sends.</summary>
+    /// <summary>Listens for the status, test merges, neon, letter and field settings the server sends.</summary>
     public override void Initialize()
     {
         base.Initialize();
@@ -53,6 +59,14 @@ public sealed partial class WGTitleScreenSystem : EntitySystem
         SubscribeNetworkEvent<WGLetterSettingsEvent>(ev => SetLetterSettings(ev.Settings));
         SubscribeNetworkEvent<WGLetterTriggerEvent>(ev => LetterTriggered?.Invoke(ev.Reaction));
         SubscribeNetworkEvent<WGLetterPressEvent>(ev => LetterPressed?.Invoke(ev.Reaction, ev.Letter));
+        SubscribeNetworkEvent<WGTitleFieldsEvent>(ev => SetFieldSettings(ev.Settings));
+    }
+
+    /// <summary>Takes the fields' values and tells the lobby.</summary>
+    public void SetFieldSettings(WGTitleFieldSettings settings)
+    {
+        FieldSettings = settings;
+        FieldsChanged?.Invoke();
     }
 
     /// <summary>Takes the letters' settings and tells the title.</summary>
