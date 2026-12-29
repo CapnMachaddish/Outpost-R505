@@ -186,6 +186,9 @@ public abstract partial class SharedStationAiSystem : EntitySystem
             return;
         // WOLFGATE END
 
+        if (WGStationRefuses(args.Actor.Owner, args.Target)) // WOLFGATE(AiStations): another side's station keeps no window open
+            return;
+
         // Similar to the inrange check but more optimised so server doesn't die.
         var targetXform = Transform(args.Target);
 
@@ -227,6 +230,14 @@ public abstract partial class SharedStationAiSystem : EntitySystem
         if (WGIsCoreAround(ent, args.Target))
         {
             args.InRange = true;
+            return;
+        }
+        // WOLFGATE END
+
+        // WOLFGATE(AiStations) START: another side's station keeps its machines out of the AI's reach
+        if (WGStationRefuses(args.User, args.Target))
+        {
+            args.InRange = false;
             return;
         }
         // WOLFGATE END

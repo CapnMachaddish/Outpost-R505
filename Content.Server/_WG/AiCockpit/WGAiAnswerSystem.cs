@@ -45,6 +45,10 @@ public sealed partial class WGAiAnswerSystem : SharedWGAiAnswerSystem
         if (StationAi.WGTryGetCore(ai, out var core) && StationAi.WGLooksFromCore(ai))
             return StationAi.WGIsLoose(core.Owner) ? WGAiRefusal.CoreLoose : WGAiRefusal.NoPower;
 
+        // Another side's station has a line of its own (AiStations), and no camera or grid is the reason.
+        if (StationAi.WGStationRefuses(ai, target))
+            return null;
+
         // A door beside a watched crewmate opens its menu on another ship too. An answer mustn't tell of what no camera shows.
         if (!StationAi.WGDoorInReach(ai, target))
             return _sight.ShowsPlace(ai, target) ? WGAiRefusal.OtherShip : null;

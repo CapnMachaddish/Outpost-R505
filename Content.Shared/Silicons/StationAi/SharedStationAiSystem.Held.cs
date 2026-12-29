@@ -127,6 +127,9 @@ public abstract partial class SharedStationAiSystem
             return;
         }
 
+        if (WGRefuseStation(ev.Actor, target.Value)) // WOLFGATE(AiStations): another side's station
+            return;
+
         // WOLFGATE(Cyborgs) START: another ship's door gives an AI emergency access alone, and slowly; every change is logged
         if (!WGDoorActionNow(ev.Actor, target.Value, ev.Event))
             return;
@@ -146,6 +149,9 @@ public abstract partial class SharedStationAiSystem
     private void OnMessageAttempt(ref BoundUserInterfaceMessageAttempt ev) // WOLFGATE(EngineCompat): engine v292 made the event by-ref
     {
         if (ev.Actor == ev.Target)
+            return;
+
+        if (WGStationStopsMessage(ref ev)) // WOLFGATE(AiStations): the AI, or its cyborg, on another side's station
             return;
 
         if (TryComp(ev.Actor, out StationAiHeldComponent? aiComp) &&
@@ -190,6 +196,14 @@ public abstract partial class SharedStationAiSystem
             return;
         }
 
+        // WOLFGATE(AiStations) START: another side's station doesn't answer to this AI
+        if (args.Target is { } machine && WGRefuseStation(ent.Owner, machine))
+        {
+            args.Cancelled = true;
+            return;
+        }
+        // WOLFGATE END
+
         // Validate the AI core can interact.
         if (!ValidateAi((ent.Owner, ent.Comp)))
         {
@@ -220,6 +234,9 @@ public abstract partial class SharedStationAiSystem
         if (!WGDoorInReach(user, target))
             return;
         // WOLFGATE END
+
+        if (WGStationRefuses(user, target)) // WOLFGATE(AiStations): no door menu on another side's station
+            return;
 
         var isOpen = _uiSystem.IsUiOpen(target, AiUi.Key, user);
 
