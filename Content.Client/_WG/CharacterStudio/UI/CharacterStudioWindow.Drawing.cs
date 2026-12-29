@@ -1054,7 +1054,8 @@ public sealed partial class CharacterStudioWindow
         _dollsOf = now;
         if (now.Species == before.Species && now.Sex == before.Sex && now.LegStance == before.LegStance
             && now.Appearance.MemberwiseEquals(before.Appearance) && now.Genitals.MemberwiseEquals(before.Genitals)
-            && now.MarkingGlow.SequenceEqual(before.MarkingGlow) && now.Augments.SequenceEqual(before.Augments))
+            && now.MarkingGlow.SequenceEqual(before.MarkingGlow) && now.Augments.SequenceEqual(before.Augments)
+            && now.AugmentTraitStyles.SequenceEqual(before.AugmentTraitStyles))
             return;
 
         FillOwnColours();

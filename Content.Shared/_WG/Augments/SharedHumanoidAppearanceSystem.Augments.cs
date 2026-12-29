@@ -57,6 +57,16 @@ public abstract partial class SharedHumanoidAppearanceSystem
         }
 
         var digitigrade = WGAugmentRules.Digitigrade(profile, _proto);
+        // On a body the trait's own limbs are drawn once it has fitted them.
+        if (!keepUnpicked)
+        {
+            foreach (var slot in WGAugmentRules.ClaimedSlots(profile.TraitPreferences, _proto).Keys)
+            {
+                if (_proto.TryIndex(WGAugmentRules.TraitStyle(profile, slot), out var traitStyle))
+                    WgDrawTraitLimb(humanoid, slot, traitStyle, digitigrade);
+            }
+        }
+
         // In slot order, so a hand's style draws over the one its arm put on that hand.
         foreach (var (place, choice) in augments)
         {
@@ -88,6 +98,21 @@ public abstract partial class SharedHumanoidAppearanceSystem
         }
 
         Dirty(uid, humanoid);
+    }
+
+    /// <summary>Draws a trait's limb in a style, fitted to the body's own limb shape. The caller dirties the component.</summary>
+    public void WgDrawTraitLimb(HumanoidAppearanceComponent humanoid, WGAugmentSlot slot, WGAugmentStylePrototype style, bool digitigrade)
+    {
+        foreach (var layer in WGAugmentRules.Layers(slot))
+        {
+            if (WGAugmentRules.Look(style, layer, digitigrade, humanoid, _proto) is not { } look)
+                continue;
+
+            // White, so a layer drawn before in skin tint doesn't keep it.
+            var info = look with { Color = look.Color ?? Color.White };
+            humanoid.CustomBaseLayers[layer] = info;
+            humanoid.AugmentLayers[layer] = info;
+        }
     }
 
     /// <summary>

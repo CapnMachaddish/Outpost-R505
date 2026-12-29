@@ -84,9 +84,13 @@ public sealed partial class WGGestaltSystem : EntitySystem
             return;
 
         ent.Comp.Body = args.Body;
+        if (!TryComp<WGGestaltComponent>(args.Body, out var gestalt))
+            return;
+
+        _body.Colour(ent, args.Body);
 
         // Only the head nymph is given the mind. A body nobody was in leaves nobody to come back.
-        if (!TryComp<WGGestaltComponent>(args.Body, out var gestalt) || !IsWhole(args.Body)
+        if (!IsWhole(args.Body)
             || !_mind.TryGetMind(ent, out var mindId, out _))
             return;
 

@@ -12,45 +12,37 @@ public sealed partial class WGAugmentSystem
 {
     [Dependency] private SharedHumanoidAppearanceSystem _humanoid = default!;
 
-    /// <summary>The style limbs fitted by a trait (Prybar Prosthetics, Bionic Legs) are drawn in: the bishop chassis they always had.</summary>
-    public static readonly ProtoId<WGAugmentStylePrototype> TraitLimbStyle = "WGAugmentStyleEEBishop";
-
     /// <summary>
-    /// Draws the limbs a trait fitted in <see cref="TraitLimbStyle"/>, fitted to the body's own limb shape, so an
+    /// Draws the limbs a trait fitted in <see cref="WGAugmentRules.TraitLimbStyle"/>, fitted to the body's own limb shape, so an
     /// Avali's prosthetic arm keeps the Avali outline instead of the human one.
     /// </summary>
     public void StyleTraitLimbs(EntityUid body, params WGAugmentSlot[] slots)
     {
-        if (!TryComp<BodyComponent>(body, out var bodyComp)
-            || !TryComp<HumanoidAppearanceComponent>(body, out var humanoid)
-            || !_proto.TryIndex(TraitLimbStyle, out var style))
+        if (!TryComp<BodyComponent>(body, out var bodyComp) || !TryComp<HumanoidAppearanceComponent>(body, out var humanoid))
             return;
 
+        EnsureComp<WGTraitLimbsComponent>(body).Slots.UnionWith(slots);
+        foreach (var slot in slots)
+        {
+            StyleTraitLimb((body, bodyComp, humanoid), slot, WGAugmentRules.TraitLimbStyle);
+        }
+
+        Dirty(body, humanoid);
+    }
+
+    /// <summary>Draws one of a trait's limbs in a style, on the body and on the part. The caller dirties the appearance.</summary>
+    private void StyleTraitLimb(Entity<BodyComponent, HumanoidAppearanceComponent> body, WGAugmentSlot slot, ProtoId<WGAugmentStylePrototype> styleId)
+    {
+        if (!_proto.TryIndex(styleId, out var style) || FindLimb((body, body.Comp1), slot) is not { } limb)
+            return;
+
+        var humanoid = body.Comp2;
         var digitigrade = humanoid.LegStyle is { } legStyle
                           && _proto.TryIndex(legStyle, out var legProto)
                           && legProto.Stance == LegStance.Digitigrade;
 
-        foreach (var slot in slots)
-        {
-            if (FindLimb((body, bodyComp), slot) is not { } limb)
-                continue;
-
-            foreach (var layer in WGAugmentRules.Layers(slot))
-            {
-                var under = WGAugmentRules.Underlying(humanoid, layer, _proto);
-                if (WGAugmentRules.Sprite(style, layer, digitigrade, under, _proto) is not { } sprite)
-                    continue;
-
-                // White, so a layer drawn before in skin tint doesn't keep it.
-                var info = new CustomBaseLayerInfo(sprite, Color.White);
-                humanoid.CustomBaseLayers[layer] = info;
-                humanoid.AugmentLayers[layer] = info;
-            }
-
-            StyleLimb(body, limb.Id, style, digitigrade);
-        }
-
-        Dirty(body, humanoid);
+        _humanoid.WgDrawTraitLimb(humanoid, slot, style, digitigrade);
+        StyleLimb(body, limb.Id, style, digitigrade);
     }
 
     /// <summary>
@@ -74,8 +66,9 @@ public sealed partial class WGAugmentSystem
     }
 
     /// <summary>
-    /// Puts the profile's augments back after its traits ran. A trait that fits its own limbs deletes the old ones with
-    /// the hands, feet and implants on them; installing again only adds what is missing.
+    /// Draws a trait's limbs in the styles picked for them, then puts the profile's augments back after its traits ran.
+    /// A trait that fits its own limbs deletes the old ones with the hands, feet and implants on them; installing again
+    /// only adds what is missing.
     /// </summary>
     internal void ReapplyOverTraits(EntityUid body, HumanoidCharacterProfile profile)
     {
@@ -83,6 +76,16 @@ public sealed partial class WGAugmentSystem
             || !TryComp<HumanoidAppearanceComponent>(body, out var humanoid)
             || !TryComp<BodyComponent>(body, out var bodyComp))
             return;
+
+        // Before the augments, so a hand picked for a trait's arm keeps its own look. A custom body's art is its own.
+        if (profile.BodyRig == null && TryComp<WGTraitLimbsComponent>(body, out var fitted))
+        {
+            foreach (var slot in fitted.Slots)
+            {
+                if (profile.AugmentTraitStyles.TryGetValue(slot, out var style))
+                    StyleTraitLimb((body, bodyComp, humanoid), slot, style);
+            }
+        }
 
         Apply((body, bodyComp), profile);
         _humanoid.ApplyAugmentVisuals(body, profile, humanoid, keepUnpicked: true);

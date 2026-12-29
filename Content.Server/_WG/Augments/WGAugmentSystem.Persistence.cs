@@ -491,9 +491,9 @@ public sealed partial class WGAugmentSystem
                     continue;
 
                 var style = Picked(spawned, place, augment)?.Style ?? Picked(picked, place, augment)?.Style;
-                if (style == null && augment.Styled && _proto.TryIndex(TraitLimbStyle, out var traitStyle)
+                if (style == null && augment.Styled && _proto.TryIndex(WGAugmentRules.TraitLimbStyle, out var traitStyle)
                     && WGAugmentRules.StyleFits(traitStyle, place.Slot))
-                    style = TraitLimbStyle;
+                    style = WGAugmentRules.TraitLimbStyle;
                 found[place] = new WGAugmentChoice(augment.ID, style);
             }
         }

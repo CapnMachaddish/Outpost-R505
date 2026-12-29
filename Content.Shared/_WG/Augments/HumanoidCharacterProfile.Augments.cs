@@ -31,6 +31,16 @@ public sealed partial class HumanoidCharacterProfile
     [DataField]
     public List<ProtoId<WGAugmentPrototype>> AugmentSales { get; set; } = new();
 
+    /// <summary>The styles picked for the limbs a trait puts in; a slot left out is drawn in <see cref="WGAugmentRules.TraitLimbStyle"/>.</summary>
+    [DataField]
+    public Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> AugmentTraitStyles { get; set; } = new();
+
+    /// <summary>Copy of this profile with the given styles for its traits' limbs.</summary>
+    public HumanoidCharacterProfile WithAugmentTraitStyles(IReadOnlyDictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> styles)
+    {
+        return new(this) { AugmentTraitStyles = new(styles) };
+    }
+
     /// <summary>Copy of this profile with those of its owned copies up for sale that it doesn't pick.</summary>
     public HumanoidCharacterProfile WithAugmentSales(IEnumerable<ProtoId<WGAugmentPrototype>> sales)
     {
@@ -72,6 +82,7 @@ public sealed partial class HumanoidCharacterProfile
         {
             Augments = new(other.Augments),
             AugmentImplants = new(other.AugmentImplants),
+            AugmentTraitStyles = new(other.AugmentTraitStyles),
             AugmentUnlocks = new(other.AugmentUnlocks),
             AugmentFound = new(other.AugmentFound),
             AugmentSales = new(),
@@ -102,6 +113,8 @@ public sealed partial class HumanoidCharacterProfile
                && Augments.Count == other.Augments.Count
                && Augments.All(a => other.Augments.TryGetValue(a.Key, out var o) && o == a.Value)
                && AugmentImplants.SetEquals(other.AugmentImplants)
+               && AugmentTraitStyles.Count == other.AugmentTraitStyles.Count
+               && AugmentTraitStyles.All(s => other.AugmentTraitStyles.TryGetValue(s.Key, out var o) && o == s.Value)
                && WGAugmentRules.SameCopies(AugmentUnlocks, other.AugmentUnlocks)
                && WGAugmentRules.SameCopies(AugmentFound, other.AugmentFound)
                && WGAugmentRules.SameCopies(AugmentSales, other.AugmentSales);
@@ -115,6 +128,7 @@ public sealed partial class HumanoidCharacterProfile
         EnsureCyborgModulesValid(proto);
         Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype, BodyRig != null);
+        AugmentTraitStyles = WGAugmentRules.ValidateTraitStyles(AugmentTraitStyles, TraitPreferences, proto);
         AugmentUnlocks = (AugmentUnlocks ?? new()).Take(WGAugmentRules.MaxCopies).Where(u => proto.HasIndex(u)).ToList();
         AugmentFound = Among((AugmentFound ?? new()).Take(WGAugmentRules.MaxCopies), AugmentUnlocks);
         AugmentSales = Among((AugmentSales ?? new()).Take(WGAugmentRules.MaxCopies), WGAugmentRules.Unpicked(this));

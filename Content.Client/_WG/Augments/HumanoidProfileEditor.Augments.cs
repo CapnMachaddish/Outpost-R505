@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._WG.Augments;
 using Content.Shared.Preferences;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client.Lobby.UI;
 
@@ -18,6 +19,18 @@ public sealed partial class HumanoidProfileEditor
             // A styled augment picked without a style gets the first that fits. What the player took off is up for sale;
             // implants a new limb can't hold come off and stay owned.
             Profile = WGAugmentRules.Edit(Profile, augments, implants, _prototypeManager, _entManager.ComponentFactory);
+            SetDirty();
+            ShowAugments(Profile);
+            ReloadProfilePreview();
+        };
+
+        AugmentEditor.OnTraitStyleChanged += (slot, style) =>
+        {
+            if (Profile == null)
+                return;
+
+            var styles = new Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>(Profile.AugmentTraitStyles) { [slot] = style };
+            Profile = Profile.WithAugmentTraitStyles(styles);
             SetDirty();
             ShowAugments(Profile);
             ReloadProfilePreview();
@@ -82,7 +95,8 @@ public sealed partial class HumanoidProfileEditor
         var fitted = WGAugmentRules.Fit(Profile, _prototypeManager, _entManager.ComponentFactory);
         if (fitted.Augments.Count != Profile.Augments.Count
             || fitted.Augments.Any(v => !Profile.Augments.TryGetValue(v.Key, out var c) || c != v.Value)
-            || !fitted.AugmentImplants.SetEquals(Profile.AugmentImplants))
+            || !fitted.AugmentImplants.SetEquals(Profile.AugmentImplants)
+            || fitted.AugmentTraitStyles.Count != Profile.AugmentTraitStyles.Count)
         {
             Profile = fitted;
             ReloadProfilePreview();

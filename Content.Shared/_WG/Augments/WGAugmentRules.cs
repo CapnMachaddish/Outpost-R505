@@ -23,7 +23,11 @@ public static class WGAugmentRules
     private const char FieldSeparator = ':';
     private const string ImplantEntry = "Implant";
     private const string FoundEntry = "Found";
+    private const string TraitStyleEntry = "TraitStyle";
     private const string FoundSuffix = ":" + FoundEntry;
+
+    /// <summary>The style a trait's limbs (Prybar Prosthetics) are drawn in until the player picks another.</summary>
+    public static readonly ProtoId<WGAugmentStylePrototype> TraitLimbStyle = "WGAugmentStyleEEBishop";
 
     /// <summary>The most unlocked copies read from a profile a client sent, far more than it can pick.</summary>
     public const int MaxCopies = 1024;
@@ -507,6 +511,31 @@ public static class WGAugmentRules
         return claimed;
     }
 
+    /// <summary>The style a trait's limb in a slot is drawn in: the player's pick, else <see cref="TraitLimbStyle"/>.</summary>
+    public static ProtoId<WGAugmentStylePrototype> TraitStyle(HumanoidCharacterProfile profile, WGAugmentSlot slot)
+    {
+        return profile.AugmentTraitStyles.TryGetValue(slot, out var style) ? style : TraitLimbStyle;
+    }
+
+    /// <summary>Drops the styles picked for slots no trait claims, and those that don't fit their slot.</summary>
+    public static Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> ValidateTraitStyles(
+        IReadOnlyDictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>? styles,
+        IEnumerable<ProtoId<TraitPrototype>> traits,
+        IPrototypeManager proto)
+    {
+        var valid = new Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>();
+        if (styles == null || styles.Count == 0)
+            return valid;
+
+        foreach (var slot in ClaimedSlots(traits, proto).Keys)
+        {
+            if (styles.TryGetValue(slot, out var picked) && proto.TryIndex(picked, out var style) && StyleFits(style, slot))
+                valid[slot] = picked;
+        }
+
+        return valid;
+    }
+
     /// <summary>
     /// Drops choices the species or the biotype's body can't take, slots a trait claims, augments that don't belong to
     /// their slot, styles that don't fit and hands or feet under a missing limb, and gives a styled augment without a
@@ -644,7 +673,8 @@ public static class WGAugmentRules
         var custom = profile.BodyRig != null;
         var choices = Validate(profile.Species, profile.Augments, profile.TraitPreferences, proto, factory, profile.Biotype, custom);
         return profile.WithAugments(choices).WithAugmentImplants(ValidateImplants(profile.Species, choices,
-            profile.AugmentImplants, profile.TraitPreferences, proto, factory, profile.Biotype, custom));
+            profile.AugmentImplants, profile.TraitPreferences, proto, factory, profile.Biotype, custom))
+            .WithAugmentTraitStyles(ValidateTraitStyles(profile.AugmentTraitStyles, profile.TraitPreferences, proto));
     }
 
     /// <summary>
@@ -719,10 +749,12 @@ public static class WGAugmentRules
 
     /// <summary>
     /// Choices and implants as stored in the database: slot:augment[:style] and Implant:augment entries, the slot or
-    /// the implant followed by the number of its limb ("LeftArm#2") past the first.
+    /// the implant followed by the number of its limb ("LeftArm#2") past the first. The styles of trait limbs follow as
+    /// TraitStyle:slot:style.
     /// </summary>
     public static string ToStored(IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
-        IEnumerable<WGAugmentPick> implants)
+        IEnumerable<WGAugmentPick> implants,
+        IReadOnlyDictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>? traitStyles = null)
     {
         var builder = new StringBuilder();
         foreach (var (place, choice) in choices.OrderBy(c => c.Key))
@@ -741,10 +773,37 @@ public static class WGAugmentRules
             builder.Append(ImplantEntry).Append(FieldSeparator).Append(implant);
         }
 
+        if (traitStyles == null)
+            return builder.ToString();
+
+        foreach (var (slot, style) in traitStyles.OrderBy(s => s.Key))
+        {
+            if (builder.Length > 0)
+                builder.Append(EntrySeparator);
+            builder.Append(TraitStyleEntry).Append(FieldSeparator).Append(slot.ToString()).Append(FieldSeparator).Append(style.Id);
+        }
+
         return builder.ToString();
     }
 
-    /// <summary>Reads the choices of <see cref="ToStored(IReadOnlyDictionary{WGAugmentPlace, WGAugmentChoice}, IEnumerable{WGAugmentPick})"/> text. Entries it can't read are dropped.</summary>
+    /// <summary>Reads the styles of trait limbs from stored choices.</summary>
+    public static Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> TraitStylesFromStored(string? stored)
+    {
+        var styles = new Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>();
+        if (string.IsNullOrEmpty(stored))
+            return styles;
+
+        foreach (var entry in stored.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var fields = entry.Split(FieldSeparator);
+            if (fields.Length > 2 && fields[0] == TraitStyleEntry && Enum.TryParse<WGAugmentSlot>(fields[1], out var slot))
+                styles[slot] = fields[2];
+        }
+
+        return styles;
+    }
+
+    /// <summary>Reads the choices of <see cref="ToStored(IReadOnlyDictionary{WGAugmentPlace, WGAugmentChoice}, IEnumerable{WGAugmentPick}, IReadOnlyDictionary{WGAugmentSlot, ProtoId{WGAugmentStylePrototype}})"/> text. Entries it can't read are dropped.</summary>
     public static Dictionary<WGAugmentPlace, WGAugmentChoice> FromStored(string? stored)
     {
         var choices = new Dictionary<WGAugmentPlace, WGAugmentChoice>();

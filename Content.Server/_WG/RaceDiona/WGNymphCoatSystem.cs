@@ -80,6 +80,7 @@ public sealed partial class WGNymphCoatSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private WGDionaBodySystem _body = default!;
     [Dependency] private WGPlayerAskSystem _ask = default!;
     [Dependency] private WGThrownNymphSystem _thrown = default!;
 
@@ -389,6 +390,7 @@ public sealed partial class WGNymphCoatSystem : EntitySystem
         var comp = Comp<WGNymphCoatComponent>(body);
         comp.Coat = coat;
         comp.Mind = mindId;
+        _body.Colour(body, head);
         head.Comp.Agreed.Clear();
         head.Comp.AskedUntil = TimeSpan.Zero;
         ClimbIn((body, comp), head, WGCoatPlace.Head);
