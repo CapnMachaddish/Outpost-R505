@@ -18828,3 +18828,35 @@ Entries:
   id: 110190
   time: '2026-12-29T18:39:48.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1137
+- author: antanananat
+  changes:
+    - type: Fix
+      message: fixed the windoor on the TSF Fracture
+  id: 110191
+  time: '2026-12-29T20:29:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1551
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        You can lift your own round blocks from the Boundaries page of private
+        interactions.
+    - type: Tweak
+      message: >-
+        Hypnotic eyes reach 3 tiles, hold up to 10 tiles and last a minute out
+        of sight.
+    - type: Add
+      message: >-
+        Examining the Filthy Grail's night window says when its stock comes
+        back.
+    - type: Add
+      message: A volume slider for Geiger counter clicks.
+    - type: Add
+      message: Cyborgs can report vitals and coordinates to the crew monitor.
+    - type: Add
+      message: Stored safety deposit boxes can be renamed at the console.
+    - type: Add
+      message: Dropped Reptilian tails can be eaten.
+  id: 110192
+  time: '2026-12-29T20:29:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1527
