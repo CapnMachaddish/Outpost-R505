@@ -8,6 +8,11 @@ It answers to an AI whose company is of its faction, taken from the company on i
 that was mapped there, to one whose player holds one of those jobs that has a faction (or the Station AI job), and to
 admins. A station with no faction answers only to the last three.
 
+A station with no faction, such as a cargo depot, still serves visitors: any AI may use its vending machines and cargo
+traders, turn-in chutes, pallet sale and market consoles, bank machines, shipyard consoles and drydock consoles. Its
+power, doors, gravity, shields, records, announcements, helms and wires stay closed, and a faction station refuses its
+counters like any other machine.
+
 `WGAiStationSystem` marks the grids once a second with a networked `WGAiStationLockComponent`, and
 `SharedStationAiSystem.WGStationRefuses` is the check.
 
