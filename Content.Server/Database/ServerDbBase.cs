@@ -297,6 +297,7 @@ namespace Content.Server.Database
                             WGGagsColors = WGGagsColors.Parse(profLoadout.GagsColors), // WOLFGATE(Gags)
                             WGCustomName = WGCustomItemStorage.Name(profLoadout.GagsColors), // WOLFGATE(CustomItems): kept beside the colours
                             WGCustomDescription = WGCustomItemStorage.Description(profLoadout.GagsColors), // WOLFGATE(CustomItems)
+                            WGNestedText = WGCustomItemStorage.Nested(profLoadout.GagsColors), // WOLFGATE(CustomItems): and those of the items inside it
                         });
                     }
                 }

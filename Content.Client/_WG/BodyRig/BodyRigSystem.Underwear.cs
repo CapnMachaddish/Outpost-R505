@@ -50,14 +50,18 @@ public sealed partial class BodyRigSystem
     }
 
     /// <summary>The index of the lowest layer of the underwear shown on a custom body, or null when there is none.</summary>
-    public int? UnderwearIndex(Entity<SpriteComponent?> sprite)
+    /// <param name="slot">The garment to look for, or null for any.</param>
+    public int? UnderwearIndex(Entity<SpriteComponent?> sprite, BodyRigAnchorSlot? slot = null)
     {
         if (!_worn.TryGetValue(sprite.Owner, out var worn))
             return null;
 
         int? lowest = null;
-        foreach (var key in worn.Underwear.Keys)
+        foreach (var (key, garment) in worn.Underwear)
         {
+            if (slot != null && garment != slot)
+                continue;
+
             // A layer's map is under it.
             if ((_sprite.LayerMapTryGet(sprite, $"{key}{DisplacementSuffix}", out var index, false)
                  || _sprite.LayerMapTryGet(sprite, key, out index, false))

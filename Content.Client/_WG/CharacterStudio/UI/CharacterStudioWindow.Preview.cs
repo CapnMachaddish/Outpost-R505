@@ -454,6 +454,7 @@ public sealed partial class CharacterStudioWindow
         }
 
         humanoid.CustomMarkings = worn;
+        humanoid.ClientSocksDrawn = uid == _body && PickedMarking?.Placement == CustomMarkingPlacement.UndergarmentSocks;
         humanoid.BodyRig = _doc.Body == null ? null : _localKey;
         if (_character != null)
         {

@@ -64,7 +64,7 @@ public sealed partial class OrganMendSurgerySystem : EntitySystem
 
     private void OnValid(Entity<WGSurgeryHurtOrgansConditionComponent> ent, ref SurgeryValidEvent args)
     {
-        if (_traits.IsMechanical(args.Part) != ent.Comp.Mechanical)
+        if (_traits.IsChassis(args.Part) != ent.Comp.Mechanical)
         {
             args.Cancelled = true;
             return;

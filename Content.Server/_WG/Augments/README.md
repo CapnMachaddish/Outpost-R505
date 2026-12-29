@@ -230,8 +230,10 @@ sprites set `allowsMarkings: false`); custom markings draw over augments like an
 
 Plating (`kind: Plating`) converts a part in place, since a torso can't be swapped like a limb: the rest of the body
 hangs from it. The part is drawn in the picked style and counts as synthetic for implants, and it holds its
-`implantSlots` if that is more than the natural part's. It installs nothing, so it is never scavenged or lost, and
-it stays as picked between rounds. The one shipped is the Kiras chest chassis (`WGAugmentCyberChest`), 400,000 for a
+`implantSlots` if that is more than the natural part's. A plated torso takes the wounds, fractures, EMPs and repairs of a
+cybernetic limb (`PlateTorso`). The organs in it stay flesh, and so does the person for sounds, coughs, the HUD and organ
+surgery (`WolfmedPlatedPartComponent`, `WolfmedWoundTraitSystem.IsChassis`). It installs nothing, so it is never scavenged
+or lost, and it stays as picked between rounds. The one shipped is the Kiras chest chassis (`WGAugmentCyberChest`), 400,000 for a
 third chest implant; implants that need flesh, like the adrenal booster, no longer fit. Head plating and missing
 limbs have no content yet; the integration tests use test-only prototypes for them.
 
@@ -408,6 +410,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPlatingWoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPlatingWoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs)
@@ -571,6 +574,7 @@ scratch, so an unpicked augment comes off it.
   - was 7
 - [`Resources/Prototypes/_Mono/Body/Organs/cybernetics.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/cybernetics.yml): states the blood each burst costs
 - [`Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml`](../../../Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml): scavenged cyberware, the dearer the rarer
+- [`Resources/Prototypes/_Onyx/Wounds/wounds.yml`](../../../Resources/Prototypes/_Onyx/Wounds/wounds.yml): a plated chest is opened up like a chassis. Created only by WolfmedEviscerationSystem.
 - [`Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml): the HUD can be switched off with an action
 - [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
 - [`Resources/ServerInfo/Guidebook/Mobs/_DV/Felinid.md`](../../../Resources/ServerInfo/Guidebook/Mobs/_DV/Felinid.md): the species avoids floor traps by nature

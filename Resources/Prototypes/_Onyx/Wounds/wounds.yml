@@ -185,6 +185,8 @@
     - WGWolfmedShortCircuitWound
     - WGWolfmedServoDamageWound
     - WGWolfmedOverheatingWound
+    # WOLFGATE(Augments): a plated chest is opened up like a chassis. Created only by WolfmedEviscerationSystem.
+    - WGWolfmedChassisBreachWound
   # WOLFGATE(Wolfmed): no organDamage block on Onyx's original either - nothing to fold.
 
 - type: bodyPartProfile

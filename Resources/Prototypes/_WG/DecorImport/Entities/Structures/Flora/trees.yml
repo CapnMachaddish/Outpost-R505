@@ -1029,7 +1029,7 @@
     - state: lcactus1
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CoyoteFloraChompBoulder
   suffix: boulder
   placement:
@@ -1043,7 +1043,7 @@
     - state: boulder
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CoyoteFloraChompLargeBoulder
   suffix: chomp boulder
   placement:
@@ -1057,7 +1057,7 @@
     - state: large_boulder
 
 - type: entity
-  parent: BaseRock
+  parent: WGBaseBoulder
   id: CoyoteFloraChompTallBoulder
   suffix: tall boulder
   placement:

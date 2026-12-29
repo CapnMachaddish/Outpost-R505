@@ -6,7 +6,8 @@ opens the library, which also imports and exports PNGs. A character wears up to 
 one drawing in each underwear slot on top of those. A marking is
 four 32x32 facings and a placement, which sets its depth: behind the body, on the skin, on the hands and feet, over
 the hair and ears, in an underwear slot or over everything. It draws anywhere in its frame, unless `wg.custom_markings.body_reach` holds it
-to the wearer's body and other markings, such as a tail or ears, and two pixels around them.
+to the wearer's body and other markings, such as a tail or ears, and two pixels around them. Underwear is always held
+to the body, so none of it shows past the clothes over it.
 
 A marking can be animated: up to 32 frames, each shown for a time of its own, played round or back and forth
 (ping-pong). The editor's frame strip picks a frame by clicking and moves it by dragging; the editor can also
@@ -96,6 +97,11 @@ nothing uses is kept, 0 to keep it forever).
   that is hidden, a tail under a hardsuit say, is out of reach while it is. Art that already fits is drawn as it
   is. The editor only lets you draw within reach of the character shown, darkens the rest and outlines the edge.
   A severed limb doesn't carry the art, and neither does a transplant.
+- Underwear art is cut the same way whatever `body_reach` is, to the body alone: no margin, and nothing on a tail
+  (`CustomMarkingSections.Trim`). It is left whole while the viewer sees anatomy under the wearer's clothes, as that
+  can reach past the body.
+- While a body shows socks, ready-made or drawn, art on the hands and feet is split: what lies on the feet and legs is
+  a layer just under the socks, and the rest stays over the hands (`CustomMarkingSystem.GetLegsIndex`).
 - An animated marking is one RSI state with a delay for each frame: its sheet holds every frame, laid out as an
   RSI lays them (`CustomMarkingArt.ToPng`), and the sprite layer runs through them like any animated sprite. A
   frame shows for 0.02 to 10 seconds. The times are stored beside the sheet, as an exported PNG can't hold them,
@@ -203,6 +209,7 @@ nothing uses is kept, 0 to keep it forever).
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingReshapedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingReshapedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSpeciesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingUnderwearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingUnderwearTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingVisualsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingVisualsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingWindowsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingWindowsTest.cs)
 

@@ -180,8 +180,26 @@ public sealed partial class CustomMarkingCanvas : Control
             var origin = _system.CanvasOffset(body, Size);
             var hair = _system.HairPlace(body, Placement, Size, Facing);
             var shaders = ShadersFor(body, sprite);
-            DrawBody(handle, sprite, Facing, 0, depth, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
-            DrawArt(handle, cell);
+            var from = 0;
+            Func<int, int, bool>? shown = null;
+            // What lies on the feet and legs is under socks, as on a body in a round.
+            if (_system.GetLegsIndex((body, sprite), Placement) is { } under && under < depth
+                && _system.LegsOf((body, sprite), Placement, Size) is { } legs)
+            {
+                DrawBody(handle, sprite, Facing, 0, under, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
+                DrawArt(handle, cell, (x, y) => legs(Facing, x, y));
+                from = under;
+                shown = (x, y) => !legs(Facing, x, y);
+            }
+            else if (ArtState != null && _system.IsTrimmed(body, Placement)
+                     && _system.GetSections((body, sprite), Placement, Size) is { } trimmed)
+            {
+                // Finished art shows as it is worn. Art being drawn stays whole, with what is cut darkened.
+                shown = (x, y) => InReach(trimmed, x, y);
+            }
+
+            DrawBody(handle, sprite, Facing, from, depth, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
+            DrawArt(handle, cell, shown);
             DrawBody(handle, sprite, Facing, depth, int.MaxValue, PixelSize, shaders, brush, _erasable, left, Size, origin, hair);
         }
         else
@@ -385,11 +403,27 @@ public sealed partial class CustomMarkingCanvas : Control
         }
     }
 
-    private void DrawArt(DrawingHandleScreen handle, float cell)
+    /// <param name="shown">Which pixels to draw, or null for all.</param>
+    private void DrawArt(DrawingHandleScreen handle, float cell, Func<int, int, bool>? shown = null)
     {
         if (ArtState is { } state)
         {
-            handle.DrawTextureRect(state.GetFrame((RsiDirection) Facing, FrameNow(state)), Cells(0, 0, Size, cell));
+            var texture = state.GetFrame((RsiDirection) Facing, FrameNow(state));
+            if (shown == null)
+            {
+                handle.DrawTextureRect(texture, Cells(0, 0, Size, cell));
+                return;
+            }
+
+            for (var y = 0; y < Size; y++)
+            {
+                for (var x = 0; x < Size; x++)
+                {
+                    if (shown(x, y))
+                        handle.DrawTextureRectRegion(texture, Cells(x, y, 1, cell), UIBox2.FromDimensions(x, y, 1, 1));
+                }
+            }
+
             return;
         }
 
@@ -402,7 +436,7 @@ public sealed partial class CustomMarkingCanvas : Control
             for (var x = 0; x < Size; x++)
             {
                 var pixel = Art.GetPixel(frame, Facing, x, y);
-                if (pixel.A != 0)
+                if (pixel.A != 0 && shown?.Invoke(x, y) != false)
                     handle.DrawRect(Cells(x, y, 1, cell), CustomMarkingArt.ToColor(pixel) * ArtTint);
             }
         }
@@ -417,7 +451,7 @@ public sealed partial class CustomMarkingCanvas : Control
             for (var x = 0; x < Size; x++)
             {
                 var pixel = Art.GetPixel(before, Facing, x, y);
-                if (pixel.A == 0 || pixel == Art.GetPixel(frame, Facing, x, y))
+                if (pixel.A == 0 || pixel == Art.GetPixel(frame, Facing, x, y) || shown?.Invoke(x, y) == false)
                     continue;
 
                 var color = CustomMarkingArt.ToColor(pixel);

@@ -529,8 +529,8 @@ public sealed partial class WolfmedInfectionSystem : EntitySystem
         sepsis.Progress >= _config.GetCVar(WolfmedCVars.SepticShockAt);
 
     /// <summary>
-    /// Takes the per-minute rate, times the profile's weight for each organ's slot, off every Wolfmed organ in the
-    /// organic torso, through <see cref="OrganHealthSystem"/> so the bands and the analyzer's organ rows follow.
+    /// Takes the per-minute rate, times the profile's weight for each organ's slot, off every Wolfmed organ in a
+    /// torso that isn't a chassis, through <see cref="OrganHealthSystem"/> so the bands and the analyzer's organ rows follow.
     /// </summary>
     private void DamageOrgans(Entity<WolfmedSepsisComponent> body, WolfmedInfectionProfilePrototype profile, float minutes)
     {
@@ -540,7 +540,7 @@ public sealed partial class WolfmedInfectionSystem : EntitySystem
         var due = new List<(Entity<WolfmedOrganComponent> Organ, float Weight)>();
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
-            if (bodyPart.PartType != BodyPartType.Torso || !_traits.IsOrganic(part))
+            if (bodyPart.PartType != BodyPartType.Torso || _traits.IsChassis(part))
                 continue;
 
             foreach (var (organ, slotted) in _body.GetPartOrgans(part, bodyPart))

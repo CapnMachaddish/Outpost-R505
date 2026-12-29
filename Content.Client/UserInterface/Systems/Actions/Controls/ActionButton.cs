@@ -276,6 +276,7 @@ public sealed class ActionButton : Control, IEntityControl
     {
         UpdateItemIcon();
         UpdateBackground();
+        UpdateHighlight(); // WOLFGATE(Chimera): the frame stays on while the action is selected
 
         if (_action == null)
         {
@@ -303,6 +304,15 @@ public sealed class ActionButton : Control, IEntityControl
             _buttonBackgroundTexture = Theme.ResolveTexture("SlotBackground");
         }
     }
+
+    // WOLFGATE(Chimera) START: frame the button of the action being aimed, not only a hovered one
+    private void UpdateHighlight()
+    {
+        _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
+        var selected = _action != null && _controller.SelectingTargetFor == ActionId;
+        HighlightRect.Visible = selected || _beingHovered && (_action != null || _controller.IsDragging);
+    }
+    // WOLFGATE END
 
     public void UpdateBackground()
     {
@@ -353,13 +363,20 @@ public sealed class ActionButton : Control, IEntityControl
 
         UpdateBackground();
 
-        Cooldown.Visible = _action != null && _action.Cooldown != null;
+        // WOLFGATE(Chimera) START: an action with no cooldown of its own can show its gun's recharge
+        // Cooldown.Visible = _action != null && _action.Cooldown != null;
+        var cooldown = _action?.Cooldown;
+        if (cooldown == null && _entities.TryGetComponent(ActionId, out Content.Shared._WG.Chimera.WGActionRechargeComponent? recharge) &&
+            recharge.End is { } rechargeEnd)
+            cooldown = (recharge.Start, rechargeEnd);
+        Cooldown.Visible = cooldown != null;
+        // WOLFGATE END
         if (_action == null)
             return;
 
-        if (_action.Cooldown != null)
+        if (cooldown != null) // WOLFGATE(Chimera): was _action.Cooldown
         {
-            Cooldown.FromTime(_action.Cooldown.Value.Start, _action.Cooldown.Value.End);
+            Cooldown.FromTime(cooldown.Value.Start, cooldown.Value.End); // WOLFGATE(Chimera): was _action.Cooldown
         }
 
         if (ActionId != null && _toggled != _action.Toggled)
@@ -402,7 +419,7 @@ public sealed class ActionButton : Control, IEntityControl
     public void DrawModeChanged()
     {
         _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
-        HighlightRect.Visible = _beingHovered && (_action != null || _controller.IsDragging);
+        UpdateHighlight(); // WOLFGATE(Chimera): was shown on hover only
 
         // always show the normal empty button style if no action in this slot
         if (_action == null)
@@ -421,7 +438,7 @@ public sealed class ActionButton : Control, IEntityControl
         // show the depressed style
         if (_depressed && !_beingHovered)
         {
-            HighlightRect.Visible = false;
+            HighlightRect.Visible = _controller.SelectingTargetFor == ActionId; // WOLFGATE(Chimera): was always hidden here
             SetOnlyStylePseudoClass(ContainerButton.StylePseudoClassPressed);
             return;
         }

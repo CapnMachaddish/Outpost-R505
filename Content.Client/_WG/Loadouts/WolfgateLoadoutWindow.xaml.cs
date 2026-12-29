@@ -51,7 +51,7 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
     public event Action<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutPrototype>, List<Color>?>? OnLoadoutColorsChanged;
 
     /// <summary>Raised when the name or description of a pick's item changes; null for one left empty.</summary>
-    public event Action<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutPrototype>, string?, string?>? OnLoadoutTextChanged;
+    public event Action<ProtoId<LoadoutGroupPrototype>, ProtoId<LoadoutPrototype>, EntProtoId?, string?, string?>? OnLoadoutTextChanged;
 
     public HumanoidCharacterProfile Profile;
 
@@ -113,8 +113,8 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
         _detail.ColorsOf = ColorsOf;
         _detail.OnColorsChanged += (entry, colors) => OnLoadoutColorsChanged?.Invoke(entry.Group.Id, entry.Id, colors);
         _detail.TextOf = TextOf;
-        _detail.OnTextChanged += (entry, name, description) =>
-            OnLoadoutTextChanged?.Invoke(entry.Group.Id, entry.Id, name, description);
+        _detail.OnTextChanged += (entry, nested, name, description) =>
+            OnLoadoutTextChanged?.Invoke(entry.Group.Id, entry.Id, nested, name, description);
         Body.AddChild(_detail);
 
         SetupName(loadout, proto);
@@ -311,17 +311,24 @@ public sealed partial class WolfgateLoadoutWindow : FancyWindow
         return (current, defaults);
     }
 
-    /// <summary>What a pick's item is and what the player wrote on it, or null when it gives no item that takes text.</summary>
-    private (string Item, string? Name, string? Description)? TextOf(LoadoutEntry entry)
+    /// <summary>The items of a pick that take text and what the player wrote on each: its own first, then those inside it.</summary>
+    private List<LoadoutItemText> TextOf(LoadoutEntry entry)
     {
-        if (WGCustomItemRules.ItemOf(entry.Proto, _prototypes, _factory) is not { } item)
-            return null;
-
         var pick = _loadout.SelectedLoadouts.TryGetValue(entry.Group.Id, out var held)
             ? held.FirstOrDefault(l => l.Prototype == entry.Id)
             : null;
 
-        return (_prototypes.Index(item).Name, pick?.WGCustomName, pick?.WGCustomDescription);
+        var texts = new List<LoadoutItemText>();
+        if (WGCustomItemRules.ItemOf(entry.Proto, _prototypes, _factory) is { } item)
+            texts.Add(new LoadoutItemText(null, _prototypes.Index(item).Name, pick?.WGCustomName, pick?.WGCustomDescription));
+
+        foreach (var nested in WGCustomItemRules.NestedOf(entry.Proto, _prototypes, _factory))
+        {
+            var written = pick?.WGNestedText?.Find(t => t.Item == nested);
+            texts.Add(new LoadoutItemText(nested, _prototypes.Index(nested).Name, written?.Name, written?.Description));
+        }
+
+        return texts;
     }
 
     private bool CanRemove(LoadoutEntry entry)

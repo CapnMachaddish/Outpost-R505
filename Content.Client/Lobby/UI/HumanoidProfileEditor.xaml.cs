@@ -1892,10 +1892,10 @@ namespace Content.Client.Lobby.UI
             };
             // WOLFGATE END
 
-            // WOLFGATE(CustomItems) START: name and description written for a loadout item
-            _loadoutWindow.OnLoadoutTextChanged += (loadoutGroup, loadoutProto, name, description) =>
+            // WOLFGATE(CustomItems) START: name and description written for a loadout item, or for one inside it
+            _loadoutWindow.OnLoadoutTextChanged += (loadoutGroup, loadoutProto, nested, name, description) =>
             {
-                roleLoadout.SetWGCustomText(loadoutGroup, loadoutProto, name, description);
+                roleLoadout.SetWGCustomText(loadoutGroup, loadoutProto, name, description, nested);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 SetDirty();
             };

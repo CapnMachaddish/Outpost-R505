@@ -981,13 +981,14 @@ public sealed partial class CharacterStudioWindow
 
     /// <summary>
     /// Keeps drawing a marking to the body shown and the margin around it, and darkens the rest of the canvas, while
-    /// the server holds markings to the body. A part is drawn anywhere: it is the body.
+    /// the server holds markings to the body. Underwear always is. A part is drawn anywhere: it is the body.
     /// </summary>
     private void UpdateSections()
     {
         var sections = new byte[]?[CustomMarkingRules.Facings];
         var size = Art.Size;
-        if (PickedMarking is { } marking && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
+        if (PickedMarking is { } marking && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite)
+            && (_markings.BodyReach || _markings.IsTrimmed(body, marking.Placement)))
         {
             for (var f = 0; f < sections.Length; f++)
             {

@@ -8,6 +8,7 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.ContentPack;
@@ -961,7 +962,9 @@ public sealed partial class CharacterStudioWindow
         _placement.SelectId((int) marking.Placement);
         var key = CustomMarkingPlacementNames.Name(marking.Placement);
         var hint = Loc.GetString(key + "-hint");
-        if (_markings.BodyReach)
+        if (UnderwearSlots.Of(marking.Placement) != UnderwearSlot.None)
+            hint += "\n" + Loc.GetString("wg-custom-marking-editor-trim");
+        else if (_markings.BodyReach)
             hint += "\n" + Loc.GetString("wg-custom-marking-editor-reach", ("margin", CustomMarkingSections.Margin));
 
         // Underwear is a garment, on every side alike.
