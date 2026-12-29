@@ -18901,3 +18901,14 @@ Entries:
   id: 110194
   time: '2026-12-29T20:31:52.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1547
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Rounds start with a much shorter freeze.
+    - type: Tweak
+      message: >-
+        Launching a crew's ship, arriving stations and planet sites stall the
+        server less.
+  id: 110195
+  time: '2026-12-29T20:59:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1549
