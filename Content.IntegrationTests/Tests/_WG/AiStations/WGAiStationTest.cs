@@ -2,15 +2,18 @@
 using System.Numerics;
 using Content.Server._WG.AiStations;
 using Content.Server._WG.TradeGoods.Components;
+using Content.Server.Administration.Managers;
 using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.AiStations;
 using Content.Shared.APC;
+using Content.Shared.CCVar;
 using Content.Shared.Interaction;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Player;
 using static Content.IntegrationTests.Tests._WG.Cyborgs.WGAiTestHelpers;
 
 namespace Content.IntegrationTests.Tests._WG.AiStations;
@@ -27,6 +30,9 @@ public sealed class WGAiStationTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
+        var admins = server.ResolveDependency<IAdminManager>();
+        // Local logins are admins otherwise, and a station refuses no admin.
+        await server.WaitPost(() => server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));
         var players = await server.AddDummySessions(3);
         var station = map.Grid.Owner;
         EntityUid ship = default;
@@ -55,6 +61,7 @@ public sealed class WGAiStationTest
         {
             Assert.That(entMan.HasComponent<WGAiStationLockComponent>(station), Is.True, "The station isn't marked.");
             Assert.That(entMan.HasComponent<WGAiStationLockComponent>(ship), Is.False, "A player's ship is marked.");
+            Assert.That(players, Has.None.Matches<ICommonSession>(player => admins.IsAdmin(player)), "A test player is an admin.");
 
             var interaction = entMan.System<SharedInteractionSystem>();
             var ui = entMan.System<SharedUserInterfaceSystem>();
@@ -95,6 +102,8 @@ public sealed class WGAiStationTest
             {
                 server.PlayerMan.SetAttachedEntity(player, null);
             }
+
+            server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, CCVars.ConsoleLoginLocal.DefaultValue);
         });
 
         await pair.CleanReturnAsync();
