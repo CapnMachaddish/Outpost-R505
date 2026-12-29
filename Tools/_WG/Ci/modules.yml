@@ -2665,6 +2665,9 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/TSF/cinquedea.yml
     module: ArmorBalance
     reason: Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.
+  - path: Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml
+    module: Community
+    reason: Use the Fracture grid remapped by jdeuce22 for the TSF voucher.
   - path: Resources/SharedMaps/_Mono/Shuttles/TSF/fujian.yml
     module: ArmorBalance
     reason: Reverts Monolith#4845, putting the mapped M82b and M82c suit storage back in place of the M86.

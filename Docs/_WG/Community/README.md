@@ -45,5 +45,7 @@ Module containing ships made by the Wolfgate community
 
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml): USSP T2 LPC for the PPU Akula
 - [`Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml`](../../../Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml): USSP T2 LPC for the PPU Akula
+- [`Resources/Prototypes/_Mono/Shipyard/TSF/fracture.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/fracture.yml): Use the Fracture remap by jdeuce22 for the TSF voucher.
+- [`Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml): Use the Fracture grid remapped by jdeuce22 for the TSF voucher.
 
 <!-- WOLFGATE-GENERATED END -->
