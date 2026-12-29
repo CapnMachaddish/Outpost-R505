@@ -214,6 +214,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CargoDockColorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/DockRefusedPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockRefusedPopupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FtlGroupMassTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FtlGroupMassTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLToDockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLToDockTest.cs)
@@ -316,6 +317,7 @@ A player whose client comes back presses the key again. `WGHeldInputReleaseTest`
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
 - [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs)
   - a ship nobody may pilot won't undock from its own helm, and says why
+  - shown to whoever pressed Dock
   - a port was refused because nobody may pilot this ship
   - a ship nobody may pilot won't undock from its own helm
   - say once why ports stayed docked

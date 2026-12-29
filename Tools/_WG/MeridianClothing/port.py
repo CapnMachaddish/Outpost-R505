@@ -392,8 +392,13 @@ def camel(text):
     return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", text) if p)
 
 
+# Windows-1252 quotes that some descriptions there hold as control characters.
+_QUOTES = {0x91: "'", 0x92: "'", 0x93: '"', 0x94: '"'}
+
+
 def ftl_text(text):
     """A Fluent value that is read literally."""
+    text = text.translate(_QUOTES)
     text = text.replace("{", "{\"{\"}").replace("}", "{\"}\"}") if "{" in text or "}" in text else text
     if text[:1] in "[*.":
         text = '{"%s"}' % text[0] + text[1:]

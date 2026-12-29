@@ -821,8 +821,9 @@ public sealed class InnateOrganTest
     }
 
     /// <summary>With night vision on, night eyes stand a dim light, are nearly blind and shoot wide under lamps, and sunglasses stop it.</summary>
-    [Test]
-    public async Task LightBlursNightEyesTest()
+    [TestCase("ClothingEyesGlassesSunglasses", true)]
+    [TestCase("WGMeridianClothingGlassesOsi", false)]
+    public async Task LightBlursNightEyesTest(string sunglasses, bool stopsFlashes)
     {
         await using var pair = await PoolManager.GetServerClient();
         _server = pair.Server;
@@ -858,7 +859,8 @@ public sealed class InnateOrganTest
             Assert.That(_server.System<SharedHandsSystem>().TryPickupAnyHand(body, gun), Is.True);
             _server.System<GlareAimSystem>().RefreshGun(body);
             Assert.That(Ent.GetComponent<GunComponent>(gun).MaxAngleModified.Theta, Is.GreaterThan(before.Theta));
-            Equip(body, "ClothingEyesGlassesSunglasses", "eyes");
+            Equip(body, sunglasses, "eyes");
+            Assert.That(_server.System<ShadedEyesSystem>().IsShaded(body), Is.EqualTo(stopsFlashes), "Other checks count only what stops flashes.");
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() =>
@@ -874,8 +876,10 @@ public sealed class InnateOrganTest
             _server.System<InventorySystem>().TryUnequip(body, "eyes", silent: true, force: true);
             Toggle();
             Assert.That(vision.Enabled, Is.True);
-            Equip(body, "ClothingEyesGlassesSunglasses", "eyes");
+            Equip(body, sunglasses, "eyes");
             Assert.That(vision.Enabled, Is.False);
+            Toggle();
+            Assert.That(vision.Enabled, Is.False, "It can't be turned on through them.");
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() => Assert.That(eyes.Settled, Is.True));

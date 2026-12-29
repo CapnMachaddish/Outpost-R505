@@ -94,6 +94,7 @@ public sealed partial class CharacterStudioWindow
     private CheckBox _dressed = default!;
     private CheckBox _isolate = default!;
     private CheckBox _showBones = default!;
+    private CheckBox _fadeItems = default!;
 
     private ArtLayer _layer = ArtLayer.Drawing;
     private Tool _tool = Tool.Pencil;
@@ -293,8 +294,9 @@ public sealed partial class CharacterStudioWindow
         _dressed = Check("wg-character-studio-view-dressed", "wg-character-studio-view-dressed-tooltip", false, _ => UpdateStack());
         _isolate = Check("wg-character-studio-view-isolate", "wg-character-studio-view-isolate-tooltip", false, _ => UpdateStack());
         _showBones = Check("wg-character-studio-view-bones", "wg-character-studio-view-bones-tooltip", true, _ => { });
+        _fadeItems = Check("wg-character-studio-view-fade-items", "wg-character-studio-view-fade-items-tooltip", false, _ => { });
         var grid = Check("wg-character-studio-view-grid", "wg-character-studio-view-grid-tooltip", true, on => _canvas.ShowGrid = on);
-        var view = Column(_showBody, _showHair, _dressed, _isolate, _showBones, grid);
+        var view = Column(_showBody, _showHair, _dressed, _isolate, _showBones, _fadeItems, grid);
         view.SeparationOverride = 1;
 
         return Column(

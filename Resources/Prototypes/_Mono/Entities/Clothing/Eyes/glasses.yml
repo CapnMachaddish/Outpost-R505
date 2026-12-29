@@ -39,6 +39,7 @@
   description: A pair of ballistic goggles with red lenses to block intense light. Works for welding eye protection too.
   suffix: Crocus
   components:
+  - type: WGSunglasses # WOLFGATE(Species): helps light sensitivity
   - type: Sprite
     sprite: _Mono/Clothing/Eyes/Glasses/ballistic_goggles_red.rsi
   - type: Clothing

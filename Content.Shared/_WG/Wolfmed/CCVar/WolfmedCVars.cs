@@ -143,6 +143,10 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<bool> BlastDismemberHead =
         CVarDef.Create("wolfmed.blast_dismember_head", false, CVar.SERVERONLY);
 
+    /// <summary>The most radiation damage one blast gives a body, and 0 for no limit. Its other damage is not limited.</summary>
+    public static readonly CVarDef<float> BlastRadiationMax =
+        CVarDef.Create("wolfmed.blast_radiation_max", 2000f, CVar.SERVERONLY);
+
     /// <summary>Client: the fading-out view and camera sway when close to death.</summary>
     public static readonly CVarDef<bool> DyingEffects =
         CVarDef.Create("wolfmed.dying_effects", true, CVar.CLIENTONLY | CVar.ARCHIVE);

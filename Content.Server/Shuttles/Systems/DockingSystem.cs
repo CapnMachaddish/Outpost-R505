@@ -476,7 +476,7 @@ namespace Content.Server.Shuttles.Systems
 
             if (console == null)
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
 
@@ -485,7 +485,7 @@ namespace Content.Server.Shuttles.Systems
                 !TryComp(ourDock, out DockingComponent? ourDockComp) ||
                 !TryComp(targetDock, out DockingComponent? targetDockComp))
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
 
@@ -496,14 +496,14 @@ namespace Content.Server.Shuttles.Systems
             if (!CanShuttleDock(shuttleUid, ourDockComp)
                 || !CanShuttleDock(otherShuttleUid, targetDockComp) && !HasComp<Content.Server._WG.Drydock.WGVisitorDocksComponent>(otherShuttleUid)) // WOLFGATE(Drydock): the drydocks can't be piloted, but take visitors
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
 
             // Frontier: ensure dock initiator isn't receive only.
             if (ourDockComp.ReceiveOnly)
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
             // End Frontier
@@ -512,7 +512,7 @@ namespace Content.Server.Shuttles.Systems
             if (!TryComp(ourDock, out TransformComponent? xformA) ||
                 xformA.GridUid != shuttleUid)
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
 
@@ -523,7 +523,7 @@ namespace Content.Server.Shuttles.Systems
             // Also need to check preventpilot + enabled / dockedwith
             if (!CanDock((ourDock.Value, ourDockComp), (targetDock.Value, targetDockComp)))
             {
-                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
+                _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"), args.Actor); // WOLFGATE(Shuttles): shown to whoever pressed Dock
                 return;
             }
 

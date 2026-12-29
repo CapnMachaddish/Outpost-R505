@@ -1809,6 +1809,37 @@ public sealed class CharacterStudioTest : InteractionTest
         }
     }
 
+    /// <summary>#2860: the item picked is drawn over the other samples, which a toggle in Anchors mode fades.</summary>
+    [Test]
+    public async Task PickedItemIsOnTop()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Pick(StudioPick.Body);
+        Assert.That(Control<CheckBox>("_fadeItems").Visible, Is.False);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        Assert.That(Control<CheckBox>("_fadeItems").Visible, Is.True);
+        Assert.That(Control<CheckBox>("_fadeItems").Pressed, Is.False, "Nothing fades until asked to.");
+
+        var slots = new[] { BodyRigAnchorSlot.Eyes, BodyRigAnchorSlot.Mask, BodyRigAnchorSlot.Back };
+        foreach (var slot in slots)
+        {
+            await Call("PickAnchor", (slot, -1));
+            var shown = Shown();
+            Assert.That(shown[^1].Anchor, Is.EqualTo((slot, -1)), "The item picked is drawn last.");
+            Assert.That(shown.Select(item => item.Anchor), Is.Unique.And.SupersetOf(slots.Select(s => (s, -1))));
+            Assert.That(shown.Select(item => item.Alpha).Distinct().Count(), Is.EqualTo(1));
+        }
+
+        await Click("_fadeItems");
+        var faded = Shown();
+        Assert.That(faded[^1].Alpha, Is.EqualTo(0.85f));
+        Assert.That(faded.SkipLast(1).Select(item => item.Alpha), Is.All.EqualTo(0.25f));
+
+        List<((BodyRigAnchorSlot Slot, int Part) Anchor, float Alpha)> Shown() =>
+            (List<((BodyRigAnchorSlot, int), float)>) Invoke("ShownItems")!;
+    }
+
     /// <summary>A player places the anatomy their character has, and only with adult content on.</summary>
     [Test]
     public async Task PlacesAnatomy()

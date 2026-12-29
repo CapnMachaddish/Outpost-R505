@@ -317,7 +317,8 @@ A 64 marking is offset like the composites, so the frame's centre is the entity'
     - **Draw**: the existing tools, on the picked layer.
     - **Arrange**: drag the picked part's art to move it; the arrow keys nudge it.
     - **Anchors**: each rigid slot and each holder's held item shown as a pin with a sample item drawn at it, to drag
-      per facing. "Same in all facings" and "mirror east to west" are buttons.
+      per facing. "Same in all facings" and "mirror east to west" are buttons. The picked item is drawn over
+      the others, and a Fade Others toggle, off at first, dims those.
     - **Frame**: drag the human frame on a 64 canvas.
   - **Bones**: in every mode, a line joins each part's centre to its parent's, and hovering a part highlights its
     parent and children.

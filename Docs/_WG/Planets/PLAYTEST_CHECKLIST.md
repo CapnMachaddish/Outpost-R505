@@ -129,7 +129,7 @@ Do not report these.
 ## Liftoff and Carcinoma hull infestation
 
 - A grounded shuttle offers **Liftoff**. With sufficient lift and power it spools up, climbs off the ground and settles hovering on the first air layer, then hands the hull back to the pilot; **R** from there climbs to orbit. Cancel from the same button or by pressing descend. Losing the pilot, power/lift, or acquiring a tether cancels the ascent.
-- Leave a stationary hull on Carcinoma for 45–75 seconds. Large flesh tendrils begin appearing around its perimeter, at most four; cut or attack every tendril to release the hull. The last tendril grants at least 45 seconds to launch before another can grow. A tendril on a docked hull also blocks departure.
+- Leave a stationary hull on Carcinoma for 45–75 seconds. Large flesh tendrils begin appearing around its perimeter, at most four; cut or attack every tendril to release the hull. Each tendril cut holds the next growth on that hull back at least 45 seconds, so cutting the last leaves at least that long to launch. A tendril on a docked hull also blocks departure.
 - Sealed hulls exclude biomass. Open an exterior door and wait for growth: actual chimera flesh enters and spreads across connected hull tiles. It cannot spread onto planet terrain or through a dock onto another grid. Growth is capped at 256 biomass entities per hull.
 - Supplied original audio is attributed to Gandalf under CC0-1.0. Existing borrowed audio retains its prior attribution.
 
