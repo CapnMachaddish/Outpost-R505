@@ -18704,3 +18704,48 @@ Entries:
   id: 110182
   time: '2026-12-29T12:03:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1536
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The round start countdown in the lobby is larger and brighter.
+  id: 110183
+  time: '2026-12-29T12:33:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1523
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Feroxi and Reptilian hair no longer shows through helmets.
+    - type: Fix
+      message: The Scarab's harpoon launchers face forward.
+    - type: Fix
+      message: Robotic wings picked with Mismatched Parts show on every species.
+  id: 110184
+  time: '2026-12-29T12:34:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1525
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Caelestinus Central's medbay has an open shower beside chemistry.
+    - type: Add
+      message: Homestead Supply sells crates of fertile soil.
+    - type: Add
+      message: >-
+        The message composer keeps your last 20 sent messages so you can send
+        them again.
+    - type: Add
+      message: ColoTalk messages play an alert with its own volume slider.
+    - type: Add
+      message: IFF strobes can be worn in the armband slots.
+    - type: Remove
+      message: Pax can no longer be made, grown, bought or found.
+    - type: Add
+      message: The Paracusia trait rarely plays voices.
+    - type: Add
+      message: >-
+        Reinforced vials and bottles that hold 60u and don't break, printed at
+        lathes.
+    - type: Tweak
+      message: Using a weapon on yourself offers Suicide instead of Execute.
+  id: 110185
+  time: '2026-12-29T12:34:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1526
