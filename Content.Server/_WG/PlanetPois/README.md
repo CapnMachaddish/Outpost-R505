@@ -19,6 +19,7 @@ the lobby), and site, wreck and camp maps are read and parsed on the thread pool
 bare entities, saved with nothing but where they stand and named by nothing else (walls, rock, cables, water), are
 taken out of the load and spawned after it within the budget; a fixed city's are spawned straight onto the world once
 the rest of its level is merged, so neither the load nor the merge carries twenty thousand of them in one tick. The
+load of what is left is stepped too (`StepGridAsync`). The
 room atlases a site's dungeon draws on are loaded the same way before its dungeon job runs, which would otherwise load
 each in one go (`WGPlanetPoiSystem.Atlases`). The road planner, seconds of work on a big world, runs on the thread pool
 once the world's water has been found within the budget. A site of more than `wg.planet_merge_slice_tiles` (2048)

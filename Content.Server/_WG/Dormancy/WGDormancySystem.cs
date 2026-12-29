@@ -78,6 +78,7 @@ public sealed partial class WGDormancySystem : EntitySystem
         _ftlQuery = GetEntityQuery<FTLComponent>();
 
         Subs.CVar(_cfg, WolfmedCVars.OffPlanetDormancy, value => _offPlanetDormancy = value, true);
+        InitializeWellBodies();
         SubscribeLocalEvent<PlayerAttachedEvent>(_ => _nextRefresh = TimeSpan.Zero);
     }
 
@@ -105,8 +106,8 @@ public sealed partial class WGDormancySystem : EntitySystem
 
     /// <summary>
     /// Whether a body, or an organ in one, may skip its life upkeep (breath, blood, metabolism): an NPC on planet ground
-    /// no player is near, or with wolfmed.off_planet_dormancy one off-planet (see <see cref="OffPlanetSleeps"/>). A body
-    /// with a mind keeps going wherever it is.
+    /// no player is near, or one off-planet that is well or, with wolfmed.off_planet_dormancy, merely stable (see
+    /// <see cref="OffPlanetSleeps"/>). A body with a mind keeps going wherever it is.
     /// </summary>
     public bool BodySleeps(EntityUid uid)
     {
@@ -119,12 +120,16 @@ public sealed partial class WGDormancySystem : EntitySystem
         if (!IsActive(uid))
             return true;
 
-        return _offPlanetDormancy && OffPlanetSleeps(uid);
+        return WatchesOffPlanet && OffPlanetSleeps(uid);
     }
 
+    /// <summary>Whether any rule puts off-planet bodies to sleep, so where off-planet players are has to be known.</summary>
+    private bool WatchesOffPlanet => _offPlanetDormancy || _wellBodyRest > TimeSpan.Zero;
+
     /// <summary>
-    /// Off-planet: a mindless body no player is near, on a grid nobody is flying, that is neither bleeding nor
-    /// critical. Decided once per refresh, so a body asked about by every upkeep system pays for it once.
+    /// Off-planet: a mindless body no player is near that is well (<see cref="WellBodyRests"/>), or with
+    /// wolfmed.off_planet_dormancy one on a grid nobody is flying that is neither bleeding nor critical. Decided once
+    /// per refresh, so a body asked about by every upkeep system pays for it once.
     /// </summary>
     private bool OffPlanetSleeps(EntityUid uid)
     {
@@ -142,7 +147,14 @@ public sealed partial class WGDormancySystem : EntitySystem
 
     private bool DecideOffPlanet(EntityUid uid)
     {
-        if (!_xformQuery.TryComp(uid, out var xform) || xform.MapUid is not { } map)
+        // On a planet the players near are filed with the planet, and being awake there means one is near.
+        if (!_xformQuery.TryComp(uid, out var xform) || xform.MapUid is not { } map || NetworkOf(map) != null)
+            return false;
+
+        if (_wellBodyRest > TimeSpan.Zero && WellBodyRests(uid, xform, map))
+            return true;
+
+        if (!_offPlanetDormancy)
             return false;
 
         if (xform.GridUid is { } grid && (_pilotedGrids.Contains(grid) || _ftlQuery.HasComp(grid)))
@@ -278,6 +290,7 @@ public sealed partial class WGDormancySystem : EntitySystem
         _offPlanetActive.Clear();
         _offPlanetSleeps.Clear();
         _pilotedGrids.Clear();
+        PruneWellBodies();
         if (!_offPlanetDormancy)
             return;
 
@@ -305,7 +318,7 @@ public sealed partial class WGDormancySystem : EntitySystem
     /// <summary>Marks the chunks round an off-planet viewer awake.</summary>
     private void AddOffPlanetViewer(EntityUid map, Vector2 position, int reach)
     {
-        if (!_offPlanetDormancy)
+        if (!WatchesOffPlanet)
             return;
 
         var centre = ChunkOf(position);

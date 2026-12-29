@@ -119,6 +119,10 @@ public sealed partial class PathfindingSystem
             // WOLFGATE(Performance) START: a grid with no NPC aboard and no path asked for waits until it settles
             if (WgPutsOff(uid, comp, curTime))
                 continue;
+
+            // The rest of the grids go on the next tick once this one's time is spent.
+            if (WgOutOfTime(uid, comp))
+                continue;
             // WOLFGATE END
 
             var dirtyPortals = comp.DirtyPortals;
@@ -132,6 +136,7 @@ public sealed partial class PathfindingSystem
             if (building.Count == 0)
                 continue;
 
+            var wgStarted = _stopwatch.Elapsed;
             var dirt = new GridPathfindingChunk[building.Count];
             var idx = 0;
 
@@ -255,6 +260,7 @@ public sealed partial class PathfindingSystem
 
             // comp.DirtyChunks.Clear(); // WOLFGATE(Planets): what wasn't built this update stays dirty
             WgClearBuilt(comp, building); // WOLFGATE(Planets)
+            WgNoteBuild(dirt.Length, wgStarted); // WOLFGATE(Performance): what a chunk costs, for the next tick's share
         }
     }
 

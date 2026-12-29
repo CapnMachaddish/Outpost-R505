@@ -78,7 +78,10 @@ public sealed partial class WorldControllerSystem
                 continue;
 
             if (GetOrCreateChunk(load.Chunk, load.Map, controller) is { } chunk && !TerminatingOrDeleted(chunk))
+            {
                 EnsureComp<LoadedChunkComponent>(chunk).Loaders = load.Loaders;
+                WGFoldEmpty(load.Map, load.Chunk, chunk, load.Loaders);
+            }
         }
 
         _sawmill.Debug($"Loaded {count} chunks in {(_gameTiming.RealTime - startTime).TotalMilliseconds:N2}ms.");

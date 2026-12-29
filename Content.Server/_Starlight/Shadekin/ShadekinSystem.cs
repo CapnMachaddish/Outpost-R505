@@ -305,9 +305,11 @@ public sealed partial class ShadekinSystem : EntitySystem
 
     private void CheckThresholds(EntityUid uid, ShadekinComponent component, float lightExposure)
     {
+        var wgWas = component.CurrentState; // WOLFGATE(Performance)
         component.CurrentState = _wgShade.Felt(uid, GetLightExposureLevel(component.Thresholds, lightExposure)); // WOLFGATE(RaceShadekin): open daylight counts too
         UpdateAlert(uid, component, (short) component.CurrentState);
-        Dirty(uid, component);
+        if (component.CurrentState != wgWas) // WOLFGATE(Performance): it was sent to everyone near each second, changed or not
+            Dirty(uid, component);
     }
 
     public override void Update(float frameTime)
@@ -331,11 +333,14 @@ public sealed partial class ShadekinSystem : EntitySystem
             else
                 lightExposure = GetLightExposure(uid);
 
+            var wgWas = component.CurrentState; // WOLFGATE(Performance)
             CheckThresholds(uid, component, lightExposure);
 
             ToggleNightVision(uid, component.CurrentState);
             SetPassiveBuff(uid, component.CurrentState);
-            _speed.RefreshMovementSpeedModifiers(uid);
+            // WOLFGATE(Performance): High and Extreme slow by the base speeds, which can change with no word of it
+            if (component.CurrentState != wgWas || component.CurrentState is ShadekinState.High or ShadekinState.Extreme)
+                _speed.RefreshMovementSpeedModifiers(uid);
 
             if (component.CurrentState == ShadekinState.Extreme)
                 ApplyLightDamage(uid, 1);

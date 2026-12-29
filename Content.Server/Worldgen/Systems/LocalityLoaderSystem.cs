@@ -23,7 +23,7 @@ public sealed partial class LocalityLoaderSystem : BaseWorldSystem
     [Dependency] private TransformSystem _xformSys = default!;
     [Dependency] private IGameTiming _wgTiming = default!; // WOLFGATE(Performance)
     [Dependency] private LinkedLifecycleGridSystem _linkedLifecycleGrid = default!;
-    private EntityQuery<LoadedChunkComponent> _loadedQuery;
+    [Dependency] private WorldControllerSystem _wgWorld = default!; // WOLFGATE(Performance)
     private EntityQuery<WorldControllerComponent> _controllerQuery;
     private EntityQuery<ChunkLoaderComponent> _chunkLoaderQuery;
 
@@ -31,7 +31,6 @@ public sealed partial class LocalityLoaderSystem : BaseWorldSystem
     {
         SubscribeLocalEvent<SpaceDebrisComponent, EntityTerminatingEvent>(OnDebrisDespawn);
 
-        _loadedQuery = GetEntityQuery<LoadedChunkComponent>(); // Mono: Cached Queries
         _controllerQuery = GetEntityQuery<WorldControllerComponent>(); // Mono
         _chunkLoaderQuery = GetEntityQuery<ChunkLoaderComponent>(); // Mono
         TransformQuery = GetEntityQuery<TransformComponent>(); // Mono
@@ -67,11 +66,12 @@ public sealed partial class LocalityLoaderSystem : BaseWorldSystem
             {
                 for (var j = -1; j < 2 && !done; j++)
                 {
-                    var chunk = GetOrCreateChunk(coords + (i, j), xform.MapUid!.Value, controller);
-                    if (!_loadedQuery.TryGetComponent(chunk, out var loaded) || loaded.Loaders is null)
+                    // WOLFGATE(Performance) START: looked up, where it used to make each chunk round the debris, which nothing freed
+                    if (!_wgWorld.WGTryGetLoaders(xform.MapUid!.Value, coords + (i, j), controller, out var loaders))
                         continue;
 
-                    foreach (var loader in loaded.Loaders)
+                    foreach (var loader in loaders)
+                    // WOLFGATE END
                     {
                         // Mono edit start
                         var distance = loadable.LoadingDistance;

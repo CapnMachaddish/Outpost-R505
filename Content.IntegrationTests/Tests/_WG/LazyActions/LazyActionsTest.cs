@@ -102,7 +102,7 @@ public sealed class LazyActionsTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>With the switch off, as a server ships, a body and a light have their actions from the start.</summary>
+    /// <summary>With the switch off a body and a light have their actions from the start.</summary>
     [Test]
     public async Task SwitchedOffEverythingHasItsActionsAtOnce()
     {
@@ -116,7 +116,6 @@ public sealed class LazyActionsTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(WGLazyActionsCVars.Enabled.DefaultValue, Is.False, "the switch ships on, so this no longer tests what a server runs");
             server.CfgMan.SetCVar(WGLazyActionsCVars.Enabled, false);
             var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var combat = entMan.GetComponent<CombatModeComponent>(body).CombatToggleActionEntity;

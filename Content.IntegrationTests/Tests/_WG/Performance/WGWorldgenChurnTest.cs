@@ -46,6 +46,7 @@ public sealed class WGWorldgenChurnTest
         EntityUid loader = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGEmptyChunkCVars.EmptyChunksAsData, false); // the chunk entities are what is watched
             server.CfgMan.SetCVar(WGPerformanceCVars.ChunkUnloadGrace, 1f);
             server.CfgMan.SetCVar(WGChunkFreeCVars.ChunkFreeSeconds, 3f);
             map = maps.CreateMap(out var mapId);
@@ -126,6 +127,7 @@ public sealed class WGWorldgenChurnTest
         EntityUid loader = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGEmptyChunkCVars.EmptyChunksAsData, false); // the chunk entities are what is watched
             server.CfgMan.SetCVar(WGPerformanceCVars.ChunkUnloadGrace, 3f);
             map = maps.CreateMap(out var mapId);
             entMan.EnsureComponent<WorldControllerComponent>(map);

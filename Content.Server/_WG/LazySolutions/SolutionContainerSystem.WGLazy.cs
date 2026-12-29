@@ -16,6 +16,7 @@ public sealed partial class SolutionContainerSystem
         base.Initialize();
         Subs.CVar(_wgCfg, WGLazySolutionsCVars.Enabled, value => WGLazy = value, true);
         Subs.CVar(_wgCfg, WGLazySolutionsCVars.Items, value => WGLazyItems = value, true);
+        Subs.CVar(_wgCfg, WGLazySolutionsCVars.Pools, value => WGLazyPools = value, true);
     }
 
     /// <summary>A street drug makes what holds it contraband the moment its solution is made.</summary>

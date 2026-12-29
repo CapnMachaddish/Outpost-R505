@@ -11,5 +11,5 @@ public sealed class WGLazyActionsCVars
     /// player could use them. Applies to what enters play from then on; nothing made is unmade.
     /// </summary>
     public static readonly CVarDef<bool> Enabled =
-        CVarDef.Create("wg.actions.lazy", false, CVar.SERVERONLY);
+        CVarDef.Create("wg.actions.lazy", true, CVar.SERVERONLY);
 }

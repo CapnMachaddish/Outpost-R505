@@ -10,11 +10,11 @@ public sealed class WGLazyPartsCVars
     /// Whether a machine's board and stock parts stay data until something asks for them, in place of an entity each.
     /// </summary>
     public static readonly CVarDef<bool> Machines =
-        CVarDef.Create("wg.parts.lazy", false, CVar.SERVERONLY);
+        CVarDef.Create("wg.parts.lazy", true, CVar.SERVERONLY);
 
     /// <summary>
     /// Whether door and wall fixture electronics and computer boards stay data until something asks for them.
     /// </summary>
     public static readonly CVarDef<bool> Boards =
-        CVarDef.Create("wg.parts.lazy_boards", false, CVar.SERVERONLY);
+        CVarDef.Create("wg.parts.lazy_boards", true, CVar.SERVERONLY);
 }

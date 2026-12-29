@@ -549,6 +549,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs)

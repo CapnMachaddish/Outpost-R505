@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.CodaSites;
+using Content.Server._WG.Performance;
 using Content.Server.Power.Components;
+using Content.Shared._WG.CCVar;
 using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -32,9 +34,9 @@ public sealed class CodaSitesTest
     private static readonly string[] Sites =
         { "lighthouse", "last_anchor", "hospice", "orchard", "graveyard", "waiting_room", "broadcast_tower" };
 
-    /// <summary>Sites place themselves one a tick, not all at once.</summary>
+    /// <summary>Sites place themselves one after another, never two on a tick.</summary>
     [Test]
-    public async Task SitesPlaceThemselvesOneATick()
+    public async Task SitesPlaceThemselvesOneByOne()
     {
         const int enough = 3;
         // Dirty: the sites left unplaced would otherwise come in during the next test.
@@ -42,11 +44,17 @@ public sealed class CodaSitesTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
-        await server.WaitPost(() => entMan.System<Content.Server._WG.Lattice.WGLatticeSystem>().Setup(map.MapUid));
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(Content.Shared._WG.CodaSites.WGCodaSiteCVars.AutoPlace, true);
+            // A round loads them a little a tick; here each may take as much of a tick as it likes.
+            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, 500f);
+            entMan.System<Content.Server._WG.Lattice.WGLatticeSystem>().Setup(map.MapUid);
+        });
 
         // The first look comes within ten seconds.
         var before = 0;
-        for (var tick = 0; tick < 900 && before < enough; tick++)
+        for (var tick = 0; tick < 3000 && before < enough; tick++)
         {
             await server.WaitRunTicks(1);
             await server.WaitAssertion(() =>
@@ -58,6 +66,37 @@ public sealed class CodaSitesTest
         }
 
         Assert.That(before, Is.EqualTo(enough), "The sites didn't follow one another.");
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The Echo's file, a whole map's, loads over many ticks as the one grid on it, without an error.</summary>
+    [Test]
+    public async Task TheEchoLoadsOverTicks()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var loads = server.System<WGGridLoadSystem>();
+        WGGridLoad load = default!;
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, 500f);
+            var site = server.ProtoMan.Index<Content.Shared._WG.CodaSites.WGCodaSitePrototype>("WGCodaSiteEcho");
+            load = loads.Begin(site.Map, wholeMap: site.WholeMap);
+        });
+
+        // The file is read on another thread, however long that takes; the building is a few hundred ticks at the most.
+        await load.Reading;
+        for (var tick = 0; tick < 1000 && !load.Finished; tick++)
+        {
+            await server.WaitRunTicks(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(load.State, Is.EqualTo(WGGridLoadState.Done));
+            Assert.That(server.EntMan.GetComponent<TransformComponent>(load.Grid!.Value).ChildCount, Is.GreaterThan(5000));
+            loads.Abort(load);
+        });
         await pair.CleanReturnAsync();
     }
 

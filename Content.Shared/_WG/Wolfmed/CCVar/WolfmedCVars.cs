@@ -1352,4 +1352,12 @@ public sealed class WolfmedCVars
     /// </summary>
     public static readonly CVarDef<bool> OffPlanetDormancy =
         CVarDef.Create("wolfmed.off_planet_dormancy", false, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Seconds a mindless body off-planet has to be well before it skips its life upkeep: unhurt, conscious, nothing in
+    /// its blood, in good air that doesn't change, its NPC asleep and no player within about 48-64 m. It wakes within
+    /// half a second of being hurt or approached. 0 keeps every such body running.
+    /// </summary>
+    public static readonly CVarDef<float> WellBodyRestSeconds =
+        CVarDef.Create("wolfmed.well_body_rest_seconds", 30f, CVar.SERVERONLY);
 }

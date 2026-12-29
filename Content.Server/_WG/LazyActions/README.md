@@ -5,7 +5,7 @@ Saves entities by making a body's or item's action buttons only when a player ne
 An action is an entity, and only a player's client ever uses one. On 26 December the live server held 2,385 flashlight
 toggles and 2,156 combat mode toggles, on 157 players.
 
-With `wg.actions.lazy` on (off by default):
+With `wg.actions.lazy` on, as it is by default:
 
 - A body without a player has no combat mode or scream action. It gets both as a player takes it, set to match what the body is
   doing. NPCs fight and scream without them.
@@ -13,7 +13,7 @@ With `wg.actions.lazy` on (off by default):
   it, and one for a player who is the light. The second waits for such a player.
 
 Turning it on or off applies to what enters play from then on. A body made while it was on still gets its actions after it is
-turned off. Tests run with it on (`PoolManager.Cvars.cs`).
+turned off. Tests run with it on.
 
 An action that a body gets in a map init handler can wait as well: call `TryLeave` there, and give it in
 `WGLazyActionsSystem.OnPlayerAttached`. Leave out any that an NPC uses (`MobPlayerActionsSystem`).
@@ -45,7 +45,6 @@ An action that a body gets in a map init handler can wait as well: call `TryLeav
 
 ## Non-modular edits
 
-- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): off by default, on here so every test runs against it
 - [`Content.Server/Light/EntitySystems/HandheldLightSystem.cs`](../../Light/EntitySystems/HandheldLightSystem.cs)
   - the action may be new and the light on
   - made when somebody wears or holds it

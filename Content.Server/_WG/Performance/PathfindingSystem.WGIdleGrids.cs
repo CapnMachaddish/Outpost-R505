@@ -191,6 +191,7 @@ public sealed partial class PathfindingSystem
     {
         _wgDirtyNow.Clear();
         _wgDirtyNow.AddRange(_wgDirtyGrids);
+        WgRotateDirty();
         return _wgDirtyNow;
     }
 }

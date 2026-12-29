@@ -132,8 +132,11 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
     private readonly HashSet<EntityUid> _uncounted = new();
     private readonly List<EntityUid> _counted = new();
 
-    /// <summary>Live prototype-less entities made since the last count, not yet counted as made.</summary>
+    /// <summary>Live prototype-less entities not yet counted as made.</summary>
     private readonly HashSet<EntityUid> _pending = new();
+
+    /// <summary>How many of those are named a tick, so that thousands don't wait for the tick a count begins in.</summary>
+    private const int NamedATick = 20;
 
     private static readonly Gauge KindGauge = Metrics.CreateGauge(
         "wg_entities",
@@ -293,13 +296,18 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
     }
 
     /// <summary>
-    /// Names the prototype-less entities made since the last count by what they turned out to be, and counts them
-    /// as made. Run before a count walks the entities, so it names each the same way.
+    /// Names up to this many of the prototype-less entities not named yet by what they turned out to be, and counts
+    /// them as made.
     /// </summary>
-    private void ResolvePending()
+    private void ResolvePending(int most = int.MaxValue)
     {
+        _counted.Clear();
         foreach (var uid in _pending)
         {
+            if (_counted.Count >= most)
+                break;
+
+            _counted.Add(uid);
             var id = NoPrototype;
             if (_metaQuery.TryComp(uid, out var meta))
             {
@@ -310,7 +318,14 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
             CountMade(id);
         }
 
-        _pending.Clear();
+        foreach (var uid in _counted)
+        {
+            _pending.Remove(uid);
+        }
+
+        // An emptied set is still walked through every slot it ever filled, and a round starts with tens of thousands.
+        if (_pending.Count == 0)
+            _pending.TrimExcess();
     }
 
     /// <summary>Counts the prototype-less entities made since the last count under what they turned out to be.</summary>
@@ -405,6 +420,7 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
             Flow.Mark();
         }
 
+        ResolvePending(NamedATick);
         if (_building == null)
         {
             if (_interval <= 0f)

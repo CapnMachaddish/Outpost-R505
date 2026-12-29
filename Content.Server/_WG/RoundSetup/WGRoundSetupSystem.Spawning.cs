@@ -30,6 +30,9 @@ public sealed partial class WGRoundSetupSystem
     [Dependency] private StationJobsSystem _jobs = default!;
     [Dependency] private StationSpawningSystem _spawning = default!;
 
+    /// <summary>How long a crew whose ship found no room waits before the same ship and start are tried again.</summary>
+    private static readonly TimeSpan PlacementRetryDelay = TimeSpan.FromSeconds(5);
+
     private readonly Dictionary<NetUserId, (EntityUid Station, EntityCoordinates? Coordinates)> _pendingSpawns = new();
 
     /// <summary>Reserves scenario players before ordinary allocation and chooses their spawn coordinates.</summary>
@@ -314,9 +317,24 @@ public sealed partial class WGRoundSetupSystem
             // Recheck every share before loading a hull, then check again immediately before payment.
             if (!lobby.Started && !CanAffordCrew(lobby, out error))
                 return false;
+            // Each try loads the hull and deletes it again when there is nowhere to put it, a quarter of a second of the
+            // whole server's time for one press of a button.
+            if (!lobby.Started && lobby.PlacementError is { } refused && _timing.CurTime < lobby.PlacementRetry)
+            {
+                error = refused;
+                return false;
+            }
+            lobby.PlacementError = null;
             if (!_ships.TryPrepare(lobby.Id, lobby.Vessel, out station, out error, lobby.ShipStart, lobby.Faction, lobby.Members[lobby.Host].Job,
                     lobby.HangarLicence != null))
+            {
+                if (error is "wg-round-setup-ship-no-station-space" or "wg-round-setup-ship-load-failed")
+                {
+                    lobby.PlacementError = error;
+                    lobby.PlacementRetry = _timing.CurTime + PlacementRetryDelay;
+                }
                 return false;
+            }
             if (!_ships.TryGetSpawn(lobby.Id, out var spawn))
             {
                 error = "wg-round-setup-ship-gone";
