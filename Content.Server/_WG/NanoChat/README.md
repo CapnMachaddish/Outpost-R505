@@ -7,6 +7,10 @@ chat by typing a number or picking one from the public directory, and gets a PDA
 notifications or that chat are muted. The directory lists every card whose holder ticks "List my number" on it (on by
 default), and every open directory refreshes when someone ticks or unticks it. Every message is in the admin log.
 
+**Alert.** Along with the ringtone, which everyone near hears alike, a message plays a sound to the player carrying the PDA
+(`NanoChatAlertEvent`, `NanoChatAlertSystem`). It follows the same mutes, and the Audio options set how loud it is
+(`wg.nanochat.alert_volume`, half by default; 0 plays nothing).
+
 **Numbers stay with the character.** A character's first spawn claims a free number, saved in
 `wolfgate_nano_chat_number` (`ServerDbBase.NanoChat.cs`); every later spawn puts it on that character's ID card, so
 contacts keep working from round to round. Cards that belong to no character get a random number no character owns.
@@ -73,7 +77,9 @@ message goes to either (by the selector or a prefix), and the server wraps their
 
 ### Shared
 
+- [`Content.Shared/_WG/NanoChat/NanoChatAlertEvent.cs`](../../../Content.Shared/_WG/NanoChat/NanoChatAlertEvent.cs)
 - [`Content.Shared/_WG/NanoChat/NanoChatCardComponent.cs`](../../../Content.Shared/_WG/NanoChat/NanoChatCardComponent.cs)
+- [`Content.Shared/_WG/NanoChat/NanoChatCVars.cs`](../../../Content.Shared/_WG/NanoChat/NanoChatCVars.cs)
 - [`Content.Shared/_WG/NanoChat/NanoChatUiMessageEvent.cs`](../../../Content.Shared/_WG/NanoChat/NanoChatUiMessageEvent.cs)
 - [`Content.Shared/_WG/NanoChat/NanoChatUiState.cs`](../../../Content.Shared/_WG/NanoChat/NanoChatUiState.cs)
 - [`Content.Shared/_WG/NanoChat/SharedNanoChatSystem.cs`](../../../Content.Shared/_WG/NanoChat/SharedNanoChatSystem.cs)
@@ -84,6 +90,7 @@ message goes to either (by the selector or a prefix), and the server wraps their
 - [`Content.Client/_WG/NanoChat/EditChatPopup.xaml.cs`](../../../Content.Client/_WG/NanoChat/EditChatPopup.xaml.cs)
 - [`Content.Client/_WG/NanoChat/GroupMembersPopup.xaml`](../../../Content.Client/_WG/NanoChat/GroupMembersPopup.xaml)
 - [`Content.Client/_WG/NanoChat/GroupMembersPopup.xaml.cs`](../../../Content.Client/_WG/NanoChat/GroupMembersPopup.xaml.cs)
+- [`Content.Client/_WG/NanoChat/NanoChatAlertSystem.cs`](../../../Content.Client/_WG/NanoChat/NanoChatAlertSystem.cs)
 - [`Content.Client/_WG/NanoChat/NanoChatEffectText.cs`](../../../Content.Client/_WG/NanoChat/NanoChatEffectText.cs)
 - [`Content.Client/_WG/NanoChat/NanoChatEntry.xaml`](../../../Content.Client/_WG/NanoChat/NanoChatEntry.xaml)
 - [`Content.Client/_WG/NanoChat/NanoChatEntry.xaml.cs`](../../../Content.Client/_WG/NanoChat/NanoChatEntry.xaml.cs)
@@ -104,6 +111,7 @@ message goes to either (by the selector or a prefix), and the server wraps their
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatAlertTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatAlertTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatEffectTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatEffectTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs)

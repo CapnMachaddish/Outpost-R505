@@ -6,6 +6,12 @@ for all three is [Docs/_WG/WolfChem/DESIGN.md](../../../Docs/_WG/WolfChem/DESIGN
 raise the thermobath's heating and cooling power (`WGThermoregulatorUpgradeSystem`). `Heating` lets a lit welder or
 lighter (`WGFlameHeater`) warm an open beaker, jug or glass it is used on by 10 K or 5 K, two seconds a use.
 
+`Containers` has the reinforced vial and bottle: 60u, no spilling or breaking, printed at a medical lathe once Advanced
+Cleaning unlocks the reinforced jug.
+
+Pax can't be obtained in play: no reaction, plant, loot or vendor gives it, and `PaxUnobtainableTest` fails on a new
+source. The reagent, its bottle, cigarette and slime stay for admins.
+
 ## Bar alcohol
 
 Ethanol doses `WGBarAlcohol` alongside the existing drunk timer. Blood levels of 2, 6, 9 and 12
@@ -267,6 +273,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/WolfChem/Containers/ReinforcedContainersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Containers/ReinforcedContainersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Heating/FlameHeaterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Heating/FlameHeaterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AlcoholTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AlcoholTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AnalyzerConditionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AnalyzerConditionsTest.cs)
@@ -290,6 +297,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/SubstanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/SubstanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Neuroware/NeurowareTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Neuroware/NeurowareTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Neuroware/ViceStickTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Neuroware/ViceStickTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/WolfChem/PaxUnobtainableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/PaxUnobtainableTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Purity/PurityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Purity/PurityTest.cs)
 
 ### Unit tests
@@ -299,6 +307,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/WolfChem/Containers/reinforced.yml`](../../../Resources/Prototypes/_WG/WolfChem/Containers/reinforced.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Narcotics/encounters.yml`](../../../Resources/Prototypes/_WG/WolfChem/Narcotics/encounters.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Narcotics/Entities/dealer.yml`](../../../Resources/Prototypes/_WG/WolfChem/Narcotics/Entities/dealer.yml)
 - [`Resources/Prototypes/_WG/WolfChem/Narcotics/Entities/delivery.yml`](../../../Resources/Prototypes/_WG/WolfChem/Narcotics/Entities/delivery.yml)
@@ -330,6 +339,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/WolfChem/Containers/containers.ftl`](../../../Resources/Locale/en-US/_WG/WolfChem/Containers/containers.ftl)
 - [`Resources/Locale/en-US/_WG/WolfChem/Heating/heating.ftl`](../../../Resources/Locale/en-US/_WG/WolfChem/Heating/heating.ftl)
 - [`Resources/Locale/en-US/_WG/WolfChem/Narcotics/analyzer.ftl`](../../../Resources/Locale/en-US/_WG/WolfChem/Narcotics/analyzer.ftl)
 - [`Resources/Locale/en-US/_WG/WolfChem/Narcotics/cues.ftl`](../../../Resources/Locale/en-US/_WG/WolfChem/Narcotics/cues.ftl)
@@ -432,6 +442,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Resources/Prototypes/_ES/Reagents/gases.yml`](../../../Resources/Prototypes/_ES/Reagents/gases.yml): thin haze from smoking is harmless; fire-thick smoke still chokes
 - [`Resources/Prototypes/_Impstation/Reagents/biological.yml`](../../../Resources/Prototypes/_Impstation/Reagents/biological.yml): held while it is in the blood instead of piling up each tick
 - [`Resources/Prototypes/_Mono/Catalogs/Fills/Lockers/salvmaint_locker.yml`](../../../Resources/Prototypes/_Mono/Catalogs/Fills/Lockers/salvmaint_locker.yml): neuroware sticks turn up in maintenance lockers
+- [`Resources/Prototypes/_Mono/CorticalBorer/cortical_borer_chemicals.yml`](../../../Resources/Prototypes/_Mono/CorticalBorer/cortical_borer_chemicals.yml): Pax can no longer be obtained in play, so borers cannot inject it
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/solids.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/solids.yml)
   - fits a baggie
   - 800 a unit, between crystal and cocaine, 10000 -> 20000
@@ -448,6 +459,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/med_assembler.yml): was 10, what the pen now holds
 - [`Resources/Prototypes/_Mono/Recipes/Reactions/fentanyl.yml`](../../../Resources/Prototypes/_Mono/Recipes/Reactions/fentanyl.yml): under 25u it waits instead of eating the fentanyl for no crystal
 - [`Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml`](../../../Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml): at full rate the stomach cleared ethanol before it could make a goblin drunk
+- [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/Hydroponics/leaves.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Hydroponics/leaves.yml): fits a baggie
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/Medical/hypospray.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Medical/hypospray.yml)
   - the dose is smaller, and lasts about six minutes
@@ -455,30 +467,42 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
   - the resistances 10 u of desoxyephedrine gave for its first 200 seconds
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): a synthetic's flask
 - [`Resources/Prototypes/_NF/Reagents/Consumables/Drink/drinks.yml`](../../../Resources/Prototypes/_NF/Reagents/Consumables/Drink/drinks.yml): was 0.25, 25 times what the blood clears, so it piled up for an hour
+- [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml): prints beside the reinforced jug
 - [`Resources/Prototypes/_Onyx/Reagents/Medicine/medicine.yml`](../../../Resources/Prototypes/_Onyx/Reagents/Medicine/medicine.yml)
   - medical opioids build dependence slowly through the Opium profile
   - medical opioids build dependence slowly through the Heroin profile
 - [`Resources/Prototypes/Body/Organs/moth.yml`](../../../Resources/Prototypes/Body/Organs/moth.yml): at full rate the stomach cleared ethanol before it could make a moth drunk
 - [`Resources/Prototypes/Catalog/Fills/Crates/botany.yml`](../../../Resources/Prototypes/Catalog/Fills/Crates/botany.yml): drug crops come only from this crate and dealers
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/boozeomat.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/boozeomat.yml): a synthetic drinks from a stick
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/chemvend.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/chemvend.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/cigs.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/cigs.yml)
   - a synthetic smokes from a stick, or reads a cigarette into a blank
   - a synthetic smokes from a stick
 - [`Resources/Prototypes/Entities/Markers/Spawners/Random/Food_Drinks/drinks_bottles.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/Random/Food_Drinks/drinks_bottles.yml): a synthetic's drink turns up among the bottles
 - [`Resources/Prototypes/Entities/Markers/Spawners/Random/maintenance.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/Random/maintenance.yml): neuroware sticks turn up in maintenance
 - [`Resources/Prototypes/Entities/Markers/Spawners/Random/Salvage/tables_loot.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/Random/Salvage/tables_loot.yml): neuroware sticks turn up in salvage treasure
-- [`Resources/Prototypes/Entities/Markers/Spawners/Random/smokables.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/Random/smokables.yml): a synthetic's smoke turns up among the cigarettes
+- [`Resources/Prototypes/Entities/Markers/Spawners/Random/smokables.yml`](../../../Resources/Prototypes/Entities/Markers/Spawners/Random/smokables.yml)
+  - a synthetic's smoke turns up among the cigarettes
+  - Pax can no longer be obtained in play
+- [`Resources/Prototypes/Entities/Mobs/NPCs/elemental.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/elemental.yml): Pax can no longer be obtained in play
+- [`Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml): the THC cigarette held plant fertiliser instead of THC
+- [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/packs.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/packs.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Entities/Objects/Specific/Hydroponics/leaves.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Hydroponics/leaves.yml)
   - fits a baggie
   - fits a baggie and a bong bowl
+- [`Resources/Prototypes/Entities/Objects/Specific/Medical/randompill.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Medical/randompill.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Entities/Objects/Tools/lighters.yml`](../../../Resources/Prototypes/Entities/Objects/Tools/lighters.yml): heats an open beaker while lit, half as fast as a welder
 - [`Resources/Prototypes/Entities/Objects/Tools/welders.yml`](../../../Resources/Prototypes/Entities/Objects/Tools/welders.yml): heats an open beaker while lit
 - [`Resources/Prototypes/Entities/Structures/Machines/chemistry.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/chemistry.yml)
   - cold enough for crystal shards and opium resin
   - better capacitors heat and cool faster, as a hot plate's do
+- [`Resources/Prototypes/Entities/Structures/Specific/Anomaly/anomalies.yml`](../../../Resources/Prototypes/Entities/Structures/Specific/Anomaly/anomalies.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): drugs, grades and neuroware
-- [`Resources/Prototypes/Hydroponics/seeds.yml`](../../../Resources/Prototypes/Hydroponics/seeds.yml): the opium poppy is a poppy mutation
+- [`Resources/Prototypes/Hydroponics/randomChemicals.yml`](../../../Resources/Prototypes/Hydroponics/randomChemicals.yml): Pax can no longer be obtained in play
+- [`Resources/Prototypes/Hydroponics/seeds.yml`](../../../Resources/Prototypes/Hydroponics/seeds.yml)
+  - the opium poppy is a poppy mutation
+  - Pax can no longer be obtained in play, so world peas grow without it
 - [`Resources/Prototypes/Nyanotrasen/Reagents/Consumable/Drink/alcohol.yml`](../../../Resources/Prototypes/Nyanotrasen/Reagents/Consumable/Drink/alcohol.yml): was 0.33, scaled to the slower clearance
 - [`Resources/Prototypes/Reagents/cleaning.yml`](../../../Resources/Prototypes/Reagents/cleaning.yml)
   - held while it is in the blood instead of piling up each tick
@@ -534,5 +558,8 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
   - clears slower so the high lasts as long as before
 - [`Resources/Prototypes/Recipes/Lathes/Packs/engineering.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/engineering.yml): blank data sticks print at the autolathe
 - [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml): purity testers print with the chemistry kit
+- [`Resources/Prototypes/Recipes/Reactions/chemicals.yml`](../../../Resources/Prototypes/Recipes/Reactions/chemicals.yml): Pax can no longer be obtained in play, so its reaction is gone
+- [`Resources/Prototypes/Research/civilianservices.yml`](../../../Resources/Prototypes/Research/civilianservices.yml): unlocked with the reinforced jug
+- [`Resources/Prototypes/XenoArch/effects.yml`](../../../Resources/Prototypes/XenoArch/effects.yml): Pax can no longer be obtained in play
 
 <!-- WOLFGATE-GENERATED END -->

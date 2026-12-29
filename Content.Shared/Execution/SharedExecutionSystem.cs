@@ -61,8 +61,10 @@ public sealed partial class SharedExecutionSystem : EntitySystem
         {
             Act = () => TryStartExecutionDoAfter(weapon, victim, attacker, comp),
             Impact = LogImpact.High,
-            Text = Loc.GetString("execution-verb-name"),
-            Message = Loc.GetString("execution-verb-message"),
+            // WOLFGATE(Wolfmed) START: on yourself the entry reads Suicide, not Execute
+            Text = Loc.GetString(attacker == victim ? "wolfmed-execution-self-verb-name" : "execution-verb-name"),
+            Message = Loc.GetString(attacker == victim ? "wolfmed-execution-self-verb-message" : "execution-verb-message"),
+            // WOLFGATE END
         };
 
         args.Verbs.Add(verb);

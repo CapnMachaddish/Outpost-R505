@@ -72,3 +72,6 @@ nano-chat-confirm = Confirm
 nanochat-card-examine-no-number = Its ColoTalk number hasn't been assigned yet.
 nanochat-card-examine-number = Its ColoTalk number is [color=lightgreen]#{$number}[/color].
 wg-nano-chat-emoji = Emoji
+
+# Wolfgate audio options
+ui-options-wg-colotalk-alert-volume = ColoTalk Alert Volume

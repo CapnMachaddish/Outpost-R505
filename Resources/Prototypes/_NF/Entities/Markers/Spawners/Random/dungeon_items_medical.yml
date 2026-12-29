@@ -704,7 +704,7 @@
     rarePrototypes:
     - CognizineChemistryBottle
     - OmnizineChemistryBottle
-    - PaxChemistryBottle
+    # WOLFGATE(WolfChem): Pax can no longer be obtained in play
     - MuteToxinChemistryBottle
     - ToxinChemistryBottle
     - LeadChemistryBottle

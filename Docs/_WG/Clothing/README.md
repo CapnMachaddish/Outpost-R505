@@ -17,6 +17,7 @@ medical officer's hardsuit's.
 
 - [`Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/IffArmbandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/IffArmbandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs)
 
@@ -59,6 +60,9 @@ medical officer's hardsuit's.
   - the art lies along the two cells the item takes
   - turning a directional state moves its art off the storage cells
   - puts the middle of the art on the item's origin
+- [`Resources/Prototypes/_NF/Entities/Clothing/Neck/misc.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Neck/misc.yml)
+  - strobes also go in either armband slot
+  - worn in an armband slot, the strobe looks the same
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
   - Adding tactical maid clothes for vagrants
   - the maid hardsuit, beside the basic one

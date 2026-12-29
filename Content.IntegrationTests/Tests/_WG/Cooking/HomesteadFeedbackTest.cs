@@ -205,7 +205,10 @@ public sealed class HomesteadFeedbackTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Homestead Supply sells structures as flatpacks that a wrench unpacks into something it can also anchor.</summary>
+    /// <summary>
+    /// Homestead Supply sells structures as flatpacks that a wrench unpacks into something it can also anchor. A crate of
+    /// soil takes a shovel, and the bed it makes stays put.
+    /// </summary>
     [Test]
     public async Task HomesteadStructuresComeFlatpacked()
     {
@@ -220,6 +223,7 @@ public sealed class HomesteadFeedbackTest
         {
             var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wrench = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
+            var shovel = entMan.SpawnAttachedTo("Shovel", map.GridCoords);
             foreach (var id in protos.Index<VendingMachineInventoryPrototype>("WGHomesteadInventory").StartingInventory.Keys)
             {
                 var proto = protos.Index(id);
@@ -230,20 +234,24 @@ public sealed class HomesteadFeedbackTest
                 }
 
                 var pack = entMan.SpawnAttachedTo(id, map.GridCoords);
-                var unpack = new InteractUsingEvent(cook, wrench, pack, map.GridCoords);
+                var isSoil = flatpack!.QualityNeeded == "Digging";
+                var unpack = new InteractUsingEvent(cook, isSoil ? shovel : wrench, pack, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(pack, unpack);
-                Assert.That(unpack.Handled && (entMan.Deleted(pack) || entMan.IsQueuedForDeletion(pack)), Is.True, $"A wrench didn't unpack {id}.");
+                Assert.That(unpack.Handled && (entMan.Deleted(pack) || entMan.IsQueuedForDeletion(pack)), Is.True, $"A {(isSoil ? "shovel" : "wrench")} didn't unpack {id}.");
 
                 // Found by prototype: a prep board has no fixtures for a range lookup to see.
                 EntityUid made = default;
                 var query = entMan.EntityQueryEnumerator<MetaDataComponent>();
                 while (query.MoveNext(out var uid, out var meta))
                 {
-                    if (meta.EntityPrototype?.ID == flatpack!.Entity)
+                    if (meta.EntityPrototype?.ID == flatpack.Entity)
                         made = uid;
                 }
                 Assert.That(made.Valid, Is.True, $"{id} unpacked into nothing.");
-                Assert.That(entMan.HasComponent<AnchorableComponent>(made), Is.True, $"{flatpack!.Entity} can't be anchored.");
+                if (isSoil)
+                    Assert.That(entMan.GetComponent<TransformComponent>(made).Anchored, Is.True, $"{flatpack.Entity} isn't fixed to the ground.");
+                else
+                    Assert.That(entMan.HasComponent<AnchorableComponent>(made), Is.True, $"{flatpack.Entity} can't be anchored.");
                 entMan.DeleteEntity(made);
             }
         });

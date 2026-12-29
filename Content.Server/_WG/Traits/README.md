@@ -31,6 +31,9 @@ survives biotype changes, implants and cloning. A body that is slowed less by it
 read in `InteractionPopupSystem.Touch.cs`): a head pat for any species, or the character stepping away. Neither changes
 shoves, grabs or medical care.
 
+Paracusia plays one of four voices (`WGParacusiaVoices`) in place of its usual sounds for `rareChance` of them, one in
+twenty. Mass hallucinations don't use the voices.
+
 A trait can be closed to a species after characters were saved with it: add the species to `speciesBlacklist` and set
 `speciesLostReason`. The server lets those characters keep it, and no others (`WGClosedTraits`). The character creator
 takes it off when their player opens them, and a window gives the reason and how many points they are over the limit. A
@@ -75,6 +78,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
 ### Client
 
 - [`Content.Client/_WG/Traits/HumanoidProfileEditor.ClosedTraits.cs`](../../../Content.Client/_WG/Traits/HumanoidProfileEditor.ClosedTraits.cs)
+- [`Content.Client/_WG/Traits/ParacusiaSystem.Rare.cs`](../../../Content.Client/_WG/Traits/ParacusiaSystem.Rare.cs)
 - [`Content.Client/_WG/Traits/TraitConditionUi.cs`](../../../Content.Client/_WG/Traits/TraitConditionUi.cs)
 - [`Content.Client/_WG/Traits/UI/TraitCategory.xaml`](../../../Content.Client/_WG/Traits/UI/TraitCategory.xaml)
 - [`Content.Client/_WG/Traits/UI/TraitCategory.xaml.cs`](../../../Content.Client/_WG/Traits/UI/TraitCategory.xaml.cs)
@@ -88,6 +92,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Traits/ClownMimeTraitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/ClownMimeTraitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Traits/ParacusiaVoicesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/ParacusiaVoicesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/SteadfastTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/SteadfastTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TouchTraitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TouchTraitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Traits/TraitLayoutTest.cs)
@@ -99,6 +104,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
 
 - [`Resources/Prototypes/_WG/Traits/clown_mime.yml`](../../../Resources/Prototypes/_WG/Traits/clown_mime.yml)
 - [`Resources/Prototypes/_WG/Traits/layout.yml`](../../../Resources/Prototypes/_WG/Traits/layout.yml)
+- [`Resources/Prototypes/_WG/Traits/paracusia.yml`](../../../Resources/Prototypes/_WG/Traits/paracusia.yml)
 - [`Resources/Prototypes/_WG/Traits/touch.yml`](../../../Resources/Prototypes/_WG/Traits/touch.yml)
 
 ### Localization
@@ -120,6 +126,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
   - the notice goes with the editor
   - a saved trait that is retired, or that the character's conditions no longer allow, is dropped
   - says why a trait the saved character still had is gone
+- [`Content.Client/Traits/ParacusiaSystem.cs`](../../../Content.Client/Traits/ParacusiaSystem.cs): was paracusia.Sounds
 - [`Content.Server/_Mono/Cloning/GeneticCloningSystem.cs`](../../_Mono/Cloning/GeneticCloningSystem.cs)
 - [`Content.Server/_Mono/Traits/Physical/PlateletFactoriesSystem.cs`](../../_Mono/Traits/Physical/PlateletFactoriesSystem.cs): each group's heal goes to the damage present; split over every type it truncated to 0.
 - [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../Administration/Systems/AdminVerbSystem.cs)
@@ -136,6 +143,7 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
   - a part that is lost or switched off takes only its own damage modifiers
 - [`Content.Shared/Interaction/InteractionPopupSystem.cs`](../../../Content.Shared/Interaction/InteractionPopupSystem.cs): the Pettable and Touch Averse traits have their own lines
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): drop a trait whose known conditions the character does not meet
+- [`Content.Shared/Traits/Assorted/ParacusiaComponent.cs`](../../../Content.Shared/Traits/Assorted/ParacusiaComponent.cs): a second set of sounds that plays now and then
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../../Content.Shared/Traits/TraitPrototype.cs): effect-only traits have no components list
 - [`Resources/Locale/en-US/_Mono/traits/traits.ftl`](../../../Resources/Locale/en-US/_Mono/traits/traits.ftl): renamed due to misspelling (Spinarette) - not changing the internal name to avoid the trait being deselected on existing characters
 - [`Resources/Prototypes/_EinsteinEngines/Traits/categories.yml`](../../../Resources/Prototypes/_EinsteinEngines/Traits/categories.yml): was 1; two extra languages
@@ -154,5 +162,6 @@ other open one with its control name (`WGClosedTraitWindow.NoticeName`), so two 
 - [`Resources/Prototypes/_Onyx/Traits/quirks.yml`](../../../Resources/Prototypes/_Onyx/Traits/quirks.yml): removed; it stacked with the pain inhibitor augment for too much pain resistance.
 - [`Resources/Prototypes/Recipes/Construction/web.yml`](../../../Resources/Prototypes/Recipes/Construction/web.yml): lets Bionic Spinneret characters craft web items
 - [`Resources/Prototypes/Recipes/Crafting/web.yml`](../../../Resources/Prototypes/Recipes/Crafting/web.yml): lets Bionic Spinneret characters craft web items
+- [`Resources/Prototypes/Traits/disabilities.yml`](../../../Resources/Prototypes/Traits/disabilities.yml): now and then a voice, about one sound in twenty
 
 <!-- WOLFGATE-GENERATED END -->

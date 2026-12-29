@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11281
+  entityCount: 11283
 maps:
 - 2838
 grids:
@@ -34185,6 +34185,13 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 21.5,40.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 11404
+    components:
+    - type: Transform
+      parent: 1
+      pos: -10.5,44.5
     - type: Fixtures
       fixtures: {}
 - proto: FloorTileItemSteelCommercial
@@ -77131,6 +77138,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 27.5,32.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 11403
+    components:
+    - type: Transform
+      parent: 1
+      pos: -10.5,44.5
     - type: Fixtures
       fixtures: {}
 - proto: WGStreetsTrashBin

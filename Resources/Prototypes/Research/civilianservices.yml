@@ -229,6 +229,8 @@
   - MegaSprayBottle
   - NFBlueprintAdvMopItem # Frontier
   - ReinforcedJug # Frontier
+  - WGReinforcedVial # WOLFGATE(WolfChem): unlocked with the reinforced jug
+  - WGReinforcedBottle # WOLFGATE(WolfChem): unlocked with the reinforced jug
   - BorgModuleAdvancedCleaning
   - WeaponSprayNozzle
   - ClothingBackpackWaterTank

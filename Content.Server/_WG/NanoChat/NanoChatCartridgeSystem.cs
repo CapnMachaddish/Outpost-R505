@@ -18,6 +18,7 @@ using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -43,6 +44,7 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
     [Dependency] private NanoChatGroupSystem _groups = default!;
     [Dependency] private NanoChatTypingSystem _typing = default!;
     [Dependency] private NanoChatSystem _nanoChat = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private WGPlanetCommsSystem _planetComms = default!;
@@ -529,9 +531,19 @@ public sealed partial class NanoChatCartridgeSystem : EntitySystem
                 Loc.GetString("nano-chat-new-message-body",
                     ("message", SharedNanoChatSystem.Truncate(message.Content, NotificationMaxLength, " [...]"))),
                 loader);
+            if (loader.NotificationsEnabled)
+                AlertHolder(pda);
         }
 
         UpdateUIForPda(pda);
+    }
+
+    /// <summary>Alerts whoever carries the PDA, at the volume they set; the ringtone is the same for everyone near.</summary>
+    private void AlertHolder(EntityUid pda)
+    {
+        if (_container.TryGetContainingContainer((pda, null, null), out var container)
+            && TryComp<ActorComponent>(container.Owner, out var actor))
+            RaiseNetworkEvent(new NanoChatAlertEvent(), actor.PlayerSession);
     }
 
     /// <summary>Sends a notice to the PDA reading a card, unless its notifications are muted.</summary>
