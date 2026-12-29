@@ -18749,3 +18749,35 @@ Entries:
   id: 110185
   time: '2026-12-29T12:34:26.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1526
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: Diona nymphs have the bark colour of the Diona they come from.
+    - type: Add
+      message: >-
+        The arms from the Prybar Prosthetics trait have a free Style picker in
+        the Augments tab.
+    - type: Add
+      message: The parts silo and the ammo loader say what their magnets pull in.
+  id: 110186
+  time: '2026-12-29T12:35:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1535
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Mentor Help replies come from "Mentor 1", "Mentor 2" and so on, and
+        Staff can choose to show as "Staff".
+    - type: Tweak
+      message: >-
+        A flesh tick injects half as much once its host has 5 units of
+        letoferol.
+    - type: Add
+      message: Anyone who understands Draconic can send thump patterns with Foot Thump.
+    - type: Add
+      message: >-
+        Phytoncin, a weaker second antibiotic mixed from allicin, ethanol and
+        inaprovaline.
+  id: 110187
+  time: '2026-12-29T12:35:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1540
