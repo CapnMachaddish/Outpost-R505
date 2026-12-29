@@ -18912,3 +18912,69 @@ Entries:
   id: 110195
   time: '2026-12-29T20:59:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1549
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The gun in a loadout gun case can be given its own name and description
+        under "Items Inside".
+    - type: Fix
+      message: >-
+        A Kiras chest chassis takes mechanical wounds and is repaired with a
+        welder and cable.
+    - type: Fix
+      message: >-
+        Socks are drawn over custom art on the feet, and drawn underwear no
+        longer shows past clothing.
+    - type: Fix
+      message: >-
+        Chimera abilities show which one is selected, Bone Spike shows its
+        recharge, and biomass says why it can't be planted on a tile.
+    - type: Tweak
+      message: >-
+        Plant Biomass has a 5 second cooldown and Plant Flesh Wall a 1 second
+        cooldown.
+    - type: Fix
+      message: >-
+        Every boulder breaks into 2 to 5 rocks, so a forge can be built from
+        them.
+  id: 110196
+  time: '2026-12-29T21:39:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1531
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The Hornet's generators run at 60 kW each, so its shield no longer
+        drains the batteries while idle. Hornets saved before this need their
+        generators raised by hand.
+    - type: Fix
+      message: >-
+        The Custom Markings hint in the character creator wraps and no longer
+        covers the preview.
+  id: 110197
+  time: '2026-12-29T21:40:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1534
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Sunglasses ease Light Sensitivity and stop the glare night eyes get.
+        Night vision can't be turned on behind them.
+    - type: Fix
+      message: >-
+        Every flesh tendril cut from a ship holds the next one back at least 45
+        seconds.
+    - type: Tweak
+      message: One explosion gives a person at most 2,000 radiation damage.
+    - type: Fix
+      message: >-
+        The character studio draws the item you are moving over the other
+        samples, and Fade Others makes those faint.
+    - type: Fix
+      message: A refused Dock shows "Docking Failed" to the pilot.
+    - type: Fix
+      message: The CTI hoodie's description shows its quotes.
+  id: 110198
+  time: '2026-12-29T21:40:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1541
