@@ -216,6 +216,7 @@ public sealed partial class MentorHelpUIController : UIController,
             _window.VisitAnswered += allow => _observe?.Answer(allow);
             _window.VisitsEnded += takeOutOnly => _observe?.EndVisits(takeOutOnly);
             _window.ReturnPressed += () => _observe?.Return();
+            _window.ScanPressed += () => _observe?.Scan();
             _window.VisitCancelled += ticket => _observe?.Cancel(ticket);
         }
 

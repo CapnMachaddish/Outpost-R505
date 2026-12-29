@@ -816,6 +816,7 @@ public sealed partial class CharacterStudioWindow
     {
         _pickedAnchor = anchor;
         FillAnchors();
+        FollowGarment();
     }
 
     /// <summary>Runs an edit of the picked anchor, as the body stands or in the frame picked.</summary>

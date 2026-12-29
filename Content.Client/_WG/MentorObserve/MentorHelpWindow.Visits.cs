@@ -9,7 +9,7 @@ namespace Content.Client._WG.MentorHelp;
 
 /// <summary>
 /// Watching and critters in the Mentor Help window: a section in the asker's column for the prompt and their controls,
-/// and one in the responder's action column for watching, joining as a critter, or going back.
+/// and one in the responder's action column for watching, joining as a critter, or scanning them and going back.
 /// </summary>
 public sealed partial class MentorHelpWindow
 {
@@ -18,6 +18,7 @@ public sealed partial class MentorHelpWindow
     public event Action<bool>? VisitAnswered;
     public event Action<bool>? VisitsEnded;
     public event Action? ReturnPressed;
+    public event Action? ScanPressed;
 
     /// <summary>A mentor withdraws their request on the ticket before the asker answers.</summary>
     public event Action<int>? VisitCancelled;
@@ -132,6 +133,7 @@ public sealed partial class MentorHelpWindow
                 back.ToolTip = Loc.GetString("wg-mentor-return-key-tooltip", ("key", bound));
 
             _visitWatch.AddChild(back);
+            _visitWatch.AddChild(GridButton("wg-mentor-visit-scan", "wg-mentor-visit-scan-tooltip", () => ScanPressed?.Invoke()));
             _visitSection.Visible = true;
             return;
         }

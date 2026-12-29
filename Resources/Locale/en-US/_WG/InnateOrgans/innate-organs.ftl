@@ -226,6 +226,13 @@ wg-light-sear = Too bright! You flinch from the light.
 wg-sonar-someone = someone
 wg-sonar-flat = It feels flat. There's nothing on it you can make out.
 
+wg-claw-blade-no-hand = You need an empty hand to cut with your claws.
+
+ent-WGActionClawBlade = Cut with Claws
+    .desc = Hold out your claws in an empty hand. They do the work of a knife or a scalpel, in surgery too. Use it again to put them away.
+ent-WGClawBlade = claws
+    .desc = Long and sharp enough to cut cloth, meat and skin.
+
 wg-strike-empty = You're out of venom.
 wg-strike-blocked-bite = You can't bite with your mouth covered.
 wg-strike-blocked-claw = You can't claw with gloves on.

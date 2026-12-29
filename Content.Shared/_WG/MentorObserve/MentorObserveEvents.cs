@@ -70,6 +70,12 @@ public sealed class WGMentorReturnRequestEvent : EntityEventArgs
 {
 }
 
+/// <summary>Client to server: a visiting mentor opens a health scan of the player they are with.</summary>
+[Serializable, NetSerializable]
+public sealed class WGMentorVisitScanEvent : EntityEventArgs
+{
+}
+
 /// <summary>Server to one client: the visits that concern them, for the Mentor Help window.</summary>
 [Serializable, NetSerializable]
 public sealed class WGMentorVisitStateEvent : EntityEventArgs

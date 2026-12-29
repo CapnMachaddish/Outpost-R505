@@ -88,6 +88,7 @@ public sealed partial class CharacterStudioWindow
         FillPoses();
         _filling = false;
         FillOrgans();
+        FollowGarment();
     }
 
     /// <summary>Why a mode has nothing to work on, or null when it does.</summary>

@@ -24,6 +24,10 @@ Organs for private interactions (`adult: true`) are free, have a limit of 3 and 
   option's setting and a string. Making it has to cost more hunger than eating it gives.
 - **Claws:** `ClawOrganSystem`. The organ grants the Reptilians' `Claws`, which grow and are clipped as theirs are, and sets
   the body's unarmed hit to a Reptilian's until they are lost.
+- **Claws as a knife:** `WGClawBladeSystem`. Claws an examine calls medium-sized or longer, a Reptilian's or an organ's, give
+  the Cut with Claws action. It holds them out in an empty hand as `WGClawBlade`, an item with everything a knife's tool side
+  has, so butchering, slicing, cutting stuck things out and surgery take it as they take a knife. Attacks with it are the
+  bare claws' own (`WGClawBladeMeleeSystem`). It goes when the claws are clipped, pulled or lost.
 - **Echo ears:** `EchoEarsSystem`. The server sends the places of creatures in range to the one player, and `EchoOverlay`
   draws them. Loud shots within 8 metres add strain that wears off; 12 at once deafen and blur for 6 seconds. Ear
   protection stops it.
@@ -103,6 +107,8 @@ Rollback: left alone. The picks are saved in the profile's `innate_organs` colum
 - [`Content.Server/_WG/InnateOrgans/SonarClicksSystem.cs`](SonarClicksSystem.cs)
 - [`Content.Server/_WG/InnateOrgans/StrikeGlandSystem.cs`](StrikeGlandSystem.cs)
 - [`Content.Server/_WG/InnateOrgans/WebSpinnerSystem.cs`](WebSpinnerSystem.cs)
+- [`Content.Server/_WG/InnateOrgans/WGClawBladeHostComponent.cs`](WGClawBladeHostComponent.cs)
+- [`Content.Server/_WG/InnateOrgans/WGClawBladeSystem.cs`](WGClawBladeSystem.cs)
 - [`Content.Server/_WG/InnateOrgans/WGClawedComponent.cs`](WGClawedComponent.cs)
 - [`Content.Server/_WG/InnateOrgans/WGInnateOrgansComponent.cs`](WGInnateOrgansComponent.cs)
 - [`Content.Server/_WG/InnateOrgans/WGStrikerComponent.cs`](WGStrikerComponent.cs)
@@ -124,6 +130,7 @@ Rollback: left alone. The picks are saved in the profile's `innate_organs` colum
 - [`Content.Shared/_WG/InnateOrgans/SilkWebs.cs`](../../../Content.Shared/_WG/InnateOrgans/SilkWebs.cs)
 - [`Content.Shared/_WG/InnateOrgans/WGApplyInnateOrgansEvent.cs`](../../../Content.Shared/_WG/InnateOrgans/WGApplyInnateOrgansEvent.cs)
 - [`Content.Shared/_WG/InnateOrgans/WGBreathesLoadoutEffect.cs`](../../../Content.Shared/_WG/InnateOrgans/WGBreathesLoadoutEffect.cs)
+- [`Content.Shared/_WG/InnateOrgans/WGClawBlade.cs`](../../../Content.Shared/_WG/InnateOrgans/WGClawBlade.cs)
 - [`Content.Shared/_WG/InnateOrgans/WGClawOrganComponent.cs`](../../../Content.Shared/_WG/InnateOrgans/WGClawOrganComponent.cs)
 - [`Content.Shared/_WG/InnateOrgans/WGEchoEars.cs`](../../../Content.Shared/_WG/InnateOrgans/WGEchoEars.cs)
 - [`Content.Shared/_WG/InnateOrgans/WGGlowOrganComponent.cs`](../../../Content.Shared/_WG/InnateOrgans/WGGlowOrganComponent.cs)
@@ -149,6 +156,7 @@ Rollback: left alone. The picks are saved in the profile's `innate_organs` colum
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/InnateOrgans/BreathingGearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InnateOrgans/BreathingGearTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/InnateOrgans/ClawBladeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InnateOrgans/ClawBladeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/InnateOrgans/FlightToggleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InnateOrgans/FlightToggleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/InnateOrgans/InnateOrganRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InnateOrgans/InnateOrganRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/InnateOrgans/InnateOrganStudioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/InnateOrgans/InnateOrganStudioTest.cs)
@@ -162,6 +170,7 @@ Rollback: left alone. The picks are saved in the profile's `innate_organs` colum
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/InnateOrgans/actions.yml`](../../../Resources/Prototypes/_WG/InnateOrgans/actions.yml)
+- [`Resources/Prototypes/_WG/InnateOrgans/claw_blade.yml`](../../../Resources/Prototypes/_WG/InnateOrgans/claw_blade.yml)
 - [`Resources/Prototypes/_WG/InnateOrgans/modules.yml`](../../../Resources/Prototypes/_WG/InnateOrgans/modules.yml)
 - [`Resources/Prototypes/_WG/InnateOrgans/options.yml`](../../../Resources/Prototypes/_WG/InnateOrgans/options.yml)
 - [`Resources/Prototypes/_WG/InnateOrgans/organs.yml`](../../../Resources/Prototypes/_WG/InnateOrgans/organs.yml)

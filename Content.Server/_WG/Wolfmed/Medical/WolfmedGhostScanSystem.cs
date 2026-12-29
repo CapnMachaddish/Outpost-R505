@@ -1,5 +1,7 @@
 using Content.Server.Medical;
 using Content.Server.Medical.Components;
+using Content.Shared._WG.MentorCritters;
+using Content.Shared._WG.MentorObserve;
 using Content.Shared.Damage;
 using Content.Shared.Ghost;
 using Content.Shared.MedicalScanner;
@@ -25,10 +27,14 @@ public sealed partial class WolfmedGhostScanSystem : EntitySystem
         Subs.BuiEvents<HealthAnalyzerComponent>(HealthAnalyzerUiKey.Key, subs => subs.Event<BoundUIOpenedEvent>(OnOpened));
     }
 
-    /// <summary>A ghost's scan is for that ghost only. Its window isn't validated, so nothing else checks who opens it.</summary>
+    /// <summary>
+    /// A ghost's or a visiting mentor's scan is for them only. Its window isn't validated, so nothing else checks who
+    /// opens it.
+    /// </summary>
     private void OnOpened(Entity<HealthAnalyzerComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (args.Actor != ent.Owner && HasComp<GhostComponent>(ent))
+        if (args.Actor != ent.Owner
+            && (HasComp<GhostComponent>(ent) || HasComp<WGMentorObserverComponent>(ent) || HasComp<WGMentorCritterComponent>(ent)))
             _ui.CloseUi(ent.Owner, HealthAnalyzerUiKey.Key, args.Actor);
     }
 

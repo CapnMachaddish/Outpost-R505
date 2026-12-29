@@ -277,7 +277,7 @@ public sealed class ContractCallInTest
             Assert.That(hands.TryPickupAnyHand(mob, chit), Is.True);
             Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Vending, 1000, out var rule), Is.EqualTo(800), "A chit took nothing off.");
             Assert.That(rule, Is.EqualTo("Shop chit"));
-            Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Vending, 40000), Is.EqualTo(35000), "A chit took more than its cap.");
+            Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Vending, 80000), Is.EqualTo(72500), "A chit took more than its cap.");
             Assert.That(services.Quote(vendor, mob, WGShipServiceKind.Drydock, 1000), Is.EqualTo(1000), "A chit worked on a service its station doesn't price.");
             services.Record(vendor, mob, WGShipServiceKind.Vending, "test", 1000, 800, rule);
         });

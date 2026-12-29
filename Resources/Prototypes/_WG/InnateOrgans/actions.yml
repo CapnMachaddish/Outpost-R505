@@ -103,3 +103,17 @@
       sprite: _WG/InnateOrgans/organ_actions.rsi
       state: web
     event: !type:WGWebUpActionEvent {}
+
+- type: entity
+  id: WGActionClawBlade
+  name: Cut with Claws
+  description: Hold out your claws in an empty hand. They do the work of a knife or a scalpel, in surgery too. Use it again to put them away.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Fauna/Objects/Sojourn/render_claw.rsi
+      state: icon
+    event: !type:WGClawBladeActionEvent {}

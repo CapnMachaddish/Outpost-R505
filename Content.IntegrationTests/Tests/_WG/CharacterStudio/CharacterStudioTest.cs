@@ -1037,6 +1037,68 @@ public sealed class CharacterStudioTest : InteractionTest
         });
     }
 
+    /// <summary>The underwear box takes underwear off the dolls and the canvas, but not the garment worked on, and saves nothing.</summary>
+    [Test]
+    public async Task UnderwearHides()
+    {
+        await Client.WaitPost(() =>
+        {
+            var designs = Client.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>().EnumeratePrototypes<MarkingPrototype>().Where(design => design.SpeciesRestrictions?.Contains("Human") != false).ToList();
+            _profile = _profile.WithCharacterAppearance(_profile.Appearance.WithMarkings(new List<Marking>
+            {
+                designs.First(design => design.MarkingCategory == MarkingCategories.UndergarmentTop).AsMarking(),
+                designs.First(design => design.MarkingCategory == MarkingCategories.UndergarmentBottom).AsMarking(),
+            }));
+            Invoke("RebuildDolls");
+        });
+        await Click("_customButton");
+        await RunTicks(10);
+        await AssertWorn(true, true);
+
+        await Click("_underwear");
+        await RunTicks(10);
+        await AssertWorn(false, false);
+        Assert.That(_profile.HiddenUnderwear, Is.EqualTo(UnderwearSlot.None), "It changed the character.");
+
+        // Fitting a garment puts it back on, and only it.
+        await Client.WaitPost(() =>
+        {
+            _window.SetMode(StudioMode.Anchors);
+            Invoke("PickAnchor", (BodyRigAnchorSlot.Bottoms, -1));
+        });
+        await RunTicks(10);
+        await AssertWorn(false, true);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await RunTicks(10);
+        await AssertWorn(false, false);
+
+        await Click("_underwear");
+        await RunTicks(10);
+        await AssertWorn(true, true);
+
+        // On a screen of 1280x800 the row still has room for all of its controls.
+        await Client.WaitPost(() => _window.SetSize = new Vector2(1280, 800));
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var last = Control<BaseButton>("_statsButton");
+            Assert.That(last.GlobalPosition.X + last.Width, Is.LessThanOrEqualTo(_window.GlobalPosition.X + 1280), "The row is clipped.");
+        });
+
+        async Task AssertWorn(bool top, bool bottom)
+        {
+            await Client.WaitAssertion(() =>
+            {
+                foreach (var doll in Dolls.Append((EntityUid?) Value("_body")))
+                {
+                    var worn = CEntMan.GetComponent<HumanoidAppearanceComponent>(doll!.Value).MarkingSet.Markings;
+                    Assert.That(worn[MarkingCategories.UndergarmentTop].All(marking => marking.Visible == top), Is.True, "top");
+                    Assert.That(worn[MarkingCategories.UndergarmentBottom].All(marking => marking.Visible == bottom), Is.True, "bottom");
+                }
+            });
+        }
+    }
+
     /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>
     [Test]
     public async Task TypedNumbersStayInBounds()
