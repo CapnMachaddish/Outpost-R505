@@ -69,7 +69,7 @@
 
   ## The Seasons
 
-  Right-click yourself to turn to spring, summer, autumn or winter. Turning takes 30 seconds, and you keep a season for at least 10 minutes.
+  Right-click yourself to turn to spring, summer, autumn or winter. Turning takes 30 seconds, and you keep a season for at least 10 minutes. Default brings back your own colours and ends what the season did, with the same wait.
 
   - Spring: others can ask to tap your sap, which closes one bleeding wound.
   - Summer: in bright light you are faster and need no food or water, but heat hurts you more. With two or more extra nymphs you still get hungry, only more slowly.

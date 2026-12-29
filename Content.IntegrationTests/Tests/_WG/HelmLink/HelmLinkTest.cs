@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.RaceSlime;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.HelmLink;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.Synthetics;
+using Content.Server.Chat.Systems;
 using Content.Server.Forensics;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._EinsteinEngines.Silicon.Components;
@@ -20,11 +22,13 @@ using Content.Shared.Administration;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.APC;
 using Content.Shared.Buckle;
+using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Doors.Components;
 using Content.Shared.FixedPoint;
+using Content.Shared.Holopad;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Components;
@@ -32,6 +36,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StationAi;
 using Content.Shared.Stunnable;
+using Content.Shared.Telephone;
 using Content.Shared.Verbs;
 using Content.Shared.Wires;
 using Robust.Shared.GameObjects;
@@ -54,6 +59,9 @@ public sealed class HelmLinkTest : WolfmedGameTest
     private const string Synth = "MobSynth";
 
     public override PoolSettings PoolSettings => PsDisconnected;
+
+    /// <summary>With the pilot's own client, for what that predicts.</summary>
+    private static PoolSettings PsWithClient => new() { Connected = true, Dirty = true };
 
     private TestMapData Map = default!;
     private EntityUid Pilot;
@@ -117,8 +125,8 @@ public sealed class HelmLinkTest : WolfmedGameTest
         var players = await Server.AddDummySessions(2);
         await Server.WaitAssertion(() =>
         {
-            _player = players[0];
-            Server.PlayerMan.SetAttachedEntity(players[0], Pilot);
+            _player = ServerSession ?? players[0];
+            Server.PlayerMan.SetAttachedEntity(_player, Pilot);
             Server.PlayerMan.SetAttachedEntity(players[1], _owner);
             SEntMan.EnsureComponent<WGShipAccessComponent>(Ship).OwnerUsers.Add(players[1].UserId);
 
@@ -353,8 +361,12 @@ public sealed class HelmLinkTest : WolfmedGameTest
         });
         return moved;
 
-        void Hold(bool held) => SEntMan.System<SharedMoverController>()
-            .SetVelocityDirection((eye, SEntMan.GetComponent<InputMoverComponent>(eye)), Direction.North, 0, held);
+        void Hold(bool held)
+        {
+            // Falling asleep ends the link, and its view with it, possibly before the key goes down.
+            if (SEntMan.TryGetComponent(eye, out InputMoverComponent? mover))
+                SEntMan.System<SharedMoverController>().SetVelocityDirection((eye, mover), Direction.North, 0, held);
+        }
     }
 
     /// <summary>It bolts a door its own card opens, and no other. One the owner sealed stays shut.</summary>
@@ -414,6 +426,99 @@ public sealed class HelmLinkTest : WolfmedGameTest
 
             ui.CloseUi(apc, ApcUiKey.Key, Pilot);
             Assert.That(ui.IsUiOpen(apc, ApcUiKey.Key, Pilot), Is.False);
+        });
+    }
+
+    /// <summary>The client allows the same clicks as the server. One that allows more opens a window that the server shuts at once (report 2902).</summary>
+    [Test]
+    [PairConfig(nameof(PsWithClient))]
+    public async Task ClientKnowsWhatAnswersTest()
+    {
+        await StartLinked();
+        var things = new Dictionary<string, (EntityUid Uid, bool Answers)>();
+        await Server.WaitAssertion(() =>
+        {
+            things["helm"] = (_helm, false);
+            things["records console"] = (Beside("ComputerCriminalRecords", 2f), false);
+            things["door"] = (Beside("Airlock", 2f), true);
+            things["air alarm"] = (Beside("AirAlarm", 2f), true);
+            things["APC"] = (Beside("APCBasic", 2f), true);
+            things["holopad"] = (Beside("Holopad", 2f), true);
+            Assert.That(SEntMan.HasComponent<StationAiWhitelistComponent>(things["records console"].Uid), Is.True, "Precondition: an AI could click the console.");
+        });
+        await RunTicksSync(15);
+
+        var wrong = new List<string>();
+        await Server.WaitPost(() => wrong.AddRange(things
+            .Where(thing => SEntMan.System<ActionBlockerSystem>().CanInteract(Pilot, thing.Value.Uid) != thing.Value.Answers)
+            .Select(thing => $"{thing.Key} on the server")));
+        await Client.WaitAssertion(() =>
+        {
+            var pilot = ToClientUid(Pilot);
+            Assert.That(CEntMan.HasComponent<WGHelmLinkComponent>(pilot), Is.True, "Precondition: the client knows of the link.");
+            wrong.AddRange(things
+                .Where(thing => CEntMan.System<ActionBlockerSystem>().CanInteract(pilot, ToClientUid(thing.Value.Uid)) != thing.Value.Answers)
+                .Select(thing => $"{thing.Key} on the client"));
+        });
+        Assert.That(wrong, Is.Empty, "these answer when they shouldn't, or don't when they should.");
+    }
+
+    /// <summary>On a holopad out of the body's earshot, a plugged-in pilot can call, is heard, hears the other end and stays on the line.</summary>
+    [Test]
+    public async Task HolopadCallTest()
+    {
+        await StartLinked();
+        EntityUid pad = default, other = default;
+        await Server.WaitPost(() =>
+        {
+            pad = SEntMan.SpawnAttachedTo("Holopad", Map.GridCoords.Offset(new Vector2(-1.5f, -1.5f)));
+            other = SEntMan.SpawnAttachedTo("Holopad", Map.GridCoords.Offset(new Vector2(2.5f, -1.5f)));
+            SEntMan.EnsureComponent<WGHelmCallProbeComponent>(other);
+            SEntMan.System<PowerReceiverSystem>().SetNeedsPower(pad, false);
+            SEntMan.System<PowerReceiverSystem>().SetNeedsPower(other, false);
+        });
+        var powered = false;
+        for (var waited = 0; waited < 90 && !powered; waited += 5)
+        {
+            await RunTicksSync(5);
+            await Server.WaitPost(() => powered = SEntMan.System<PowerReceiverSystem>().IsPowered(pad) && SEntMan.System<PowerReceiverSystem>().IsPowered(other));
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(powered, Is.True, "Precondition: the holopads have power.");
+            var phone = SEntMan.GetComponent<TelephoneComponent>(pad);
+            var transforms = SEntMan.System<SharedTransformSystem>();
+            Assert.That(transforms.InRange(Pilot, pad, phone.ListeningRange), Is.False, "Precondition: the holopad doesn't hear the body.");
+
+            SEntMan.System<SharedInteractionSystem>().UserInteraction(Pilot, SEntMan.GetComponent<TransformComponent>(pad).Coordinates, pad);
+            Assert.That(SEntMan.System<SharedUserInterfaceSystem>().IsUiOpen(pad, HolopadUiKey.InteractionWindow, Pilot), Is.True, "the window stays shut.");
+            Assert.That(Refused(pad, HolopadUiKey.InteractionWindow, new HolopadEndCallMessage()), Is.False, "it can't press the buttons.");
+            Assert.That(Refused(pad, WiresUiKey.Key, new OpenBoundInterfaceMessage()), Is.True, "it looks at the wires.");
+
+            SEntMan.EventBus.RaiseLocalEvent(pad, new HolopadStartNewCallMessage(SEntMan.GetNetEntity(other)) { Actor = Pilot });
+            SEntMan.EventBus.RaiseLocalEvent(other, new HolopadAnswerCallMessage { Actor = _owner });
+            Assert.That(phone.CurrentState, Is.EqualTo(TelephoneState.InCall), "Precondition: the call is on.");
+        });
+
+        // The holopad looks for its user once a second.
+        await RunSeconds(2.5f);
+        await Server.WaitAssertion(() =>
+        {
+            var holopad = SEntMan.GetComponent<HolopadComponent>(pad);
+            Assert.That(holopad.User?.Owner, Is.EqualTo(Pilot), "the holopad let go of the pilot.");
+            Assert.That(SEntMan.System<SharedUserInterfaceSystem>().IsUiOpen(pad, HolopadUiKey.InteractionWindow, Pilot), Is.True, "the window closed again.");
+
+            SEntMan.System<ChatSystem>().TrySendInGameICMessage(Pilot, "This is the ship.", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(SEntMan.GetComponent<WGHelmCallProbeComponent>(other).Speakers, Is.EqualTo(new[] { Pilot }), "the other end didn't hear the pilot once.");
+
+            var recipients = new Dictionary<ICommonSession, ChatSystem.ICChatRecipientData>();
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new ExpandICChatRecipientsEvent(holopad.Hologram!.Value.Owner, 1f, recipients));
+            Assert.That(recipients.Keys, Does.Contain(_player), "the pilot doesn't hear the other end.");
+
+            recipients.Clear();
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new ExpandICChatRecipientsEvent(_owner, 1f, recipients));
+            Assert.That(recipients.Keys, Does.Not.Contain(_player), "the pilot hears more than the holopad.");
         });
     }
 
@@ -492,5 +597,27 @@ public sealed class HelmLinkTest : WolfmedGameTest
             Assert.That(SEntMan.HasComponent<StationAiOverlayComponent>(Pilot), Is.False);
             Assert.That(SEntMan.EntityQuery<MetaDataComponent>().Any(meta => meta.EntityPrototype?.ID == "WGHelmEye"), Is.False);
         });
+    }
+}
+
+/// <summary>Marks a test holopad and records whose words reach it over a call.</summary>
+[RegisterComponent]
+public sealed partial class WGHelmCallProbeComponent : Component
+{
+    public readonly List<EntityUid> Speakers = new();
+}
+
+/// <summary>Test-only listener on the far end of a call.</summary>
+public sealed class WGHelmCallProbeSystem : EntitySystem
+{
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGHelmCallProbeComponent, TelephoneMessageReceivedEvent>(OnReceived);
+    }
+
+    private void OnReceived(Entity<WGHelmCallProbeComponent> ent, ref TelephoneMessageReceivedEvent args)
+    {
+        ent.Comp.Speakers.Add(args.MessageSource);
     }
 }

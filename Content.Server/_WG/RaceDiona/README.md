@@ -80,7 +80,8 @@ ten seconds it is on their stump.
 ## Four seasons
 
 A Diona turns its body to spring, summer, autumn or winter from its own right-click menu: 30 seconds of standing still, and
-then the season is kept for ten minutes. One that never turns stays as it was made.
+then the season is kept for ten minutes. One that never turns stays as it was made, and Default in the same menu turns a body back
+to that, with the same wait before and after.
 
 - `WGSeasonsComponent` holds the season and nothing worked out from it. Armour (`armour`, two damage modifier sets), pace and the
   rest are looked up from the season each time, and the body's own colours are kept beside the season's. A clone copies all of it.

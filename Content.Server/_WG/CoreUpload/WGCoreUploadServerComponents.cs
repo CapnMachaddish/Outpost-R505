@@ -1,5 +1,6 @@
 using Content.Server._WG.HelmLink;
 using Content.Shared._EinsteinEngines.Language;
+using Content.Shared.Radio;
 using Content.Shared.Silicons.Laws;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -48,6 +49,14 @@ public sealed partial class WGCoreMindComponent : Component
 
     [ViewVariables]
     public List<ProtoId<LanguagePrototype>> Understood = new();
+
+    /// <summary>The channels of the body's encryption keys that the core could not send on itself.</summary>
+    [ViewVariables]
+    public List<ProtoId<RadioChannelPrototype>> KeysSent = new();
+
+    /// <summary>The same for those it could not hear.</summary>
+    [ViewVariables]
+    public List<ProtoId<RadioChannelPrototype>> KeysHeard = new();
 }
 
 /// <summary>On a core with such a mind in it.</summary>

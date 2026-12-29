@@ -470,6 +470,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
                 if (holopad.User != null &&
                     !HasComp<IgnoreUIRangeComponent>(holopad.User) &&
+                    !HasComp<Content.Shared._WG.HelmLink.WGHelmLinkComponent>(holopad.User) && // WOLFGATE(HelmLink): the ship's cameras reach further than the body
                     !_xformSystem.InRange((holopad.User.Value, Transform(holopad.User.Value)), (uid, xform), telephone.ListeningRange))
                 {
                     UnlinkHolopadFromUser((uid, holopad), holopad.User.Value);

@@ -26,9 +26,11 @@ another machine species in, give its mob the component and add it to `WGHelmPort
   the [ship's plans](../AiSight/README.md) where no camera looks, and `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
 - The seat stops the body from moving, and a relayed mover copies that. `WgRelayCanMove` leaves the seat out for the view, which stops only
   while the body is unconscious, stunned or frozen by an admin.
-- It can click doors, air alarms and APCs (`MayTouch`), and has verbs for bolts and lights. APC windows are read only. No console, turret or
+- It can click doors, holopads, air alarms and APCs (`MayTouch`, the same on client and server, or a refused window flashes open), and has
+  verbs for bolts and lights. APC windows are read only. No console, turret or
   gunnery is on the list. Bolts need the card to open that door, and a door set to Sealed stays as it is. Each change is in the admin log.
 - What it says aloud comes from the PA speaker nearest to its view. Whispers stay at the body.
+- On a holopad anywhere in view it is heard and hears as if it stood there (`.Holopads`). The hologram shows the body.
 - It can nod and shake with the ship's lamps, and the hull flinches when it is hit (module ShipBody).
 - The ship has to be registered (`WGShipAccess`), so stations and wrecks take nobody. Its owner is asked through `PlayerAsk`; leave is kept on
   the grid for that player until the round ends, the ship changes owner, or the owner pulls the cable. A locked ship also has to list the card.
@@ -49,6 +51,7 @@ Tests: `HelmLinkTest`.
 
 - [`Content.Server/_WG/HelmLink/WGHelmLinkServerComponents.cs`](WGHelmLinkServerComponents.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.cs`](WGHelmLinkSystem.cs)
+- [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Holopads.cs`](WGHelmLinkSystem.Holopads.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Leave.cs`](WGHelmLinkSystem.Leave.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Works.cs`](WGHelmLinkSystem.Works.cs)
 
@@ -85,6 +88,7 @@ Tests: `HelmLinkTest`.
 
 ## Non-modular edits
 
+- [`Content.Server/Holopad/HolopadSystem.cs`](../../Holopad/HolopadSystem.cs): the ship's cameras reach further than the body
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): a click through a ship's cameras touches nothing
 - [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs): a seat holds the body of someone plugged into a helm, not their view
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): can plug into a ship's helm, paid for out of its cell

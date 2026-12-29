@@ -9,6 +9,7 @@ using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.RaceDiona;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Humanoid;
 using Content.Server.Temperature.Systems;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.RaceDiona;
@@ -23,6 +24,7 @@ using Content.Shared.Movement.Components;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Temperature;
+using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -160,6 +162,63 @@ public sealed class SeasonsTest
             }
         });
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The menu offers the way back to the body as it was made, colours, leaves and armour, at the same price as any turn.</summary>
+    [Test]
+    public async Task TurnsBackToDefault()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var seasons = entMan.System<WGSeasonSystem>();
+
+        Entity<WGSeasonsComponent> diona = default;
+        HumanoidAppearanceComponent look = default!;
+        var skin = 0;
+        var leaves = new List<int>();
+        await server.WaitAssertion(() =>
+        {
+            DionaTestKit.LayFloor(entMan, server.ResolveDependency<ITileDefinitionManager>(), map.Grid, "Plating");
+            diona = Place(entMan, map.Grid);
+            look = entMan.GetComponent<HumanoidAppearanceComponent>(diona);
+            entMan.System<HumanoidAppearanceSystem>().AddMarking(diona, "DionaThornsHead", Color.Red);
+            skin = look.SkinColor.ToArgb();
+            leaves = LeafColours();
+            Assert.That(leaves, Is.Not.Empty, "the test needs a marking");
+            Assert.That(seasons.TryTurn(diona, WGSeason.None), Is.False, "turned to what it already was");
+
+            seasons.SetSeason(diona, WGSeason.Winter);
+            Assert.That(look.SkinColor.ToArgb(), Is.Not.EqualTo(skin), "winter left the skin as it was");
+            Assert.That(LeafColours(), Is.Not.EqualTo(leaves), "winter left the leaves as they were");
+            Assert.That(seasons.TryTurn(diona, WGSeason.None), Is.False, "turned back without keeping the season");
+
+            diona.Comp!.CanTurnAt = TimeSpan.Zero;
+            DionaTestKit.Click<Verb>(entMan, diona, diona, "wg-diona-season-verb-none");
+            Assert.That(diona.Comp.Season, Is.EqualTo(WGSeason.Winter), "turned at once");
+        });
+
+        for (var tick = 0; tick < 300 && diona.Comp!.Season != WGSeason.None; tick++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(diona.Comp!.Season, Is.EqualTo(WGSeason.None), "never turned back");
+            Assert.That(look.SkinColor.ToArgb(), Is.EqualTo(skin), "the skin is not its own");
+            Assert.That(LeafColours(), Is.EqualTo(leaves), "the leaves are not their own");
+            Assert.That(entMan.GetComponent<DamageableComponent>(diona).DamageModifierSetId?.Id, Is.EqualTo("Diona"), "kept winter's armour");
+            Assert.That(seasons.TryTurn(diona, WGSeason.Summer), Is.False, "turned again at once");
+        });
+        await pair.CleanReturnAsync();
+        return;
+
+        List<int> LeafColours()
+        {
+            return look.MarkingSet.Markings.Values.SelectMany(list => list).SelectMany(marking => marking.MarkingColors).Select(colour => colour.ToArgb()).ToList();
+        }
     }
 
     [Test]

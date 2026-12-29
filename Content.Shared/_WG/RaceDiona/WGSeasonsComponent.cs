@@ -7,7 +7,7 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.RaceDiona;
 
-/// <summary>The time of year a Diona's body is in. One that never turned is in none.</summary>
+/// <summary>The time of year a Diona's body is in. One that never turned, or turned back, is in none.</summary>
 [Serializable, NetSerializable]
 public enum WGSeason : byte
 {
