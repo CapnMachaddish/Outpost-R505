@@ -863,6 +863,8 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - was 0.4; three people couldn't keep up with it
   - was 0.3; still slower than ordinary kudzu
 - [`Resources/Prototypes/Entities/Objects/Misc/paper.yml`](../../Resources/Prototypes/Entities/Objects/Misc/paper.yml): leave the use for the paper's own window to open
+- [`Resources/Prototypes/Entities/Objects/Specific/Medical/handheld_crew_monitor.yml`](../../Resources/Prototypes/Entities/Objects/Specific/Medical/handheld_crew_monitor.yml): only its open screen switches it on, as with the mass scanner
+- [`Resources/Prototypes/Entities/Objects/Tools/handheld_mass_scanner.yml`](../../Resources/Prototypes/Entities/Objects/Tools/handheld_mass_scanner.yml): only its open screen switches it on, so it draws no power out of use
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml`](../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml)
   - parented to BaseWeaponTurret instead of BaseWeaponBallisticTurret so it has one ammo provider.
   - ammo container copied from BaseWeaponBallisticTurret.

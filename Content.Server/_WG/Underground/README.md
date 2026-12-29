@@ -4,6 +4,8 @@ The Filthy Grail is a hidden cantina in the Outer Cloud. Vagrants and Mercenarie
 
 Ask Reeva at Central's salvage stall for directions or take Mara Vale's delivery job, Last Orders, from the public board. Mara sells drinks and reports live shortages, inbound freight and the current drop. Ellis Rook offers work beside the ledger and sells a travelling case for 12 TC at 750 standing. The ledger, the traders and the introductory delivery give both jobs market access for this round.
 
+A `TelecomServerFilledSyndicate` in the Grail's server room (`Resources/Maps/_Mono/POI/underground.yml`, -18.5, 2.5) carries the Underground radio channel for the whole sector. #1160 removed it, and the channel went silent. That may have been intentional: nothing documents whether it was. It was put back as a fix for report 2878.
+
 ## Last Orders and access
 
 The active contract on the PDA shows the parcel's location while it is at the pickup station. Once the parcel leaves, the same field shows the centre of the Grail. The station stays unlabelled on radar.
@@ -66,6 +68,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 
 - [`Content.IntegrationTests/Tests/_WG/Underground/BlackwireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/BlackwireTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailCargoOrdersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailCargoOrdersTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Underground/GrailRadioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailRadioTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailShipAccessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/GrailShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Underground/HollowCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Underground/HollowCrewTest.cs)

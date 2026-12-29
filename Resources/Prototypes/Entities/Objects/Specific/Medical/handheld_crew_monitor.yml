@@ -9,6 +9,11 @@
   - type: Sprite
     sprite: Objects/Specific/Medical/handheldcrewmonitor.rsi
     state: scanner
+  # WOLFGATE START: only its open screen switches it on, as with the mass scanner
+  - type: ItemToggle
+    onUse: false
+    onActivate: false
+  # WOLFGATE END
   - type: ActivatableUI
     key: enum.CrewMonitoringUIKey.Key
   - type: UserInterface

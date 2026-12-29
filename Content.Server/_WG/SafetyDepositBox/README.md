@@ -58,7 +58,7 @@ carry no markers; check them on an upstream merge:
   in. An item's solutions may hold the `reagents` (welding fuel) and `reagentGroups` (food and drink) freely, the
   `reagentLimits` groups (medicine) past what it spawns with up to a total across the box, and other reagents only up
   to what its prototype spawns with.
-  Living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
+  Headsets, handheld radios, radio microphones, radio jammers, living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
   electronics, reactor parts, mech equipment, vehicle hardpoints) joined the blacklist or the
   restricted list.
 - Cyborg modules are `restricted`, and each is classed by name: civilian ones in the `safety-deposit-allowed-borg-modules`
