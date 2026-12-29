@@ -75,6 +75,7 @@ between players keep their own air.
 
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/AgentIdShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/AgentIdShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/CyborgCardSaleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/CyborgCardSaleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shipyard/HornetPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/HornetPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/IronmanShipPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipPurchaseTitleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/ShipSerialRenameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/ShipSerialRenameTest.cs)
