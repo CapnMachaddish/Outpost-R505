@@ -486,6 +486,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedSynthCareTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedSynthCareTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedTemperatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedTemperatureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedTourniquetHoldsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedTourniquetHoldsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/SecondAntibioticTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/SecondAntibioticTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAimScatterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAimScatterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAirlossRecoveryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAirlossRecoveryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAmputationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedAmputationTest.cs)

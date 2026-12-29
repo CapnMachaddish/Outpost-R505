@@ -37,7 +37,8 @@ Additions to Monolith's Chimera flesh faction. Flesh trees grow pustules that ca
 on Chimera biomass; a pustule bursts into flesh ticks that leap onto, latch to and feed on nearby mobs. Chimera get a
 plant-pustule action. A latched tick sits on its host's body (`latchedDistance` on `WGFleshTick`). It comes off by hand
 after 1.5 seconds (`pullOffDelay`) and is put down beside the host, who can pull it or have anyone beside them do it: click
-it with an empty hand, or alt-click it with any hand free, which also works in combat mode.
+it with an empty hand, or alt-click it with any hand free, which also works in combat mode. A tick injects half as much
+once its host carries 5 units of letoferol of either kind (`saturatedAt`, `saturatedInjection`).
 
 Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTreeSystem` (harvest from trees) and
 `WGFleshTickSystem` (tick behaviour). Prototypes are in `Resources/Prototypes/_WG/Chimera`.

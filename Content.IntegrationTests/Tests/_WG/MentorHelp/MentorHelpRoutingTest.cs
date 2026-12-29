@@ -77,7 +77,7 @@ public sealed class MentorHelpRoutingTest
             {
                 Assert.That(askerView.Lines.Select(l => l.Sender), Has.None.EqualTo(mentor.Name));
                 Assert.That(askerView.Lines.Last().Sender,
-                    Is.EqualTo(server.ResolveDependency<ILocalizationManager>().GetString("wg-mhelp-sender-mentor")));
+                    Is.EqualTo(server.ResolveDependency<ILocalizationManager>().GetString("wg-mhelp-sender-mentor-numbered", ("number", 1))));
                 Assert.That(askerView.Lines.First().Own);
             });
         });

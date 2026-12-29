@@ -328,6 +328,37 @@ public sealed class FleshTickTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A tick adds half as much to blood that carries enough letoferol of either kind.</summary>
+    [TestCase("NaturalLetoferol", 5f, 0.25f)]
+    [TestCase("Letoferol", 5f, 0.25f)]
+    [TestCase("NaturalLetoferol", 4.5f, 0.5f)]
+    public async Task InjectsLessIntoAHostFullOfLetoferol(string carried, float units, float injected)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedMapSystem>().CreateMap(out var mapId);
+            var coordinates = new MapCoordinates(Vector2.Zero, mapId);
+            var host = em.Spawn("MobHuman", coordinates);
+            var tick = em.Spawn("WGMobFleshTick", coordinates);
+            var component = em.GetComponent<WGFleshTickComponent>(tick);
+            var system = server.System<WGFleshTickSystem>();
+            Assert.That(system.TryLatch((tick, component), host), Is.True);
+
+            Assert.That(server.System<Content.Server.Body.Systems.BloodstreamSystem>().TryAddToChemicals(host,
+                new Content.Shared.Chemistry.Components.Solution(carried, FixedPoint2.New(units))), Is.True);
+            Assert.That(server.System<SharedSolutionContainerSystem>()
+                .TryGetSolution(host, BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var chemicals), Is.True);
+            var before = chemicals!.Volume;
+            Assert.That(system.Pulse((tick, component)), Is.True);
+            Assert.That(chemicals.Volume - before, Is.EqualTo(FixedPoint2.New(injected)));
+            em.DeleteEntity(server.System<SharedMapSystem>().GetMap(mapId));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ChimeraTargetsAreImmuneAndHostCapIsThree()
     {

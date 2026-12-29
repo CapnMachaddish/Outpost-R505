@@ -22,6 +22,14 @@ public sealed partial class WGFleshTickComponent : Component
     [DataField]
     public FixedPoint2 InjectionAmount = FixedPoint2.New(0.5);
 
+    /// <summary>Units of letoferol in the host's blood, of either kind, from which a tick injects less.</summary>
+    [DataField]
+    public FixedPoint2 SaturatedAt = FixedPoint2.New(5);
+
+    /// <summary>The share of <see cref="InjectionAmount"/> injected into a host at <see cref="SaturatedAt"/> or above.</summary>
+    [DataField]
+    public float SaturatedInjection = 0.5f;
+
     /// <summary>How long it takes to pull a latched tick off by hand.</summary>
     [DataField]
     public TimeSpan PullOffDelay = TimeSpan.FromSeconds(1.5);

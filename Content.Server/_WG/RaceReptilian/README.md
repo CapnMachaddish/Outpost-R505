@@ -25,7 +25,8 @@ prototype `WGReptilianBody`, which `BaseMobReptilian` inherits.
 - **Tail talk** (`WGTailTalkSystem`): the action opens a wheel of five patterns on the client (`WGTailTalkWheel`) and the
   server thumps it: the normal Thump emote for everyone near, and the meaning for bodies within 12 tiles that understand
   Draconic and stand on the same grid, walls or not. Needs a floor and a tail, which on a
-  custom body is a tail part; one every 5 seconds.
+  custom body is a tail part; one every 5 seconds. Humanoids of other species get it as Foot Thump for as long as they
+  understand Draconic, by trait, lesson, implant or translator (`WGFootThumpSystem`). It needs a leg or a foot, not a tail.
 - Every ability refuses through `WGReptilianReadySystem` while the lizard is unconscious, asleep, stunned, cuffed, in stasis
   or frozen by an admin. All but Drop tail also refuse while they are badly hurt and on the floor.
 - The examine lines show only while the lizard's identity isn't concealed (`WGReptilianLookSystem`): the cold needs bare
@@ -50,6 +51,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 - [`Content.Server/_WG/RaceReptilian/WGColdBloodedSystem.cs`](WGColdBloodedSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGDropTailComponent.cs`](WGDropTailComponent.cs)
 - [`Content.Server/_WG/RaceReptilian/WGDropTailSystem.cs`](WGDropTailSystem.cs)
+- [`Content.Server/_WG/RaceReptilian/WGFootThumpSystem.cs`](WGFootThumpSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGHungSkinSystem.cs`](WGHungSkinSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGReptilianLookSystem.cs`](WGReptilianLookSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGReptilianReadySystem.cs`](WGReptilianReadySystem.cs)
@@ -75,6 +77,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/RaceReptilian/FootThumpTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/FootThumpTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianBaskTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianBaskTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianColdTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianColdTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianShedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianShedTest.cs)
@@ -86,6 +89,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 
 - [`Resources/Prototypes/_WG/RaceReptilian/actions.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/actions.yml)
 - [`Resources/Prototypes/_WG/RaceReptilian/body.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/body.yml)
+- [`Resources/Prototypes/_WG/RaceReptilian/emotes.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/emotes.yml)
 - [`Resources/Prototypes/_WG/RaceReptilian/items.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/items.yml)
 
 ### Localization

@@ -208,6 +208,7 @@ public sealed partial class MentorHelpUIController : UIController,
             _window.StartOffDutyToggled += off => SaveCVar(MentorCVars.StartOffDuty, off);
             _window.CrownToggled += show => SaveCVar(MentorCVars.ShowCrown, show);
             _window.SoundToggled += on => SaveCVar(MentorHelpCVars.Sound, on);
+            _window.ShowStaffToggled += on => SaveCVar(MentorHelpCVars.ShowStaff, on);
             _window.TypingChanged += (ticket, typing) => _help?.SetTyping(ticket, typing);
             _window.CannedSaved += answer => _help?.SaveCanned(answer);
             _window.CannedDeleted += id => _help?.DeleteCanned(id);
@@ -298,6 +299,7 @@ public sealed partial class MentorHelpUIController : UIController,
             Canned = _help.Canned,
             CanEditCanned = _help.CanEditCanned,
             Sound = _cfg.GetCVar(MentorHelpCVars.Sound),
+            ShowStaff = _cfg.GetCVar(MentorHelpCVars.ShowStaff),
             Tier = _mentors?.Tier ?? MentorTier.Trainee,
             VisitPrompt = _observe?.Prompt,
             Visits = _observe?.State ?? new WGMentorVisitStateEvent(),

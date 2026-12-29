@@ -54,3 +54,17 @@
     itemIconStyle: NoItem
     icon: Interface/Emotes/tailslap.png
     event: !type:WGTailTalkActionEvent
+
+- type: entity
+  id: WGActionFootThump
+  name: Foot Thump
+  description: Thump the floor with your foot in one of the five patterns Reptilians thump with their tails. Anyone near hears the thump. Those within 12 tiles who know Draconic and stand on the same floor feel it through walls and know what it means.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 0.5
+    checkCanInteract: false
+    checkConsciousness: false
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BloodTrail/footprints.rsi, state: footprint-shoes }
+    event: !type:WGTailTalkActionEvent

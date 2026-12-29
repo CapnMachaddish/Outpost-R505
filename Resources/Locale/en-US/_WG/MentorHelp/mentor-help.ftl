@@ -1,4 +1,6 @@
 wg-mhelp-sender-mentor = Mentor
+wg-mhelp-sender-mentor-numbered = Mentor { $number }
+wg-mhelp-sender-staff-numbered = Staff { $number }
 wg-mhelp-sender-you = You
 
 wg-mhelp-cooldown = Please wait { $seconds } seconds before asking again.
@@ -87,6 +89,8 @@ wg-mhelp-canned = Canned Answers
 wg-mhelp-canned-insert = Insert
 wg-mhelp-canned-edit = Edit
 wg-mhelp-sound-option = Play a Sound for New Questions
+wg-mhelp-show-staff-option = Show Me as Staff to Askers
+wg-mhelp-show-staff-option-tooltip = Players you answer see Staff instead of Mentor beside your replies. Your name stays hidden.
 
 guide-entry-wg-mentor-help = Getting Help
 

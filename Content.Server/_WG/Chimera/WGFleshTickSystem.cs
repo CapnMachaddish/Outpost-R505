@@ -8,9 +8,11 @@ using Content.Shared._WG.Chimera;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.FixedPoint;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -44,6 +46,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> ChimeraTag = "Chimera";
     private static readonly ProtoId<NpcFactionPrototype> ChimeraFaction = "Chimera";
+    private const string Letoferol = "Letoferol";
+    private const string NaturalLetoferol = "NaturalLetoferol";
     private static readonly SoundSpecifier BiteSound = new SoundCollectionSpecifier("WGFleshTickBite");
     private static readonly SoundSpecifier HuntSound = new SoundCollectionSpecifier("WGFleshTickHunt");
     private static readonly SoundSpecifier DieSound = new SoundCollectionSpecifier("WGFleshTickDie");
@@ -79,6 +83,7 @@ public sealed partial class WGFleshTickSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedProjectileSystem _projectiles = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -425,7 +430,7 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             return false;
         }
 
-        var injection = new Solution("NaturalLetoferol", tick.Comp.InjectionAmount);
+        var injection = new Solution(NaturalLetoferol, InjectionFor(tick.Comp, host));
         if (_bloodstream.TryAddToChemicals(host, injection))
             _reactive.DoEntityReaction(host, injection, ReactionMethod.Injection);
 
@@ -440,6 +445,16 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             partMultiplier: 1f,
             canSever: false);
         return true;
+    }
+
+    /// <summary>What one pulse puts into the host: less once their blood carries a fair amount of letoferol already.</summary>
+    private FixedPoint2 InjectionFor(WGFleshTickComponent tick, EntityUid host)
+    {
+        if (!_solutions.TryGetSolution(host, BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var chemicals))
+            return tick.InjectionAmount;
+
+        var carried = chemicals.GetTotalPrototypeQuantity(Letoferol, NaturalLetoferol);
+        return carried < tick.SaturatedAt ? tick.InjectionAmount : tick.InjectionAmount * tick.SaturatedInjection;
     }
 
     public bool RemoveFromHost(Entity<WGFleshTickComponent> tick, EntityUid host)

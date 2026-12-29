@@ -47,8 +47,8 @@ public enum MentorHelpOpenResult : byte
 /// Mentor Help tickets: opened by players, answered by on-duty mentors and staff, closed by resolve, the player, idling,
 /// the staff fallback or the round's end. Tickets live in memory for the round, closed ones too (the latest
 /// <see cref="MaxKeptClosed"/>), so a reconnect or a regained Mentor status brings them back; every message and state
-/// change is written to the database in the background. Names follow D6: the asker sees responders only as "Mentor",
-/// responders see the asker only by character name, staff see both.
+/// change is written to the database in the background. Names follow D6: the asker sees responders only as "Mentor 1",
+/// "Mentor 2" (or "Staff 2", for Staff who chose it), responders see the asker only by character name, staff see both.
 /// </summary>
 public sealed partial class WGMentorHelpSystem : EntitySystem
 {
@@ -61,6 +61,7 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
     [Dependency] private WGMentorHelpDiscordSystem _discord = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetConfigurationManager _netCfg = default!;
     [Dependency] private PlayerRateLimitManager _rateLimit = default!;
     [Dependency] private ServerDbEntryManager _serverEntry = default!;
     [Dependency] private WGMentorSystem _mentors = default!;
@@ -1093,7 +1094,7 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
         return state;
     }
 
-    /// <summary>The asker's view: responders are only "Mentor", notes for responders are left out.</summary>
+    /// <summary>The asker's view: responders are only a role and a number, notes for responders are left out.</summary>
     public MentorHelpPlayerTicket PlayerView(MentorTicket ticket)
     {
         var view = new MentorHelpPlayerTicket
@@ -1115,13 +1116,12 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
             var own = line.Sender == ticket.Player;
             view.Lines.Add(new MentorHelpLine
             {
-                // Staff answer as "Mentor" too; the asker's client isn't told which they were.
-                Role = line.Role == MentorSenderRole.Staff ? MentorSenderRole.Mentor : line.Role,
+                Role = AskerRole(line),
                 Sender = line.Role switch
                 {
                     MentorSenderRole.System => string.Empty,
                     _ when own => Loc.GetString("wg-mhelp-sender-you"),
-                    _ => Loc.GetString("wg-mhelp-sender-mentor"),
+                    _ => AskerSender(line),
                 },
                 Text = line.Text,
                 SentAt = line.SentAt,
@@ -1130,6 +1130,29 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
         }
 
         return view;
+    }
+
+    /// <summary>
+    /// A line's role as the asker is told it: Staff answer as "Mentor" unless they chose otherwise, and the asker's
+    /// client isn't told which they were.
+    /// </summary>
+    private static MentorSenderRole AskerRole(MentorTicketLine line)
+    {
+        return line.Role == MentorSenderRole.Staff && !line.ShownAsStaff ? MentorSenderRole.Mentor : line.Role;
+    }
+
+    /// <summary>Who wrote a reply, as the asker is told it.</summary>
+    private string AskerSender(MentorTicketLine line)
+    {
+        return Loc.GetString(line.ShownAsStaff ? "wg-mhelp-sender-staff-numbered" : "wg-mhelp-sender-mentor-numbered",
+            ("number", line.ResponderNumber));
+    }
+
+    /// <summary>Whether askers see this member of Staff as Staff: only when they chose it, and never in stealth.</summary>
+    private bool ShowsAsStaff(ICommonSession session)
+    {
+        return IsStaff(session) && _admin.GetAdminData(session) is { Stealth: false }
+               && _netCfg.GetClientCVar(session.Channel, MentorHelpCVars.ShowStaff);
     }
 
     /// <summary>
@@ -1206,13 +1229,13 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
 
             view.Lines.Add(new MentorHelpLine
             {
-                Role = line.Role,
+                Role = mine ? AskerRole(line) : line.Role,
                 Sender = line.Role switch
                 {
                     MentorSenderRole.System => string.Empty,
                     MentorSenderRole.Player when mine => Loc.GetString("wg-mhelp-sender-you"),
                     MentorSenderRole.Player => askerName,
-                    _ when mine => Loc.GetString("wg-mhelp-sender-mentor"),
+                    _ when mine => AskerSender(line),
                     _ => line.SenderName,
                 },
                 Text = line.Text,
@@ -1394,6 +1417,9 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
             RespondersOnly = respondersOnly,
         };
 
+        if (sender != null && !respondersOnly && role is MentorSenderRole.Mentor or MentorSenderRole.Staff)
+            NumberReply(ticket, line, sender);
+
         ticket.Lines.Add(line);
         ticket.NewLines++;
         if (!respondersOnly)
@@ -1413,6 +1439,16 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
             Text = line.Text,
             SentAt = line.SentAt,
         }));
+    }
+
+    /// <summary>Sets what the asker sees beside a reply: the writer's number, from their first reply on, and Mentor or Staff.</summary>
+    private void NumberReply(MentorTicket ticket, MentorTicketLine line, ICommonSession sender)
+    {
+        if (!ticket.ResponderNumbers.TryGetValue(sender.UserId, out var number))
+            ticket.ResponderNumbers[sender.UserId] = number = ticket.ResponderNumbers.Count + 1;
+
+        line.ResponderNumber = number;
+        line.ShownAsStaff = ShowsAsStaff(sender);
     }
 
     public static string ReasonToDb(MentorCloseReason reason)
