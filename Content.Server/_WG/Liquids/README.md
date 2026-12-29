@@ -1,5 +1,7 @@
 # Liquids
 
+Water and other liquids deep enough to wade, swim and dive in, and Neris, the freshwater world built around them.
+
 Neris is a freshwater world between Aerumna and Thrascias, southwest of Kyphrus. Fly there with planet networks enabled,
 or run `wgplanet spawn WGSurfaceNeris` on a development server. Land on the central island.
 Walk north to the standard comms outpost. Repair its wrecked mass transceiver with five steel sheets,

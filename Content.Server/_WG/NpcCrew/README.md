@@ -1,5 +1,7 @@
 # NpcCrew
 
+NPC crews for ships: staff pick a ship and a roster, and the crew flies, guns, guards and treats people by its orders.
+
 Crew Setup has a four-step creation flow (ship, roster, rules, review) and an active-crew sidebar. Ship, vessel and
 equipment lists are searchable; post coordinates and equipment overrides expand per member. Selecting a live crew
 opens its mission queue, settings and separate admin tools. Add-to-end preserves progress; explicitly editing a
@@ -423,7 +425,7 @@ authorized and always answered as hostile, whatever the ship's command or zone s
 Readiness (`WGCrewReadinessSystem`) follows the ship's PA (ShipPa): general quarters, Code Red or Black is Battle, Code
 Yellow is Alert. At Battle every crewman but the shuttle console and the guns goes to his post and holds there
 (`WGCrewAtStationsPrecondition`, `WGCrewStationsCompound`); on-sight hands keep their weapons out
-(`WGCrewStationsArmsCompound`, and the auto-holster leaves them be); patrols stop. Any change of readiness ends breaks,
+(the `arms: true` branch of `WGCrewStationsCompound`, and the auto-holster leaves them be); patrols stop. Any change of readiness ends breaks,
 replans the crew and gets a bark (`stations`, `alert`, `stand-down`).
 
 Breaks run on numob's work board, the one break scheduler. `WGCrewDowntimeSystem` gives roster crew other than the

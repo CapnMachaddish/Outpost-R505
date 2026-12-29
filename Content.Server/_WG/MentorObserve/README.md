@@ -1,7 +1,7 @@
 # MentorObserve
 
 Mentors going to the player they are helping, from a Mentor Help ticket they hold and only after the player allows
-it (feature plan 4.5, D10, D11). `WGMentorVisitSystem` runs both kinds of visit: watching, here, and joining as a
+it. `WGMentorVisitSystem` runs both kinds of visit: watching, here, and joining as a
 critter (the body is the [MentorCritters module](../MentorCritters/README.md)).
 
 - **Asking:** Watch or Join as a Critter on the selected question in the mentor window, on a question the mentor

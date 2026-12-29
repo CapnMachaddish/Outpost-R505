@@ -1,5 +1,7 @@
 # LazyActions
 
+Saves entities by making a body's or item's action buttons only when a player needs them.
+
 An action is an entity, and only a player's client ever uses one. On 26 December the live server held 2,385 flashlight
 toggles and 2,156 combat mode toggles, on 157 players.
 

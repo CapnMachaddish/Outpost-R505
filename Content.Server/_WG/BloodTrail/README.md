@@ -1,5 +1,7 @@
 # BloodTrail
 
+Blood that mobs track around: footprints and drag marks from puddles, and small stains that dry on the floor.
+
 `PuddleSystem.Drying` converts plain blood traces of up to five units to a cleanable floor
 stain after 35 seconds. It keeps mixed samples, reagent data and forensic evidence intact.
 A bounded queue rechecks the solution before replacing it.

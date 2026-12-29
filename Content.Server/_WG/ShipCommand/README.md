@@ -1,8 +1,7 @@
 # ShipCommand
 
 Owner control for large admin vessels such as the Lupercal: who may go where, how the ship's NPC crew and counters
-behave, what services cost and for whom, a log of service use, restaffing, and personal presets. The design is
-`.agent_docs/wolfgate/shipwright/lupercal/2026-11-09-ship-command-code-plan.md`; this module is built in phases.
+behave, what services cost and for whom, a log of service use, restaffing, and personal presets.
 
 ## Authority
 

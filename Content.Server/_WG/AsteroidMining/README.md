@@ -73,7 +73,7 @@ asteroids instead: plain rock with no ore, but the same gas deposits, anomaly ro
   running inward and an aura round the ore that tightens; after 0.4 s plus 0.03 s per metre it flies into storage.
   Its sprite has `off`, `on` and an unshaded `glow` state, switched by `WGOreMagnetVisuals.Active`.
 - **Sound:** each laser loops a hum while it fires (`mining_laser_heavy.ogg`, `mining_laser_light.ogg`, synthesised by
-  `Tools/_WG/AsteroidMining/gen_laser_hum.py`): a deep rumbling drone for the M40, a higher, lighter one for the M12.
+  a script that is not in the repository): a deep rumbling drone for the M40, a higher, lighter one for the M12.
   It plays on each client, and its pitch climbs with the rock's heat so the window can be found by ear.
 - **Claiming:** a rock or wreck claimed with a banner (`GridClaimerSystem.Debris`) leaves its world chunk, so it isn't
   unloaded, and gets an atmosphere that the atmos devices already on it join. Once no banner claims it, it belongs to

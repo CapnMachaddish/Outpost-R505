@@ -1,5 +1,7 @@
 # PlanetPois
 
+Places on the planets: the camps, dungeons and other sites each world gets every round, and the roads between them.
+
 Randomized ground points of interest and connecting routes are generated before a planet preloads.
 `WGPlanetPoiSystem` draws procedural dungeons or single-grid authored maps from `wgPlanetPoiTable`,
 reserves their footprints and connects every non-isolated site before biome terrain loads. Asclepiu
@@ -91,7 +93,7 @@ along points traced down the centreline: Verda (Asclepiu) and Merak each have a 
 
 An authored site's `below` is a level under it, such as a basement: it is laid on the world's level under the ground
 (the cavern, or the rock a city adds) in the site's frame and turn, clearing the rock there, and the site's floor is
-opened over its stairs (`WGPlanetPoiSystem.LayBelow`). With no level under the ground the site goes without it.
+opened over its stairs (`WGPlanetPoiSystem.LayBelowAsync`). With no level under the ground the site goes without it.
 
 An isolated site with `trail: true` stands off the roads and gets a footpath instead (`WGPlanetPoiSystem.Trails`,
 routed by `WGPlanetTrailPlanner`): a wandering track of the network's `trailTile`, a tile or two wide, from just

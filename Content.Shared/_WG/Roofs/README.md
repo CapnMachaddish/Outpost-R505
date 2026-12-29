@@ -1,8 +1,5 @@
 # Roofs
 
-WGEnclosureSystem shares room coverage between the roof overlay and character clearance checks.
-Station and ship hulls use the enclosed floor cache. Planet buildings use the mapped roof over each tile.
-
 Roofs seen from above. Nobody sees a roof on their own level: on the ground beside a building or inside it, aboard a
 ship, on a station or in the ship previewer, rooms are seen top-down as always. Only someone on a higher level of the
 same z-stack, such as a planet's air layer, a city's upper level or a rooftop, sees the buildings and ships on the levels
@@ -14,6 +11,9 @@ rooms. What stands on each tile is remembered and looked at again whenever the t
 changes, so building, deconstruction and breaches show at once. Caverns and other layers under a world layer are left
 alone, as their roof is the ground above. A ship climbing or sinking between two levels counts as below the viewer
 once it is lower than the floor of the viewer's level.
+
+WGEnclosureSystem shares room coverage between the roof overlay and character clearance checks.
+Station and ship hulls use the enclosed floor cache. Planet buildings use the mapped roof over each tile.
 
 The z-level renderer draws each lower level through an eye of its own, offset and shrunk for its depth
 (`WGPlanetView`), and runs this overlay in that pass, so the roof lands on that level's tiles at the same scale with no

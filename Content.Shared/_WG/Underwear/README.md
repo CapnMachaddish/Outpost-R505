@@ -1,5 +1,7 @@
 # Underwear
 
+Undershirts, bottoms and socks for a character, picked or drawn in the character creator.
+
 In **Markings / Underwear**, choose an undershirt, bottoms and socks. Click a selected tile again to take it off.
 **Show this slot at spawn** sets the default for its designs and drawings. **Draw or edit** opens the selected
 slot in Character Studio. To change visibility just for this round, right-click yourself and open **Markings**.

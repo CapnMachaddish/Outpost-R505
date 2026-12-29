@@ -1,5 +1,8 @@
 # LazyParts
 
+Saves entities by keeping the boards and stock parts inside machines and doors as data until somebody opens or uses
+them.
+
 On 26 December the live server held 191,000 entities inside containers. Among them were 9,512 basic capacitors, 5,080 door
 electronics, 2,410 manipulators and 2,350 firelock electronics, nearly all in machines and doors that nobody ever opened.
 

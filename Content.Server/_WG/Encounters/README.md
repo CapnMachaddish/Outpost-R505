@@ -1,6 +1,6 @@
 # Encounters
 
-The Random Encounters System (RES). An encounter is a `wgEncounter` prototype: a set of ships, each with its hull
+The Random Encounters System (RES): NPC ships that appear during a round, with a side, a crew and orders of their own. An encounter is a `wgEncounter` prototype: a set of ships, each with its hull
 (or a list to pick from), side, crew profile, faction, security and disengage rules, cargo, warning and attack zones
 and a queue of orders or a route to fly. `WGEncounterSystem` spawns the ships, loads the run's manifest into their
 holds, crews them and gives them their orders through the `NpcCrew` module, resolves the encounter (expired, orders

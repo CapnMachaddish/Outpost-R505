@@ -1,5 +1,7 @@
 # FTL effects
 
+What a jump looks like: the distortion, sparks and flash around a ship as it enters and leaves FTL.
+
 A rounded cone of clear distortion, wider than the hull, encloses the forward half of a ship and ends at midship.
 Its elliptical nose sits just ahead of the bow, with a clearance of 0.75 to 6 metres depending on hull width.
 There is no colored outline or tint. Curved pressure waves refract the scene, with two layers of compact white

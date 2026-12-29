@@ -1,16 +1,15 @@
 # Warmth
 
-Wading and diving increase wetness and exchange heat with the surrounding liquid.
-The local temperature readout switches to the bath temperature at half a metre.
-A pressure-protective helmet and outer suit together prevent direct immersion cooling.
-
-
 Tells players how warm they are and gives fires, heaters, coats and shelter a job. Each second `WGWarmthSystem` reads
 every awake body: the air temperature on its own tile, how its body feels (Freezing, Cold, Chilly, Comfortable, Warm,
 Hot, Overheating, from Wolfmed's core temperature against its hypothermia and heat exhaustion lines), how wet it is, and
 the wind on an open tile. The planet timepiece panel shows "Here" and "Outside" temperatures and the feel word; off a
 planet a small readout appears while the air or the body is worth a look (vacuum, under 10 °C or over 35 °C, or any feel
 but Comfortable, or a fire reaches the body).
+
+Wading and diving increase wetness and exchange heat with the surrounding liquid.
+The local temperature readout switches to the bath temperature at half a metre.
+A pressure-protective helmet and outer suit together prevent direct immersion cooling.
 
 Both panels carry a temperature gauge: a bar from freezing to hot (the cold harm line to the heat harm line, from the
 same shares the feel word reads) with a marker where the body sits, an arrow for whether it is warming or cooling, and

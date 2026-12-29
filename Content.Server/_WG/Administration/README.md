@@ -1,5 +1,7 @@
 # Administration
 
+The Wolfgate tab in the admin menu, the tools behind it, and fixes to upstream admin tools.
+
 `UpdateAdminStatus` also sends the Toolshed commands an admin's flags allow (`AdminManager.WGToolshedCommandsFor`), so
 `entities` and the like run without the `>` prefix. The server still checks each command in a pipeline.
 

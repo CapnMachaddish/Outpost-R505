@@ -1,6 +1,6 @@
 # Audio
 
-Internet sounds. An admin gives a YouTube, SoundCloud or other yt-dlp supported link; the server fetches it, converts
+Sound for the whole game: internet sounds that admins play from a link, and limits and fixes for ordinary game audio. An admin gives a YouTube, SoundCloud or other yt-dlp supported link; the server fetches it, converts
 it to Ogg and sends it to the clients, and both ends mount it as an ordinary resource, so it plays like any shipped
 sound. Played to everyone, it shows a small radio at the top of each screen with volume and stop. Ship PA speakers
 play the same tracks (see ShipPa), and so can an item with `InternetSoundSourceComponent` (see Boombox): only

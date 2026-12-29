@@ -1,5 +1,7 @@
 # NpcFacing
 
+A fix for zombies that walked and fought while facing the wrong way.
+
 Mindless zombies turn to face where they walk and whom they hit. `ZombifyEntity` turns combat mode on before it
 gives the body an HTN brain, and combat mode hands any body it can't tell is an NPC a `MouseRotator` and
 `NoRotateOnMove`. With no player to aim the mouse the zombie never turned: it walked, sidestepped and swung while

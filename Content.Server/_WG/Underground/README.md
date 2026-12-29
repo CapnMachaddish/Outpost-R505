@@ -1,5 +1,7 @@
 # Underground
 
+The Filthy Grail, a hidden cantina in space with its own jobs, market and contracts.
+
 The Filthy Grail is a hidden cantina in the Outer Cloud. Vagrants and Mercenaries (`IsIndependent`) can visit the bar, find work through the Fixer and spend telecrystals at the market. The station keeps its neutral Reaver flag. Visiting does not enlist a character or put a bounty on them.
 
 Ask Reeva at Central's salvage stall for directions or take Mara Vale's delivery job, Last Orders, from the public board. Mara sells drinks and reports live shortages, inbound freight and the current drop. Ellis Rook offers work beside the ledger and sells a travelling case for 12 TC at 750 standing. The ledger, the traders and the introductory delivery give both jobs market access for this round.

@@ -24,7 +24,7 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
   prints), each with a sequence number so the panel asks only for what is new. A line repeated straight after itself is
   counted on one entry. Kept in memory by `SymphonyLogBuffer`; the panel's own polls are left out of it.
 - Mentors (contract version 26, `SymphonyMentorsSystem`): the game owns mentor status and the panel mirrors it onto
-  one Discord role (D13). The panel reads `wolfgate_mentor` and `wolfgate_mentor_application` (laid out in the
+  one Discord role. The panel reads `wolfgate_mentor` and `wolfgate_mentor_application` (laid out in the
   [Mentors module](../_WG/Mentors/README.md)) and calls:
 
   | Path | Method | Body or query | Does |

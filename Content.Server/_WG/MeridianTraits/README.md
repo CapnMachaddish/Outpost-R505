@@ -25,7 +25,7 @@ and wound bleeding at 1.2x (marked in `WoundBleedingSystem`). The tumor corrupts
 (`WGTumorCorruptionSystem`), at once on spawn and 60 s after any later transplant; a corrupted organ in a body with no
 tumor withers.
 
-Players read how it works on the Hemophages guidebook page (`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml`,
+Players read how it works on the Hemophages guidebook page (`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.md`,
 under Medical).
 
 Blood is one pool of up to 1000/560 of a normal bloodstream (535.7u for a human's 300u): the bloodstream stays its

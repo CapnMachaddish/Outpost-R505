@@ -1,5 +1,8 @@
 # Intimacy
 
+The private interaction system for consenting adult characters: opt-in on both sides, with boundaries each player
+sets, and either can stop at any time.
+
 Adults who enable Adult content and Private interactions in Consent can right-click themselves or another
 opted-in adult to interact. Both players get the panel directly. Allowed actions, positions, pace changes
 and selected outcomes take effect without a partner prompt. Set incoming limits in Personal interactions

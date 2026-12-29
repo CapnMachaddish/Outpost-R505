@@ -1,6 +1,6 @@
 # MentorCritters
 
-Mentor critters (feature plan 4.6, D7 to D9, D16): a Mentor in the round beside the player they are helping, as one of
+Mentor critters: a Mentor in the round beside the player they are helping, as one of
 seven animals (`wgMentorCritter` prototypes: mouse, hamster, mothroach, frog, lizard, butterfly, snail), for
 Mentor tier and up while `wg.mentor.critters` is on. The visit itself (asking, the mind going in and out, ending) is
 `WGMentorVisitSystem` in [MentorObserve](../MentorObserve/README.md); `WGMentorCritterSystem` is the body.

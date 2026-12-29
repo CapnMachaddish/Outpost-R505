@@ -1,5 +1,7 @@
 # LazySolutions
 
+Saves entities by keeping the liquids inside food, organs and materials as data until something asks for them.
+
 A solution is an entity of its own, and upstream makes one for everything that has reagents in it as it enters play.
 On 13 December the live server held 102,315 of them, 13% of all its entities, most of them never looked at: what is in
 every piece of food, organ and limb, and what every sheet, cable and stock part grinds into.

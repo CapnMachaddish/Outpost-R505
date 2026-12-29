@@ -1,6 +1,6 @@
 # Clothing
 
-Clothing made for Wolfgate by contributors
+Clothing made for Wolfgate by contributors, and tests for clothing fixes.
 
 **Maid hardsuit** (`WGClothingOuterHardsuitMaid`): the basic hardsuit, with its armour, speed and prices, in art by
 petrathesquishy (Discord, CC-BY-SA-3.0). Its helmet is the basic one plus the stock hardsuit lamp. It sits beside the
