@@ -19308,3 +19308,17 @@ Entries:
   id: 110211
   time: '2026-12-30T18:36:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1556
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The server hitches less when players join.
+  id: 110212
+  time: '2026-12-30T19:26:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1564
+- author: mnemosynium
+  changes:
+    - type: Fix
+      message: Caseless and ASF coil magazines are no longer destroyed by explosions.
+  id: 110213
+  time: '2026-12-30T19:26:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1571
