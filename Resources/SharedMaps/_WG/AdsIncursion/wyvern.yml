@@ -38293,7 +38293,7 @@ entities:
     - type: Transform
       pos: 2.4304535,62.269913
       parent: 1
-- proto: SpawnMobWeaponTurretLaserSyndicateNF
+- proto: WGSpawnTurretLaserAds
   entities:
   - uid: 6026
     components:

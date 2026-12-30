@@ -23,7 +23,7 @@ Bait the hook by using bait on the rod. It holds a good few at once, and each ca
 
 - **Worms** are the best bait. Dig them up from worm casts while you're out [foraging](WGForaging).
 - **Shellfish meat** is as good as a worm. Chop a shellfish on a prep board for it.
-- **Dough balls** will do in a pinch. Chop a slice of dough on a prep board to roll a few.
+- **Dough balls** will do in a pinch. Cut dough into slices, then chop a dough slice on a prep board to roll a few.
 
 A baited hook brings the fish in sooner, and it lands finer ones: [color=#C0C0C0]silver[/color], [color=#FFD700]gold[/color], or now and then even [color=#B57EDC]iridium[/color]. Worms and shellfish meat do better than dough balls.
 
@@ -71,7 +71,7 @@ Every so often the water gives up more than a fish.
 - Fry or bake a fillet, or fry the shellfish meat. In the pot, fillets make fish broth, or fish chowder with potato and onion, and shellfish meat makes a rich seafood bisque.
 - Cooked fish and shellfish count as home cooking, so a good fish supper does you good.
 - Raw fish makes fine sushi, put together on a prep board: **sashimi** from two fillets, **nigiri** from a fillet or some shellfish meat with rice, and a **futomaki roll** from a fillet or some shellfish meat with rice, sliced cucumber and seaweed. Sushi counts as a fine dish.
-- Any recipe that asks for carp takes a fillet of fish you caught, on a prep board or in the food-o-mat.
+- Any recipe that asks for carp takes a fillet of fish you caught, on a prep board or in the food-o-mat. The toxin in carp dishes is space carp's alone, so a dish made with your own catch has none.
 - Filleting a fish sometimes turns up **fish roe**. Cure it in a preserves jar to make **caviar**, a real luxury.
 - Shucking an oyster or a clam on a prep board now and then finds a **pearl** inside.
 - A smoking rack turns fillets into dried fish that never goes stale. See [Hunting](WGHunting).

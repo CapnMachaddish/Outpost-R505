@@ -289,6 +289,7 @@ namespace Content.Server.Kitchen.EntitySystems
                         }
 
                         _wgPride.AddMark(ref wgKill, item); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                        _wgUsed.Add(_wgCooking.Ingredient(item)); // WOLFGATE(Cooking): what stood in decides what the dish leaves out
                         if (stackComp is not null)
                         {
                             if (stackComp.Count == 1)
@@ -762,11 +763,17 @@ namespace Content.Server.Kitchen.EntitySystems
                     for (var i = 0; i < active.PortionedRecipe.Item2; i++)
                     {
                         Content.Server._WG.RaceFelionoid.Pride.WGPrideCutComponent? wgKill = null; // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                        _wgUsed.Clear(); // WOLFGATE(Cooking)
                         SubtractContents(microwave, active.PortionedRecipe.Item1, ref wgKill); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                        var wgWithout = _wgCooking.Withheld(_wgUsed); // WOLFGATE(Cooking): a caught fish's dish has no carp toxin
                         // Frontier: ResultCount - support multiple results per recipe
                         for (var r = 0; r < active.PortionedRecipe.Item1.ResultCount; r++)
                         {
-                            _wgPride.Mark(Spawn(active.PortionedRecipe.Item1.Result, coords), wgKill); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
+                            // WOLFGATE(Cooking) START: what stood in decides what the dish leaves out
+                            var wgMade = Spawn(active.PortionedRecipe.Item1.Result, coords);
+                            _wgCooking.Withhold(wgMade, wgWithout);
+                            // WOLFGATE END
+                            _wgPride.Mark(wgMade, wgKill); // WOLFGATE(RaceFelionoid): a dish remembers the kill in it
                         }
                         // End Frontier
                     }

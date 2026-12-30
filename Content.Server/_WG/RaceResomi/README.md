@@ -9,7 +9,8 @@ A Resomi asks for a ride from the right-click menu, and the other player says ye
 too, as for any ride. The ride itself is the one in `CharacterSize`; `WGShoulderPerch` changes its terms.
 
 - The carrier has to weigh 1.25 times as much, whatever either is set to in the creator. That leaves out Felinids, Rodentia,
-  Goblins, Avali, Harpies, Felionoids and other Resomi. A sealed helmet leaves no room either.
+  Goblins, Avali, Harpies, Felionoids and other Resomi. A sealed helmet stops a rider climbing up, but one that goes up
+  during a ride leaves them seated.
 - The carrier walks 15% slower and keeps both hands. The rider can use and pass things, but can't shoot, hit, shove, throw or drag.
 - A shot aimed at the rider hits the rider, and any other shot hits the carrier (`WGShoulderPerchRulesSystem`). The carrier's own
   shots, beams and swings pass the rider.

@@ -109,6 +109,7 @@
   parent: MobSlug
   id: WGMobGlowSlug
   components:
+  - type: BreathingImmunity # Aerumna's air is too thin in oxygen, above ground and below
   - type: Sprite
     color: "#9dffb8"
   - type: PointLight

@@ -224,6 +224,10 @@ liberation station on Caelestinus Central. It gives its wearer `ModMagneticHarne
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs)
   - glove translator
   - the glove translator lets the suit relay a language radio would otherwise drop.
+- [`Content.Shared/_Goobstation/Clothing/Systems/ClothingGrantingSystem.cs`](../../../Content.Shared/_Goobstation/Clothing/Systems/ClothingGrantingSystem.cs)
+  - a networked grant being applied from server state is the state's to add
+  - the server's state removes it
+  - a client resetting its prediction walks the wearer's networked components, so none may change
 - [`Content.Shared/_White/Standing/SharedLayingDownSystem.cs`](../../../Content.Shared/_White/Standing/SharedLayingDownSystem.cs): worn gear can shorten the stand-up do-after
 - [`Content.Shared/Clothing/EntitySystems/SharedChameleonClothingSystem.cs`](../../../Content.Shared/Clothing/EntitySystems/SharedChameleonClothingSystem.cs): MOD chameleon modules drive the disguise from shared code
 - [`Content.Shared/Clothing/MagbootsComponent.cs`](../../../Content.Shared/Clothing/MagbootsComponent.cs)

@@ -29,7 +29,7 @@
   - You can't shoot, hit, shove, throw or drag anything from up there.
   - If either of you is knocked down or stunned, you both fall. If they lie down by choice, you just get off.
   - A shot aimed at you still hits you. Their own shots and swings pass you by.
-  - Small and light races can't carry you, and there is no room beside a sealed helmet.
+  - Small and light races can't carry you, and you can't climb up beside a sealed helmet. A helmet that goes up while you are there doesn't move you.
   - They can't climb into lockers, pods or mechs until you are off. If someone puts them in, you stay outside.
 
   ## Flutter Hop

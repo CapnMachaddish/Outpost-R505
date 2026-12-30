@@ -1,10 +1,12 @@
 using System.Numerics;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.Modsuits.Systems;
+using Content.Shared._WG.Vehicles.Hardpoint;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Mech.Equipment.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -57,7 +59,8 @@ public sealed partial class ModMagneticHarnessSystem : VirtualController
 
     private void Magnetize(EntityUid gun, Entity<ModMagneticHarnessComponent> harness, string slot)
     {
-        if (!HasComp<GunComponent>(gun))
+        // Mech and vehicle weapons are carried only to be mounted, so they never follow whoever carried them.
+        if (!HasComp<GunComponent>(gun) || HasComp<MechEquipmentComponent>(gun) || HasComp<HardpointItemComponent>(gun))
             return;
 
         var magnetized = EnsureComp<ModMagnetizedGunComponent>(gun);

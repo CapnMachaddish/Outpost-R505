@@ -2,6 +2,7 @@ wg-cook-hob-full = Something is already on the hob.
 wg-cook-hob-set = You set {THE($item)} on the hob.
 wg-cook-oven-full = The oven is full.
 wg-cook-oven-in = You slide {THE($item)} into the oven.
+wg-cook-microwaved = You give {THE($item)} a burst of microwaves.
 wg-cook-pan-full = The pan is full.
 wg-cook-pan-in = {CAPITALIZE(THE($item))} hits the pan with a sizzle.
 wg-cook-pan-holds = It holds {THE($item)}: {$state}.

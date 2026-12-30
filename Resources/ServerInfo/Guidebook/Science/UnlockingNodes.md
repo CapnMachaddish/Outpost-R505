@@ -15,7 +15,7 @@
 
   If an artifact fails to activate, it will stop resonating and display the message: *"It slows down before uneventfully stopping."* After this, it enters a cooldown period before it can be activated again.
 
-  The order of trigger activation **does not matter** for individual nodes. *However*, some triggers affect multiple nodes. As a rule of thumb, start with a trigger that is unique to the node you want to unlock. Activating a trigger for a different node during this phase prevents the target node from unlocking until the artifact’s cooldown ends.
+  The order of trigger activation **does not matter** for individual nodes. *However*, some triggers affect multiple nodes. As a rule of thumb, start with a trigger that is unique to the node you want to unlock. A trigger for another node does not stop yours from unlocking. Only one node unlocks per attempt: if several have all their triggers met, the one whose triggers are exactly those you set off is chosen, or else one at random. With Artifexium applied, nodes that are still missing one trigger count too, and the pick is always random.
 
   <GuideReagentEmbed Reagent="Artifexium"/>
 

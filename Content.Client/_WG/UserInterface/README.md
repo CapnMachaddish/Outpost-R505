@@ -42,7 +42,8 @@ Client controls other Wolfgate UI is built from.
 - Alerts: `WGAlertsWrapUIController` wraps the status alert column into more columns before it reaches the targeting
   doll. On the default screen, `DefaultGameScreen.WgPlaceAlerts` keeps the column under the chat while the doll and
   every alert fit there no wider than the chat, and otherwise moves it to the chat's left, top-aligned with it, so an
-  expanded chat never pushes alerts off screen.
+  expanded chat never pushes alerts off screen. On the separated-chat screen the column sits at the top right, over
+  the view, so the action bar wraps before it, however wide it has grown (`SeparatedChatGameScreen`).
 - Votes: on the default screen the vote popups sit to the right of the action buttons rather than above them, so a
   tall vote can't push a ghost's buttons off screen (`DefaultGameScreen.xaml`). The action bar takes the width of all
   its wrapped columns there (its upstream 64 px cap is lifted in the code-behind), so votes start past the last column
@@ -77,6 +78,7 @@ Client controls other Wolfgate UI is built from.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/UserInterface/WGSeparatedActionBarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGSeparatedActionBarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGStableScrollContainerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGStableScrollContainerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGWheelPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGWheelPlacementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs)
@@ -107,7 +109,10 @@ Client controls other Wolfgate UI is built from.
 - [`Content.Client/UserInterface/Screens/DefaultGameScreen.xaml.cs`](../../UserInterface/Screens/DefaultGameScreen.xaml.cs)
   - wrapped action columns take their width, so votes beside them start past the last one
   - move the alerts beside a chat that leaves no room under it.
-- [`Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs`](../../UserInterface/Screens/SeparatedChatGameScreen.xaml.cs): let the menu buttons shrink to their icons so the chat panel can be narrower.
+- [`Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs`](../../UserInterface/Screens/SeparatedChatGameScreen.xaml.cs)
+  - let the menu buttons shrink to their icons so the chat panel can be narrower.
+  - the alerts column widens as it wraps
+  - wrap before the alerts column, which draws over the view's right edge
 - [`Content.Client/UserInterface/Systems/Actions/ActionUIController.cs`](../../UserInterface/Systems/Actions/ActionUIController.cs)
   - a wheel opened by hotkey opens at the mouse
   - a wheel opened from its button opens in the middle

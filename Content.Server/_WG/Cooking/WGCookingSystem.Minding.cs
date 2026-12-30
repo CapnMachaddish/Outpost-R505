@@ -355,7 +355,7 @@ public sealed partial class WGCookingSystem
         if (!OvenReady(uid, recipe))
             return null;
 
-        var unbaked = SpawnRawDish(recipe, uid, WGHearthComponent.Oven, Average(ingredients));
+        var unbaked = SpawnRawDish(recipe, uid, WGHearthComponent.Oven, Average(ingredients), Withheld(ingredients));
         if (Baking(uid).Contains(unbaked))
         {
             EnsureComp<WGBakedForComponent>(unbaked).Cook = cook;

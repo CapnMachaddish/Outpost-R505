@@ -11,6 +11,7 @@
   #   explosionChance: 1 # Frontier: 0.3<1
   - type: WGHearth
     hob: false
+    microwaves: true # an artifact can still be microwaved
   # WOLFGATE END
   - type: Appearance
   - type: GenericVisualizer

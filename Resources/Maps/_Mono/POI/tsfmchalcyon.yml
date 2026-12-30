@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:23:47
-  entityCount: 10758
+  entityCount: 10757
 maps: []
 grids:
 - 1
@@ -35333,12 +35333,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 21.5,0.5
-  - uid: 5515
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 9.5,2.5
   - uid: 5516
     components:
     - type: Transform

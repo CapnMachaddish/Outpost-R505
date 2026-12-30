@@ -273,6 +273,12 @@ public sealed partial class WGCookingSystem : EntitySystem
         if (!ent.Comp.HasHob && ent.Comp.OvenCapacity <= 0)
             return;
 
+        if (TryMicrowaveArtifact(ent, used, args.User))
+        {
+            args.Handled = true;
+            return;
+        }
+
         // Wood goes on a wood-burning hearth's fire, even a log the oven would otherwise take as food.
         if (TryComp<WGBonfireFuelComponent>(ent, out var fire) && _fire.FuelOf((ent, fire), used) > 0f)
             return;
@@ -1040,12 +1046,15 @@ public sealed partial class WGCookingSystem : EntitySystem
             var container = _containers.TryGetContainingContainer(food, out var holder) ? holder : null;
             var rawQuality = CompOrNull<WGProduceQualityComponent>(food)?.Quality;
             var care = CareOf(food);
+            var without = raw.Without;
             var dish = Replace(food, kitchen.Result);
+            Withhold(dish, without);
             EnsureComp<WGHeatingComponent>(dish).Done = true;
             Tended(dish, care);
             for (var i = 1; i < kitchen.ResultCount; i++)
             {
                 var extra = container != null ? SpawnCooked(kitchen.Result, container) : SpawnAttachedTo(kitchen.Result, Transform(dish).Coordinates);
+                Withhold(extra, without);
                 if (CompOrNull<WGBakedForComponent>(dish)?.Cook is { } cook)
                     EnsureComp<WGBakedForComponent>(extra).Cook = cook;
                 EnsureComp<WGHeatingComponent>(extra).Done = true;
@@ -1681,6 +1690,7 @@ public sealed partial class WGCookingSystem : EntitySystem
 
         var dishQuality = Average(solids);
         var dishCare = solids.Count == 0 ? 0f : solids.Max(CareOf);
+        var without = Withheld(solids);
         var dishKill = Consume(board, items, kitchen, solids);
         if ((kitchen.RecipeType & (int) MicrowaveRecipeType.Assembler) != 0)
         {
@@ -1688,6 +1698,7 @@ public sealed partial class WGCookingSystem : EntitySystem
             for (var i = 0; i < kitchen.ResultCount; i++)
             {
                 var made = SpawnInContainerOrDrop(kitchen.Result, board, WGPrepBoardComponent.Contents);
+                Withhold(made, without);
                 SetQuality(made, dishQuality);
                 _pride.Mark(made, dishKill);
                 // Ready as it is: the care that went into its ingredients shows now.
@@ -1698,18 +1709,21 @@ public sealed partial class WGCookingSystem : EntitySystem
             return first;
         }
 
-        var unbaked = SpawnRawDish(kitchen, board, WGPrepBoardComponent.Contents, dishQuality);
+        var unbaked = SpawnRawDish(kitchen, board, WGPrepBoardComponent.Contents, dishQuality, without);
         AddCare(unbaked, dishCare);
         _pride.Mark(unbaked, dishKill);
         return unbaked;
     }
 
     /// <summary>Spawns a kitchen recipe's unbaked dish into a container, named for what it bakes into.</summary>
-    private EntityUid SpawnRawDish(FoodRecipePrototype recipe, EntityUid owner, string container, WGCropQuality? quality)
+    private EntityUid SpawnRawDish(FoodRecipePrototype recipe, EntityUid owner, string container, WGCropQuality? quality,
+        List<ProtoId<ReagentPrototype>> without)
     {
         var unbaked = SpawnInContainerOrDrop(RawDish, owner, container);
         SetQuality(unbaked, quality);
-        EnsureComp<WGRawDishComponent>(unbaked).Recipe = recipe.ID;
+        var raw = EnsureComp<WGRawDishComponent>(unbaked);
+        raw.Recipe = recipe.ID;
+        raw.Without = without;
         if (_proto.TryIndex<EntityPrototype>(recipe.Result, out var result))
             _metaData.SetEntityName(unbaked, Loc.GetString("wg-cook-unbaked-name", ("dish", result.Name)));
         return unbaked;

@@ -121,10 +121,12 @@ Upstream does the same since its refactor (space-station-14#46239 by AndrewFenri
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGHalcyonDisposalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGHalcyonDisposalsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoggedErrorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoggedErrorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoopExceptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGLoopExceptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPortalLandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPortalLandingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGRadioRigTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGRadioRigTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGReactionLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGReactionLoopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGSavedReferenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGSavedReferenceTest.cs)
@@ -222,6 +224,7 @@ Upstream does the same since its refactor (space-station-14#46239 by AndrewFenri
 - [`Content.Shared/Station/SharedStationSpawningSystem.cs`](../../../Content.Shared/Station/SharedStationSpawningSystem.cs): a mob deleted during spawn can't take gear
 - [`Content.Shared/Store/Components/StoreComponent.cs`](../../../Content.Shared/Store/Components/StoreComponent.cs): not saved; a ship copy can't reference the map it left, and a loaded copy has no refund map
 - [`Content.Shared/SurveillanceCamera/Components/SurveillanceCameraComponent.cs`](../../../Content.Shared/SurveillanceCamera/Components/SurveillanceCameraComponent.cs): the player each viewer was seen through, who may have left its body before the view ends
+- [`Content.Shared/Teleportation/Systems/SharedPortalSystem.cs`](../../../Content.Shared/Teleportation/Systems/SharedPortalSystem.cs): a spot off the grid belongs to the map, or nothing can find what lands there
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs): a target the blow destroyed has no transform left, and nothing to flash
 - [`Content.Shared/Weapons/Misc/SharedGrapplingGunSystem.cs`](../../../Content.Shared/Weapons/Misc/SharedGrapplingGunSystem.cs): the gun can be on another map when its hook lands, as on a ship that has gone to FTL, and no rope spans maps
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs): what the gun was aimed at can be deleted mid-burst, which ends the burst

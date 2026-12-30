@@ -14,6 +14,7 @@ using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.Damage;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mech.Components;
+using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Projectiles;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
@@ -168,6 +169,36 @@ public sealed class XenoMachineAcidTest
             Assert.That(client.System<Robust.Client.GameObjects.SpriteSystem>().HasPostShader(hull, "WGCoating"));
         });
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An acid runner's claws coat a mech someone is driving, and the coating eats the chassis.</summary>
+    [Test]
+    public async Task AciderClawsCoatAPilotedMech()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid mech = default;
+        var start = 0f;
+        await server.WaitAssertion(() =>
+        {
+            mech = em.SpawnAttachedTo("MechGygax", map.GridCoords);
+            var pilot = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(server.System<SharedMechSystem>().TryInsert(mech, pilot), "The pilot could not get in.");
+            start = em.GetComponent<MechComponent>(mech).Integrity.Float();
+
+            var runner = em.SpawnAttachedTo("RMCXenoRunnerAcider", map.GridCoords.Offset(Vector2.UnitX));
+            var slash = new MeleeHitEvent([mech], runner, runner, new DamageSpecifier(), Vector2.UnitX);
+            em.EventBus.RaiseLocalEvent(runner, slash);
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(mech), "The claws left no acid on the mech.");
+        });
+
+        float Integrity() => em.GetComponent<MechComponent>(mech).Integrity.Float();
+        for (var tick = 0; tick < 300 && Integrity() >= start; tick++)
+            await pair.RunTicksSync(1);
+        Assert.That(Integrity(), Is.LessThan(start), "The acid never damaged the mech.");
         await pair.CleanReturnAsync();
     }
 

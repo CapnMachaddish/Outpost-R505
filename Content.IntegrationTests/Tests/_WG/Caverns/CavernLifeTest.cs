@@ -12,6 +12,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
+using Content.Shared.EntityTable;
 using Content.Shared.FixedPoint;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Parallax.Biomes;
@@ -166,6 +167,38 @@ public sealed class CavernLifeTest
                 {
                     var proto = server.ProtoMan.Index<EntityPrototype>(id);
                     Assert.That(proto.HasComponent<BreathingImmunityComponent>(server.ResolveDependency<IComponentFactory>()), Is.True, $"{id} needs air.");
+                }
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Aerumna and Thrascias name no natives, so whatever their fauna tables spawn has to be immune by prototype.</summary>
+    [Test]
+    public async Task NoFaunaChokesOnAerumnaOrThrascias()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        await server.WaitAssertion(() =>
+        {
+            var context = new EntityTableContext();
+            var tables = server.ProtoMan.EnumeratePrototypes<EntityTablePrototype>()
+                .Where(table => table.ID.Contains("Fauna") && (table.ID.Contains("Aerumna") || table.ID.Contains("Thrascias")))
+                .ToList();
+            Assert.That(tables, Is.Not.Empty, "Neither world has a fauna table.");
+
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var table in tables)
+                {
+                    foreach (var (id, _) in table.Table.ListSpawns(server.EntMan, server.ProtoMan, context))
+                    {
+                        var components = server.ProtoMan.Index<EntityPrototype>(id).Components;
+                        if (components.ContainsKey("Respirator"))
+                            Assert.That(components.ContainsKey("BreathingImmunity"), Is.True, $"{id} from {table.ID} chokes there.");
+                    }
                 }
             }
         });

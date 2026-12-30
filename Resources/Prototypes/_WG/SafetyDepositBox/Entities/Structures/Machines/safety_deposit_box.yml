@@ -332,7 +332,7 @@
 - type: entity
   id: SafetyDepositBoxMedium
   name: safety deposit box (medium)
-  description: A medium secure box for storing valuables. Holds a 6x4 grid, room for one suit, armour vest or backpack.
+  description: A medium secure box for storing valuables. Holds a 6x4 grid, room for one suit or armour vest. Most backpacks are too big for it.
   parent: SafetyDepositBoxBase
   components:
   - type: Sprite
@@ -350,7 +350,7 @@
 - type: entity
   id: SafetyDepositBoxLarge
   name: safety deposit box (large)
-  description: A large secure box for storing valuables. Holds a 9x4 grid, room for two suits, armour vests or backpacks.
+  description: A large secure box for storing valuables. Holds a 9x4 grid, room for two suits or armour vests, or one backpack. Most duffel bags are too big for it.
   parent: SafetyDepositBoxBase
   components:
   - type: Sprite

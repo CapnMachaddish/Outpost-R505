@@ -36,6 +36,7 @@ public abstract partial class SharedPortalSystem : EntitySystem
     [Dependency] private SharedGrapplingGunSystem _grappling = default!;
     [Dependency] private SharedJointSystem _joints = default!;
     [Dependency] private EntityQuery<PortalBlacklistComponent> _portalBlacklistQuery; // WOLFGATE(InteractionParticles)
+    [Dependency] private SharedMapSystem _map = default!; // WOLFGATE(LiveFixes)
 
     private const string PortalFixture = "portalFixture";
     private const string ProjectileFixture = "projectile";
@@ -282,6 +283,14 @@ public abstract partial class SharedPortalSystem : EntitySystem
                 break;
             }
         }
+
+        // WOLFGATE(LiveFixes) START: a spot off the grid belongs to the map, or nothing can find what lands there
+        // Setting coordinates never moves an entity between a grid and the map by itself.
+        var landing = _transform.ToMapCoordinates(newCoords);
+        newCoords = _map.TryFindGridAt(landing, out var grid, out _)
+            ? _transform.ToCoordinates(grid, landing)
+            : _transform.ToCoordinates(landing);
+        // WOLFGATE END
 
         TeleportEntity(portal, subject, newCoords);
     }

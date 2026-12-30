@@ -47,7 +47,9 @@ public sealed partial class WGShoulderPerchSystem : EntitySystem
     {
         args.Height = 0f;
         args.Mass = ent.Comp.MassRatio;
-        args.Refused |= HelmetInTheWay(ent, args.Carrier);
+        // A helmet stops a climb up. One that goes up while the rider is there leaves them seated.
+        var seated = TryComp<WGShoulderRideComponent>(args.Carrier, out var ride) && ride.Rider == ent.Owner;
+        args.Refused |= !seated && HelmetInTheWay(ent, args.Carrier);
     }
 
     private bool HelmetInTheWay(Entity<WGShoulderPerchComponent> ent, EntityUid carrier)

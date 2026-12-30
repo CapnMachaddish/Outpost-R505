@@ -1,0 +1,24 @@
+# The laser turrets inside the Automated Defense System's hulls: the Frontier one on the system's side.
+- type: entity
+  id: WGWeaponTurretLaserAds
+  parent: WeaponTurretLaserSyndicateNF
+  suffix: ADS
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: NpcFactionMember
+    factions:
+    - WGAds
+
+- type: entity
+  id: WGSpawnTurretLaserAds
+  parent: MarkerBase
+  name: ADS laser turret spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: _NF/Objects/Weapons/Guns/Turrets/laser.rsi
+      state: base
+  - type: ConditionalSpawner
+    prototypes:
+    - WGWeaponTurretLaserAds

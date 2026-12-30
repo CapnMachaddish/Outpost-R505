@@ -41,6 +41,14 @@ Add Flour and Water together in a beaker. (Use the sink for water!)
 <GuideEntityEmbed Entity="DrinkWaterBottleFull" Caption="water"/>
 <GuideEntityEmbed Entity="FoodDough"/>
 </Box>
+## Pie Dough and Cake Batter:
+These are mixed in a beaker too. Cake batter bakes into cake and is not pie dough.
+- **Pie dough**: 15u flour, 12u egg and 5u table salt.
+- **Cake batter**: 15u flour, 12u egg, 5u sugar and 5u milk. Without eggs, use 15u flour, 15u soy milk and 5u sugar.
+<Box>
+<GuideEntityEmbed Entity="FoodDoughPie"/>
+<GuideEntityEmbed Entity="FoodCakeBatter"/>
+</Box>
 ## Making Flour:
 Place wheat in a grinder (with a beaker placed inside) and grind it up!
 <Box>

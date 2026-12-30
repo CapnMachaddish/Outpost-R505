@@ -3,6 +3,7 @@ using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Tag;
 using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Timing; // WOLFGATE(Modsuits)
 using YamlDotNet.Core.Tokens;
 
 namespace Content.Shared._Goobstation.Clothing.Systems;
@@ -10,6 +11,7 @@ public sealed partial class ClothingGrantingSystem : EntitySystem
 {
     [Dependency] private ISerializationManager _serializationManager = default!;
     [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private IGameTiming _timing = default!; // WOLFGATE(Modsuits)
 
     public override void Initialize()
     {
@@ -35,7 +37,8 @@ public sealed partial class ClothingGrantingSystem : EntitySystem
         {
             var newComp = (Component) Factory.GetComponent(name);
 
-            if (HasComp(args.Equipee, newComp.GetType()))
+            // WOLFGATE(Modsuits): a networked grant being applied from server state is the state's to add
+            if (HasComp(args.Equipee, newComp.GetType()) || LeftToState(newComp.GetType()))
                 continue;
 
             object? temp = newComp;
@@ -54,11 +57,21 @@ public sealed partial class ClothingGrantingSystem : EntitySystem
                 continue;
 
             var newComp = (Component) Factory.GetComponent(name);
+            if (LeftToState(newComp.GetType())) // WOLFGATE(Modsuits): the server's state removes it
+                continue;
 
             RemComp(args.Equipee, newComp.GetType());
             component.Active[name] = false;
         }
     }
+
+    // WOLFGATE(Modsuits) START: a client resetting its prediction walks the wearer's networked components, so none may change
+    /// <summary>Whether server state being applied carries this grant itself, being a networked component.</summary>
+    private bool LeftToState(Type type)
+    {
+        return _timing.ApplyingState && Factory.GetRegistration(type).NetID != null;
+    }
+    // WOLFGATE END
 
 
     private void OnTagEquip(EntityUid uid, ClothingGrantTagComponent component, GotEquippedEvent args)

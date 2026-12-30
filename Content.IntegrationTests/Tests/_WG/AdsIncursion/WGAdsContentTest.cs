@@ -17,6 +17,9 @@ using Content.Shared._WG.AdsIncursion;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.SectorControl;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.ContentPack;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -183,6 +186,43 @@ public sealed class WGAdsContentTest
         }
 
         await server.WaitPost(() => entities.DeleteEntity(grid));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The turrets inside the system's hulls are on its side: Syndicate and silicon ones shot its own units.</summary>
+    [Test]
+    public async Task TheTurretsAboardAreOnItsSide()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var loader = entities.System<MapLoaderSystem>();
+            var prototypes = server.ResolveDependency<IPrototypeManager>();
+            var side = new ProtoId<NpcFactionPrototype>[] { "WGAds" };
+            var offset = 500f;
+            foreach (var id in new[] { "WGAdsWyvern", "WGAdsZenith", "WGAdsWyrm" })
+            {
+                var path = prototypes.Index<VesselPrototype>(id).ShuttlePath;
+                Assert.That(loader.TryLoadGrid(map.MapId, path, out var loaded, offset: new Vector2(offset, offset)), Is.True);
+                var grid = loaded!.Value.Owner;
+                offset += 500f;
+
+                var turrets = Aboard<NpcFactionMemberComponent>(entities, grid).Where(uid => entities.HasComponent<GunComponent>(uid)).ToList();
+                Assert.That(turrets, Is.Not.Empty, $"{id} has no turrets aboard.");
+                foreach (var turret in turrets)
+                {
+                    Assert.That(entities.GetComponent<NpcFactionMemberComponent>(turret).Factions, Is.EquivalentTo(side),
+                        $"{entities.ToPrettyString(turret)} on {id}");
+                }
+
+                entities.DeleteEntity(grid);
+            }
+        });
+
         await pair.CleanReturnAsync();
     }
 

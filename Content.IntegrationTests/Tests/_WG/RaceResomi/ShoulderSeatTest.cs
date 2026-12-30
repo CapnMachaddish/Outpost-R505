@@ -173,6 +173,38 @@ public sealed class ShoulderSeatTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A helmet the carrier puts on during a ride leaves the rider seated.</summary>
+    [Test]
+    public async Task HelmetGoingUpKeepsTheRider()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await ResomiTestKit.Deck(pair);
+        EntityUid bird = default, carrier = default;
+
+        await server.WaitAssertion(() =>
+        {
+            bird = ResomiTestKit.PlaceBody(entMan, map, ResomiTestKit.Resomi, 1, 2);
+            carrier = ResomiTestKit.PlaceBody(entMan, map, ResomiTestKit.Human, 2, 2);
+            Sit(entMan, bird, carrier);
+            var helmet = ResomiTestKit.Place(entMan, map, "ClothingHeadHelmetHardsuitBasic", 2, 2);
+            Assert.That(server.System<InventorySystem>().TryEquip(carrier, helmet, "head", silent: true, force: true), Is.True);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(server.System<SharedBuckleSystem>().IsBuckled(bird), Is.True, "the helmet knocked the rider off");
+                Assert.That(entMan.HasComponent<WGShoulderRideComponent>(carrier), Is.True);
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A carrier can't climb in alone. Put in by others they go, and the rider stays outside.</summary>
     [Test]
     public async Task RiderStaysOutside()

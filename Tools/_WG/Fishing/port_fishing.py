@@ -215,6 +215,7 @@ def main():
     price: 25
   - type: WGStandIn # a kitchen recipe that asks for carp takes any fish
     for: [ FoodMeatFish ]
+    without: [ CarpoToxin ] # only space carp is poisonous
 
 - type: entity
   parent: FoodBase

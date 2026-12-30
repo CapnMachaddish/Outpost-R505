@@ -1,4 +1,5 @@
 # Handheld translators a judge can start with. They come without a cell, so each brings one.
+# None for Sol Common: it is the TSF's own language.
 
 - type: loadoutGroup
   id: WGJudgeTranslators
@@ -22,7 +23,6 @@
   - WGLoadoutTranslatorScratch
   - WGLoadoutTranslatorSiikTajr
   - WGLoadoutTranslatorSkrellian
-  - WGLoadoutTranslatorSolCommon
   - WGLoadoutTranslatorSqueakish
   - WGLoadoutTranslatorValyrianStandard
 
@@ -152,14 +152,6 @@
   storage:
     back:
     - WGSkrellianTranslator
-    - PowerCellMedium
-
-- type: loadout
-  id: WGLoadoutTranslatorSolCommon
-  dummyEntity: SolCommonTranslator
-  storage:
-    back:
-    - SolCommonTranslator
     - PowerCellMedium
 
 - type: loadout

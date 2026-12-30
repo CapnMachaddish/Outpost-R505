@@ -40,6 +40,7 @@ an existing prototype and that no old id still exists.
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyLanguageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyLanguageTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyPrototypeIdsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGLegacyResearchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Prototypes/WGSalvagePartsTierTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Prototypes/WGSalvagePartsTierTest.cs)
 
 ### Unit tests
 

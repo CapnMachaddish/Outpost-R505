@@ -169,6 +169,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 - [`Resources/Prototypes/_WG/AdsIncursion/profiles.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/profiles.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/standing.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/standing.yml)
+- [`Resources/Prototypes/_WG/AdsIncursion/turrets.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/turrets.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/vessels.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/vessels.yml)
 
 ### Localization
