@@ -16,6 +16,7 @@ using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Humanoid;
+using Content.Server.Medical;
 using Content.Server.NightVision;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._CE.ZLevels.Flight;
@@ -244,6 +245,20 @@ public sealed class InnateOrganTest
                 Assert.That(PartOf(Organ(body, "stomach")), Is.EqualTo(BodyPartType.Leg));
                 Assert.That(Ent.HasComponent<NightVisionComponent>(body), Is.True);
             });
+        });
+    }
+
+    /// <summary>The analyzer names a hurt added organ, not the slot made for it.</summary>
+    [Test]
+    public async Task HurtAddedOrganIsNamedOnTheAnalyzerTest()
+    {
+        await Run(() =>
+        {
+            var body = Spawn("MobHuman", Pick("WGMendingMarrow"));
+            Ent.GetComponent<WolfmedOrganComponent>(Organ(body, "wg_innate_marrow")).Health = FixedPoint2.New(1);
+
+            var line = WolfmedVitalsText.VitalsLine(_server.System<HealthAnalyzerSystem>().BuildVitals(body)!);
+            Assert.That(line, Does.Contain("Mending marrow impaired").And.Not.Contain("wg_innate"));
         });
     }
 

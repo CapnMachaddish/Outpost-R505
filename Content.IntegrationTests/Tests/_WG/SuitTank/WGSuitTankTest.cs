@@ -1,11 +1,17 @@
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
+using Content.Server.Body.Components;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.SuitTank;
+using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared.Actions;
+using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.EntitySystems;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Storage;
@@ -179,6 +185,126 @@ public sealed class WGSuitTankTest
                 "Internals move to the other suit tank once the connected one runs out.");
             Assert.That(entities.GetComponent<GasTankComponent>(second).User, Is.Null);
             Assert.That(internals.AreInternalsWorking(mob));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A tank built into a hardsuit is half oxygen, and still gives its wearer a whole breath.</summary>
+    [TestCase("ClothingOuterHardsuitEngineering")]
+    [TestCase("ClothingOuterHardsuitEngineeringWhite")]
+    public async Task BuiltInSuitTankKeepsTheWearerBreathing(string suitId)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var inventory = entities.System<InventorySystem>();
+        var internals = entities.System<SharedInternalsSystem>();
+
+        EntityUid mob = default;
+
+        await server.WaitAssertion(() =>
+        {
+            // A body nobody is near would otherwise rest, and stop breathing altogether.
+            server.CfgMan.SetCVar(WolfmedCVars.WellBodyRestSeconds, 0f);
+
+            // Air round the body keeps the cold and the vacuum out of it; internals supply every breath anyway.
+            var air = new GasMixture(Atmospherics.CellVolume) { Temperature = Atmospherics.T20C };
+            air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
+            air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);
+            entities.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, air);
+
+            var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var suit = entities.SpawnAttachedTo(suitId, coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+
+            Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
+            Assert.That(inventory.TryEquip(mob, suit, "outerClothing", silent: true, force: true));
+            Assert.That(internals.FindBestGasTank(mob)?.Owner, Is.EqualTo(suit));
+            Assert.That(internals.ToggleInternals(mob, mob, force: true));
+        });
+
+        await pair.RunSeconds(30);
+
+        await server.WaitAssertion(() =>
+        {
+            var breather = entities.GetComponent<RespiratorComponent>(mob);
+            Assert.Multiple(() =>
+            {
+                Assert.That(internals.AreInternalsWorking(mob));
+                Assert.That(breather.SuffocationCycles, Is.Zero, "The suit tank starves its wearer of oxygen.");
+                Assert.That(breather.Saturation, Is.GreaterThan(breather.SuffocationThreshold));
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Taking the mask off, dropping the tank or swapping tanks inside a tank's one-second delay lets it go on both
+    /// sides, so it connects again.
+    /// </summary>
+    [Test]
+    public async Task TankLetGoAtOnceConnectsAgain()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var inventory = entities.System<InventorySystem>();
+        var internals = entities.System<SharedInternalsSystem>();
+        var tanks = entities.System<SharedGasTankSystem>();
+        var hands = entities.System<SharedHandsSystem>();
+
+        EntityUid mob = default;
+        EntityUid mask = default;
+        EntityUid back = default;
+        EntityUid held = default;
+
+        await server.WaitAssertion(() =>
+        {
+            var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            back = entities.SpawnAttachedTo("OxygenTankFilled", coords);
+            held = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
+
+            Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
+            Assert.That(inventory.TryEquip(mob, back, "back", silent: true, force: true));
+            Assert.That(internals.ToggleInternals(mob, mob, force: true));
+            Assert.That(inventory.TryUnequip(mob, "mask", silent: true, force: true));
+            Assert.That(entities.GetComponent<GasTankComponent>(back).IsConnected, Is.False,
+                "The tank kept hold of a body with no mask.");
+        });
+
+        await pair.RunSeconds(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
+            Assert.That(internals.ToggleInternals(mob, mob, force: true));
+            Assert.That(internals.AreInternalsWorking(mob), "Internals didn't come back on.");
+
+            // Straight on to a second tank, inside the first one's delay.
+            Assert.That(hands.TryPickupAnyHand(mob, held, checkActionBlocker: false));
+            Assert.That(tanks.ConnectToInternals((held, entities.GetComponent<GasTankComponent>(held)), mob));
+            Assert.That(entities.GetComponent<GasTankComponent>(back).IsConnected, Is.False,
+                "The first tank still claims the body.");
+
+            // And dropped at once.
+            Assert.That(hands.TryDrop(mob, held, checkActionBlocker: false));
+        });
+
+        // Past the gas tank system's delayed parent check.
+        await pair.RunSeconds(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<GasTankComponent>(held).IsConnected, Is.False,
+                "A dropped tank stayed connected.");
+            Assert.That(entities.GetComponent<InternalsComponent>(mob).GasTankEntity, Is.Null);
         });
 
         await pair.CleanReturnAsync();

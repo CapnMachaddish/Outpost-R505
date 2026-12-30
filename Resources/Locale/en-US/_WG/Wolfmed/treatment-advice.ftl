@@ -295,8 +295,8 @@ wolfmed-treatment-step-wolfmed-frostbite-wound-2 = Apply ointment or regenerativ
 wolfmed-treatment-step-wolfmed-frostbite-wound-3 = Trust the analyzer over the patient. A numb limb does not hurt.
 wolfmed-treatment-step-wolfmed-frostbite-wound-4 = Watch the necrosis flag. A limb frozen through is already dying.
 
-wolfmed-treatment-short-wolfmed-chemical-burn-wound = Acid still on the skin, eating the part. Wash it off first or the damage comes straight back.
-wolfmed-treatment-step-wolfmed-chemical-burn-wound-1 = Rinse the patient. Water from any source works: a splash, a spray bottle, a fire extinguisher, a puddle, space cleaner.
+wolfmed-treatment-short-wolfmed-chemical-burn-wound = An acid burn. Acid left on the skin keeps eating the part until it is rinsed off.
+wolfmed-treatment-step-wolfmed-chemical-burn-wound-1 = Rinse the patient: a splash, a spray bottle, a fire extinguisher, a shower or space cleaner. This step greys out once the acid is off.
 wolfmed-treatment-step-wolfmed-chemical-burn-wound-2 = Only then apply ointment or regenerative mesh to the burn.
 wolfmed-treatment-avoid-wolfmed-chemical-burn-wound-1 = Treating the burn before the wash is wasted ointment. The residue keeps eating the part.
 

@@ -1,6 +1,7 @@
 using Content.Shared._NF.Cloning;
 using Content.Shared._WG.Traits.Effects;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -50,6 +51,18 @@ public sealed partial class WGAllergyComponent : Component, ITransferredByClonin
     /// <summary>Epinephrine is holding the airway open.</summary>
     [ViewVariables]
     public bool AirwayHeld;
+
+    /// <summary>Seconds a shut airway has left before it can open by itself.</summary>
+    [ViewVariables]
+    public float AirwaySeconds;
+
+    /// <summary>Units of allergen that have entered the blood during this reaction, whatever has been metabolised since.</summary>
+    [ViewVariables]
+    public FixedPoint2 Dose;
+
+    /// <summary>Units of allergen the blood held at its last change, so that only what is new adds to the dose.</summary>
+    [ViewVariables]
+    public FixedPoint2 InBlood;
 }
 
 /// <summary>

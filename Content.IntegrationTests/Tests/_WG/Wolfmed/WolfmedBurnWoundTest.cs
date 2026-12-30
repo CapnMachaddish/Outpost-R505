@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._WG.Wolfmed.Wounds;
+using Content.Server.Medical;
 using Content.Server.Medical.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
@@ -318,9 +319,15 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             Assert.That(Damage(entities, torso, "Caustic"), Is.GreaterThan(before),
                 "the residue keeps biting with nothing new touching the patient.");
 
+            var analyzer = entities.System<HealthAnalyzerSystem>();
+            Assert.That(analyzer.BuildWoundDiagnostics(body)!.Parts[TargetBodyPart.Torso].Residue, Is.True,
+                "the analyzer doesn't say acid is still on the skin.");
+
             // Water, from wherever: the effect on the humanoid base's touch reaction calls this.
             Assert.That(residue.Wash(body), Is.EqualTo(1));
             Assert.That(entities.HasComponent<WolfmedChemicalBurnComponent>(torso), Is.False);
+            Assert.That(analyzer.BuildWoundDiagnostics(body)!.Parts[TargetBodyPart.Torso].Residue, Is.False,
+                "the analyzer still says acid is on the skin after a rinse.");
 
             var washed = Damage(entities, torso, "Caustic");
             residue.Update(5f);
@@ -342,6 +349,11 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
                     "a healing burn stays rinsed.");
                 Assert.That(Damage(entities, torso, "Caustic"), Is.LessThanOrEqualTo(washed));
             });
+
+            // Nor must the burn getting worse by itself, as infection does a little at a time.
+            wounds.ChangeSeverity(FindWound(entities, wounds, torso, "WGWolfmedChemicalBurnWound"), FixedPoint2.New(0.1f));
+            Assert.That(entities.HasComponent<WolfmedChemicalBurnComponent>(torso), Is.False,
+                "a rinsed burn that only got worse has acid on it again.");
 
             Damage(entities, body, TargetBodyPart.Torso, "Caustic", 20);
             Assert.That(entities.HasComponent<WolfmedChemicalBurnComponent>(torso), Is.True,

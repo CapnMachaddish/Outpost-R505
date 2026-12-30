@@ -1512,6 +1512,7 @@ Skipped ("dirty-disposed").
   - UI4: what has already been done here. A clamped, sutured or cauterised wound bleeds at
   - EVISC: organ slots this part carries that nothing is in, which is how the procedure
   - INFECTION: the part's own infection, which travels towards the torso with no wound on it.
+  - acid is still on the skin here, so the chemical burn's rinse step is not done.
   - the W1, W5, W6 and INFECTION findings count as findings too.
   - UI2 and UI3 add the category and the prototype id to Onyx's visible wound.
   - W5, CONSC, BRAIN and M1a body-level readouts beside the parts.

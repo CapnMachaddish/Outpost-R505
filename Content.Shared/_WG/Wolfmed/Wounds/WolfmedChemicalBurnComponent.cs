@@ -21,6 +21,6 @@ public sealed partial class WolfmedChemicalBurnComponent : Component
     public float Interval = 4f;
 }
 
-/// <summary>On a chemical burn wound that has been rinsed. Its residue stays off until fresh acid deepens it.</summary>
+/// <summary>On a chemical burn wound that has been rinsed. Its residue stays off until fresh acid hits it.</summary>
 [RegisterComponent]
 public sealed partial class WolfmedChemicalBurnWashedComponent : Component;

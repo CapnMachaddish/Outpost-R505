@@ -144,7 +144,7 @@
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.55 # slightly better than atmos hardsuit, cuz insulating plating or whatever
   - type: GasTank ## Mono
-    outputPressure: 21.3
+    outputPressure: 42.6 # WOLFGATE(SuitTank): the mix is half oxygen, so a breath needs twice the pressure
     air:
       volume: 5
       temperature: 293.15
@@ -593,7 +593,7 @@
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
   - type: GasTank ## Mono
-    outputPressure: 21.3
+    outputPressure: 42.6 # WOLFGATE(SuitTank): the mix is half oxygen, so a breath needs twice the pressure
     air:
       volume: 5
       temperature: 293.15

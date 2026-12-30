@@ -39,13 +39,16 @@ public sealed partial class WGAlcoholSystem : EntitySystem
             : WGDrugPhase.None;
     }
 
-    /// <summary>Raises the drunk timer to at least <paramref name="seconds"/>, leaving any longer one from elsewhere.</summary>
-    public void HoldDrunkenness(EntityUid uid, float seconds, bool slur)
+    /// <summary>
+    /// Raises the drunk timer to at least <paramref name="seconds"/>, leaving any longer one from elsewhere. A
+    /// lightweight's trait lengthens it unless <paramref name="lightweight"/> is off, as for what isn't drink.
+    /// </summary>
+    public void HoldDrunkenness(EntityUid uid, float seconds, bool slur, bool lightweight = true)
     {
         if (!TryComp<StatusEffectsComponent>(uid, out var status))
             return;
 
-        if (TryComp<LightweightDrunkComponent>(uid, out var trait))
+        if (lightweight && TryComp<LightweightDrunkComponent>(uid, out var trait))
             seconds *= trait.BoozeStrengthMultiplier;
 
         if (seconds <= 0f)

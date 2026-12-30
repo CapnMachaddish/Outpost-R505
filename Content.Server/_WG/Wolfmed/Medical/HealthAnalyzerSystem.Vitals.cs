@@ -191,7 +191,7 @@ public sealed partial class HealthAnalyzerSystem
                 continue;
 
             var slot = component.SlotId ?? string.Empty;
-            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band, health.Name?.Id)));
+            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band, health.Name?.Id, Name(organ))));
         }
 
         found.Sort((left, right) => left.Order.CompareTo(right.Order));

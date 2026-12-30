@@ -74,6 +74,8 @@
     solution: drink
   - type: DrawableSolution
     solution: drink
+  - type: InjectableSolution # an injector pen fills it, as it does the reinforced vial
+    solution: drink
   - type: SolutionTransfer
     maxTransferAmount: 60
     canChangeTransferAmount: true

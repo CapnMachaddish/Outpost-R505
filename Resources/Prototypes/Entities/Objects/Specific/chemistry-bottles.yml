@@ -39,6 +39,8 @@
     solution: drink
   - type: DrawableSolution
     solution: drink
+  - type: InjectableSolution # WOLFGATE(WolfChem): an injector pen fills a bottle, as it does a beaker
+    solution: drink
   - type: SolutionTransfer
     maxTransferAmount: 30
     canChangeTransferAmount: true

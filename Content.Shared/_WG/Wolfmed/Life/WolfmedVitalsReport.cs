@@ -256,9 +256,10 @@ public enum WolfmedRestartVerdict : byte
 
 /// <summary>
 /// M3: one organ the analyzer names, by its body slot or by the name key its Wolfmed data carries, and how it is doing.
+/// A slot with no wording of its own (an added organ's) goes by <paramref name="Item"/>, the organ's own name.
 /// </summary>
 [Serializable, NetSerializable]
-public readonly record struct WolfmedOrganReading(string Slot, WolfmedOrganBand Band, string? Name = null);
+public readonly record struct WolfmedOrganReading(string Slot, WolfmedOrganBand Band, string? Name = null, string? Item = null);
 
 /// <summary>
 /// The words for <see cref="WolfmedVitalsReport"/>. One place, so the analyzer panel, the pod and the tests
@@ -445,11 +446,12 @@ public static class WolfmedVitalsText
     /// <summary>M3 (plan §8): "Lungs impaired", "Heart failed", in the organ tab's reading order. No effects here.</summary>
     private static void AddOrgans(WolfmedVitalsReport report, List<string> items)
     {
-        foreach (var (slot, band, nameKey) in report.Organs)
+        foreach (var (slot, band, nameKey, item) in report.Organs)
         {
             var key = slot.ToLowerInvariant();
             var name = nameKey is { } own ? Loc.GetString(own)
-                : IoCManager.Resolve<ILocalizationManager>().TryGetString($"wolfmed-vitals-organ-{key}", out var named) ? named : slot;
+                : IoCManager.Resolve<ILocalizationManager>().TryGetString($"wolfmed-vitals-organ-{key}", out var named) ? named
+                : item ?? slot;
             items.Add(Loc.GetString($"wolfmed-vitals-organ-band-{band.ToString().ToLowerInvariant()}", ("organ", name)));
         }
     }

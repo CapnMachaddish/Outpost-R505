@@ -182,6 +182,9 @@ public sealed class PurityTest
                     if (purity.OptimalTemp is not { } optimal || !server.ProtoMan.TryIndex<ReactionPrototype>(purity.ID, out var reaction))
                         continue;
 
+                    // With no tolerance only one exact temperature beats the floor, which no thermobath holds.
+                    Assert.That(purity.Tolerance, Is.GreaterThan(0f), $"{purity.ID} has an optimum and no tolerance.");
+
                     Assert.That(optimal - purity.Drift, Is.GreaterThanOrEqualTo(reaction.MinimumTemperature), $"{purity.ID} can drift below its reaction's range.");
                     Assert.That(optimal + purity.Drift, Is.LessThanOrEqualTo(reaction.MaximumTemperature), $"{purity.ID} can drift above its reaction's range.");
                 }

@@ -185,6 +185,8 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 
 ### Server
 
+- [`Content.Server/_WG/WolfChem/DrowsyNaps/DrowsinessSystem.Naps.cs`](DrowsyNaps/DrowsinessSystem.Naps.cs)
+- [`Content.Server/_WG/WolfChem/DrowsyNaps/WGDrowsyNapComponent.cs`](DrowsyNaps/WGDrowsyNapComponent.cs)
 - [`Content.Server/_WG/WolfChem/Heating/WGFlameHeaterSystem.cs`](Heating/WGFlameHeaterSystem.cs)
 - [`Content.Server/_WG/WolfChem/Narcotics/BotanySystem.Narcotics.cs`](Narcotics/BotanySystem.Narcotics.cs)
 - [`Content.Server/_WG/WolfChem/Narcotics/CargoSystem.Narcotics.cs`](Narcotics/CargoSystem.Narcotics.cs)
@@ -274,6 +276,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Containers/ReinforcedContainersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Containers/ReinforcedContainersTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/WolfChem/DrowsyNaps/DrowsyNapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/DrowsyNaps/DrowsyNapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Heating/FlameHeaterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Heating/FlameHeaterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AlcoholTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AlcoholTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AnalyzerConditionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/AnalyzerConditionsTest.cs)
@@ -286,6 +289,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/HarvestedNarcoticMarksTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/HarvestedNarcoticMarksTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/HeroinSedationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/HeroinSedationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/IntoxicationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/IntoxicationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/LowBloodDrunkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/LowBloodDrunkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticHandInTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticHandInTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticHeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticHeatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticRefusalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/WolfChem/Narcotics/NarcoticRefusalTest.cs)
@@ -387,6 +391,10 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
   - the street value of the narcotics handed in, summed over the pallets
   - narcotics hand in for what they hold together
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs): a hull sale pays nothing for narcotics, which sell at a pallet under heat
+- [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs)
+  - low blood holds a mild drunkenness
+  - low blood's mild drunkenness
+  - held at a mild level that never builds up and wears off once the blood is back.
 - [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
   - impurity damage
   - a rate below 0.01 u a tick builds up instead of rounding to nothing
@@ -405,6 +413,9 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
   - read before the removal prunes it
   - the reagent keeps its grade on the way out of the buffer
   - the reagent keeps its grade on the way into the buffer
+- [`Content.Server/Drowsiness/DrowsinessSystem.cs`](../../Drowsiness/DrowsinessSystem.cs)
+  - drowsy naps end by themselves
+  - adds the ForcedSleep status as before, and remembers who it put to sleep
 - [`Content.Server/EntityEffects/EffectConditions/ReagentThreshold.cs`](../../EntityEffects/EffectConditions/ReagentThreshold.cs): thresholds count effective units (units x grade)
 - [`Content.Server/EntityEffects/Effects/Drunk.cs`](../../EntityEffects/Effects/Drunk.cs): drunkenness that follows the reagent in the blood
 - [`Content.Server/EntityEffects/Effects/StatusEffects/GenericStatusEffect.cs`](../../EntityEffects/Effects/StatusEffects/GenericStatusEffect.cs): status time that follows the reagent in the blood
@@ -488,6 +499,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 - [`Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml): Pax can no longer be obtained in play
 - [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/cigarette.yml): the THC cigarette held plant fertiliser instead of THC
 - [`Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/packs.yml`](../../../Resources/Prototypes/Entities/Objects/Consumable/Smokeables/Cigarettes/packs.yml): Pax can no longer be obtained in play
+- [`Resources/Prototypes/Entities/Objects/Specific/chemistry-bottles.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/chemistry-bottles.yml): an injector pen fills a bottle, as it does a beaker
 - [`Resources/Prototypes/Entities/Objects/Specific/Hydroponics/leaves.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Hydroponics/leaves.yml)
   - fits a baggie
   - fits a baggie and a bong bowl

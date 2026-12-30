@@ -82,6 +82,7 @@
       radius: 1.2
       energy: 5
       color: "#4faffb"
+    - type: DarkLight # WOLFGATE: the gland's glow isn't light falling on its owner, so Light Sensitivity ignores it
   - type: Sprite
     sprite: _Shitmed/Mobs/Species/Space/Cobra/organs.rsi
     state: heart-on

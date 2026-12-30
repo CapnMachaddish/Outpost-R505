@@ -51,14 +51,20 @@ Entry points: `WGSuitTankStorageComponent` (marks a suit whose `Storage` feeds i
 
 ## Non-modular edits
 
-- [`Content.Server/Atmos/EntitySystems/GasTankSystem.cs`](../../Atmos/EntitySystems/GasTankSystem.cs): a tank in the user's worn suit stays connected
+- [`Content.Server/Atmos/EntitySystems/GasTankSystem.cs`](../../Atmos/EntitySystems/GasTankSystem.cs)
+  - a tank in the user's worn suit stays connected
+  - a tank that left its user never stays connected
 - [`Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs`](../../../Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs)
   - a hardsuit's built-in tank has no connect delay, and connected never
   - a tank in a worn suit's storage belongs to the suit's wearer
   - a hardsuit's built-in tank has no connect delay, and disconnected never
-- [`Content.Shared/Body/Systems/SharedInternalsSystem.cs`](../../../Content.Shared/Body/Systems/SharedInternalsSystem.cs): a tank in the worn suit's storage comes next
+- [`Content.Shared/Body/Systems/SharedInternalsSystem.cs`](../../../Content.Shared/Body/Systems/SharedInternalsSystem.cs)
+  - the body lets go either way, so the tank's use delay can't keep it
+  - the old tank lets go even inside its use delay
+  - a tank in the worn suit's storage comes next
 - [`Resources/Prototypes/_Mono/Entities/Clothing/base_shielding.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/base_shielding.yml): tanks in its existing 2x2 storage feed internals
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): 2x2 storage for air tanks that feed internals
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the mix is half oxygen, so a breath needs twice the pressure
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/softsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/softsuits.yml): both parents bring a ContainerContainer; keep the helmet and tank storage containers
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/suits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/suits.yml): 2x2 storage for air tanks that feed internals
 

@@ -173,7 +173,8 @@ public sealed partial class HealthAnalyzerSystem
                 // INFECTION: shown from Local; a part under that is still clearing and says nothing yet.
                 _infection.GetPartStage(part) is var partStage && partStage >= WolfmedInfectionStage.Local
                     ? partStage
-                    : WolfmedInfectionStage.None);
+                    : WolfmedInfectionStage.None,
+                HasComp<WolfmedChemicalBurnComponent>(part)); // acid not rinsed off yet
 
             if (!diagnostic.HasFindings)
                 continue;

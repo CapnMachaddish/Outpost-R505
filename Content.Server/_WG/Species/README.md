@@ -111,6 +111,7 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Content.IntegrationTests/Tests/_WG/Species/AvaliChemistryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/AvaliChemistryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/AvaliClothingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/AvaliClothingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ChassisMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ChassisMarkingsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Species/CobraGlandLightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/CobraGlandLightTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/EyeMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/EyeMarkingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/EyewearShadeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/EyewearShadeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/FeroxiThirstTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/FeroxiThirstTest.cs)
