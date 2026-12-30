@@ -3,7 +3,7 @@
   id: WGLurker
   parent: BaseVessel
   name: 'UBM Lurker'
-  description: 'A unarmed stealth cargo ship designed to help you transport "legal" goods without the wrong people noticing, The Lurker is equiped with a CTLA-25 leting you flee the with ease, decent armor to help with the slow nature of stealth ships and has 40 minute of cloaking time.'
+  description: 'An unarmed stealth cargo ship, designed to help you transport "legal" goods without attracting unwanted attention. The Lurker bears decent armor and 40 minutes of cloaking time to compensate for the sluggish nature of stealth ships. It comes with a CTLA-25 bluespace drive installed to enable quick getaways.'
   price: 110816 # appraised at 55408, stealths get 200%
   category: Small # 248 tiles
   group: Syndicate # Underground

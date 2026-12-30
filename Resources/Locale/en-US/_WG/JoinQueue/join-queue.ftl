@@ -19,7 +19,7 @@ join-queue-note-hold = IF YOU DISCONNECT, YOUR PLACE IS HELD FOR { $time }.
 join-queue-hold-seconds = { $seconds } SECONDS
 join-queue-hold-minutes = { $minutes } MINUTES
 
-join-queue-arcade = PLAY WHILE YOU WAIT. ONLY YOU CAN HEAR THE GAME. NO PRIZES.
+join-queue-arcade = PLAY WHILE YOU WAIT.
 join-queue-arcade-play = PLAY { $game }
 
 join-queue-admin-waiting = Player {$name} is waiting in the join queue.
