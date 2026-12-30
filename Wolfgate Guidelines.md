@@ -2,9 +2,11 @@
 
 Wolfgate is its own project, built from Monolith's code. These rules keep each feature in one place, so you can find everything it adds or changes.
 
+New here? SS14 is built as an [entity component system](https://en.wikipedia.org/wiki/Entity_component_system): entities are bare IDs, components hold their data, and systems hold the code. Most of the codebase makes more sense once that clicks. If you want to build with an AI agent, start with [Getting Started With AI](Docs/_WG/Contributing/GETTING_STARTED_WITH_AI.md).
+
 ## 1. Put your stuff in `_WG`
 
-Every feature is a module with a PascalCase name (`Traders`, `ShipPa`, `Tether`). The module name is the folder name everywhere:
+Every feature is a module with a [PascalCase](https://en.wikipedia.org/wiki/Camel_case) name (`Traders`, `ShipPa`, `Tether`). The module name is the folder name everywhere:
 
 | What | Where |
 |---|---|
@@ -105,15 +107,17 @@ CI fails if the docs are stale or an edit to a Starlight or MPL-2.0 file has no 
 
 ## 4. Check it doesn't already exist
 
-Before building something, grep for it. Space Station 14 itself or one of the fork layers (`_NF`, `_Mono`, `_DV`, `_CE`, `_Goobstation`) might already have it. If you're porting from another fork, check the systems it depends on exist here too. HardLight especially has renames that will bite you.
+Before building something, look for it: `python Tools/_WG/Ci/modules.py --find tractor beam` lists our modules that match. Then grep. Space Station 14 itself or one of the fork layers (`_NF`, `_Mono`, `_DV`, `_CE`, `_Goobstation`) might already have it. If you're porting from another fork, check the systems it depends on exist here too. HardLight especially has renames that will bite you.
 
-Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 or GPL-2.0-or-later, or the Starlight License, is fine. Code under GPL-2.0-only, a non-commercial license or no license at all isn't, so ask first. Name the original author, the source PR and the license in the module README, keep each asset's `license` and `copyright` in its `meta.json`, and add a `Co-authored-by:` line for the original author. Never strip an existing SPDX header or copyright line. AGENTS.md has the full list.
+Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 or GPL-2.0-or-later is fine. Code under GPL-2.0-only, a non-commercial license or no license at all isn't, so ask first. Name the original author, the source PR and the license in the module README, keep each asset's `license` and `copyright` in its `meta.json`, and add a `Co-authored-by:` line for the original author. Never strip an existing SPDX header or copyright line. The full list is in [`wg-port`](.agents/skills/wg-port/SKILL.md).
+
+**Don't port anything from Starlight,** code or sprites, directly or through another fork. What's already here can stay, and edits to it still need markers (section 2).
 
 ## 5. Code style
 
 - No license headers in `_WG` files. They're AGPL-3.0 unless their module README says otherwise.
 - Short comments. A one line `/// <summary>` on types and public stuff, and a `//` only where it isn't obvious.
-- `[Dependency] private X _x = default!;` with no `readonly`.
+- `[Dependency] private X _x = default!;` with no `readonly`. The engine fills the field in for you ([dependency injection](https://en.wikipedia.org/wiki/Dependency_injection)).
 - No hard-coded player text. Everything goes through Fluent in `Resources/Locale/en-US/_WG`.
 - Prototype IDs start with `WG` (`WGTractorBeamEmitter`), unless you're overriding an existing ID or porting.
 - Renaming an entity ID needs a `Resources/migration.yml` entry.
@@ -121,7 +125,7 @@ Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 
 
 ### Player-facing text
 
-How a string is capitalized depends on what it is.
+How a string is capitalized depends on what it is. If the terms are new, see [letter case](https://en.wikipedia.org/wiki/Letter_case).
 
 - Title Case for anything you click or read as a name: buttons, menu entries, tabs, window titles, section headers, option names and dropdown values. "Show FPS Counter", "Save & Apply", "Report a Bug / Suggest".
 - In Title Case, these short words stay lower case unless they come first or last: a, an, the, and, or, nor, but, of, to, in, on, at, as, by, for, from, into, onto, per, via, with. "Point at Location", "Turn in Place (Hold)".
@@ -178,5 +182,6 @@ new technology fitted on top. Read it before you draw a sprite, map a ship or de
 
 - Never commit to `main`. Make a branch and PR against `VanguardControl/Wolfgate`.
 - Fill in the PR template, with a `:cl:` changelog if players will notice the change.
-- If you used AI, read the [AI-generated content policy](Docs/_WG/Contributing/AI_POLICY.md) first. AI-generated sprites and audio must be substantially reworked by hand.
+- Keep it under 100 changed files, or CodeRabbit won't review it. Split bigger work into parts that each build.
+- If you used AI, read the [AI policy](Docs/_WG/Contributing/AI_POLICY.md) first. AI and scripts can make recolors of art a person made, basic effects, and extremely simple icons that Font Awesome doesn't have. A person makes everything else, and touching up AI output doesn't count.
 - Trust the PR's CI checks over local runs. Some lints and map tests lie on Windows.

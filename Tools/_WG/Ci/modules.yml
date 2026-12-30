@@ -1,4 +1,4 @@
-# Config for modules.py; see AGENTS.md, Modularity and Documenting changes.
+# Config for modules.py; see .agents/skills/wg-modules/SKILL.md.
 
 # The Monolith commit Wolfgate began from. In a licensed file, the pull request check needs no marker on lines that
 # match it, such as a file put back as it was.

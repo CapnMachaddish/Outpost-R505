@@ -6,10 +6,10 @@ Repository tooling run by GitHub Actions; nothing in game.
   Yamale. The map and attribution workflows supply their own schema, path pattern and custom validators.
   Both use strict validation and can run when Docker Hub is unavailable.
 - `modules.py` checks the module rules in `AGENTS.md` and generates the module READMEs and `Docs/_WG/NONMODULAR.md`
-  (`--write`, `--check`, `--pr-check <ref>`). `--pr-check` requires markers only in files under the licenses listed
+  (`--write`, `--check`, `--pr-check <ref>`), and lists the modules that match some words (`--find`). `--pr-check` requires markers only in files under the licenses listed
   in `modules.yml` (Starlight and MPL-2.0); `mpl-2.0.txt` lists the inherited MPL-2.0 files, found from Monolith's
   SPDX headers before its #2749 removed them and the files it added after that. `modules.yml` also lists the
-  modules outside `_WG` and the edits that can't hold a marker. `test_modules.py` tests `--pr-check` in throwaway
+  modules outside `_WG` and the edits that can't hold a marker. `test_modules.py` tests `--pr-check` and `--find` in throwaway
   repositories. `.github/workflows/wg-modules.yml` runs all three on every pull request. `--pr-check` compares the
   base with `HEAD`; `--head <ref>` checks another commit, which `Tools/_WG/DevCycle/preflight.py` uses to check
   uncommitted work.

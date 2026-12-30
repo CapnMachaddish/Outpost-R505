@@ -25,7 +25,7 @@ We are not accepting translations on this repository.
 <!-- WOLFGATE END -->
 
 <!-- WOLFGATE(Contributing): link the AI content policy -->
-AI use in contributions is covered by the [AI-generated content policy](Docs/_WG/Contributing/AI_POLICY.md).
+AI use in contributions is covered by the [AI policy](Docs/_WG/Contributing/AI_POLICY.md).
 
 ## Building
 

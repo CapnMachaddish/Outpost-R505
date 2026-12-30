@@ -33,6 +33,19 @@ jobs:
     - name: Check module docs and markers
       run: python3 Tools/_WG/Ci/modules.py --check
 
+    # WOLFGATE(Agents) START: fails when the agent guidance is too long, out of sync or names a path that is gone
+    - name: Check agent guidance
+      if: ${{ !cancelled() }}
+      run: |
+        python3 Tools/_WG/Agents/guidance.py --check
+        python3 Tools/_WG/Agents/test_guidance.py
+    # WOLFGATE END
+
+    # WOLFGATE(DevCycle): tests for the pre-push hook and the script that installs the hooks
+    - name: Test the git hooks
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/DevCycle/test_git_hooks.py
+
     # WOLFGATE(Ci): tests for modules.py's pull request check
     - name: Test modules.py
       if: ${{ !cancelled() }}

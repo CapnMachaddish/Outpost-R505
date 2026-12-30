@@ -7,6 +7,7 @@ locally first. Run it before every push.
 
     python Tools/_WG/DevCycle/preflight.py                   against origin/main
     python Tools/_WG/DevCycle/preflight.py --base origin/x   against another base, for a stacked pull request
+    python Tools/_WG/DevCycle/preflight.py --committed       only what is committed, as the pre-push hook does
     python Tools/_WG/DevCycle/preflight.py --plan            only the list of workflows and local steps
 
 Exits 1 when a check fails. Needs PyYAML (pip install pyyaml); the clothing check needs Pillow, the numob check Node.
@@ -14,6 +15,7 @@ Exits 1 when a check fails. Needs PyYAML (pip install pyyaml); the clothing chec
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -29,6 +31,8 @@ WORKFLOWS = REPO / ".github/workflows"
 # Branches the build and test workflows accept as a pull request's base.
 BUILD_BASES = ("main", "staging", "stable")
 DRAFT_GATE = "pull_request.draft == false"
+# CodeRabbit skips a pull request with more files than this.
+FILE_LIMIT = 99
 
 # Workflow file -> what gives the same answer locally. Workflows not listed here have no local stand-in.
 LOCAL = {
@@ -91,6 +95,14 @@ def snapshot() -> str:
     return git("commit-tree", tree, "-p", "HEAD", "-m", "preflight snapshot").strip()
 
 
+def uncommitted() -> bool:
+    """Whether tracked files, or untracked modules and skills, differ from HEAD: what the checks that read files see."""
+    tracked = git("status", "--porcelain", "--untracked-files=no", "--ignore-submodules=all")
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", ":(glob)**/_WG/**",
+                    ":(glob).agents/skills/wg-*/**", ":(glob).claude/skills/wg-*/**")
+    return bool(tracked.strip() or untracked.strip())
+
+
 def changed_files(merge_base: str, head: str) -> list[str]:
     out = git("diff", "--name-only", "-z", "--no-renames", merge_base, head)
     return sorted(p for p in out.split("\0") if p)
@@ -124,14 +136,10 @@ def skipped(name: str, why: str) -> None:
     print(f"  skip  {name}: {why}")
 
 
-def checks(base: str, head: str, files: list[str]) -> bool:
+def checks(base: str, head: str, files: list[str], dirty: bool = False) -> bool:
     py = sys.executable
     ok = True
     print("Checks")
-    if git("config", "--get", "core.sparseCheckout", check=False).strip() == "true":
-        skipped("module docs and markers (modules.py --check)", "a sparse checkout lacks the module folders")
-    else:
-        ok &= run_check("module docs and markers (modules.py --check)", [py, "Tools/_WG/Ci/modules.py", "--check"])
     ok &= run_check("marked edits to licensed files (modules.py --pr-check)",
                     [py, "Tools/_WG/Ci/modules.py", "--pr-check", base, "--head", head])
     bad = crlf_files(head, files)
@@ -139,15 +147,28 @@ def checks(base: str, head: str, files: list[str]) -> bool:
     for path in bad[:20]:
         print(f"        {path}: would be committed with CRLF")
     ok &= not bad
+    if dirty:
+        # The rest read the files on disk, which are not what is pushed.
+        skipped("the other checks", "the checkout has uncommitted changes")
+        return ok
+    if git("config", "--get", "core.sparseCheckout", check=False).strip() == "true":
+        skipped("module docs and markers (modules.py --check)", "a sparse checkout lacks the module folders")
+    else:
+        ok &= run_check("module docs and markers (modules.py --check)", [py, "Tools/_WG/Ci/modules.py", "--check"])
+    ok &= run_check("agent guidance (guidance.py --check)", [py, "Tools/_WG/Agents/guidance.py", "--check"])
 
     if any(f.startswith("Tools/_WG/Ci/modules") or f == "Tools/_WG/Ci/test_modules.py" for f in files):
         ok &= run_check("modules.py's own tests", [py, "Tools/_WG/Ci/test_modules.py"])
+    if any(f.startswith("Tools/_WG/Agents/") for f in files):
+        ok &= run_check("guidance.py's own tests", [py, "Tools/_WG/Agents/test_guidance.py"])
 
     name = "clothing shapes (shapes.py --check)"
     if any(".rsi/" in f and f.startswith("Resources/Textures/") or f.startswith("Tools/_WG/ClothingLayer/")
            or f == "Resources/Prototypes/_WG/ClothingLayer/shapes.yml" for f in files):
         if not (REPO / "Resources/Textures").is_dir():
             skipped(name, "Resources/Textures is not in this checkout")
+        elif importlib.util.find_spec("PIL") is None:
+            skipped(name, "Pillow is not installed (pip install pillow)")
         else:
             ok &= run_check(name, [py, "Tools/_WG/ClothingLayer/shapes.py", "--check"])
 
@@ -192,7 +213,7 @@ def workflow_plan(files: list[str], base_branch: str) -> list[tuple[str, str, st
 
 
 def local_steps(files: list[str]) -> list[str]:
-    """What AGENTS.md asks to be run by hand for these kinds of change."""
+    """What AGENTS.md and the wg-testing skill ask to be run by hand for these kinds of change."""
     steps = []
     code = [f for f in files if f.endswith((".cs", ".xaml", ".csproj", ".props", ".targets"))]
     if code:
@@ -216,10 +237,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", default="origin/main", help="the branch the pull request targets (origin/main)")
     parser.add_argument("--plan", action="store_true", help="skip the checks; only list workflows and local steps")
+    parser.add_argument("--committed", action="store_true", help="check the commits alone, not uncommitted work")
     args = parser.parse_args()
 
     merge_base = git("merge-base", args.base, "HEAD").strip()
-    head = snapshot()
+    head = "HEAD" if args.committed else snapshot()
     files = changed_files(merge_base, head)
     behind = int(git("rev-list", "--count", f"HEAD..{args.base}").strip())
     branch = git("branch", "--show-current").strip() or "detached HEAD"
@@ -230,8 +252,10 @@ def main() -> int:
         print("  on main: move the work to a branch before committing")
     if not files:
         return 0
+    if len(files) > FILE_LIMIT:
+        print(f"  WARNING: CodeRabbit won't review a pull request with more than {FILE_LIMIT} files; split it if you can")
 
-    ok = True if args.plan else checks(args.base, head, files)
+    ok = True if args.plan else checks(args.base, head, files, dirty=args.committed and uncommitted())
 
     base_branch = args.base.split("/", 1)[-1]
     print("\nCI will run")

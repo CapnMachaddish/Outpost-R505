@@ -16,7 +16,7 @@ Small fixes/refactors are exempt. Media may be used in SS14 progress reports wit
 - [ ] I have read the [Wolfgate Guidelines](https://github.com/VanguardControl/Wolfgate/blob/main/Wolfgate%20Guidelines.md) and the documentation relevant to this PR.
 - [ ] I have added media to this PR or it does not require an ingame showcase.
 <!-- WOLFGATE(Contributing) START: AI checkbox links the Wolfgate AI policy -->
-- [ ] This PR follows the [AI-generated content policy](https://github.com/VanguardControl/Wolfgate/blob/main/Docs/_WG/Contributing/AI_POLICY.md).
+- [ ] This PR follows the [AI policy](https://github.com/VanguardControl/Wolfgate/blob/main/Docs/_WG/Contributing/AI_POLICY.md).
 <!-- WOLFGATE END -->
 <!-- You should understand that not following the above may get your PR closed at maintainer’s discretion -->
 

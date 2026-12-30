@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for modules.py --pr-check and the licenses config, each run in a throwaway git repository.
+"""Tests for modules.py --pr-check, --find and the licenses config, each run in a throwaway git repository.
 
     python Tools/_WG/Ci/test_modules.py
 
@@ -183,6 +183,70 @@ class PrCheck(unittest.TestCase):
         code, out = self.run_tool("--check")
         self.assertEqual(code, 1, out)
         self.assertIn("license MPL-2.0 path Content.Server/Gone.cs: matches no file", out)
+
+    def test_find_puts_the_named_module_first(self):
+        self.write({
+            "Content.Server/_WG/Cargo/README.md": "# Cargo\n\nCrates. Traders buy them.\n",
+            "Content.Client/_WG/Tether/README.md": "# Tether\n\nTows a ship.\n",
+        })
+        code, out = self.run_tool("--find", "trader")
+        self.assertEqual(code, 0, out)
+        self.assertLess(out.index("Traders: Sells things."), out.index("Cargo: Crates."))
+        self.assertNotIn("Tether", out)
+
+    def test_find_takes_plurals_and_falls_back_to_any_word(self):
+        self.write({"Content.Client/_WG/Tether/README.md": "# Tether\n\nTows a ship.\n"})
+        self.assertIn("Tether: Tows a ship.", self.run_tool("--find", "tethers")[1])
+        self.assertIn("Tether: Tows a ship.", self.run_tool("--find", "tether", "unrelated")[1])
+
+    def test_find_matches_a_plural_in_ies(self):
+        self.write({"Content.Client/_WG/Hunts/README.md": "# Hunts\n\nBounties on monsters.\n"})
+        self.assertIn("Hunts: Bounties on monsters.", self.run_tool("--find", "bounty")[1])
+        self.assertIn("Hunts: Bounties on monsters.", self.run_tool("--find", "bounties")[1])
+
+    def test_find_prefers_the_opening_sentence_to_repetition(self):
+        self.write({
+            "Content.Client/_WG/Aboard/README.md": "# Aboard\n\nSeats. " + "Ropes hang here. " * 9 + "\n\nRopes. Ropes.\n",
+            "Content.Client/_WG/Tether/README.md": "# Tether\n\nTows a ship with ropes.\n",
+        })
+        out = self.run_tool("--find", "rope")[1]
+        self.assertLess(out.index("Tether:"), out.index("Aboard:"))
+
+    def test_find_prefers_words_that_stand_together(self):
+        self.write({
+            "Content.Client/_WG/Aboard/README.md": "# Aboard\n\nBlack paint and green goo.\n",
+            "Content.Client/_WG/Tether/README.md": "# Tether\n\nMade of black goo.\n",
+        })
+        out = self.run_tool("--find", "black", "goo")[1]
+        self.assertLess(out.index("Tether:"), out.index("Aboard:"))
+
+    def test_find_takes_a_sentence(self):
+        self.write({
+            "Content.Client/_WG/Tether/README.md": "# Tether\n\nTows a ship.\n",
+            "Content.Client/_WG/Aboard/README.md": "# Aboard\n\nSeats.\n\nLet players from another ship tow their own chair to the wall.\n",
+        })
+        out = self.run_tool("--find", "Let players tether another ship to their own.")[1]
+        self.assertLess(out.index("Tether:"), out.index("Aboard:"))
+
+    def test_find_matches_the_start_of_a_word(self):
+        self.write({"Content.Client/_WG/Tether/README.md": "# Tether\n\nTo repair a campaign.\n"})
+        self.assertNotIn("Tether", self.run_tool("--find", "ai")[1])
+
+    def test_find_shows_a_short_plain_sentence(self):
+        self.write({"Content.Client/_WG/Tether/README.md": "# Tether\n\n> **Tether.** " + "\n> rope and more" * 40 + "\n"})
+        out = self.run_tool("--find", "rope")[1]
+        self.assertIn("Tether: Tether.", out)
+        self.assertNotIn(">", out.split("\n")[0])
+
+    def test_find_says_when_nothing_matches(self):
+        code, out = self.run_tool("--find", "zeppelin")
+        self.assertEqual(code, 0, out)
+        self.assertIn("No module matches.", out)
+        self.assertIn("grep the code", out)
+
+    def test_agent_skills_are_not_scanned_for_markers(self):
+        self.write({".agents/skills/wg-modules/SKILL.md": "// WOLFGATE(NoSuchModule) START: an example\n"})
+        self.assertNotIn("NoSuchModule", self.run_tool("--check")[1])
 
 
 if __name__ == "__main__":

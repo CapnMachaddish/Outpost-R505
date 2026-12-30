@@ -1,8 +1,8 @@
 ﻿# A quick summary of how to mark code files in this repository
 
-<!-- WOLFGATE: point Wolfgate contributors at AGENTS.md instead of Frontier's markers -->
+<!-- WOLFGATE: point Wolfgate contributors at the wg-modules skill instead of Frontier's markers -->
 > This is Frontier's convention. Wolfgate uses its own `WOLFGATE` markers and no license headers in `_WG`; see
-> `AGENTS.md`.
+> `.agents/skills/wg-modules/SKILL.md`.
 
 ## CSharp
 

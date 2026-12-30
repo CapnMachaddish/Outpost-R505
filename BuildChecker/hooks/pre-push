@@ -1,0 +1,41 @@
+#!/bin/bash
+# WOLFGATE(DevCycle): runs preflight.py before a push and stops the push when a check fails; git push --no-verify skips it
+
+# git sets GIT_DIR and more for a hook. preflight's own tests make throwaway repositories, which must not inherit them.
+unset $(git rev-parse --local-env-vars)
+
+skip() {
+    echo "pre-push: preflight skipped: $1" >&2
+    exit 0
+}
+
+[ -n "$GITHUB_ACTIONS" ] && exit 0
+cd "$(git rev-parse --show-toplevel)" || exit 0
+# Every worktree of a clone shares this hook, and an older branch may not have the script.
+[ -f Tools/_WG/DevCycle/preflight.py ] || skip "this branch has no preflight.py"
+grep -q -e --committed Tools/_WG/DevCycle/preflight.py || skip "this branch's preflight.py is older than the hook"
+
+# preflight checks what is checked out, so it says nothing about another branch, a tag or a deletion.
+head=$(git rev-parse HEAD)
+pushes_head=
+while read -r ref local_sha _ _; do
+    case "$ref" in refs/tags/*) continue ;; esac
+    [ "$local_sha" = "$head" ] && pushes_head=1
+done
+[ -n "$pushes_head" ] || skip "what is pushed is not what is checked out"
+
+# The remote can have any name, and origin is often a contributor's own fork.
+remote=$(git remote -v | awk 'tolower($2) ~ /[\/:]vanguardcontrol\/wolfgate(\.git)?\/?$/ { print $1; exit }')
+[ -n "$remote" ] || skip "no remote points at VanguardControl/Wolfgate"
+git rev-parse --verify --quiet "refs/remotes/$remote/main" >/dev/null || skip "$remote/main was never fetched"
+
+# On Windows python3 can be a stub that only opens the store, so try each one.
+for python in python3 python "py -3"; do
+    if $python -c "import yaml" >/dev/null 2>&1; then
+        echo "pre-push: running preflight, about a minute; git push --no-verify skips it" >&2
+        $python Tools/_WG/DevCycle/preflight.py --committed --base "$remote/main" && exit 0
+        echo "pre-push: a check failed, so nothing was pushed. Fix it, or push with --no-verify." >&2
+        exit 1
+    fi
+done
+skip "it needs Python with PyYAML (pip install pyyaml pillow); CI runs the same checks"

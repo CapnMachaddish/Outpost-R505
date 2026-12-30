@@ -573,7 +573,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - credit the Starlight licence and the Goonstation-derived reactor
 - [`LICENSES/LicenseRef-Starlight.txt`](../../LICENSES/LicenseRef-Starlight.txt): Starlight licence text, required by the Starlight-licensed code under _Starlight and _FarHorizons.
 - [`LICENSES/MIT.txt`](../../LICENSES/MIT.txt): Copyright lines for both holders of the MIT code, Space Wizards and New Frontiers.
-- [`MARKERS.md`](../../MARKERS.md): point Wolfgate contributors at AGENTS.md instead of Frontier's markers
+- [`MARKERS.md`](../../MARKERS.md): point Wolfgate contributors at the wg-modules skill instead of Frontier's markers
 - [`README.md`](../../README.md)
   - reworded for Wolfgate build differences
   - credit the Starlight licence and the Goonstation-derived reactor
