@@ -30,4 +30,16 @@ public sealed partial class CEZLevelsSystem
         MoveGridSetToMap(group, target, -1, bed.Depth);
         return Transform(hull).MapUid == target;
     }
+
+    /// <summary>Raise a dry hull and its riders to the sea over it, after checking the water there.</summary>
+    internal bool WgRefloatHull(EntityUid hull, EntityUid target)
+    {
+        if (!TryComp<WGOceanLayerComponent>(Transform(hull).MapUid, out var bed) || !bed.Submerged ||
+            bed.Other != target || !TryComp<CEZMapComponent>(target, out var surface))
+            return false;
+
+        var group = new HashSet<EntityUid> { hull };
+        MoveGridSetToMap(group, target, 1, surface.Depth);
+        return Transform(hull).MapUid == target;
+    }
 }

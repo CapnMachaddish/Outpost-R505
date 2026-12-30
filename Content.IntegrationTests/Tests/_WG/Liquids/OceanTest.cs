@@ -1424,12 +1424,89 @@ public sealed class OceanTest
                 Assert.That(em.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(hull.Owner).BodyType,
                     Is.EqualTo(Robust.Shared.Physics.BodyType.Static));
                 Assert.That(server.System<Content.Server._CE.ZLevels.Core.CEZLevelsSystem>().WgIsFlyableGrid(hull.Owner), Is.False);
-                em.SpawnAttachedTo("WallReinforced", OnDeck(0, 2));
-                Advance(1);
-                Assert.That(flood.Pump(hull.Owner, cabin, 10000)?.Volume.Float(), Is.Positive);
+
+                // A wreck comes back up only once every sealed room is dry and the water over it is clear.
                 Advance(16);
-                Assert.That(flood.Pump(hull.Owner, cabin, 10000), Is.Null);
-                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(below));
+                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(below), "A breached hull stays down.");
+                var seal = em.SpawnAttachedTo("WallReinforced", OnDeck(0, 2));
+                Advance(16);
+                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(below), "A sealed room still full of water keeps it down.");
+                foreach (var (at, _) in deck)
+                {
+                    foreach (var anchored in maps.GetAnchoredEntities(ground, grid, origin + at).ToList())
+                        em.DeleteEntity(anchored);
+                }
+
+                var overhead = maps.GridTileToLocal(ground, grid, origin + cabin);
+                var swimmer = em.SpawnAttachedTo("MobHuman", overhead);
+                var minds = server.System<Content.Server.Mind.MindSystem>();
+                var mind = minds.CreateMind(null);
+                minds.TransferTo(mind.Owner, swimmer, mind: mind.Comp);
+                var sunk = em.GetComponent<WGSunkHullComponent>(hull.Owner);
+                void PumpDry()
+                {
+                    Assert.That(flood.Pump(hull.Owner, cabin, 10000)?.Volume.Float(), Is.Positive);
+                    Advance(16);
+                    Assert.That(flood.Pump(hull.Owner, cabin, 10000), Is.Null);
+                }
+
+                PumpDry();
+                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(below), "A living player overhead keeps it down.");
+                Assert.That(sunk.Told, Is.EqualTo("wg-hull-refloat-blocked"));
+
+                // Flooded again and repaired, the next thing in the way is told again.
+                em.DeleteEntity(seal);
+                Advance(16);
+                Assert.That(sunk.Told, Is.Null, "A wreck that took water again would not tell its crew of the next block.");
+                em.SpawnAttachedTo("WallReinforced", OnDeck(0, 2));
+                Advance(16);
+                PumpDry();
+                Assert.That(sunk.Told, Is.EqualTo("wg-hull-refloat-blocked"));
+
+                // A step too busy to look for water starts the dry count over.
+                var state = em.GetComponent<WGFloodComponent>(hull.Owner);
+                sunk.DrySteps = 5;
+                for (var n = 0; n < 2048; n++)
+                    state.Pending.Enqueue(new Vector2i(1000 + n, 1000));
+                Advance(1);
+                Assert.That(state.Pending, Is.Not.Empty, "Precondition: the step was cut short.");
+                Assert.That(sunk.DrySteps, Is.Zero, "Dry steps from before a skipped one still counted.");
+
+                // An outrigger puts open water inside the hull's bounds, where neither a swimmer nor a raft is in its way.
+                var outrigger = new List<(Vector2i, Tile)>();
+                for (var x = 5; x < 8; x++)
+                for (var y = 0; y < 5; y++)
+                {
+                    var at = new Vector2i(x, y);
+                    maps.SetTile(ground, grid, origin + at, sea);
+                    foreach (var anchored in maps.GetAnchoredEntities(ground, grid, origin + at).ToList())
+                        em.DeleteEntity(anchored);
+                    if (y == 0)
+                        outrigger.Add((at, new Tile(tiles["FloorSteel"].TileId)));
+                }
+                maps.SetTiles(hull.Owner, hull.Comp, outrigger);
+                var bystander = em.SpawnAttachedTo("MobHuman", maps.GridTileToLocal(ground, grid, origin + new Vector2i(6, 2)));
+                var witness = minds.CreateMind(null);
+                minds.TransferTo(witness.Owner, bystander, mind: witness.Comp);
+                var raft = maps.CreateGridEntity(Xform(ground).MapID);
+                server.System<SharedTransformSystem>().SetLocalPosition(raft.Owner, origin + new Vector2i(6, 4));
+                maps.SetTile(raft.Owner, raft.Comp, Vector2i.Zero, new Tile(tiles["FloorSteel"].TileId));
+                Advance(16);
+                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(below), "The living player overhead still keeps it down.");
+
+                server.System<Content.Shared.Mobs.Systems.MobStateSystem>()
+                    .ChangeMobState(swimmer, Content.Shared.Mobs.MobState.Dead);
+                em.SpawnAttachedTo("MobCarp", overhead);
+                Advance(16);
+                Assert.That(Xform(hull.Owner).MapUid, Is.EqualTo(ground),
+                    "A body and a fish overhead, or a player and a raft beside it, held the dry hull down.");
+                em.DeleteEntity(raft.Owner);
+                em.DeleteEntity(bystander);
+                Assert.That(Xform(rider).MapUid, Is.EqualTo(ground));
+                Assert.That(em.HasComponent<Content.Server._NF.Shuttles.Components.ForceAnchorComponent>(hull.Owner), Is.False);
+                Assert.That(em.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(hull.Owner).BodyType,
+                    Is.EqualTo(Robust.Shared.Physics.BodyType.Dynamic));
+                Assert.That(server.System<Content.Server._CE.ZLevels.Core.CEZLevelsSystem>().WgIsFlyableGrid(hull.Owner), Is.True);
 
                 // A separate, pre-anchored base activates from map initialization without a ship landing.
                 var station = maps.CreateGridEntity(Xform(below).MapID);

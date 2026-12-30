@@ -18,8 +18,9 @@ public sealed partial class CEZLevelsSystem
     }
 
     private string WgGroundRefusal(EntityUid grid) =>
-        Loc.GetString(HasComp<Content.Shared._WG.Liquids.WGSwimBelowComponent>(Transform(grid).MapUid)
-            ? "wg-liquids-seabed-anchored" : "wg-liftoff-refused-ground");
+        Loc.GetString(HasComp<Content.Server._WG.Liquids.WGSunkHullComponent>(grid) ? "wg-liquids-seabed-sunk"
+            : HasComp<Content.Shared._WG.Liquids.WGSwimBelowComponent>(Transform(grid).MapUid)
+                ? "wg-liquids-seabed-anchored" : "wg-liftoff-refused-ground");
 
     /// <summary>Refuses vertical input from a console on ground that can't fly, saying so now and then.</summary>
     private bool WgRefusesGroundInput(EntityUid pilot, EntityUid console, EntityUid grid)

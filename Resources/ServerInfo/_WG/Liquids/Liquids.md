@@ -92,4 +92,4 @@ Print a bilge pump board at a circuit imprinter. Install it in a machine frame w
 
 One pump removes 500 units of floodwater per second. It takes two seconds to empty one fully flooded tile. Shut doors isolate compartments, so give each room a pump. Use a floor drain for pools and spills.
 
-If the ship stays half full for about three seconds it can sink with everyone on board. Get your internals on early. You can repair and drain a wreck on the seabed, but the ship stays there. Check the air before taking off your mask.
+If the ship stays half full for about three seconds it can sink with everyone on board. Get your internals on early. You can repair and drain a wreck on the seabed. Once every sealed room is dry it floats back up, as long as the sea can reach less than two fifths of the deck. Check the air before taking off your mask.
