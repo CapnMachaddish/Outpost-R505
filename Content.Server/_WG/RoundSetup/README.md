@@ -58,6 +58,7 @@ A ship that finds no room at its start is refused without another try for 5 seco
 ### Server
 
 - [`Content.Server/_WG/RoundSetup/GameTicker.RoundSetup.cs`](GameTicker.RoundSetup.cs)
+- [`Content.Server/_WG/RoundSetup/NFAdventureRuleSystem.CrewPayment.cs`](NFAdventureRuleSystem.CrewPayment.cs)
 - [`Content.Server/_WG/RoundSetup/RadioSystem.Crew.cs`](RadioSystem.Crew.cs)
 - [`Content.Server/_WG/RoundSetup/ShuttleConsoleSystem.RoundSetup.cs`](ShuttleConsoleSystem.RoundSetup.cs)
 - [`Content.Server/_WG/RoundSetup/WGCrashScenarioComponent.cs`](WGCrashScenarioComponent.cs)
@@ -269,6 +270,7 @@ A ship that finds no room at its start is refused without another try for 5 seco
 - [`Content.Client/UserInterface/Systems/MenuBar/Widgets/GameTopMenuBar.xaml`](../../../Content.Client/UserInterface/Systems/MenuBar/Widgets/GameTopMenuBar.xaml): open crew setup from the gameplay toolbar
 - [`Content.IntegrationTests/Tests/_NF/ShipyardTests.cs`](../../../Content.IntegrationTests/Tests/_NF/ShipyardTests.cs): deliberately discounted test vessels are not production catalog prices
 - [`Content.Server/_Battlefield14/FactionTracking/FactionTrackingSystem.cs`](../../_Battlefield14/FactionTracking/FactionTrackingSystem.cs): count faction crews by their validated setup job without changing saved preferences
+- [`Content.Server/_NF/GameRule/NfAdventureRuleSystem.cs`](../../_NF/GameRule/NfAdventureRuleSystem.cs): a crew ship share left their bank before this balance
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs)
   - read before the deed goes
   - a crew lets go of a ship its owner unassigned

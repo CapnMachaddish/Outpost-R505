@@ -166,6 +166,7 @@ the driver's stair action. The far landing loads before the hull check and can u
 - [`Content.Shared/_WG/Caverns/WGCavernStairsSite.cs`](../../../Content.Shared/_WG/Caverns/WGCavernStairsSite.cs)
 - [`Content.Shared/_WG/Caverns/WGDigestiveAcidComponent.cs`](../../../Content.Shared/_WG/Caverns/WGDigestiveAcidComponent.cs)
 - [`Content.Shared/_WG/Caverns/WGDigestiveAcidSystem.cs`](../../../Content.Shared/_WG/Caverns/WGDigestiveAcidSystem.cs)
+- [`Content.Shared/_WG/Caverns/WGWideBodyStairsSystem.cs`](../../../Content.Shared/_WG/Caverns/WGWideBodyStairsSystem.cs)
 
 ### Client
 

@@ -345,7 +345,8 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
   (`ActorComponent`), a ghost (admin ghosts included), a mapping observer with or without its player, a body whose
   `MindContainer` holds a mind, and anything parented under one. Single erase, every MappingTools selection, area
   erase, pipe replacement, undo and redo, purge and the map entity are refused or skip them, and a grid, z-level or
-  entity being deleted hands any of them on to the map, the next level or the grid underneath first.
+  entity being deleted hands any of them on to the map, the next level or the grid underneath first. In a normal round
+  too, a grid whose last tile goes leaves its players, ghosts and minds on the map before the engine deletes it.
 - Deny set: a prototype or entity carrying a component that reaches past the session or its paused map is refused at
   placement, draw and paste (the clipboard's prototypes, contents included) and stripped at reference load, upload
   and library open, with a count shown. Always: `SingularityDistortion`, `Singularity`, `EventHorizon`,
@@ -608,6 +609,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/MappingMode/WGEmptiedGridTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGEmptiedGridTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAdminTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAdminTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAtmosFixTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingAtmosFixTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingDenyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MappingMode/WGMappingDenyTest.cs)

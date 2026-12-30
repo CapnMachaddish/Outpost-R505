@@ -8,14 +8,13 @@ public sealed partial class WGMappingModeSystem
 {
     private void InitializeRiders()
     {
-        // The engine deletes an emptied grid with everything on it; observers step off first.
+        // The engine deletes an emptied grid with everything on it, in mapping mode or a round, so riders step off first.
         SubscribeLocalEvent<EmptyGridEvent>(OnGridEmpty, before: [typeof(EngineMapSystem)]);
     }
 
     private void OnGridEmpty(EmptyGridEvent ev)
     {
-        if (Enabled)
-            MoveRidersOff(ev.GridId);
+        MoveRidersOff(ev.GridId);
     }
 
     /// <summary>

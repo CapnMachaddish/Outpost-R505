@@ -198,6 +198,8 @@ public sealed partial class WGTidyMagnetSystem
                 _transform.SetCoordinates((item, xform, MetaData(item)), spot, Angle.Zero);
                 _physics.SetLinearVelocity(item, Vector2.Zero);
                 _physics.SetAngularVelocity(item, 0f);
+                // A sleeping item collides with nothing, so a belt already running here would never take it.
+                _physics.WakeBody(item);
                 // It has lain long enough on the floor, so it needn't again on the pile.
                 if (target.Pile is { } pile)
                     pile.Items[item] = new WGTidySeen

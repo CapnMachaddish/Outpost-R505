@@ -155,6 +155,7 @@
   - type: Tag
     tags:
     - Diagonal
+    - Window # WOLFGATE: the grille under a window without this tag is live
   - type: Icon
     sprite: Structures/Windows/plastitanium_window_diagonal.rsi
     state: state0

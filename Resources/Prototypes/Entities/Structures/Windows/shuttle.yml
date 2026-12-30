@@ -83,6 +83,7 @@
   - type: Tag
     tags:
     - Diagonal
+    - Window # WOLFGATE: the grille under a window without this tag is live
   - type: IconSmooth
     mode: Diagonal
     key: walls # Mono

@@ -810,6 +810,7 @@ namespace Content.Shared.Interaction
                 var xfA = new Transform(worldPosA, worldRotA);
                 var parentRotB = _transform.GetWorldRotation(otherCoordinates.EntityId);
                 var xfB = new Transform(targetPos.Position, parentRotB + otherAngle);
+                targetRot = parentRotB + otherAngle; // WOLFGATE: a wall mount's arc turns with it and its ship, fixtures or not
 
                 // Different map or the likes.
                 if (!_broadphase.TryGetNearest(

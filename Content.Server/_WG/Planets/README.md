@@ -26,8 +26,9 @@ The hop into and out of orbit is `WGPlanetHopSystem` (`Hop/`), its own state and
 cooling down can enter and leave. A hop warms up for five seconds on the old map (ripple, spool-up sound, shields
 down), then the hull and the grids docked to it wait five seconds on a private hold map (`WGPlanetHopMapComponent`,
 where the approach overlay draws the planet), and land at the spot picked at the start, pushed inside the world's ring
-and clear of other grids. The physical refusals are a hop or an FTL jump already under way, a protected or anchored
-hull, a transit map, and whatever a system adds on `WGPlanetHopAttemptEvent` (docking clamps, the crash and Reaver
+and clear of other grids. Whatever else is on the hold map, such as crew blown off the deck or a piece that broke off,
+comes out as far from the hull as it was before the map is deleted. The physical refusals are a hop or an FTL jump
+already under way, a protected or anchored hull, a transit map, and whatever a system adds on `WGPlanetHopAttemptEvent` (docking clamps, the crash and Reaver
 scenarios). Systems that cared about an FTL jump listen for `WGPlanetHopStartedEvent` and `WGPlanetHopCompletedEvent`.
 
 The shuttle console's flight panel (`WGOrbitButton`, fed by `WGConsoleOrbitTargetComponent`) shows the flight
@@ -310,6 +311,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftAdvice.cs`](Flight/CEZLevelsSystem.WGLiftAdvice.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftoff.cs`](Flight/CEZLevelsSystem.WGLiftoff.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGOrbitArrival.cs`](Flight/CEZLevelsSystem.WGOrbitArrival.cs)
+- [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGTransitOrphans.cs`](Flight/CEZLevelsSystem.WGTransitOrphans.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGVirtualMass.cs`](Flight/CEZLevelsSystem.WGVirtualMass.cs)
 - [`Content.Server/_WG/Planets/Flight/MoverController.WGAtmosphere.cs`](Flight/MoverController.WGAtmosphere.cs)
 - [`Content.Server/_WG/Planets/Flight/ShuttleSystem.WGSetDown.cs`](Flight/ShuttleSystem.WGSetDown.cs)
@@ -570,6 +572,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainLoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainLoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/TerrainUnloadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TerrainUnloadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/ThrustAmbienceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/ThrustAmbienceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/TransitOrphanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/TransitOrphanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/WeatherAudioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WeatherAudioTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/WGPathfindingEvictTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WGPathfindingEvictTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/WorldFormingProgressTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/WorldFormingProgressTest.cs)
@@ -851,6 +854,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - nothing in the convoy may be a map's own grid either.
   - hulls never descend below a planet's ground.
   - a held climb pops out into a planet's orbit layer instead of pinning under it.
+  - a broken-off piece or a docked ship falls on, instead of being deleted with its crew.
   - a descending convoy lands on the ground instead of hopping below it.
   - a climb into orbit arrives clear of parked grids instead of exploding into them
   - a hull that sets down breaks the trees and rocks it would rest against
@@ -927,6 +931,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - severed engines retain their last firing command while powered.
   - preserve upgraded rating across atmosphere transitions.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs)
+  - lift and transit hold a hull, not the tile at its origin; one with none there sank.
   - a roof one layer down is something to stand on, not to drop through.
   - planet terrain that isn't loaded is still ground
   - riders buckled to a moving seat take its level too

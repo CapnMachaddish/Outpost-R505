@@ -235,6 +235,7 @@ wg-contract-callin-loaner = Loaner shuttle
 wg-contract-callin-loaner-desc = A Port Authority Guppy, docked at the station you're on and lent for 90 minutes. It flies itself back once the time is up and nobody is aboard.
 wg-contract-callin-loaner-none = There's nowhere here to dock a loaner. Call it in from aboard a station.
 wg-contract-callin-loaner-docked = {$ship} is docked at {$station} and yours for {$minutes} minutes.
+wg-contract-callin-loaner-adrift = {$station} had no free dock, so {$ship} is waiting nearby. It's yours for {$minutes} minutes.
 wg-contract-callin-loaner-due = {$ship} is due back. Get off and it flies home on its own.
 wg-contract-callin-loaner-gone = {$ship} has gone back to the Port Authority.
 wg-contract-callin-loaner-taken = {$ship} is overdue and has gone back to the Port Authority. You were dropped off at the station it was lent from.

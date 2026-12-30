@@ -209,6 +209,7 @@
   # WOLFGATE(Shipyard): turbines respawn these every tick, so a saved ship must not keep duplicates that unanchor the turbine on reload
   save: false
   components:
+  - type: WGRespawnedPart # WOLFGATE(Shipyard): a resale copy leaves it behind, as the turbine spawns it again
   - type: Transform
     anchored: true
   - type: Anchorable

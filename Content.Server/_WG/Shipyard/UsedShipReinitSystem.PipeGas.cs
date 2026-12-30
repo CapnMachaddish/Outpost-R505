@@ -36,9 +36,13 @@ public sealed partial class UsedShipReinitSystem
                 if (node is not PipeNode { NodeGroup: PipeNet net } pipe)
                     continue;
 
-                nets[net] = nets.TryGetValue(net, out var known)
-                    ? known with { Volume = known.Volume + pipe.Volume }
-                    : (child, name, pipe.Volume);
+                if (!nets.TryGetValue(net, out var known))
+                    nets[net] = (child, name, pipe.Volume);
+                // A pipe the copy leaves behind can't carry the network's gas across.
+                else if (HasComp<WGRespawnedPartComponent>(known.Pipe) && !HasComp<WGRespawnedPartComponent>(child))
+                    nets[net] = (child, name, known.Volume + pipe.Volume);
+                else
+                    nets[net] = known with { Volume = known.Volume + pipe.Volume };
             }
         }
 

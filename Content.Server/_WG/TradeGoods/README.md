@@ -25,6 +25,7 @@ A chute offered something it doesn't buy says so instead of only buzzing.
 vendors at TSFMC Halcyon, Zvezda and MMC Hokkaido that sell what their station's chute doesn't buy.
 
 Drag a loose trade crate onto a turn-in chute to sell it, including as a borg. The chute applies the same checks and prices as a hand delivery.
+Disposal units and mailing units refuse trade crates.
 
 The sector economy (`WGTradeEconomySystem`, `WGTradeMarketSystem.Ledger`, `economy.yml`): each station keeps a ledger, a row per
 good with its stock, the level prices see and the crates it's owed. Roles (`wgTradeStation`) name a station's industries
@@ -234,6 +235,7 @@ bag is, at the same price (#33, #962).
 
 ### Shared
 
+- [`Content.Shared/_WG/TradeGoods/WGCrateDisposalSystem.cs`](../../../Content.Shared/_WG/TradeGoods/WGCrateDisposalSystem.cs)
 - [`Content.Shared/_WG/TradeGoods/WGMarketUiState.cs`](../../../Content.Shared/_WG/TradeGoods/WGMarketUiState.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs)
@@ -251,6 +253,7 @@ bag is, at the same price (#33, #962).
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/ComponentBagMagnetTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/CrateDisposalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/CrateDisposalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/CrateMaterialTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/DepotKindsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/EconomyLedgerTest.cs)

@@ -379,6 +379,8 @@ public sealed partial class WGRoundSetupSystem
                 return false;
             }
             completed = true;
+            if (buyingShip)
+                _ships.ReportCrewPayments(lobby.Id);
             if (buyingShip && lobby.HangarLicence != null)
                 MarkHangarShip(lobby);
             ApplyCrewTitle(lobby, member, session);

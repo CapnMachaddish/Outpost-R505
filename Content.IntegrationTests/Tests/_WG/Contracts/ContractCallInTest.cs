@@ -160,7 +160,50 @@ public sealed class ContractCallInTest
   standing: 100
   effect: !type:WGContractCallInPay
     amount: 5000
+
+- type: wgContractCallIn
+  id: WGTestCallInLoaner
+  contractor: {Contractor}
+  name: wg-contract-callin-loaner
+  description: wg-contract-callin-loaner-desc
+  effect: !type:WGContractCallInLoaner
+    vessel: Guppy
+    minutes: 90
 ";
+
+    /// <summary>Report 3121: the loaner arrived as "grid (on loan)", and its borrower took another ship for it.</summary>
+    [Test]
+    public async Task ALoanerIsNamedForItsHull()
+    {
+        // Dirty: the test builds a station the next test should not inherit.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var contracts = entMan.System<WGContractSystem>();
+
+        EntityUid mob = default;
+        await server.WaitAssertion(() =>
+        {
+            var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            var minds = entMan.System<SharedMindSystem>();
+            minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Borrower").Owner, mob);
+            _ = contracts.LoadStanding(contracts.HolderOf(mob)!.Value);
+        });
+        await pair.RunTicksSync(10);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(contracts.TryCallIn(mob, "WGTestCallInLoaner"), Is.Null);
+            var loaners = entMan.EntityQueryEnumerator<WGContractLoanerComponent, MetaDataComponent>();
+            Assert.That(loaners.MoveNext(out var loaner, out _, out var meta), Is.True, "Precondition: a loaner arrived.");
+            Assert.That(meta!.EntityName, Does.Contain("Guppy"), "The loaner doesn't say which ship it is.");
+            entMan.DeleteEntity(loaner);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task CallInsCostAndDeliver()

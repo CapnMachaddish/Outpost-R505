@@ -659,6 +659,11 @@ public sealed partial class CEZLevelsSystem
                 continue;
             }
 
+            // WOLFGATE(Planets) START: a broken-off piece or a docked ship falls on, instead of being deleted with its crew.
+            if (WgTryAdoptTransit((uid, transit)))
+                continue;
+            // WOLFGATE END
+
             QueueDel(uid);
             QueueAllViewerUpdates();
         }

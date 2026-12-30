@@ -358,12 +358,14 @@ public sealed partial class UsedShipMarketSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether an entity is aboard only for a moment: a playing sound, a timed effect or an Arachnid's web. Every
-    /// humming computer parents an unsavable audio stream to the grid, and nobody can carry one off.
+    /// Whether an entity is left out of the copy: one aboard only for a moment (a playing sound, a timed effect or an
+    /// Arachnid's web) or a pipe its reactor or turbine spawns again. Every humming computer parents an unsavable audio
+    /// stream to the grid, and nobody can carry one off.
     /// </summary>
     private bool IsTransient(EntityUid uid)
     {
-        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid) || HasComp<WGSilkWebComponent>(uid);
+        return HasComp<AudioComponent>(uid) || HasComp<TimedDespawnComponent>(uid) || HasComp<WGSilkWebComponent>(uid)
+               || HasComp<WGRespawnedPartComponent>(uid);
     }
 
     #endregion

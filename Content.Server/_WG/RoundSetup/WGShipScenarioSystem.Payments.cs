@@ -85,6 +85,16 @@ public sealed partial class WGShipScenarioSystem
         return true;
     }
 
+    /// <summary>Tells the round-end summary what each member paid for a purchase that has gone through.</summary>
+    public void ReportCrewPayments(int lobbyId)
+    {
+        if (!_scenarios.TryGetValue(lobbyId, out var scenario))
+            return;
+        var summary = EntityManager.System<Content.Server._NF.GameRule.NFAdventureRuleSystem>();
+        foreach (var receipt in scenario.Receipts)
+            summary.WgNoteCrewPayment(receipt.User, receipt.Slot, receipt.Amount);
+    }
+
     /// <summary>Refunds each original character once, retaining unavailable accounts in the retry queue.</summary>
     private void RefundPayments(Scenario scenario)
     {

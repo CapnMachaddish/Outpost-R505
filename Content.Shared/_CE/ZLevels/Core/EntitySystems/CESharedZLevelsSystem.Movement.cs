@@ -208,6 +208,11 @@ public abstract partial class CESharedZLevelsSystem
         if (!_zMapQuery.TryComp(xform.MapUid, out var zMapComp))
             return 0;
 
+        // WOLFGATE(Planets) START: lift and transit hold a hull, not the tile at its origin; one with none there sank.
+        if (_gridQuery.HasComp(target))
+            return 0;
+        // WOLFGATE END
+
         var worldPos = _transform.GetWorldPosition(target);
 
         //Select current map by default

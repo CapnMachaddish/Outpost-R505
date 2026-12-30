@@ -4,12 +4,16 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Drydock;
 using Content.Server._WG.TidyMagnet;
+using Content.Server.Gravity;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._WG.AsteroidMining;
 using Content.Shared._WG.TidyMagnet;
+using Content.Shared.Conveyor;
 using Content.Shared.Disposal.Components;
+using Content.Shared.Gravity;
 using Content.Shared.Paper;
+using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -139,6 +143,42 @@ public sealed class TidyMagnetTest
             Assert.That(TileOf(pair, tabled), Is.EqualTo(new Vector2i(3, 6)), "An item on a rack should stay.");
             Assert.That(pair.Server.EntMan.HasComponent<WGOreMagnetPulledComponent>(item), Is.False,
                 "A delivered item should no longer be held.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 3006: an item set down on a belt that was already running lay there asleep.</summary>
+    [Test]
+    public async Task ARunningBeltTakesWhatIsSetOnIt()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var em = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid grid = default, item = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            (grid, var magnet) = Station(pair, map.MapId);
+            magnet.Comp.Settings.Reach = 4f;
+            pair.Server.System<GravitySystem>().EnableGravity(grid, em.EnsureComponent<GravityComponent>(grid));
+
+            // A belt running away from the magnet, starting on the tile it delivers to.
+            for (var y = 1; y <= Front.Y; y++)
+            {
+                var belt = DrydockTest.SpawnAnchored(pair, grid, "ConveyorBelt", new Vector2i(Front.X, y));
+                pair.Server.System<SharedPowerReceiverSystem>().SetNeedsPower(belt, false);
+                var conveyor = em.GetComponent<ConveyorComponent>(belt);
+                conveyor.Powered = true;
+                conveyor.State = ConveyorState.Forward;
+            }
+
+            item = Drop(pair, grid, Clothes, 7.5f, 7.5f);
+        });
+        for (var tick = 0; tick < 600 && TileOf(pair, item).Y >= Front.Y; tick++)
+            await pair.Server.WaitRunTicks(1);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(TileOf(pair, item).Y, Is.LessThan(Front.Y), "The belt left the item where the magnet put it.");
         });
         await pair.CleanReturnAsync();
     }

@@ -148,8 +148,10 @@ refresh of everyone.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Feedback/DiagonalWindowGrilleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/DiagonalWindowGrilleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/FeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/FeedbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/PlayerReportFixesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/PlayerReportFixesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WallMountReachTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WallMountReachTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1101Test.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1101Test.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1102bTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1102bTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1102Test.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1102Test.cs)

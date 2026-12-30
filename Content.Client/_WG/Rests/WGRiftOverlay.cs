@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Parallax;
 using Content.Shared._WG.Rests;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -35,10 +36,12 @@ public sealed class WGRiftOverlay : Overlay
     /// <summary>One shader a rift in view: a shared one would draw every rift with the last one's inputs.</summary>
     private readonly List<ShaderInstance> _shaders = new();
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
+    // A rift is part of the sky: under every ship and sprite, as the black hole is.
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowWorld;
 
     public WGRiftOverlay(IEntityManager entMan, IPrototypeManager protoMan)
     {
+        ZIndex = ParallaxSystem.ParallaxZIndex + 2; // over the parallax and a pocket's sun
         _entMan = entMan;
         _protoMan = protoMan;
         _transform = entMan.System<SharedTransformSystem>();

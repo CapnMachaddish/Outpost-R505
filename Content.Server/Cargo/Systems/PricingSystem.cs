@@ -40,6 +40,7 @@ public sealed partial class PricingSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<MobPriceComponent, PriceCalculationEvent>(CalculateMobPrice);
+        WgInitializeFinitePrices(); // WOLFGATE(Shipyard)
 
         _consoleHost.RegisterCommand("appraisegrid",
             "Calculates the total value of the given grids.",
@@ -105,7 +106,10 @@ public sealed partial class PricingSystem : EntitySystem
         var totalPartsPresent = partList.Sum(_ => 1);
         var totalParts = partList.Count;
 
-        var partRatio = totalPartsPresent / (double) totalParts;
+        // WOLFGATE: a mob with no body parts, such as a Remade, has none missing
+        // 0/0 is not a number, and that spread to every sum the mob was part of.
+        // var partRatio = totalPartsPresent / (double) totalParts;
+        var partRatio = totalParts == 0 ? 1.0 : totalPartsPresent / (double) totalParts;
         var partPenalty = component.Price * (1 - partRatio) * component.MissingBodyPartPenalty;
 
         args.Price += (component.Price - partPenalty) * (_mobStateSystem.IsAlive(uid, state) ? 1.0 : component.DeathPenalty) * (HasComp<LabGrownComponent>(uid) ? 1.0 : component.LabGrownPenalty); // Frontier - LabGrown
@@ -257,7 +261,7 @@ public sealed partial class PricingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         if (ev.Handled)
-            return WgBargainPrice(uid, ev.Price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+            return WgFinitePrice(uid, WgBargainPrice(uid, ev.Price)); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
 
         var price = ev.Price;
         //TODO: Add an OpaqueToAppraisal component or similar for blocking the recursive descent into containers, or preventing material pricing.
@@ -275,6 +279,7 @@ public sealed partial class PricingSystem : EntitySystem
         }
 
         price = WgBargainPrice(uid, price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+        price = WgFinitePrice(uid, price); // WOLFGATE(Shipyard): one bad price doesn't zero the sum
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
@@ -307,7 +312,7 @@ public sealed partial class PricingSystem : EntitySystem
         RaiseLocalEvent(uid, ref ev);
 
         if (ev.Handled)
-            return WgBargainPrice(uid, ev.Price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+            return WgFinitePrice(uid, WgBargainPrice(uid, ev.Price)); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
 
         var price = ev.Price;
         price += GetMaterialsPrice(uid);
@@ -325,6 +330,7 @@ public sealed partial class PricingSystem : EntitySystem
         }
 
         price = WgBargainPrice(uid, price); // WOLFGATE(ShipCommand): a bargain resells for no more than was paid
+        price = WgFinitePrice(uid, price); // WOLFGATE(Shipyard): one bad price doesn't zero the sum
 
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {

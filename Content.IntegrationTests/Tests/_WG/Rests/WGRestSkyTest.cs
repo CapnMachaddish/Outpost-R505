@@ -5,6 +5,8 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.Client._FarHorizons.StarSystem;
+using Content.Client._WG.Rests;
+using Content.Client.Parallax;
 using Content.Client.Parallax.Data;
 using Content.Server._WG.Lattice;
 using Content.Server._WG.Rests;
@@ -13,6 +15,7 @@ using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Content.Shared._WG.Rests;
 using Robust.Client.Graphics;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
@@ -27,6 +30,27 @@ namespace Content.IntegrationTests.Tests._WG.Rests;
 public sealed class WGRestSkyTest
 {
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    /// <summary>A rift is drawn with the sky, under ships and crew, and over the parallax behind it.</summary>
+    [Test]
+    public async Task RiftsAreDrawnBehindShips()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+
+        await client.WaitAssertion(() =>
+        {
+            var overlay = client.ResolveDependency<IOverlayManager>().GetOverlay<WGRiftOverlay>();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(overlay.Space, Is.EqualTo(OverlaySpace.WorldSpaceBelowWorld), "A rift is drawn over ships and crew.");
+                Assert.That(overlay.ZIndex, Is.GreaterThan(ParallaxSystem.ParallaxZIndex), "The parallax covers the rift.");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     /// <summary>A Rest's pocket is decided when it is placed and differs from its neighbour's.</summary>
     [Test]

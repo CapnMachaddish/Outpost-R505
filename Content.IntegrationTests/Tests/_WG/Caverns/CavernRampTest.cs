@@ -54,6 +54,29 @@ public sealed class CavernRampTest
 
     private const string Ghost = "MobObserver";
 
+    /// <summary>A body as wide as a large mech, which only the test moves.</summary>
+    private const string WideWalker = "WGWideWalkerTest";
+
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: entity
+  id: WGWideWalkerTest
+  components:
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.9
+        density: 100
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: CEZPhysics
+";
+
     /// <summary>How far a walking mob is moved between looks, in tiles.</summary>
     private const float Stride = 0.05f;
 
@@ -118,6 +141,53 @@ public sealed class CavernRampTest
 
                 await server.WaitPost(() => entMan.DeleteEntity(mob));
             }
+        }
+        finally
+        {
+            await Teardown(pair, world);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A body too wide to reach the top of the stairs under their top strip, as a large mech is, still climbs from their
+    /// foot. It is pushed by velocity, so the strip would stop it.
+    /// </summary>
+    [Test]
+    public async Task AWideBodyClimbsTheStairs()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+
+        await EnableCaverns(pair);
+        await DisableClaims(pair);
+        var world = await BuildWorld(pair, Surface);
+
+        try
+        {
+            await LoadBoth(pair, world, Site - new Vector2i(8, 8), Site + new Vector2i(8, 8));
+            await ClearSite(pair, world, Site, 2);
+            var up = -Direction.South.ToIntVec();
+            var stairs = await SpawnStairs(pair, world, Site, Direction.South);
+            await AssertOpened(pair, world, stairs, Site, Site + up, "wide body");
+
+            var walker = EntityUid.Invalid;
+            await server.WaitPost(() =>
+                walker = entMan.SpawnAttachedTo(WideWalker, new EntityCoordinates(world.Cavern, TileCentre(Site - up))));
+            await server.WaitRunTicks(5);
+
+            var climbed = false;
+            for (var i = 0; i < pair.SecondsToTicks(4f) && !climbed; i++)
+            {
+                await server.WaitPost(() => physics.SetLinearVelocity(walker, (Vector2) up * 2f));
+                await server.WaitRunTicks(1);
+                await server.WaitPost(() => climbed = entMan.GetComponent<TransformComponent>(walker).MapUid == world.Ground);
+            }
+
+            Assert.That(climbed, Is.True, "The wide body never got up the stairs.");
         }
         finally
         {
