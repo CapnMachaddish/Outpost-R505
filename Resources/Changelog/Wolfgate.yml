@@ -19158,3 +19158,42 @@ Entries:
   id: 110206
   time: '2026-12-30T10:39:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1559
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        On the separated chat layout, action buttons no longer hide behind the
+        status icons.
+    - type: Fix
+      message: A bluespace anomaly core thrown off a wreck can be picked up.
+    - type: Fix
+      message: Mail on the Halcyon no longer circles the disposal pipes forever.
+    - type: Fix
+      message: Turrets inside ADS ships no longer shoot ADS units.
+    - type: Fix
+      message: Using an artifact on a powered microwave microwaves it again.
+    - type: Fix
+      message: >-
+        Sashimi, Cuban carp and carp sushi made from your own catch are no
+        longer poisonous.
+    - type: Fix
+      message: >-
+        The magnetic harness no longer pulls mech and vehicle weapons back to
+        you.
+    - type: Fix
+      message: >-
+        A shoulder rider is no longer knocked off when their friend's helmet
+        goes up.
+    - type: Fix
+      message: >-
+        Glowing slugs on Aerumna and penguins in Thrascias's caverns no longer
+        suffocate.
+    - type: Remove
+      message: Judges can no longer start with a Sol Common translator.
+    - type: Fix
+      message: The CuddlyCritterVend sells boxes of long balloons.
+    - type: Fix
+      message: The best salvage parts piles drop tier 4 manipulators.
+  id: 110207
+  time: '2026-12-30T12:24:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1560
