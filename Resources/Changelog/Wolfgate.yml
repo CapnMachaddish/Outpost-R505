@@ -19197,3 +19197,52 @@ Entries:
   id: 110207
   time: '2026-12-30T12:24:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1560
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Crew who come off a ship during an orbit jump are no longer deleted. If
+        the jump was into orbit, they fall to the planet.
+    - type: Fix
+      message: >-
+        Destroying the main hull of a falling ship no longer deletes the other
+        pieces and the crew on them.
+    - type: Fix
+      message: >-
+        Breaking the last tile of a ship or platform no longer deletes the
+        people on it.
+    - type: Fix
+      message: People in pods are thrown clear when a crash tears the machine out.
+    - type: Fix
+      message: Ships with a gap at their centre no longer sink through the air layers.
+    - type: Fix
+      message: Planet rifts are now drawn behind ships and crew.
+    - type: Fix
+      message: Large mechs can climb stairs.
+    - type: Fix
+      message: >-
+        Wall machines such as NanoMeds can be used from the side they face,
+        however the ship is turned.
+    - type: Fix
+      message: >-
+        Ships no longer sell for 0 thalers because a creature without a body was
+        aboard.
+    - type: Fix
+      message: Turbines and reactors stay bolted down on ships bought used.
+    - type: Fix
+      message: Grilles under diagonal windows no longer shock you.
+    - type: Fix
+      message: >-
+        Money you put into a crew ship counts against your earnings for the
+        round.
+    - type: Tweak
+      message: Trade crates can no longer be put into disposal units.
+    - type: Fix
+      message: Items a tidy magnet puts on a running belt now ride it.
+    - type: Fix
+      message: The loaner shuttle carries its ship name and tells you where it is.
+    - type: Fix
+      message: Directions to a lent or bought ship are right when you are sitting down.
+  id: 110208
+  time: '2026-12-30T13:20:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1561
