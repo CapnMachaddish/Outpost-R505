@@ -50,9 +50,16 @@ sweeps already out can still be pulled onto a hunt. A long fight can't pile up s
 hunt ends when its target is out of the fight, docked at a station or back in ADS hands, and one after anything but a
 stolen hull after ten minutes.
 
-Every ADS zone interrogates (`zoneTargets: Interrogate`, `WGEncounterInterrogationSystem` in `Encounters`): each crewed
-player ship in a warning zone is hailed and asked whether it is a threat. Only a ship that answers YES or fires on the
-ADS is warned off and fired on; NO leaves it alone for 15 minutes, no answer for 3. The crews are bare IPC automatons,
+Every ADS zone interrogates (`zoneTargets: Interrogate`, `WGEncounterInterrogationSystem` in `Encounters`): each
+unknown crewed player ship in a warning zone is hailed and scanned before it is asked whether it is a threat.
+`WGAdsThreatScanSystem` registers ordered scan rules with a detector, result line, scan duration and engagement grace;
+Tajaran life signs are the first rule, followed by living xenos and Chimeras under a generic hostile-lifeform result.
+A match plays a scan line, reports the result, then declares the vessel after
+the configured grace. A clear scan is followed by the question and YES/NO choices. Attackers are remembered
+round-wide, while each ADS grid separately remembers which vessels attacked it. That same grid attacks its known
+attacker on warning-zone entry without another hail; other ADS ships hail and scan first, then declare a known
+attacker hostile. A YES answer declares a threat. NO leaves it alone for 15 minutes, no answer for 3.
+The crews are bare IPC automatons,
 immune to vacuum, with their guns in the belt and back slots.
 
 Rocks in held space are protected (`.Mining`). A crewed ship with a mining beam on one is warned once; a ship that stops
@@ -125,6 +132,8 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Spread.cs`](Systems/WGAdsCampaignSystem.Spread.cs)
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Sweeps.cs`](Systems/WGAdsCampaignSystem.Sweeps.cs)
 - [`Content.Server/_WG/AdsIncursion/Systems/WGAdsCampaignSystem.Threat.cs`](Systems/WGAdsCampaignSystem.Threat.cs)
+- [`Content.Server/_WG/AdsIncursion/Systems/WGAdsThreatScanSystem.cs`](Systems/WGAdsThreatScanSystem.cs)
+- [`Content.Server/_WG/AdsIncursion/Systems/WGEncounterInterrogationSystem.Ads.cs`](Systems/WGEncounterInterrogationSystem.Ads.cs)
 
 ### Shared
 

@@ -55,6 +55,9 @@ public sealed class WGEncounterMarker
     /// <summary>The encounter's threat rank, 0 to <see cref="WGEncounterThreat.Max"/>; none for an unranked encounter.</summary>
     public int? Threat;
 
+    /// <summary>Whether the ship is actively engaged with a target.</summary>
+    public bool Attacking;
+
     /// <summary>Whether the ship is a pirate retrofit of a civilian hull.</summary>
     public bool Retrofitted;
 }

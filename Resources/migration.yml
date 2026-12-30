@@ -568,6 +568,13 @@ GunneryServer: GunneryServerMedium # Mono
 
 # Frontier: put Frontier-related migrations in nf_migration.yml. Thank you.
 
+# WOLFGATE(Species) START: renames Siik'maas and Siik'qara translators to Siik'tajr
+SiikMaasTranslator: SiikTajrTranslator
+SiikQaraTranslator: SiikTajrTranslator
+SiikMaasTranslatorImplant: SiikQaraTranslatorImplant
+SiikMaasTranslatorImplanter: SiikQaraTranslatorImplanter
+# WOLFGATE END
+
 # WOLFGATE(Prototypes) START: WG prototype id prefix
 # 2026-09-23
 ActionWGHarpoonPayOut: WGActionHarpoonPayOut

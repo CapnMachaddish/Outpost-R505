@@ -17,6 +17,7 @@ public sealed partial class WGEncounterMarkerSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
+    [Dependency] private WGCrewObjectiveSystem _objectives = default!;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
@@ -76,6 +77,7 @@ public sealed partial class WGEncounterMarkerSystem : EntitySystem
                     WarnRange = disabled ? 0f : ship.WarnRange,
                     AttackRange = disabled ? 0f : ship.AttackRange,
                     Threat = encounter.Threat,
+                    Attacking = ship.Engaged.Count > 0 || _objectives.AttackTarget(ship.Grid, ship.Group) != null,
                     Retrofitted = ship.Retrofitted,
                 });
             }

@@ -158,17 +158,20 @@ language-DroneTalk-name = Drone
 language-DroneTalk-description = Incomprehensible to most non-drones!
 
 # Tajaran and Shadow stuffs
-language-SiikMaas-name = Siik'maas
-language-SiikMaas-description =
-    The ancient religious tongue of the Tajara, now the most widely spoken and taught language on Adhomai.
+# WOLFGATE(Species) START: adds the Siik'qara language description
+language-SiikQara-name = Siik'qara
+language-SiikQara-description =
+    A crude, simple trade tongue preferred by the Tajaran trade fleets.
+# WOLFGATE END
 
 language-NalRasan-name = Nal'rasan
 language-NalRasan-description =
     A body-language-heavy dialect created by M'sai hunters for stealth, later adopted by rebels for covert communication during the Great War.
 
 language-SiikTajr-name = Siik'tajr
+# WOLFGATE(Species): updates Siik'tajr's roots after the Siik'maas replacement
 language-SiikTajr-description =
-    A revolutionary language blending Siik'maas and Nal'rasan, designed for secrecy during the overthrow of the plutocracy and used heavily in the Great War.
+    A Language native to the Tajara, it employs both verbal and non-verbal elements.
 
 language-YaSsa-name = Ya'ssa
 language-YaSsa-description =

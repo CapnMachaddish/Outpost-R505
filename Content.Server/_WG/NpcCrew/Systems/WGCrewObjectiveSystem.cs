@@ -111,6 +111,33 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Removes every attack on a target without resetting the queue's pause or elapsed state.</summary>
+    public bool RemoveAttackTarget(EntityUid grid, string group, EntityUid target)
+    {
+        if (!_queues.TryGetValue((grid, group), out var state))
+            return false;
+
+        var netTarget = GetNetEntity(target);
+        var first = state.Items.FindIndex(item =>
+            item.Kind == WGCrewObjectiveKind.Attack && item.Target == netTarget);
+        if (first < 0)
+            return false;
+
+        if (first == 0)
+        {
+            HoldCrew(grid, group);
+            state.Started = false;
+            state.Pilot = null;
+        }
+
+        state.Items.RemoveAll(item =>
+            item.Kind == WGCrewObjectiveKind.Attack && item.Target == netTarget);
+        if (first == 0)
+            state.Status = state.Paused ? "paused" : state.Items.Count == 0 ? "complete" : "pending";
+        UpdateEscort(grid, group, state);
+        return true;
+    }
+
     /// <summary>Pauses, resumes or skips the current task without changing later tasks.</summary>
     public void Control(EntityUid grid, string group, WGCrewSetupAction action)
     {

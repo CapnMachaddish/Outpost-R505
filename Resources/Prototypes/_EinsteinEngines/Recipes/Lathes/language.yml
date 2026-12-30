@@ -66,10 +66,12 @@
   result: ChittinTranslator
   parent: BaseTranslatorRecipe # Mono: Generic recipe
 
+# WOLFGATE(Species) START: renames the Siik'maas translator recipe to Siik'tajr
 - type: latheRecipe
-  id: SiikMaasTranslator
-  result: SiikMaasTranslator
+  id: SiikTajrTranslator
+  result: SiikTajrTranslator
   parent: BaseTranslatorRecipe # Mono: Generic recipe
+# WOLFGATE END
 
 - type: latheRecipe
   id: MarishTranslator
@@ -137,10 +139,12 @@
   result: ChittinTranslatorImplanter
   parent: BaseTranslatorImplanterRecipe # Mono: Generic recipe
 
+# WOLFGATE(Species) START: renames the Siik'maas implant recipe
 - type: latheRecipe
-  id: SiikMaasTranslatorImplanter
-  result: SiikMaasTranslatorImplanter
+  id: SiikQaraTranslatorImplanter
+  result: SiikQaraTranslatorImplanter
   parent: BaseTranslatorImplanterRecipe # Mono: Generic recipe
+# WOLFGATE END
 
 - type: latheRecipe
   id: MarishTranslatorImplanter

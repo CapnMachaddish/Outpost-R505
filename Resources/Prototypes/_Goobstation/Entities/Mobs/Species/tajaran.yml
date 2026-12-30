@@ -107,10 +107,12 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - SiikMaas #Mono - Changed default, SiikTajr disabled
+    # WOLFGATE(Species) START: replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
+    - SiikTajr
     understands:
     - TauCetiBasic
-    - SiikMaas #Mono - Changed default, SiikTajr disabled
+    - SiikTajr
+    # WOLFGATE END
   - type: Tag
     tags:
     - CanPilot

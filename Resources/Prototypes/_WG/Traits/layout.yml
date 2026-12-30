@@ -146,7 +146,8 @@
     traits:
     - Tradeband
     - SignLanguage
-    - SiikMaas
+    - SiikQara
+    - SiikTajr
     - NovuNederic
     - MonoElyran
     - MonoCanilunzt

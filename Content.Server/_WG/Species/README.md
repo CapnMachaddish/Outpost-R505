@@ -166,6 +166,7 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Locale/en-US/_WG/Species/chat/managers/chat-manager.ftl`](../../../Resources/Locale/en-US/_WG/Species/chat/managers/chat-manager.ftl)
 - [`Resources/Locale/en-US/_WG/Species/language/implants.ftl`](../../../Resources/Locale/en-US/_WG/Species/language/implants.ftl)
 - [`Resources/Locale/en-US/_WG/Species/language/languages.ftl`](../../../Resources/Locale/en-US/_WG/Species/language/languages.ftl)
+- [`Resources/Locale/en-US/_WG/Species/languages.ftl`](../../../Resources/Locale/en-US/_WG/Species/languages.ftl)
 - [`Resources/Locale/en-US/_WG/Species/markings/categories.ftl`](../../../Resources/Locale/en-US/_WG/Species/markings/categories.ftl)
 - [`Resources/Locale/en-US/_WG/Species/markings/feroxi.ftl`](../../../Resources/Locale/en-US/_WG/Species/markings/feroxi.ftl)
 - [`Resources/Locale/en-US/_WG/Species/markings/harpy.ftl`](../../../Resources/Locale/en-US/_WG/Species/markings/harpy.ftl)
@@ -431,6 +432,11 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Locale/en-US/_CD/markings/synthetic.ftl`](../../../Resources/Locale/en-US/_CD/markings/synthetic.ftl): ported from HardLight
 - [`Resources/Locale/en-US/_DV/markings/kitsune.ftl`](../../../Resources/Locale/en-US/_DV/markings/kitsune.ftl): ported from HardLight
 - [`Resources/Locale/en-US/_DV/markings/thaven.ftl`](../../../Resources/Locale/en-US/_DV/markings/thaven.ftl): ported from HardLight
+- [`Resources/Locale/en-US/_EinsteinEngines/chat/managers/chat-language.ftl`](../../../Resources/Locale/en-US/_EinsteinEngines/chat/managers/chat-language.ftl): replaces the retired Siik'maas chat label
+- [`Resources/Locale/en-US/_EinsteinEngines/language/languages.ftl`](../../../Resources/Locale/en-US/_EinsteinEngines/language/languages.ftl)
+  - adds the Siik'qara language description
+  - updates Siik'tajr's roots after the Siik'maas replacement
+- [`Resources/Locale/en-US/_EinsteinEngines/traits/language-traits.ftl`](../../../Resources/Locale/en-US/_EinsteinEngines/traits/language-traits.ftl): localizes selectable Siik'qara and Siik'tajr traits
 - [`Resources/Locale/en-US/_FarHorizons/markings/protogen_markings.ftl`](../../../Resources/Locale/en-US/_FarHorizons/markings/protogen_markings.ftl)
   - ported from HardLight
   - ported from HardLight - Protogen subspecies markings.
@@ -488,6 +494,7 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Locale/en-US/markings/anthro.ftl`](../../../Resources/Locale/en-US/markings/anthro.ftl): ported from HardLight
 - [`Resources/Locale/en-US/markings/earrings.ftl`](../../../Resources/Locale/en-US/markings/earrings.ftl): ported from HardLight
 - [`Resources/Locale/en-US/markings/face.ftl`](../../../Resources/Locale/en-US/markings/face.ftl): ported from HardLight
+- [`Resources/migration.yml`](../../../Resources/migration.yml): renames Siik'maas and Siik'qara translators to Siik'tajr
 - [`Resources/Prototypes/_CD/Entities/Mobs/Customization/Markings/moth.yml`](../../../Resources/Prototypes/_CD/Entities/Mobs/Customization/Markings/moth.yml)
   - ported from HardLight
   - Wolfgate species in the list
@@ -579,7 +586,24 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - underwear and genital layers; without them they were added on top of the clothes
   - the IPC inventory has the slot, without a layer it drew over everything
   - wings had no layer and drew over helmets
-- [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml): Encoded Audio for organics
+- [`Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml)
+  - replaces Siik'maas and gives Siik'qara its prefix and trade-dialect syllables
+  - gives Siik'tajr its chat prefix
+  - needs the body AND the voice.
+  - sets the Siik'tajr speech length
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml): renames and localizes the Siik'qara translator implant
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml): renames and localizes the Siik'tajr translator with both language grants
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml): renames and localizes the Siik'qara translator implanter
+- [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/language.yml)
+  - renames the Siik'maas translator recipe to Siik'tajr
+  - renames the Siik'maas implant recipe
+- [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml)
+  - uses the renamed Tajr translator
+  - uses the renamed Qara implant
+  - Encoded Audio for organics
+- [`Resources/Prototypes/_EinsteinEngines/Research/civilianservices.yml`](../../../Resources/Prototypes/_EinsteinEngines/Research/civilianservices.yml)
+  - updates the commented translator prototype id
+  - updates the commented translator implanter id
 - [`Resources/Prototypes/_EinsteinEngines/Species/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Species/ipc.yml)
   - snout markings had no layer to draw on
   - eye markings had no layer to draw on
@@ -588,6 +612,7 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - was 3, more marking slots
   - was 8, more marking slots
   - chassis part, was a Head, Chest, Arms or Legs marking
+- [`Resources/Prototypes/_EinsteinEngines/Traits/languages.yml`](../../../Resources/Prototypes/_EinsteinEngines/Traits/languages.yml): adds selectable Siik'qara and Siik'tajr language traits
 - [`Resources/Prototypes/_EinsteinEngines/Voice/speech_emotes.yml`](../../../Resources/Prototypes/_EinsteinEngines/Voice/speech_emotes.yml): was the default scream icon
 - [`Resources/Prototypes/_FarHorizons/Entities/Mobs/Customization/protogen.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Mobs/Customization/protogen.yml)
   - face markings (LED faces, visors, snouts) belong to the Head and use layering to draw at the RHand, RFoot or LFoot layer.
@@ -603,7 +628,9 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml): ported from HardLight
-- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): the shared list has it, and this one replaces that list
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml)
+  - replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
+  - the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/_Goobstation/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Species/tajaran.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots
@@ -696,7 +723,10 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Eyes/glasses.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Eyes/glasses.yml): helps light sensitivity
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml): the value without base is overwritten at spawn
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml): a lit flare's server light counts toward shadekin light exposure
-- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml): Encoded Audio for organics
+- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml)
+  - uses the renamed Tajr translator
+  - uses the renamed Qara implant
+  - Encoded Audio for organics
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml): Avali auto-injector (amoxla and tranexamic acid)
 - [`Resources/Prototypes/_Mono/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Species/asakim.yml)
   - tails are optional so players can go without one
@@ -818,6 +848,9 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - Purr
   - the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
 - [`Resources/Prototypes/Entities/Mobs/Species/slime.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/slime.yml): the shared list has it, and this one replaces that list
+- [`Resources/Prototypes/Entities/Objects/Fun/pai.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/pai.yml)
+  - uses the active Siik'qara language id
+  - gives PAIs Siik'tajr as well
 - [`Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml`](../../../Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml)
   - ported from HardLight
   - Wolfgate species in the list
