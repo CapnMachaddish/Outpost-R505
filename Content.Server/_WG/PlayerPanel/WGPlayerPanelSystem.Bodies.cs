@@ -3,7 +3,6 @@ using Content.Server._WG.LogInvestigator;
 using Content.Shared._WG.PlayerPanel;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
-using Content.Shared.Mind.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -17,37 +16,8 @@ public sealed partial class WGPlayerPanelSystem
     /// <summary>The body each player had last, ghosts left out.</summary>
     private readonly Dictionary<NetUserId, EntityUid> _bodies = new();
 
-    /// <summary>Bodies with a mind of their own that somebody else is visiting.</summary>
-    private readonly HashSet<EntityUid> _visited = new();
-
-    private void OnPlayerDetached(PlayerDetachedEvent args)
-    {
-        if (_visited.Remove(args.Entity))
-            SendVisited();
-    }
-
-    /// <summary>Tells one staff member, or all of them, which bodies are visited.</summary>
-    private void SendVisited(ICommonSession? only = null)
-    {
-        var ev = new WGPlayerPanelVisitedEvent(_visited.Where(uid => !TerminatingOrDeleted(uid)).Select(uid => GetNetEntity(uid)).ToList());
-        if (only != null)
-        {
-            RaiseNetworkEvent(ev, only);
-            return;
-        }
-
-        foreach (var admin in _admin.ActiveAdmins)
-        {
-            if (_admin.HasAdminFlag(admin, WGPlayerPanelIds.Base))
-                RaiseNetworkEvent(ev, admin);
-        }
-    }
-
     private void OnPlayerAttached(PlayerAttachedEvent args)
     {
-        if (HasComp<VisitingMindComponent>(args.Entity) && TryComp(args.Entity, out MindContainerComponent? own) && own.HasMind && _visited.Add(args.Entity))
-            SendVisited();
-
         var known = _accounts.ContainsKey(args.Entity);
         _accounts[args.Entity] = args.Player.UserId;
         if (!HasComp<GhostComponent>(args.Entity))
@@ -76,7 +46,6 @@ public sealed partial class WGPlayerPanelSystem
             }
 
             bodies.AddRange(_accounts.Keys.Select(uid => GetNetEntity(uid)));
-            SendVisited(admin);
         }
 
         RaiseNetworkEvent(new WGPlayerPanelBodiesEvent(bodies, true), admin);

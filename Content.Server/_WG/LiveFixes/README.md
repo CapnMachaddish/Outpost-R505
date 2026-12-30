@@ -117,6 +117,7 @@ Upstream does the same since its refactor (space-station-14#46239 by AndrewFenri
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/BiomassReclaimerBusyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/BiomassReclaimerBusyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/PlantAnalyzerFailedScanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/PlantAnalyzerFailedScanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
@@ -148,7 +149,9 @@ Upstream does the same since its refactor (space-station-14#46239 by AndrewFenri
 - [`Content.Client/TurretController/TurretControllerBoundUserInterface.cs`](../../../Content.Client/TurretController/TurretControllerBoundUserInterface.cs): without this the window drops the states sent to it, and closing it never reaches the server
 - [`Content.Server/_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs`](../../_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs): the speaker can be deleted with its map before this fires
 - [`Content.Server/_EinsteinEngines/Medical/CPR/CPRSystem.cs`](../../_EinsteinEngines/Medical/CPR/CPRSystem.cs): the CPR loop plays only for a do-after that started
-- [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs): growth stages can't be extracted, so say so instead of failing silently
+- [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs)
+  - growth stages can't be extracted, so say so instead of failing silently
+  - a failed start can still hand out an id, and the analyzer then ignored every later click
 - [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): a deleted shooter threw every tick; was Transform(shooter)
 - [`Content.Server/_Mono/Shuttles/Systems/ShuttleConsoleSystem.Autopilot.cs`](../../_Mono/Shuttles/Systems/ShuttleConsoleSystem.Autopilot.cs): the client can still show a map that was just deleted
 - [`Content.Server/_Mono/StationEvents/AutoExtendRuleComponent.cs`](../../_Mono/StationEvents/AutoExtendRuleComponent.cs): guards near a vault kept it from ever leaving after its departure warning

@@ -98,6 +98,7 @@ and add a `wgCombatTrack` prototype plus its three strings.
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): stop any preview
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): the combat playlist, comma-separated wgCombatTrack ids, empty for the faction's own.
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
+- [`Content.Shared/_Mono/CCVar/CCVars.Mono.cs`](../../../Content.Shared/_Mono/CCVar/CCVars.Mono.cs): was 30, long after the fight
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): unknown and repeated tracks are dropped
 
 <!-- WOLFGATE-GENERATED END -->

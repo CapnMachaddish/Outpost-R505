@@ -26,6 +26,10 @@ public sealed class InteractionPreferences
     public static readonly CVarDef<bool> Repeat =
         CVarDef.Create("wg.interaction_repeat", true, CVar.ARCHIVE | CVar.CLIENTONLY);
 
+    /// <summary>Whether a partner may change the pace and strength of an action this player started.</summary>
+    public static readonly CVarDef<bool> PartnerTune =
+        CVarDef.Create("wg.interaction_partner_tune", true, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
+
     /// <summary>Local list of starred prototype IDs.</summary>
     public static readonly CVarDef<string> Favorites =
         CVarDef.Create("wg.interaction_favorites", string.Empty, CVar.ARCHIVE | CVar.CLIENTONLY);
@@ -459,6 +463,9 @@ public enum IntimacyPhase : byte
 [Serializable, NetSerializable]
 public sealed class IntimacyView : EntityEventArgs
 {
+    /// <summary>The <see cref="Notice"/> that names whoever last changed the pace and strength.</summary>
+    public const string TunedNotice = "wg-intimacy-tuned";
+
     public int Revision;
     public IntimacyPhase Phase;
     public string Viewer = string.Empty;
@@ -517,6 +524,8 @@ public sealed class IntimacyView : EntityEventArgs
     public bool MineShareNearby;
     public bool PartnerShareNearby;
     public bool CanTune;
+    /// <summary>The one who started the action keeps its pace and strength to themselves.</summary>
+    public bool TuneLocked;
     public bool CanSwitchKnot;
     public bool SkipKnot;
     public bool CanHoldHands;

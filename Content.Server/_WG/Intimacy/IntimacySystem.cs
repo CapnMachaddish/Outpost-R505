@@ -185,6 +185,23 @@ public sealed partial class IntimacySystem : EntitySystem
     private int Boundaries(ICommonSession player) => player.Channel is { } channel
         ? _netConfig.GetClientCVar(channel, InteractionPreferences.BlockedGroups) : 0;
 
+    /// <summary>Whether this player lets a partner change the pace and strength of what they start.</summary>
+    private bool PartnerMayTune(ICommonSession player) => player.Channel is not { } channel
+        || _netConfig.GetClientCVar(channel, InteractionPreferences.PartnerTune);
+
+    /// <summary>Whether this participant may change the running action's pace and strength.</summary>
+    private bool MayTune(Session s, Participant who) => s.Solo || who == s.Initiator || PartnerMayTune(s.Initiator.Player);
+
+    /// <summary>Greys or frees the partner's buttons at once when the one leading changes their setting.</summary>
+    private void SyncPartnerTune(Session s)
+    {
+        if (s.Phase != IntimacyPhase.Active || s.Solo || PartnerMayTune(s.Initiator.Player) == s.PartnerTunes)
+            return;
+
+        s.PartnerTunes = !s.PartnerTunes;
+        Refresh(s);
+    }
+
     private void Open(EntityUid user, EntityUid target)
     {
         if (_sessions.ContainsKey(user) || _sessions.ContainsKey(target)
@@ -254,6 +271,7 @@ public sealed partial class IntimacySystem : EntitySystem
                 continue;
             }
 
+            SyncPartnerTune(s);
             CheckSide(s);
             CheckDenied(s);
             if (!ValidateHold(s))

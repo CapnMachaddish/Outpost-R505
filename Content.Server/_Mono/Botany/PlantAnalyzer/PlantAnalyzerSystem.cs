@@ -71,7 +71,9 @@ public sealed partial class PlantAnalyzerSystem : EntitySystem
             BreakOnMove = true,
             MovementThreshold = 0.3f // WOLFGATE: was 0.01, so the slightest drift silently cancelled the scan
         };
-        _doAfter.TryStartDoAfter(doAfter, out ent.Comp.DoAfter);
+        // WOLFGATE(LiveFixes): a failed start can still hand out an id, and the analyzer then ignored every later click
+        if (!_doAfter.TryStartDoAfter(doAfter, out ent.Comp.DoAfter))
+            ent.Comp.DoAfter = null;
     }
 
     private void OnDoAfter(Entity<PlantAnalyzerComponent> ent, ref PlantAnalyzerDoAfterEvent args)

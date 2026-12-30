@@ -205,6 +205,7 @@ nothing uses is kept, 0 to keep it forever).
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLibraryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLibraryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingLimbsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingMadeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingMadeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingOverHatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingOverHatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingPingPongTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingPingPongTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingReshapedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingReshapedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CustomMarkings/CustomMarkingSidesTest.cs)

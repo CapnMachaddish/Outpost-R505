@@ -313,6 +313,11 @@ normal breathing and skips characters that don't breathe.
 Exhaustion ends the action before either player spends stamina. Either partner can adjust the rhythm
 directly. Changing the rhythm resets the next tick and preserves the original deadline.
 
+Once a change settles, both get one private line naming who made it. "Partner May Change My Pace and Strength" in the
+Boundaries section, on by default and saved on this device as `wg.interaction_partner_tune`, decides whether a partner
+can tune an action this player started. Off, the server drops their change and their buttons are greyed
+(`IntimacyView.TuneLocked`).
+
 Each action has a flavor, such as Kiss, Hug or Impact, derived from its group and style or set in the prototype.
 A flavor has one `wg-intimacy-manner-<flavor>-<pace>-<intensity>` line for each of the nine rhythms in
 `descriptions.ftl`. It follows the action line in the panel, tooltip and chat. After a change of rhythm the new line

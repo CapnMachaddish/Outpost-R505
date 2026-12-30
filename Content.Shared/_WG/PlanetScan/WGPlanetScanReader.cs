@@ -27,6 +27,8 @@ public sealed class WGPlanetScanReading
     /// <summary>Whether the body has a surface to land on; everything below is empty without one.</summary>
     public bool Surface;
     public bool Sanctioned = true;
+    /// <summary>Whether the world is under biohazard quarantine, which is worse than merely unsanctioned.</summary>
+    public bool Quarantined;
     public LocId? Climate;
     public float Gravity;
     /// <summary>Surface air pressure in kPa and temperature in kelvin.</summary>
@@ -60,6 +62,9 @@ public sealed class WGPlanetScanReader
     public const float MaxRadius = 1500f;
 
     public const int SiteKindCount = (int) WGPlanetMapSiteKind.Hive + 1;
+
+    /// <summary>The hazard of a surface that marks its world as quarantined.</summary>
+    public static readonly LocId QuarantineHazard = "wg-planet-scan-hazard-biohazard";
 
     /// <summary>Partial pressures that make air unbreathable or toxic, in kPa.</summary>
     private const float MinOxygen = 16f;
@@ -176,6 +181,7 @@ public sealed class WGPlanetScanReader
             : null;
         reading.Surface = surface != null;
         reading.Sanctioned = !_entities.TryGetComponent<WGSectorPlanetComponent>(body, out var sector) || sector.Sanctioned;
+        reading.Quarantined = surface?.Hazards.Contains(QuarantineHazard) == true;
         reading.Climate = surface?.Climate;
         reading.Gravity = surface?.Gravity ?? 0f;
         reading.Pressure = 0f;

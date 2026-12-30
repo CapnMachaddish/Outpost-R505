@@ -109,8 +109,8 @@ public sealed partial class IntimacySystem
                 Arrange(s, ev);
                 break;
             case IntimacyCommand.Tune
-                when s.Phase == IntimacyPhase.Active && s.Action is { Tunable: true }:
-                Tune(s, ev);
+                when s.Phase == IntimacyPhase.Active && s.Action is { Tunable: true } && MayTune(s, who):
+                Tune(s, who, ev);
                 break;
             case IntimacyCommand.SetRepeat when s.Phase == IntimacyPhase.Active && s.Action is { Sustained: true } && s.Once != ev.Once:
                 s.Once = ev.Once;

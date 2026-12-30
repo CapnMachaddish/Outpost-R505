@@ -1,5 +1,6 @@
 wg-planet-scan-tag = SANCTIONED
 wg-planet-scan-tag-unsanctioned = UNSANCTIONED
+wg-planet-scan-tag-quarantined = QUARANTINED
 wg-planet-scan-tag-body = NO SURFACE
 wg-planet-scan-range = Range
 wg-planet-scan-metres = {$metres} m

@@ -1,9 +1,9 @@
 # The ship takes root (WGHeartRootSystem).
 wg-diona-heart-floor-tile = living wood
 ent-WGHeartRoot = heart root
-    .desc = A stump that grips the deck. Its roots run off under the floor. It wants water, light and the odd scrap.
+    .desc = A stump that grips the deck. Its roots run off across the floor. It wants water, light and the odd scrap.
 ent-WGRootMat = living wood
-    .desc = Roots, woven tight under the floor. A welder or weed killer clears them.
+    .desc = Roots, woven tight across the deck. A welder or weed killer clears them.
 ent-WGRootWall = root wall
     .desc = Living wood, grown where a wall used to be. It burns. A welder or weed killer clears it.
 

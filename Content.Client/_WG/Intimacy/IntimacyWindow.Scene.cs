@@ -178,8 +178,13 @@ internal sealed partial class IntimacyWindow
             _intensity = view.Intensity;
         }
         _rhythm.Visible = view.Phase != IntimacyPhase.Attached;
+        var locked = active && view.TuneLocked;
         foreach (var button in _paces.Values.Concat(_intensities.Values))
-            button.Disabled = view.Paused || active && action is not { Tunable: true };
+            button.Disabled = view.Paused || locked || active && action is not { Tunable: true };
+        foreach (var button in _paces.Values)
+            button.ToolTip = Loc.GetString(locked ? "wg-intimacy-tune-locked" : "wg-intimacy-pace");
+        foreach (var button in _intensities.Values)
+            button.ToolTip = Loc.GetString(locked ? "wg-intimacy-tune-locked" : "wg-intimacy-intensity");
         ShowRhythm();
 
         // The running action's own, which the partner may have set, and this player's choice for the next one.

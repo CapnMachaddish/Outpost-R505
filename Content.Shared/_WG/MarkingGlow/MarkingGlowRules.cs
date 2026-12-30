@@ -29,6 +29,9 @@ public static class MarkingGlowRules
     private const char Separator = ';';
     private const char ColorMark = '#';
 
+    /// <summary>What wagging adds to a tail's ID (<c>WaggingComponent.Suffix</c>).</summary>
+    private const string WagSuffix = "Animated";
+
     /// <summary>
     /// The entries worth keeping, sorted and without repeats: the keys, and the IDs and colours of markings in
     /// <paramref name="worn"/>. A null worn list keeps every ID and colour.
@@ -91,6 +94,7 @@ public static class MarkingGlowRules
             return false;
 
         return glow.Contains(marking.ID)
+            || StillId(marking.ID) is { } still && glow.Contains(still)
             || marking.MarkingCategory == MarkingCategories.Hair && glow.Contains(Hair)
             || marking.MarkingCategory == MarkingCategories.FacialHair && glow.Contains(FacialHair);
     }
@@ -98,8 +102,21 @@ public static class MarkingGlowRules
     /// <summary>Whether one sprite of a marking glows: with the whole marking, or by the colour it is drawn in.</summary>
     public static bool Glows(IReadOnlyCollection<string> glow, MarkingPrototype marking, int sprite)
     {
-        return glow.Count > 0
-            && (Glows(glow, marking) || glow.Contains(ColorEntry(marking.ID, ColorOf(marking, sprite))));
+        if (glow.Count == 0)
+            return false;
+
+        if (Glows(glow, marking))
+            return true;
+
+        var color = ColorOf(marking, sprite);
+        return glow.Contains(ColorEntry(marking.ID, color))
+            || StillId(marking.ID) is { } still && glow.Contains(ColorEntry(still, color));
+    }
+
+    /// <summary>For a wagging copy of a marking, the ID of the still one, which is what the player made glow.</summary>
+    private static string? StillId(string id)
+    {
+        return id.EndsWith(WagSuffix, StringComparison.Ordinal) ? id[..^WagSuffix.Length] : null;
     }
 
     /// <summary>The colour a sprite is drawn in: its own, or that of the sprite it is linked to.</summary>

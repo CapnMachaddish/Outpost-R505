@@ -89,6 +89,10 @@ public sealed partial class IntimacySystem
         public bool HoldingHands;
         public bool Embrace;
         public TimeSpan NextTune;
+        public Participant? TunedBy;
+
+        /// <summary>Whether the partner may tune the running action, as last shown to them.</summary>
+        public bool PartnerTunes = true;
         public TimeSpan? MannerAt;
         public string? Manner;
         public TimeSpan NextArrange;
@@ -203,6 +207,7 @@ public sealed partial class IntimacySystem
             s.First.NextReaction = s.Second.NextReaction = s.NextReaction;
             s.First.OpeningReaction = s.Second.OpeningReaction = true;
             s.NextTune = s.Started;
+            s.PartnerTunes = s.Solo || PartnerMayTune(s.Initiator.Player);
             s.Manner = s.Action!.MannerKey(s.Pace, s.Intensity);
             Cue(s, s.Initiator.Body, s.Other(s.Initiator).Body, InteractionEffect.Start);
             s.NextCue = s.Started + s.Period;

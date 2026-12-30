@@ -30,6 +30,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - use the checked threshold
   - threshold is looked up above
 - [`Content.Client/Cargo/Systems/CargoSystem.Telepad.cs`](../../Content.Client/Cargo/Systems/CargoSystem.Telepad.cs): Stop() raises this mid-OnChangeData; re-entering it played the beam twice and crashed the client
+- [`Content.Client/Cargo/UI/BountyHistoryEntry.xaml.cs`](../../Content.Client/Cargo/UI/BountyHistoryEntry.xaml.cs)
+  - escapes the skipper's name
+  - the skipper's name is one a player typed, so a bracket in it is text, not the start of a tag
 - [`Content.Client/Changelog/ChangelogTab.xaml.cs`](../../Content.Client/Changelog/ChangelogTab.xaml.cs): a stray bracket in one entry no longer empties the whole changelog
 - [`Content.Client/CharacterInfo/CharacterInfoSystem.cs`](../../Content.Client/CharacterInfo/CharacterInfoSystem.cs)
   - replays skip the character info request
@@ -97,6 +100,9 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - post-shader flags are set through SpriteSystem since engine 291
   - engine 291 ignores the sprite-wide GetScreenTexture/RaiseShaderEvent; they are per post-shader now
 - [`Content.Client/Store/Ui/StoreBoundUserInterface.cs`](../../Content.Client/Store/Ui/StoreBoundUserInterface.cs): was never injected, so searching a store threw
+- [`Content.Client/UserInterface/Controls/DialogWindow.xaml.cs`](../../Content.Client/UserInterface/Controls/DialogWindow.xaml.cs)
+  - the most characters a prompt has and still shares a row with its box
+  - a long prompt goes above its box, as beside it the label takes most of the row
 - [`Content.Client/UserInterface/Controls/ListContainer.cs`](../../Content.Client/UserInterface/Controls/ListContainer.cs): rejoin the group, engine v291 drops it when a button leaves the tree
 - [`Content.Client/UserInterface/Systems/Actions/ActionUIController.cs`](../../Content.Client/UserInterface/Systems/Actions/ActionUIController.cs): a click that isn't a drag uses the action, as on the hotbar
 - [`Content.Client/UserInterface/Systems/Admin/AdminUIController.cs`](../../Content.Client/UserInterface/Systems/Admin/AdminUIController.cs): a HUD layout swap rebuilds the button visible

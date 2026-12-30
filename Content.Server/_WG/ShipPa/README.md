@@ -77,6 +77,7 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipHornTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipHornTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaArbitrationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaArbitrationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaAudienceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaAudienceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaCaptionPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaCaptionPlacementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFallbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFallbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaFeedbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaInternetSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipPa/ShipPaInternetSoundTest.cs)

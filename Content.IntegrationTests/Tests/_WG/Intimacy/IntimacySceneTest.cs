@@ -164,6 +164,19 @@ public abstract class IntimacySceneTest
     protected Task WaitFor(Func<bool> condition, string what) =>
         GenitalConsentTestHelpers.WaitFor(Pair, condition, what);
 
+    /// <summary>The same for what the real client shows, read on its own thread.</summary>
+    protected async Task ClientWaitFor(Func<bool> condition, string what)
+    {
+        var met = false;
+        for (var tick = 0; tick < 300 && !met; tick++)
+        {
+            await Pair.RunTicksSync(1);
+            await Pair.Client.WaitPost(() => met = condition());
+        }
+
+        Assert.That(met, Is.True, what);
+    }
+
     protected T Find<T>(string name) where T : Control => IntimacyTest.Find<T>(Ui, name);
 
     /// <summary>Handle a request from the partner on the server, without waiting for a result.</summary>

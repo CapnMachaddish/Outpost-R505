@@ -89,6 +89,7 @@ mark is `paw`, tinted by the window.
   - whether the hosted program has had a state of its own since it was set up
   - the hosted program has its state
   - setting the same program up again built a fresh fragment the screen never showed, so
+- [`Content.Client/CartridgeLoader/Cartridges/NewsReaderUiFragment.xaml.cs`](../../../Content.Client/CartridgeLoader/Cartridges/NewsReaderUiFragment.xaml.cs): the author is a name a player typed, so a bracket in it is text, not the start of a tag
 - [`Content.Client/PDA/PdaBoundUserInterface.cs`](../../../Content.Client/PDA/PdaBoundUserInterface.cs)
   - TGUI-style shell
   - program notification toggle

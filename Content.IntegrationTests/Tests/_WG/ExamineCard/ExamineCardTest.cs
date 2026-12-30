@@ -4,6 +4,7 @@ using Content.Client._WG.ExamineCard;
 using Content.Server._WG.ExamineCard;
 using Content.Shared._WG.ExamineCard;
 using Content.Shared.Access.Systems;
+using Content.Shared.Administration;
 using Content.Shared.Inventory;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -174,6 +175,46 @@ public sealed class ExamineCardTest
 
             rightNow.SetLine(mob, "  ");
             Assert.That(rightNow.LineFor(mob), Is.Null, "an empty line clears it");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 3164: the Right Now prompt is long, so its box goes below it and not in what is left of the row.</summary>
+    [Test]
+    public async Task RightNowPromptStandsAboveItsBoxTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        Client.UserInterface.Controls.DialogWindow window = default!;
+
+        await client.WaitPost(() =>
+        {
+            var prompt = Loc.GetString("wg-right-now-prompt", ("max", Server._WG.ExamineCard.WGRightNowSystem.MaxLength));
+            window = new Client.UserInterface.Controls.DialogWindow(Loc.GetString("wg-right-now-title"),
+                new List<QuickDialogEntry> { new("line", QuickDialogEntryType.ShortText, prompt) });
+        });
+
+        var laidOut = false;
+        for (var tick = 0; tick < 120 && !laidOut; tick++)
+        {
+            await pair.RunTicksSync(1);
+            await client.WaitPost(() => laidOut = Descendants(window).OfType<LineEdit>().Single() is { Size: { X: > 0f, Y: > 0f } } line
+                && line.Parent!.Children.OfType<Label>().Single().Size.Y > 0f);
+        }
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(laidOut, Is.True, "the window was laid out");
+            var box = Descendants(window).OfType<LineEdit>().Single();
+            var prompt = box.Parent!.Children.OfType<Label>().Single();
+            Assert.Multiple(() =>
+            {
+                Assert.That(box.GlobalPosition.Y, Is.GreaterThanOrEqualTo(prompt.GlobalPosition.Y + prompt.Size.Y - 0.5f),
+                    "the box shares the prompt's row");
+                Assert.That(box.Size.X, Is.GreaterThanOrEqualTo(prompt.DesiredSize.X - 0.5f), "the box is squeezed");
+            });
+            window.Close();
         });
 
         await pair.CleanReturnAsync();

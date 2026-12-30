@@ -23,7 +23,6 @@ public sealed partial class WGPlayerPanelClientSystem : EntitySystem
     private const string Warning = "!";
 
     private readonly HashSet<NetEntity> _bodies = new();
-    private readonly HashSet<NetEntity> _visited = new();
     private readonly List<NetUserId> _recent = new();
     private readonly HashSet<NetUserId> _pinned = new();
 
@@ -37,7 +36,6 @@ public sealed partial class WGPlayerPanelClientSystem : EntitySystem
     {
         base.Initialize();
         SubscribeNetworkEvent<WGPlayerPanelBodiesEvent>(OnBodies);
-        SubscribeNetworkEvent<WGPlayerPanelVisitedEvent>(OnVisited);
     }
 
     private void OnBodies(WGPlayerPanelBodiesEvent ev)
@@ -52,18 +50,6 @@ public sealed partial class WGPlayerPanelClientSystem : EntitySystem
     public bool IsPlayers(EntityUid uid)
     {
         return _bodies.Contains(GetNetEntity(uid));
-    }
-
-    private void OnVisited(WGPlayerPanelVisitedEvent ev)
-    {
-        _visited.Clear();
-        _visited.UnionWith(ev.Bodies);
-    }
-
-    /// <summary>Whether somebody else is in this body, which has a mind of its own.</summary>
-    public bool IsVisited(EntityUid uid)
-    {
-        return _visited.Contains(GetNetEntity(uid));
     }
 
     /// <summary>Opens the panel on whoever has, or last had, this body.</summary>

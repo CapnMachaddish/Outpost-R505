@@ -157,6 +157,49 @@ public sealed class MarkingGlowTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Wagging swaps a tail for its animated copy, which glows as the still one was set to.</summary>
+    [Test]
+    public async Task WaggingTailKeepsItsGlowTest()
+    {
+        const string still = "VulpTailTip";
+        const string wagging = "VulpTailTipAnimated";
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var vulp = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin");
+        var wagger = vulp.WithCharacterAppearance(vulp.Appearance
+            .WithMarkings(new List<Marking> { new(wagging, new List<Color> { Color.Red, Color.Blue }) }));
+
+        await pair.Server.WaitPost(() => pair.Server.CfgMan.SetCVar(MarkingGlowCVars.Enabled, true));
+        await pair.RunTicksSync(5);
+
+        await client.WaitAssertion(() =>
+        {
+            var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>("Vulpkanin");
+            var doll = client.EntMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
+            var humanoids = client.EntMan.System<HumanoidAppearanceSystem>();
+            var sprites = client.EntMan.System<SpriteSystem>();
+            Entity<SpriteComponent> sprite = (doll, client.EntMan.GetComponent<SpriteComponent>(doll));
+
+            // One colour lit on the still tail, the tip.
+            humanoids.LoadProfile(doll, wagger.WithMarkingGlow(MarkingGlowRules.ColorEntry(still, 1), true));
+            Assert.That((Shader("vulp_wag_FRONT"), Shader("vulp_wag-tip_FRONT")), Is.EqualTo(((string) null, "unshaded")));
+            Assert.That(Shader("vulp_wag-tip_BEHIND"), Is.EqualTo("unshaded"), "the half behind the body shares the colour");
+
+            // The whole tail lit.
+            humanoids.LoadProfile(doll, wagger.WithMarkingGlow(still, true));
+            Assert.That((Shader("vulp_wag_FRONT"), Shader("vulp_wag-tip_FRONT")), Is.EqualTo(("unshaded", "unshaded")));
+            client.EntMan.DeleteEntity(doll);
+
+            string Shader(string state)
+            {
+                Assert.That(sprites.LayerMapTryGet(sprite.AsNullable(), $"{wagging}-{state}", out var index, false), Is.True, state);
+                return ((SpriteComponent.Layer) sprite.Comp[index]).ShaderPrototype?.Id;
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task GlowDrawsUnshadedTest()
     {

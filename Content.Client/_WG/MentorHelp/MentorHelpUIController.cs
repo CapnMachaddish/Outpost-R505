@@ -38,7 +38,9 @@ public sealed partial class MentorHelpUIController : UIController,
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
-    private static readonly SoundSpecifier AlertSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
+    /// <summary>The ping is a loud file and plays with no distance or slider to soften it, so it is turned well down.</summary>
+    private static readonly SoundSpecifier AlertSound =
+        new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg", AudioParams.Default.WithVolume(-12f));
 
     [UISystemDependency] private AudioSystem? _audio = default!;
 

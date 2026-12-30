@@ -55,7 +55,6 @@ public sealed partial class WGPlayerPanelSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
-        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeNetworkEvent<WGPlayerPanelOpenEvent>(OnOpenRequest);
         _admin.OnPermsChanged += OnPermsChanged;
@@ -452,7 +451,6 @@ public sealed partial class WGPlayerPanelSystem : EntitySystem
     {
         _accounts.Clear();
         _bodies.Clear();
-        _visited.Clear();
         foreach (var admin in _admin.ActiveAdmins)
         {
             SendBodies(admin);

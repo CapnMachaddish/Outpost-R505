@@ -27,9 +27,8 @@ namespace Content.Client.Administration.Systems
         {
             // Currently this is only the ViewVariables verb, but more admin-UI related verbs can be added here.
 
-            // WOLFGATE(PlayerPanel) START: a player's body or ghost offers the Player Panel in the first place, which has Inspect in its header
-            var wgPlayer = _admin.HasAdminFlag(args.User, AdminFlags.Admin) && _wgPlayerPanel.IsPlayers(args.Target);
-            if (wgPlayer)
+            // WOLFGATE(PlayerPanel) START: a player's body or ghost offers the Player Panel ahead of Inspect
+            if (_admin.HasAdminFlag(args.User, AdminFlags.Admin) && _wgPlayerPanel.IsPlayers(args.Target))
             {
                 args.Verbs.Add(new VvVerb()
                 {
@@ -37,16 +36,13 @@ namespace Content.Client.Administration.Systems
                     Icon = new SpriteSpecifier.Texture(new ("/Textures/Interface/character.svg.192dpi.png")),
                     Act = () => _wgPlayerPanel.Open(args.Target),
                     ClientExclusive = true,
+                    Priority = 1,
                 });
             }
-            // Inspect opens the player's own body, so a ghost, a body they left or one they only visit keeps View Variables beside the panel.
-            var wgInspects = wgPlayer && !HasComp<Content.Shared.Ghost.GhostComponent>(args.Target)
-                && TryComp<MindContainerComponent>(args.Target, out var wgMind) && wgMind.HasMind
-                && !_wgPlayerPanel.IsVisited(args.Target);
             // WOLFGATE END
 
             // View variables verbs
-            if (!wgInspects && _clientConGroupController.CanViewVar()) // WOLFGATE(PlayerPanel)
+            if (_clientConGroupController.CanViewVar())
             {
                 var verb = new VvVerb()
                 {

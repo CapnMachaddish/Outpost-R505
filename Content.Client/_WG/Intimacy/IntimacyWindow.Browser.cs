@@ -409,6 +409,21 @@ internal sealed partial class IntimacyWindow
             _body.AddChild(allowed);
         }
 
+        var tune = new CheckBox
+        {
+            Name = "PartnerTune",
+            Text = Loc.GetString("wg-intimacy-partner-tune"),
+            ToolTip = Loc.GetString("wg-intimacy-partner-tune-desc"),
+            Pressed = _config.GetCVar(InteractionPreferences.PartnerTune),
+            MinHeight = 34,
+        };
+        tune.OnToggled += args =>
+        {
+            _config.SetCVar(InteractionPreferences.PartnerTune, args.Pressed);
+            _config.SaveToFile();
+        };
+        _body.AddChild(tune);
+
         if (view.RoundBlocks.Length == 0)
             return;
 

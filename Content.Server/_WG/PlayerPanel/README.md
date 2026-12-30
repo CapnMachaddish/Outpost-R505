@@ -3,7 +3,7 @@
 Staff's window for one player at a time. The player list is on the left, with search, filters, pinned and recent players.
 The header shows the player as they look now, wherever they are. The tabs under it are Overview, This Round, Record and
 Tools, and other modules add theirs. The Quick Actions stand at the right edge on every tab. It opens with `playerpanel [player] [tab]`, from the ticket panel,
-and from the first entry of the right-click menu on a player's body or ghost, in the place of View Variables. It works for
+and from the first entry of the right-click menu on a player's body or ghost, above Inspect. It works for
 players who disconnected and for bodies whose player has left: the account of the mind decides whose panel it is.
 
 Entry points: `WGPlayerPanelSystem` (`Open`, `TryOpen`, `Run`, `Refresh`, `Subject`) is the frame, `WGPlayerPanelSection` and
@@ -267,7 +267,7 @@ setting on the staff member's own machine.
 
 ## Non-modular edits
 
-- [`Content.Client/Administration/Systems/AdminVerbSystem.cs`](../../../Content.Client/Administration/Systems/AdminVerbSystem.cs): a player's body or ghost offers the Player Panel in the first place, which has Inspect in its header
+- [`Content.Client/Administration/Systems/AdminVerbSystem.cs`](../../../Content.Client/Administration/Systems/AdminVerbSystem.cs): a player's body or ghost offers the Player Panel ahead of Inspect
 - [`Content.Server/Administration/Commands/PlayerPanelCommand.cs`](../../Administration/Commands/PlayerPanelCommand.cs)
   - the module's panel in place of the old one
   - without a player it opens on the search

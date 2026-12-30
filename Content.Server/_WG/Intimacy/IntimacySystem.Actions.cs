@@ -118,13 +118,14 @@ public sealed partial class IntimacySystem
     }
 
     /// <summary>Apply a live change without banking partial ticks or extending the action.</summary>
-    private void Tune(Session s, IntimacyRequest ev)
+    private void Tune(Session s, Participant who, IntimacyRequest ev)
     {
         var now = _time.CurTime;
         if (now < s.NextTune || !Enum.IsDefined(ev.Pace) || !Enum.IsDefined(ev.Intensity)
             || ev.Pace == s.Pace && ev.Intensity == s.Intensity)
             return;
 
+        s.TunedBy = who;
         s.NextTune = now + TimeSpan.FromSeconds(1);
         s.Pace = ev.Pace;
         s.Intensity = ev.Intensity;
@@ -142,6 +143,7 @@ public sealed partial class IntimacySystem
             return;
 
         s.MannerAt = null;
+        TellWhoTuned(s);
         var key = s.Action.MannerKey(s.Pace, s.Intensity);
         if (s.Manner == key)
             return;
@@ -150,6 +152,19 @@ public sealed partial class IntimacySystem
         s.Revision = ++_revision;
         Publish(s, s.Initiator, key, key);
         ShareLine(s, s.Initiator, key);
+    }
+
+    /// <summary>
+    /// Tells the two of them, and nobody nearby, who set the rhythm. The manner line is worded from the one leading, so
+    /// it alone reads as theirs.
+    /// </summary>
+    private void TellWhoTuned(Session s)
+    {
+        if (s.Solo || s.TunedBy is not { } who)
+            return;
+
+        s.Revision = ++_revision;
+        Publish(s, who, IntimacyView.TunedNotice, IntimacyView.TunedNotice);
     }
 
     private void DescribeControls(Session s, Participant who, IntimacyView view)
@@ -164,7 +179,9 @@ public sealed partial class IntimacySystem
             return;
 
         view.IntervalMs = (int) s.Period.TotalMilliseconds;
-        view.CanTune = s.Action is { Tunable: true } && _time.CurTime >= s.NextTune;
+        var tunable = s.Action is { Tunable: true };
+        view.TuneLocked = tunable && !MayTune(s, who);
+        view.CanTune = tunable && !view.TuneLocked && _time.CurTime >= s.NextTune;
         view.CanSwitchKnot = CanSwitchKnot(s, who);
         view.SkipKnot = who.SkipKnot;
     }

@@ -69,6 +69,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Lathe/FabricationSiloTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/FabricationSiloTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Lathe/LatheMenuTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/LatheMenuTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lathe/LathePartMatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/LathePartMatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lathe/MachinePlaceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/MachinePlaceTest.cs)
 

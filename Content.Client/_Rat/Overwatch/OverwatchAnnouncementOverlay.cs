@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text;
 using Content.Client.Resources;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -11,7 +10,7 @@ namespace Content.Client._Rat.Overwatch;
 /// <summary>
 /// Оверлей для отображения объявлений Overwatch.
 /// </summary>
-public sealed class OverwatchAnnouncementOverlay : Overlay
+public sealed partial class OverwatchAnnouncementOverlay : Overlay // WOLFGATE(Announcements): the layout is in _WG
 {
     private const string FontPath = "/Fonts/Helvetica/Helvetica-Bold.ttf";
     private const int TitleFontSize = 20;
@@ -109,18 +108,10 @@ public sealed class OverwatchAnnouncementOverlay : Overlay
         if (string.IsNullOrEmpty(Text))
             return;
 
-        var viewport = new Vector2(args.ViewportBounds.Width, args.ViewportBounds.Height);
-
-        if (Position == Vector2.Zero)
-            Position = CalcPosition(_messageFont, Text, viewport, 180);
-
-        args.ScreenHandle.DrawString(_messageFont, Position, Text[..Index], TextColor);
-
-        if (TitlePosition == Vector2.Zero)
-        {
-            var titleSize = CalcTextSize(_titleFont, Title);
-            TitlePosition = new Vector2(Position.X, Position.Y - titleSize.Y - 10);
-        }
+        // WOLFGATE(Announcements) START: wrapped to the game view and centred in it, measured by what is really drawn
+        LayOut(args);
+        DrawMessage(args);
+        // WOLFGATE END
 
         DrawTitle(args);
 
@@ -178,35 +169,5 @@ public sealed class OverwatchAnnouncementOverlay : Overlay
         if (_nextUpdTitle == TimeSpan.Zero)
             _nextUpdTitle = _timing.CurTime;
         _nextUpdTitle += TitleCharInterval;
-    }
-
-    /// <summary>
-    /// Вычисляет позицию центрирования текста с учётом размера вьюпорта.
-    /// </summary>
-    private Vector2 CalcPosition(Font font, string str, Vector2 viewport, int yOffset)
-    {
-        var strSize = CalcTextSize(font, str);
-
-        return new Vector2((viewport.X - strSize.X) / 2, strSize.Y + yOffset);
-    }
-
-    /// <summary>
-    /// Вычисляет размер текста в пикселях.
-    /// </summary>
-    private Vector2 CalcTextSize(Font font, string? str)
-    {
-        Vector2 strSize = new();
-        if (string.IsNullOrEmpty(str))
-            return strSize;
-
-        foreach (Rune r in str)
-        {
-            if (font.TryGetCharMetrics(r, 1, out var metrics))
-            {
-                strSize.X += metrics.Width;
-                strSize.Y = Math.Max(strSize.Y, metrics.Height);
-            }
-        }
-        return strSize;
     }
 }

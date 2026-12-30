@@ -52,6 +52,14 @@ internal sealed partial class IntimacyWindow
     {
         if (view.Notice is not { } key)
             return null;
+        if (key == IntimacyView.TunedNotice)
+        {
+            return Loc.GetString(view.NoticeFromPartner ? "wg-intimacy-tuned-by" : "wg-intimacy-tuned-self",
+                ("name", view.Partner),
+                ("pace", Loc.GetString($"wg-intimacy-pace-{view.Pace}")),
+                ("strength", Loc.GetString($"wg-intimacy-intensity-{view.Intensity}")));
+        }
+
         if (key.StartsWith("wg-intimacy-pose-", StringComparison.Ordinal))
             return Describe(view, key, !view.StartedHold);
         if (key.StartsWith("wg-intimacy-manner-", StringComparison.Ordinal))
@@ -125,7 +133,9 @@ internal sealed partial class IntimacyWindow
         var narrative = Narrative(view);
         if (narrative != null && _view?.Revision != view.Revision)
         {
-            var sharing = !view.Discreet && view.MineShareNearby && (view.Solo || view.PartnerShareNearby);
+            // Who changed the rhythm is never passed on to those nearby.
+            var sharing = view.Notice != IntimacyView.TunedNotice && !view.Discreet && view.MineShareNearby
+                && (view.Solo || view.PartnerShareNearby);
             // Stop resets the session's intensity before the release reaches the participants.
             var intensity = view.Notice == "wg-intimacy-stopped" && _view != null ? _view.Intensity : view.Intensity;
             ChatLine(UserInterfaceManager, narrative, sharing ? "wg-intimacy-share-active" : "wg-intimacy-chat-private",

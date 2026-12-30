@@ -221,6 +221,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/hampter.rsi
         offset: "0, 0.04"
   # WOLFGATE END
 
@@ -268,6 +269,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/nukie.rsi
         offset: "0, 0.03"
   # WOLFGATE END
 
@@ -291,6 +293,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/rouny.rsi
         offset: "0, 0.03"
   # WOLFGATE END
 
@@ -646,6 +649,7 @@
       clothingVisuals:
         head:
         - state: equipped-HELMET
+          sprite: Objects/Fun/Plushies/diona.rsi
           offset: "0, 0.09"
     # WOLFGATE END
 
@@ -1053,6 +1057,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/vox.rsi
         offset: "0, 0.09"
   # WOLFGATE END
 
@@ -1075,6 +1080,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/atmosian.rsi
         offset: "0, 0.04"
   # WOLFGATE END
 
@@ -1121,6 +1127,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/Plushies/xeno.rsi
         offset: "0, 0.03"
   # WOLFGATE END
 - type: entity
@@ -1260,6 +1267,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/AI.rsi
         offset: "0, 0.06"
   # WOLFGATE END
 
@@ -1305,6 +1313,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/toy_nuke.rsi
         offset: "0, 0.12"
   # WOLFGATE END
 
@@ -1350,6 +1359,7 @@
     clothingVisuals:
       head:
       - state: equipped-HELMET
+        sprite: Objects/Fun/toy_ian.rsi
         offset: "0, 0.06"
   # WOLFGATE END
 

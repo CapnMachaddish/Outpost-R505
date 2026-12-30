@@ -43,8 +43,10 @@ public sealed class MentorHelpSoundTest
         await MentorHelpTicketTest.WaitFor(pair, () => mentors.IsOnDuty(me.UserId), "The client never went on duty.");
         await pair.RunTicksSync(10);
 
+        var volume = 0f;
         await client.WaitPost(() => client.CfgMan.SetCVar(MentorHelpCVars.Sound, true));
         Assert.That(await SoundsOnQuestion(), Is.EqualTo(1), "A new question should play the alert sound once.");
+        Assert.That(volume, Is.LessThanOrEqualTo(-10f), "The ping is a loud file and has to play turned down.");
 
         await client.WaitPost(() => client.CfgMan.SetCVar(MentorHelpCVars.Sound, false));
         Assert.That(await SoundsOnQuestion(), Is.Zero, "The sound option is off.");
@@ -74,7 +76,15 @@ public sealed class MentorHelpSoundTest
             await pair.RunTicksSync(5);
 
             var count = 0;
-            await client.WaitPost(() => count = Alerts(pair).Length);
+            await client.WaitPost(() =>
+            {
+                var alerts = Alerts(pair);
+                count = alerts.Length;
+                foreach (var (_, audio) in alerts)
+                {
+                    volume = audio.Params.Volume;
+                }
+            });
             await server.WaitPost(() => help.End(asker));
             await pair.RunTicksSync(5);
             return count;

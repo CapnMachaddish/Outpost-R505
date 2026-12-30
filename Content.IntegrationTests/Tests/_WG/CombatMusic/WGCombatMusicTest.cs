@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.CombatMusic;
 using Content.Shared.Preferences;
 using Robust.Shared.ContentPack;
@@ -41,6 +42,13 @@ public sealed class WGCombatMusicTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2940: without a setting of the player's own, the music stops 10 s after combat mode goes off.</summary>
+    [Test]
+    public void MusicStopsTenSecondsAfterCombatModeByDefault()
+    {
+        Assert.That(MonoCVars.CombatMusicWindDownTime.DefaultValue, Is.EqualTo(10));
     }
 
     [Test]

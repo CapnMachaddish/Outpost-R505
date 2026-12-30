@@ -3,9 +3,13 @@ using Content.Shared._WG.RoundSetup;
 using Content.Server.Access.Components;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
+using Content.Shared.StatusIcon;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.PdvArtificer;
 
@@ -40,6 +44,27 @@ public sealed class WGPdvArtificerTest
             var card = entities.Spawn("WGPdvArtificerIDCard", new MapCoordinates(0, 0, mapId));
             Assert.That(entities.GetComponent<PresetIdCardComponent>(card).JobName?.Id, Is.EqualTo(Job));
             entities.DeleteEntity(map);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The Artificer can be told from a Rakhshan by its HUD icon.</summary>
+    [Test]
+    public async Task ArtificerHasItsOwnJobIcon()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var client = pair.Client;
+
+        await client.WaitAssertion(() =>
+        {
+            var protos = client.ResolveDependency<IPrototypeManager>();
+            var icon = (SpriteSpecifier.Rsi) protos.Index<JobIconPrototype>("JobIconWGPdvArtificer").Icon;
+            Assert.That(icon, Is.Not.EqualTo(protos.Index<JobIconPrototype>("JobIconPirate").Icon));
+
+            var sheet = client.ResolveDependency<IResourceCache>()
+                .GetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / icon.RsiPath);
+            Assert.That(sheet.RSI.TryGetState(icon.RsiState, out _), Is.True);
         });
 
         await pair.CleanReturnAsync();

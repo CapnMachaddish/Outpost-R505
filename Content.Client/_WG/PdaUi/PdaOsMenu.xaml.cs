@@ -144,17 +144,18 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         {
             _pdaOwner = state.PdaOwnerInfo.ActualOwnerName;
 
+            // Players type these names, so each is escaped: a bracket in one is text, not the start of a tag.
             if (!string.IsNullOrWhiteSpace(state.PdaOwnerInfo.CompanyName))
             {
                 PdaOwnerLabel.SetValue(Loc.GetString("comp-pda-ui-owner-with-company",
-                    ("actualOwnerName", _pdaOwner),
-                    ("companyName", state.PdaOwnerInfo.CompanyName),
+                    ("actualOwnerName", FormattedMessage.EscapeText(_pdaOwner)),
+                    ("companyName", FormattedMessage.EscapeText(state.PdaOwnerInfo.CompanyName)),
                     ("companyColor", state.PdaOwnerInfo.CompanyColor.ToHex())));
             }
             else
             {
                 PdaOwnerLabel.SetValue(Loc.GetString("comp-pda-ui-owner",
-                    ("actualOwnerName", _pdaOwner)));
+                    ("actualOwnerName", FormattedMessage.EscapeText(_pdaOwner))));
             }
 
             PdaOwnerLabel.Visible = true;
@@ -169,8 +170,8 @@ public sealed partial class PdaOsMenu : PdaOsWindow
             _owner = state.PdaOwnerInfo.IdOwner ?? Loc.GetString("comp-pda-ui-unknown");
             _jobTitle = state.PdaOwnerInfo.JobTitle ?? Loc.GetString("comp-pda-ui-unassigned");
             IdInfoLabel.SetValue(Loc.GetString("pda-ui-row-assignment",
-                ("owner", _owner),
-                ("jobTitle", _jobTitle)));
+                ("owner", FormattedMessage.EscapeText(_owner)),
+                ("jobTitle", FormattedMessage.EscapeText(_jobTitle))));
             IdInfoLabel.Visible = true;
         }
         else
@@ -179,13 +180,13 @@ public sealed partial class PdaOsMenu : PdaOsWindow
         }
 
         _stationName = state.StationName ?? Loc.GetString("comp-pda-ui-unknown");
-        StationNameLabel.SetValue(Loc.GetString("comp-pda-ui-station", ("station", _stationName)));
+        StationNameLabel.SetValue(Loc.GetString("comp-pda-ui-station", ("station", FormattedMessage.EscapeText(_stationName))));
 
         _balance = BankSystemExtensions.ToSpesoString(state.Balance);
         BalanceLabel.SetValue(Loc.GetString("comp-pda-ui-balance", ("balance", _balance)));
 
         _shuttleDeed = state.OwnedShipName ?? string.Empty;
-        ShuttleDeedLabel.SetValue(Loc.GetString("comp-pda-ui-shuttle-deed", ("shipname", _shuttleDeed)));
+        ShuttleDeedLabel.SetValue(Loc.GetString("comp-pda-ui-shuttle-deed", ("shipname", FormattedMessage.EscapeText(_shuttleDeed))));
         ShuttleDeedLabel.Visible = !string.IsNullOrEmpty(state.OwnedShipName);
 
         var alertLevel = state.PdaOwnerInfo.StationAlertLevel;

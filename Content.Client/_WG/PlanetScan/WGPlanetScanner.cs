@@ -189,6 +189,7 @@ public sealed partial class WGPlanetScanner : Control
         _lines.Clear();
         _lines.Add(new Line(LineKind.Title, reading.Name.ToUpperInvariant(), Loc.GetString(!reading.Surface
             ? "wg-planet-scan-tag-body"
+            : reading.Quarantined ? "wg-planet-scan-tag-quarantined"
             : reading.Sanctioned ? "wg-planet-scan-tag" : "wg-planet-scan-tag-unsanctioned")));
         if (reading.Range is { } range)
             _lines.Add(new Line(LineKind.Pair, Loc.GetString("wg-planet-scan-range"), Distance(range)));
@@ -228,7 +229,8 @@ public sealed partial class WGPlanetScanner : Control
             _lines.Add(new Line(LineKind.Text, Loc.GetString("wg-planet-scan-no-hazards")));
         foreach (var hazard in reading.Hazards)
         {
-            _lines.Add(new Line(LineKind.Warning, Loc.GetString(hazard), Color: skin.Caution));
+            _lines.Add(new Line(LineKind.Warning, Loc.GetString(hazard),
+                Color: hazard == WGPlanetScanReader.QuarantineHazard ? skin.Danger : skin.Caution));
         }
 
         _lines.Add(new Line(LineKind.Divider, string.Empty));
@@ -355,7 +357,7 @@ public sealed partial class WGPlanetScanner : Control
                 case LineKind.Title:
                     WGMiningGauges.TextLeft(handle, _title, line.Left, new Vector2(x, y), inner * 0.6f, scale, skin.Accent.WithAlpha(alpha));
                     WGMiningGauges.TextRight(handle, _text, line.Right, edge, y + scale, inner * 0.38f, scale,
-                        (_reading.Sanctioned ? skin.Good : skin.Danger).WithAlpha(alpha));
+                        (_reading.Sanctioned && !_reading.Quarantined ? skin.Good : skin.Danger).WithAlpha(alpha));
                     handle.DrawLine(new Vector2(x, y + lineHeight - 3f * scale), new Vector2(edge, y + lineHeight - 3f * scale),
                         skin.EdgeSoft.WithAlpha(alpha));
                     break;

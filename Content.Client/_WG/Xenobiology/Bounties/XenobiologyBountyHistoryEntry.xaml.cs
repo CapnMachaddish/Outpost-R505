@@ -8,6 +8,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Xenobiology.Bounties;
 
@@ -28,7 +29,7 @@ public sealed partial class XenobiologyBountyHistoryEntry : BoxContainer
         TimestampLabel.SetMarkup(bounty.Timestamp.ToString(@"hh\:mm\:ss"));
         NoticeLabel.SetMarkup(bounty.Result == XenobiologyBountyResult.Completed
             ? Loc.GetString("xenobiology-bounty-history-completed")
-            : Loc.GetString("xenobiology-bounty-history-skipped", ("id", bounty.ActorName ?? string.Empty)));
+            : Loc.GetString("xenobiology-bounty-history-skipped", ("id", FormattedMessage.EscapeText(bounty.ActorName ?? string.Empty))));
 
         if (!_proto.TryIndex(bounty.Bounty, out var proto))
             return;

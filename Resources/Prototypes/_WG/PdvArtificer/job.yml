@@ -72,8 +72,8 @@
   parent: JobIcon
   id: JobIconWGPdvArtificer
   icon:
-    sprite: /Textures/_Mono/Interface/Misc/job_icons.rsi
-    state: PDVRakhshan
+    sprite: /Textures/_WG/PdvArtificer/job_icon.rsi
+    state: artificer
   jobName: job-name-wg-pdv-artificer
 
 - type: entity

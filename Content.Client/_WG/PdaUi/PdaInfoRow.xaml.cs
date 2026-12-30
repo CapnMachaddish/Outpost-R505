@@ -30,10 +30,11 @@ public sealed partial class PdaInfoRow : ContainerButton
     /// <summary>Text the caller should put on the clipboard when the row is pressed.</summary>
     public string CopyText { get; set; } = string.Empty;
 
-    /// <summary>Sets the value with rich text markup, as stored in the PDA state.</summary>
+    /// <summary>Sets the value with rich text markup, as stored in the PDA state. A broken tag shows as text.</summary>
     public void SetValue(string markup)
     {
-        ValueLabel.SetMarkup(markup);
+        // Must not throw: a throw while the PDA takes its state makes the client load the whole game again.
+        ValueLabel.SetMarkupPermissive(markup);
     }
 
     protected override void DrawModeChanged()

@@ -1,12 +1,19 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using System.Threading.Tasks;
 using Content.Client._WG.PdaUi;
+using Content.Client._WG.Xenobiology.Bounties;
+using Content.Client.Cargo.UI;
+using Content.Client.CartridgeLoader.Cartridges;
 using Content.Shared._WG.PdaUi;
+using Content.Shared._WG.Xenobiology.Bounties;
+using Content.Shared.Cargo;
 using Content.Shared.CartridgeLoader;
+using Content.Shared.MassMedia.Systems;
 using Content.Shared.PDA;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -146,6 +153,93 @@ public sealed class PdaUiMenuTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Report 3120: a ship with a square bracket in its name threw while the PDA took its state, which made the client
+    /// load the whole game again. Names players type show as typed.
+    /// </summary>
+    [Test]
+    public async Task BracketsInNamesShowAsTypedTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        const string ship = "A Star Named Kyphrus [Kmy.] PDV-264";
+        const string person = "Jericho [Kmy.]";
+
+        await client.WaitAssertion(() =>
+        {
+            var menu = new PdaOsMenu();
+            menu.UpdateState(new PdaUpdateState(
+                new List<NetEntity>(),
+                activeUI: null,
+                flashlightEnabled: false,
+                hasPen: false,
+                hasPai: false,
+                pdaOwnerInfo: new PdaIdInfoText
+                {
+                    ActualOwnerName = "[Owner.]",
+                    IdOwner = "[Holder.]",
+                    JobTitle = "[Job.]",
+                    CompanyName = "[Company.]",
+                    CompanyColor = Color.White,
+                    StationAlertLevel = "green",
+                    StationAlertColor = Color.Green,
+                    WarLevel = "COLD",
+                },
+                balance: 0,
+                ownedShipName: ship,
+                stationName: ship,
+                address: "1234",
+                notificationsEnabled: false,
+                hasDisk: false));
+
+            var rows = RichTexts(menu).ToList();
+            Assert.That(rows.Count(row => row.Contains(ship)), Is.EqualTo(2), "the station and the registered ship");
+            foreach (var name in new[] { "[Owner.]", "[Holder.]", "[Job.]", "[Company.]" })
+            {
+                Assert.That(rows.Any(row => row.Contains(name)), Is.True, name);
+            }
+
+            var news = new NewsReaderUiFragment();
+            news.UpdateState(new NewsArticle { Title = "Title", Content = "Text", Author = person }, 1, 1, false);
+            Assert.That(RichTexts(news).Any(row => row.Contains(person)), Is.True, "the article's author");
+
+            var history = new XenobiologyBountyHistoryEntry(new XenobiologyBountyHistoryData
+            {
+                Id = "XB001",
+                Bounty = "BountyExtractAnyThree",
+                Result = XenobiologyBountyResult.Skipped,
+                ActorName = person,
+            });
+            Assert.That(RichTexts(history).Any(row => row.Contains(person)), Is.True, "who skipped the bounty");
+
+            var cargo = new BountyHistoryEntry(new CargoBountyHistoryData
+            {
+                Id = "NT001",
+                Bounty = "CCBountyBun",
+                Result = CargoBountyHistoryData.BountyResult.Skipped,
+                ActorName = person,
+            });
+            Assert.That(RichTexts(cargo).Any(row => row.Contains(person)), Is.True, "who skipped the cargo bounty");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The words each rich text label under a control shows, without its tags.</summary>
+    private static IEnumerable<string> RichTexts(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            if (child is RichTextLabel label)
+                yield return string.Concat(label.Nodes.Where(node => node.Name == null).Select(node => node.Value.StringValue));
+
+            foreach (var text in RichTexts(child))
+            {
+                yield return text;
+            }
+        }
     }
 
     [Test]
