@@ -19257,3 +19257,44 @@ Entries:
   id: 110209
   time: '2026-12-30T14:10:00.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1567
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A ship or character name with a square bracket in it no longer breaks
+        the PDA or reloads your game.
+    - type: Fix
+      message: >-
+        The billiards window is no longer drawn upside down compared with your
+        mouse.
+    - type: Fix
+      message: Wearing a toy or plushie on your head no longer shows ERROR.
+    - type: Fix
+      message: Glowing tails keep their glow while wagging.
+    - type: Fix
+      message: >-
+        Markings set to go on top of clothing draw over hats in the character
+        preview, and on Harpies and IPCs.
+    - type: Fix
+      message: >-
+        Ship announcements are centred on the game view, and long Overwatch
+        announcements wrap.
+    - type: Tweak
+      message: The PDV Artificer has its own job icon.
+    - type: Tweak
+      message: The Mentor Help alert is much quieter.
+    - type: Fix
+      message: The Right Now box is no longer squeezed beside its instructions.
+    - type: Fix
+      message: Clicking beside a lathe's checkboxes no longer ticks them.
+    - type: Tweak
+      message: The planet scan marks Carcinoma as quarantined.
+    - type: Tweak
+      message: Combat music stops 10 seconds after you leave combat mode.
+    - type: Add
+      message: >-
+        You are told who changed the pace and strength, and can stop a partner
+        changing them on actions you start.
+  id: 110210
+  time: '2026-12-30T17:18:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1562
