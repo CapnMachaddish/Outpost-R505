@@ -600,10 +600,10 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml)
   - uses the renamed Tajr translator
   - uses the renamed Qara implant
+  - Encoded Audio for organics
 - [`Resources/Prototypes/_EinsteinEngines/Research/civilianservices.yml`](../../../Resources/Prototypes/_EinsteinEngines/Research/civilianservices.yml)
   - updates the commented translator prototype id
   - updates the commented translator implanter id
-- [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml): Encoded Audio for organics
 - [`Resources/Prototypes/_EinsteinEngines/Species/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Species/ipc.yml)
   - snout markings had no layer to draw on
   - eye markings had no layer to draw on
@@ -628,8 +628,9 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml): ported from HardLight
-- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
-- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): the shared list has it, and this one replaces that list
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml)
+  - replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
+  - the shared list has it, and this one replaces that list
 - [`Resources/Prototypes/_Goobstation/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Species/tajaran.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots
@@ -719,13 +720,13 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - tails are optional so players can go without one
   - was 6, more marking slots
   - was 4, more marking slots
-- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml)
-  - uses the renamed Tajr translator
-  - uses the renamed Qara implant
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Eyes/glasses.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Eyes/glasses.yml): helps light sensitivity
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/asakim.yml): the value without base is overwritten at spawn
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml): a lit flare's server light counts toward shadekin light exposure
-- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml): Encoded Audio for organics
+- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml)
+  - uses the renamed Tajr translator
+  - uses the renamed Qara implant
+  - Encoded Audio for organics
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml): Avali auto-injector (amoxla and tranexamic acid)
 - [`Resources/Prototypes/_Mono/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Species/asakim.yml)
   - tails are optional so players can go without one
@@ -840,9 +841,6 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml): ported from HardLight
-- [`Resources/Prototypes/Entities/Objects/Fun/pai.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/pai.yml)
-  - uses the active Siik'qara language id
-  - gives PAIs Siik'tajr as well
 - [`Resources/Prototypes/Entities/Mobs/Species/arachnid.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/arachnid.yml): webs don't slow a spider
 - [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): the value without base is overwritten at spawn
 - [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml)
@@ -850,6 +848,9 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - Purr
   - the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
 - [`Resources/Prototypes/Entities/Mobs/Species/slime.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/slime.yml): the shared list has it, and this one replaces that list
+- [`Resources/Prototypes/Entities/Objects/Fun/pai.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/pai.yml)
+  - uses the active Siik'qara language id
+  - gives PAIs Siik'tajr as well
 - [`Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml`](../../../Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml)
   - ported from HardLight
   - Wolfgate species in the list
@@ -942,12 +943,6 @@ sunglasses that have neither. Clear glasses and plain HUDs don't count. `Eyewear
   - what each body temperature does
   - where the boost starts
   - a campfire is too cool for the boost
-- [`Resources/ServerInfo/Guidebook/Mobs/Tajaran.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/Tajaran.xml)
-  - pluralize the Tajaran guidebook heading
-  - clarify ADS scans and closed-storage counterplay
-  - add the Tajaran empire and house lore
-  - add the Tajaran lore overview
-  - add Tajaran Mandate and house lore
 - [`Resources/Textures/_Bubber/`](../../../Resources/Textures/_Bubber/): Bubberstation species and marking sprites, ported in
 - [`Resources/Textures/_CD/Mobs/`](../../../Resources/Textures/_CD/Mobs/): Cosmatic Drift mob sprites, ported in
 - [`Resources/Textures/_DV/Mobs/Customization/kitsune/`](../../../Resources/Textures/_DV/Mobs/Customization/kitsune/): Kitsune marking sprites, ported in
