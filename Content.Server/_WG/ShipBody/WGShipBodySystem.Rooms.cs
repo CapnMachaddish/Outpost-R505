@@ -7,6 +7,7 @@ using Content.Shared._WG.ShipBody;
 using Content.Shared.Atmos;
 using Content.Shared.Doors.Components;
 using Content.Shared.Light.Components;
+using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -35,6 +36,9 @@ public sealed partial class WGShipBodySystem
     private static readonly TimeSpan DarkShipLook = TimeSpan.FromSeconds(5);
 
     private static readonly Vector2i[] Sides = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+
+    private static readonly ProtoId<TagPrototype> WallTag = "Wall";
+    private static readonly ProtoId<TagPrototype> SlantedTag = "Diagonal";
 
     /// <summary>What was found from one tile outward, up to the walls.</summary>
     private sealed class Reading
@@ -121,12 +125,12 @@ public sealed partial class WGShipBodySystem
         return (wall && !shut, shut);
     }
 
-    /// <summary>Whether something closes the whole of its tile. A thin pane doesn't.</summary>
+    /// <summary>Whether something is the wall of its tile: it closes all of it, or is a slanted wall. A thin pane isn't.</summary>
     private bool IsWall(EntityUid uid)
     {
         return TryComp<AirtightComponent>(uid, out var airtight)
                && airtight.AirBlocked
-               && airtight.AirBlockedDirection == AtmosDirection.All;
+               && (airtight.AirBlockedDirection == AtmosDirection.All || _tags.HasAllTags(uid, WallTag, SlantedTag));
     }
 
     /// <summary>

@@ -1,3 +1,7 @@
+# Fuel-grade rods. They stack, but the loose hands take them as they take other fuel.
+- type: Tag
+  id: WGFuelRod
+
 # Four hands that pick things up and put them down. Every cyborg type with a tool module starts with it.
 - type: entity
   id: WGBorgModuleGripper
@@ -43,6 +47,7 @@
         tags:
         - WGDrydockRepairVoucher
         - VehicleKey
+        - WGFuelRod
     - id: JerryCan
       wgLabel: wg-borg-hand-loose
       whitelist:
@@ -73,6 +78,7 @@
         tags:
         - WGDrydockRepairVoucher
         - VehicleKey
+        - WGFuelRod
     - id: SheetSteel1
       wgLabel: wg-borg-hand-stacks
       whitelist:

@@ -8,6 +8,7 @@ using Content.Server._WG.AiCores;
 using Content.Server._WG.Companies;
 using Content.Server._WG.CoreUpload;
 using Content.Server._WG.Cyborgs;
+using Content.Server._WG.Feedback;
 using Content.Server._WG.Shipyard;
 using Content.Server.Chat.Managers;
 using Content.Server.EUI;
@@ -47,6 +48,7 @@ public sealed partial class WGAiSellUpSystem : EntitySystem
 {
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private EuiManager _eui = default!;
+    [Dependency] private FeedbackSystem _feedback = default!;
     [Dependency] private GhostSystem _ghost = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -348,6 +350,9 @@ public sealed partial class WGAiSellUpSystem : EntitySystem
 
         RaiseLocalEvent(ai, new CryosleepBeforeMindRemovedEvent(console, mind.UserId));
         _ghost.OnGhostAttempt(mindId, false, forced: true, mind: mind);
+        // Their shift ends here as it does in a cryo pod, so they are asked the same.
+        if (mind.UserId is { } user)
+            _feedback.OfferSurvey(user);
         return mind.CurrentEntity is { } ghost && HasComp<GhostComponent>(ghost) ? ghost : null;
     }
 

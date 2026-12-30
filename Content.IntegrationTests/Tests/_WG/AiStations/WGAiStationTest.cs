@@ -1,23 +1,35 @@
 #nullable enable
 using System;
+using System.Linq;
 using System.Numerics;
 using Content.Server._WG.AiStations;
 using Content.Server._WG.TradeGoods.Components;
 using Content.Server.Administration.Managers;
+using Content.Server.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.AiStations;
+using Content.Shared.ActionBlocker;
 using Content.Shared.APC;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Events;
 using Content.Shared.CCVar;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Power.Components;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
+using Content.Shared.UserInterface;
+using Content.Shared.VendingMachines;
+using Content.Shared.Verbs;
 using Content.Shared.Wires;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
@@ -233,6 +245,134 @@ public sealed class WGAiStationTest
                 server.PlayerMan.SetAttachedEntity(player, null);
             }
 
+            server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, CCVars.ConsoleLoginLocal.DefaultValue);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A visiting AI's cyborg mends a damaged machine with its applicator, and works it no other way.</summary>
+    [Test]
+    public async Task AForeignAisCyborgMendsButDoesNotRunAStationsMachinesTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var admins = server.ResolveDependency<IAdminManager>();
+        // Local logins are admins otherwise, and a station refuses no admin.
+        await server.WaitPost(() => server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, false));
+        var players = await server.AddDummySessions(1);
+        var station = map.Grid.Owner;
+        var shell = EntityUid.Invalid;
+        var smes = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            var maps = entMan.System<SharedMapSystem>();
+            for (var x = 0; x < 8; x++)
+            {
+                maps.SetTile(station, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
+            }
+
+            entMan.EnsureComponent<WGTradeStationComponent>(station).Id = "SomewhereNew";
+            entMan.EnsureComponent<CompanyComponent>(station).CompanyName = "TSF";
+        });
+
+        // The station is marked before the AI comes aboard, so it doesn't count as mapped there.
+        for (var tick = 0; tick < pair.SecondsToTicks(10f) && !entMan.HasComponent<WGAiStationLockComponent>(station); tick++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGAiStationLockComponent>(station), Is.True, "The station was never marked.");
+            Assert.That(players, Has.None.Matches<ICommonSession>(player => admins.IsAdmin(player)), "A test player is an admin.");
+
+            var blocker = entMan.System<ActionBlockerSystem>();
+            var borgs = entMan.System<BorgSystem>();
+            var containers = entMan.System<SharedContainerSystem>();
+            var damageables = entMan.System<DamageableSystem>();
+            var hands = entMan.System<SharedHandsSystem>();
+            var interaction = entMan.System<SharedInteractionSystem>();
+            var ui = entMan.System<SharedUserInterfaceSystem>();
+            var verbs = entMan.System<SharedVerbSystem>();
+            var blunt = new DamageSpecifier(server.ProtoMan.Index<DamageTypePrototype>("Blunt"), 10);
+            EntityCoordinates At(float x) => new(station, new Vector2(x, 0.5f));
+
+            var ai = SpawnAi(entMan, At(0.5f));
+            server.PlayerMan.SetAttachedEntity(players[0], ai);
+            var vendor = entMan.SpawnAttachedTo("VendingMachineCola", At(1.5f));
+            shell = entMan.SpawnAttachedTo("BorgChassisEngineer", At(2.5f));
+            smes = entMan.SpawnAttachedTo("SMESBasic", At(3.5f));
+            // The grid has no power, and power isn't what is tested.
+            entMan.RemoveComponent<ActivatableUIRequiresPowerComponent>(vendor);
+
+            var cell = entMan.SpawnAttachedTo("PowerCellHigh", At(2.5f));
+            Assert.That(containers.Insert(cell, containers.GetContainer(shell, "cell_slot"), force: true), "The cyborg took no cell.");
+            var module = entMan.GetComponent<BorgChassisComponent>(shell).ModuleContainer.ContainedEntities
+                .Single(m => entMan.GetComponent<MetaDataComponent>(m).EntityPrototype?.ID == "BorgModuleTool");
+            borgs.InstallAllModules(shell);
+            borgs.UnselectModule(shell);
+            borgs.SelectModule(shell, module);
+
+            void Hold(string proto)
+            {
+                var tool = hands.EnumerateHeld(shell)
+                    .Single(held => entMan.GetComponent<MetaDataComponent>(held).EntityPrototype?.ID == proto);
+                Assert.That(hands.IsHolding(shell, tool, out var hand), $"The cyborg has no {proto}.");
+                Assert.That(hands.TrySetActiveHand(shell, hand!.Name), $"The cyborg can't take its {proto}.");
+            }
+
+            var open = Loc.GetString(entMan.GetComponent<ActivatableUIComponent>(vendor).VerbText);
+            bool Listed() => verbs.GetLocalVerbs(vendor, shell, typeof(ActivationVerb)).Any(verb => verb.Text == open);
+
+            // True if the activation reached the machine. The window is shut again for the next try.
+            bool Activates()
+            {
+                var reached = interaction.InteractionActivate(shell, vendor, checkUseDelay: false);
+                ui.CloseUi(vendor, VendingMachineUiKey.Key, shell);
+                return reached;
+            }
+
+            // Its own to work, the machine has a verb and opens, so a refusal below is the station's.
+            Hold("NaniteApplicator");
+            damageables.TryChangeDamage(vendor, blunt, ignoreResistances: true);
+            Assert.That(Listed(), Is.True, "The vendor has no verb to refuse.");
+            Assert.That(Activates(), Is.True, "The vendor doesn't open for anyone.");
+
+            var remote = entMan.EnsureComponent<AiRemoteControllerComponent>(shell);
+            remote.AiHolder = ai;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(blocker.CanInteract(shell, smes), Is.False, "A foreign AI's cyborg reached a whole SMES.");
+                Assert.That(blocker.CanInteract(shell, vendor), Is.True, "A foreign AI's cyborg can't reach a machine to mend it.");
+                Assert.That(Listed(), Is.False, "The applicator opened a damaged machine to its verbs.");
+                Assert.That(Activates(), Is.False, "The applicator let a damaged machine be activated.");
+            });
+
+            damageables.TryChangeDamage(smes, blunt, ignoreResistances: true);
+            Hold("Crowbar");
+            Assert.That(blocker.CanInteract(shell, smes), Is.False, "A tool that mends nothing got a foreign AI's cyborg through.");
+
+            Hold("NaniteApplicator");
+            var applicator = hands.GetActiveItem(shell)!.Value;
+            Assert.That(interaction.InteractUsing(shell, applicator, smes, At(3.5f)), Is.True, "The repair didn't start.");
+        });
+
+        float Left() => entMan.GetComponent<DamageableComponent>(smes).TotalDamage.Float();
+        for (var tick = 0; tick < pair.SecondsToTicks(10f) && Left() > 0f; tick++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Left(), Is.Zero, "The SMES was never mended.");
+            entMan.GetComponent<AiRemoteControllerComponent>(shell).AiHolder = null;
+            server.PlayerMan.SetAttachedEntity(players[0], null);
             server.CfgMan.SetCVar(CCVars.ConsoleLoginLocal, CCVars.ConsoleLoginLocal.DefaultValue);
         });
 

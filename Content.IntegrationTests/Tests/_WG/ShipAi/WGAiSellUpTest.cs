@@ -1,13 +1,19 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using Content.IntegrationTests.Tests._WG.Cyborgs;
 using Content.Server._WG.ShipAi;
 using Content.Server._WG.Shipyard;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
+using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Feedback;
 using Content.Shared._WG.ShipAi;
+using Content.Shared.Mind;
 using Content.Shared.Silicons.StationAi;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using ClientFeedback = Content.Client._WG.Feedback.FeedbackSystem;
 
 namespace Content.IntegrationTests.Tests._WG.ShipAi;
 
@@ -47,6 +53,43 @@ public sealed class WGAiSellUpTest
             Assert.That(seat.ContainedEntities.Count, Is.EqualTo(1));
             Assert.That(entMan.HasComponent<GhostRoleComponent>(seat.ContainedEntities[0]), Is.True, "The next owner's core can't be played.");
         });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A shift that ends with the sale of the core asks for the end of shift survey, as one that ends in a cryo pod does
+    /// (report 3011).
+    /// </summary>
+    [Test]
+    public async Task SoldAiIsAskedForTheSurvey()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var asked = new List<FeedbackSurveyTrigger>();
+        var feedback = pair.Client.System<ClientFeedback>();
+        Action<FeedbackSurveyPromptEvent> heard = ev => asked.Add(ev.Trigger);
+        feedback.SurveyPrompt += heard;
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(FeedbackCVars.Enabled, true);
+            server.CfgMan.SetCVar(FeedbackCVars.Surveys, true);
+            var ai = WGAiTestHelpers.SpawnAi(entMan, map.GridCoords);
+            var minds = entMan.System<SharedMindSystem>();
+            var mind = minds.CreateMind(pair.Player!.UserId, "Testing Designation");
+            minds.TransferTo(mind, ai);
+            Assert.That(pair.Player.AttachedEntity, Is.EqualTo(ai), "Precondition: the player is the AI.");
+            Assert.That(entMan.System<WGAiDeedSystem>().TryGetCore(ai, out var core), Is.True);
+
+            entMan.System<WGAiSellUpSystem>().GhostAi(ai, core, map.GridCoords);
+            Assert.That(pair.Player.AttachedEntity, Is.Not.EqualTo(ai), "Precondition: the sale ended the AI's round.");
+        });
+        await pair.RunTicksSync(10);
+        await pair.Client.WaitAssertion(() => Assert.That(asked, Is.EqualTo(new[] { FeedbackSurveyTrigger.Cryo }), "The survey wasn't offered."));
+
+        feedback.SurveyPrompt -= heard;
         await pair.CleanReturnAsync();
     }
 

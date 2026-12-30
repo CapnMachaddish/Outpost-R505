@@ -4,6 +4,8 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.ShipBody;
+using Content.Client.Clickable;
+using Content.Client.Gameplay;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Cyborgs;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -16,6 +18,10 @@ using Content.Shared.Buckle;
 using Content.Shared.Doors.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Silicons.StationAi;
+using Robust.Client.Graphics;
+using Robust.Client.State;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -754,5 +760,107 @@ public sealed class WGShipBodyTest
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
         });
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A slanted hull wall can be knocked on, though it closes only part of its tile (report 3088).</summary>
+    [TestCase("WallShuttleDiagonal")]
+    [TestCase("WallPlastitaniumDiagonal")]
+    public async Task ASlantedWallTakesAKnock(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var body = entMan.System<WGShipBodySystem>();
+        var scene = await Build(pair);
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGShipBodyCVars.Touch, true);
+            var wall = entMan.SpawnAttachedTo(prototype, scene.At(6.5f));
+            var near = entMan.SpawnAttachedTo("MobHuman", scene.At(7.5f));
+            Assert.That(body.TryTouch(near, wall, WGShipTouch.Knock), Is.True, "A slanted wall can't be knocked on.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The wheel a hotkey of the AI's action opens is about what the mouse is on in the game view. A click on the action,
+    /// with the mouse on no view, opens one about nothing (report 3172).
+    /// </summary>
+    [Test]
+    public async Task AHotkeyWheelIsAboutWhatTheMouseIsOn()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var entMan = server.EntMan;
+        var scene = await Build(pair);
+
+        EntityUid person = default;
+        NetEntity netAi = default, netPerson = default;
+        await server.WaitPost(() =>
+        {
+            server.PlayerMan.SetAttachedEntity(scene.Player, null);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, scene.Ai);
+            person = entMan.SpawnAttachedTo("MobHuman", scene.At(2.5f));
+            netAi = entMan.GetNetEntity(scene.Ai);
+            netPerson = entMan.GetNetEntity(person);
+        });
+        await client.WaitPost(() => client.ResolveDependency<IStateManager>().RequestStateChange<GameplayState>());
+
+        const int mostTicks = 300;
+        string? missing = null;
+        for (var tick = 0; tick < mostTicks; tick++)
+        {
+            await pair.RunTicksSync(1);
+            await client.WaitPost(() =>
+            {
+                missing = !client.EntMan.TryGetEntity(netAi, out var ai) ? "the client never got the AI"
+                    : !client.EntMan.TryGetEntity(netPerson, out _) ? "the client never got the person"
+                    : client.ResolveDependency<Robust.Client.Player.IPlayerManager>().LocalEntity != ai ? "the local player was never attached to the AI"
+                    : client.ResolveDependency<IStateManager>().CurrentState is not GameplayState ? "the client never reached GameplayState"
+                    : null;
+            });
+            if (missing == null)
+                break;
+        }
+
+        Assert.That(missing, Is.Null, $"After {mostTicks} ticks, {missing}.");
+
+        await client.WaitAssertion(() =>
+        {
+            var ai = pair.ToClientUid(scene.Ai);
+            var target = pair.ToClientUid(person);
+            // Set, as a headless client may have no click maps.
+            client.EntMan.GetComponent<ClickableComponent>(target).Bounds = new() { All = new Box2(-0.5f, -0.5f, 0.5f, 0.5f) };
+            var ui = client.ResolveDependency<IUserInterfaceManager>();
+            var system = client.System<WGShipBodyClientSystem>();
+            void Press() => client.EntMan.EventBus.RaiseLocalEvent(ai, new WGShipBodyActionEvent());
+
+            ui.SetHovered(new GameView(client.EntMan.System<SharedTransformSystem>().GetMapCoordinates(target)));
+            Press();
+            Assert.That(system.WheelTarget, Is.EqualTo(target), "A hotkey wheel isn't about what the mouse is on.");
+            // The second press closes it.
+            Press();
+
+            ui.SetHovered(null);
+            Press();
+            Assert.That(system.WheelTarget, Is.Null, "A wheel asked for off the view took a target.");
+            Press();
+        });
+
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The game view, with the mouse on one place of the map.</summary>
+    private sealed class GameView(MapCoordinates at) : Control, IViewportControl
+    {
+        public new IClydeWindow? Window => null;
+        public MapCoordinates ScreenToMap(Vector2 coords) => at;
+        public MapCoordinates PixelToMap(Vector2 point) => at;
+        public Vector2 WorldToScreen(Vector2 map) => Vector2.Zero;
+        public Matrix3x2 GetWorldToScreenMatrix() => Matrix3x2.Identity;
+        public Matrix3x2 GetLocalToScreenMatrix() => Matrix3x2.Identity;
     }
 }

@@ -291,6 +291,44 @@ public sealed class WGAiSightTest
     }
 
     /// <summary>
+    /// Wall buttons, switches and levers aren't anchored to a tile. They report to their AI all the same, and show it nobody
+    /// (report 3086).
+    /// </summary>
+    [TestCase("SignalButton")]
+    [TestCase("SignalSwitch")]
+    [TestCase("TwoWayLever")]
+    public async Task ButtonsReportTest(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await StartPvs(pair);
+
+        EntityUid button = default, person = default;
+        await server.WaitPost(() =>
+        {
+            Floor(entMan, map, 40);
+            button = entMan.SpawnAttachedTo(prototype, At(map, 30.5f));
+        });
+        var brain = await WakeAi(pair, map);
+        await server.WaitPost(() => person = entMan.SpawnAttachedTo("MobHuman", At(map, 31.5f)));
+        await pair.RunTicksSync(90);
+
+        await server.WaitAssertion(() =>
+        {
+            var sight = entMan.System<WGAiSightSystem>();
+            Assert.That(entMan.GetComponent<TransformComponent>(button).Anchored, Is.False, "Precondition: the button isn't anchored.");
+            Assert.That(entMan.System<SharedInteractionSystem>().InRangeAndAccessible(brain, button), Is.True, "A button no camera shows doesn't report to its AI.");
+            Assert.That(sight.Reporting(map.Grid.Owner).Select(entry => entry.Machine), Does.Contain(button), "The button isn't on the ship's plans.");
+            Assert.That(sight.IsUnseen(person), Is.True, "Precondition: no camera shows who stands beside the button.");
+        });
+        await pair.Client.WaitAssertion(() => Assert.That(pair.Client.System<ClientSight>().Shapes, Is.Empty, "A button shows its AI who stands beside it."));
+
+        await Finish(pair);
+    }
+
+    /// <summary>
     /// The window of a machine no camera shows stays open for as long as the machine reports. It closes, at the client too, when the AI
     /// wire is cut or the power goes.
     /// </summary>

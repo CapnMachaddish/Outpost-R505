@@ -253,6 +253,7 @@
   id: WGViperAssaultZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: wgBorgSkin
   id: WGViperEngineeringDefault
@@ -311,6 +312,7 @@
   id: WGViperEngineeringZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba
 
 - type: wgBorgSkin
   id: WGViperMedicalDefault
@@ -370,3 +372,4 @@
   id: WGViperMedicalZoomba
   animated: true
   walks: true
+  inventoryTemplate: WGBorgZoomba

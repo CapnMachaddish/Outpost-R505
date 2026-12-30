@@ -12,6 +12,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
+using Content.Shared.Tag;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
@@ -47,6 +48,7 @@ public sealed partial class WGShipBodySystem : EntitySystem
     [Dependency] private SharedStealthSystem _stealth = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StationAiVisionSystem _vision = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private WGGridAudienceSystem _audience = default!;
 
     /// <summary>Warnings a ship can give in a minute, so that a false alarm is no siren.</summary>

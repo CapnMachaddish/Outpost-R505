@@ -24,7 +24,8 @@ namespace Content.Server._WG.Feedback;
 /// Takes the bug reports and suggestions players send from the feedback window and stores each with a snapshot of
 /// the moment (see FeedbackSystem.Context.cs), in the table the SSymphony panel reads. Shows players their own
 /// reports, and tells them when staff move one on: at once if they are online, otherwise when they next log in.
-/// Offers the end of shift survey to a player going into cryo; the client offers it again when they leave.
+/// Offers the end of shift survey to a player going into cryo, or leaving the round with their sold core (WGAiSellUpSystem);
+/// the client offers it again when they leave.
 /// </summary>
 public sealed partial class FeedbackSystem : EntitySystem
 {
@@ -115,8 +116,14 @@ public sealed partial class FeedbackSystem : EntitySystem
 
     private void OnCryosleepEnter(CryosleepEnterEvent ev)
     {
-        if (ev.User is not { } user
-            || !_cfg.GetCVar(FeedbackCVars.Enabled)
+        if (ev.User is { } user)
+            OfferSurvey(user);
+    }
+
+    /// <summary>Offers the survey to a player whose round ends here, unless they sent one already.</summary>
+    public void OfferSurvey(NetUserId user)
+    {
+        if (!_cfg.GetCVar(FeedbackCVars.Enabled)
             || !_cfg.GetCVar(FeedbackCVars.Surveys)
             || _surveyed.Contains(user)
             || !_players.TryGetSessionById(user, out var session)

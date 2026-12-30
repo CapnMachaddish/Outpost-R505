@@ -9,7 +9,8 @@ people as shapes where only a machine sees them. For ship and station AIs alike.
   show is kept until a camera, wall or door in it changes or the screen leaves it, checked ten times a second.
 - **Machines report in** (`.Machines`): whatever has an AI wire, and guns, engines, turrets, shields, drives and
   generators, is on the plan with its state. `SharedStationAiSystem.WGReportsIn` lets an AI click one without a camera
-  while `Reports` holds: anchored, powered, wire whole, no EMP. It asks at the click, not
+  while `Reports` holds: anchored (wall buttons, switches and levers count though they aren't), powered, wire whole, no
+  EMP. They have no eye. It asks at the click, not
   the last reading. A computer runs on its own battery for about 20 seconds after an outage, and reports and watches that long. Its windows stay open as long, and the cockpit's gunnery
   takes such a console too. A machine with `wgNeedsCamera` still needs a camera. States are
   read once a second each and only changes are sent, so a door is no motion detector.

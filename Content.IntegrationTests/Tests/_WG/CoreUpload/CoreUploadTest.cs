@@ -10,6 +10,7 @@ using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Server._NF.CryoSleep;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.CoreUpload;
 using Content.Server._WG.Cyborgs;
 using Content.Server._WG.PlayerAsk;
@@ -25,6 +26,7 @@ using Content.Shared._Mono.Company;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.CoreUpload;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
@@ -152,6 +154,69 @@ public sealed class CoreUploadTest : WolfmedGameTest
             AssertHome();
             Assert.That(SEntMan.GetComponent<MetaDataComponent>(_brain).EntityName, Is.EqualTo(coreName));
             Assert.That(Refused(), Is.Null, "it can't go in a second time.");
+        });
+    }
+
+    /// <summary>
+    /// A visiting mind keeps its character's name in the core, out in a cyborg and home again, so its contracts stay its own
+    /// (reports 3046 and 3055).
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CharacterNameStaysTest(bool viaCyborg)
+    {
+        const string character = "Testing Character";
+        await Start("MobIPC");
+        var contracts = SEntMan.System<WGContractSystem>();
+        EntityUid mindId = default;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Minds.TryGetMind(_body, out mindId, out var mind), Is.True);
+            mind!.CharacterName = character;
+        });
+        await MoveIn();
+        await Server.WaitAssertion(() =>
+        {
+            AssertName(_brain);
+            if (viaCyborg)
+            {
+                var driven = SEntMan.SpawnAttachedTo("WGAiCoreTestBorg", At(0f, 2f));
+                SEntMan.System<AiRemoteControlSystem>().AiTakeControl(_brain, driven);
+                Assert.That(Player.AttachedEntity, Is.EqualTo(driven), "Precondition: the AI is out in the cyborg.");
+                AssertName(driven);
+
+                // A rename still reaches the core from there, and not the visitor's mind.
+                SEntMan.System<MetaDataSystem>().SetEntityName(driven, "Out And About");
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(_core).EntityName, Is.EqualTo("Out And About"));
+                AssertName(driven);
+            }
+
+            Assert.That(Uploads.TryComeHome(_brain, "wg-core-home"), Is.True);
+            AssertHome();
+            AssertName(_body);
+        });
+
+        void AssertName(EntityUid at)
+        {
+            Assert.That(SEntMan.GetComponent<MindComponent>(mindId).CharacterName, Is.EqualTo(character), "the mind was renamed.");
+            Assert.That(contracts.HolderOf(at)?.Character, Is.EqualTo(character), "contracts go by another name.");
+        }
+    }
+
+    /// <summary>A ship's own AI is no visitor: its player's mind takes the AI's name, then and on a rename (reports 3046 and 3055).</summary>
+    [Test]
+    public async Task ShipAiTakesTheNameTest()
+    {
+        await Start("MobIPC");
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EnsureComponent<WGShipAiBrainComponent>(_brain);
+            var mind = Minds.CreateMind(null, "Testing Person");
+            Minds.TransferTo(mind, _brain);
+            Assert.That(mind.Comp.CharacterName, Is.EqualTo(SEntMan.GetComponent<MetaDataComponent>(_brain).EntityName));
+
+            SEntMan.System<MetaDataSystem>().SetEntityName(_core, "Restless Hull");
+            Assert.That(mind.Comp.CharacterName, Is.EqualTo("Restless Hull"));
         });
     }
 

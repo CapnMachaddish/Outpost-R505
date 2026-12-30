@@ -4,8 +4,8 @@ A ship with a mind in it speaks with its lamps, doors and hull. An AI in its cor
 plugged into the helm (module HelmLink) can nod and shake. The ship also breathes, flinches and wakes by itself, and the crew can lay a hand on
 it. All of it is a picture: no door opens, no lamp is switched and no air moves, and the server's own lamps never change.
 
-**For the ship.** The Body Language action or its key (`Insert`, or `Shift+Insert` in the SS13 layout) opens the wheel; `PageUp` nods and `PageDown` shakes. With the key, the gesture is about
-what is under the mouse. End the Mood lets go of Sulk, Mourning and Play Dead. Reflexes switches off what the ship does by itself.
+**For the ship.** The Body Language action or its key (`Insert`, or `Shift+Insert` in the SS13 layout) opens the wheel; `PageUp` nods and `PageDown` shakes. With that key, or the action's own hotkey,
+the gesture is about what is under the mouse. End the Mood lets go of Sulk, Mourning and Play Dead. Reflexes switches off what the ship does by itself.
 
 **For the crew.** Right-click a wall, door, lamp or console, Touch the Ship: Knock works everywhere and is heard on both sides of a wall. Where somebody
 is the ship there are also Pat, Hold, Lean, Slap and Shush. Shushing at a helm quiets the whole ship and ends what plays. It wears off by itself after `wg.ship_body.shush_minutes`, and

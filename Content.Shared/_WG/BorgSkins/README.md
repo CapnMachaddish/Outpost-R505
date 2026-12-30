@@ -6,9 +6,13 @@ and the Wyvern. Each is a cosmetic `borgSubtype`, picked in the borg's type menu
 departments with no borg type here (cargo, security, peacekeeper, ninja, syndicate, clown, research, Tarkon) are
 offered under the generic type.
 
-Entry points: `WGBorgSkinPrototype` (per-subtype offset, animation flags and poses, same ID as the subtype) and the
-client `WGBorgSkinSystem`, which lifts tall sprites onto their tile, keeps the eye and lamp layers in step with an
-animated body, swaps to the `_moving` states while the borg has speed and shows the skin's poses.
+Entry points: `WGBorgSkinPrototype` (per-subtype offset, animation flags, poses and worn slots, same ID as the subtype)
+and the client `WGBorgSkinSystem`, which lifts tall sprites onto their tile, keeps the eye and lamp layers in step with
+an animated body, swaps to the `_moving` states while the borg has speed and shows the skin's poses.
+
+A borg's type says where its hat sits. A skin of another shape names its own `inventoryTemplate`, which
+`WGBorgSkinSlotsSystem` puts over the type's: the Zoombas use `WGBorgZoomba` to wear theirs on top of the disc.
+`WGBorgSlotsRedrawSystem` redraws a hat already worn when the slots move.
 
 ## Poses
 
@@ -72,15 +76,18 @@ front body and rest frames: lights out with a flickering halo, and a crooked, bl
 - [`Content.Shared/_WG/BorgSkins/WGBorgPoseComponent.cs`](WGBorgPoseComponent.cs)
 - [`Content.Shared/_WG/BorgSkins/WGBorgPoseSystem.cs`](WGBorgPoseSystem.cs)
 - [`Content.Shared/_WG/BorgSkins/WGBorgSkinPrototype.cs`](WGBorgSkinPrototype.cs)
+- [`Content.Shared/_WG/BorgSkins/WGBorgSkinSlotsSystem.cs`](WGBorgSkinSlotsSystem.cs)
 
 ### Client
 
 - [`Content.Client/_WG/BorgSkins/BorgSwitchableTypeSystem.Skins.cs`](../../../Content.Client/_WG/BorgSkins/BorgSwitchableTypeSystem.Skins.cs)
 - [`Content.Client/_WG/BorgSkins/WGBorgSkinAnimatedComponent.cs`](../../../Content.Client/_WG/BorgSkins/WGBorgSkinAnimatedComponent.cs)
 - [`Content.Client/_WG/BorgSkins/WGBorgSkinSystem.cs`](../../../Content.Client/_WG/BorgSkins/WGBorgSkinSystem.cs)
+- [`Content.Client/_WG/BorgSkins/WGBorgSlotsRedrawSystem.cs`](../../../Content.Client/_WG/BorgSkins/WGBorgSlotsRedrawSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgHatPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgHatPlacementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgPoseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgPoseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgSkinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BorgSkins/WGBorgSkinTest.cs)
 
@@ -90,6 +97,7 @@ front body and rest frames: lights out with a flickering halo, and a crooked, bl
 - [`Resources/Prototypes/_WG/BorgSkins/chassis.yml`](../../../Resources/Prototypes/_WG/BorgSkins/chassis.yml)
 - [`Resources/Prototypes/_WG/BorgSkins/faction_chassis.yml`](../../../Resources/Prototypes/_WG/BorgSkins/faction_chassis.yml)
 - [`Resources/Prototypes/_WG/BorgSkins/faction_subtypes.yml`](../../../Resources/Prototypes/_WG/BorgSkins/faction_subtypes.yml)
+- [`Resources/Prototypes/_WG/BorgSkins/inventory.yml`](../../../Resources/Prototypes/_WG/BorgSkins/inventory.yml)
 - [`Resources/Prototypes/_WG/BorgSkins/seraph.yml`](../../../Resources/Prototypes/_WG/BorgSkins/seraph.yml)
 - [`Resources/Prototypes/_WG/BorgSkins/subtypes.yml`](../../../Resources/Prototypes/_WG/BorgSkins/subtypes.yml)
 - [`Resources/Prototypes/_WG/BorgSkins/zoomba_chassis.yml`](../../../Resources/Prototypes/_WG/BorgSkins/zoomba_chassis.yml)

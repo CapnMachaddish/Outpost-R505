@@ -4,6 +4,10 @@ An AI can't work anything on another side's station. It still sees, speaks, move
 leaves its core there; windows, verbs, clicks, the door menu, helms and announcements are refused, for the AI in its
 core and for one out in a cyborg. A station is every point of interest and the main station, never a player's ship.
 
+A cyborg may still repair there. A click with a tool that mends a damaged machine goes through, such as a nanite
+applicator on a dented SMES. That machine's verbs, activation and drag and drop stay refused
+(`WGStationOperateAttemptEvent`), and so do its windows.
+
 It answers to an AI whose company is of its faction, taken from the company on its grid and the jobs it offers, to one
 that was mapped there, to one whose player holds one of those jobs that has a faction (or the Station AI job), and to
 admins. A station with no faction answers only to the last three.
@@ -30,6 +34,7 @@ counters like any other machine.
 
 - [`Content.Shared/_WG/AiStations/SharedStationAiSystem.AiStations.cs`](../../../Content.Shared/_WG/AiStations/SharedStationAiSystem.AiStations.cs)
 - [`Content.Shared/_WG/AiStations/WGAiStationLockComponent.cs`](../../../Content.Shared/_WG/AiStations/WGAiStationLockComponent.cs)
+- [`Content.Shared/_WG/AiStations/WGStationOperateAttemptEvent.cs`](../../../Content.Shared/_WG/AiStations/WGStationOperateAttemptEvent.cs)
 
 ### Integration tests
 
@@ -42,6 +47,8 @@ counters like any other machine.
 ## Non-modular edits
 
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs): another side's station keeps its cyborgs
+- [`Content.Shared/DragDrop/SharedDragDropSystem.cs`](../../../Content.Shared/DragDrop/SharedDragDropSystem.cs): what a repair lets through doesn't let another side's machine be fed
+- [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): what a repair lets through doesn't let another side's machine be activated
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs)
   - another side's station keeps no window open
   - another side's station keeps its machines out of the AI's reach
@@ -50,5 +57,6 @@ counters like any other machine.
   - the AI, or its cyborg, on another side's station
   - another side's station doesn't answer to this AI
   - no door menu on another side's station
+- [`Content.Shared/Verbs/SharedVerbSystem.cs`](../../../Content.Shared/Verbs/SharedVerbSystem.cs): what a repair lets through doesn't open another side's machine to its verbs
 
 <!-- WOLFGATE-GENERATED END -->

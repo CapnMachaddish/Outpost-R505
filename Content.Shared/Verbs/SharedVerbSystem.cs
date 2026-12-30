@@ -1,3 +1,4 @@
+using Content.Shared._WG.AiStations; // WOLFGATE(AiStations)
 using Content.Shared._WG.MappingMode; // WOLFGATE(MappingMode)
 using Content.Shared.Administration.Managers; // WOLFGATE(MappingMode)
 using Content.Shared.ActionBlocker;
@@ -93,6 +94,15 @@ namespace Content.Shared.Verbs
                 canInteract = false;
                 types = types.FindAll(type => type != typeof(InteractionVerb)
                     && type != typeof(AlternativeVerb) && type != typeof(ActivationVerb));
+            }
+            // WOLFGATE END
+
+            // WOLFGATE(AiStations) START: what a repair lets through doesn't open another side's machine to its verbs
+            if (!force && canInteract)
+            {
+                var operate = new WGStationOperateAttemptEvent(target);
+                RaiseLocalEvent(user, ref operate);
+                canInteract = !operate.Cancelled;
             }
             // WOLFGATE END
 

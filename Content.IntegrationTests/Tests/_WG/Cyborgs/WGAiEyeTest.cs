@@ -105,6 +105,36 @@ public sealed class WGAiEyeTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A player who leaves an AI for another body isn't sent its eye any more, and is again on the way back (report 3044).</summary>
+    [Test]
+    public async Task LeftEyeIsNotSentTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var session = pair.Player!;
+            var (core, brain) = SpawnAi(entMan, map.GridCoords);
+            var eye = entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value;
+            var body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+
+            server.PlayerMan.SetAttachedEntity(session, brain);
+            Assert.That(session.ViewSubscriptions, Does.Contain(eye), "Precondition: the AI looks through its eye.");
+
+            server.PlayerMan.SetAttachedEntity(session, body);
+            Assert.That(session.ViewSubscriptions, Does.Not.Contain(eye), "The player is still sent the eye of the AI they left.");
+
+            server.PlayerMan.SetAttachedEntity(session, brain);
+            Assert.That(session.ViewSubscriptions, Does.Contain(eye), "The AI came back and isn't sent its eye.");
+            server.PlayerMan.SetAttachedEntity(session, null);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A right-click on the core lists the core, and not the AI's own eye, which has the same name and stands over it.</summary>
     [Test]
     public async Task OwnEyeIsNoMenuEntryTest()

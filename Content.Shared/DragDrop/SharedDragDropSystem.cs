@@ -1,4 +1,5 @@
-﻿using Content.Shared.ActionBlocker;
+﻿using Content.Shared._WG.AiStations; // WOLFGATE(AiStations)
+using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
 
 namespace Content.Shared.DragDrop;
@@ -30,6 +31,13 @@ public abstract partial class SharedDragDropSystem : EntitySystem
         // WOLFGATE(Xenonids): xenonids can't put a body in what people built, but can climb onto it
         if (dragged != user && !_interaction.WgMayUse(user.Value, target))
             return;
+
+        // WOLFGATE(AiStations) START: what a repair lets through doesn't let another side's machine be fed
+        var operate = new WGStationOperateAttemptEvent(target);
+        RaiseLocalEvent(user.Value, ref operate);
+        if (operate.Cancelled)
+            return;
+        // WOLFGATE END
 
         // must be in range of both the target and the object they are drag / dropping
         // Client also does this check but ya know we gotta validate it.

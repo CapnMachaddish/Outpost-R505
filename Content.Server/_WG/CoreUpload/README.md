@@ -18,6 +18,8 @@ Core. It takes 10 seconds beside it. Return to My Body takes 10 more.
 
 - The mind goes over to the brain waiting in the core, so everything an AI can do works as it is. `WGCoreMind` on the brain keeps what has to
   be put back: name, laws, languages and radio channels. Its shutdown does that, however the mind left.
+- The core and brain take the body's name, but the mind keeps its character's name through the visit and after it. Contracts and standing go
+  by that name.
 - The channels of the encryption keys in the body's own radio come along, as they were when the mind left. A worn headset's stay with it.
 - The brain has its own laws. The owner of the ship has none, as with the ShipAi module.
 - `WGEmptyBody` marks the body: it lies down, says so when examined, and no AI can take it over. A chassis idles on its charge. A body of

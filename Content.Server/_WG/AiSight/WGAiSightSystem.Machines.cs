@@ -12,6 +12,7 @@ using Content.Shared._Mono.Ships;
 using Content.Shared._WG.AiSight;
 using Content.Shared.APC;
 using Content.Shared.Atmos.Monitor;
+using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Electrocution;
 using Content.Shared.Emp;
@@ -69,7 +70,17 @@ public sealed partial class WGAiSightSystem
 
     public override bool Reports(EntityUid machine)
     {
-        return _machinesOn && !TerminatingOrDeleted(machine) && Transform(machine).Anchored && Answers(machine);
+        return _machinesOn && !TerminatingOrDeleted(machine) && IsFixed(machine, Transform(machine)) && Answers(machine);
+    }
+
+    /// <summary>
+    /// Whether something is part of what it stands on. Wall buttons, switches and levers are never anchored to a tile, and
+    /// count all the same.
+    /// </summary>
+    private bool IsFixed(EntityUid uid, TransformComponent xform)
+    {
+        return xform.Anchored
+            || xform.ParentUid == xform.GridUid && (HasComp<SignalSwitchComponent>(uid) || HasComp<TwoWayLeverComponent>(uid));
     }
 
     /// <summary>The machines that report to the AI of a ship, as last looked at. None on a ship without an AI looking round.</summary>
@@ -126,7 +137,7 @@ public sealed partial class WGAiSightSystem
         var query = EntityQueryEnumerator<T, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var xform))
         {
-            if (!xform.Anchored
+            if (!IsFixed(uid, xform)
                 || xform.GridUid is not { } grid
                 || !_ships.TryGetValue(grid, out var ship)
                 || HasComp<StationAiCoreComponent>(uid)
@@ -161,7 +172,7 @@ public sealed partial class WGAiSightSystem
         {
             ship.NextMachine = (ship.NextMachine + 1) % ship.MachineOrder.Count;
             var uid = ship.MachineOrder[ship.NextMachine];
-            if (TerminatingOrDeleted(uid) || Transform(uid) is not { Anchored: true } xform || xform.GridUid != ship.Ship)
+            if (TerminatingOrDeleted(uid) || !IsFixed(uid, Transform(uid)) || Transform(uid).GridUid != ship.Ship)
                 Lose(ship, uid);
             else
                 Refresh(ship, grid, uid, ship.Machines[uid]);

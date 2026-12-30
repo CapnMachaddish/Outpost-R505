@@ -9,12 +9,16 @@ using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.AiStations;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.ShipAi;
+using Content.Shared.Damage;
 using Content.Shared.Doors.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mind;
+using Content.Shared.Repairable;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
+using Content.Shared.Tools.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -31,9 +35,11 @@ public sealed partial class WGAiStationSystem : EntitySystem
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
+    [Dependency] private SharedToolSystem _tools = default!;
     [Dependency] private StationJobsSystem _stationJobs = default!;
 
     private TimeSpan _next;
@@ -42,18 +48,42 @@ public sealed partial class WGAiStationSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<AiRemoteControllerComponent, InteractionAttemptEvent>(OnCyborgInteraction);
+        SubscribeLocalEvent<AiRemoteControllerComponent, WGStationOperateAttemptEvent>(OnCyborgOperate);
     }
 
     /// <summary>
-    /// An AI out in a cyborg works no machine its own core couldn't. Doors open to the cyborg's access, as for any cyborg.
+    /// An AI out in a cyborg works no machine its own core couldn't, but may mend one. Doors open to the cyborg's access,
+    /// as for any cyborg.
     /// </summary>
     private void OnCyborgInteraction(Entity<AiRemoteControllerComponent> ent, ref InteractionAttemptEvent args)
     {
-        if (ent.Comp.AiHolder == null || args.Target is not { } target || HasComp<DoorComponent>(target))
-            return;
-
-        if (_stationAi.WGRefuseStation(ent, target))
+        if (args.Target is { } target && !Repairs(ent, target) && Refuses(ent, target))
             args.Cancelled = true;
+    }
+
+    /// <summary>A tool let through to mend a machine doesn't run it: verbs, activation and drops on it stay refused.</summary>
+    private void OnCyborgOperate(Entity<AiRemoteControllerComponent> ent, ref WGStationOperateAttemptEvent args)
+    {
+        if (Refuses(ent, args.Target))
+            args.Cancelled = true;
+    }
+
+    /// <summary>Whether a station is closed to what an AI's cyborg tries, with a word to it if so.</summary>
+    private bool Refuses(Entity<AiRemoteControllerComponent> cyborg, EntityUid target)
+    {
+        return cyborg.Comp.AiHolder != null
+            && !HasComp<DoorComponent>(target)
+            && _stationAi.WGRefuseStation(cyborg, target);
+    }
+
+    /// <summary>Whether something is damaged and the tool in the user's active hand is one that repairs it.</summary>
+    private bool Repairs(EntityUid user, EntityUid target)
+    {
+        return TryComp<RepairableComponent>(target, out var repairable)
+            && TryComp<DamageableComponent>(target, out var damageable)
+            && damageable.TotalDamage > 0
+            && _hands.GetActiveItem(user) is { } tool
+            && repairable.Qualities.Any(quality => _tools.HasQuality(tool, quality));
     }
 
     /// <summary>Whether a cyborg on another side's station is closed to an AI: one it never drove is the station's.</summary>
