@@ -137,6 +137,7 @@ reaches players at the next engine bump.
   wait for `net.pvs_forced_budget`. NetSerializer writes a tile as four fields, one `Stream.WriteByte` per byte, and one
   thread writes the whole state while the tick waits.
 - **Wanted:** write states and tiles in blocks, with the same bytes, and build a chunk's tile array once for everyone.
+- **Landed:** with Lupine#39 on 2026-12-29.
 
 ## Server: engine component states that players can share
 
@@ -145,6 +146,7 @@ reaches players at the next engine bump.
   never did. Transform and physics, which change most, are among them.
 - **Wanted:** opt in the engine's own handlers that never read the player. The setting stays off until a test server has run
   it with `net.pvs_share_states_verify`.
+- **Landed:** with Lupine#39 on 2026-12-29.
 
 ## Server: moving a body takes it out of the broadphase tree and puts it back
 
@@ -155,6 +157,7 @@ reaches players at the next engine bump.
   same things. `physics.tree_refit` turns it off.
 - **Measured:** without the 40 cm limit, lookups in a tree of 500 still and 200 moving boxes took 597 ns instead of 302. With
   it they are within 3%, and 200 walking bodies move in 44 us instead of 95.
+- **Landed:** with Lupine#39 on 2026-12-29.
 
 ## Server: a person who moves has everything they carry looked at
 
@@ -163,6 +166,7 @@ reaches players at the next engine bump.
   that went through each person's children, only to skip the organs, clothes and held items that are in containers.
 - **Wanted:** remember which children are loose, and forget it when a child comes or goes or its `InContainer` flag is
   cleared. The lookup trees stay the same. `lookup.skip_contained` turns it off, and debug builds compare with all children.
+- **Landed:** with Lupine#39 on 2026-12-29.
 
 ## Server: slow engine Inputs and AsyncTasks don't say what ran
 
@@ -170,3 +174,4 @@ reaches players at the next engine bump.
 - **Evidence:** 28 December 2026, 23:55:49: `engine Inputs` 253 ms with no GC pause and no slow entity message. 18:09:26 and
   11:55:55: `engine AsyncTasks` 278 and 244 ms. Nothing in the log names the callback or the message.
 - **Wanted:** one log line with the name of a callback or message handler that took longer than `log.slow_callback_ms`.
+- **Landed:** with Lupine#39 on 2026-12-29.
