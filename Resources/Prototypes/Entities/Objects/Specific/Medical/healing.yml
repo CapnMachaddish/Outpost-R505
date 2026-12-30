@@ -490,6 +490,11 @@
     contents:
     - id: PillDylovene
       amount: 5
+  # WOLFGATE(Wolfmed) START: a vend price, now that the NanoMeds and the CiviMed stock it
+  - type: StaticPrice
+    price: 0
+    vendPrice: 300
+  # WOLFGATE END
 
 - type: entity
   name: pill

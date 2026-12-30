@@ -68,6 +68,9 @@ namespace Content.Server.Rotatable
                 physics.BodyType == BodyType.Static)
                 return;
 
+            if (HasComp<Content.Shared._WG.FloorWeld.WGFloorWeldComponent>(uid)) // WOLFGATE(FloorWeld): welded to the floor
+                return;
+
             Verb resetRotation = new()
             {
                 DoContactInteraction = true,
@@ -128,6 +131,9 @@ namespace Content.Server.Rotatable
             if (!_actionBlocker.CanInteract(player, entity) || !_interaction.InRangeAndAccessible(player, entity))
                 return false;
 
+            if (WgFloorWelded(entity, player)) // WOLFGATE(FloorWeld): welded to the floor
+                return false;
+
             // Check if the object is anchored, and whether we are still allowed to rotate it.
             if (!rotatableComp.RotateWhileAnchored && EntityManager.TryGetComponent(entity, out PhysicsComponent? physics) &&
                 physics.BodyType == BodyType.Static)
@@ -149,6 +155,9 @@ namespace Content.Server.Rotatable
                 return false;
 
             if (!_actionBlocker.CanInteract(player, entity) || !_interaction.InRangeAndAccessible(player, entity))
+                return false;
+
+            if (WgFloorWelded(entity, player)) // WOLFGATE(FloorWeld): welded to the floor
                 return false;
 
             // Check if the object is anchored, and whether we are still allowed to rotate it.

@@ -356,6 +356,7 @@ public sealed partial class WGShipShieldShuntScreen : BoxContainer
             WGShipShieldRecoveryStatus.Lowered => "wg-shield-recovery-lowered",
             WGShipShieldRecoveryStatus.Disabled => "wg-shield-recovery-disabled",
             WGShipShieldRecoveryStatus.FtlLocked => "wg-shield-recovery-ftl-locked",
+            WGShipShieldRecoveryStatus.Armed => "wg-shield-recovery-armed",
             _ => null,
         };
         if (waiting != null || state.RecoverySeconds < 0)

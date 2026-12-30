@@ -94,7 +94,8 @@ public sealed partial class ShipShieldsSystem : EntitySystem
 
             // WOLFGATE(ShipShields) START: respect the ship's manual field switch
             // if (!emitter.Recharging && emitter.Shield is null && emitter.OverloadAccumulator < 1)
-            if (!emitter.Recharging && emitter.Shield is null && emitter.OverloadAccumulator < 1 && IsWolfgateShieldEnabled(parent.Value))
+            if (!emitter.Recharging && emitter.Shield is null && emitter.OverloadAccumulator < 1 && IsWolfgateShieldEnabled(parent.Value) &&
+                !IsWolfgateHeldByGuns(uid, parent.Value))
             // WOLFGATE END
             {
                 var shield = ShieldEntity(parent.Value, uid);

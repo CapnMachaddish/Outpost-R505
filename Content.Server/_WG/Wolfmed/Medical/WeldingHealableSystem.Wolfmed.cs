@@ -33,6 +33,7 @@ public sealed partial class WeldingHealableSystem
         SubscribeLocalEvent<WoundHostComponent, InteractUsingEvent>(OnWoundRepair,
             before: [typeof(FlammableSystem)]);
         SubscribeLocalEvent<WoundHostComponent, WoundRepairFinishedEvent>(OnWoundRepairFinished);
+        InitializeLoosePartRepair();
     }
 
     private void OnWoundRepair(Entity<WoundHostComponent> body, ref InteractUsingEvent args)
@@ -126,9 +127,14 @@ public sealed partial class WeldingHealableSystem
 
     private bool CanRepairPart(EntityUid body, EntityUid part, WeldingHealingComponent healing)
     {
+        return _woundHealing.IsCompatiblePart(body, part, null, RepairCapabilities) && NeedsRepair(part, healing);
+    }
+
+    /// <summary>Whether this tool has damage or a wound to work on in a part, attached or not.</summary>
+    private bool NeedsRepair(EntityUid part, WeldingHealingComponent healing)
+    {
         // Playtest 5: nothing closes a breach with a round still in it, so a part with one is not repairable.
-        if (!_woundHealing.IsCompatiblePart(body, part, null, RepairCapabilities) ||
-            !TryComp(part, out DamageableComponent? damageable) ||
+        if (!TryComp(part, out DamageableComponent? damageable) ||
             damageable.DamageContainerID is not { } container || !healing.DamageContainers.Contains(container) ||
             _repairEmbedded.GetEmbeddedWound(part) != null)
             return false;
@@ -232,12 +238,17 @@ public sealed partial class WeldingHealableSystem
         if (RepairSignature(part) == before)
             return false;
 
-        if (healing.FuelCost > 0 && TryComp(tool, out WelderComponent? spender) &&
-            _solutionContainer.TryGetSolution(tool, spender.FuelSolutionName, out var solution))
-            _solutionContainer.RemoveReagent(solution.Value, spender.FuelReagent, healing.FuelCost);
+        SpendRepairFuel(tool, healing);
 
         var repaired = new WGChassisRepairedEvent(user, WGChassisRepair.Mended, part);
         RaiseLocalEvent(body, ref repaired);
         return true;
+    }
+
+    private void SpendRepairFuel(EntityUid tool, WeldingHealingComponent healing)
+    {
+        if (healing.FuelCost > 0 && TryComp(tool, out WelderComponent? spender) &&
+            _solutionContainer.TryGetSolution(tool, spender.FuelSolutionName, out var solution))
+            _solutionContainer.RemoveReagent(solution.Value, spender.FuelReagent, healing.FuelCost);
     }
 }

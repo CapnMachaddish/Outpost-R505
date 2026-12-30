@@ -601,6 +601,14 @@ namespace Content.Server.Construction
                 if (HandleEvent(uid, args, true, construction) != HandleResult.Validated)
                     return; // Not validated, so we don't even enqueue this event.
 
+                // WOLFGATE(FloorWeld) START: welded to the floor, so it can't be taken apart
+                if (WgFloorWelded(uid, args))
+                {
+                    handled.Handled = true;
+                    return;
+                }
+                // WOLFGATE END
+
                 handled.Handled = true;
             }
 

@@ -42,7 +42,7 @@
 
 - type: cargoProduct
   id: EmergencyToxinKit
-  abstract: true # Frontier
+  # abstract: true # Frontier # WOLFGATE(Wolfmed): cargo sells the toxin kit
   icon:
     sprite: _NF/Objects/Specific/Medical/firstaidkits.rsi # Frontier: _NF prefix
     state: toxinkit

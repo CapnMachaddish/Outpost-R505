@@ -88,7 +88,9 @@ public sealed partial class PartExchangerSystem : EntitySystem
         // Exchange machine parts with the machine or frame.
         if (TryComp<MachineComponent>(args.Args.Target.Value, out var machine))
             TryExchangeMachineParts(machine, args.Args.Target.Value, uid, partsByType);
-        else if (TryComp<MachineFrameComponent>(args.Args.Target.Value, out var machineFrame))
+        // WOLFGATE(FloorWeld): a welded frame takes no parts from an exchanger either
+        else if (TryComp<MachineFrameComponent>(args.Args.Target.Value, out var machineFrame)
+                 && !HasComp<Content.Shared._WG.FloorWeld.WGFloorWeldComponent>(args.Args.Target.Value))
             TryConstructMachineParts(machineFrame, args.Args.Target.Value, uid, partsByType);
 
         args.Handled = true;

@@ -20,76 +20,78 @@
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT1
   # WOLFGATE(Currency): the currency is thalers
-  name: thalers (5,000)
+  name: thalers (25,000)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
-      - id: SpaceCash5000
+      - id: SpaceCash25000
     sound:
       collection: storageRustle
   - type: StaticPrice # Require since you can still sell a ship that have it on it
-    price: 5000
+    price: 25000
 
 - type: entity
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT2
   # WOLFGATE(Currency): the currency is thalers
-  name: thalers (10,000)
+  name: thalers (45,000)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
-      - id: SpaceCash10000
+      - id: SpaceCash30000
+      - id: SpaceCash15000
     sound:
       collection: storageRustle
   - type: StaticPrice # Require since you can still sell a ship that have it on it
-    price: 10000
+    price: 45000
 
 - type: entity
   parent: SpaceCashExpedition
   id: SpaceCashExpeditionT3
-  # WOLFGATE(Currency): the currency is thalers
-  name: thalers (20,000)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: SpaceCash20000
-    sound:
-      collection: storageRustle
-  - type: StaticPrice # Require since you can still sell a ship that have it on it
-    price: 20000
-
-- type: entity
-  parent: SpaceCashExpedition
-  id: SpaceCashExpeditionT4
-  # WOLFGATE(Currency): the currency is thalers
-  name: thalers (40,000)
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: SpawnItemsOnUse
-    items:
-      - id: SpaceCash20000
-        amount: 2
-    sound:
-      collection: storageRustle
-  - type: StaticPrice # Require since you can still sell a ship that have it on it
-    price: 40000
-
-- type: entity
-  parent: SpaceCashExpedition
-  id: SpaceCashExpeditionT5
   # WOLFGATE(Currency): the currency is thalers
   name: thalers (70,000)
   categories: [ HideSpawnMenu ]
   components:
   - type: SpawnItemsOnUse
     items:
-      - id: SpaceCash25000
-        amount: 2
+      - id: SpaceCash50000
       - id: SpaceCash20000
     sound:
       collection: storageRustle
   - type: StaticPrice # Require since you can still sell a ship that have it on it
     price: 70000
+
+- type: entity
+  parent: SpaceCashExpedition
+  id: SpaceCashExpeditionT4
+  # WOLFGATE(Currency): the currency is thalers
+  name: thalers (110,000)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+      - id: SpaceCash100000
+      - id: SpaceCash10000
+    sound:
+      collection: storageRustle
+  - type: StaticPrice # Require since you can still sell a ship that have it on it
+    price: 110000
+
+- type: entity
+  parent: SpaceCashExpedition
+  id: SpaceCashExpeditionT5
+  # WOLFGATE(Currency): the currency is thalers
+  name: thalers (160,000)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+      - id: SpaceCash100000
+      - id: SpaceCash50000
+      - id: SpaceCash10000
+    sound:
+      collection: storageRustle
+  - type: StaticPrice # Require since you can still sell a ship that have it on it
+    price: 160000

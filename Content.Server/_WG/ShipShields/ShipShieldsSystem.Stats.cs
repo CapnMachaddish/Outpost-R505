@@ -69,5 +69,7 @@ public sealed partial class ShipShieldsSystem
             args.PushMarkup(Loc.GetString("wg-shield-collapse-heat", ("share", MathF.Round(stats.CollapseHeat * 100f))));
         if (HasComp<WGShipShieldCostComponent>(uid))
             args.PushMarkup(Loc.GetString("wg-shield-examine-one-per-ship"));
+        if (HasComp<WGShipShieldUnarmedComponent>(uid))
+            args.PushMarkup(Loc.GetString("wg-shield-examine-unarmed"));
     }
 }

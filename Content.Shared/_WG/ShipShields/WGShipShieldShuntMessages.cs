@@ -16,6 +16,7 @@ public enum WGShipShieldRecoveryStatus : byte
     Disabled,
     FtlLocked,
     Venting,
+    Armed,
 }
 
 /// <summary>Identifies the shield generator's shared control panel.</summary>
