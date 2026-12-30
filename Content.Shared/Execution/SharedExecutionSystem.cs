@@ -33,6 +33,7 @@ public sealed partial class SharedExecutionSystem : EntitySystem
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private SharedExecutionSystem _execution = default!;
     [Dependency] private SharedMeleeWeaponSystem _melee = default!;
+    [Dependency] private Content.Shared._WG.Chimera.WGChimeraExecutionSystem _chimeraExecution = default!; // WOLFGATE(Chimera): fleshbeasts can't execute themselves
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -118,6 +119,11 @@ public sealed partial class SharedExecutionSystem : EntitySystem
         // You're not allowed to execute dead people (no fun allowed)
         if (_mobState.IsDead(victim, mobState))
             return false;
+
+        // WOLFGATE(Chimera) START: a fleshbeast can't execute itself to get its old body back
+        if (_chimeraExecution.RefusesSelfExecution(victim, attacker))
+            return false;
+        // WOLFGATE END
 
         // You must be able to attack people to execute
         if (!_actionBlocker.CanAttack(attacker, victim))

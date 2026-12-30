@@ -1,4 +1,5 @@
 #nullable enable
+using Content.IntegrationTests.Pair;
 using Content.Server._WG.RaceOni.HoldDoor;
 using Content.Shared._WG.RaceOni.HoldDoor;
 using Content.Shared.ActionBlocker;
@@ -15,14 +16,13 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.IntegrationTests.Tests._WG.RaceOni;
 
-/// <summary>An Oni keeps a fire shutter or a dead airlock open for as long as they hold it, and no other kind of door.</summary>
+/// <summary>An Oni keeps a fire shutter open for as long as they hold it, and pries airlocks open for free.</summary>
 [TestFixture]
 [TestOf(typeof(WGHoldDoorSystem))]
 public sealed class HoldDoorTest
 {
-    [TestCase("Firelock")]
-    [TestCase("Airlock")]
-    public async Task HoldsUntilLetGo(string id)
+    [Test]
+    public async Task HoldsUntilLetGo()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -37,7 +37,7 @@ public sealed class HoldDoorTest
         {
             oni = OniTestFloor.Body(entMan, "MobOni", OniTestFloor.At(map, -1));
             other = OniTestFloor.Body(entMan, "MobHuman", OniTestFloor.At(map, -2));
-            door = entMan.SpawnAttachedTo(id, OniTestFloor.At(map, 0));
+            door = entMan.SpawnAttachedTo("Firelock", OniTestFloor.At(map, 0));
             doors.StartClosing(door);
         });
         await pair.RunSeconds(2);
@@ -84,6 +84,58 @@ public sealed class HoldDoorTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A dead airlock opens at once and stays open, one with power takes longer and shuts by itself. Neither costs stamina.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task PriesAirlocksForFree(bool powered)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await OniTestFloor.Lay(pair);
+        var system = server.System<WGHoldDoorSystem>();
+
+        EntityUid oni = default, door = default;
+        await server.WaitPost(() =>
+        {
+            oni = OniTestFloor.Body(entMan, "MobOni", OniTestFloor.At(map, -1));
+            door = entMan.SpawnAttachedTo("Airlock", OniTestFloor.At(map, 0));
+            server.System<SharedPowerReceiverSystem>().SetNeedsPower(door, !powered);
+        });
+        await pair.RunSeconds(1);
+
+        var stamina = 0f;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<AirlockComponent>(door).Powered, Is.EqualTo(powered), "the test airlock has the wrong power");
+            Assert.That(State(entMan, door), Is.EqualTo(DoorState.Closed), "the test airlock isn't shut");
+            stamina = entMan.GetComponent<StaminaComponent>(oni).StaminaDamage;
+            Assert.That(system.TryStart(Holder(entMan, oni), door), Is.True, "can't pry it");
+        });
+
+        // Half the time isn't enough for either.
+        var time = powered ? 9f : 1f;
+        await pair.RunSeconds(time / 2f);
+        await server.WaitAssertion(() => Assert.That(State(entMan, door), Is.EqualTo(DoorState.Closed), "it gave way early"));
+        await WaitFor(pair, door, DoorState.Open, time + 5f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(State(entMan, door), Is.EqualTo(DoorState.Open), "it never opened");
+            Assert.That(entMan.GetComponent<StaminaComponent>(oni).StaminaDamage, Is.EqualTo(stamina), "it cost stamina");
+            Assert.That(entMan.GetComponent<HandsComponent>(oni).CountFreeHands(), Is.EqualTo(2), "it kept their hands");
+            Assert.That(entMan.HasComponent<WGHoldingDoorComponent>(oni), Is.False, "they hold it as well");
+            Assert.That(system.TryStart(Holder(entMan, oni), door), Is.False, "pried an open airlock");
+        });
+
+        // Longer than an airlock with power waits before it shuts.
+        await WaitFor(pair, door, DoorState.Closed, 10f);
+        await server.WaitAssertion(() =>
+            Assert.That(State(entMan, door), Is.EqualTo(powered ? DoorState.Closed : DoorState.Open), "it did the wrong thing afterwards"));
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task RefusesLockedDoors()
     {
@@ -107,19 +159,25 @@ public sealed class HoldDoorTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(system.CanHold(Holder(entMan, oni), airlock, out _), Is.True, "a dead airlock can't be held");
+            Assert.That(system.CanPry(Holder(entMan, oni), airlock, out _), Is.True, "a dead airlock can't be pried");
+            Assert.That(system.CanHold(Holder(entMan, oni), airlock, out _), Is.False, "held an airlock");
+            Assert.That(system.CanPry(Holder(entMan, oni), blast, out _), Is.False, "pried a blast door");
             Assert.That(system.CanHold(Holder(entMan, oni), blast, out _), Is.False, "held a blast door");
             Assert.That(system.CanHold(Holder(entMan, oni), shutter, out _), Is.True);
             doors.SetState(shutter, DoorState.Welded);
             Assert.That(system.CanHold(Holder(entMan, oni), shutter, out _), Is.False, "held a welded shutter");
+            doors.SetState(airlock, DoorState.Welded);
+            Assert.That(system.CanPry(Holder(entMan, oni), airlock, out _), Is.False, "pried a welded airlock");
+            doors.SetState(airlock, DoorState.Closed);
             power.SetNeedsPower(airlock, false);
         });
         await pair.RunSeconds(1);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(system.CanHold(Holder(entMan, oni), airlock, out _), Is.False, "held a powered airlock");
+            Assert.That(system.CanPry(Holder(entMan, oni), airlock, out _), Is.True, "power stopped them");
             Assert.That(doors.TrySetBoltDown((airlock, entMan.GetComponent<DoorBoltComponent>(airlock)), true), Is.True);
+            Assert.That(system.CanPry(Holder(entMan, oni), airlock, out _), Is.False, "pried a bolted airlock with power");
             power.SetNeedsPower(airlock, true);
         });
         await pair.RunSeconds(1);
@@ -127,7 +185,7 @@ public sealed class HoldDoorTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.GetComponent<AirlockComponent>(airlock).Powered, Is.False, "the test airlock kept its power");
-            Assert.That(system.CanHold(Holder(entMan, oni), airlock, out _), Is.False, "held a bolted airlock");
+            Assert.That(system.CanPry(Holder(entMan, oni), airlock, out _), Is.False, "pried a bolted airlock");
         });
 
         await pair.CleanReturnAsync();
@@ -312,6 +370,15 @@ public sealed class HoldDoorTest
     private static Entity<WGDoorHolderComponent> Holder(IEntityManager entMan, EntityUid oni)
     {
         return (oni, entMan.GetComponent<WGDoorHolderComponent>(oni));
+    }
+
+    /// <summary>Runs until a door is in a state, or for so many seconds.</summary>
+    private static async Task WaitFor(TestPair pair, EntityUid door, DoorState state, float seconds)
+    {
+        for (var waited = 0f; waited < seconds && State(pair.Server.EntMan, door) != state; waited += 0.25f)
+        {
+            await pair.RunSeconds(0.25f);
+        }
     }
 
     private static DoorState State(IEntityManager entMan, EntityUid door)

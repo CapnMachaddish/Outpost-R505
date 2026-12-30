@@ -40,14 +40,16 @@ itself. It is the usual carry underneath (`CarryingSystem.OneArm.cs`), and the c
 
 ## Hold the door
 
-Right-click a fire shutter or an airlock without power. After 2 seconds it goes up, the Oni steps under it, and it stays
+Right-click a fire shutter. After 2 seconds it goes up, the Oni steps under it, and it stays
 open while they stand in the gap. It takes both hands and 3 stamina a second, about 40 seconds from full, and then 20 seconds of rest.
 
 - The hold is on the door (`WGHeldDoorComponent`), which cancels `BeforeDoorClosedEvent` and checks its holders every
   tick. So it ends when a holder is shoved, falls, steps away or stops existing, and when the door is destroyed, loses
-  its floor, gets power or is bolted.
-- Only doors bare hands can pry when dead (`PryUnpowered`), and only if `BeforePryEvent` lets a crowbar through. That
-  includes a fire shutter that has power or holds back pressure. Welds, bolts, powered airlocks and blast doors are refused.
+  its floor or is welded.
+- An airlock is pried open instead, with both hands, no stamina and no rest: `PryTime` (1 second) without power, and then it
+  stays open, `PoweredPryTime` (9 seconds, as the jaws of life take) with power, and then its motor shuts it as usual. It needs no access.
+- Only doors bare hands can pry when dead (`PryUnpowered`), and only if `BeforePryEvent` lets a crowbar through, or for a powered
+  airlock the jaws of life. That includes a fire shutter that has power or holds back pressure. Welds, bolts and blast doors are refused.
 - A doorway with anything else solid fixed in it is refused, at the start and on every tick. Many shutters share a tile
   with an airlock, and reaching for a wall mount ignores what else is on its tile.
 - The holder is only moved into the gap when the straight way there is clear for a body (`CanWalkTo`).

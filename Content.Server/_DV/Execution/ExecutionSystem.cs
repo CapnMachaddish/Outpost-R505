@@ -51,6 +51,7 @@ public sealed partial class ExecutionSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private GunSystem _gunSystem = default!;
     [Dependency] private Content.Server._WG.Wolfmed.Life.WolfmedExecutionSystem _wolfmedExecution = default!; // WOLFGATE(Wolfmed): the kill and the gore tiers on a wound host
+    [Dependency] private Content.Shared._WG.Chimera.WGChimeraExecutionSystem _chimeraExecution = default!; // WOLFGATE(Chimera): fleshbeasts can't execute themselves
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -106,6 +107,11 @@ public sealed partial class ExecutionSystem : EntitySystem
         // You're not allowed to execute dead people (no fun allowed)
         //if (_mobStateSystem.IsDead(victim, mobState))
         //    return false; // Mono - fun allowed
+
+        // WOLFGATE(Chimera) START: a fleshbeast can't execute itself to get its old body back
+        if (_chimeraExecution.RefusesSelfExecution(victim, attacker))
+            return false;
+        // WOLFGATE END
 
         // You must be able to attack people to execute
         if (!_actionBlockerSystem.CanAttack(attacker, victim))

@@ -30,9 +30,9 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.RaceOni.HoldDoor;
 
 /// <summary>
-/// Raises a fire shutter or an airlock without power and keeps it up for as long as someone stands in the gap and has
-/// the stamina. The door is really open, so air goes through it. The hold lives on the door, which checks its holders
-/// every tick, so it ends whatever became of them.
+/// Raises a fire shutter and keeps it up for as long as someone stands in the gap and has the stamina. The door is really
+/// open, so air goes through it. The hold lives on the door, which checks its holders every tick, so it ends whatever
+/// became of them. An airlock is only pried open, for free: a dead one stays open and a powered one shuts by itself.
 /// </summary>
 public sealed partial class WGHoldDoorSystem : EntitySystem
 {
@@ -109,8 +109,23 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
     private void OnGetVerbs(Entity<WGDoorHolderComponent> ent, ref GetVerbsEvent<InnateVerb> args)
     {
         var door = args.Target;
-        if (!args.CanInteract || !args.CanAccess || !IsHoldable(door))
+        if (!args.CanInteract || !args.CanAccess || !IsLiftable(door))
             return;
+
+        if (HasComp<AirlockComponent>(door))
+        {
+            if (Comp<DoorComponent>(door).State is DoorState.Open or DoorState.Opening)
+                return;
+
+            args.Verbs.Add(new InnateVerb
+            {
+                Act = () => TryStart(ent, door),
+                Text = Loc.GetString("wg-oni-door-verb-pry"),
+                Message = Loc.GetString("wg-oni-door-verb-pry-desc"),
+                Icon = VerbIcon,
+            });
+            return;
+        }
 
         if (TryComp<WGHoldingDoorComponent>(ent, out var holding) && holding.Door == door)
         {
@@ -133,22 +148,24 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
     }
 
     /// <summary>Fire shutters and airlocks of the kind bare hands can pry when they are dead. Never a blast door.</summary>
-    private bool IsHoldable(EntityUid uid)
+    private bool IsLiftable(EntityUid uid)
     {
         return HasComp<DoorComponent>(uid) && (HasComp<FirelockComponent>(uid) || HasComp<AirlockComponent>(uid))
                && HasComp<PryUnpoweredComponent>(uid) && !HasComp<WGCrushingDoorComponent>(uid);
     }
 
-    /// <summary>Begins to raise a door, or tells the holder why not.</summary>
+    /// <summary>Begins to raise a shutter or pry an airlock, or tells the holder why not.</summary>
     public bool TryStart(Entity<WGDoorHolderComponent> ent, EntityUid door)
     {
-        if (!CanHold(ent, door, out var reason))
+        var pry = TryComp<AirlockComponent>(door, out var airlock);
+        if (pry ? !CanPry(ent, door, out var reason) : !CanHold(ent, door, out reason))
         {
             _popup.PopupEntity(reason, ent, ent);
             return false;
         }
 
-        var args = new DoAfterArgs(EntityManager, ent, ent.Comp.RaiseTime, new WGRaiseDoorDoAfterEvent(), ent, door)
+        var time = airlock == null ? ent.Comp.RaiseTime : airlock.Powered ? ent.Comp.PoweredPryTime : ent.Comp.PryTime;
+        var args = new DoAfterArgs(EntityManager, ent, time, new WGRaiseDoorDoAfterEvent(), ent, door)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
@@ -159,7 +176,7 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
         if (!_doAfter.TryStartDoAfter(args))
             return false;
 
-        _popup.PopupEntity(Loc.GetString("wg-oni-door-start", ("user", Identity.Entity(ent, EntityManager)), ("door", door)), ent);
+        _popup.PopupEntity(Loc.GetString(pry ? "wg-oni-door-pry-start" : "wg-oni-door-start", ("user", Identity.Entity(ent, EntityManager)), ("door", door)), ent);
         return true;
     }
 
@@ -169,7 +186,41 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
             return;
 
         args.Handled = true;
-        TryHold(ent, door);
+        if (HasComp<AirlockComponent>(door))
+            TryPry(ent, door);
+        else
+            TryHold(ent, door);
+    }
+
+    /// <summary>Pries an airlock open at once, checking everything again.</summary>
+    public bool TryPry(Entity<WGDoorHolderComponent> ent, EntityUid door)
+    {
+        if (!CanPry(ent, door, out var reason))
+        {
+            _popup.PopupEntity(reason, ent, ent);
+            return false;
+        }
+
+        _doors.StartOpening(door, user: ent);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(ent.Owner):player} pried {ToPrettyString(door):entity} open with bare hands");
+        return true;
+    }
+
+    /// <summary>Whether someone can pry this airlock open now, and if not, the line that says why. Power doesn't stop them.</summary>
+    public bool CanPry(Entity<WGDoorHolderComponent> ent, EntityUid door, [NotNullWhen(false)] out string? reason)
+    {
+        if (!_strength.CanBegin(ent, 0f, out var refusal))
+        {
+            reason = Loc.GetString(refusal);
+            return false;
+        }
+
+        var locked = Lock(door, ent, true);
+        if (locked == null && (!HasComp<AirlockComponent>(door) || Comp<DoorComponent>(door).State is DoorState.Open or DoorState.Opening))
+            locked = "wg-oni-door-refuse-stuck";
+
+        reason = locked == null ? null : Loc.GetString(locked, ("door", door));
+        return reason == null;
     }
 
     /// <summary>Puts a door up at once and starts to hold it, checking everything again.</summary>
@@ -211,7 +262,7 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Whether someone can hold this door now, and if not, the line that says why.</summary>
+    /// <summary>Whether someone can hold this fire shutter now, and if not, the line that says why.</summary>
     public bool CanHold(Entity<WGDoorHolderComponent> ent, EntityUid door, [NotNullWhen(false)] out string? reason)
     {
         if (!_strength.CanBegin(ent, ent.Comp.Stamina, out var refusal))
@@ -233,7 +284,8 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
             return false;
         }
 
-        if (Refusal(door, ent) is { } locked)
+        var locked = HasComp<FirelockComponent>(door) ? Refusal(door, ent) : "wg-oni-door-refuse-stuck";
+        if (locked != null)
         {
             reason = Loc.GetString(locked, ("door", door));
             return false;
@@ -250,12 +302,18 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
     }
 
     /// <summary>
-    /// What about a door stops it being held: a weld, a bolt, power, anything else that stops a crowbar, or something
-    /// solid in the same doorway.
+    /// What about a door stops it being held or torn out: a weld, a bolt, power, anything else that stops a crowbar, or
+    /// something solid in the same doorway.
     /// </summary>
     public string? Refusal(EntityUid door, EntityUid user)
     {
-        if (TerminatingOrDeleted(door) || !IsHoldable(door) || !Transform(door).Anchored)
+        return Lock(door, user, false) ?? (IsDoorwayBlocked(door) ? "wg-oni-door-refuse-blocked" : null);
+    }
+
+    /// <summary>What keeps a door shut against strong hands, with or without the strength to beat its motor.</summary>
+    private string? Lock(EntityUid door, EntityUid user, bool beatsPower)
+    {
+        if (TerminatingOrDeleted(door) || !IsLiftable(door) || !Transform(door).Anchored)
             return "wg-oni-door-refuse-stuck";
 
         var state = Comp<DoorComponent>(door).State;
@@ -265,15 +323,12 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
         if (_doors.IsBolted(door))
             return "wg-oni-door-refuse-bolted";
 
-        if (TryComp<AirlockComponent>(door, out var airlock) && airlock.Powered)
+        if (!beatsPower && TryComp<AirlockComponent>(door, out var airlock) && airlock.Powered)
             return "wg-oni-door-refuse-powered";
 
-        var pry = new BeforePryEvent(user, false, false, true);
+        var pry = new BeforePryEvent(user, beatsPower, false, true);
         RaiseLocalEvent(door, ref pry);
-        if (pry.Cancelled || state == DoorState.Emagging)
-            return "wg-oni-door-refuse-stuck";
-
-        return IsDoorwayBlocked(door) ? "wg-oni-door-refuse-blocked" : null;
+        return pry.Cancelled || state == DoorState.Emagging ? "wg-oni-door-refuse-stuck" : null;
     }
 
     /// <summary>
@@ -455,12 +510,8 @@ public sealed partial class WGHoldDoorSystem : EntitySystem
             return;
         }
 
-        if (door.State != DoorState.Open || _doors.GetColliding(ent).Any() || _doors.TryClose(ent, door))
-            return;
-
-        // An airlock without power never shuts by itself. This one drops, as one pried shut does.
-        if (TryComp<AirlockComponent>(ent, out var airlock) && !airlock.Powered)
-            _doors.StartClosing(ent, door);
+        if (door.State == DoorState.Open && !_doors.GetColliding(ent).Any())
+            _doors.TryClose(ent, door);
     }
 
     private void OnStateChanged(Entity<WGDoorComingDownComponent> ent, ref DoorStateChangedEvent args)
