@@ -20,7 +20,8 @@ namespace Content.Shared._WG.RaceDiona;
 
 /// <summary>
 /// The reach and the stillness of a Diona that is a room. Reach is asked about on every click and for every open window, some
-/// of them in parallel, so <see cref="OnInRange"/> only reads, and is only raised for a body that has the component.
+/// of them in parallel, so <see cref="OnInRange"/> changes nothing and only calls what is safe on several threads. It is only
+/// raised for a body that has the component.
 /// </summary>
 public sealed partial class WGRoomReachSystem : EntitySystem
 {

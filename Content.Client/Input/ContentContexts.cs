@@ -20,6 +20,11 @@ namespace Content.Client.Input
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS, unbound
             common.AddFunction(Content.Shared._WG.QuickSignals.WGQuickSignalKeys.WGOpenQuickSignals); // WOLFGATE(QuickSignals): opens the signal wheel
+            // WOLFGATE(ShipBody) START: keys for whoever is a ship
+            common.AddFunction(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyWheel);
+            common.AddFunction(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyNod);
+            common.AddFunction(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyShake);
+            // WOLFGATE END
             common.AddFunction(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window, unbound
             common.AddFunction(ContentKeyFunctions.FocusWhisperChat);
             common.AddFunction(ContentKeyFunctions.FocusRadio);

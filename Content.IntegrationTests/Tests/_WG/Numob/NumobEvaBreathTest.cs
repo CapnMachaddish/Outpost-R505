@@ -9,6 +9,7 @@ using Content.Shared._Shitmed.Body.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
+using Content.Shared.NPC;
 using Robust.Shared.IoC;
 using Content.Shared.Power.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -76,6 +77,27 @@ public sealed class NumobEvaBreathTest
             });
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A mob asleep has its magboots and jetpack checked seldom, but at once when it wakes.</summary>
+    [Test]
+    public async Task WakingChecksGearAtOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        await server.WaitAssertion(() =>
+        {
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gear = em.EnsureComponent<MobEvaGearComponent>(mob);
+            em.RemoveComponent<ActiveNPCComponent>(mob);
+            var later = server.Timing.CurTime + TimeSpan.FromMinutes(1);
+            gear.NextToggle = later;
+            em.EnsureComponent<ActiveNPCComponent>(mob);
+            Assert.That(gear.NextToggle, Is.LessThanOrEqualTo(server.Timing.CurTime), "A mob that woke waits for its asleep check.");
+        });
         await pair.CleanReturnAsync();
     }
 

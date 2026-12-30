@@ -279,7 +279,7 @@ public sealed class BodyRigRulesTest
 
         rig = Simple();
         rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 0, 0, 1, 1));
-        rig.Parts[2].Abilities = (BodyRigAbility) 4;
+        rig.Parts[2].Abilities = (BodyRigAbility) 8;
         Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
 
         rig = Simple();

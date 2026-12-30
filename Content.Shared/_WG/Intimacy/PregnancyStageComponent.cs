@@ -12,6 +12,9 @@ public sealed partial class PregnancyStageComponent : Component
     [AutoNetworkedField] public byte Stage;
     [AutoNetworkedField] public bool Effects;
 
+    /// <summary>How full of eggs they are for the size of their body, from 0 to 3.</summary>
+    [AutoNetworkedField] public byte Fullness;
+
     private int Steps => Effects ? Math.Clamp(Stage - 1, 0, 3) : 0;
 
     /// <summary>Natural hunger drain multiplier.</summary>
@@ -23,8 +26,14 @@ public sealed partial class PregnancyStageComponent : Component
     /// <summary>Passive stamina recovery multiplier.</summary>
     public float Recovery => 1f - Steps * 0.05f;
 
-    /// <summary>Speed drops by three percent per stage after the second.</summary>
-    public float Speed => 1f - Math.Max(0, Steps - 1) * 0.03f;
+    /// <summary>Speed drops by three percent per stage after the second, or by how full of eggs they are if that is more.</summary>
+    public float Speed => Math.Min(1f - Math.Max(0, Steps - 1) * 0.03f, !Effects ? 1f : Fullness switch
+    {
+        0 => 1f,
+        1 => 0.9f,
+        2 => 0.8f,
+        _ => 0.65f,
+    });
 }
 
 /// <summary>Apply the same speed multiplier on the server and the predicting client.</summary>

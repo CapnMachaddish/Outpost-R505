@@ -2,10 +2,12 @@ using System.Linq;
 using Content.Server._WG.MentorCritters;
 using Content.Server._WG.MentorHelp;
 using Content.Server._WG.Mentors;
+using Content.Server._WG.RaceDiona;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Ghost;
+using Content.Server.Medical;
 using Content.Shared._WG.MentorCritters;
 using Content.Shared._WG.MentorObserve;
 using Content.Shared._WG.Mentors;
@@ -27,6 +29,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
+using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Stunnable;
 using Robust.Server.Player;
@@ -51,6 +54,7 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private HealthAnalyzerSystem _analyzer = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -64,6 +68,7 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
     [Dependency] private WGMentorSystem _mentors = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -98,6 +103,9 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
         public bool GhostReturn;
 
         public TimeSpan? Ends;
+
+        /// <summary>Whom the mentor's medical scan reads, once they have opened one the asker was told of.</summary>
+        public EntityUid? Scanned;
     }
 
     private sealed record Pending(NetUserId Mentor, MentorVisitKind Kind, string? Critter, TimeSpan Expires);
@@ -116,6 +124,7 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
         SubscribeNetworkEvent<WGMentorVisitCancelEvent>(OnCancel);
         SubscribeNetworkEvent<WGMentorVisitEndEvent>(OnAskerEnd);
         SubscribeNetworkEvent<WGMentorReturnRequestEvent>((_, args) => Return(args.SenderSession));
+        SubscribeNetworkEvent<WGMentorVisitScanEvent>((_, args) => Scan(args.SenderSession));
 
         SubscribeLocalEvent<WGMentorObserverComponent, WGMentorReturnActionEvent>(OnReturnAction);
         SubscribeLocalEvent<WGMentorCritterComponent, WGMentorReturnActionEvent>(OnReturnAction);
@@ -513,6 +522,31 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
 
     #endregion
 
+    /// <summary>
+    /// Opens a health scan of the asker for the mentor visiting them, trainees included, and tells the asker. Pressing
+    /// again while it is open does nothing. False when they aren't visiting anyone.
+    /// </summary>
+    public bool Scan(ICommonSession mentor)
+    {
+        if (!_visits.TryGetValue(mentor.UserId, out var visit) || visit.Vessel is not { } vessel
+            || mentor.AttachedEntity != vessel || Lapsed(visit, _timing.CurTime) != null)
+        {
+            return false;
+        }
+
+        if (visit.Scanned is { } open && _analyzer.IsGhostScanning(vessel, open))
+            return true;
+
+        var target = new WGScanTargetEvent(visit.AskerBody);
+        RaiseLocalEvent(visit.AskerBody, ref target);
+        visit.Scanned = target.Target;
+        _analyzer.GhostScan(vessel, target.Target);
+        _popup.PopupEntity(Loc.GetString("wg-mentor-visit-scanned"), visit.AskerBody, visit.AskerBody, PopupType.Medium);
+        _adminLog.Add(LogType.WGMentor, LogImpact.Low,
+            $"Mentor visit: {mentor:player} ran a medical scan on {ToPrettyString(visit.AskerBody):asker} from ticket #{visit.Ticket}");
+        return true;
+    }
+
     #region Ending
 
     /// <summary>The mentor goes back: from the observer or critter to the body, or a ghost stops following.</summary>
@@ -749,7 +783,10 @@ public sealed partial class WGMentorVisitSystem : EntitySystem
         {
             if (visit.Body == null && visit.Kind == MentorVisitKind.Watch)
             {
-                // A bound ghost: let it go.
+                // A bound ghost: let it go, and close the scan the visit gave it.
+                if (visit.Scanned is { } scanned)
+                    _analyzer.EndGhostScan(vessel, scanned);
+
                 RemComp<WGMentorWatcherComponent>(vessel);
                 if (stopFollowing && TryComp<FollowerComponent>(vessel, out var follower))
                     _follower.StopFollowingEntity(vessel, follower.Following);

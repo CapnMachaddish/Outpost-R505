@@ -43,6 +43,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
         WGInitializeUnloadGrace(); // WOLFGATE(Performance): chunk unload grace
         WGInitializeIdleHelms(); // WOLFGATE(Performance): idle helms load nothing
         WGInitializeFreeChunks(); // WOLFGATE(Performance): unloaded chunks are deleted after a while
+        WGInitializeEmptyChunks(); // WOLFGATE(Performance): loaded chunks with nothing in them are data
     }
 
     /// <summary>
@@ -203,6 +204,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
         if (chunksUnloaded > 0)
             _sawmill.Debug($"Queued {chunksUnloaded} chunks for unload.");
 
+        WGUnloadEmpty(); // WOLFGATE(Performance): forget empty chunks past the unload grace
         WGFreeIdleChunks(); // WOLFGATE(Performance): delete chunks unloaded long ago
         WGLogChunkCount(); // WOLFGATE(Performance): loaded-chunk counter
 
@@ -231,6 +233,10 @@ public sealed partial class WorldControllerSystem : EntitySystem
 
             foreach (var (chunk, loaders) in chunks)
             {
+                // WOLFGATE(Performance): loaded already, and with nothing in it
+                if (WGRefreshEmpty(map, chunk, loaders))
+                    continue;
+
                 // WOLFGATE(Performance): new chunks load over the next few ticks
                 if (WGQueueLoad(map, controller, chunk, loaders))
                     continue;
@@ -272,7 +278,12 @@ public sealed partial class WorldControllerSystem : EntitySystem
 
         if (controller.Chunks.TryGetValue(chunk, out var ent))
             return ent;
-        return CreateChunkEntity(chunk, map, controller);
+        // WOLFGATE(Performance) START: an empty chunk kept as data gets its entity back, still loaded
+        // return CreateChunkEntity(chunk, map, controller);
+        var wgMade = CreateChunkEntity(chunk, map, controller);
+        WGUnfoldEmpty(map, chunk, wgMade);
+        return wgMade;
+        // WOLFGATE END
     }
 
     /// <summary>

@@ -35,6 +35,9 @@ internal sealed record SceneSetup
     public bool Physiology { get; init; }
     public bool Equipment { get; init; }
 
+    /// <summary>Turns admin logs on. No round runs, so they stay in the queue.</summary>
+    public bool AdminLogs { get; init; }
+
     /// <summary>Makes both bodies fertile, which replaces their knotting settings.</summary>
     public bool Reproduction { get; init; }
 
@@ -78,7 +81,10 @@ public abstract class IntimacySceneTest
     /// <summary>Open the session, run the scene, then restore every switch.</summary>
     private protected async Task Run(SceneSetup setup, Func<Task> scene)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            Connected = true, Dirty = true, AdminLogsEnabled = setup.AdminLogs,
+        });
         Pair = pair;
         Player = await GenitalConsentTestHelpers.AttachToNewBody(pair);
         Partner = await pair.Server.AddDummySession();
@@ -92,7 +98,7 @@ public abstract class IntimacySceneTest
             await pair.Server.WaitPost(() =>
             {
                 Configure(new SceneSetup(), false);
-                Cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                Cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             });
             await pair.Server.RemoveDummySession(Partner);
         }
@@ -102,18 +108,18 @@ public abstract class IntimacySceneTest
     private void Configure(SceneSetup setup, bool enabled)
     {
         Cfg.SetCVar(WolfgateCVars.IntimacyEnabled, enabled);
-        Cfg.SetCVar(WolfgateCVars.ClimaxEnabled, enabled);
-        Cfg.SetCVar(WolfgateCVars.KnottingEnabled, enabled);
+        Cfg.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, enabled);
+        Cfg.SetCVar(WolfgateCVars.IntimacyKnottingEnabled, enabled);
         Cfg.SetCVar(WolfgateCVars.IntimacyFluids, enabled);
-        Cfg.SetCVar(WolfgateCVars.KnottingSeconds, setup.KnotSeconds);
-        Cfg.SetCVar(WolfgateCVars.AutomaticClimaxSeconds, setup.ClimaxSeconds);
+        Cfg.SetCVar(WolfgateCVars.IntimacyKnottingSeconds, setup.KnotSeconds);
+        Cfg.SetCVar(WolfgateCVars.IntimacyAutomaticClimaxSeconds, setup.ClimaxSeconds);
         Cfg.SetCVar(WolfgateCVars.IntimacyPositions, setup.Positions);
         Cfg.SetCVar(WolfgateCVars.IntimacyContinuity, setup.Continuity);
         Cfg.SetCVar(WolfgateCVars.IntimacyPairing, setup.Pairing);
         Cfg.SetCVar(WolfgateCVars.IntimacyReactions, setup.Reactions);
         Cfg.SetCVar(WolfgateCVars.IntimacyPhysiology, setup.Physiology);
         Cfg.SetCVar(WolfgateCVars.IntimacyEquipment, setup.Equipment);
-        Cfg.SetCVar(WolfgateCVars.ReproductionEnabled, setup.Reproduction);
+        Cfg.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, setup.Reproduction);
     }
 
     private async Task Open(SceneSetup setup)

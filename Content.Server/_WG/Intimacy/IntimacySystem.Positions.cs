@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Intimacy;
 using Content.Shared._White.Standing;
 using Content.Shared.Buckle;
@@ -61,7 +62,7 @@ public sealed partial class IntimacySystem
         view.Started = session.Started;
         var lead = session.Initiator.Body;
         var other = session.Other(session.Initiator).Body;
-        var seat = CompOrNull<BuckleComponent>(lead)?.BuckledTo ?? CompOrNull<BuckleComponent>(other)?.BuckledTo;
+        var seat = SeatOf(lead, other) ?? SeatOf(other, lead);
         if (seat == null && (view.Posture == InteractionPosture.Elevated || view.PartnerPosture == InteractionPosture.Elevated))
         {
             var surface = view.Posture == InteractionPosture.Elevated ? who.Body : partner;
@@ -79,11 +80,18 @@ public sealed partial class IntimacySystem
             view.Furniture = GetNetEntity(furniture);
     }
 
+    /// <summary>What someone is buckled to, unless that is their partner or whoever carries them.</summary>
+    private EntityUid? SeatOf(EntityUid uid, EntityUid partner)
+    {
+        return CompOrNull<BuckleComponent>(uid)?.BuckledTo is { } seat && seat != partner
+            && !HasComp<WGShoulderRideComponent>(seat) ? seat : null;
+    }
+
     /// <summary>Offer the closest reachable member of each furniture family, excluding occupied straps.</summary>
     private Dictionary<PositionChange, EntityUid> Options(EntityUid uid)
     {
         var options = new Dictionary<PositionChange, EntityUid>();
-        if (HasComp<KnockedDownComponent>(uid) || HasComp<LegsParalyzedComponent>(uid))
+        if (HasComp<KnockedDownComponent>(uid) || HasComp<LegsParalyzedComponent>(uid) || HeldStill(uid))
             return options;
 
         if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
@@ -121,9 +129,12 @@ public sealed partial class IntimacySystem
 
         if (TryComp<ClimbingComponent>(uid, out var climbing) && climbing.CanClimb && !climbing.IsClimbing)
         {
-            foreach (var surface in _lookup.GetEntitiesInRange<ClimbableComponent>(origin, ClimbSystem.SelfClimbRange))
+            // Shorter than drag-to-climb, and measured to the surface's center.
+            const float climbReach = 1f;
+            foreach (var surface in _lookup.GetEntitiesInRange<ClimbableComponent>(origin, climbReach))
             {
-                if (_climb.CanVault(surface.Comp, uid, surface.Owner, out _))
+                if (Vector2.DistanceSquared(world, _transform.GetWorldPosition(surface.Owner)) <= climbReach * climbReach
+                    && _climb.CanVault(surface.Comp, uid, surface.Owner, out _))
                     Consider(surface.Owner, PositionChange.Table, "TableBase");
             }
         }

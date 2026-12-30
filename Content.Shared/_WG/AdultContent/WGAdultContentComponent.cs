@@ -1,5 +1,7 @@
+using Content.Shared._Common.Consent;
 using Content.Shared.Hands.Components;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.AdultContent;
@@ -17,6 +19,10 @@ public sealed partial class WGAdultContentComponent : Component
     /// <summary>What the thing really is. A client doesn't read it from the prototype, only from the server.</summary>
     [DataField(serverOnly: true), AutoNetworkedField]
     public WGAdultLook? Look;
+
+    /// <summary>A consent toggle that seeing the look needs besides Adult content.</summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<ConsentTogglePrototype>? Toggle;
 
     /// <summary>On a vending machine, what each adult item in its stock really is, by prototype ID.</summary>
     [ViewVariables, AutoNetworkedField]

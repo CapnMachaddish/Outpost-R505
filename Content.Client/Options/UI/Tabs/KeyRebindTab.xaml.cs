@@ -285,6 +285,11 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS
             AddButton(Content.Shared._WG.QuickSignals.WGQuickSignalKeys.WGOpenQuickSignals); // WOLFGATE(QuickSignals): opens the signal wheel
+            // WOLFGATE(ShipBody) START: keys for whoever is a ship
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyWheel);
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyNod);
+            AddButton(Content.Shared._WG.ShipBody.WGShipBodyKeys.WGShipBodyShake);
+            // WOLFGATE END
             AddButton(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window
             AddButton(ContentKeyFunctions.FocusWhisperChat);
             AddButton(ContentKeyFunctions.FocusRadio);
@@ -372,6 +377,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ShuttleRotateLeft);
             AddButton(ContentKeyFunctions.ShuttleRotateRight);
             AddButton(Content.Shared._WG.ShipFacing.WGShipFacingKeys.WGShuttleFaceCursor); // WOLFGATE(ShipFacing): turn toward the cursor
+            AddButton(Content.Shared._WG.AiCockpit.WGAiCockpitKeys.WGAiFreeEye); // WOLFGATE(AiCockpit): an AI frees its view at the helm
             AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGToggleShipShields); // WOLFGATE(ShipShields): shield hotkey
             AddButton(Content.Shared._WG.ShipShields.WGShipShieldKeys.WGVentShipHeat); // WOLFGATE(ShipShields): vent hotkey
             AddButton(ContentKeyFunctions.ShuttleBrake);

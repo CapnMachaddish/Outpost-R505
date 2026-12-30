@@ -1,5 +1,8 @@
 # BioAugments
 
+Bioaugments: xenonid and Chimera mutations that organic characters buy with black goo or ichor and thalers, and the
+goo, serum and medicine around them.
+
 Xenonids killed on Aerumna during the first hour of the round yield a tenth of the usual black goo from blood
 and hearts. Moving the body or waiting to dissect it does not change the yield.
 

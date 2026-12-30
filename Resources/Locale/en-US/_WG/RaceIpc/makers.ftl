@@ -17,7 +17,7 @@ wg-ipc-maker-xion-desc = Your feet can grip a hull without magboots. You walk sl
 # Fitting a kit.
 wg-ipc-maker-start = You start fitting the kit. It takes two minutes, so stand still.
 wg-ipc-maker-fitted = The { $maker } kit is on. { $habit }
-wg-ipc-maker-refuse-not-ipc = This kit is made for IPCs, Synths and Protogens.
+wg-ipc-maker-refuse-not-ipc = This kit is made for IPCs, Synths, Protogens and anyone else with a synthetic body.
 wg-ipc-maker-refuse-flesh = The kit only goes on machine limbs, and yours are flesh.
 wg-ipc-maker-refuse-chassis-only = This maker's kit does nothing for a body of flesh.
 wg-ipc-maker-refuse-custom = The kit doesn't fit a custom body.

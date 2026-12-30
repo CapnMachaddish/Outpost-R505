@@ -35,6 +35,9 @@ public sealed partial class WGProgenitorHeartComponent : Component
     /// <summary>The faint pulse returns halfway through recovery.</summary>
     public bool RecoveringPulse;
 
+    /// <summary>Volume of the full beat, kept while the faint pulse plays.</summary>
+    public float BeatVolume;
+
     /// <summary>The attached bladder remains vulnerable to a wipe even at full capacity.</summary>
     public bool Growing;
 

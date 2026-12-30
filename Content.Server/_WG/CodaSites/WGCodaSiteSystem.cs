@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Cleanup;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.Performance;
 using Content.Server.Administration.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio.EntitySystems;
@@ -46,6 +47,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private RejuvenateSystem _rejuvenate = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private WGGridLoadSystem _gridLoad = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGDriftMindSystem _driftMind = default!;
     [Dependency] private WGChoirSystem _choir = default!;
@@ -78,6 +80,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
     {
         _placed.Clear();
         _placeTries.Clear();
+        DropComing();
         _hospiceVisits.Clear();
         _hospiceSweeps.Clear();
         _dead.Clear();
@@ -108,14 +111,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         var now = _timing.CurTime;
         Walk(frameTime, now);
         UpdateSongs(now);
-        if (now >= _nextPlacement)
-        {
-            _nextPlacement = now + PlaceEvery;
-            // One a tick, since all of them at once stalled the server for over a second; the next goes on the next tick.
-            if (_config.GetCVar(WGCodaSiteCVars.AutoPlace) && PlaceOneMissing(now))
-                _nextPlacement = now;
-        }
-
+        StepPlacement(now);
         if (now < _nextTick)
             return;
 
@@ -139,8 +135,50 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
 
     private readonly Dictionary<(EntityUid Map, string Site), (int Tries, TimeSpan Next)> _placeTries = new();
 
-    /// <summary>Places the first site a map is missing. True if it did, so there may be more to place.</summary>
-    private bool PlaceOneMissing(TimeSpan now)
+    /// <summary>
+    /// The site on its way. Sites come one after another and each is loaded over many ticks: loaded whole, the largest
+    /// stalled the server for seconds just after everybody had spawned.
+    /// </summary>
+    private (WGGridLoad Load, EntityUid Map, WGCodaSitePrototype Site)? _coming;
+
+    /// <summary>Starts loading a site that is missing, or sets down the one that has finished.</summary>
+    private void StepPlacement(TimeSpan now)
+    {
+        if (!_config.GetCVar(WGCodaSiteCVars.AutoPlace))
+        {
+            DropComing();
+            return;
+        }
+
+        if (_coming is not { } coming)
+        {
+            if (now >= _nextPlacement && !BringOneMissing(now))
+                _nextPlacement = now + PlaceEvery;
+            return;
+        }
+
+        if (TerminatingOrDeleted(coming.Map))
+        {
+            DropComing();
+        }
+        else if (coming.Load.Finished)
+        {
+            _coming = null;
+            SetDown(coming.Load, coming.Map, coming.Site, now);
+        }
+    }
+
+    /// <summary>Gives up the site on its way.</summary>
+    private void DropComing()
+    {
+        if (_coming is { } coming)
+            _gridLoad.Abort(coming.Load);
+
+        _coming = null;
+    }
+
+    /// <summary>Starts loading the first site a map is missing. False if there is none to load now.</summary>
+    private bool BringOneMissing(TimeSpan now)
     {
         var fields = EntityQueryEnumerator<WGLatticeFieldComponent>();
         while (fields.MoveNext(out var map, out var field))
@@ -160,24 +198,55 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                     continue;
                 }
 
-                if (TryPlace(map, site, out _))
+                if (TryFindPlace(map, site, out _))
                 {
-                    _placed.Add((map, site.ID));
+                    _coming = (_gridLoad.Begin(FileOf(site), wholeMap: site.WholeMap), map, site);
                     return true;
                 }
 
-                // A site with nowhere to go is tried a few times, then left for the round.
-                tries++;
-                _placeTries[(map, site.ID)] = (tries, now + PlaceEvery);
-                if (tries >= MaxPlaceTries)
-                {
-                    _placed.Add((map, site.ID));
-                    Log.Warning($"Gave up placing Coda site {site.ID} on {ToPrettyString(map)} after {tries} tries.");
-                }
+                CountTry(map, site, tries + 1, now);
             }
         }
 
         return false;
+    }
+
+    /// <summary>Puts a site that has finished loading where it goes. One that couldn't be loaded that way is loaded whole.</summary>
+    private void SetDown(WGGridLoad load, EntityUid map, WGCodaSitePrototype site, TimeSpan now)
+    {
+        // An admin may have placed it meanwhile.
+        if (SiteOn(map, site.ID) != null)
+        {
+            _gridLoad.Abort(load);
+            return;
+        }
+
+        // Looked for again, since a ship may stand there by now.
+        if (load.Grid is { } grid && TryFindPlace(map, site, out var position)
+            && _gridLoad.Place(load, new EntityCoordinates(map, position)))
+        {
+            SetUp(grid, map, site, position);
+            _placed.Add((map, site.ID));
+            Log.Info($"Loading {site.ID} took {load.SpentMs:0} ms over {load.Ticks} ticks, {load.WorstMs:0} ms in the longest.");
+            return;
+        }
+
+        _gridLoad.Abort(load);
+        if (load.State == WGGridLoadState.Failed && TryPlace(map, site, out _))
+            _placed.Add((map, site.ID));
+        else
+            CountTry(map, site, _placeTries.GetValueOrDefault((map, site.ID)).Tries + 1, now);
+    }
+
+    /// <summary>Notes that a site couldn't be placed. It is tried a few times, then left for the round.</summary>
+    private void CountTry(EntityUid map, WGCodaSitePrototype site, int tries, TimeSpan now)
+    {
+        _placeTries[(map, site.ID)] = (tries, now + PlaceEvery);
+        if (tries < MaxPlaceTries)
+            return;
+
+        _placed.Add((map, site.ID));
+        Log.Warning($"Gave up placing Coda site {site.ID} on {ToPrettyString(map)} after {tries} tries.");
     }
 
     /// <summary>A site's grid on a map, if it has been placed.</summary>
@@ -193,59 +262,76 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         return null;
     }
 
-    /// <summary>Loads a site on a random bearing in its band, clear of every other grid.</summary>
+    /// <summary>Loads a site whole, in this call, on a random bearing in its band, clear of every other grid.</summary>
     public bool TryPlace(EntityUid map, WGCodaSitePrototype site, out EntityUid grid)
     {
         grid = default;
-        var mapId = Comp<MapComponent>(map).MapId;
-        for (var attempt = 0; attempt < 40; attempt++)
+        if (!TryFindPlace(map, site, out var position))
+            return false;
+
+        if (site.WholeMap)
         {
-            var position = _random.NextAngle().ToVec() * _random.NextFloat(site.MinDistance, site.MaxDistance);
-            if (_lattice.Locate(map, position).Band < site.Band || !Clear(map, position, site.Clearance))
-                continue;
+            if (!TryLoadWholeMap(map, FileOf(site), position, out grid))
+                return false;
+        }
+        else
+        {
+            if (!_mapLoader.TryLoadGrid(Comp<MapComponent>(map).MapId, FileOf(site), out var loaded, offset: position))
+                return false;
 
-            // A site with variants is a different one of them each time.
-            var path = site.Variants.Count == 0 ? site.Map : _random.Pick(site.Variants.Prepend(site.Map).ToList());
-            if (site.WholeMap)
-            {
-                if (!TryLoadWholeMap(map, path, position, out grid))
-                    return false;
-            }
-            else
-            {
-                if (!_mapLoader.TryLoadGrid(mapId, path, out var loaded, offset: position))
-                    return false;
-
-                grid = loaded.Value.Owner;
-            }
-
-            EnsureComp<WGCodaSiteGridComponent>(grid).Site = site.ID;
-            // Sites stand far from anyone for most of the round, with no IFF and no APCs: grid cleanup would take them.
-            EnsureComp<CleanupImmuneComponent>(grid);
-            // Silent: the site's own music is nothing, so ambient music doesn't fall back to the biome's.
-            var music = EnsureComp<Content.Shared._Crescent.Vessel.VesselMusicComponent>(grid);
-            music.AmbientMusicPrototype = SilenceMusic;
-            Dirty(grid, music);
-            if (site.Kind == "Echo")
-            {
-                EnsureComp<WGEchoStationComponent>(grid);
-                // It isn't Central to anything that looks for Central: the Lattice's map, ordnance, the Monolith's sale.
-                // The Lattice can look before the Echo decays, and took this copy for the sector's centre.
-                RemComp<Content.Server.Station.Components.BecomesStationComponent>(grid);
-            }
-            else if (site.Kind == "Hospice")
-                PrepareHospice(grid);
-            else if (site.Kind == "Lighthouse")
-                PrepareLighthouse(grid);
-            else if (site.Kind == "Fallowstone")
-                PrepareFallowstone(grid);
-            PrepareSong(grid, site);
-            Log.Info($"Coda site {site.ID} placed at {position} on {ToPrettyString(map)}.");
-            return true;
+            grid = loaded.Value.Owner;
         }
 
+        SetUp(grid, map, site, position);
+        return true;
+    }
+
+    /// <summary>A random bearing in a site's band, clear of every other grid.</summary>
+    private bool TryFindPlace(EntityUid map, WGCodaSitePrototype site, out Vector2 position)
+    {
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            position = _random.NextAngle().ToVec() * _random.NextFloat(site.MinDistance, site.MaxDistance);
+            if (_lattice.Locate(map, position).Band >= site.Band && Clear(map, position, site.Clearance))
+                return true;
+        }
+
+        position = default;
         Log.Warning($"Found no clear place for Coda site {site.ID} on {ToPrettyString(map)}.");
         return false;
+    }
+
+    /// <summary>The file a site is loaded from. A site with variants is a different one of them each time.</summary>
+    private Robust.Shared.Utility.ResPath FileOf(WGCodaSitePrototype site)
+    {
+        return site.Variants.Count == 0 ? site.Map : _random.Pick(site.Variants.Prepend(site.Map).ToList());
+    }
+
+    /// <summary>Makes a grid just loaded into the site it is, where it stands.</summary>
+    private void SetUp(EntityUid grid, EntityUid map, WGCodaSitePrototype site, Vector2 position)
+    {
+        EnsureComp<WGCodaSiteGridComponent>(grid).Site = site.ID;
+        // Sites stand far from anyone for most of the round, with no IFF and no APCs: grid cleanup would take them.
+        EnsureComp<CleanupImmuneComponent>(grid);
+        // Silent: the site's own music is nothing, so ambient music doesn't fall back to the biome's.
+        var music = EnsureComp<Content.Shared._Crescent.Vessel.VesselMusicComponent>(grid);
+        music.AmbientMusicPrototype = SilenceMusic;
+        Dirty(grid, music);
+        if (site.Kind == "Echo")
+        {
+            EnsureComp<WGEchoStationComponent>(grid);
+            // It isn't Central to anything that looks for Central: the Lattice's map, ordnance, the Monolith's sale.
+            // The Lattice can look before the Echo decays, and took this copy for the sector's centre.
+            RemComp<Content.Server.Station.Components.BecomesStationComponent>(grid);
+        }
+        else if (site.Kind == "Hospice")
+            PrepareHospice(grid);
+        else if (site.Kind == "Lighthouse")
+            PrepareLighthouse(grid);
+        else if (site.Kind == "Fallowstone")
+            PrepareFallowstone(grid);
+        PrepareSong(grid, site);
+        Log.Info($"Coda site {site.ID} placed at {position} on {ToPrettyString(map)}.");
     }
 
     /// <summary>
@@ -475,7 +561,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                 continue;
 
             cot.Treated = true;
-            _rejuvenate.PerformRejuvenate(patient);
+            _rejuvenate.PerformRejuvenate(patient, staff: false);
             _driftMind.Add(patient, cot.Drift, WGDriftFlavour.Unmooring);
             _popup.PopupEntity(Loc.GetString("wg-codasite-hospice-healed"), patient, patient, PopupType.Medium);
             MarkHealed(patient, uid);

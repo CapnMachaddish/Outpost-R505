@@ -715,10 +715,12 @@ namespace Content.Client.Lobby.UI
             InitializeBiotype(); // WOLFGATE(Biotype)
             InitializeLostTraits(); // WOLFGATE(Biotype)
             InitializeChatFont(); // WOLFGATE(ChatFont)
+            InitializeWalkingSound(); // WOLFGATE(WalkingSound)
             InitializeVoiceColor(); // WOLFGATE(ChatFormatting)
             InitializeTypingBubble(); // WOLFGATE(TypingBubble)
             InitializeLegStyle(); // WOLFGATE(LegStyle)
             InitializeBodyRig(); // WOLFGATE(BodyRig)
+            InitializeInnateOrgans(); // WOLFGATE(InnateOrgans)
             InitializeAugments(); // WOLFGATE(Augments)
 
             #region Dummy
@@ -1405,6 +1407,7 @@ namespace Content.Client.Lobby.UI
             _entManager.System<MetaDataSystem>().SetEntityName(PreviewDummy, Profile.Name);
             SetBodyRigDirection(); // WOLFGATE(BodyRig): a custom body's anchors follow the preview's facing
             ShowVisorMood(); // WOLFGATE(RaceProtogen): the mood being edited stays on the new doll
+            UpdateWalkingSoundPreview(); // WOLFGATE(WalkingSound): the default follows the species and tail
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -1459,8 +1462,10 @@ namespace Content.Client.Lobby.UI
             UpdateBiotype(); // WOLFGATE(Biotype)
             UpdateLegStyle(); // WOLFGATE(LegStyle)
             UpdateBodyRig(); // WOLFGATE(BodyRig)
+            UpdateInnateOrgans(); // WOLFGATE(InnateOrgans)
             UpdateAugments(); // WOLFGATE(Augments)
             UpdateChatFont(); // WOLFGATE(ChatFont)
+            UpdateWalkingSound(); // WOLFGATE(WalkingSound)
             UpdateVoiceColor(); // WOLFGATE(ChatFormatting)
             UpdateTypingBubble(); // WOLFGATE(TypingBubble)
             UpdateSexControls();
@@ -1607,6 +1612,7 @@ namespace Content.Client.Lobby.UI
                 return;
 
             _entManager.System<HumanoidAppearanceSystem>().LoadProfile(PreviewDummy, Profile);
+            UpdateWalkingSoundPreview(); // WOLFGATE(WalkingSound): the default follows the species and tail
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -1886,10 +1892,10 @@ namespace Content.Client.Lobby.UI
             };
             // WOLFGATE END
 
-            // WOLFGATE(CustomItems) START: name and description written for a loadout item
-            _loadoutWindow.OnLoadoutTextChanged += (loadoutGroup, loadoutProto, name, description) =>
+            // WOLFGATE(CustomItems) START: name and description written for a loadout item, or for one inside it
+            _loadoutWindow.OnLoadoutTextChanged += (loadoutGroup, loadoutProto, nested, name, description) =>
             {
-                roleLoadout.SetWGCustomText(loadoutGroup, loadoutProto, name, description);
+                roleLoadout.SetWGCustomText(loadoutGroup, loadoutProto, name, description, nested);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 SetDirty();
             };
@@ -2132,6 +2138,7 @@ namespace Content.Client.Lobby.UI
             base.ExitedTree();
             UnwatchAdultFlags(); // WOLFGATE(Intimacy): release creator tab subscriptions
             UnwatchBodyRig(); // WOLFGATE(CharacterSize): stop listening for custom bodies
+            ReleaseInnateOrgans(); // WOLFGATE(InnateOrgans)
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
             _anatomySaveConfirm?.Close(); // WOLFGATE(Genitals): the editor left the lobby, so there is nothing left to save

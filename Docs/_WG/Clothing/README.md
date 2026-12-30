@@ -1,6 +1,6 @@
 # Clothing
 
-Clothing made for Wolfgate by contributors
+Clothing made for Wolfgate by contributors, and tests for clothing fixes.
 
 **Maid hardsuit** (`WGClothingOuterHardsuitMaid`): the basic hardsuit, with its armour, speed and prices, in art by
 petrathesquishy (Discord, CC-BY-SA-3.0). Its helmet is the basic one plus the stock hardsuit lamp. It sits beside the
@@ -16,16 +16,21 @@ medical officer's hardsuit's.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/BalaclavaIdentityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/ChameleonLoadedItemTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/IffArmbandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/IffArmbandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/MaidHardsuitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Clothing/PunkInfoShadesStorageTest.cs)
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Clothing/eyes.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/eyes.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/head.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/head.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl)
 - [`Resources/Locale/en-US/_WG/Clothing/uniforms.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/uniforms.ftl)
 
 ### Textures
 
+- [`Resources/Textures/_WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi/`](../../../Resources/Textures/_WG/Clothing/Eyes/tsfmc_prescriptionglasses.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/Hardsuits/m91u.rsi/)
 - [`Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/maid_hardsuit.rsi/)
@@ -42,9 +47,22 @@ medical officer's hardsuit's.
 
 - [`Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs`](../../../Content.Shared/IdentityManagement/Components/IdentityBlockerComponent.cs): balaclavas have their own slot
 - [`Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/Balaclava/base_clothing_balaclava.yml): hides a face together with eyewear, as neck gaiters and bandanas do
+- [`Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/PDV/universal_groups.yml): Vizier now defaults to armor, as they spawn with their suit guaranteed.
+- [`Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/TSFMC/universal_groups.yml)
+  - Adding TSFMC prescription glasses to their loadouts
+  - Colonel gets prescription glasses as an option.
+  - Modifying Brigmedic group to include prescription glasses.
+  - Colonel now defaults to dress coat, as they spawn with their suit guaranteed.
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the maid hardsuit beside the spatio
   - Infinite, the maid hardsuit beside the spatio
+- [`Resources/Prototypes/_NF/Entities/Clothing/Eyes/glasses_punks.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Eyes/glasses_punks.yml)
+  - the art lies along the two cells the item takes
+  - turning a directional state moves its art off the storage cells
+  - puts the middle of the art on the item's origin
+- [`Resources/Prototypes/_NF/Entities/Clothing/Neck/misc.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Neck/misc.yml)
+  - strobes also go in either armband slot
+  - worn in an armband slot, the strobe looks the same
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
   - Adding tactical maid clothes for vagrants
   - the maid hardsuit, beside the basic one

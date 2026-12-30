@@ -30,6 +30,9 @@ public sealed partial class BankSystem
 
     internal bool ViperPaymentPending(NetUserId user) => _saving.ContainsKey(user);
 
+    /// <summary>How many payments were started, so a read of a stored profile can tell whether one came between.</summary>
+    internal int ViperPaymentsStarted { get; private set; }
+
     internal Task? PendingViperPayment(NetUserId user) => _saving.GetValueOrDefault(user);
 
     /// <summary>Publish a batch only after all of its balances have been committed.</summary>
@@ -38,6 +41,7 @@ public sealed partial class BankSystem
         if (payments.Any(p => ViperPaymentPending(p.User)) || !WGVgPayment.Balanced(payments))
             return false;
 
+        ViperPaymentsStarted++;
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         foreach (var payment in payments)
             _saving[payment.User] = done.Task;

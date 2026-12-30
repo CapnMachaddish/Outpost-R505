@@ -4,6 +4,7 @@ using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.Synthetics;
 using Content.Server.GameTicking;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.Biotype;
 using Content.Shared._WG.RaceIpc;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Surgery;
@@ -70,6 +71,7 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
         SubscribeLocalEvent<WGServiceRecordComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
         SubscribeLocalEvent<WGServiceRecordComponent, DoAfterAttemptEvent<WGFullServiceDoAfterEvent>>(OnServiceAttempt);
         SubscribeLocalEvent<WGServiceRecordComponent, WGFullServiceDoAfterEvent>(OnServiced);
+        SubscribeLocalEvent<WGServiceRecordComponent, WGBiotypeAppliedEvent>(OnNewBody);
         SubscribeLocalEvent<WGServiceRecordComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGServiceMechanicComponent, WGAskAcceptedEvent>(OnAccepted);
         SubscribeLocalEvent<WGServiceTagPartComponent, PartDamageAppliedEvent>(OnTorsoHit);
@@ -369,6 +371,13 @@ public sealed partial class WGServiceRecordSystem : EntitySystem
     {
         if (FreshTag(ent) != null)
             args.Heat *= ent.Comp.TagHeat;
+    }
+
+    /// <summary>A body of the other biotype is made of other parts, which nobody has worked on.</summary>
+    private void OnNewBody(Entity<WGServiceRecordComponent> ent, ref WGBiotypeAppliedEvent args)
+    {
+        ent.Comp.Entries.Clear();
+        ent.Comp.Tag = null;
     }
 
     private void OnShutdown(Entity<WGServiceRecordComponent> ent, ref ComponentShutdown args)

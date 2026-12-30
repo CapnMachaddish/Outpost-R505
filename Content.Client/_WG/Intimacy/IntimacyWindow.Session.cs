@@ -56,6 +56,11 @@ internal sealed partial class IntimacyWindow
             return Describe(view, key, !view.StartedHold);
         if (key.StartsWith("wg-intimacy-manner-", StringComparison.Ordinal))
             return Loc.GetString(key);
+        if (key.StartsWith("wg-intimacy-order-", StringComparison.Ordinal))
+            return Describe(view, key, view.NoticeFromPartner);
+        // A tail's line is not that of the main action.
+        if (view.Side is { } side && key == $"wg-intimacy-describe-{side}")
+            return Describe(view, key, view.NoticeFromPartner);
         if (key.StartsWith("wg-intimacy-describe-", StringComparison.Ordinal) && view.Action is { } id)
             return ActionLine(view, _proto.Index<IntimacyActionPrototype>(id), view.Pace, view.Intensity, view.NoticeFromPartner);
         if (key.StartsWith("wg-intimacy-stance-", StringComparison.Ordinal)

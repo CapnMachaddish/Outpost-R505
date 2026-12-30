@@ -30,6 +30,9 @@ public enum BodyRigAbility : byte
 
     /// <summary>Carries the body: it counts as a leg for standing and speed. Always on for a leg.</summary>
     Moves = 2,
+
+    /// <summary>Is a wing: flight muscles fly the body with it. Any part can be one, decoration too.</summary>
+    Wing = 4,
 }
 
 /// <summary>Which side a part is on; a holding part's side picks the hand it becomes.</summary>

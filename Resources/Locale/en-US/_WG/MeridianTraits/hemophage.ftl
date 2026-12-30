@@ -1,10 +1,3 @@
-## Traits
-
-trait-wg-hemophagia-name = Hemophagia
-trait-wg-hemophagia-desc = A tumor has replaced your heart. You don't eat or breathe, but the tumor uses blood all the time, faster the harder you work, and you have to keep drinking it to stay alive. Any blood will do. Fresh from a living person it fills you best, and other species' blood leaves its own effects on you for a while. Bottled, injected and cooked blood fills you less, and universal globin fills you but turns your stomach. Your body throws up ordinary food and drink.
-trait-wg-hemophagia-masquerade-name = Hemophagia (Masquerade)
-trait-wg-hemophagia-masquerade-desc = Same as Hemophagia, but your tumor puts up with ordinary food and drink, so you can eat with everyone else without throwing up. It does nothing for you, though, and every meal leaves you a little queasy.
-
 wg-hemophage-spawn-text = You are a [color=#c00000]Hemophage[/color]. Your tumor always uses blood, faster when you run or fight. Drink blood, or pull someone and use Drain Victim to feed on them; a living person's blood fills you best. The hunger alert shows how hungry you are and the blood alert how much you have. Click the blood alert to see the exact amount.
 
 ## Organs

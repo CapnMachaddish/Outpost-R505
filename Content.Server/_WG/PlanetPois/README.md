@@ -1,5 +1,7 @@
 # PlanetPois
 
+Places on the planets: the camps, dungeons and other sites each world gets every round, and the roads between them.
+
 Randomized ground points of interest and connecting routes are generated before a planet preloads.
 `WGPlanetPoiSystem` draws procedural dungeons or single-grid authored maps from `wgPlanetPoiTable`,
 reserves their footprints and connects every non-isolated site before biome terrain loads. Asclepiu
@@ -17,6 +19,7 @@ the lobby), and site, wreck and camp maps are read and parsed on the thread pool
 bare entities, saved with nothing but where they stand and named by nothing else (walls, rock, cables, water), are
 taken out of the load and spawned after it within the budget; a fixed city's are spawned straight onto the world once
 the rest of its level is merged, so neither the load nor the merge carries twenty thousand of them in one tick. The
+load of what is left is stepped too (`StepGridAsync`). The
 room atlases a site's dungeon draws on are loaded the same way before its dungeon job runs, which would otherwise load
 each in one go (`WGPlanetPoiSystem.Atlases`). The road planner, seconds of work on a big world, runs on the thread pool
 once the world's water has been found within the budget. A site of more than `wg.planet_merge_slice_tiles` (2048)
@@ -91,7 +94,7 @@ along points traced down the centreline: Verda (Asclepiu) and Merak each have a 
 
 An authored site's `below` is a level under it, such as a basement: it is laid on the world's level under the ground
 (the cavern, or the rock a city adds) in the site's frame and turn, clearing the rock there, and the site's floor is
-opened over its stairs (`WGPlanetPoiSystem.LayBelow`). With no level under the ground the site goes without it.
+opened over its stairs (`WGPlanetPoiSystem.LayBelowAsync`). With no level under the ground the site goes without it.
 
 An isolated site with `trail: true` stands off the roads and gets a footpath instead (`WGPlanetPoiSystem.Trails`,
 routed by `WGPlanetTrailPlanner`): a wandering track of the network's `trailTile`, a tile or two wide, from just

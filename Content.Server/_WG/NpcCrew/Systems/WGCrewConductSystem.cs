@@ -1,5 +1,7 @@
+using Content.Server._WG.LazyParts;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server.Chat.Systems;
+using Content.Shared._WG.LazyParts;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Chat;
 using Content.Shared.Hands;
@@ -53,6 +55,7 @@ public sealed partial class WGCrewConductSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGCrewPropertyComponent, GotEquippedHandEvent>(OnPickedUp);
+        SubscribeLocalEvent<WGCrewPropertyComponent, WGPartMadeEvent>(OnPartMade);
         _next = _timing.CurTime + TimeSpan.FromSeconds(0.5 * _random.NextFloat()); // random phase so the 1 Hz crew sweeps don't share a tick
     }
 
@@ -69,7 +72,8 @@ public sealed partial class WGCrewConductSystem : EntitySystem
             while (children.MoveNext(out var child))
             {
                 _hullWalk.Push(child);
-                if (!HasComp<ItemComponent>(child))
+                // A machine or door whose parts were never made carries the mark for them.
+                if (!HasComp<ItemComponent>(child) && !HasComp<WGUnmadePartsComponent>(child) && !HasComp<WGUnmadeBoardComponent>(child))
                     continue;
 
                 var property = EnsureComp<WGCrewPropertyComponent>(child);
@@ -77,6 +81,17 @@ public sealed partial class WGCrewConductSystem : EntitySystem
                 property.Group = group;
             }
         }
+    }
+
+    /// <summary>A part made later in something of the crew's is as much theirs.</summary>
+    private void OnPartMade(Entity<WGCrewPropertyComponent> ent, ref WGPartMadeEvent args)
+    {
+        if (!HasComp<ItemComponent>(args.Part))
+            return;
+
+        var property = EnsureComp<WGCrewPropertyComponent>(args.Part);
+        property.Grid = ent.Comp.Grid;
+        property.Group = ent.Comp.Group;
     }
 
     /// <summary>Whether a player has been told to put its gun away aboard a crew's ship.</summary>

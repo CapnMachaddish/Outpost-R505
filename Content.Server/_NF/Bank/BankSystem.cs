@@ -317,57 +317,19 @@ public sealed partial class BankSystem : SharedBankSystem
     /// <param name="profile">The character profile to modify</param>
     /// <param name="amount">The amount to withdraw</param>
     /// <returns>true if the transaction was successful, false if it was not</returns>
-    public async Task<bool> TryBankWithdrawOffline(NetUserId userId, PlayerPreferences prefs, HumanoidCharacterProfile profile, int amount)
+    // WOLFGATE(ProfileSaves) START: the balance is read after a payment being saved, not from the profile the caller has
+    public async Task<bool> TryBankWithdrawOffline(NetUserId userId, PlayerPreferences prefs, HumanoidCharacterProfile profile, int amount,
+        Action<int>? saved = null)
     {
-        var wgLabel = WgLedgerLabel(); // WOLFGATE(BankLedger): the caller's ledger label, closed by the time the save below returns
         if (amount <= 0)
         {
             _log.Info($"TryBankWithdrawOffline: {amount} is invalid");
             return false;
         }
 
-        int balance = profile.BankBalance;
-        // WOLFGATE(VgContracts) START: keep signed contracts covered until the bank releases their holds
-        if (ViperPaymentPending(userId))
-            return false;
-        if (ViperHold(userId, prefs.IndexOfCharacter(profile)) is > 0 and var held && balance - held < amount)
-            return false;
-        // WOLFGATE END
-
-        if (balance < amount)
-        {
-            _log.Info($"TryBankWithdrawOffline: {userId} tried to withdraw {amount}, but has insufficient funds ({balance})");
-            return false;
-        }
-
-        balance -= amount;
-
-        var newProfile = profile.WithBankBalance(balance);
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"TryBankWithdrawOffline: {userId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
-            return false;
-        }
-
-        // Update preferences in cache if the player data exists
-        if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
-        {
-            // WOLFGATE(LiveFixes) START: a save that fails isn't reported as a payment made
-            // _prefsManager.SetProfile(userId, index, newProfile);
-            await _prefsManager.SaveBankChange(userId, index, newProfile, -amount);
-            // WOLFGATE END
-        }
-        else
-        {
-            // If not in cache, save directly to database
-            await _db.SaveCharacterSlotAsync(userId, newProfile, index);
-        }
-
-        WgLedger(userId.UserId, index, -amount, balance, wgLabel); // WOLFGATE(BankLedger)
-        _log.Info($"Offline player {userId} withdrew {amount}");
-        return true;
+        return await WgChangeOffline(userId, prefs, profile, -amount, saved);
     }
+    // WOLFGATE END
 
     /// <summary>
     /// Attempts to add money to an offline character's bank account.
@@ -378,47 +340,19 @@ public sealed partial class BankSystem : SharedBankSystem
     /// <param name="profile">The character profile to modify</param>
     /// <param name="amount">The amount to deposit</param>
     /// <returns>true if the transaction was successful, false if it was not</returns>
-    public async Task<bool> TryBankDepositOffline(NetUserId userId, PlayerPreferences prefs, HumanoidCharacterProfile profile, int amount)
+    // WOLFGATE(ProfileSaves) START: the balance is read after a payment being saved, not from the profile the caller has
+    public async Task<bool> TryBankDepositOffline(NetUserId userId, PlayerPreferences prefs, HumanoidCharacterProfile profile, int amount,
+        Action<int>? saved = null)
     {
-        var wgLabel = WgLedgerLabel(); // WOLFGATE(BankLedger): the caller's ledger label, closed by the time the save below returns
         if (amount <= 0)
         {
             _log.Info($"TryBankDepositOffline: {amount} is invalid");
             return false;
         }
 
-        // WOLFGATE(VgContracts) START: reject overflowing credits and concurrent balance changes
-        if (ViperPaymentPending(userId) || amount > int.MaxValue - profile.BankBalance)
-            return false;
-        // WOLFGATE END
-        int newBalance = profile.BankBalance + amount;
-
-        var newProfile = profile.WithBankBalance(newBalance);
-        var index = prefs.IndexOfCharacter(profile);
-        if (index == -1)
-        {
-            _log.Info($"TryBankDepositOffline: {userId} tried to adjust the balance of {profile.Name}, but they were not in the user's character set.");
-            return false;
-        }
-
-        // Update preferences in cache if the player data exists
-        if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
-        {
-            // WOLFGATE(LiveFixes) START: a save that fails isn't reported as a payment made
-            // _prefsManager.SetProfile(userId, index, newProfile);
-            await _prefsManager.SaveBankChange(userId, index, newProfile, amount);
-            // WOLFGATE END
-        }
-        else
-        {
-            // If not in cache, save directly to database
-            await _db.SaveCharacterSlotAsync(userId, newProfile, index);
-        }
-
-        WgLedger(userId.UserId, index, amount, newBalance, wgLabel); // WOLFGATE(BankLedger)
-        _log.Info($"Offline player {userId} deposited {amount}");
-        return true;
+        return await WgChangeOffline(userId, prefs, profile, amount, saved);
     }
+    // WOLFGATE END
 
     /// <summary>
     /// Retrieves a character's balance via its in-game entity, if it has one.

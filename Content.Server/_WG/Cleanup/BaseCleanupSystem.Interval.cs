@@ -62,6 +62,7 @@ public abstract partial class BaseCleanupSystem<TComp>
     private void WGDropPass()
     {
         _checkQueue.Clear();
+        _wgWalking = false;
         _cleanupAccumulator = TimeSpan.Zero;
     }
 }

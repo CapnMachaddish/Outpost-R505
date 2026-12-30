@@ -2,7 +2,8 @@ name: Build & Test Debug
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # WOLFGATE(Ci): a run on main finishes, so main always has a recent complete result; merges that land meanwhile share the next run
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 on:
   push:
@@ -47,7 +48,7 @@ jobs:
       run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m "-flp:LogFile=build-warnings.log;WarningsOnly"
 
     - name: Upload the build's warnings
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: build-warnings
         path: build-warnings.log
@@ -76,10 +77,14 @@ jobs:
         retention-days: 7
         compression-level: 0
 
-    # Written by python Tools/_WG/Ci/shards.py from measured test times.
+    # Written by python Tools/_WG/Ci/shards.py from measured test times. shard_matrix.py adds the Shipyard tests as
+    # one more shard to a pull request that changes what they check.
     - name: Read the shard plan
       id: plan
-      run: echo "shards=$(jq -c '[.shards[] | {name, where, unit}]' Tools/_WG/Ci/shards.json)" >> "$GITHUB_OUTPUT"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 Tools/_WG/Ci/shard_matrix.py >> "$GITHUB_OUTPUT"
 
   # Apart from the compile job, so the tests still run when this fails.
   warnings:
@@ -88,10 +93,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Master
-      uses: actions/checkout@v4.2.2
+      uses: actions/checkout@v5
 
     - name: Download the build's warnings
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v7
       with:
         name: build-warnings
 
@@ -181,6 +186,8 @@ jobs:
       run: dotnet test --no-build --configuration DebugOpt Content.Tests/Content.Tests.csproj -- NUnit.ConsoleOut=0 NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
 
     - name: Run Content.IntegrationTests
+      id: tests # WOLFGATE(Ci): the step below reads how this one ended
+      continue-on-error: true # WOLFGATE(Ci): a failure is decided by the step below, which runs the failed tests again
       shell: pwsh
       run: |
         $env:DOTNET_gcServer=1
@@ -195,19 +202,59 @@ jobs:
         # 10.5 GiB, leaving the rest for about 2.5 GB of native memory and 1.5 GB of runner. The watcher prints memory
         # into this log every minute, which survives a lost runner, and the host logs its memory after every test to
         # test_results/memory.tsv.
-        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
+        # The Shipyard shard runs without the cap, as its own workflow did: it buys every vessel in one host.
+        if ($env:SHARD_WHERE -ne 'test =~ ShipyardTest') { $env:DOTNET_GCHeapHardLimit = '0x2A0000000' }
         $env:WG_TEST_MEMORY_LOG = "$(pwd)/test_results/memory.tsv"
         New-Item -ItemType Directory -Force test_results | Out-Null
         $stop = "$env:RUNNER_TEMP/memory_watch.stop"
         try { Start-Process bash -ArgumentList "Tools/_WG/Ci/memory_watch.sh $stop" -NoNewWindow } catch { Write-Host "No memory watcher: $_" }
+        $watch = [Diagnostics.Stopwatch]::StartNew()
         dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --blame-hang-timeout 25m --blame-hang-dump-type none --results-directory "$(pwd)/test_results/blame" -- "NUnit.Where=$env:SHARD_WHERE" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results"
         $code = $LASTEXITCODE
         New-Item -ItemType File -Force $stop | Out-Null
+        # The plan packs shards to equal time. One that runs far past its share has outgrown the plan.
+        $minutes = $watch.Elapsed.TotalMinutes
+        if ($env:SHARD_MINUTES -and $minutes -gt 1.6 * [double] $env:SHARD_MINUTES) {
+          Write-Host ("::warning title=Shard plan is stale::Shard $env:SHARD_NAME took {0:n0} minutes against {1} planned. Run python Tools/_WG/Ci/shards.py and commit shards.json." -f $minutes, $env:SHARD_MINUTES)
+        }
         exit $code
       env:
         # Through the environment, so the filter's quotes never meet the shell.
         SHARD_WHERE: ${{ matrix.shard.where }}
+        SHARD_NAME: ${{ matrix.shard.name }}
+        SHARD_MINUTES: ${{ matrix.shard.minutes }}
         # WOLFGATE END
+
+    # WOLFGATE(Ci) START: a failed test runs again alone; one that then passes failed by chance and is recorded, not failed
+    # Tools/_WG/Ci/retry_failed.py decides what is run again and what the second run proves. It retries nothing when
+    # the run crashed, hung, failed more than five tests, or failed a test in a file the pull request changes; the
+    # shard then fails as it did before.
+    - name: Run the failed tests again
+      # Anything but a pass comes here, so no way of failing can slip through as a pass.
+      if: steps.tests.outcome != 'success'
+      shell: pwsh
+      run: |
+        $where = python3 Tools/_WG/Ci/retry_failed.py plan test_results
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $env:DOTNET_gcServer=1
+        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
+        dotnet test --no-build --configuration DebugOpt Content.IntegrationTests/Content.IntegrationTests.csproj --blame-hang-timeout 10m --blame-hang-dump-type none --results-directory "$(pwd)/test_results/retry/blame" -- "NUnit.Where=$where" NUnit.AssemblySelectLimit=100000 NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.TestOutputXml="logs" NUnit.WorkDirectory="$(pwd)/test_results/retry"
+        python3 Tools/_WG/Ci/retry_failed.py report test_results --shard "$env:SHARD_NAME"
+        exit $LASTEXITCODE
+      env:
+        SHARD_NAME: ${{ matrix.shard.name }}
+        GH_TOKEN: ${{ github.token }}
+
+    # Small and kept longer than the results, so Tools/_WG/Ci/flaky_tests.py can count these without the full results.
+    - name: Upload the record of tests that failed by chance
+      if: always() && hashFiles('test_results/flaky.json') != ''
+      uses: actions/upload-artifact@v6
+      with:
+        name: flaky-tests-${{ matrix.shard.name }}
+        path: test_results/flaky.json
+        retention-days: 30
+        overwrite: true
+    # WOLFGATE END
 
     - name: Archive NUnit3 test results.
       if: always()
@@ -224,8 +271,8 @@ jobs:
     needs:
       - build
       - warnings # WOLFGATE(Ci): a pull request can't add warnings to Wolfgate files
-    # WOLFGATE(Ci) START: report failure instead of skipping when a shard fails; a skipped required check counts as passed
-    if: always() && github.event.pull_request.draft != true
+    # WOLFGATE(Ci) START: report failure instead of skipping when a shard fails or times out; a run a new push cancelled reports nothing
+    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     steps:
       # - name: CI succeeded

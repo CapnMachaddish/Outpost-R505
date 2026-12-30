@@ -63,6 +63,7 @@ namespace Content.Server.Lathe
         [Dependency] private SharedSolutionContainerSystem _solution = default!;
         [Dependency] private StackSystem _stack = default!;
         [Dependency] private ContrabandTurnInSystem _contraband = default!; // Mono
+        [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
         [Dependency] private TransformSystem _transform = default!;
         [Dependency] private DeviceLinkSystem _deviceLink = default!; // Mono
 
@@ -696,6 +697,8 @@ namespace Content.Server.Lathe
                 if (staticPrice.Price > 0)
                     staticPrice.Price *= component.ProductValueModifier.Value;
             }
+
+            _wgLazyParts.Make(target); // WOLFGATE(LazyParts): parts still left as data are marked down too
 
             // Recurse into contained entities
             if (TryComp<ContainerManagerComponent>(target, out var containers))

@@ -318,6 +318,7 @@ public sealed partial class WGThrownNymphSystem : EntitySystem
         held.Nymph = nymph;
         held.Diona = diona;
         held.Order = order;
+        _body.Colour(item, nymph);
         if (!_containers.Insert(nymph, _containers.EnsureContainer<ContainerSlot>(item, WGHeldNymphComponent.Container)))
         {
             Del(item);

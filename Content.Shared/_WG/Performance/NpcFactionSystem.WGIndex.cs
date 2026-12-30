@@ -41,6 +41,11 @@ public sealed partial class NpcFactionSystem
     private readonly Dictionary<(EntityUid Root, Vector2i Cell), WgCellData> _wgCells = new();
     private readonly Stack<WgCellData> _wgSpareCells = new();
 
+    /// <summary>
+    /// Every faction filed on each grid or map, so a search passes over a ship with nobody it is after aboard.
+    /// </summary>
+    private readonly Dictionary<EntityUid, WgFactionMask> _wgRoots = new();
+
     /// <summary>Members started since the last filing, which every search looks at.</summary>
     private readonly List<Entity<NpcFactionMemberComponent>> _wgNew = new();
 
@@ -65,6 +70,7 @@ public sealed partial class NpcFactionSystem
         _wgRefileAt = TimeSpan.Zero;
         _wgNew.Clear();
         _wgCells.Clear();
+        _wgRoots.Clear();
     }
 
     /// <summary>
@@ -74,7 +80,13 @@ public sealed partial class NpcFactionSystem
     public void WgGetNearbyMembers(EntityUid uid, float range, HashSet<Entity<NpcFactionMemberComponent>> result,
         HashSet<ProtoId<NpcFactionPrototype>>? only = null)
     {
-        var at = _xform.GetMapCoordinates(uid);
+        WgGetNearbyMembers(_xform.GetMapCoordinates(uid), range, result, only);
+    }
+
+    /// <summary>Adds the faction members in range of a point.</summary>
+    public void WgGetNearbyMembers(MapCoordinates at, float range, HashSet<Entity<NpcFactionMemberComponent>> result,
+        HashSet<ProtoId<NpcFactionPrototype>>? only = null)
+    {
         if (_wgIndexAge <= TimeSpan.Zero || range > WgMaxRange)
         {
             if (only == null)
@@ -126,6 +138,9 @@ public sealed partial class NpcFactionSystem
     private void WgSearch(EntityUid root, MapCoordinates at, float range, HashSet<Entity<NpcFactionMemberComponent>> result,
         HashSet<ProtoId<NpcFactionPrototype>>? only, WgFactionMask onlyMask)
     {
+        if (!_wgRoots.TryGetValue(root, out var factions) || only != null && !factions.Shares(onlyMask))
+            return;
+
         var centre = Vector2.Transform(at.Position, _xform.GetInvWorldMatrix(root));
         var extent = new Vector2(range + WgMoveSlack, range + WgMoveSlack);
         var min = WgCell(centre - extent);
@@ -257,6 +272,17 @@ public sealed partial class NpcFactionSystem
             cell.Reach.Add(comp.WgReach);
             cell.Masks.Add(comp.WgMask);
             cell.Mask.Add(comp.WgMask);
+        }
+
+        _wgRoots.Clear();
+        foreach (var (key, cell) in _wgCells)
+        {
+            if (cell.Members.Count == 0)
+                continue;
+
+            var factions = _wgRoots.GetValueOrDefault(key.Root);
+            factions.Add(cell.Mask);
+            _wgRoots[key.Root] = factions;
         }
     }
 

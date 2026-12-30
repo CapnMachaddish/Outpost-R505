@@ -1,7 +1,5 @@
 using System.Numerics;
-using Content.Server._WG.Performance;
 using Robust.Shared.Map;
-using Robust.Shared.Serialization.Markdown.Mapping;
 
 namespace Content.Server._NF.GameRule;
 
@@ -24,19 +22,6 @@ public sealed partial class PointOfInterestSystem
         return true;
     }
 
-    /// <summary>
-    /// Loads an arriving point of interest's parsed grid file onto a holding map, and nothing more:
-    /// <see cref="WgSetUpArrival"/> makes it a station on a later tick.
-    /// </summary>
-    public bool WgLoadArrival(MapId holding, PointOfInterestPrototype proto, MappingDataNode data, out EntityUid grid)
-    {
-        grid = EntityUid.Invalid;
-        if (!WGGridFileReader.TryLoad(_map, data, proto.GridPath.ToString(), holding, out var loaded, out _, rotation: _random.NextAngle()))
-            return false;
-
-        grid = loaded.Value.Owner;
-        return true;
-    }
 
     /// <summary>Sets a loaded arrival up as its station and picks where in the sector it goes.</summary>
     public Vector2 WgSetUpArrival(EntityUid grid, PointOfInterestPrototype proto)

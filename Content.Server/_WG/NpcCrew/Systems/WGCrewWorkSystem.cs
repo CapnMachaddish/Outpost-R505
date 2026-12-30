@@ -224,6 +224,7 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;
     [Dependency] private WGCrewTaskBoardSystem _board = default!;
     private readonly Dictionary<EntityUid, Job> _jobs = new();
+    private bool _tendDue;
     private readonly Dictionary<(EntityUid Grid, string Group), Skipped> _skipped = new();
     private readonly List<EntityUid> _workers = new();
     private readonly List<EntityUid> _noEva = new();
@@ -282,6 +283,7 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
             _damaged.Clear();
             _hurt.Clear();
             _hurtRead.Clear();
+            _srdKnown.Clear();
             ForgetScans();
         });
     }
@@ -328,10 +330,25 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
                && (crew.Post?.EntityId ?? grid) == grid && HasSrd(mob, grid);
     }
 
-    /// <summary>Whether it carries an SRD, or one lies free on the ship: no break is mended without one.</summary>
+    private static readonly TimeSpan SrdMemory = TimeSpan.FromSeconds(3);
+    private readonly Dictionary<EntityUid, (TimeSpan Until, EntityUid Grid, bool Has)> _srdKnown = new();
+
+    /// <summary>
+    /// Whether it carries an SRD, or one lies free on the ship: no break is mended without one. The task board asks for
+    /// every hand each second and the answer takes a search of the ship, so it is kept for <see cref="SrdMemory"/>.
+    /// </summary>
     private bool HasSrd(EntityUid mob, EntityUid grid)
     {
-        return Srd(mob) != null;
+        var now = _timing.CurTime;
+        if (_srdKnown.TryGetValue(mob, out var known) && now < known.Until && known.Grid == grid)
+            return known.Has;
+
+        if (_srdKnown.Count > 512)
+            _srdKnown.Clear();
+
+        var has = Srd(mob) != null;
+        _srdKnown[mob] = (now + SrdMemory, grid, has);
+        return has;
     }
 
     /// <summary>Whether a crewman who <see cref="CouldRepair"/> is free to be handed a standing repair job now.</summary>
@@ -372,13 +389,29 @@ public sealed partial class WGCrewWorkSystem : EntitySystem, IMobJob
         {
             _phased = true;
             _timer = _random.NextFloat(); // random phase so the 1 Hz crew sweeps don't share a tick
+            _standingTimer = StandingEvery / 2f;
         }
+        // The three parts of a sweep each take a tick of their own.
         _timer += frameTime;
+        _standingTimer += frameTime;
+        if (_standingTimer >= StandingEvery)
+        {
+            _standingTimer = 0f;
+            UpdateStanding();
+            return;
+        }
+
+        if (_tendDue)
+        {
+            _tendDue = false;
+            TendPower();
+            return;
+        }
+
         if (_timer < 1f)
             return;
         _timer = 0;
-        TendPower();
-        UpdateStanding();
+        _tendDue = true;
         foreach (var (worker, job) in _jobs.ToArray())
         {
             if (KeepAssignment(worker, job) && Validate(worker, job))

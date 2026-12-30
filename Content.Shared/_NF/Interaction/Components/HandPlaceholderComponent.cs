@@ -42,4 +42,8 @@ public sealed partial class HandPlaceholderComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool Enabled;
+
+    // WOLFGATE(Cyborgs): the item this stands in for, so that it forgets a deleted placeholder at once. Server only.
+    [ViewVariables]
+    public EntityUid? WgItem;
 }

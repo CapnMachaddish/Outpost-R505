@@ -23,6 +23,15 @@ public enum EggColor : byte
     Red,
 }
 
+/// <summary>Sizes of laid eggs. Saved by name.</summary>
+[Serializable, NetSerializable]
+public enum EggSize : byte
+{
+    Small,
+    Medium,
+    Large,
+}
+
 /// <summary>Conception routes that a character explicitly permits.</summary>
 [Flags, Serializable, NetSerializable]
 public enum ConceptionRoute : byte
@@ -32,6 +41,9 @@ public enum ConceptionRoute : byte
     Anal = 2,
     Oral = 4,
     All = Vaginal | Anal | Oral,
+
+    /// <summary>A tail maw. It can be finished in but never conceives, so it is no part of <see cref="All"/>.</summary>
+    Maw = 8,
 }
 
 /// <summary>Organ slot a genital organ occupies.</summary>

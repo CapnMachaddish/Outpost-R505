@@ -107,7 +107,7 @@ public sealed class WolfmedAvailabilityTest : WolfmedGameTest
 
     /// <summary>Reagents Wolfmed added. Each needs a reaction chemistry can run.</summary>
     private static readonly string[] ObtainableReagents =
-        ["Spaceacillin", "WGWolfmedAnalgesic", "WGWolfmedOpiate", "WGWolfmedStim"]; // CONSC
+        ["Spaceacillin", "WGPhytoncin", "WGWolfmedAnalgesic", "WGWolfmedOpiate", "WGWolfmedStim"]; // CONSC
 
     /// <summary>
     /// Fills Wolfmed changed or relies on, spawned so an overflow fails here. Every entry each one declares is

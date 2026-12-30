@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/02/2026 07:22:13
-  entityCount: 11279
+  entityCount: 11283
 maps:
 - 2838
 grids:
@@ -34185,6 +34185,13 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 21.5,40.5
+    - type: Fixtures
+      fixtures: {}
+  - uid: 11404
+    components:
+    - type: Transform
+      parent: 1
+      pos: -10.5,44.5
     - type: Fixtures
       fixtures: {}
 - proto: FloorTileItemSteelCommercial
@@ -77133,6 +77140,13 @@ entities:
       pos: 27.5,32.5
     - type: Fixtures
       fixtures: {}
+  - uid: 11403
+    components:
+    - type: Transform
+      parent: 1
+      pos: -10.5,44.5
+    - type: Fixtures
+      fixtures: {}
 - proto: WGStreetsTrashBin
   entities:
   - uid: 11128
@@ -77140,6 +77154,36 @@ entities:
     - type: Transform
       parent: 1
       pos: -9.5,27.5
+- proto: WGTidyMagnet
+  entities:
+  - uid: 11401
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,10.5
+    - type: WGTidyMagnet
+      target: 7412
+      settings:
+        rectangle: True
+        north: 2
+        south: 3
+        west: 5
+        east: 6
+        throughWalls: True
+  - uid: 11402
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,6.5
+    - type: WGTidyMagnet
+      target: 7412
+      settings:
+        rectangle: True
+        north: 0
+        south: 2
+        west: 1
+        east: 3
+        throughWalls: True
 - proto: WGTraderAstro
   entities:
   - uid: 10000

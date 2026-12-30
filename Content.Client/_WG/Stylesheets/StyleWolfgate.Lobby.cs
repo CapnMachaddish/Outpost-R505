@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
+using Content.Shared._WG.TitleScreen;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -97,8 +98,8 @@ public sealed partial class StyleWolfgate
                 .Prop(Label.StylePropertyFont, Display(32))
                 .Prop(Label.StylePropertyFontColor, Accent),
             Element<Label>().Class(StyleClassLobbyStatus)
-                .Prop(Label.StylePropertyFont, Display(16))
-                .Prop(Label.StylePropertyFontColor, TextMuted),
+                .Prop(Label.StylePropertyFont, Display(WGTitleFields.CountdownSize))
+                .Prop(Label.StylePropertyFontColor, Text),
             // Round info: ServerInfo builds its label in code, so the rule reaches it through the box
             Child().Parent(Element<BoxContainer>().Class(StyleClassLobbyInfo)).Child(Element<RichTextLabel>())
                 .Prop(Label.StylePropertyFontColor, TextMuted),

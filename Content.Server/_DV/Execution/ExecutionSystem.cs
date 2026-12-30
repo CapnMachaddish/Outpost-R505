@@ -84,8 +84,10 @@ public sealed partial class ExecutionSystem : EntitySystem
                 TryStartGunExecutionDoafter((weapon, component), victim, attacker); // Mono - pass in component
             },
             Impact = LogImpact.High,
-            Text = Loc.GetString("execution-verb-name"),
-            Message = Loc.GetString("execution-verb-message"),
+            // WOLFGATE(Wolfmed) START: on yourself the entry reads Suicide, not Execute
+            Text = Loc.GetString(attacker == victim ? "wolfmed-execution-self-verb-name" : "execution-verb-name"),
+            Message = Loc.GetString(attacker == victim ? "wolfmed-execution-self-verb-message" : "execution-verb-message"),
+            // WOLFGATE END
         };
 
         args.Verbs.Add(verb);
@@ -302,6 +304,7 @@ public sealed partial class ExecutionSystem : EntitySystem
             return;
         }
 
+        _wgFights.Executed(victim); // WOLFGATE(BalanceStats): an execution is no win for any weapon
         // Gun successfully fired, deal damage
         // WOLFGATE(Wolfmed) START: a lethal round kills a wound host and leaves its tier's gore; anything else takes the old hit
         // A shot at oneself is a suicide there: the ghost leaves first and cannot return.

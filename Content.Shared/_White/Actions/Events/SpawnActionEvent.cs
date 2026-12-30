@@ -90,5 +90,7 @@ public sealed partial class PlaceTileEntityDoAfterEvent : DoAfterEvent
 
     public int BlockedCollisionLayer;
 
+    public NetEntity? WgAction; // WOLFGATE(Chimera): the action whose use delay starts once this is placed
+
     public override DoAfterEvent Clone() => this;
 }

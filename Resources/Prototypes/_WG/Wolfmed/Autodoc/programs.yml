@@ -98,6 +98,8 @@
   - WGSurgeryRepairChassisEyes
   - WGSurgeryRepairChassisPump
   - WGSurgeryRepairSynthPump
+  - WGSurgeryRepairModules
+  - WGSurgeryHealAddedOrgans
 
 - type: autodocProgram
   id: WGWolfmedAutodocProgramCavity
@@ -178,6 +180,9 @@
     role: Fluid
     safeUnits: 8 # poison from 10
   - reagent: Spaceacillin
+    role: Antibiotic
+    safeUnits: 22 # poison from 25
+  - reagent: WGPhytoncin
     role: Antibiotic
     safeUnits: 22 # poison from 25
   - reagent: Ethanol

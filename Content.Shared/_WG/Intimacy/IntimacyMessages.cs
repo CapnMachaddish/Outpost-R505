@@ -1,6 +1,10 @@
+using Content.Shared._Common.Consent;
 using Content.Shared._WG.Genitals;
+using Content.Shared._WG.InnateOrgans;
+using Content.Shared._WG.Scents;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
@@ -17,6 +21,10 @@ public sealed class InteractionPreferences
     /// <summary>Private world tint, soft focus and release colour.</summary>
     public static readonly CVarDef<bool> ScreenEffects =
         CVarDef.Create("wg.interaction_screen_effects", true, CVar.ARCHIVE | CVar.CLIENTONLY);
+
+    /// <summary>Whether actions this player starts go on until stopped, or end after one beat.</summary>
+    public static readonly CVarDef<bool> Repeat =
+        CVarDef.Create("wg.interaction_repeat", true, CVar.ARCHIVE | CVar.CLIENTONLY);
 
     /// <summary>Local list of starred prototype IDs.</summary>
     public static readonly CVarDef<string> Favorites =
@@ -60,7 +68,7 @@ public enum InteractionIntensity : byte
 public enum ContactSite : byte
 {
     None, Mouth, Chest, Groin, Penis, Vagina, Rear, Ears, Tail, Wings,
-    Horns, Antennae, Fur, Scales, Feathers, Fins, Mandibles, Slime, Synthetic,
+    Horns, Antennae, Fur, Scales, Feathers, Fins, Mandibles, Slime, Synthetic, Feet, Paws,
 }
 
 /// <summary>Motion and sound family shared by related actions.</summary>
@@ -83,6 +91,25 @@ public enum InteractionGear : byte
     None, Wand, Beads, Brush, Belt, Key, Bell, Paddle, Flogger, Bullet, Probe, Roller,
 }
 
+/// <summary>An organ picked in the character studio that an interaction is done with.</summary>
+public enum InteractionOrgan : byte
+{
+    None, Gland, Tail, Maw, Tongue, Musk, Ovipositor, Gaze, Fangs, Producer,
+}
+
+/// <summary>Who carries the eggs that an action brings out.</summary>
+public enum EggCarrier : byte
+{
+    None, Lead, Partner,
+}
+
+/// <summary>What a hypnotist can tell a partner who is under their gaze.</summary>
+[Serializable, NetSerializable]
+public enum TranceOrder : byte
+{
+    None, Still, Beg, Hold, Come,
+}
+
 /// <summary>A selectable action and its server-side requirements.</summary>
 [Prototype("wgIntimacyAction")]
 public sealed partial class IntimacyActionPrototype : IPrototype
@@ -94,7 +121,7 @@ public sealed partial class IntimacyActionPrototype : IPrototype
     [DataField(required: true)]
     public LocId Name;
 
-    /// <summary>Base gain per action interval. Only intimate actions also build pleasure.</summary>
+    /// <summary>Base gain per action interval. Intimate actions also build pleasure, up to <see cref="PleasureLimit"/>.</summary>
     [DataField]
     public int Gain;
 
@@ -117,6 +144,9 @@ public sealed partial class IntimacyActionPrototype : IPrototype
     /// <summary>Enables climax for participants with accessible anatomy.</summary>
     [DataField]
     public bool Intimate;
+
+    /// <summary>How far its receiver's pleasure can go, for one that doesn't follow from where they are touched.</summary>
+    [DataField("pleasure")] public int? PleasureOverride;
 
     /// <summary>Whether to offer this action alone.</summary>
     [DataField]
@@ -152,6 +182,39 @@ public sealed partial class IntimacyActionPrototype : IPrototype
     /// <summary>Held tool or worn accessory needed to perform this action.</summary>
     [DataField] public InteractionGear Gear;
 
+    /// <summary>Picked organ the initiator does it with.</summary>
+    [DataField] public InteractionOrgan Organ;
+
+    /// <summary>Picked organ of the other participant that it is about.</summary>
+    [DataField] public InteractionOrgan TargetOrgan;
+
+    /// <summary>How the initiator's gland has to reach the partner, which follows from the part it is in. Doses them once.</summary>
+    [DataField] public WGStrike? Dose;
+
+    /// <summary>Lays a clutch in the partner, spread over its full duration.</summary>
+    [DataField] public bool Eggs;
+
+    /// <summary>Whose eggs it brings out, one every few seconds, until none are left.</summary>
+    [DataField] public EggCarrier Births;
+
+    /// <summary>One of the two drinks what the other's producer gland makes, a little at a time.</summary>
+    [DataField] public bool Nurses;
+
+    /// <summary>Only for a partner stuck in silk.</summary>
+    [DataField] public bool Webbed;
+
+    /// <summary>Whether it can also go on beside another action, as a tail can.</summary>
+    [DataField] public bool Side;
+
+    /// <summary>The one with the fangs drinks the other's blood, a little at a time, for as long as there is some to spare.</summary>
+    [DataField] public bool Drinks;
+
+    /// <summary>A further opt-in the partner needs, checked for as long as the action runs.</summary>
+    [DataField] public ProtoId<ConsentTogglePrototype>? Consent;
+
+    /// <summary>Scent that each beat leaves on the partner.</summary>
+    [DataField] public ProtoId<WGScentNotePrototype>? Scent;
+
     /// <summary>The recipient supplies the penetrating organ on a reversed action.</summary>
     [DataField] public bool Reverse;
 
@@ -161,11 +224,41 @@ public sealed partial class IntimacyActionPrototype : IPrototype
     /// <summary>Seconds before the action ends by itself. Short gestures use a few.</summary>
     [DataField] public int Duration = 180;
 
+    /// <summary>Whether it goes on until stopped. Shorter ones end by themselves, repeated or not.</summary>
+    public bool Sustained => Duration >= 180;
+
     /// <summary>Overrides the flavor derived from the group and style.</summary>
     [DataField("flavor")] public InteractionFlavor? FlavorOverride;
 
     /// <summary>Overrides the derived sound.</summary>
     [DataField("sound")] public InteractionSound? SoundOverride;
+
+    /// <summary>The highest pleasure from play that can't finish anyone, such as with breasts or a paddle.</summary>
+    public const int TeasePleasure = 70;
+
+    /// <summary>
+    /// How far this can take one side's pleasure: all the way where their own sex is used, part of the way for their breasts,
+    /// and nowhere for whoever only does it with a hand or a mouth. They still get aroused.
+    /// </summary>
+    public int PleasureLimit(bool lead)
+    {
+        if (!Intimate)
+            return 0;
+        if (!lead && PleasureOverride is { } limit)
+            return limit;
+        if ((lead ? Organ : TargetOrgan) is InteractionOrgan.Ovipositor or InteractionOrgan.Maw)
+            return 100;
+
+        return (lead ? Source : Target) switch
+        {
+            ContactSite.Groin or ContactSite.Penis or ContactSite.Vagina or ContactSite.Rear => 100,
+            ContactSite.Chest => TeasePleasure,
+            _ => 0,
+        };
+    }
+
+    /// <summary>How far it can take the pleasure of someone doing it alone.</summary>
+    public int SoloPleasureLimit => PleasureOverride ?? Math.Max(PleasureLimit(true), PleasureLimit(false));
 
     /// <summary>Whether pace and intensity apply. Aftercare keeps its own calm rhythm.</summary>
     public bool Tunable => Group != IntimacyGroup.Aftercare;
@@ -200,7 +293,7 @@ public sealed partial class IntimacyActionPrototype : IPrototype
     /// <summary>Select a sound independently of movement. A shared pose does not imply the same contact.</summary>
     public InteractionSound Sound => SoundOverride ?? this switch
     {
-        { Gear: InteractionGear.Paddle } => InteractionSound.Paddle,
+        { Gear: InteractionGear.Paddle } => InteractionSound.Spank,
         { Gear: InteractionGear.Flogger, Style: InteractionStyle.Tap } => InteractionSound.Lash,
         { Gear: InteractionGear.Brush or InteractionGear.Flogger } => InteractionSound.Brush,
         { Gear: InteractionGear.Bullet or InteractionGear.Wand } or { Style: InteractionStyle.Buzz } => InteractionSound.Motor,
@@ -215,13 +308,18 @@ public sealed partial class IntimacyActionPrototype : IPrototype
         { Style: InteractionStyle.Tap, Target: ContactSite.Horns or ContactSite.Antennae } => InteractionSound.Tap,
         { Route: ConceptionRoute.Oral } => InteractionSound.Oral,
         { Route: not ConceptionRoute.None } => InteractionSound.Inner,
-        { Source: ContactSite.Mouth, Group: IntimacyGroup.Intimate } => InteractionSound.Oral,
+        { Source: ContactSite.Mouth, Group: IntimacyGroup.Intimate, Target: ContactSite.Penis or ContactSite.Groin } => InteractionSound.Oral,
+        { Source: ContactSite.Mouth, Group: IntimacyGroup.Intimate } => InteractionSound.Lick,
         { Style: InteractionStyle.Kiss } => InteractionSound.Kiss,
         { Group: IntimacyGroup.Internal, Style: InteractionStyle.Pulse } => InteractionSound.Pulse,
+        { Group: IntimacyGroup.Intimate, Source: ContactSite.None, Target: ContactSite.Vagina } => InteractionSound.Slick,
         { Group: IntimacyGroup.Intimate, Source: ContactSite.None, Target: ContactSite.Groin
-            or ContactSite.Penis or ContactSite.Vagina } => InteractionSound.Manual,
+            or ContactSite.Penis } => InteractionSound.Manual,
+        { Group: IntimacyGroup.Intimate, Source: ContactSite.Groin or ContactSite.Penis or ContactSite.Vagina,
+            Style: InteractionStyle.Glide or InteractionStyle.Hold } => InteractionSound.Grind,
         { Group: IntimacyGroup.Intimate, Source: ContactSite.Groin or ContactSite.Penis
             or ContactSite.Vagina } => InteractionSound.Outer,
+        { Group: IntimacyGroup.Intimate, Target: ContactSite.Chest } => InteractionSound.Skin,
         { Style: InteractionStyle.Massage } => InteractionSound.Rub,
         _ => InteractionSound.Default,
     };
@@ -276,15 +374,16 @@ public sealed partial class IntimacyActionPrototype : IPrototype
 public readonly record struct InteractionFinish(IntimacyCommand Command,
     ConceptionRoute Route = ConceptionRoute.None, NetEntity Vessel = default);
 
-/// <summary>Stop, Settle, End and Block can also use an earlier revision from the same session.</summary>
+/// <summary>Stop, Settle, End, Block and Unblock can also use an earlier revision from the same session.</summary>
 [Serializable, NetSerializable]
 public enum IntimacyCommand : byte
 {
-    None = 0, End, Block, Start, Settle, Stop, Pause, Resume, Tune, Arrange, Position,
+    None = 0, End, Block, Start, Settle, Stop, Pause, Resume, Tune, SetRepeat, Arrange, Position,
     SetHold, ReleaseHold, ReleaseStance, SetLayer, Discreet, ShareNearby, UnshareNearby,
-    Climax, SelfFace, FinishOnFloor, FillVessel, FinishExternal, FinishFace, FinishInternal, FinishConceive,
+    Climax, SelfFace, FinishOnFloor, FillVessel, FinishExternal, FinishFace, FinishInternal, FinishConceive, FinishEggs,
     SetFinish, HoldBack, ToggleKnot, AttachedTouch, AttachedRest,
     Wipe, ReleaseFluid, ClearPregnancy, Lock, Unlock, UnlockPartner, SafetyRelease,
+    StartSide, StopSide, Order, Unblock,
 }
 
 /// <summary>Which participant draws in front on both clients, relative to the viewer.</summary>
@@ -324,7 +423,8 @@ public sealed class IntimacyRequest(int revision, IntimacyCommand command, strin
     GenitalSlotFlags partnerFocus = GenitalSlotFlags.None, NetEntity vessel = default,
     PairPose stance = PairPose.Free, bool embrace = false,
     PartnerHold hold = PartnerHold.None, InteractionLayer layer = InteractionLayer.Automatic,
-    InteractionFinish finish = default) : EntityEventArgs
+    InteractionFinish finish = default, bool once = false, TranceOrder order = TranceOrder.None,
+    int block = 0) : EntityEventArgs
 {
     public readonly int Revision = revision;
     public readonly IntimacyCommand Command = command;
@@ -341,6 +441,11 @@ public sealed class IntimacyRequest(int revision, IntimacyCommand command, strin
     public readonly PartnerHold Hold = hold;
     public readonly InteractionLayer Layer = layer;
     public readonly InteractionFinish Finish = finish;
+    public readonly bool Once = once;
+    public readonly TranceOrder Order = order;
+
+    /// <summary>The <see cref="BlockedPlayer.Id"/> to unblock.</summary>
+    public readonly int Block = block;
 }
 
 /// <summary>Phases of a private session as seen by one participant.</summary>
@@ -386,7 +491,16 @@ public sealed class IntimacyView : EntityEventArgs
     public float StartDelay;
     public InteractionPace Pace;
     public InteractionIntensity Intensity;
+
+    /// <summary>Whether the running action ends after its next beat.</summary>
+    public bool Once;
+
+    /// <summary>The running action ends with its next beat, so the panel keeps the list of actions open.</summary>
+    public bool Single;
     public IntimacyGroup[] Blocked = Array.Empty<IntimacyGroup>();
+
+    /// <summary>Players this one blocked for the round.</summary>
+    public BlockedPlayer[] RoundBlocks = Array.Empty<BlockedPlayer>();
     public bool CanClimax;
     public float ClimaxIn;
     /// <summary>Climax outcomes are available for this action, before or at full pleasure.</summary>
@@ -452,7 +566,30 @@ public sealed class IntimacyView : EntityEventArgs
     public int PregnancyStage;
     public string? Notice;
     public string? PartnerEmote;
+
+    /// <summary>The action a tail does beside the main one, whether the partner's does it, and those it could start.</summary>
+    public string? Side;
+    public bool SideFromPartner;
+    public string[] SideChoices = Array.Empty<string>();
+
+    /// <summary>What this player can tell a partner under their gaze.</summary>
+    public TranceOrder[] Orders = Array.Empty<TranceOrder>();
+
+    /// <summary>The partner under this player's gaze was told not to climax, or this player was.</summary>
+    public bool Denied;
+    public bool PartnerDenied;
+
+    /// <summary>Whether this player can lay eggs as they climax, and whether the partner is set to.</summary>
+    public bool CanFinishEggs;
+    public bool PartnerLays;
+
+    /// <summary>Why someone with an ovipositor can't lay eggs now. A reason that lies with the partner is never named.</summary>
+    public string? LayProblem;
 }
+
+/// <summary>A round block, with the character name from when it was set.</summary>
+[Serializable, NetSerializable]
+public readonly record struct BlockedPlayer(int Id, string Name);
 
 /// <summary>One open, reachable refillable item.</summary>
 [Serializable, NetSerializable]
@@ -471,6 +608,7 @@ public enum InteractionSound : byte
 {
     Default, Kiss, Manual, Pulse, Outer, Inner, Oral, InternalFinish, OralFinish,
     Motor, Chime, Paddle, Lash, Brush, Rub, Wings, Gel, Link, Click, Tap,
+    MakeOut, Lick, Slick, Grind, Breasts, Skin, Spank,
 }
 
 /// <summary>Optional environmental layer for a beat.</summary>
@@ -500,7 +638,7 @@ public sealed class InteractionCue(NetEntity from, NetEntity to, InteractionEffe
     int voice = 0, InteractionSurface surface = InteractionSurface.None, bool bell = false, int bursts = 1, bool face = false,
     bool clear = false, InteractionSound sound = InteractionSound.Default,
     SpeciesReaction species = SpeciesReaction.None, bool water = false, bool stream = false,
-    ConceptionRoute route = ConceptionRoute.None) : EntityEventArgs
+    ConceptionRoute route = ConceptionRoute.None, bool quiet = false) : EntityEventArgs
 {
     public readonly NetEntity From = from;
     public readonly NetEntity To = to;
@@ -518,14 +656,30 @@ public sealed class InteractionCue(NetEntity from, NetEntity to, InteractionEffe
     public readonly int Bursts = bursts;
     public readonly bool Face = face;
     public readonly bool Clear = clear;
+
+    /// <summary>Seen, not heard.</summary>
+    public readonly bool Quiet = quiet;
 }
 
 /// <summary>Cosmetic appearance only, with no volume or reagent container.</summary>
 [Serializable, NetSerializable]
-public readonly record struct InteractionStain(bool Clear, float WetSeconds)
+public readonly record struct InteractionStain(bool Clear, float WetSeconds, bool Urine = false)
 {
     public const int DrySeconds = 180;
     public bool Dry => WetSeconds <= 0f;
+}
+
+/// <summary>A wet spot on the floor. It is only a picture, sent to players who turned Bladder simulation on.</summary>
+[Serializable, NetSerializable]
+public sealed class BladderPuddle(NetCoordinates where, int units, int look, TimeSpan until) : EntityEventArgs
+{
+    /// <summary>How many shapes there are.</summary>
+    public const int Looks = 6;
+
+    public readonly NetCoordinates Where = where;
+    public readonly int Units = units;
+    public readonly int Look = look;
+    public readonly TimeSpan Until = until;
 }
 
 /// <summary>Each exposed region can dry independently.</summary>

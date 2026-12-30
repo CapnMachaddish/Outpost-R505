@@ -2,9 +2,12 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared._Goobstation.Autosurgeon;
 using Content.Server._WG.BodyRig;
+using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Part;
 using Content.Shared._WG.Augments;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.Wolfmed.Body;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -35,6 +38,11 @@ public sealed partial class WGAugmentSystem : EntitySystem
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private WolfmedWoundTraitSystem _traits = default!;
+    [Dependency] private WoundDamageProjectionSystem _projection = default!;
+
+    private static readonly ProtoId<BodyPartProfilePrototype> PlatedProfile = "CyberneticBodyPartProfile";
+    private static readonly ProtoId<FractureProfilePrototype> PlatedFractures = "CyberneticFractureProfile";
 
     public override void Initialize()
     {
@@ -70,6 +78,9 @@ public sealed partial class WGAugmentSystem : EntitySystem
                     if (ReplaceLimb(ent, slot, part) is { } limb && choice.Style is { } style && _proto.TryIndex(style, out var styleProto))
                         StyleLimb(ent, limb, styleProto, digitigrade);
                     break;
+                case WGAugmentKind.Plating when slot.Slot == WGAugmentSlot.Chest:
+                    PlateTorso(ent);
+                    break;
                 case WGAugmentKind.Missing:
                     if (FindLimb(ent, slot) is { } missing)
                     {
@@ -99,6 +110,23 @@ public sealed partial class WGAugmentSystem : EntitySystem
                 && HostFits(ent, implant, pick, profile, claimed)
                 && (implant.Slot != WGAugmentSlot.Chest || torso-- > 0))
                 _autoSurgeon.WgApplyUpgrade(ent, surgeon, target);
+        }
+    }
+
+    /// <summary>Gives a living torso a cybernetic limb's wounds and fractures. Its organs stay as they are.</summary>
+    private void PlateTorso(Entity<BodyComponent> body)
+    {
+        foreach (var (torso, _) in _body.GetBodyChildrenOfType(body, BodyPartType.Torso, body.Comp))
+        {
+            if (!TryComp(torso, out WoundableComponent? woundable) || _traits.IsMechanical((torso, woundable)))
+                continue;
+
+            woundable.Profile = PlatedProfile;
+            Dirty(torso, woundable);
+            EnsureComp<WolfmedBodyPartComponent>(torso).FractureProfile = PlatedFractures;
+            EnsureComp<WolfmedPlatedPartComponent>(torso);
+            // Reads the new profile, which feels no pain.
+            _projection.OnPartInserted(torso, body);
         }
     }
 
@@ -149,7 +177,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
     }
 
     /// <summary>The limb a body has at a place. A lost limb of a custom body leaves its place empty.</summary>
-    private (EntityUid Id, BodyPartComponent Component)? FindLimb(Entity<BodyComponent> body, WGAugmentPlace place)
+    public (EntityUid Id, BodyPartComponent Component)? FindLimb(Entity<BodyComponent> body, WGAugmentPlace place)
     {
         if (WGAugmentLayout.Limb(place.Slot) is not { } limb)
             return null;

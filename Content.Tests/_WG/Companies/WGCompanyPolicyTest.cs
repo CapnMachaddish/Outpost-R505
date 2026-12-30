@@ -29,6 +29,17 @@ public sealed class WGCompanyPolicyTest
         Assert.That(WGCompanyPolicy.CutOf(amount, cut), Is.EqualTo(expected));
     }
 
+    [TestCase("  Pay your members.  ", true, "Pay your members.")]
+    [TestCase("   ", false, "")]
+    [TestCase(null, false, "")]
+    [TestCase("Two\nlines", false, "Two\nlines")]
+    public void NoticesAreOneTrimmedLine(string text, bool valid, string expected)
+    {
+        Assert.That(WGCompanyPolicy.TryNormalizeNotice(text, out var notice), Is.EqualTo(valid));
+        Assert.That(notice, Is.EqualTo(expected));
+        Assert.That(WGCompanyPolicy.TryNormalizeNotice(new string('a', WGCompanyPolicy.MaximumNoticeLength + 1), out _), Is.False);
+    }
+
     /// <summary>
     /// Two branches under the owner: officer 1 over member 2 over recruit 3, and engineer 4 over mechanics 5 and 6.
     /// </summary>

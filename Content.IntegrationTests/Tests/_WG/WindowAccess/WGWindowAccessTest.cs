@@ -17,6 +17,7 @@ using Content.Shared._WG.WindowAccess;
 using Content.Shared.DoAfter;
 using Content.Shared.Preferences;
 using Content.Shared.Silicons.Laws.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -169,14 +170,16 @@ public sealed class WGWindowAccessTest
         await Send(pair, near, key, Fire(near));
         await server.WaitAssertion(() => Assert.That(Fired(near), Is.False, "The console took an order from a stunned gunner."));
 
-        // An AI works what its cameras cover.
+        // An AI works what its cameras cover or what reports to it.
         await server.WaitAssertion(() => Assert.That(server.System<WGAiSystemsMenuSystem>().TryOpen(brain, near), Is.True,
             "Precondition: the AI can click the console."));
         await Attach(brain);
         await Send(pair, near, key, Fire(near));
         await AssertTaken(near, brain, "the ship's AI");
+        await server.WaitPost(() => entMan.System<SharedStationAiSystem>()
+            .SetWhitelistEnabled((far, entMan.GetComponent<StationAiWhitelistComponent>(far)), false));
         await Send(pair, far, key, new OpenBoundInterfaceMessage(), Fire(far));
-        await AssertRefused(far, brain, "an AI with no camera on it");
+        await AssertRefused(far, brain, "an AI with no camera on it and its wire cut");
 
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
         await pair.CleanReturnAsync();

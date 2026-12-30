@@ -50,6 +50,10 @@
   id: WGShipAiCoreTSFMC
   parent: [ WGBaseShipAiCore, PlayerStationAiTSFMC ]
   suffix: Ghost Role, TSFMC, Ship
+  components:
+  # Whoever flies the ship moves its core.
+  - type: WGAiCoreCell
+    unwrenchAccess: []
 
 # Armor penetration is ignored, so that slugs and guns with a high damage modifier still take minutes.
 - type: damageModifierSet

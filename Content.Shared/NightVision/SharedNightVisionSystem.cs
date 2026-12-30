@@ -1,3 +1,4 @@
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 using Content.Shared.Actions;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -81,6 +82,15 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
 
         if (!TryComp<NightVisionComponent>(ent, out var nightVisionComp))
             return;
+
+        // WOLFGATE(InnateOrgans) START: night eyes don't see in the dark through sunglasses
+        var attempt = new WGNightVisionAttemptEvent(args.Performer);
+        if (!nightVisionComp.Enabled)
+            RaiseLocalEvent(ent.Value, ref attempt);
+
+        if (attempt.Cancelled)
+            return;
+        // WOLFGATE END
 
         SetEnabled(ent.Value, !nightVisionComp.Enabled, args.Performer);
         args.Handled = true;

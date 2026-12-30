@@ -4043,14 +4043,14 @@ entities:
       pos: -0.5,-13.5
       parent: 1
     - type: FuelGenerator
-      targetPower: 34000
+      targetPower: 60000
   - uid: 272
     components:
     - type: Transform
       pos: -0.5,-12.5
       parent: 1
     - type: FuelGenerator
-      targetPower: 34000
+      targetPower: 60000
 - proto: PowerCellRecharger
   entities:
   - uid: 223

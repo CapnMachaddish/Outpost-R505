@@ -68,6 +68,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
     [Dependency] private WGShipServiceSystem _shipServices = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
     [Dependency] private WGGridStasisSystem _stasis = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>Upper bound on ship tiles kept for ambient sparks.</summary>
     private const int MaxSparkTiles = 512;
@@ -671,20 +672,48 @@ public sealed partial class WGDrydockSystem : EntitySystem
     }
 
     /// <summary>
-    /// Re-sends open consoles' state once a second, since ships, crane power and material stock change off the console.
+    /// Re-sends open consoles' state about once a second, since ships, crane power and material stock change off the
+    /// console. One console a tick, the longest waiting first, and one that takes long to look over is looked at less often.
     /// </summary>
     private void RefreshOpenConsoles(TimeSpan curTime)
     {
+        foreach (var changed in _craneChanged)
+        {
+            _craneChanged.Remove(changed);
+            if (TerminatingOrDeleted(changed) || !TryComp<WGDrydockConsoleComponent>(changed, out var changedComp))
+                break;
+
+            UpdateUi(changed, changedComp);
+            return;
+        }
+
         if (curTime < _nextConsoleRefresh)
             return;
 
-        _nextConsoleRefresh = curTime + TimeSpan.FromSeconds(1);
+        Entity<WGDrydockConsoleComponent>? due = null;
         var query = EntityQueryEnumerator<WGDrydockConsoleComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (_ui.IsUiOpen(uid, WGDrydockConsoleUiKey.Key))
-                UpdateUi(uid, comp);
+            if (curTime >= comp.NextRefresh && (due is not { } other || comp.NextRefresh < other.Comp.NextRefresh)
+                && _ui.IsUiOpen(uid, WGDrydockConsoleUiKey.Key))
+                due = (uid, comp);
         }
+
+        if (due is not { } console)
+        {
+            _nextConsoleRefresh = curTime + TimeSpan.FromSeconds(0.1);
+            return;
+        }
+
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        UpdateUi(console, console.Comp);
+        console.Comp.NextRefresh = curTime + RefreshAfter(System.Diagnostics.Stopwatch.GetElapsedTime(start));
+    }
+
+    /// <summary>The wait before a window is refreshed again: a hundred times what it took, from one to five seconds.</summary>
+    private static TimeSpan RefreshAfter(TimeSpan took)
+    {
+        return TimeSpan.FromSeconds(Math.Clamp(took.TotalSeconds * 100, 1, 5));
     }
 
     /// <summary>Flattens a console state into a string, so unchanged states compare equal.</summary>
@@ -734,6 +763,22 @@ public sealed partial class WGDrydockSystem : EntitySystem
     /// Builds the console state for a ship in or booked to a berth: its cranes, quote, job progress and refits.
     /// </summary>
     private WGDrydockConsoleState BuildState(EntityUid console, EntityUid? ship, WGDrydockConsoleComponent comp, WGDrydockJobComponent? job)
+    {
+        // Every refit line and tier surveys the ship's machines, so they are found once for all of them.
+        if (ship is { } surveyed && job == null)
+            _partRefits.Hold(surveyed);
+
+        try
+        {
+            return BuildStateNow(console, ship, comp, job);
+        }
+        finally
+        {
+            _partRefits.Release();
+        }
+    }
+
+    private WGDrydockConsoleState BuildStateNow(EntityUid console, EntityUid? ship, WGDrydockConsoleComponent comp, WGDrydockJobComponent? job)
     {
         var linked = LinkedCranes(console);
         var working = WorkingCranes(console, comp);
@@ -900,6 +945,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
 
     private void OnUiOpened(EntityUid uid, WGDrydockConsoleComponent comp, BoundUIOpenedEvent args)
     {
+        comp.NextRefresh = _timing.CurTime + TimeSpan.FromSeconds(1);
         UpdateUi(uid, comp, force: true);
     }
 
@@ -1286,7 +1332,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
     }
 
     /// <summary>Whether a snapshot entity is gone, or its original drifts in space, is a gun lying loose aboard or sits on debris of the ship.</summary>
-    private bool IsMissing(EntityUid ship, ShipRepairEntitySpecifier spec)
+    public bool IsMissing(EntityUid ship, ShipRepairEntitySpecifier spec)
     {
         if (!TryGetOriginal(spec, out var original))
             return true;

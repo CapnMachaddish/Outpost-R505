@@ -113,12 +113,7 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
             card.Stamp = ExamineCardStamp.NoId;
         }
 
-        foreach (var slot in Slots)
-        {
-            if (detailed && _inventory.TryGetSlotEntity(target, slot, out var item))
-                card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(item.Value), Name(item.Value)));
-        }
-
+        // Held items first, so what somebody has in hand shows without scrolling.
         if (TryComp<HandsComponent>(target, out var hands))
         {
             foreach (var hand in _hands.EnumerateHands(target, hands))
@@ -129,6 +124,12 @@ public abstract partial class SharedExamineCardSystem : EntitySystem
                 var slot = $"hand-{hand.Location.ToString().ToLowerInvariant()}";
                 card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(held), Name(held)));
             }
+        }
+
+        foreach (var slot in Slots)
+        {
+            if (detailed && _inventory.TryGetSlotEntity(target, slot, out var item))
+                card.Worn.Add(new ExamineCardSlot(slot, GetNetEntity(item.Value), Name(item.Value)));
         }
 
         // The health verb allows a wound host's look from any range, with less detail; anything else needs to be close.

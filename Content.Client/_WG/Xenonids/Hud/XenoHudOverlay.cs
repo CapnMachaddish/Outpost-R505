@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.GhostHide;
 using Content.Client._WG.PixelShift;
 using Content.Client.Overlays;
 using Content.Shared._WG.Xenonids.Mobs;
@@ -48,6 +49,7 @@ public sealed partial class XenoHudOverlay : Overlay
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly ContainerSystem _container;
+    private readonly WGGhostHideSystem _hides;
 
     private readonly MobStateSystem _mobState;
     private readonly MobThresholdSystem _mobThresholds;
@@ -83,6 +85,7 @@ public sealed partial class XenoHudOverlay : Overlay
         IoCManager.InjectDependencies(this);
 
         _container = _entity.System<ContainerSystem>();
+        _hides = _entity.System<WGGhostHideSystem>();
 
         _mobState = _entity.System<MobStateSystem>();
         _mobThresholds = _entity.System<MobThresholdSystem>();
@@ -164,7 +167,7 @@ public sealed partial class XenoHudOverlay : Overlay
         var query = _entity.AllEntityQueryEnumerator<HiveTeamMemberComponent, SpriteComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var member, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -199,7 +202,7 @@ public sealed partial class XenoHudOverlay : Overlay
         var xenos = _entity.AllEntityQueryEnumerator<XenoComponent, SpriteComponent, TransformComponent>();
         while (xenos.MoveNext(out var uid, out var xeno, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -238,7 +241,7 @@ public sealed partial class XenoHudOverlay : Overlay
         var infected = _entity.AllEntityQueryEnumerator<MobStateComponent, SpriteComponent, TransformComponent>();
         while (infected.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (comp.CurrentState != MobState.Dead)
@@ -281,7 +284,7 @@ public sealed partial class XenoHudOverlay : Overlay
             .AllEntityQueryEnumerator<VictimXenoAcidStacksComponent, SpriteComponent, TransformComponent>();
         while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -319,7 +322,7 @@ public sealed partial class XenoHudOverlay : Overlay
         var ranks = _entity.EntityQueryEnumerator<XenoRankComponent, SpriteComponent, TransformComponent>();
         while (ranks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (comp.Rank < 2 || comp.Rank > 6 || _xenoMaturingQuery.HasComp(uid))
+            if (_hides.Hides(uid) || comp.Rank < 2 || comp.Rank > 6 || _xenoMaturingQuery.HasComp(uid))
                 continue;
 
             if (xform.MapID != args.MapId)
@@ -361,7 +364,7 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -400,7 +403,7 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (slows.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -442,7 +445,7 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (slows.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))
@@ -482,7 +485,7 @@ public sealed partial class XenoHudOverlay : Overlay
         var infected = _entity.AllEntityQueryEnumerator<VictimInfectedComponent, SpriteComponent, TransformComponent>();
         while (infected.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (_hides.Hides(uid) || xform.MapID != args.MapId)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid, xform: xform))

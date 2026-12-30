@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._Mono.NPC.HTN;
+using Content.Server._WG.Cleanup;
 using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server.NPC.HTN;
@@ -35,6 +36,7 @@ public sealed partial class WGAutoDockSystem : EntitySystem
     [Dependency] private ShipSteeringSystem _steering = default!;
     [Dependency] private WGPilotDutySystem _pilots = default!;
     [Dependency] private WGGridStasisSystem _stasis = default!;
+    [Dependency] private WGHullSweepSystem _hullSweep = default!;
 
     /// <summary>How far, in metres, a grid may be for its docks to be listed or flown to.</summary>
     public const float MaxRange = 6000f;
@@ -144,6 +146,9 @@ public sealed partial class WGAutoDockSystem : EntitySystem
     /// </summary>
     public bool TryStart(Entity<ShuttleConsoleComponent> console, EntityUid grid, EntityUid? dock, EntityUid? pilot)
     {
+        if (RefusesPilot(console, pilot))
+            return false;
+
         if (!TryGetShip(console, grid, out var ship))
         {
             Tell(console, pilot, "wg-radar-menu-dock-out-of-reach");
@@ -286,6 +291,7 @@ public sealed partial class WGAutoDockSystem : EntitySystem
                 if (_docking.CanDock((plan.OwnDock, ownDock), (plan.TargetDock, targetDock)))
                 {
                     _docking.Dock((plan.OwnDock, ownDock), (plan.TargetDock, targetDock));
+                    _hullSweep.MarkDocked(ship, request.TargetGrid);
                     _steering.Stop(console);
                     Tell(console, request.Pilot, "wg-radar-menu-dock-done", ("grid", Name(request.TargetGrid)));
                     return string.Empty;
@@ -467,6 +473,16 @@ public sealed partial class WGAutoDockSystem : EntitySystem
             return false;
 
         ship = own;
+        return true;
+    }
+
+    /// <summary>Whether the helm's ship is one nobody may pilot, such as the bus; the pilot is told.</summary>
+    private bool RefusesPilot(EntityUid console, EntityUid? pilot)
+    {
+        if (!HasComp<PreventPilotComponent>(Transform(console).GridUid))
+            return false;
+
+        Tell(console, pilot, "shuttle-console-prevent");
         return true;
     }
 

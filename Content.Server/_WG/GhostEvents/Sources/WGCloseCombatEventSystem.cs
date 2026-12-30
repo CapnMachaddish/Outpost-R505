@@ -184,7 +184,8 @@ public sealed partial class WGCloseCombatEventSystem : EntitySystem
         var urgency = seen.Any(fighter => HasComp<ActorComponent>(fighter) && _mobState.IsCritical(fighter))
             ? WGLiveEventUrgency.Urgent
             : WGLiveEventUrgency.Notable;
-        _people.Report(xform.GridUid, skirmish.Key, skirmish.Target, "wg-live-event-combat", detail, urgency, lasts);
+        _people.Report(xform.GridUid, skirmish.Key, skirmish.Target, "wg-live-event-combat", detail, WGLiveEventKind.Fight, urgency, lasts,
+            stakes: new WGLiveEventStakes(People: seen.Count, Downed: seen.Count(fighter => HasComp<ActorComponent>(fighter) && !_mobState.IsAlive(fighter))));
         return true;
     }
 }

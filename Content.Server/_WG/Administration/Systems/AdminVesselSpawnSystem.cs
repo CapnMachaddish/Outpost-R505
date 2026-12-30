@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Server._Mono.ShipRepair;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Cleanup;
 using Content.Server._WG.ShipAccess;
 using Content.Server.Access.Systems;
 using Content.Server.Administration.Logs;
@@ -27,6 +28,7 @@ public sealed partial class AdminVesselSpawnSystem : EntitySystem
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private ShipRepairSystem _shipRepair = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
+    [Dependency] private WGHullSweepSystem _hullSweep = default!;
 
     /// <summary>
     /// Loads the vessel's grid at a world position and applies the prototype's extra components.
@@ -48,6 +50,7 @@ public sealed partial class AdminVesselSpawnSystem : EntitySystem
         }
 
         gridUid = grid.Value.Owner;
+        _hullSweep.MarkTouched(gridUid.Value);
 
         // Same post-load steps the shipyard applies, minus deeds and ownership.
         EntityManager.AddComponents(gridUid.Value, vessel.AddComponents);

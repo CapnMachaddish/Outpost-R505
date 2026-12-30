@@ -50,7 +50,7 @@ internal sealed partial class IntimacyWindow : DefaultWindow
     private readonly ScrollContainer _scroll = Pane("ActionList");
     private readonly BoxContainer _footer = Row(8);
     private readonly BoxContainer _status = Column(3);
-    private readonly Button _block = new() { Name = "BlockRound", MinHeight = 34, Modulate = Rose };
+    private readonly WGWarnButton _block = new() { Name = "BlockRound", MinHeight = 34, Modulate = Rose };
     private readonly Button _exit = new() { Name = "EndSession", MinHeight = 34 };
     private IntimacyView? _view;
     private readonly CheckBox _share = new() { Name = "ShareNearby" };
@@ -133,8 +133,8 @@ internal sealed partial class IntimacyWindow : DefaultWindow
         _discreet.OnPressed += _ => _send(new IntimacyRequest(Revision, IntimacyCommand.Discreet));
         _block.Text = Loc.GetString("wg-intimacy-block");
         _block.ToolTip = Loc.GetString("wg-intimacy-block-hint");
-        // One press on purpose, unlike other actions that can't be undone: this is a safety control.
-        _block.OnPressed += _ => _send(new IntimacyRequest(Revision, IntimacyCommand.Block));
+        _block.Warning = Loc.GetString("wg-intimacy-block-warning");
+        _block.OnConfirmed += _ => _send(new IntimacyRequest(Revision, IntimacyCommand.Block));
         bottom.AddChild(_block);
         bottom.AddChild(_exit);
         page.AddChild(bottom);
@@ -227,7 +227,7 @@ internal sealed partial class IntimacyWindow : DefaultWindow
         }
 
         _delay = Math.Max(0, _delay - args.DeltaSeconds);
-        if (_delay == 0 && !_view.Paused && _queued is { } queued)
+        if (_delay == 0 && !_view.Paused && !_view.Single && _queued is { } queued)
         {
             _queued = null;
             Start(queued);
@@ -240,6 +240,10 @@ internal sealed partial class IntimacyWindow : DefaultWindow
             var beats = Math.Max(0f, (float) (_timing.CurTime - _view.Started).TotalMilliseconds) / _view.IntervalMs;
             _heart.Modulate = Rose.WithAlpha(0.65f + 0.35f * MathF.Cos(beats * MathF.Tau));
             _beat.Value = (beats - MathF.Floor(beats)) * 100;
+            foreach (var bar in _running)
+            {
+                bar.Value = Math.Min(beats, 1f) * 100;
+            }
         }
     }
 
@@ -253,9 +257,12 @@ internal sealed partial class IntimacyWindow : DefaultWindow
 
         // Pace, pose, sharing and pause changes leave the catalogue and a queued start alone.
         var switched = old == null || old.Phase != view.Phase || old.Action != view.Action;
+        // One done once keeps the list, its place in it and what was picked to follow.
+        var listed = old != null && Listed(old) && Listed(view);
         if (switched)
         {
-            _queued = null;
+            if (!listed)
+                _queued = null;
             if (_changing)
             {
                 _changing = false;
@@ -265,6 +272,9 @@ internal sealed partial class IntimacyWindow : DefaultWindow
                 Remember(id);
             _heart.Modulate = Rose;
         }
+        // It goes on for a climax, which nothing picked to follow may cut off.
+        else if (old!.Single && !view.Single)
+            _queued = null;
 
         UpdateHistory(view);
         _view = view;
@@ -280,28 +290,36 @@ internal sealed partial class IntimacyWindow : DefaultWindow
 
         var key = BodyKey(view);
         var history = _page == Page.Recent && view.Notice != null;
-        if (key == _bodyKey && !history && ReferenceEquals(old?.Choices, choices))
-            return;
-        _bodyKey = key;
-        if (switched)
-            _scroll.SetScrollValue(Vector2.Zero);
-        RenderSession(view);
+        if (key != _bodyKey || history || !ReferenceEquals(old?.Choices, choices))
+        {
+            _bodyKey = key;
+            if (switched && !listed)
+                _scroll.SetScrollValue(Vector2.Zero);
+            RenderSession(view);
+        }
+
+        ShowRunning(view);
     }
+
+    /// <summary>Whether the list of actions is open by itself.</summary>
+    private static bool Listed(IntimacyView view) => view.Phase == IntimacyPhase.Idle || view.Single;
 
     private string _bodyKey = string.Empty;
 
-    private static string BodyKey(IntimacyView v) => string.Join('|', new object?[] { v.Phase, v.Action, v.Paused, v.MyPause,
+    private static string BodyKey(IntimacyView v) => string.Join('|', new object?[] { v.Phase, v.Single, v.Action, v.Paused, v.MyPause,
         v.Continuity, v.Pace, v.Intensity, v.PartnerInitiated, v.Discreet, v.Focus, v.PartnerFocus, v.NextFocus,
         v.NextPartnerFocus, v.Sensitivity, v.ArousalSensitivity, v.CanSwitchKnot, v.SkipKnot,
         v.Phase == IntimacyPhase.Attached ? 0 : v.KnotSeconds, v.CanHoldHands, v.MutualTouch, v.Equipment, v.WornBelt,
         v.LockedBelt, v.HoldingKey, v.CanUnlockPartner, v.CanWipe, v.CanReleaseFluid, v.PregnancyStage,
-        v.EggsRemaining, v.WaitSeconds > 0, string.Join(',', v.Blocked) });
+        v.EggsRemaining, v.LayProblem, v.WaitSeconds > 0, string.Join(',', v.Blocked),
+        string.Join(',', v.RoundBlocks.Select(block => block.Id)) });
 
     private void UpdateStatus(IntimacyView view)
     {
         _reserve.Visible = view.Capacity >= 0;
         _reserve.Text = Loc.GetString("wg-intimacy-reserve", ("value", view.Reserve), ("max", view.Capacity));
         _block.Visible = !view.Solo;
+        _clock.Visible = _timeBar.Visible = !Listed(view);
         _discreet.Pressed = view.MineDiscreet;
         _discreet.ToolTip = Loc.GetString("wg-intimacy-discreet-hint");
         _share.Pressed = view.MineShareNearby;
@@ -331,7 +349,7 @@ internal sealed partial class IntimacyWindow : DefaultWindow
 
     private void RenderSession(IntimacyView view)
     {
-        _tabs.Visible = view.Phase == IntimacyPhase.Idle || _changing;
+        _tabs.Visible = Listed(view) || _changing;
         _filters.Visible = false;
         _body.RemoveAllChildren();
         Footer(view);

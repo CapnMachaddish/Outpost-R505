@@ -16,6 +16,10 @@ trader-verb-talk = Talk
 trader-confirm-yes = Yes, go ahead.
 trader-confirm-no = Never mind.
 
+## Clearing the counter
+trader-litter-card-warning = If nobody wants that ID, I'm throwing it out.
+trader-litter-clear-emote = clears the leftovers off the counter.
+
 ## Windows
 trader-dialogue-window-title = Conversation
 trader-shop-window-title = For Sale

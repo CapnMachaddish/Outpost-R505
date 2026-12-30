@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Client._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Client._WG.LegStyle; // WOLFGATE(LegStyle)
 using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
@@ -19,6 +20,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private MarkingManager _markingManager = default!;
+    [Dependency] private WGBiotypeSystem _wgBiotype = default!; // WOLFGATE(Biotype): a doll has what shows on a body of its biotype
     [Dependency] private GenitalsVisualizerSystem _genitalsVisuals = default!; // WOLFGATE(Genitals): anatomy undergarment hiding
     [Dependency] private LegStyleSystem _legStyle = default!; // WOLFGATE(LegStyle): leg markings follow the picked legs
     [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig): a custom body takes the species' place
@@ -37,6 +39,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
     private void UpdateSprite(EntityUid uid, HumanoidAppearanceComponent component, SpriteComponent sprite) // WOLFGATE(Genitals): entity id for the anatomy hooks
     {
+        ReserveWingsLayer(uid, sprite); // WOLFGATE(Species): wings picked with Mismatched Parts have a layer to draw on
         UpdateLayers(component, sprite);
         ApplyMarkingSet(uid, component, sprite); // WOLFGATE(Genitals)
 
@@ -227,6 +230,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
         profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): preview the saved visibility
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): the doll glows as the profile says
         humanoid.Visor = profile.Visor; // WOLFGATE(RaceProtogen): the doll wears the visor the player made
+        _wgBiotype.DressDoll(uid, profile); // WOLFGATE(Biotype): such as that visor on a synthetic body of a species that is flesh
         humanoid.PermanentlyHidden = new HashSet<HumanoidVisualLayers>();
         humanoid.HiddenLayers = new Dictionary<HumanoidVisualLayers, SlotFlags>();
         humanoid.CustomBaseLayers = customBaseLayers;

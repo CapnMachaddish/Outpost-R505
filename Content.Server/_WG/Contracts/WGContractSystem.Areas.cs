@@ -120,6 +120,7 @@ public sealed partial class WGContractSystem
         var spaced = band?.Spaced ?? true;
         if (contract.Area is { } area)
         {
+            GatherSiteObstacles();
             for (var attempt = 0; attempt < AreaAttempts; attempt++)
             {
                 var point = area.Position + _random.NextAngle().ToVec() * contract.AreaRadius * MathF.Sqrt(_random.NextFloat());
@@ -140,50 +141,99 @@ public sealed partial class WGContractSystem
     /// <summary>How far apart the middles of posted offers' areas are kept, while there is room to.</summary>
     public const float AreaSpacing = 2000f;
 
-    /// <summary>Whether a site may go at a point: open space, past the Lattice's ring by a margin, and if spaced, apart from other work.</summary>
+    /// <summary>Whether a site may go at a point, after <see cref="GatherSiteObstacles"/>: open space, past the Lattice's ring by a margin, and if spaced, apart from other work.</summary>
     private bool ClearSite(MapId map, Vector2 point, float clearance, float lattice = 0f, bool spaced = false, WGContract? apart = null)
     {
         // The ring test is cheapest and rules out most of a band near the middle, so it goes first.
         return (lattice <= 0f || !_lattice.NearRing(map, point, lattice))
                && _scheduler.IsClearSpace(map, point, SiteClearance, clearance)
                && !_lattice.NearAnchor(map, point, AnchorClearance)
-               && !PlayerNear(new MapCoordinates(point, map), PlayerClearance)
+               && !PlayerNearSite(map, point)
                && (!spaced || !NearOtherWork(map, point, apart));
     }
 
-    /// <summary>Whether a point is close to another contract's site or points, another offer's posted area, or an encounter's ships.</summary>
-    private bool NearOtherWork(MapId map, Vector2 point, WGContract? apart)
+    /// <summary>
+    /// What a site search keeps clear of, gathered once a search: a crowded sector tries hundreds of points for one offer.
+    /// Never kept for the next search, since the site this one finds is in its way.
+    /// </summary>
+    private readonly List<MapCoordinates> _sitePlayers = new();
+    private readonly List<(WGContract Contract, MapCoordinates At, float Range)> _siteWork = new();
+    private readonly List<(EntityUid Encounter, MapCoordinates At)> _siteShips = new();
+
+    private void GatherSiteObstacles()
     {
-        foreach (var other in _contracts.Values)
+        _sitePlayers.Clear();
+        _siteWork.Clear();
+        _siteShips.Clear();
+
+        var players = EntityQueryEnumerator<Robust.Shared.Player.ActorComponent, TransformComponent>();
+        while (players.MoveNext(out var player, out _, out var xform))
         {
-            if (other == apart)
-                continue;
+            if (!HasComp<Content.Shared.Ghost.GhostComponent>(player))
+                _sitePlayers.Add(new MapCoordinates(_transform.GetWorldPosition(xform), xform.MapID));
+        }
 
-            if (other.Status == WGContractStatus.Active
-                && (other.Site is { } site && Within(site, map, point, SiteSpacing)
-                    || other.Points.Any(spot => Within(spot, map, point, SiteSpacing))))
-                return true;
-
-            if (other.Status == WGContractStatus.Offered && other.Area is { } area && Within(area, map, point, AreaSpacing))
-                return true;
+        foreach (var contract in _contracts.Values)
+        {
+            if (contract.Status == WGContractStatus.Active)
+            {
+                if (contract.Site is { } site)
+                    _siteWork.Add((contract, site, SiteSpacing));
+                foreach (var spot in contract.Points)
+                {
+                    _siteWork.Add((contract, spot, SiteSpacing));
+                }
+            }
+            else if (contract.Status == WGContractStatus.Offered && contract.Area is { } area)
+            {
+                _siteWork.Add((contract, area, AreaSpacing));
+            }
         }
 
         var encounters = EntityQueryEnumerator<Content.Server._WG.Encounters.Components.WGEncounterComponent>();
         while (encounters.MoveNext(out var uid, out var encounter))
         {
-            // Freight and round-long patrols are traffic, and the contract's own target is where the site is.
-            if (encounter.Resolution != null || encounter.Freight || encounter.Lifetime == Content.Shared._WG.Encounters.WGEncounterLifetime.Persistent
-                || apart != null && (apart.EncounterEntity == uid || apart.TwistEncounter == uid))
+            // Freight and round-long patrols are traffic.
+            if (encounter.Resolution != null || encounter.Freight || encounter.Lifetime == Content.Shared._WG.Encounters.WGEncounterLifetime.Persistent)
                 continue;
 
             foreach (var ship in encounter.Ships.Values)
             {
-                if (!TryComp(ship.Grid, out TransformComponent? xform) || xform.MapID != map)
-                    continue;
-
-                if (Vector2.DistanceSquared(_transform.GetWorldPosition(xform), point) < SiteSpacing * SiteSpacing)
-                    return true;
+                if (TryComp(ship.Grid, out TransformComponent? xform))
+                    _siteShips.Add((uid, new MapCoordinates(_transform.GetWorldPosition(xform), xform.MapID)));
             }
+        }
+    }
+
+    /// <summary>Whether a player who is no ghost is within the clearance a site keeps from them.</summary>
+    private bool PlayerNearSite(MapId map, Vector2 point)
+    {
+        foreach (var player in _sitePlayers)
+        {
+            if (player.MapId == map && Vector2.DistanceSquared(player.Position, point) <= PlayerClearance * PlayerClearance)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a point is close to another contract's site or points, another offer's posted area, or an encounter's ships.</summary>
+    private bool NearOtherWork(MapId map, Vector2 point, WGContract? apart)
+    {
+        foreach (var (contract, at, range) in _siteWork)
+        {
+            if (contract != apart && Within(at, map, point, range))
+                return true;
+        }
+
+        foreach (var (encounter, at) in _siteShips)
+        {
+            // The contract's own target is where the site is.
+            if (apart != null && (apart.EncounterEntity == encounter || apart.TwistEncounter == encounter))
+                continue;
+
+            if (Within(at, map, point, SiteSpacing))
+                return true;
         }
 
         return false;

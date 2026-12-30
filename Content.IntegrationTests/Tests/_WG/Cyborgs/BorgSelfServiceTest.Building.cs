@@ -1,7 +1,6 @@
 #nullable enable
 using System.Linq;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
-using Content.Shared._WG.Cyborgs;
 using Content.Shared.Construction.Components;
 using Content.Shared.Flash.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -16,7 +15,7 @@ using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.Cyborgs;
 
-/// <summary>A cyborg building another one, and what an AI may not do of that.</summary>
+/// <summary>A cyborg building another one, also while an AI drives it.</summary>
 public sealed partial class BorgSelfServiceTest
 {
     private const string Cables = "BorgModuleCable";
@@ -95,11 +94,10 @@ public sealed partial class BorgSelfServiceTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>
-    /// Once a cyborg runs on an AI's network device it can't fit another it already holds, or pick one up. It still fits a brain.
-    /// </summary>
-    [Test]
-    public async Task AiCannotBuildItselfBodiesTest()
+    /// <summary>A cyborg that runs on an AI's network device can hold another one, put it down and fit it.</summary>
+    [TestCase(Construction)]
+    [TestCase(Gripper)]
+    public async Task AiCyborgFitsNetworkDeviceTest(string module)
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -113,27 +111,24 @@ public sealed partial class BorgSelfServiceTest
             entMan.System<LockSystem>().Unlock(built, null);
             Assert.That(entMan.System<SharedWiresSystem>().TogglePanel(built, entMan.GetComponent<WiresPanelComponent>(built), true));
 
-            var module = Select(entMan, borg, Construction);
-            var device = entMan.SpawnAttachedTo(NetworkDevice, map.GridCoords);
-            Grip(entMan, borg, device);
-            Assert.That(hands.IsHolding(borg, device), "A cyborg with a mind of its own can't take a network device.");
-
             var body = entMan.GetComponent<BorgChassisComponent>(borg).BrainContainer;
             Assert.That(entMan.System<SharedContainerSystem>().Insert(entMan.SpawnAttachedTo(NetworkDevice, map.GridCoords), body));
-            Assert.That(entMan.System<WGAiChipSystem>().IsAiDriven(borg));
 
-            var chassis = entMan.GetComponent<BorgChassisComponent>(built);
-            UseHeld(entMan, borg, device, built);
-            Assert.That(chassis.BrainEntity, Is.Null, "An AI fitted a network device.");
-            Assert.That(hands.TryDrop(borg, device), "The AI can't put the network device down.");
-            Assert.That(entMan.GetComponent<BorgChassisComponent>(borg).SelectedModule, Is.EqualTo(module), "Putting the network device down shut the cyborg down.");
+            var selected = Select(entMan, borg, module);
+            if (module == Gripper)
+                Assert.That(hands.TryDrop(borg, Held(entMan, borg, Gripped)));
+
+            var device = entMan.SpawnAttachedTo(NetworkDevice, map.GridCoords);
             Grip(entMan, borg, device);
-            Assert.That(hands.IsHolding(borg, device), Is.False, "An AI picked up a network device.");
+            Assert.That(hands.IsHolding(borg, device), "The cyborg can't pick the network device up.");
+            Assert.That(hands.TryDrop(borg, device), "The cyborg can't put the network device down.");
+            Assert.That(entMan.GetComponent<BorgChassisComponent>(borg).SelectedModule, Is.EqualTo(selected), "Putting the network device down shut the cyborg down.");
 
-            var mind = entMan.SpawnAttachedTo(Brain, map.GridCoords);
-            Grip(entMan, borg, mind);
-            UseHeld(entMan, borg, mind, built);
-            Assert.That(chassis.BrainEntity, Is.EqualTo(mind), "An AI can't fit a brain.");
+            Grip(entMan, borg, device);
+            UseHeld(entMan, borg, device, built);
+            Assert.That(entMan.GetComponent<BorgChassisComponent>(built).BrainEntity, Is.EqualTo(device), "The cyborg can't fit the network device.");
+            Assert.That(entMan.HasComponent<AiRemoteControllerComponent>(built), "No AI can take the new cyborg.");
+            Assert.That(entMan.GetComponent<BorgChassisComponent>(borg).SelectedModule, Is.EqualTo(selected), "Fitting the network device shut the cyborg down.");
 
             entMan.DeleteEntity(built);
             entMan.DeleteEntity(borg);

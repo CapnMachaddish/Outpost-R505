@@ -1,5 +1,7 @@
 # Ship shields
 
+Shields for ships: their shape and look, how they take hits, and how the helm and the gunner work them.
+
 The gunnery console carries a simplified shield control on its right side: the bearing dial, raise/lower, arc, shunt
 power and heat, with none of the helm page's detail. It only shows while the ship has a shield generator. A
 gunner at a powered, anchored console they can access may work the shields of the ship it sits on

@@ -6,6 +6,7 @@ using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.RaceSynth;
 using Content.Shared._WG.RaceSynth.Software;
 using Content.Shared._WG.Synthetics;
@@ -54,10 +55,18 @@ public sealed partial class WGChassisPanelSystem
     [Dependency] private WGRadCollectorSystem _radCollector = default!;
     [Dependency] private WoundTargetResolver _targets = default!;
 
+    /// <summary>Slots the panel keeps to itself: of organs for private interactions, and of modules nobody can pull.</summary>
+    private HashSet<string>? _hiddenSlots;
+
     /// <summary>Everything the panel shows for this body, read fresh.</summary>
     public WGChassisPanelState BuildState(EntityUid body)
     {
         var state = new WGChassisPanelState();
+        _hiddenSlots ??= _prototypes.EnumeratePrototypes<WGOrganOptionPrototype>()
+            .Where(option => option.Adult
+                             || option.Organ is { } organ && _prototypes.TryIndex(organ, out var made) && made.TryComp<WGFixedModuleComponent>(out _, EntityManager.ComponentFactory))
+            .Select(option => option.Slot)
+            .ToHashSet();
         var chassis = CompOrNull<WGChassisComponent>(body);
         var hud = CompOrNull<WolfmedSyntheticHudComponent>(body);
         var softCap = CompOrNull<PainComponent>(body)?.SoftPainCap ?? FixedPoint2.Zero;
@@ -97,7 +106,7 @@ public sealed partial class WGChassisPanelSystem
 
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body).OrderBy(part => Place(_targets.GetZone(part.Component))))
         {
-            foreach (var slot in bodyPart.Organs.Keys)
+            foreach (var slot in bodyPart.Organs.Keys.Where(slot => !_hiddenSlots.Contains(slot)))
                 state.Organs.Add(OrganEntry((part, bodyPart), _targets.GetZone(bodyPart) ?? TargetBodyPart.Torso, slot, chassis));
         }
 

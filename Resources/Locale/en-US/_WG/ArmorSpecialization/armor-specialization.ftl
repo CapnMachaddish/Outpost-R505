@@ -9,7 +9,7 @@ wg-armor-spec-bone-plating-examine = [color=#8fb7d6]Bone Plating:[/color] Crushi
 wg-armor-spec-shock-absorbers-examine = [color=#8fb7d6]Shock Absorbers:[/color] Blunt impacts need twice the usual force to concuss you or bruise your organs.
 wg-armor-spec-trauma-gel-examine = [color=#8fb7d6]Trauma Gel:[/color] A gel layer seals around any cut or bullet that would reach an artery, so you can't suffer an arterial bleed.
 wg-armor-spec-mining-examine = [color=#8fb7d6]Cave-In Rated:[/color] Crushing blows need twice the usual force to cause a crush injury or bruise your organs.
-wg-armor-spec-commander-examine = [color=#8fb7d6]Commander's Weave:[/color] Shock-mounted padding means blows to the head can't concuss you, and a trauma gel layer seals around any cut or bullet that would reach an artery, so you can't suffer an arterial bleed.
+wg-armor-spec-commander-examine = [color=#8fb7d6]Commander's Weave:[/color] Bullets that get through seldom lodge in your body or leave shrapnel behind, shock-mounted padding means blows to the head can't concuss you, and a trauma gel layer seals around any cut or bullet that would reach an artery, so you can't suffer an arterial bleed.
 
 wg-armor-spec-limb-lock-examine = [color=#8fb7d6]Limb Lock:[/color] Your covered limbs can't be severed unless a single hit deals at least {$breakthrough} damage of one type.
 wg-armor-spec-limb-lock-total-examine = [color=#8fb7d6]Limb Lock:[/color] Nothing can sever your covered limbs, not even an explosion.

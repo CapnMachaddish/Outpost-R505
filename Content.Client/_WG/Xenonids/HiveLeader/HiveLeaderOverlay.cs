@@ -70,7 +70,7 @@ public sealed partial class HiveLeaderOverlay : Overlay
         var leaders = _entity.EntityQueryEnumerator<HiveLeaderComponent, SpriteComponent, TransformComponent>();
         while (leaders.MoveNext(out var uid, out _, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (xform.MapID != args.MapId || _entity.System<GhostHide.WGGhostHideSystem>().Hides(uid))
                 continue;
 
             var bounds = _sprite.GetLocalBounds((uid, sprite));

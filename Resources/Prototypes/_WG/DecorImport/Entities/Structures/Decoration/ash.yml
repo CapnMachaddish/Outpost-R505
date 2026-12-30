@@ -202,6 +202,11 @@
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/_WG/Xenonids/Effects/meteorimpact.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          DesertStone:
+            min: 2
+            max: 5
 
 - type: entity
   parent: TGMCVolcanicBoulder

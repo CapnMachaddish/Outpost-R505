@@ -2,11 +2,15 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Intimacy;
+using Content.Shared._WG.Scents;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Intimacy;
 
 public sealed partial class IntimacySystem
 {
+    private static readonly ProtoId<WGScentNotePrototype> SexScent = "WGScentSex";
+
     /// <summary>Session-local stimulation in hundredths of a point. Only its owner gets the meter.</summary>
     internal sealed class PleasureMeter
     {
@@ -15,9 +19,12 @@ public sealed partial class IntimacySystem
 
         public void Adjust(int hundredths) => _hundredths = Math.Clamp(_hundredths + hundredths, 0, 10000);
 
-        /// <summary>Readiness scales the contact gain from half to full strength.</summary>
-        public void Build(int gain, byte arousal, int sensitivity) =>
-            Adjust((gain * sensitivity * (100 + arousal) + 100) / 200);
+        /// <summary>
+        /// Readiness scales the contact gain from half to full strength. It goes no higher than the limit, and what is
+        /// already above that stays.
+        /// </summary>
+        public void Build(int gain, byte arousal, int sensitivity, int limit = 100) =>
+            Adjust(Math.Clamp(limit * 100 - _hundredths, 0, (gain * sensitivity * (100 + arousal) + 100) / 200));
     }
 
     internal PleasureMeter? Pleasure(EntityUid body) => _sessions.TryGetValue(body, out var s)
@@ -26,7 +33,7 @@ public sealed partial class IntimacySystem
     /// <summary>Only uninterrupted time at maximum during an eligible action counts.</summary>
     private void UpdateDeadline(Session s, Participant who)
     {
-        var seconds = _cfg.GetCVar(WolfgateCVars.AutomaticClimaxSeconds);
+        var seconds = _cfg.GetCVar(WolfgateCVars.IntimacyAutomaticClimaxSeconds);
         if (seconds <= 0 || s.Phase != IntimacyPhase.Active || s.Paused || !CanClimax(s, who))
             who.ClimaxAt = null;
         else
@@ -45,7 +52,10 @@ public sealed partial class IntimacySystem
                 ? (true, action.Route) : default;
 
         static bool Genital(ContactSite site) => site is ContactSite.Groin or ContactSite.Penis or ContactSite.Vagina;
-        return Genital(action.Source) && Genital(action.Target) && CanExternal(s, who)
+        // Between breasts or feet, only the other one can climax onto them.
+        static bool Around(ContactSite site) => site is ContactSite.Chest or ContactSite.Feet or ContactSite.Paws;
+        var (own, theirs) = who == s.Initiator ? (action.Source, action.Target) : (action.Target, action.Source);
+        return Genital(own) && (Genital(theirs) || Around(theirs)) && CanExternal(s, who)
             ? (true, ConceptionRoute.None) : default;
     }
 
@@ -100,10 +110,15 @@ public sealed partial class IntimacySystem
         if (!MayClimax(s, who))
             return false;
 
+        // Only an ovipositor can be out while the rest is covered.
         var body = who.Body;
+        if (choice.Command is not (IntimacyCommand.Climax or IntimacyCommand.FinishEggs) && !Accessible(body, ContactSite.Groin))
+            return false;
+
         return choice.Command switch
         {
             IntimacyCommand.Climax => true,
+            IntimacyCommand.FinishEggs => CanFinishEggs(s, who),
             IntimacyCommand.SelfFace => Accessible(body, ContactSite.Mouth) && _fluids.CanDeposit(body, body),
             IntimacyCommand.FinishOnFloor => _fluids.FloorUnits(body, spill: false) > 0,
             IntimacyCommand.FillVessel => Ejaculates(body) && TryGetEntity(choice.Vessel, out var vessel)
@@ -145,7 +160,7 @@ public sealed partial class IntimacySystem
         var other = s.Other(who);
         var target = other.Body;
         var anatomy = Comp<GenitalsComponent>(body);
-        if (!_arousal.CanBeAroused((body, anatomy)))
+        if (!_arousal.CanBeAroused((body, anatomy)) && !UsesOvipositor(s, who))
             return false;
 
         var floor = choice.Command == IntimacyCommand.FinishOnFloor;
@@ -155,7 +170,11 @@ public sealed partial class IntimacySystem
         if ((floor || vessel != null) && transferred <= 0)
             return false;
 
-        var ejaculated = Ejaculates(body);
+        var eggs = choice.Command == IntimacyCommand.FinishEggs;
+        if (eggs && !_reproduction.Implant(body, target))
+            return false;
+
+        var ejaculated = !eggs && Accessible(body, ContactSite.Groin) && Ejaculates(body);
         var conceive = choice.Command == IntimacyCommand.FinishConceive;
         var inside = conceive || choice.Command == IntimacyCommand.FinishInternal;
         var route = inside ? choice.Route : ConceptionRoute.None;
@@ -172,15 +191,27 @@ public sealed partial class IntimacySystem
         who.GainRemainder = 0;
         who.Pleasure.Adjust(-10000);
         who.Released = true;
+        if (!s.Discreet)
+        {
+            _scents.Add(body, SexScent, 0.6f);
+            if (!s.Solo)
+                _scents.Add(target, SexScent, 0.6f);
+        }
+
         var outcome = "wg-intimacy-complete";
         if (conceive && ejaculated)
             outcome = _reproduction.Conceive(body, target, route)
                 ? _reproduction.Plan(target).Count > 0 ? "wg-intimacy-egg-started" : "wg-intimacy-conceived"
                 : "wg-intimacy-missed";
 
-        var destination = vessel ?? (partner ? target : body);
+        if (eggs)
+            outcome = "wg-intimacy-eggs-climax-target";
+
+        var destination = vessel ?? (partner || eggs ? target : body);
         if (transferred == 0 && ejaculated && (!partner || CanDeposit(s, who)))
             transferred = _fluids.DepositUnits(body, destination, inside, route, s.Face, s.Discreet);
+        if (route == ConceptionRoute.Maw && transferred > 0)
+            outcome = "wg-intimacy-maw-swallowed";
         var effect = transferred <= 0 ? InteractionEffect.Finish
             : inside ? InteractionEffect.Dribble : InteractionEffect.Pour;
         Cue(s, body, destination, effect, transferred, route, floor);
@@ -196,11 +227,11 @@ public sealed partial class IntimacySystem
             return true;
 
         var notice = floor ? "wg-intimacy-floor-finished" : vessel != null ? "wg-intimacy-vessel-filled"
-            : ejaculated ? "wg-intimacy-ejaculation" : "wg-intimacy-finished";
+            : eggs ? "wg-intimacy-eggs-climax" : ejaculated ? "wg-intimacy-ejaculation" : "wg-intimacy-finished";
         if (together)
         {
             notice = "wg-intimacy-together";
-            if (!conceive || !ejaculated)
+            if (!eggs && (!conceive || !ejaculated))
                 outcome = notice;
             ShareLine(s, who, notice);
         }

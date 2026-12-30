@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._Common.Consent;
+using Content.Shared._Common.Consent;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Events;
@@ -10,6 +11,7 @@ using Content.Shared.Players;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Genitals;
 
@@ -53,6 +55,18 @@ public sealed partial class GenitalsSystem
     public bool IsAdultViewer(ICommonSession session)
     {
         return AnatomyEnabled && IsAnatomyViewer(session);
+    }
+
+    /// <summary>Whether a toggle is on for a player's entity or, while they visit another, for the body their mind owns.</summary>
+    public bool HasToggle(ICommonSession session, ProtoId<ConsentTogglePrototype> toggle)
+    {
+        var viewer = session.AttachedEntity;
+        return viewer != null && _consent.HasStrictConsent(viewer.Value, toggle)
+               || session.ContentData()?.Mind is { } mindId
+               && TryComp<MindComponent>(mindId, out var mind)
+               && mind.OwnedEntity is { } owned
+               && owned != viewer
+               && _consent.HasStrictConsent(owned, toggle);
     }
 
     /// <summary>

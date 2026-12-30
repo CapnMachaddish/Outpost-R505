@@ -205,12 +205,11 @@ public sealed partial class BloodstreamSystem : EntitySystem
             {
                 // If they're healthy, we'll try and heal some bloodloss instead.
                 // WOLFGATE(Wolfmed) START: skip the damage pipeline when there is no bloodloss to heal.
-                var wgBloodHeal = bloodstream.BloodlossHealDamage * bloodPercentage;
-                if (Content.Server._WG.Wolfmed.Damage.WolfmedHealCheck.WouldHeal(CompOrNull<DamageableComponent>(uid), wgBloodHeal))
+                if (Content.Server._WG.Wolfmed.Damage.WolfmedHealCheck.WouldHeal(CompOrNull<DamageableComponent>(uid), bloodstream.BloodlossHealDamage))
                 // WOLFGATE END
                 _damageableSystem.TryChangeDamage(
                     uid,
-                    wgBloodHeal, // WOLFGATE(Wolfmed): was BloodlossHealDamage * bloodPercentage, computed above.
+                    bloodstream.BloodlossHealDamage * bloodPercentage,
                     ignoreResistances: true, interruptsDoAfters: false);
 
                 // WOLFGATE(Wolfmed) START: nothing to remove when low blood added no drunk or stutter time.

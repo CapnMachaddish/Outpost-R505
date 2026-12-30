@@ -14,6 +14,9 @@ What a dwarf does with stone, metal and drink. Each part is a component on `Base
   minutes after it was made. It writes the maker's name and the date into the thing.
 - **Forge work** (`WGSmith`, `WGForge`, `WGForgeWorkSystem`): a verb menu on the forge lists the `wgForgeGood` prototypes in
   `forge.yml`. Ten blows of a hammer in time with the glow, about 45 seconds.
+- **Rocks for a forge** (`WGBaseBoulder`, `boulders.yml`): every boulder breaks into 2 to 5 `DesertStone`, and a forge takes three.
+  A new boulder prototype takes `WGBaseBoulder` as its parent, which `DwarfBoulderRocksTest` checks. Asteroid boulders hold ore
+  instead.
 - **Heels In** (`WGHeelsIn`, `WGHeelsInSystem`, `WGHeelsInJobsSystem`): an action. The next job stops breaking on damage and the
   dwarf is rooted (`WGHeelsDugIn`) until it ends. 2 minutes between uses, 20 seconds without a job after giving up.
 
@@ -112,6 +115,7 @@ until the job breaks by distance.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfBoulderRocksTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfBoulderRocksTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfForgeWorkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfForgeWorkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfHandMinerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfHandMinerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfHeelsInTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDwarf/DwarfHeelsInTest.cs)
@@ -123,6 +127,7 @@ until the job breaks by distance.
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/RaceDwarf/actions.yml`](../../../Resources/Prototypes/_WG/RaceDwarf/actions.yml)
+- [`Resources/Prototypes/_WG/RaceDwarf/boulders.yml`](../../../Resources/Prototypes/_WG/RaceDwarf/boulders.yml)
 - [`Resources/Prototypes/_WG/RaceDwarf/forge.yml`](../../../Resources/Prototypes/_WG/RaceDwarf/forge.yml)
 - [`Resources/Prototypes/_WG/RaceDwarf/ore_rings.yml`](../../../Resources/Prototypes/_WG/RaceDwarf/ore_rings.yml)
 - [`Resources/Prototypes/_WG/RaceDwarf/stone_ale.yml`](../../../Resources/Prototypes/_WG/RaceDwarf/stone_ale.yml)
@@ -139,7 +144,10 @@ until the job breaks by distance.
 ## Non-modular edits
 
 - [`Content.Server/Construction/ConstructionSystem.Graph.cs`](../../Construction/ConstructionSystem.Graph.cs): tells the builder what their step made
+- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): breaks into rocks for a forge
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/kiln.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/kiln.yml): a dwarf can hammer small goods at it
+- [`Resources/Prototypes/_RMC14/Entities/Structures/Flora/boulder.yml`](../../../Resources/Prototypes/_RMC14/Entities/Structures/Flora/boulder.yml): breaks into rocks for a forge
 - [`Resources/Prototypes/Entities/Mobs/Species/dwarf.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/dwarf.yml): what a dwarf does with stone, metal and drink
+- [`Resources/Prototypes/Entities/Objects/Decoration/flora.yml`](../../../Resources/Prototypes/Entities/Objects/Decoration/flora.yml): breaks into rocks for a forge
 
 <!-- WOLFGATE-GENERATED END -->

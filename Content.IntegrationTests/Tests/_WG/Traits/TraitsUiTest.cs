@@ -8,6 +8,7 @@ using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared._WG.Biotype;
 using Content.Shared.Preferences;
 using Content.Shared.Traits;
 using Robust.Client.Player;
@@ -122,7 +123,7 @@ public sealed class TraitsUiTest
                 client.ResolveDependency<MarkingManager>(),
                 client.ResolveDependency<CompanyManager>());
 
-            editor.SetProfile(HumanoidCharacterProfile.DefaultWithSpecies(), null);
+            editor.SetProfile(HumanoidCharacterProfile.DefaultWithSpecies().WithBiotype(WGBiotype.Synthetic), null);
 
             var traitsTab = editor.FindControl<TraitsTab>("TraitsTab");
             Assert.That(traitsTab, Is.Not.Null, "The card-based trait tab is missing from the editor.");
@@ -136,13 +137,13 @@ public sealed class TraitsUiTest
             Assert.That(entries, Is.Not.Empty, "The new trait tab should list traits.");
 
             // Existing traits keep their old restriction fields, and blocked ones stay visible with a reason.
-            var nanite = entries.First(entry => entry.Trait.ID == "NaniteRepairDrones");
-            Assert.That(nanite.Visible, Is.True, "A species-blacklisted trait should still be listed.");
-            Assert.That(nanite.FindControl<CheckBox>("TraitCheckbox")!.Disabled, Is.True,
-                "A species-blacklisted trait should be disabled.");
-            var naniteTip = nanite.TooltipSupplier?.Invoke(nanite) as Tooltip;
-            Assert.That(naniteTip?.Text, Does.Contain("You must not be"),
-                "The popup should explain the species restriction.");
+            var voracious = entries.First(entry => entry.Trait.ID == "Voracious");
+            Assert.That(voracious.Visible, Is.True, "A biotype-blocked trait should still be listed.");
+            Assert.That(voracious.FindControl<CheckBox>("TraitCheckbox")!.Disabled, Is.True,
+                "A biotype-blocked trait should be disabled.");
+            var voraciousTip = voracious.TooltipSupplier?.Invoke(voracious) as Tooltip;
+            Assert.That(voraciousTip?.Text, Does.Contain(Loc.GetString("wg-biotype-synthetic")),
+                "The popup should explain the biotype restriction.");
 
             var shadekin = entries.First(entry => entry.Trait.ID == "ExtremeShadekinRegeneration");
             Assert.That(shadekin.Visible, Is.True, "A whitelist-blocked trait should still be listed.");
@@ -166,7 +167,7 @@ public sealed class TraitsUiTest
             // Incompatibilities show under the trait even before either one is picked.
             var clown = entries.First(entry => entry.Trait.ID == "Clown");
             Assert.That(clown.NotesText, Does.Contain("Incompatible with").And.Contain("Mime"));
-            Assert.That(nanite.NotesText, Does.Contain("You must not be"),
+            Assert.That(voracious.NotesText, Does.Contain(Loc.GetString("wg-biotype-synthetic")),
                 "A blocking species restriction should be shown inline.");
 
             // Traits sit in their layout subgroup, and sorting by points orders each subgroup by cost.

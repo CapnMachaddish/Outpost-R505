@@ -318,6 +318,8 @@ namespace Content.Server.Construction
                     return null;
             }
 
+            _wgLazyParts.Make(uid); // WOLFGATE(LazyParts): parts still left as data move to the new entity too
+
             // Optional resolves.
             Resolve(uid, ref containerManager, false);
 

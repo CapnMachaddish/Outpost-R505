@@ -43,12 +43,6 @@
   source: "https://github.com/Rotwood-Vale/Ratwood-2.0/commit/a34aa8d15097b5d82a53cdd5937138f2e2cdb4c9"
 
 - files:
-  - fingering.ogg
-  license: "CC-BY-SA-3.0"
-  copyright: "Ratwood 2.0, added by Azarak and contributors. Mixed to mono for Wolfgate."
-  source: "https://github.com/Rotwood-Vale/Ratwood-2.0/commit/a3cf064a28a0ddb13973d16e582463fc2f189cf7"
-
-- files:
   - inner_brutal1.ogg
   - inner_brutal2.ogg
   - inner_brutal3.ogg
@@ -62,20 +56,9 @@
   - inner_knotfuck2.ogg
   - inner_knotfuck3.ogg
   - inner_knotfuck4.ogg
-  - inner_plap_layer1.ogg
-  - inner_plap_layer2.ogg
-  - inner_plap_layer3.ogg
-  - inner_plap_layer4.ogg
   - inner_rough1.ogg
   - inner_rough2.ogg
   - inner_rough3.ogg
-  - oral1.ogg
-  - oral2.ogg
-  - oral3.ogg
-  - oral4.ogg
-  - oral5.ogg
-  - oral6.ogg
-  - oral7.ogg
   - outer_brutal1.ogg
   - outer_brutal2.ogg
   - outer_firm1.ogg
@@ -99,8 +82,6 @@
 
 - files:
   - end.ogg
-  - endin.ogg
-  - fap.ogg
   - insert1.ogg
   - insert2.ogg
   license: "CC-BY-SA-3.0"
@@ -108,7 +89,6 @@
   source: "https://github.com/Rotwood-Vale/Ratwood-2.0/commit/d3e606bfdf1e3388175c9a0bfc1b0ea3ebb20669"
 
 - files:
-  - endout.ogg
   - girlmouth1.ogg
   - girlmouth2.ogg
   - guymouth1.ogg
@@ -116,9 +96,138 @@
   - guymouth3.ogg
   - guymouth4.ogg
   - guymouth5.ogg
-  - mouthend1.ogg
-  - mouthend2.ogg
   - segso.ogg
   license: "CC-BY-SA-3.0"
   copyright: "Ratwood 2.0, initial import by Bob, updated by GuppyLaxx (859f2e5e8a). Mixed to mono for Wolfgate."
   source: "https://github.com/Rotwood-Vale/Ratwood-2.0/commit/d3e606bfdf1e3388175c9a0bfc1b0ea3ebb20669"
+
+- files:
+  - kiss1.ogg
+  - kiss2.ogg
+  - kiss3.ogg
+  - kiss4.ogg
+  - kiss5.ogg
+  - kiss6.ogg
+  license: "CC0-1.0"
+  copyright: "Kisses Regular (cc0), from the OpenNSFW Sound Pack. Cut and levelled for Wolfgate by Tools/_WG/Intimacy/sounds.py."
+  source: "https://opennsfw.carrd.co/"
+
+- files:
+  - lick1.ogg
+  - lick2.ogg
+  - lick3.ogg
+  - lick4.ogg
+  - lick5.ogg
+  - lick6.ogg
+  - suck_gentle1.ogg
+  - suck_gentle2.ogg
+  - suck_gentle3.ogg
+  - suck_gentle4.ogg
+  - suck_gentle5.ogg
+  - suck_firm1.ogg
+  - suck_firm2.ogg
+  - suck_firm3.ogg
+  - suck_firm4.ogg
+  - suck_firm5.ogg
+  - suck_firm6.ogg
+  - suck_rough1.ogg
+  - suck_rough2.ogg
+  - suck_rough3.ogg
+  - suck_rough4.ogg
+  - suck_rough5.ogg
+  - hand_gentle1.ogg
+  - hand_gentle2.ogg
+  - hand_gentle3.ogg
+  - hand_gentle4.ogg
+  - hand_gentle5.ogg
+  - hand_firm1.ogg
+  - hand_firm2.ogg
+  - hand_firm3.ogg
+  - hand_firm4.ogg
+  - hand_firm5.ogg
+  - hand_firm6.ogg
+  - hand_rough1.ogg
+  - hand_rough2.ogg
+  - hand_rough3.ogg
+  - hand_rough4.ogg
+  - hand_rough5.ogg
+  - hand_rough6.ogg
+  - slick1.ogg
+  - slick2.ogg
+  - slick3.ogg
+  - slick4.ogg
+  - slick5.ogg
+  - slick6.ogg
+  - finger1.ogg
+  - finger2.ogg
+  - finger3.ogg
+  - finger4.ogg
+  - finger5.ogg
+  - finger6.ogg
+  - grind_gentle1.ogg
+  - grind_gentle2.ogg
+  - grind_gentle3.ogg
+  - grind_firm1.ogg
+  - grind_firm2.ogg
+  - grind_firm3.ogg
+  - grind_firm4.ogg
+  - grind_firm5.ogg
+  - grind_rough1.ogg
+  - grind_rough2.ogg
+  - grind_rough3.ogg
+  - breasts1.ogg
+  - breasts2.ogg
+  - breasts3.ogg
+  - breasts4.ogg
+  - breasts5.ogg
+  - breasts6.ogg
+  - skin1.ogg
+  - skin2.ogg
+  - skin3.ogg
+  - skin4.ogg
+  - skin5.ogg
+  - skin6.ogg
+  - spank1.ogg
+  - spank2.ogg
+  - spank3.ogg
+  - spank4.ogg
+  - spank5.ogg
+  - spank6.ogg
+  - plap1.ogg
+  - plap2.ogg
+  - plap3.ogg
+  - plap4.ogg
+  - plap5.ogg
+  - plap6.ogg
+  - plap7.ogg
+  - plap8.ogg
+  - wet1.ogg
+  - wet2.ogg
+  - wet3.ogg
+  - wet4.ogg
+  - wet5.ogg
+  - swallow1.ogg
+  - swallow2.ogg
+  - swallow3.ogg
+  - swallow4.ogg
+  - swallow5.ogg
+  - fill1.ogg
+  - fill2.ogg
+  - fill3.ogg
+  - fill4.ogg
+  - fill5.ogg
+  - shoot1.ogg
+  - shoot2.ogg
+  - shoot3.ogg
+  - shoot4.ogg
+  - shoot5.ogg
+  - shoot6.ogg
+  - drip1.ogg
+  - drip2.ogg
+  - drip3.ogg
+  - drip4.ogg
+  - drip5.ogg
+  - drip6.ogg
+  license: "Custom"
+  copyright: "SquishSuccubus (https://x.com/SquishSuccubus), from the OpenNSFW Sound Pack. Its readme: \"all free to use both for commercial or non-commercial proposes\". Cut, mixed to mono and levelled for Wolfgate by Tools/_WG/Intimacy/sounds.py."
+  source: "https://opennsfw.carrd.co/"

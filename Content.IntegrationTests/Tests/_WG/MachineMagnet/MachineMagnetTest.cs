@@ -1,10 +1,14 @@
 #nullable enable
+using System.Linq;
+using Content.Client.Popups;
 using Content.Server._WG.MachineMagnet;
 using Content.Server.Power.Components;
+using Content.Server.Storage.Components;
 using Content.Shared._Goobstation.Factory;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests._WG.MachineMagnet;
@@ -67,6 +71,50 @@ public sealed class MachineMagnetTest
             Assert.That(entities.EntityExists(refused));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Every machine's magnet says what it took, the material silo's and the ones that store whole items alike.</summary>
+    [TestCase("MachineMaterialSilo", "SheetSteel")]
+    [TestCase("WGMachinePartsSilo", "ElectromagnetEconomy1")]
+    [TestCase("AmmoLoader", "CharonSlugAmmo")]
+    public async Task SaysWhatItTook(string machineProto, string stock)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        var client = pair.Client;
+        var entities = server.EntMan;
+        EntityUid machine = default, watcher = default;
+        var text = string.Empty;
+
+        await server.WaitPost(() =>
+        {
+            machine = entities.SpawnAttachedTo(machineProto, map.GridCoords);
+            watcher = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, watcher);
+            SetPowered(server, machine, true);
+        });
+        await pair.RunTicksSync(10);
+
+        await server.WaitPost(() =>
+        {
+            var item = entities.SpawnAttachedTo(stock, map.GridCoords);
+            text = Loc.GetString("machine-insert-item", ("user", machine), ("machine", machine), ("item", item));
+            server.System<WGMachineMagnetSystem>().SetEnabled(machine, true);
+            if (entities.TryGetComponent(machine, out MaterialStorageMagnetPickupComponent? magnet))
+                magnet.MagnetEnabled = true;
+        });
+
+        var seen = false;
+        for (var i = 0; i < ScanTicks && !seen; i += 5)
+        {
+            await pair.RunTicksSync(5);
+            await client.WaitPost(() => seen = client.System<PopupSystem>().WorldLabels.Any(label => label.Text.Contains(text)));
+        }
+
+        Assert.That(seen, $"No popup said: {text}");
+        await server.WaitPost(() => entities.DeleteEntity(watcher));
         await pair.CleanReturnAsync();
     }
 

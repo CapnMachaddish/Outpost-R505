@@ -1,0 +1,51 @@
+# The fights the arena stages. Add one here, give it a reference time in groups.yml, and the next run measures it.
+- type: wgBalanceSituation
+  id: WGBalanceClose
+  name: wg-balance-situation-close
+  target: WGBalanceTargetPerson
+  distance: 2
+
+- type: wgBalanceSituation
+  id: WGBalanceLightArmor
+  name: wg-balance-situation-light-armor
+  target: WGBalanceTargetPerson
+  distance: 4
+  armor:
+    outerClothing: WGBalanceArmorLight
+
+- type: wgBalanceSituation
+  id: WGBalanceHeavyArmor
+  name: wg-balance-situation-heavy-armor
+  target: WGBalanceTargetPerson
+  distance: 4
+  armor:
+    outerClothing: WGBalanceArmorHeavy
+    head: WGBalanceHelmetHeavy
+
+- type: wgBalanceSituation
+  id: WGBalanceMedium
+  name: wg-balance-situation-medium
+  target: WGBalanceTargetPerson
+  distance: 8
+
+- type: wgBalanceSituation
+  id: WGBalanceFar
+  name: wg-balance-situation-far
+  target: WGBalanceTargetPerson
+  distance: 20
+
+- type: wgBalanceSituation
+  id: WGBalanceSmallFoes
+  name: wg-balance-situation-group
+  target: WGBalanceTargetSmall
+  targets: 3
+  distance: 3
+
+- type: wgBalanceSituation
+  id: WGBalanceWall
+  name: wg-balance-situation-wall
+  target: WGBalanceTargetWall
+  wall: true
+  distance: 3
+  # A wall wears down evenly, so a short look tells the rest.
+  timeLimit: 12

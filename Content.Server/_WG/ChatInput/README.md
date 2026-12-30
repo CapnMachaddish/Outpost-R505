@@ -91,6 +91,9 @@ the text box and the typing indicator.
   has a frame in the AGS colour. Each AGS entry starts with a crossed-out sign and a ghost in the AGS colour
   (`WGCrossOutGlyph`), Subtle with its own icon, and each says on hover who sees it. The AGS key opens the composer on
   an AGS (`WGChatComposeWindow.PickAgs`).
+- The clock button lists the last 20 messages sent from the composer since the game started, newest first
+  (`ChatUIController.WgComposerSent`). Picking one adds its text to the editor and leaves the picked channel alone, so
+  it can be sent again if someone missed it (`WGChatComposeWindow.PickSent`).
 - One row of icon buttons (`WGFormatButton`) formats the text, each named in its tooltip. Bold, Italic and Small put the
   emphasis delimiters around the selection, take them off again, or start an empty pair at the caret
   (`WGChatFormatEdit`, a pure helper with unit tests). Color, Gradient and Effect are the `ChatFormatting` module's, and
@@ -179,6 +182,7 @@ render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192d
 - [`Content.Client/_WG/ChatInput/ChatUIController.Radio.cs`](../../../Content.Client/_WG/ChatInput/ChatUIController.Radio.cs)
 - [`Content.Client/_WG/ChatInput/WGChatChannelIcons.cs`](../../../Content.Client/_WG/ChatInput/WGChatChannelIcons.cs)
 - [`Content.Client/_WG/ChatInput/WGChatComposeWindow.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.cs)
+- [`Content.Client/_WG/ChatInput/WGChatComposeWindow.Sent.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.Sent.cs)
 - [`Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs)
 - [`Content.Client/_WG/ChatInput/WGChatHelpPopup.cs`](../../../Content.Client/_WG/ChatInput/WGChatHelpPopup.cs)
 - [`Content.Client/_WG/ChatInput/WGChatInputEdit.cs`](../../../Content.Client/_WG/ChatInput/WGChatInputEdit.cs)
@@ -188,11 +192,13 @@ render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192d
 - [`Content.Client/_WG/ChatInput/WGFormatButton.cs`](../../../Content.Client/_WG/ChatInput/WGFormatButton.cs)
 - [`Content.Client/_WG/ChatInput/WGIconOptionButton.cs`](../../../Content.Client/_WG/ChatInput/WGIconOptionButton.cs)
 - [`Content.Client/_WG/ChatInput/WGRemainingBar.cs`](../../../Content.Client/_WG/ChatInput/WGRemainingBar.cs)
+- [`Content.Client/_WG/ChatInput/WGWordBackspaceUIController.cs`](../../../Content.Client/_WG/ChatInput/WGWordBackspaceUIController.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ChatInput/WGChannelSelectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatInput/WGChannelSelectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatInput/WGChatInputTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatInput/WGChatInputTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ChatInput/WGComposerSentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatInput/WGComposerSentTest.cs)
 
 ### Unit tests
 

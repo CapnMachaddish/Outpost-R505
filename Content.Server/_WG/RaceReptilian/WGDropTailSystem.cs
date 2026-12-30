@@ -1,8 +1,10 @@
+using System.Linq;
 using Content.Server.Actions;
 using Content.Server.Administration.Logs;
 using Content.Server.Body.Systems;
 using Content.Server.Carrying;
 using Content.Shared._WG.RaceReptilian;
+using Content.Shared.Body.Part;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Humanoid;
@@ -25,6 +27,7 @@ public sealed partial class WGDropTailSystem : EntitySystem
 {
     [Dependency] private ActionsSystem _actions = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
+    [Dependency] private BodySystem _body = default!;
     [Dependency] private CarryingSystem _carrying = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -77,12 +80,15 @@ public sealed partial class WGDropTailSystem : EntitySystem
             args.Handled = true;
     }
 
-    /// <summary>Whether the body has a tail on it now.</summary>
+    /// <summary>Whether the body has a tail on it now: a marking, or on a custom body a tail part.</summary>
     public bool HasTail(EntityUid uid)
     {
-        return !HasComp<WGTailGoneComponent>(uid) &&
-               TryComp<HumanoidAppearanceComponent>(uid, out var humanoid) &&
-               _humanoid.TryGetTail(humanoid, out _, out _);
+        if (HasComp<WGTailGoneComponent>(uid) || !TryComp<HumanoidAppearanceComponent>(uid, out var humanoid))
+            return false;
+
+        return humanoid.BodyRig != null
+            ? _body.GetBodyChildrenOfType(uid, BodyPartType.Tail).Any()
+            : _humanoid.TryGetTail(humanoid, out _, out _);
     }
 
     /// <summary>Lets the tail go and slips out of whoever is pulling or carrying the body, or says why not.</summary>

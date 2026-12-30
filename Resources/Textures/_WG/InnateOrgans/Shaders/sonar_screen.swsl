@@ -1,0 +1,17 @@
+// A screen by sonar: what stands out from what is around it, in one colour. Flat areas, colours and pictures are gone.
+light_mode unshaded;
+
+void fragment() {
+    highp vec4 c = zTexture(UV);
+    highp vec2 px = TEXTURE_PIXEL_SIZE;
+    highp vec4 around = zTexture(UV + vec2(px.x, 0.0) * 2.0) + zTexture(UV - vec2(px.x, 0.0) * 2.0)
+        + zTexture(UV + vec2(0.0, px.y) * 2.0) + zTexture(UV - vec2(0.0, px.y) * 2.0)
+        + zTexture(UV + px * 1.5) + zTexture(UV - px * 1.5)
+        + zTexture(UV + vec2(px.x, -px.y) * 1.5) + zTexture(UV - vec2(px.x, -px.y) * 1.5);
+    around *= 0.125;
+    // What is brighter than around it stands up, which keeps letters sharp; the rest only leaves a trace.
+    highp float up = max(zGrayscale(c.rgb) - zGrayscale(around.rgb), 0.0);
+    highp float relief = length(c.rgb - around.rgb) + abs(c.a - around.a);
+    highp float raised = clamp(smoothstep(0.02, 0.22, up) + 0.14 * smoothstep(0.05, 0.4, relief), 0.0, 1.0);
+    COLOR = vec4(vec3(0.004, 0.012, 0.016) + vec3(0.55, 0.95, 1.0) * raised, c.a);
+}

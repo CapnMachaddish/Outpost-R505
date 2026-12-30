@@ -1,6 +1,6 @@
 # CodaSites
 
-Seven small places, a piece of the lost colony of Fallowstone, and an echo of Central that goes by another name each round (Afterimage, The Hollow Hour...), far out in the Lattice's Coda (95 to 130 km). `WGCodaSiteSystem` places them at round start, one a tick,
+Seven small places, a piece of the lost colony of Fallowstone, and an echo of Central that goes by another name each round (Afterimage, The Hollow Hour...), far out in the Lattice's Coda (95 to 130 km). `WGCodaSiteSystem` places them at round start, one after another and each loaded over many ticks,
 on every Lattice map, on a random bearing in the last band and clear of other grids (`wgCodaSite` prototypes in
 `Resources/Prototypes/_WG/CodaSites/sites.yml`; admins: `wgcodasite place|where`). `Docs/_WG/CodaSites/DESIGN.md` has
 the design and the decisions taken.
@@ -99,8 +99,9 @@ while a player is within 28 tiles.
 **Song** (`WGCodaSiteSystem.Song.cs`). Each site sings its own piece of the Coda's song to anyone within 150 m of
 its hull (`songReach`), whatever their Drift. A singer at the middle of its grid (`WGCodaSiteSinger`) is a song source
 (`WGSongSource`, CodaSong module), so one voice is heard at the edge of its reach and the whole choir aboard.
-- **What they sing:** the sites that shelter sing Vespers (`song: site-mercy`) and the sites to fear sing the Litany
-  (`site-fear`). Each has two settings a tone apart that order its tunes differently, picked at random.
+- **What they sing:** the sites that shelter sing Vespers, Nunc Dimittis or Lux Aeterna (`song: site-mercy`) and the
+  sites to fear sing the Litany, De Profundis or Lamentatio (`site-fear`), picked at random. Vespers and the Litany have
+  three settings each.
 - **How wrong they already are** (`songTurned`): not at all at the Lighthouse and the Last Anchor, 0.2 at the Hospice
   (only its lowest voices), 0.35 at the Orchard, the Graveyard Field, the Waiting Room and the Broadcast Tower, and
   0.5 aboard the Echo.
@@ -241,6 +242,6 @@ only something solid that wasn't mapped on that tile, or anyone standing there, 
 
 ## Non-modular edits
 
-None.
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): every test with a Lattice would have the sites, a second Central among them, loading behind it
 
 <!-- WOLFGATE-GENERATED END -->

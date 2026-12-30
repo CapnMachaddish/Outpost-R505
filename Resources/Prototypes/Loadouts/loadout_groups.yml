@@ -124,6 +124,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: GroupEVATank
@@ -133,6 +134,7 @@
   - LoadoutSpeciesEVANitrogen
   - LoadoutSpeciesEVAOxygen
   - LoadoutSpeciesEVAWaterVapor
+  - WGLoadoutSpeciesEVAPlasma # WOLFGATE(InnateOrgans): the tank for plasma lungs
 
 - type: loadoutGroup
   id: GroupPocketTankDouble
@@ -142,6 +144,7 @@
   - LoadoutSpeciesPocketDoubleNitrogen
   - LoadoutSpeciesPocketDoubleOxygen
   - LoadoutSpeciesPocketDoubleWaterVapor
+  - WGLoadoutSpeciesPocketDoublePlasma # WOLFGATE(InnateOrgans): the tank for plasma lungs
 
 # Command
 - type: loadoutGroup
@@ -1538,6 +1541,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: MimeHead
@@ -1625,6 +1629,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: MusicianJumpsuit
@@ -2529,6 +2534,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 # Science
 - type: loadoutGroup
@@ -3258,6 +3264,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: SecurityStar
@@ -3811,6 +3818,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 # Wildcards
 - type: loadoutGroup
@@ -4227,6 +4235,7 @@
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGEmergencyPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: GroupSpeciesBreathTool

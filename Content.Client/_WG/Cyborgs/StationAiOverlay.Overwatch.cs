@@ -12,6 +12,10 @@ public sealed partial class StationAiOverlay
     /// </summary>
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
+        // No texture can be made for a view without a size.
+        if (args.Viewport.Size.X <= 0 || args.Viewport.Size.Y <= 0)
+            return false;
+
         if (_entManager.TryGetComponent(_player.LocalEntity, out ShuttleCameraComponent? camera)
             && camera.View == ShuttleCameraView.External)
             return false;

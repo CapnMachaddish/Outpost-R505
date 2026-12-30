@@ -2,7 +2,7 @@
 
 Examining a character up close (shift-click within details range) turns the whole tooltip into an identity record
 styled like a border-check ID card: a photo (their headshot if they have one, else their sprite), name, appearance,
-species, the name and job on their ID with its job icon, a stamp, status chips, and a grid of worn and held items with
+species, the name and job on their ID with its job icon, a stamp, status chips, and a grid of held and worn items, held ones first, with
 icons. The examine verb buttons sit in the card's footer. Nothing goes to chat, and the health and ID verbs need no
 click: wounds show on the card as an icon strip per body part (sentence on hover), DETAILS opens the full wound rows
 in a panel beside the card (and stays open for later examines), and any leftover text is printed as remarks. The
@@ -19,8 +19,9 @@ A character with an adult description or an adult headshot (Anatomy tab) shows a
 to an examiner who may read their anatomy (`GenitalConsentSystem.CanExamine`: adult content on for both, adult
 characters, owner present) and only while their face shows (`MayReadNsfw`); the server never sends either otherwise.
 The heart opens them beside the card, the headshot above the text. What the character wears makes no difference, and
-no option should make it (see the Genitals README). Being examined tells the character in chat ("X looks you over", or "glances your way" from afar), at most once
-per examiner every 20 seconds, never for ghosts; `wg.examine_card.notice` turns it off.
+no option should make it (see the Genitals README). Players aren't told when someone examines them. For testing
+line of sight, `wg.examine_card.notice` (off by default) tells them in chat ("X looks you over", or "glances your way" from
+afar), at most once per examiner every 20 seconds, never for ghosts.
 
 A player can set a short RIGHT NOW line on their own character from the Right Now verb (`WGRightNowSystem`): how they look
 or feel at the moment, up to 100 characters. It sits on the body, so it is gone when the round ends, and shows to

@@ -124,11 +124,11 @@ public sealed class LongBreathTest
         });
         await pair.RunTicksSync(10);
 
-        Assert.That(await Hear("plain"), Is.False, "it speaks on a held breath");
-        Assert.That(await Hear("^sig signed"), Is.True, "a line in sign language is refused");
+        Assert.That(await Hear("wumbo"), Is.False, "it speaks on a held breath");
+        Assert.That(await Hear("^sig tumbo"), Is.True, "a line in sign language is refused");
         await server.WaitPost(() => languages.SetLanguage(skrell, "Sign"));
-        Assert.That(await Hear("selected"), Is.True, "sign language is refused");
-        Assert.That(await Hear("^skr aloud"), Is.False, "it speaks on a held breath with sign language selected");
+        Assert.That(await Hear("mambo"), Is.True, "sign language is refused");
+        Assert.That(await Hear("^skr bingo"), Is.False, "it speaks on a held breath with sign language selected");
         await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player, null));
         await pair.CleanReturnAsync();
 

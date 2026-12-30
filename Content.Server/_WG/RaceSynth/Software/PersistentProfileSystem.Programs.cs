@@ -18,8 +18,9 @@ public sealed partial class PersistentProfileSystem
             || profile.Name != name || profile.Flags.Contains(key))
             return false;
 
-        var flags = new List<string>(profile.Flags) { key };
-        SaveProfile(session, slot, profile.WithPersistentData(flags, profile.Components, profile.Items));
+        SaveProfile(session, slot, latest => latest.Name != name || latest.Flags.Contains(key)
+            ? null
+            : latest.WithPersistentData(new List<string>(latest.Flags) { key }, latest.Components, latest.Items));
         return true;
     }
 }

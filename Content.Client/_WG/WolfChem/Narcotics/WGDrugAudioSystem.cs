@@ -1,3 +1,4 @@
+using Content.Client._WG.Intimacy;
 using Content.Goobstation.Client.Audio;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Robust.Client.Player;
@@ -11,12 +12,13 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// The world heard through the local player's high: world sounds take the family's reverb and pitch. A light high only
 /// shifts the pitch a little, a heavy one adds the reverb, an overdose doubles the shift. Music, interface and other
 /// global sounds stay as they are. The reverb takes over from area echo while it lasts, and both come back off when
-/// the high ends. While a nod shuts the eyes, world sounds are muffled as if through a wall.
+/// the high ends. While a nod shuts the eyes or Lull makes them limp, world sounds are muffled as if through a wall.
 /// </summary>
 public sealed partial class WGDrugAudioSystem : EntitySystem
 {
     [Dependency] private AudioEffectSystem _effects = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private LullOverlaySystem _lull = default!;
     [Dependency] private WGIntoxicationSystem _intoxication = default!;
 
     private static readonly Dictionary<WGDrugFamily, (ProtoId<AudioPresetPrototype>? Preset, float Pitch)> Sounds = new()
@@ -38,6 +40,10 @@ public sealed partial class WGDrugAudioSystem : EntitySystem
     /// <summary>Occlusion at a fully shut nod: most of the treble gone and about half the volume.</summary>
     private const float NodOcclusion = 7f;
 
+    /// <summary>Occlusion and pitch once Lull has made them limp. They still have to hear who is with them.</summary>
+    private const float LullOcclusion = 4f;
+    private const float LullPitch = 0.92f;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -50,14 +56,16 @@ public sealed partial class WGDrugAudioSystem : EntitySystem
         base.FrameUpdate(frameTime);
 
         var (preset, pitch) = Target();
-        var sober = preset == null && MathHelper.CloseTo(pitch, 1f);
+        var limp = _lull.Strength;
+        pitch *= 1f + (LullPitch - 1f) * limp;
+        var sober = preset == null && limp <= 0f && MathHelper.CloseTo(pitch, 1f);
         if (sober && _touched.Count == 0)
             return;
 
         var presetChanged = preset != _preset;
         _preset = preset;
 
-        var nod = _intoxication.NodClosure() * NodOcclusion;
+        var nod = MathF.Max(_intoxication.NodClosure() * NodOcclusion, limp * LullOcclusion);
 
         EntityUid? auxiliary = null;
         if (preset is { } wanted && _effects.ResolveCachedEffect(wanted, out var resolved, out _))

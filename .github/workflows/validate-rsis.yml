@@ -2,7 +2,7 @@ name: RSI Validator
 
 on:
   push:
-    branches: [ main, staging, stable ]
+    branches: [ main ] # WOLFGATE(Ci): was main, staging and stable; the last two were never branches here
   merge_group:
   pull_request:
     paths:

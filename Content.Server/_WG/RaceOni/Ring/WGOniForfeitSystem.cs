@@ -311,6 +311,7 @@ public sealed partial class WGOniForfeitSystem : EntitySystem
             },
             Text = Loc.GetString("wg-oni-title-verb-remove", ("title", ent.Comp.Title)),
             Category = VerbCategory.Admin,
+            ConfirmationPopup = true,
             Impact = LogImpact.Medium,
         });
     }

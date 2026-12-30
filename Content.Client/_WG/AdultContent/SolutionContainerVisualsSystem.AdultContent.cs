@@ -10,6 +10,6 @@ public sealed partial class SolutionContainerVisualsSystem
     /// <summary>Whether a drink's own glass is drawn. An adult drink is in an ordinary glass for a viewer with Adult content off.</summary>
     private bool WgShowsGlass(ReagentPrototype drink)
     {
-        return drink.WgAdult == null || _wgAdult.Showing;
+        return drink.WgAdult == null || _wgAdult.Shows(drink.WgAdultToggle);
     }
 }

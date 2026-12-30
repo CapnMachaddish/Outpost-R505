@@ -48,6 +48,9 @@ public enum WGSafeZoneOffence : byte
 
     /// <summary>Hit a ship a station has in its beam, wherever that is.</summary>
     HitTowed,
+
+    /// <summary>Tried to cut into a ship inside the zone.</summary>
+    Boarded,
 }
 
 /// <summary>
@@ -569,6 +572,7 @@ public sealed partial class WGSafeZoneSystem : VirtualController
             WGSafeZoneOffence.HitStation => "wg-safe-zone-deed-station",
             WGSafeZoneOffence.HitShip => "wg-safe-zone-deed-ship",
             WGSafeZoneOffence.HitTowed => "wg-safe-zone-deed-towed",
+            WGSafeZoneOffence.Boarded => "wg-safe-zone-deed-boarded",
             _ => "wg-safe-zone-deed-fired",
         }, ("station", Name(station)));
     }

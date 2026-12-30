@@ -36,6 +36,10 @@ public sealed partial class IntimacySystem
         public string? PartnerEmote;
         public readonly Queue<string> Recent = new();
         public bool Paused;
+
+        /// <summary>Whether the partner told them in a trance not to climax, and when they can give an order themselves.</summary>
+        public bool Denied;
+        public TimeSpan NextOrder;
     }
 
     /// <summary>One private panel shared by two players or opened for personal settings.</summary>
@@ -48,6 +52,32 @@ public sealed partial class IntimacySystem
         public int KnotSeconds;
         public EntityUid Finisher;
         public bool Face;
+
+        /// <summary>Whether the current action gave its dose.</summary>
+        public bool Dosed;
+
+        /// <summary>When the current action's next sip of blood is, and whether there are no more.</summary>
+        public TimeSpan NextSip;
+        public bool SipsOver;
+
+        /// <summary>How many of the warnings about a donor's blood loss were given.</summary>
+        public int BloodWarnings;
+
+        /// <summary>When the current action's next mouthful is, and whether there are no more.</summary>
+        public TimeSpan NextMouthful;
+        public bool MouthfulsOver;
+
+        /// <summary>When the current action brings the next egg out.</summary>
+        public TimeSpan NextBirth;
+
+        /// <summary>How many eggs the current action lays, how many it has laid and in whom.</summary>
+        public int Clutch;
+        public int Laid;
+        public EntityUid? Layee;
+
+        /// <summary>What a tail does beside the action, and whose tail.</summary>
+        public IntimacyActionPrototype? Side;
+        public Participant? SideLead;
         public bool SharesChat => !Discreet && First.ShareNearby && (Solo || Second.ShareNearby);
         public bool Discreet => First.Discreet || Second.Discreet;
         public bool Paused => First.Paused || Second.Paused;
@@ -72,6 +102,12 @@ public sealed partial class IntimacySystem
         public IntimacyActionPrototype? Action;
         public InteractionPace Pace;
         public InteractionIntensity Intensity;
+
+        /// <summary>Whether the action ends after its next beat.</summary>
+        public bool Once;
+
+        /// <summary>When pleasure starts to fade while idle, so that single actions can follow each other.</summary>
+        public TimeSpan FadeAfter;
         public TimeSpan Period => Phase == IntimacyPhase.Active
             ? TimeSpan.FromMilliseconds(Action!.Interval(Pace))
             : TimeSpan.FromSeconds(1);
@@ -101,6 +137,11 @@ public sealed partial class IntimacySystem
     private void SetPhase(Session s, IntimacyPhase phase, Participant? actor = null, string? notice = null,
         string? other = null, bool keepStance = false)
     {
+        if (s.Layee is { } layee)
+        {
+            _reproduction.Seal(layee);
+            s.Layee = null;
+        }
         s.First.Paused = s.Second.Paused = false;
         s.PausedAt = null;
         s.First.HeldBack = s.Second.HeldBack = 0;
@@ -109,7 +150,7 @@ public sealed partial class IntimacySystem
             || s.Phase == IntimacyPhase.Active && notice is null or "wg-intimacy-stopped"
                 or "wg-intimacy-timeout" or "wg-intimacy-settled"))
             Cue(s, s.First.Body, s.Second.Body, s.Phase == IntimacyPhase.Attached
-                ? InteractionEffect.Untie : InteractionEffect.Stop);
+                ? InteractionEffect.Untie : InteractionEffect.Stop, quiet: notice is null && IsSingle(s));
         s.MannerAt = null;
         s.Revision = ++_revision;
         if (s.FirstRevision == 0)
@@ -131,6 +172,7 @@ public sealed partial class IntimacySystem
             s.Intensity = InteractionIntensity.Normal;
             s.KnotSeconds = 0;
             s.Face = false;
+            s.Side = null;
             s.HoldingHands = false;
             s.First.SkipKnot = s.Second.SkipKnot = false;
             s.Focus = s.PartnerFocus = GenitalSlotFlags.None;
@@ -146,6 +188,16 @@ public sealed partial class IntimacySystem
         }
         if (phase == IntimacyPhase.Active)
         {
+            s.Dosed = false;
+            s.NextSip = default;
+            s.SipsOver = false;
+            s.NextMouthful = default;
+            s.MouthfulsOver = false;
+            s.NextBirth = _time.CurTime + BirthInterval;
+            s.Laid = 0;
+            s.Clutch = s.Action!.Eggs ? _reproduction.ClutchSize(s.Initiator.Body) : 0;
+            if (s.Side is { } side && !FitsBeside(s, s.SideLead!, side))
+                s.Side = null;
             s.Started = _time.CurTime;
             s.NextReaction = s.Started + TimeSpan.FromSeconds(Reactions ? 3 : 6);
             s.First.NextReaction = s.Second.NextReaction = s.NextReaction;
@@ -163,7 +215,6 @@ public sealed partial class IntimacySystem
 
         var duration = phase switch
         {
-            IntimacyPhase.Idle => 600,
             IntimacyPhase.Active => s.Action!.Duration,
             IntimacyPhase.Attached => s.KnotSeconds,
             _ => 0,

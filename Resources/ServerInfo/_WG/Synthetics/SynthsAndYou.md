@@ -22,6 +22,8 @@ Painkillers do nothing either. A synth's "pain" is sensor load: damage readings 
 
 Every synthetic speaks the **Encoded Audio Language** as well as the languages of its species, and so do Protogens, cyborgs and AIs. Pick it in the language menu or start a message with ^rob. To anyone else it is a string of scrambled letters, unless they have an encoded audio translator implant.
 
+A player who picks the Synthetic biotype gets more than the chassis. They can give readings, keep a service record, fit limb kits, plug into a ship's helm and move into an AI core: see [Machine Systems](WGMachineSystems). They can also give their face a visor. Open the **Visor** tab in the character creator and tick **Make My Own Visor**. It covers the eyes and mouth, goes over the snout and stays under the hair and ears. **Hold a Mood** changes what it shows.
+
 ## Reading One
 
 Use a **diagnostic HUD** to see the chassis bar and a **health analyzer** to read the faults. See [Health Bars and Crew Monitoring](WGWolfmedHealthBars) for the full key.

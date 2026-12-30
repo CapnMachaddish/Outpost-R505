@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._WG.FontAwesome;
 using Content.Client.UserInterface.Controls;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.Cyborgs;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -10,7 +11,7 @@ namespace Content.Client._WG.Cyborgs;
 
 /// <summary>
 /// Lists the ship's latest alarms, each with a button that moves the AI's view there, and the consoles the AI could click
-/// now, each a button that opens it.
+/// now, each a button that opens it. Below them an AI that owns its ship can rename it, and an AI can leave its core.
 /// </summary>
 public sealed partial class WGAiSystemsWindow : FancyWindow
 {
@@ -25,6 +26,11 @@ public sealed partial class WGAiSystemsWindow : FancyWindow
     private readonly BoxContainer _alarms;
     private readonly BoxContainer _consoles;
     private readonly CheckBox _mute;
+    private readonly BoxContainer _ship;
+    private readonly LineEdit _shipName;
+
+    /// <summary>The ship's name as the server last gave it, so that an update doesn't undo what is being typed.</summary>
+    private string? _knownName;
 
     public WGAiSystemsWindow()
     {
@@ -60,12 +66,38 @@ public sealed partial class WGAiSystemsWindow : FancyWindow
         _consoles = Column();
         scroll.AddChild(_consoles);
         root.AddChild(scroll);
+
+        _ship = Column();
+        _ship.Margin = new Thickness(0, 10, 0, 0);
+        _ship.AddChild(Heading("wg-ai-systems-ship-name"));
+        var naming = Row();
+        _shipName = new LineEdit { HorizontalExpand = true, IsValid = text => text.Length <= ShuttleDeedComponent.MaxNameLength };
+        _shipName.OnTextEntered += _ => Rename();
+        naming.AddChild(_shipName);
+        var rename = new Button { Text = Loc.GetString("wg-ai-systems-rename") };
+        rename.OnPressed += _ => Rename();
+        naming.AddChild(rename);
+        _ship.AddChild(naming);
+        _ship.Visible = false;
+        root.AddChild(_ship);
+    }
+
+    private void Rename()
+    {
+        OnSend?.Invoke(new WGAiRenameShipMessage(_shipName.Text));
     }
 
     /// <summary>Rebuilds both lists from the server's state.</summary>
     public void UpdateState(WGAiSystemsState state)
     {
         _mute.Pressed = state.Muted;
+
+        _ship.Visible = state.ShipName != null;
+        if (state.ShipName != _knownName)
+        {
+            _knownName = state.ShipName;
+            _shipName.Text = state.ShipName ?? string.Empty;
+        }
 
         _alarms.RemoveAllChildren();
         if (state.Alarms.Count == 0)

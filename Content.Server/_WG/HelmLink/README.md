@@ -13,18 +13,25 @@ A body with `WGHelmPort`. It is on the mob prototypes and says what the link cos
 | Synth | `BaseMobSynth` | Nothing more than its own draw |
 | IPC | `MobIPC` | 0.35 charge a second on top of its own 0.65 |
 | Protogen | `BaseMobProtogen` | However the link ends: 10 seconds at 70% speed and 50 stamina, never enough to knock it down |
-| Any species with the Synthetic biotype | `WGBiotypeSynthetic` | As an IPC. It replaces the Protogen's cost on a synthetic Protogen |
+| Any other species with the Synthetic biotype | `WGBiotypeSynthetic` | As an IPC. It replaces the Protogen's cost on a synthetic Protogen |
+| Synth, IPC or Protogen with the Organic biotype | `WGHelmPortOfFlesh` | As a Protogen, since it has no cell to pay from |
 
-A body that turns organic loses it. Cyborgs and AIs don't have it: they have their own ways into a ship. To let another machine species in, give
-its mob the component.
+A conversion in play changes the cost with the body, and a body of any other species that turns organic loses the port. A Synth that turns
+back into a machine runs on a cell then, and pays as an IPC. Cyborgs and AIs don't have the port: they have their own ways into a ship. To let
+another machine species in, give its mob the component and add it to `WGHelmPortOfFlesh`.
 
 ## How it works
 
 - The mind never leaves the body. Its eye targets a viewer (`WGHelmEye`), `StationAiOverlay` gives it an AI's camera sight and reach, and
-  `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
-- It can click doors, air alarms and APCs (`MayTouch`), and has verbs for bolts and lights. APC windows are read only. No console, turret or
+  the [ship's plans](../AiSight/README.md) where no camera looks, and `SharedWGHelmLinkSystem` cancels everything the body could do by itself. It is never `StationAiHeld`, so doors read the ID card it wears.
+- The seat stops the body from moving, and a relayed mover copies that. `WgRelayCanMove` leaves the seat out for the view, which stops only
+  while the body is unconscious, stunned or frozen by an admin.
+- It can click doors, holopads, air alarms and APCs (`MayTouch`, the same on client and server, or a refused window flashes open), and has
+  verbs for bolts and lights. APC windows are read only. No console, turret or
   gunnery is on the list. Bolts need the card to open that door, and a door set to Sealed stays as it is. Each change is in the admin log.
 - What it says aloud comes from the PA speaker nearest to its view. Whispers stay at the body.
+- On a holopad anywhere in view it is heard and hears as if it stood there (`.Holopads`). The hologram shows the body.
+- It can nod and shake with the ship's lamps, and the hull flinches when it is hit (module ShipBody).
 - The ship has to be registered (`WGShipAccess`), so stations and wrecks take nobody. Its owner is asked through `PlayerAsk`; leave is kept on
   the grid for that player until the round ends, the ship changes owner, or the owner pulls the cable. A locked ship also has to list the card.
 - `WGHelmLinkComponent`'s shutdown puts everything back, so any way out is safe. Pulled out: the cable, being unbuckled (5 seconds stunned).
@@ -44,12 +51,14 @@ Tests: `HelmLinkTest`.
 
 - [`Content.Server/_WG/HelmLink/WGHelmLinkServerComponents.cs`](WGHelmLinkServerComponents.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.cs`](WGHelmLinkSystem.cs)
+- [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Holopads.cs`](WGHelmLinkSystem.Holopads.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Leave.cs`](WGHelmLinkSystem.Leave.cs)
 - [`Content.Server/_WG/HelmLink/WGHelmLinkSystem.Works.cs`](WGHelmLinkSystem.Works.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/HelmLink/SharedInteractionSystem.HelmLink.cs`](../../../Content.Shared/_WG/HelmLink/SharedInteractionSystem.HelmLink.cs)
+- [`Content.Shared/_WG/HelmLink/SharedMoverController.HelmLink.cs`](../../../Content.Shared/_WG/HelmLink/SharedMoverController.HelmLink.cs)
 - [`Content.Shared/_WG/HelmLink/SharedWGHelmLinkSystem.cs`](../../../Content.Shared/_WG/HelmLink/SharedWGHelmLinkSystem.cs)
 - [`Content.Shared/_WG/HelmLink/WGHelmLinkComponents.cs`](../../../Content.Shared/_WG/HelmLink/WGHelmLinkComponents.cs)
 
@@ -79,7 +88,9 @@ Tests: `HelmLinkTest`.
 
 ## Non-modular edits
 
+- [`Content.Server/Holopad/HolopadSystem.cs`](../../Holopad/HolopadSystem.cs): the ship's cameras reach further than the body
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): a click through a ship's cameras touches nothing
+- [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs): a seat holds the body of someone plugged into a helm, not their view
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml): can plug into a ship's helm, paid for out of its cell
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): can plug into a ship's helm; its own draw goes on, and it pays nothing more
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Species/protogen.yml): can plug into a ship's helm, and comes back dazed

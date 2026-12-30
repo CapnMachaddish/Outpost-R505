@@ -22,6 +22,20 @@ speaks the Encoded Audio Language while it is synthetic (Synthetics module, `WGM
 emotes the species has no sound for (beep, buzz, chime, ping) use the IPC's (`WGSyntheticEmoteSystem`).
 `WGBiotypeComponent` marks a mob whose profile was applied, and applying the same biotype again does nothing.
 
+What bodies of a biotype have on top of that is in `wgBiotypeExtra` prototypes, each in the module it belongs to: a `biotype`, the `species` it is
+for (every one when empty) and `components`. `SetExtras` adds the ones a body lacks and notes them in `WGBiotypeExtrasComponent`, and
+`TakeExtras` takes those off with the next change of its biotype or species. What the species' own mob has is never taken this way.
+To give a group of bodies something more, add an entry; no system has to ask for the biotype. With `doll: true` the dolls of the
+character creator get it too (`WGBiotypeSystem.DressDoll` on the client). A component that a client reads has to be networked.
+`WGBiotypeExtras.TryGet` says what a character of a species and biotype will have, for the creator and for validation.
+
+| Entry | For | Gives |
+|---|---|---|
+| `WGMachineBodyOfAnySpecies` (`RaceIpc`) | Synthetic, every species | Readings, lines on the radio, the service record and maker kits |
+| `WGIpcLiveScreen` (`RaceIpc`) | Synthetic, IPC | The live screen, which `WGBiotypeOrganic` takes |
+| `WGVisorOnSynthetic...` (`RaceProtogen`) | Synthetic, each species that is flesh by nature | The visor its player can make |
+| `WGHelmPortOfFlesh` (`HelmLink`) | Organic, IPC, Synth and Protogen | The port for a ship's helm, at the cost flesh pays |
+
 Two marked calls run it: `StationSpawningSystem.SpawnPlayerMob` before the loadout is equipped, and
 `SharedHumanoidAppearanceSystem.LoadProfile` before `ProfileLoadFinishedEvent` (cloning, antag and ERT spawns, implants).
 The default profile a humanoid loads as it spawns chose nothing and never converts it.
@@ -73,10 +87,13 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.Shared/_WG/Biotype/SharedBodySystem.Biotype.cs`](../../../Content.Shared/_WG/Biotype/SharedBodySystem.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/SharedSurgerySystem.Patient.cs`](../../../Content.Shared/_WG/Biotype/SharedSurgerySystem.Patient.cs)
 - [`Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.cs`](../../../Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.cs)
+- [`Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.Extras.cs`](../../../Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.Extras.cs)
 - [`Content.Shared/_WG/Biotype/SpeciesPrototype.Biotype.cs`](../../../Content.Shared/_WG/Biotype/SpeciesPrototype.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/TraitPrototype.Biotype.cs`](../../../Content.Shared/_WG/Biotype/TraitPrototype.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/WGBiotype.cs`](../../../Content.Shared/_WG/Biotype/WGBiotype.cs)
 - [`Content.Shared/_WG/Biotype/WGBiotypeComponent.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypeComponent.cs)
+- [`Content.Shared/_WG/Biotype/WGBiotypeExtraPrototype.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypeExtraPrototype.cs)
+- [`Content.Shared/_WG/Biotype/WGBiotypeExtras.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypeExtras.cs)
 - [`Content.Shared/_WG/Biotype/WGBiotypeGates.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypeGates.cs)
 - [`Content.Shared/_WG/Biotype/WGBiotypeLoadoutEffect.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypeLoadoutEffect.cs)
 - [`Content.Shared/_WG/Biotype/WGBiotypePrototype.cs`](../../../Content.Shared/_WG/Biotype/WGBiotypePrototype.cs)
@@ -110,6 +127,9 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 ## Non-modular edits
 
 - [`Content.Client/Damage/DamageVisualsSystem.cs`](../../../Content.Client/Damage/DamageVisualsSystem.cs): a converted body keeps its species' visuals, so groups its new container lacks are dropped
+- [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs)
+  - a doll has what shows on a body of its biotype
+  - such as that visor on a synthetic body of a species that is flesh
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): organic or synthetic body, a two-way switch (HumanoidProfileEditor.Biotype.cs)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
   - the biotypes a trait can't be taken by
@@ -140,9 +160,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
   - its self-repair is paid for in hunger, which a synthetic no longer has
   - halved healing went with the hunger-paid self-repair above; a synthetic heals as an IPC does
 - [`Resources/Prototypes/_HL/Species/synth.yml`](../../../Resources/Prototypes/_HL/Species/synth.yml): a machine by default
-- [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml)
-  - synthetic bodies can't take this, whatever the species
-  - any synthetic body can take this and no organic one, whatever the species
+- [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): synthetic bodies can't take this, whatever the species
 - [`Resources/Prototypes/_NF/Loadouts/loadout_effects.yml`](../../../Resources/Prototypes/_NF/Loadouts/loadout_effects.yml): the box is for flesh bodies, whatever the species
 - [`Resources/Prototypes/_NF/Traits/disabilities.yml`](../../../Resources/Prototypes/_NF/Traits/disabilities.yml): neither cloner takes a machine body, so it paid synthetics for nothing
 - [`Resources/Prototypes/Loadouts/Miscellaneous/survival.yml`](../../../Resources/Prototypes/Loadouts/Miscellaneous/survival.yml): the box is for flesh bodies, whatever the species

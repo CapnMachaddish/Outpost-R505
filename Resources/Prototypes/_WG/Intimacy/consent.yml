@@ -36,9 +36,44 @@
 - type: consentToggle
   id: WGAphrodisiacs
   name: Aphrodisiacs
-  description: Aphrodisiacs in my system affect my character, whoever gave them to me.
+  description: Aphrodisiacs in my system affect my character, whoever gave them to me. That includes Lull, a venom that slowly leaves my character limp.
   sortKey: 0-adult-8
   requires: WGIntimacy
+
+- type: consentToggle
+  id: WGPheromones
+  name: Pheromones
+  description: The pheromones of characters within two tiles slowly raise my character's arousal, up to half.
+  sortKey: 0-adult-8-scent
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGIntimateScents
+  name: Lingering scents
+  description: Sex leaves a scent on my character until it fades or they wash, unless the session was discreet. Only other players with this on can smell it, and my character can smell it on them.
+  sortKey: 0-adult-8-scent-lingering
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGHypnosis
+  name: Hypnosis
+  description: Characters with hypnotic eyes can put mine under. It lasts until one of us ends it, slows them to a crawl, turns them to face the hypnotist, clouds their sight, raises arousal up to half and lets the hypnotist put written thoughts in their head. During private interactions they can also tell mine to stay put, beg, hold back their climax or come at once. I can snap out at any moment by clicking the alert.
+  sortKey: 0-adult-8-trance
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGBloodPlay
+  name: Blood drinking
+  description: A hemophage can bite my character and drink from them during a private interaction, or be offered blood if my character is one. The blood loss is real. I am warned when it gets dangerous, but nothing stops it for me.
+  sortKey: 0-adult-8-blood
+  requires: WGIntimacy
+
+- type: consentToggle
+  id: WGEggCarrying
+  name: Eggs from partners
+  description: A partner with an ovipositor can leave a clutch in my character, over 20 seconds or all at once as they climax. Any character can carry one, and fertility and pregnancy routes don't apply. They choose how many eggs and how big. A lot of them for my character's size slows it down. I can cancel the clutch at any time.
+  sortKey: 0-adult-6-eggs
+  requires: WGReproduction
 
 - type: consentToggle
   id: WGIntimacyNearby
@@ -78,14 +113,14 @@
 - type: consentToggle
   id: WGUrination
   name: Bladder simulation
-  description: Drinks fill your bladder. Relieve yourself at toilets, in open vessels or on the floor. Spills and collected liquids are public.
+  description: Drinks fill your bladder. Relieve yourself at toilets or on the floor. Only players with this on see any of it.
   sortKey: 0-adult-9-13
   requires: WGIntimacyFluids
 
 - type: consentToggle
   id: WGUrinationAccidents
   name: Bladder accidents
-  description: At capacity, wet your outer clothing or spill onto the floor after a 30 second warning. Leave off for manual control.
+  description: At capacity, wet yourself after a 30 second warning. Leave off for manual control.
   sortKey: 0-adult-9-14
   requires: WGUrination
 

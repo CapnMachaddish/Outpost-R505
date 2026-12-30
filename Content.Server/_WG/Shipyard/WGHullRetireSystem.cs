@@ -321,6 +321,8 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         copy.Roots = new HashSet<EntityUid> { hull.Grid };
         var maps = new HashSet<MapId> { Transform(hull.Grid).MapID };
         RaiseLocalEvent(new BeforeSerializationEvent(copy.Roots, maps, FileCategory.Grid));
+        var copying = new WGHullCopyEvent(hull.Grid);
+        RaiseLocalEvent(ref copying);
         _shipyard.WGPruneDeadKeys(hull.Grid);
 
         var serializer = new EntitySerializer(_dependencies, CopyOptions());

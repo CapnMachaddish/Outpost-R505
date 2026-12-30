@@ -163,10 +163,10 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
 
         _consentManager.OnServerDataLoaded += RefreshAll;
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, _ => _refreshPending = true);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, _ => _refreshPending = true);
-        Subs.CVar(_cfg, WolfgateCVars.PregnancyVisuals, _ => _refreshPending = true);
-        Subs.CVar(_cfg, WolfgateCVars.ReproductionEnabled, _ => _refreshPending = true);
-        Subs.CVar(_cfg, WolfgateCVars.ClimaxEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyPregnancyVisuals, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyReproductionEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyClimaxEnabled, _ => _refreshPending = true);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, _ => _refreshPending = true);
         Subs.CVar(_cfg, MarkingGlowCVars.Enabled, _ => _refreshPending = true);
     }
@@ -229,7 +229,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
 
     private byte StageFor(EntityUid uid, GenitalsComponent genitals)
     {
-        if (!_cfg.GetCVar(WolfgateCVars.PregnancyVisuals) || !WolfgateCVars.AllowsReproduction(_cfg))
+        if (!_cfg.GetCVar(WolfgateCVars.IntimacyPregnancyVisuals) || !WolfgateCVars.AllowsReproduction(_cfg))
             return 0;
 
         return _player.LocalEntity == uid
@@ -353,6 +353,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         else
             HideAll(uid, sprite);
 
+        _customMarkings.SetAnatomyUnderClothes(uid, gate && ShowsBelowClothing(genitals.Visibility));
         UpdateUndergarments(uid, genitals, gate ? GetHiddenUndergarments(genitals) : UndergarmentFlags.None);
     }
 
@@ -843,6 +844,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         if (TryComp<SpriteComponent>(ent.Owner, out var sprite))
             HideAll(ent.Owner, sprite);
 
+        _customMarkings.SetAnatomyUnderClothes(ent.Owner, false);
         if (ent.Comp.LastHiddenUndergarments != UndergarmentFlags.None || ent.Comp.LastPregnancyStage != 0)
         {
             ent.Comp.LastPregnancyStage = 0;

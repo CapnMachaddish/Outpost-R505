@@ -230,8 +230,10 @@ sprites set `allowsMarkings: false`); custom markings draw over augments like an
 
 Plating (`kind: Plating`) converts a part in place, since a torso can't be swapped like a limb: the rest of the body
 hangs from it. The part is drawn in the picked style and counts as synthetic for implants, and it holds its
-`implantSlots` if that is more than the natural part's. It installs nothing, so it is never scavenged or lost, and
-it stays as picked between rounds. The one shipped is the Kiras chest chassis (`WGAugmentCyberChest`), 400,000 for a
+`implantSlots` if that is more than the natural part's. A plated torso takes the wounds, fractures, EMPs and repairs of a
+cybernetic limb (`PlateTorso`). The organs in it stay flesh, and so does the person for sounds, coughs, the HUD and organ
+surgery (`WolfmedPlatedPartComponent`, `WolfmedWoundTraitSystem.IsChassis`). It installs nothing, so it is never scavenged
+or lost, and it stays as picked between rounds. The one shipped is the Kiras chest chassis (`WGAugmentCyberChest`), 400,000 for a
 third chest implant; implants that need flesh, like the adrenal booster, no longer fit. Head plating and missing
 limbs have no content yet; the integration tests use test-only prototypes for them.
 
@@ -239,7 +241,9 @@ Traits that fit their own limbs at spawn (Prybar Prosthetics) claim those slots 
 A character with one can't take augments there: validation drops them and the tab names the trait instead. A new
 limb trait needs an entry there. The trait systems swap their limbs the way augments are swapped, then call
 `WGAugmentSystem.StyleTraitLimbs`, which draws them in the EE Bishop style fitted to the species, so an Avali's
-prosthetics keep the Avali outline.
+prosthetics keep the Avali outline. The player can pick another style for them in the tab, free, under the line that names
+the trait (`AugmentTraitStyles`, stored in the augments column as `TraitStyle:slot:style`); it is drawn after the trait ran
+(`ReapplyOverTraits`) and dropped with the trait. The creator's doll shows a trait's limbs in their style.
 
 Entry points: `augments.yml`, `WGAugmentRules` (slots, validation, storage), `SharedHumanoidAppearanceSystem.ApplyAugments`,
 run from `LoadProfile` after the biotype (the client's doll calls `ApplyAugmentVisuals` from its own `LoadProfile`),
@@ -292,6 +296,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/WGAugmentSpawnSlot.cs`](WGAugmentSpawnSlot.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.cs`](WGAugmentSystem.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Extract.cs`](WGAugmentSystem.Extract.cs)
+- [`Content.Server/_WG/Augments/WGAugmentSystem.GivenUp.cs`](WGAugmentSystem.GivenUp.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Paid.cs`](WGAugmentSystem.Paid.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Persistence.cs`](WGAugmentSystem.Persistence.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.Scavenge.cs`](WGAugmentSystem.Scavenge.cs)
@@ -308,6 +313,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/WGReflexBoosterServerSystem.cs`](WGReflexBoosterServerSystem.cs)
 - [`Content.Server/_WG/Augments/WGReviverSystem.cs`](WGReviverSystem.cs)
 - [`Content.Server/_WG/Augments/WGShoulderCannonSystem.cs`](WGShoulderCannonSystem.cs)
+- [`Content.Server/_WG/Augments/WGTraitLimbsComponent.cs`](WGTraitLimbsComponent.cs)
 
 ### Shared
 
@@ -396,6 +402,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentExtractionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentExtractionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentEyesEmpTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentEyesEmpTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs)
@@ -403,6 +410,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentMagSolesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPlatingWoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPlatingWoundsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs)
@@ -414,6 +422,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentThermalEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentThermalEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitLimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitLimbsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitOverlapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitOverlapTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitStyleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitStyleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentVitalImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentVitalImplantsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AutosurgeonHostTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AutosurgeonHostTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/NaturalTrapAvoiderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/NaturalTrapAvoiderTest.cs)
@@ -548,6 +557,7 @@ scratch, so an unpicked augment comes off it.
   - an implant's damage buff joins the one a trait or a drug gave
 - [`Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs`](../../../Content.Shared/_Mono/Traits/Physical/TrapAvoiderSystem.cs): some species avoid real traps by nature, but not every step trigger
 - [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs): a prosthetic takes its look along, or a limb that grows back is drawn as the prosthetic
+- [`Content.Shared/_Shitmed/BodyEffects/OrganEffectSystem.cs`](../../../Content.Shared/_Shitmed/BodyEffects/OrganEffectSystem.cs): an organ takes back only what it gave, so a body keeps a component of its own
 - [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs): a part cut loose for an augment isn't lost
 - [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs)
   - who dealt it and with what, for the hand shield
@@ -564,6 +574,7 @@ scratch, so an unpicked augment comes off it.
   - was 7
 - [`Resources/Prototypes/_Mono/Body/Organs/cybernetics.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/cybernetics.yml): states the blood each burst costs
 - [`Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml`](../../../Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml): scavenged cyberware, the dearer the rarer
+- [`Resources/Prototypes/_Onyx/Wounds/wounds.yml`](../../../Resources/Prototypes/_Onyx/Wounds/wounds.yml): a plated chest is opened up like a chassis. Created only by WolfmedEviscerationSystem.
 - [`Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml): the HUD can be switched off with an action
 - [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
 - [`Resources/ServerInfo/Guidebook/Mobs/_DV/Felinid.md`](../../../Resources/ServerInfo/Guidebook/Mobs/_DV/Felinid.md): the species avoids floor traps by nature

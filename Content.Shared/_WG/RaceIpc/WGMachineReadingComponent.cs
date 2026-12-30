@@ -1,6 +1,7 @@
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -8,9 +9,9 @@ namespace Content.Shared._WG.RaceIpc;
 
 /// <summary>
 /// A machine person that can read one of its gauges out loud. Its owner picks the gauge and never the words. A body of flesh
-/// has only the instruments that look outwards.
+/// has only the instruments that look outwards. The client has it too, as that opens the wheel.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 public sealed partial class WGMachineReadingComponent : Component
 {
     [DataField]

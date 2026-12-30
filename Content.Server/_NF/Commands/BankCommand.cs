@@ -225,24 +225,20 @@ public sealed partial class BankCommand : IConsoleCommand
             // WOLFGATE(BankLedger) START: the ledger says an admin made this change; the call keeps the label across its save
             Task<bool> wgDeposit;
             using (_entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Admin))
-                wgDeposit = bankSystem.TryBankDepositOffline(userId, prefs, profile, amount);
+                wgDeposit = bankSystem.TryBankDepositOffline(userId, prefs, profile, amount, wgBalance => newBalance = wgBalance); // WOLFGATE(ProfileSaves): the balance as saved
             success = await wgDeposit;
             // success = await bankSystem.TryBankDepositOffline(userId, prefs, profile, amount);
             // WOLFGATE END
-            if (success)
-                newBalance = currentBalance + amount;
         }
         else
         {
             // WOLFGATE(BankLedger) START: the ledger says an admin made this change; the call keeps the label across its save
             Task<bool> wgWithdraw;
             using (_entityManager.System<Content.Server._WG.BankLedger.WGBankLedgerSystem>().Reason(Content.Shared._WG.BankLedger.WGBankLedgerKind.Admin))
-                wgWithdraw = bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount));
+                wgWithdraw = bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount), wgBalance => newBalance = wgBalance); // WOLFGATE(ProfileSaves): the balance as saved
             success = await wgWithdraw;
             // success = await bankSystem.TryBankWithdrawOffline(userId, prefs, profile, Math.Abs(amount));
             // WOLFGATE END
-            if (success)
-                newBalance = currentBalance - Math.Abs(amount);
         }
         // WOLFGATE(LiveFixes) START: a save that fails is told to whoever ran the command
         }

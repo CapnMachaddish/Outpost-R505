@@ -174,9 +174,14 @@
   order: 90
   types:
   - AdminMessage
+  - WGPlayerPanel
+  - WGGhostHide
+  - WGShipAi
   - AdminCommands
+  - WGFactionLock
   - WGMentor
   - WGMentorHelp
+  - WGInspector
 
 - type: wgLogCategory
   id: WGLogWolfgate

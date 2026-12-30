@@ -1,8 +1,11 @@
+# Everyone without Aphrodisiacs on reads the plain names, as the AdultContent module does it.
 - type: reagent
   id: WGRoseglow
   parent: BaseJuice
-  name: wg-intimacy-roseglow
+  name: wg-intimacy-roseglow-name
   desc: wg-intimacy-roseglow-desc
+  wgAdult: wg-intimacy-roseglow
+  wgAdultToggle: WGAphrodisiacs
   physicalDesc: reagent-physical-desc-sweet
   flavor: cherry
   color: "#D64678"
@@ -31,8 +34,10 @@
 - type: reagent
   id: WGSunbright
   parent: BaseJuice
-  name: wg-intimacy-sunbright
+  name: wg-intimacy-sunbright-name
   desc: wg-intimacy-sunbright-desc
+  wgAdult: wg-intimacy-sunbright
+  wgAdultToggle: WGAphrodisiacs
   physicalDesc: reagent-physical-desc-tropical
   flavor: pineapple
   color: "#FFB553"
@@ -76,7 +81,10 @@
 - type: reagent
   id: WGRoseglowExtract
   parent: WGRoseglow
-  name: wg-intimacy-roseglow-extract
+  name: wg-intimacy-roseglow-extract-name
+  desc: wg-intimacy-roseglow-extract-desc
+  wgAdult: wg-intimacy-roseglow-extract
+  wgAdultToggle: WGAphrodisiacs
   color: "#D64579"
 
 - type: reaction
@@ -95,6 +103,10 @@
   parent: DrinkGlass
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowGlass
   - type: WGPrivateDose
   - type: SolutionContainerManager
     solutions:
@@ -109,6 +121,10 @@
   parent: Pill
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowTablet
   - type: WGPrivateDose
   - type: Pill
     pillType: 16
@@ -127,6 +143,10 @@
   parent: BaseItem
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGRoseglowProgram
   - type: WGPrivateDose
     effect: Roseglow
     level: 8
@@ -142,7 +162,10 @@
 - type: reagent
   id: WGSunbrightExtract
   parent: WGSunbright
-  name: wg-intimacy-sunbright-extract
+  name: wg-intimacy-sunbright-extract-name
+  desc: wg-intimacy-sunbright-extract-desc
+  wgAdult: wg-intimacy-sunbright-extract
+  wgAdultToggle: WGAphrodisiacs
   color: "#FFBB56"
 
 - type: reaction
@@ -161,6 +184,10 @@
   parent: DrinkGlass
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightGlass
   - type: WGPrivateDose
   - type: SolutionContainerManager
     solutions:
@@ -175,6 +202,10 @@
   parent: Pill
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightTablet
   - type: WGPrivateDose
   - type: Pill
     pillType: 8
@@ -193,6 +224,10 @@
   parent: BaseItem
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAdultContent
+    toggle: WGAphrodisiacs
+    look:
+      text: wg-intimacy-item-WGSunbrightProgram
   - type: WGPrivateDose
     effect: Sunbright
     level: 8
@@ -220,3 +255,27 @@
     state: hot1
   name: wg-intimacy-alert-sunbright
   description: wg-intimacy-alert-sunbright-desc
+
+# The venom of an aphrodisiac gland. LullSystem has what it does; a 4u dose lasts a little over three minutes.
+- type: reagent
+  id: WGLull
+  name: wg-intimacy-lull-name
+  desc: wg-intimacy-lull-desc
+  wgAdult: wg-intimacy-lull
+  wgAdultToggle: WGAphrodisiacs
+  physicalDesc: reagent-physical-desc-viscous
+  flavor: sweet
+  color: "#8A5CC7"
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.02
+      effects:
+      - !type:WGAphrodisiacDose
+
+- type: alert
+  id: WGLulled
+  icons:
+  - sprite: /Textures/_WG/Intimacy/gland_actions.rsi
+    state: lulled
+  name: wg-lull-alert
+  description: wg-lull-alert-desc

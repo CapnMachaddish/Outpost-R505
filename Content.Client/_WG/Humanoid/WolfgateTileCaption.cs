@@ -89,7 +89,7 @@ public sealed class WolfgateTileCaption : Control
             ? styled
             : UserInterfaceManager.ThemeDefaults.DefaultFont;
 
-        var (first, second) = Split(_text, width, s => TextWidth(font, s));
+        var (first, second) = Split(_text, width, s => TextWidth(font, s, UIScale));
         // A blank second line still holds its height.
         SetText(_first, first);
         SetText(_second, second.Length == 0 ? " " : second);
@@ -138,7 +138,7 @@ public sealed class WolfgateTileCaption : Control
     }
 
     /// <summary>Longest prefix length of <paramref name="text"/> that fits with <paramref name="suffix"/>, at least one character.</summary>
-    private static int FitLength(string text, float width, Func<string, float> measure, string suffix)
+    public static int FitLength(string text, float width, Func<string, float> measure, string suffix)
     {
         // The first whole character, even when it is a surrogate pair.
         var best = text.Length > 1 && char.IsHighSurrogate(text[0]) && char.IsLowSurrogate(text[1]) ? 2 : Math.Min(1, text.Length);
@@ -157,9 +157,9 @@ public sealed class WolfgateTileCaption : Control
         return best;
     }
 
-    private float TextWidth(Font font, string text)
+    /// <summary>How wide a text is in UI units.</summary>
+    public static float TextWidth(Font font, string text, float scale)
     {
-        var scale = UIScale;
         var width = 0f;
         foreach (var rune in text.EnumerateRunes())
         {

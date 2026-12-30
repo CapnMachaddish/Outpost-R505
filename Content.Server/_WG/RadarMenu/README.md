@@ -67,6 +67,7 @@ click reaches the menu through the radar's existing click handling in `ShuttleNa
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/RadarMenu/MassScannerActivateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RadarMenu/MassScannerActivateTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RadarMenu/WGAutoDockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RadarMenu/WGAutoDockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RadarMenu/WGKeepStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RadarMenu/WGKeepStationTest.cs)
 

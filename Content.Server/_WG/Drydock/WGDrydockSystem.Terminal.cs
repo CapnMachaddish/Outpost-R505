@@ -350,16 +350,17 @@ public sealed partial class WGDrydockSystem
             SendTerminalState(terminal, actor);
     }
 
-    /// <summary>Re-sends open terminals' state once a second when a berth changed, as the consoles do.</summary>
+    /// <summary>Re-sends open terminals' state when a berth changed, as often as the consoles do.</summary>
     private void RefreshOpenTerminals(TimeSpan curTime)
     {
         if (curTime < _nextTerminalRefresh)
             return;
 
-        _nextTerminalRefresh = curTime + TimeSpan.FromSeconds(1);
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
         var query = EntityQueryEnumerator<WGDrydockTerminalComponent>();
         while (query.MoveNext(out var uid, out _))
             SendTerminalAll(uid, force: false);
+        _nextTerminalRefresh = curTime + RefreshAfter(System.Diagnostics.Stopwatch.GetElapsedTime(start));
     }
 
     #endregion

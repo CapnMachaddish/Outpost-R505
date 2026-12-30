@@ -8,6 +8,10 @@ the tile (plain spilled water still only takes blood). Cleanbots with no puddle 
 wash it. A tile someone else's plan is already headed for is left to them. With `stains` set (NPC janitors), a tile
 holding a Wolfmed blood splat counts as dirty too, a wall's included, and the wash scrubs the splats off as well.
 
+Trash bags take flat paper only when somebody puts the sheet in: with it in hand, or by clicking that one sheet with the
+bag. Sweeping an area with the bag, its magnet and tidy magnets leave paper that isn't trash where it lies, since it may
+still be wanted. `WGHandInsertComponent` on the bag lists what goes in that way.
+
 Entry points: `WGDecalCleaningSystem.IsCleanable` and `CleanTile`; `WGPickDirtyTileOperator` and `WGCleanTileOperator`
 for the cleanbot's `WGCleanNearbyDecalsCompound`.
 
@@ -22,9 +26,14 @@ for the cleanbot's `WGCleanNearbyDecalsCompound`.
 - [`Content.Server/_WG/Cleaning/WGDecalCleaningSystem.cs`](WGDecalCleaningSystem.cs)
 - [`Content.Server/_WG/Cleaning/WGPickDirtyTileOperator.cs`](WGPickDirtyTileOperator.cs)
 
+### Shared
+
+- [`Content.Shared/_WG/Cleaning/WGHandInsertComponent.cs`](../../../Content.Shared/_WG/Cleaning/WGHandInsertComponent.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Cleaning/DecalCleaningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleaning/DecalCleaningTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cleaning/TrashBagPaperTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleaning/TrashBagPaperTest.cs)
 
 ### Prototypes
 
@@ -35,6 +44,10 @@ for the cleanbot's `WGCleanNearbyDecalsCompound`.
 - [`Content.Server/Chemistry/TileReactions/CleanDecalsReaction.cs`](../../Chemistry/TileReactions/CleanDecalsReaction.cs)
   - mapped decals saved with the flag off
   - honour the prototype's defaultCleanable
+- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs)
+  - a sweep leaves what goes in only by hand
+  - some items go in only by hand
+- [`Resources/Prototypes/Entities/Objects/Specific/Janitorial/trashbag.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Janitorial/trashbag.yml): paper sheets go in by hand, but no sweep or magnet takes them
 - [`Resources/Prototypes/NPCs/cleanbot.yml`](../../../Resources/Prototypes/NPCs/cleanbot.yml): with no puddle in reach, wash dirt, blood and footprint decals
 
 <!-- WOLFGATE-GENERATED END -->

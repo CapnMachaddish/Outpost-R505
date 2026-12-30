@@ -18,6 +18,10 @@ See the [DS13 sprite credits](../../../Content.Server/_WG/Remade/README.md#ds13-
 - [`Content.Shared/_WG/DecorImport/FlickOnInteractHandComponent.cs`](FlickOnInteractHandComponent.cs)
 - [`Content.Shared/_WG/DecorImport/FlickOnInteractHandSystem.cs`](FlickOnInteractHandSystem.cs)
 
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/DecorImport/StoolRotationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/DecorImport/StoolRotationTest.cs)
+
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/DecorImport/Decals/flesh.yml`](../../../Resources/Prototypes/_WG/DecorImport/Decals/flesh.yml)

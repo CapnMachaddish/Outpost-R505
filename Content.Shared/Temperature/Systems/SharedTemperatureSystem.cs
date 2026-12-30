@@ -82,6 +82,10 @@ public sealed partial class SharedTemperatureSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance): every third tick, as the slowdown already waits a second and finding one walks every mover
+        if (_timing.CurTick.Value % 3 != 0)
+            return;
+
         var query = EntityQueryEnumerator<TemperatureSpeedComponent, MovementSpeedModifierComponent>();
         while (query.MoveNext(out var uid, out var temp, out var movement))
         {

@@ -48,7 +48,7 @@ wg-ahelp-loadout-player = Staff gave you your job loadout again ({ $count } item
 ## Ticket panel
 
 wg-ahelp-tickets-title = Admin Help Tickets
-wg-ahelp-tickets-search-placeholder = Search names, #numbers, or press Enter to search what was said
+wg-ahelp-tickets-search-placeholder = Names or ticket numbers
 wg-ahelp-tickets-filter-mine = Mine
 wg-ahelp-tickets-filter-online = Online
 wg-ahelp-tickets-filter-notes = Has notes
@@ -58,7 +58,9 @@ wg-ahelp-tickets-group-mine = Mine
 wg-ahelp-tickets-group-claimed = Claimed by others
 wg-ahelp-tickets-group-closed = Closed this round
 wg-ahelp-tickets-empty = No tickets this round.
-wg-ahelp-tickets-none-selected = Pick a ticket, or use the Message verb on a player to start one.
+wg-ahelp-tickets-none-selected =
+    Pick a ticket, or use the Message verb
+    on a player to start one.
 wg-ahelp-tickets-number = #{ $number }
 wg-ahelp-tickets-number-pending = #…
 wg-ahelp-tickets-age = { $minutes ->
@@ -115,7 +117,9 @@ wg-ahelp-chat-unseen = Not seen yet
 wg-ahelp-chat-viewing = Viewing: { $names }
 wg-ahelp-chat-viewing-nobody = No other staff viewing
 wg-ahelp-tickets-filtered = No tickets match these filters.
-wg-ahelp-tickets-link-gone = That ticket isn't in this round any more. Find it with Ticket history or the search box.
+wg-ahelp-tickets-link-gone =
+    That ticket isn't in this round any more.
+    Find it with Ticket history or the search box.
 wg-ahelp-ticket-link-missing = There is no ticket #{ $number }.
 wg-ahelp-tickets-row-assignee = Claimed by { $name }
 wg-ahelp-tickets-row-notes = Has staff notes
@@ -256,3 +260,12 @@ wg-id-provide-printed = Their card was gone, so a new ID and PDA were printed in
 }
 wg-id-provide-returned = Their ID, back in its PDA, is in their hands.
 wg-id-provide-new-pda = Their ID is in their hands, in a new PDA, since their old one was gone.
+
+## Player Panel
+wg-ahelp-assist-section = Help
+wg-ahelp-assist-unstick = Unstick
+wg-ahelp-assist-unstick-tooltip = Moves the player out of whatever they're stuck in, to the nearest clear floor.
+wg-ahelp-assist-id = Provide ID/PDA
+wg-ahelp-assist-id-tooltip = Finds the player's own ID, puts it back in its PDA and puts it in their hands. If the card is gone, prints a new pair.
+wg-ahelp-assist-loadout = Provide Loadout
+wg-ahelp-assist-not-in-body = The player has to be connected and in their body for that.

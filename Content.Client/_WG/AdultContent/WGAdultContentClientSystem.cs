@@ -1,8 +1,10 @@
 using System.Globalization;
+using Content.Client._Common.Consent;
 using Content.Client._WG.Gags;
 using Content.Client._WG.Genitals;
 using Content.Client.Clothing;
 using Content.Client.Items.Systems;
+using Content.Shared._Common.Consent;
 using Content.Shared._WG.AdultContent;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Clothing;
@@ -11,6 +13,7 @@ using Content.Shared.Hands.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
 namespace Content.Client._WG.AdultContent;
@@ -22,6 +25,7 @@ namespace Content.Client._WG.AdultContent;
 public sealed partial class WGAdultContentClientSystem : SharedWGAdultContentSystem
 {
     [Dependency] private ClientGenitalConsentSystem _viewer = default!;
+    [Dependency] private IClientConsentManager _consent = default!;
     [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IResourceCache _resources = default!;
@@ -50,14 +54,14 @@ public sealed partial class WGAdultContentClientSystem : SharedWGAdultContentSys
             before: [typeof(WGGagsSystem)], after: [typeof(ItemSystem)]);
         SubscribeLocalEvent<WGAdultContentComponent, GetEquipmentVisualsEvent>(OnGetWorn,
             before: [typeof(WGGagsSystem)], after: [typeof(ClientClothingSystem)]);
-        SetText(() => Showing);
+        SetText(Shows);
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         Showing = false;
-        SetText(() => false);
+        SetText(_ => false);
     }
 
     /// <summary>
@@ -114,9 +118,16 @@ public sealed partial class WGAdultContentClientSystem : SharedWGAdultContentSys
     }
 
     /// <summary>Only the local player has a gate on this side.</summary>
-    public override bool MaySee(EntityUid viewer)
+    public override bool MaySee(EntityUid viewer, ProtoId<ConsentTogglePrototype>? toggle = null)
     {
-        return Showing && viewer == _player.LocalEntity;
+        return viewer == _player.LocalEntity && Shows(toggle);
+    }
+
+    /// <summary>Whether adult things are shown as they are, those that need a toggle of their own with it on.</summary>
+    public bool Shows(string? toggle)
+    {
+        return Showing && (toggle == null
+            || _consent.GetConsentSettings().Toggles.TryGetValue(toggle, out var state) && state == "on");
     }
 
     /// <summary>
@@ -138,11 +149,11 @@ public sealed partial class WGAdultContentClientSystem : SharedWGAdultContentSys
         return Loc.GetString(look.Text);
     }
 
-    private void SetText(Func<bool> shown)
+    private void SetText(Func<string?, bool> mayShow)
     {
         _loc.AddFunction(_loc.DefaultCulture ?? new CultureInfo("en-US"),
             WGAdultText.Function,
-            args => WGAdultText.Pick(_loc, args, shown()));
+            args => WGAdultText.Pick(_loc, args, mayShow));
     }
 
     private void OnState(Entity<WGAdultContentComponent> ent, ref AfterAutoHandleStateEvent args)

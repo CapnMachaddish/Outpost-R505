@@ -132,7 +132,7 @@ public sealed partial class PainSystem : EntitySystem
         if (!_net.IsServer)
             return;
 
-        // WOLFGATE(Performance) START: one walk a second files everything that hurts; the three steps run in order per entity
+        // WOLFGATE(Performance) START: one walk a second files each body that hurts; the three steps run in order per body, its parts together
         // _recoveryAccumulator += frameTime;
         // if (_recoveryAccumulator < 1f)
         //     return;
@@ -149,23 +149,15 @@ public sealed partial class PainSystem : EntitySystem
         var period = WGTickSpread.Period(_timing, 1f);
         if (_wgDue.Begin(_timing.CurTick, period))
         {
-            var query = EntityQueryEnumerator<PainComponent>();
-            while (query.MoveNext(out var filed, out _))
-            {
-                _wgDue.Add(filed);
-            }
+            WGFileHurting();
         }
 
         var elapsed = period / (float) _timing.TickRate;
-        foreach (var uid in _wgDue.Due)
+        var due = _wgDue.Due;
+        for (var i = 0; i < due.Count; i++) // New pain can file another body while this runs.
         {
-            if (TerminatingOrDeleted(uid) || Paused(uid) || !TryComp(uid, out PainComponent? pain))
-                continue;
-
-            DecayPainSuppression((uid, pain), elapsed);
-            WGUpdateShock((uid, pain));
-            if (TryComp(uid, out BodyPartComponent? part))
-                RecoverPain((uid, pain), elapsed, part);
+            if (!TerminatingOrDeleted(due[i]) && !Paused(due[i]))
+                WGRecover(due[i], elapsed);
         }
     }
 
@@ -254,8 +246,11 @@ public sealed partial class PainSystem : EntitySystem
         var oldPain = GetPain(entity);
         entity.Comp.Value = value;
         Dirty(entity);
+        if (old <= FixedPoint2.Zero) // WOLFGATE(Performance): new pain starts to recover without waiting for the next walk
+            WGFile(entity.Owner);
 
         if (TryComp(entity, out BodyPartComponent? part) && part.Body is { } body &&
+            body != _wgRecovering && // WOLFGATE(Performance): a recovering body follows once, after its last part
             TryComp(body, out PainComponent? bodyPain))
             SetPain((body, bodyPain), bodyPain.Value + value - old);
 
@@ -488,6 +483,7 @@ public sealed partial class PainSystem : EntitySystem
             return;
 
         entity.Comp.Suppression = value;
+        WGFile(entity.Owner); // WOLFGATE(Performance): new relief starts to wear off without waiting for the next walk
         Dirty(entity);
         RaisePainChanged(entity.Owner, entity.Comp, oldPain);
     }

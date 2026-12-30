@@ -367,18 +367,7 @@
   products:
     ChloralHydrate: 1
 
-- type: reaction
-  id: Pax
-  impact: Medium
-  reactants:
-    MindbreakerToxin:
-      amount: 1
-    Synaptizine:
-      amount: 1
-    Water:
-      amount: 1
-  products:
-    Pax: 3
+# WOLFGATE(WolfChem): Pax can no longer be obtained in play, so its reaction is gone
 
 - type: reaction
   id: Charcoal

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Intimacy;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -229,7 +230,9 @@ public sealed partial class IntimacySystem
         Animate(_self, a, view.Posture, view.PartnerInitiated, view.Motion);
         if (!view.Solo)
             Animate(_partner, b, view.PartnerPosture, !view.PartnerInitiated, view.PartnerMotion);
-        if (TryGetEntity(view.Furniture, out var furniture))
+        // A body moved twice takes each offset as the base of the other and drifts away.
+        if (TryGetEntity(view.Furniture, out var furniture) && furniture != a && furniture != b
+            && !HasComp<WGShoulderRideComponent>(furniture))
             Apply(_furniture, furniture.Value, null, -lift * (recoil * 0.34f) + side * (swing * amount * 0.09f), frameTime);
         else
             Restore(_furniture);

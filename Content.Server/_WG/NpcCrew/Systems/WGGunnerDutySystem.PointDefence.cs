@@ -201,12 +201,12 @@ public sealed partial class WGGunnerDutySystem
     private List<(EntityUid Missile, List<EntityUid> Guns)> ShareOut(EntityUid grid, List<EntityUid> threats)
     {
         var groups = threats.Select(missile => (Missile: missile, Guns: new List<EntityUid>())).ToList();
-        var mounted = EntityQueryEnumerator<FireControllableComponent, GunComponent, TransformComponent>();
-        while (mounted.MoveNext(out var uid, out _, out var gun, out var xform))
+        foreach (var uid in Mounted(grid))
         {
-            if (xform.GridUid != grid || !xform.Anchored || DefenceReach((uid, gun)) is not { } reach)
+            if (!TryComp<GunComponent>(uid, out var gun) || DefenceReach((uid, gun)) is not { } reach)
                 continue;
 
+            var xform = Transform(uid);
             var from = _transform.GetWorldPosition(xform);
             foreach (var (missile, guns) in groups.OrderBy(group => group.Guns.Count >= GunsPerMissile))
             {

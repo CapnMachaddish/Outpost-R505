@@ -44,6 +44,7 @@ public sealed class WGLegacyPrototypeIdsTest
             Assert.That(WGLegacyPrototypeIds.Prefix("UNLAWFUL"), Is.EqualTo("UNLAWFUL"));
             Assert.That(WGLegacyPrototypeIds.Prefix(null), Is.Null);
             Assert.That(WGLegacyPrototypeIds.Resolve(WGLegacyPrototypeIds.Species, $"{old}Canine"), Is.EqualTo("WGCanine"));
+            Assert.That(WGLegacyPrototypeIds.Resolve(WGLegacyPrototypeIds.Vessels, WGLegacyPrototypeIds.Prefix($"{old}Reach")), Is.EqualTo("WGEspial"));
         });
     }
 

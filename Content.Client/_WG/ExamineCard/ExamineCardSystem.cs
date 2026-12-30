@@ -63,7 +63,7 @@ public sealed partial class ExamineCardSystem : SharedExamineCardSystem
     {
         base.Initialize();
 
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnAdultContentChanged);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnAdultContentChanged);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAdultContentChanged);
         SubscribeNetworkEvent<ExamineCardEvent>(OnCard);
         SubscribeLocalEvent<HumanoidAppearanceComponent, ClientExaminedEvent>(OnClientExamined);

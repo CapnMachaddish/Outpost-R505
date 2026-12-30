@@ -20,7 +20,7 @@
   mapPath: /Maps/Test/dev_map.yml
   minPlayers: 0
   stations:
-    Dev:
+    NFDev: # WOLFGATE(Ci): dev_map.yml names its station grid NFDev; under the old key, Dev, a round on this map had no station
       stationProto: StandardNanotrasenStation
       components:
         - type: StationNameSetup

@@ -187,7 +187,8 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         var slot = _slot();
         var offered = library?.Where(entry => entry.OfferedTo(slot)).ToList() ?? new List<CustomMarkingEntry>();
         _counts.Text = Loc.GetString("wg-custom-marking-library-counts",
-            ("saved", library?.Count ?? 0), ("limit", limit), ("worn", _worn.Count), ("max", MaxWorn),
+            ("saved", library?.Count ?? 0), ("limit", limit),
+            ("worn", CustomMarkingRules.CountWorn(_worn.Select(marking => marking.Placement))), ("max", MaxWorn),
             ("elsewhere", (library?.Count ?? 0) - offered.Count));
         var full = library == null
             ? Loc.GetString("wg-custom-marking-reason-loading")
@@ -235,7 +236,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             MinWidth = 90,
             StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
         };
-        if (!worn && _worn.Count >= MaxWorn)
+        if (!worn && !CustomMarkingRules.HasRoom(_worn, marking.Placement, MaxWorn))
             Allow(wear, string.Empty, Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)));
         wear.OnPressed += _ => SetWorn(marking, !worn);
 
@@ -398,7 +399,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
     private void SetWorn(CustomMarking marking, bool worn)
     {
-        if (worn == _worn.Contains(marking) || worn && _worn.Count >= MaxWorn)
+        if (worn == _worn.Contains(marking) || worn && !CustomMarkingRules.HasRoom(_worn, marking.Placement, MaxWorn))
             return;
 
         if (worn)

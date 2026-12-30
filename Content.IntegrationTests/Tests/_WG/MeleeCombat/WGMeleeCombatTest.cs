@@ -159,6 +159,25 @@ public sealed class WGMeleeCombatTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A new stamina threshold has the tired speed looked at on the next update, as spent stamina does.</summary>
+    [Test]
+    public async Task AChangedStaminaThresholdIsNoticed()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+        await pair.Server.WaitRunTicks(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var combatant = rig.Entities.GetComponent<WGMeleeCombatantComponent>(rig.Defender);
+            combatant.StaminaChanged = false;
+            rig.Entities.System<StaminaSystem>().SetModifier(rig.Defender, 1.5f,
+                comp: rig.Entities.EnsureComponent<StaminaModifierComponent>(rig.Defender));
+            Assert.That(combatant.StaminaChanged);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task AWindedFighterSlows()
     {

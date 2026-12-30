@@ -55,12 +55,14 @@ using Content.Shared._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Shared._WG.ChatFont; // WOLFGATE(ChatFont)
 using Content.Shared._WG.CombatMusic; // WOLFGATE(CombatMusic)
 using Content.Shared._WG.TypingBubble; // WOLFGATE(TypingBubble)
+using Content.Shared._WG.WalkingSound; // WOLFGATE(WalkingSound)
 using Content.Shared._WG.BloodColour; // WOLFGATE(BloodColour)
 using Content.Shared._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Shared._WG.Voice; // WOLFGATE(Voice)
 using Content.Shared._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Migration; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Profile; // WOLFGATE(Genitals)
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 using Content.Shared._WG.LegStyle; // WOLFGATE(LegStyle)
 using Content.Shared._WG.Traits; // WOLFGATE(Traits)
 using Content.Shared._WG.Traits.Conditions; // WOLFGATE(Traits)
@@ -318,11 +320,15 @@ namespace Content.Shared.Preferences
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
+            AugmentTraitStyles = new(other.AugmentTraitStyles); // WOLFGATE(Augments)
+            InnateOrgans = new(other.InnateOrgans); // WOLFGATE(InnateOrgans)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
             AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
+            CopyCyborgModules(other); // WOLFGATE(CyborgModules)
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            WalkingSound = other.WalkingSound; // WOLFGATE(WalkingSound)
             VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
@@ -376,11 +382,15 @@ namespace Content.Shared.Preferences
             Biotype = other.Biotype; // WOLFGATE(Biotype)
             Augments = new(other.Augments); // WOLFGATE(Augments)
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
+            AugmentTraitStyles = new(other.AugmentTraitStyles); // WOLFGATE(Augments)
+            InnateOrgans = new(other.InnateOrgans); // WOLFGATE(InnateOrgans)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
             AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
+            CopyCyborgModules(other); // WOLFGATE(CyborgModules)
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            WalkingSound = other.WalkingSound; // WOLFGATE(WalkingSound)
             VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
@@ -742,7 +752,9 @@ namespace Content.Shared.Preferences
             if (Visor != other.Visor) return false; // WOLFGATE(RaceProtogen)
             if (Biotype != other.Biotype) return false; // WOLFGATE(Biotype)
             if (!AugmentsEqual(other)) return false; // WOLFGATE(Augments)
+            if (!WGOrganPick.Same(InnateOrgans, other.InnateOrgans)) return false; // WOLFGATE(InnateOrgans)
             if (ChatFont != other.ChatFont) return false; // WOLFGATE(ChatFont)
+            if (WalkingSound != other.WalkingSound) return false; // WOLFGATE(WalkingSound)
             if (VoiceColor != other.VoiceColor) return false; // WOLFGATE(ChatFormatting)
             if (TypingIndicator != other.TypingIndicator) return false; // WOLFGATE(TypingBubble)
             if (BloodColor != other.BloodColor) return false; // WOLFGATE(BloodColour)
@@ -964,7 +976,7 @@ namespace Content.Shared.Preferences
             EnsureBodyRigValid(); // WOLFGATE(BodyRig)
             EnsureMarkingGlowValid(); // WOLFGATE(MarkingGlow)
             Density = Content.Shared._WG.CharacterSize.WGBodyDensity.Validate(Density); // WOLFGATE(CharacterSize): keep the density within its limits
-            Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.Validate(Visor, Species, prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(RaceProtogen): a visor stays within its limits, and only a species with one keeps it
+            Visor = Content.Shared._WG.RaceProtogen.Visor.WGVisorCode.Validate(Visor, Species, prototypeManager, collection.Resolve<IComponentFactory>(), Biotype); // WOLFGATE(RaceProtogen): a visor stays within its limits, and only a body with one keeps it
             EnsureCyborgDescriptionValid(); // WOLFGATE(Cyborgs)
             EnsureValidEmoteVoices(prototypeManager); // WOLFGATE(EmoteVoices)
             MessageSound = MessageSoundRules.Sanitize(MessageSound, prototypeManager); // WOLFGATE(EmoteVoices): an unknown message sound becomes the species' own
@@ -973,6 +985,7 @@ namespace Content.Shared.Preferences
             Biotype = WGBiotypeRules.Resolve(Biotype, speciesPrototype); // WOLFGATE(Biotype): Default and unknown values become the species' own
             EnsureAugmentsValid(prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(Augments): augments the species can't take are dropped
             ChatFont = WGChatFontRules.Validate(ChatFont, prototypeManager); // WOLFGATE(ChatFont): an unknown font becomes the default
+            WalkingSound = WGWalkingSoundRules.Validate(WalkingSound, prototypeManager); // WOLFGATE(WalkingSound): an unknown sound becomes the default
             VoiceColor = Content.Shared._WG.ChatFormatting.WGVoiceColor.Validate(VoiceColor); // WOLFGATE(ChatFormatting): colours that can't be read become none
             TypingIndicator = WGTypingBubbleRules.Validate(TypingIndicator, prototypeManager); // WOLFGATE(TypingBubble): an unknown or hidden bubble becomes the species' own
             BloodColor = WGBloodColourRules.Validate(BloodColor); // WOLFGATE(BloodColour)
@@ -1000,7 +1013,8 @@ namespace Content.Shared.Preferences
 
             _traitPreferences.Clear();
             _traitPreferences.UnionWith(GetValidTraits(traits, prototypeManager));
-            EnsureBloodChemistryValid(prototypeManager); // WOLFGATE(BloodChemistry): after the biotype and traits, which can rule a pick out
+            EnsureInnateOrgansValid(prototypeManager, collection.Resolve<IComponentFactory>(), configManager); // WOLFGATE(InnateOrgans): after the augments and traits that fill organ slots, before the loadouts that go by the lungs
+            EnsureBloodChemistryValid(prototypeManager); // WOLFGATE(BloodChemistry): after the biotype and organs, which can rule a pick out
 
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
@@ -1148,7 +1162,9 @@ namespace Content.Shared.Preferences
             hashCode.Add((int) LegStance); // WOLFGATE(LegStyle)
             hashCode.Add((int) Biotype); // WOLFGATE(Biotype)
             hashCode.Add(Augments.Count); // WOLFGATE(Augments)
+            hashCode.Add(InnateOrgans.Count); // WOLFGATE(InnateOrgans)
             hashCode.Add(ChatFont); // WOLFGATE(ChatFont)
+            hashCode.Add(WalkingSound); // WOLFGATE(WalkingSound)
             hashCode.Add(VoiceColor); // WOLFGATE(ChatFormatting)
             hashCode.Add(TypingIndicator); // WOLFGATE(TypingBubble)
             hashCode.Add(BloodColor); // WOLFGATE(BloodColour)

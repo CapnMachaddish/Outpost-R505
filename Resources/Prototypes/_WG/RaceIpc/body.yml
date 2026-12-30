@@ -74,7 +74,25 @@
   components:
   - type: WGLiveScreen
 
-# What an IPC, a Synth and a Protogen can all do.
+# An IPC whose body is flesh loses it (WGBiotypeOrganic), and has it again as a machine.
+- type: wgBiotypeExtra
+  id: WGIpcLiveScreen
+  biotype: Synthetic
+  species: [ IPC ]
+  components:
+  - type: WGLiveScreen
+
+# What a synthetic body of any other species can do too. Add what else it should have here.
+- type: wgBiotypeExtra
+  id: WGMachineBodyOfAnySpecies
+  biotype: Synthetic
+  components:
+  - type: WGMachineReading
+  - type: WGPatchThrough
+  - type: WGServiceRecord
+  - type: WGIpcHabit
+
+# What an IPC, a Synth and a Protogen can all do, with either biotype.
 - type: entity
   id: WGMachineBody
   parent: WGTrinaryBody
@@ -84,3 +102,4 @@
   - type: WGPatchThrough
   - type: WGServiceRecord
   - type: WGIpcHabit
+  - type: WGCoreMover # CoreUpload: a machine by nature moves into an AI core with a body of flesh too

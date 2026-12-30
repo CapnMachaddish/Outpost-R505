@@ -98,7 +98,7 @@
       - id: CigaretteIpecac
       - id: CigaretteBicaridine
       - id: CigaretteDexalin
-      - id: CigarettePax
+      # WOLFGATE(WolfChem): Pax can no longer be obtained in play
       - id: CigaretteBbqSauce
       - id: CigaretteBlackPepper
       - id: CigaretteOmnizine

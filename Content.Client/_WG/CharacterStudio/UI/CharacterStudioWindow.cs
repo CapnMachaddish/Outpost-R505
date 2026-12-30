@@ -8,6 +8,7 @@ using Content.Client._WG.Stylesheets;
 using Content.Client.Lobby;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared.Preferences;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
@@ -49,6 +50,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
 
     private static readonly Direction[] Directions = { Direction.South, Direction.North, Direction.East, Direction.West };
 
+    [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IClientNetManager _net = default!;
@@ -100,6 +102,9 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
 
     /// <summary>Raised with the markings the character should wear.</summary>
     public Action<List<CustomMarking>>? OnWornChanged;
+
+    /// <summary>Raised with the organs picked for the character.</summary>
+    public Action<List<WGOrganPick>>? OnOrgansChanged;
 
     /// <param name="profile">The character being edited, as it is now.</param>
     /// <param name="slot">The character slot what is new here is offered to, or null for every character.</param>
@@ -159,6 +164,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         _bodies.BodyLoaded += OnBodyLoaded;
         _bodies.BodyMissing += OnBodyMissing;
         _cfg.OnValueChanged(CustomMarkingCVars.BodyReach, OnBodyReachChanged);
+        WatchAdultFlags();
         _input.FirstChanceOnKeyEvent += OnKey;
         OnClose += Shutdown;
 
@@ -173,8 +179,14 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
     /// <summary>Whether characters may have custom bodies on this server.</summary>
     private bool BodiesEnabled => _cfg.GetCVar(BodyRigCVars.Enabled);
 
-    /// <summary>Most markings a character can wear.</summary>
+    /// <summary>Most markings a character can wear, the free underwear ones not counted.</summary>
     private int MaxWorn => Math.Min(_cfg.GetCVar(CustomMarkingCVars.MaxWorn), CustomMarkingRules.MaxWornCap);
+
+    /// <summary>Whether another marking can be opened here and worn at a placement.</summary>
+    private bool HasRoom(CustomMarkingPlacement placement)
+    {
+        return CustomMarkingRules.HasRoom(_doc.Markings.Select(marking => marking.Placement), placement, MaxWorn);
+    }
 
     /// <summary>The part picked, or null when something else is.</summary>
     private BodyRigPart? PickedPart =>
@@ -219,6 +231,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         _bodies.BodyLoaded -= OnBodyLoaded;
         _bodies.BodyMissing -= OnBodyMissing;
         _cfg.UnsubValueChanged(CustomMarkingCVars.BodyReach, OnBodyReachChanged);
+        UnwatchAdultFlags();
         _input.FirstChanceOnKeyEvent -= OnKey;
         ShutdownPreview();
         _stack.Dispose();
@@ -257,6 +270,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             }, false);
         }
 
+        _doc.SetOrgans(_character?.InnateOrgans ?? new List<WGOrganPick>(), false);
         if (BodiesEnabled && _character?.BodyRig is { } hash)
             LoadBody(hash, 0, string.Empty, false);
 
@@ -319,6 +333,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         LoadSketch();
         DressBody();
         Changed(false);
+        FollowGarment();
     }
 
     /// <summary>Falls back to the body when what was picked is gone.</summary>
@@ -354,6 +369,7 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
         UpdateStack();
         UpdateDrawing();
         UpdateErrors();
+        FillOrgans();
         ShowPoses();
         if (edited)
             SchedulePreview();
@@ -579,6 +595,9 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
             if (_released || _character == null)
                 return false;
 
+            if (!WGOrganPick.Same(_doc.Organs, _character.InnateOrgans))
+                return true;
+
             // A worn body that isn't here, or can't be, stays on.
             return _character.CustomMarkings.Any(worn => _opened.Contains(worn) && _doc.Markings.All(m => m.Worn != worn))
                    || BodiesEnabled && _character.BodyRig is { } body && body != _unread && _loading is not { Step: false }
@@ -730,6 +749,9 @@ public sealed partial class CharacterStudioWindow : CustomMarkingWindow
                 return true;
             case Keyboard.Key.Num5 when shift:
                 SetMode(StudioMode.Frame);
+                return true;
+            case Keyboard.Key.Num6 when shift:
+                SetMode(StudioMode.Organs);
                 return true;
             case Keyboard.Key.Num1:
                 SetLayer(ArtLayer.Drawing);

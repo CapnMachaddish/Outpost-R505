@@ -1022,23 +1022,6 @@
   - type: Reactive
     reactions:
     - reagents:
-      - Water
-      methods:
-      - Touch
-      - Injection
-      effects:
-      - !type:XenobioReaction
-        base: XenobioExtractReaction
-        effects:
-        - !type:XenobioSmoke
-          smokePrototype: Foam
-          duration: 15
-          spreadAmount: 50
-          solution:
-            reagents:
-            - ReagentId: Pax
-              Quantity: 30
-    - reagents:
       - Plasma
       methods:
       - Touch

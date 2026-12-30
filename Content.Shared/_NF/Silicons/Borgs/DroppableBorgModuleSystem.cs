@@ -53,6 +53,7 @@ public sealed partial class DroppableBorgModuleSystem : EntitySystem
             // this would only fail if the current entity is being terminated, which is impossible for mapinit
             DebugTools.Assert(successful, $"Somehow failed to insert {ToPrettyString(item)} into {ToPrettyString(ent)}");
             _placeholder.SpawnPlaceholder(placeholders, item!.Value, slot.Id, slot.Whitelist);
+            WgLinkCard(ent, item.Value); // WOLFGATE(Cyborgs): the module knows its own ID card
         }
 
         Dirty(ent);

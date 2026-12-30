@@ -6,11 +6,14 @@ using Content.Server.Chat.Systems;
 using Content.Shared._EinsteinEngines.Language.Components;
 using Content.Shared._WG.RaceReptilian;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.Gravity;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -19,7 +22,7 @@ namespace Content.Server._WG.RaceReptilian;
 
 /// <summary>
 /// Tail talk: a loud thump anyone near hears, and a pattern that those who know Draconic and stand on the same floor
-/// read through walls.
+/// read through walls. Other species that know Draconic thump with a foot.
 /// </summary>
 public sealed partial class WGTailTalkSystem : EntitySystem
 {
@@ -31,6 +34,8 @@ public sealed partial class WGTailTalkSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private LanguageSystem _language = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -71,9 +76,10 @@ public sealed partial class WGTailTalkSystem : EntitySystem
         if (!Enum.IsDefined(pattern) || _ready.Refuses(ent))
             return false;
 
-        if (!_tail.HasTail(ent))
+        var foot = ent.Comp.Foot;
+        if (foot ? !HasFoot(ent) : !_tail.HasTail(ent))
         {
-            _ready.Tell(ent, "wg-reptilian-thump-no-tail");
+            _ready.Tell(ent, foot ? "wg-reptilian-thump-no-foot" : "wg-reptilian-thump-no-tail");
             return false;
         }
 
@@ -91,6 +97,8 @@ public sealed partial class WGTailTalkSystem : EntitySystem
 
         ent.Comp.NextThump = _timing.CurTime + ent.Comp.Cooldown;
         _chat.TryEmoteWithChat(ent, ent.Comp.Emote, forceEmote: true);
+        if (foot)
+            _audio.PlayPvs(ent.Comp.FootSound, ent);
 
         _near.Clear();
         _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.Range, _near, LookupFlags.Uncontained);
@@ -106,16 +114,22 @@ public sealed partial class WGTailTalkSystem : EntitySystem
         }
 
         var meaning = Loc.GetString(WGTailTalkComponent.PatternName(pattern));
-        var felt = Loc.GetString("wg-reptilian-thump-felt", ("meaning", meaning));
+        var felt = Loc.GetString(foot ? "wg-reptilian-foot-thump-felt" : "wg-reptilian-thump-felt", ("meaning", meaning));
         foreach (var reader in readers)
         {
             Tell(reader, felt);
         }
 
-        Tell(ent, Loc.GetString("wg-reptilian-thump-sent", ("meaning", meaning)));
+        Tell(ent, Loc.GetString(foot ? "wg-reptilian-foot-thump-sent" : "wg-reptilian-thump-sent", ("meaning", meaning)));
         _adminLog.Add(LogType.Chat, LogImpact.Low,
-            $"{ToPrettyString(ent):user} thumped {pattern} with their tail, read by {readers.Count} bodies");
+            $"{ToPrettyString(ent):user} thumped {pattern} with their {(foot ? "foot" : "tail"):part}, read by {readers.Count} bodies");
         return true;
+    }
+
+    /// <summary>A leg will do: a custom body may have legs without feet.</summary>
+    private bool HasFoot(EntityUid uid)
+    {
+        return _body.BodyHasPartType(uid, BodyPartType.Foot) || _body.BodyHasPartType(uid, BodyPartType.Leg);
     }
 
     /// <summary>The grid whose floor the body touches, or null while it floats or is shut in something.</summary>

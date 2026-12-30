@@ -128,10 +128,13 @@ public sealed class PlaytestFeedbackTest
             Assert.That(transfer.Transfer(cook, kettle, kettleSoln.Value, cup, cupSoln!.Value, FixedPoint2.New(10)),
                 Is.GreaterThan(FixedPoint2.Zero), "A kettle with only spent powder left in it wouldn't pour.");
 
-            // While water is left for it, the powder is still steeping.
+            // While water is left for it, the powder is still steeping, and stays in.
             solutions.TryAddReagent(kettleSoln.Value, "Water", FixedPoint2.New(20));
+            var powder = kettleSoln.Value.Comp.Solution.GetTotalPrototypeQuantity("TeaPowder");
             Assert.That(transfer.Transfer(cook, kettle, kettleSoln.Value, cup, cupSoln.Value, FixedPoint2.New(10)),
-                Is.EqualTo(FixedPoint2.Zero), "A kettle poured while its powder was still steeping.");
+                Is.EqualTo(FixedPoint2.New(10)), "A kettle wouldn't pour while its powder was still steeping.");
+            Assert.That(kettleSoln.Value.Comp.Solution.GetTotalPrototypeQuantity("TeaPowder"), Is.EqualTo(powder),
+                "Powder still steeping was poured out.");
         });
 
         await pair.CleanReturnAsync();

@@ -3,11 +3,13 @@ using System.IO;
 using System.Linq;
 using Content.Server._WG.LazySolutions;
 using Content.Server._WG.WolfChem.Narcotics;
+using Content.Server.Body.Systems;
 using Content.Server.Cargo.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
 using Content.Shared.Tag;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization.Systems;
@@ -21,7 +23,7 @@ namespace Content.IntegrationTests.Tests._WG.LazySolutions;
 [TestOf(typeof(WGLazySolutionsCVars))]
 public sealed class LazySolutionsTest
 {
-    private static readonly string[] Waiting = { "SheetSteel1", "FoodApple", "FoodBreadPlain", "OrganHumanHeart", "CableApcStack1" };
+    private static readonly string[] Waiting = { "SheetSteel1", "FoodApple", "FoodBreadPlain", "OrganHumanHeart", "CableApcStack1", "PowerCellSmall", "Cigarette" };
 
     [Test]
     public async Task SolutionsWaitUntilAskedFor()
@@ -85,6 +87,142 @@ public sealed class LazySolutionsTest
             solutions.TryGetSolution(overfull, "food", out _);
             Assert.That(pricing.GetPrice(overfull), Is.EqualTo(unmade).Within(0.5), "an untouched pizza is worth more than one looked into");
             entMan.DeleteEntity(overfull);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Water tiles hold their endless pool as data until somebody draws from it, and then give as much as they always did.</summary>
+    [TestCase("FloorWaterEntity")]
+    [TestCase("MonoFloorWaterEntity")]
+    [TestCase("CEWaterCrocus")]
+    [TestCase("WGBloodRiver")]
+    public async Task WaterWaitsUntilSomebodyDrawsFromIt(string id)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var solutions = server.System<SharedSolutionContainerSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Enabled, true);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Pools, false);
+            var made = entMan.SpawnAttachedTo(id, map.GridCoords);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Pools, true);
+            var lazy = entMan.SpawnAttachedTo(id, map.GridCoords);
+            Assert.That(Made(entMan, made), Is.EqualTo(1), $"{id} has no pool with the switch off");
+            Assert.That(Made(entMan, lazy), Is.Zero, $"{id} made its pool though nobody drew from it");
+            Assert.That(solutions.WGDrainWaits(made), Is.False);
+            Assert.That(solutions.WGDrainWaits(lazy), Is.True, "the server wouldn't show the popup of the first pour");
+
+            var expected = Draw(made);
+            Assert.That(expected, Is.Not.Empty, "precondition: the bucket was filled");
+            Assert.That(Draw(lazy), Is.EqualTo(expected), $"{id} filled the bucket with something else");
+            Assert.That(Made(entMan, lazy), Is.EqualTo(1));
+            Assert.That(solutions.WGDrainWaits(lazy), Is.False, "a second pour would show its popup twice");
+            Assert.That(Draw(lazy), Is.EqualTo(expected), $"{id} ran dry");
+            entMan.DeleteEntity(made);
+            entMan.DeleteEntity(lazy);
+        });
+
+        await pair.CleanReturnAsync();
+        return;
+
+        string[] Draw(EntityUid water)
+        {
+            var bucket = entMan.SpawnAttachedTo("Bucket", map.GridCoords);
+            var pour = new AfterInteractEvent(bucket, bucket, water, map.GridCoords, true);
+            entMan.EventBus.RaiseLocalEvent(bucket, pour);
+            Assert.That(pour.Handled, Is.True, $"{id} can't be drawn from");
+            Assert.That(solutions.TryGetSolution(bucket, "bucket", out _, out var held), Is.True);
+            var reagents = Reagents(held!);
+            entMan.DeleteEntity(bucket);
+            return reagents;
+        }
+    }
+
+    /// <summary>A body has nothing to gather lost blood in until it bleeds, and then loses and spills as much as before.</summary>
+    [Test]
+    public async Task LostBloodGathersOnceABodyBleeds()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var solutions = server.System<SharedSolutionContainerSystem>();
+        var containers = server.System<SharedContainerSystem>();
+        var blood = server.System<BloodstreamSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            const string lost = "bloodstreamTemporary";
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Enabled, true);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Pools, false);
+            var made = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Pools, true);
+            var lazy = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(containers.TryGetContainer(made, $"solution@{lost}", out _), Is.True);
+            Assert.That(containers.TryGetContainer(lazy, $"solution@{lost}", out _), Is.False, "the body made it before it bled");
+            Assert.That(containers.TryGetContainer(lazy, "solution@bloodstream", out _), Is.True, "the body's own blood has to be there at once");
+
+            // A little that stays with the body, then enough for a puddle.
+            foreach (var amount in new[] { 0.5f, 20f })
+            {
+                Assert.That(blood.TryModifyBloodLevel(made, -amount), Is.True);
+                Assert.That(blood.TryModifyBloodLevel(lazy, -amount), Is.True);
+                Assert.That(solutions.TryGetSolution(made, lost, out _, out var expected), Is.True);
+                Assert.That(solutions.TryGetSolution(lazy, lost, out _, out var actual), Is.True, "the lost blood went nowhere");
+                Assert.That(actual!.Volume, Is.EqualTo(expected!.Volume));
+                Assert.That(actual.MaxVolume, Is.EqualTo(expected.MaxVolume), "it has another size");
+                Assert.That(blood.GetBloodLevelPercentage(lazy), Is.EqualTo(blood.GetBloodLevelPercentage(made)).Within(0.0001f));
+            }
+
+            entMan.DeleteEntity(made);
+            entMan.DeleteEntity(lazy);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>With every switch off everything has its solutions at once; with only the first on, cells, smokes and water still do.</summary>
+    [Test]
+    public async Task SwitchedOffNothingWaits()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var solutions = server.System<SharedSolutionContainerSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Enabled, false);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Items, false);
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Pools, false);
+            foreach (var id in Waiting)
+            {
+                var item = entMan.SpawnAttachedTo(id, map.GridCoords);
+                var comp = entMan.GetComponent<SolutionContainerManagerComponent>(item);
+                var made = Made(entMan, item);
+                Assert.That(made, Is.GreaterThan(0), $"{id} has no solution");
+                Assert.That(comp.Solutions, Is.Null.Or.Empty, $"{id} still lists solutions to make");
+                Assert.That(solutions.EnumerateSolutions(item).Count(), Is.EqualTo(made), $"{id} doesn't give the solutions it holds");
+                Assert.That(Made(entMan, item), Is.EqualTo(made), $"asking {id} for its solutions made more");
+                entMan.DeleteEntity(item);
+            }
+
+            // The second switch is for power cells and smokes alone, the third for water and lost blood.
+            server.CfgMan.SetCVar(WGLazySolutionsCVars.Enabled, true);
+            foreach (var (id, waits) in new[] { ("FoodApple", true), ("PowerCellSmall", false), ("Cigarette", false), ("FloorWaterEntity", false) })
+            {
+                var item = entMan.SpawnAttachedTo(id, map.GridCoords);
+                var name = id == "PowerCellSmall" ? "battery" : id == "Cigarette" ? "smokable" : id == "FloorWaterEntity" ? "pool" : "food";
+                var left = entMan.GetComponent<SolutionContainerManagerComponent>(item).Solutions?.ContainsKey(name) == true;
+                Assert.That(left, Is.EqualTo(waits), $"{id}'s {name}");
+                entMan.DeleteEntity(item);
+            }
         });
 
         await pair.CleanReturnAsync();

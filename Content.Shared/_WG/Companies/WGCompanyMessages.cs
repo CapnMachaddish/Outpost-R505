@@ -10,7 +10,7 @@ public enum WGCompanyAction : byte
     Refresh, Create, Invite, AcceptInvite, DeclineInvite, Apply, CancelApplication, AcceptApplication, RejectApplication,
     Leave, Kick, SetMemberRank, UpsertRank, RemoveRank, MoveRank, EditDetails, Rename, SetCut, Transfer, Disband,
     Deposit, Withdraw, JoinAsRank, SetLogo, RequestLogo, SetRankIcon, RequestRankIcon, BuyLicence, SellLicence, Launch, SetLaunchFee, Pay,
-    SetRankLoadout, SetOpenRank, JoinOpen, SetPrivate, RequestProfile, SetLicenceName,
+    SetRankLoadout, SetOpenRank, JoinOpen, SetPrivate, RequestProfile, SetLicenceName, AcknowledgeNotice,
 }
 
 /// <summary>A request from the Company window.</summary>
@@ -19,7 +19,7 @@ public sealed class WGCompanyRequest(WGCompanyAction action) : EntityEventArgs
 {
     public WGCompanyAction Action = action;
     public int CompanyId;
-    /// <summary>A member or applicant, by character profile id.</summary>
+    /// <summary>A member or applicant, by character profile id. AcknowledgeNotice: the notice.</summary>
     public int? Target;
     /// <summary>An online player to invite.</summary>
     public NetUserId? TargetUser;
@@ -91,6 +91,10 @@ public sealed record WGCompanyLicenceOffer(string Vessel, string Name, long Pric
 public sealed record WGCompanyLedgerEntry(DateTime Time, WGCompanyLedgerKind Kind, long Amount, long BalanceAfter,
     string Actor, string Note);
 
+/// <summary>A staff warning, or why staff locked the company.</summary>
+[Serializable, NetSerializable]
+public sealed record WGCompanyNotice(int Id, WGCompanyNoticeKind Kind, DateTime Time, string Text);
+
 /// <summary>The acting character's own company, with what their rank may see.</summary>
 [Serializable, NetSerializable]
 public sealed class WGCompanyDetail
@@ -126,6 +130,8 @@ public sealed class WGCompanyDetail
     /// <summary>Members counted by player, which fleet licences go by.</summary>
     public int Players;
     public WGCompanyApplicant[] Applications = Array.Empty<WGCompanyApplicant>();
+    /// <summary>Unacknowledged staff warnings, and why the company is locked.</summary>
+    public WGCompanyNotice[] Notices = Array.Empty<WGCompanyNotice>();
     public int YourProfile;
     public int? YourRank;
     public WGCompanyPermissions YourPermissions;

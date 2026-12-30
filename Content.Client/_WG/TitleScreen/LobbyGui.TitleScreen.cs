@@ -35,12 +35,16 @@ public sealed partial class LobbyGui
         TitleWordmark.Title = title;
     }
 
-    /// <summary>Keeps the menu's copy of the countdown and the test merge box's width in step with the character column.</summary>
+    /// <summary>
+    /// Keeps the menu's copy of the countdown and the test merge box's width in step with the character column, and the
+    /// text fields in step with the skin.
+    /// </summary>
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
         SyncCountdown();
         SyncTestMergeWidth();
+        SyncFields();
     }
 
     /// <summary>Lines the test merge box up with the menu's left edge and runs it on to the right, short of the character.</summary>
@@ -64,6 +68,6 @@ public sealed partial class LobbyGui
         var text = StartTime.Text ?? string.Empty;
         if (MenuStartTime.Text != text)
             MenuStartTime.Text = text;
-        MenuStartTime.Visible = !CharacterHero.Visible && text.Length > 0;
+        MenuStartTime.Visible = _countdownShown && !CharacterHero.Visible && text.Length > 0;
     }
 }

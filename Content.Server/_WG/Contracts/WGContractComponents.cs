@@ -114,7 +114,7 @@ public sealed partial class WGContractChitComponent : Component
 
     /// <summary>The most it takes off, in thalers.</summary>
     [DataField]
-    public int MaxOff = 5000;
+    public int MaxOff = 7500;
 
     /// <summary>The services it covers; empty for those its contractor runs at its station.</summary>
     [DataField]

@@ -84,7 +84,7 @@ public sealed class WGMeleeOverlay : Overlay
         var fighters = _entities.EntityQueryEnumerator<WGMeleeCombatantComponent, TransformComponent>();
         while (fighters.MoveNext(out var uid, out var combatant, out var xform))
         {
-            if (!combatant.Guarding && combatant.WindupWeapon == null || xform.MapID != map)
+            if (!combatant.Guarding && combatant.WindupWeapon == null || xform.MapID != map || _entities.System<GhostHide.WGGhostHideSystem>().Hides(uid))
                 continue;
 
             var (position, rotation) = _transform.GetWorldPositionRotation(xform);

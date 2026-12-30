@@ -78,6 +78,10 @@ binds:
 - function: WGShuttleFaceCursor
   type: State
   key: Shift
+# WOLFGATE(AiCockpit): an AI holds this at the helm to steer its view and not the ship
+- function: WGAiFreeEye
+  type: State
+  key: H
 # WOLFGATE(ShipShields) START: shield and vent hotkeys while piloting
 # They only exist at the helm, so F and V on foot are unchanged.
 - function: WGToggleShipShields
@@ -185,6 +189,17 @@ binds:
 - function: WGOpenQuickSignals
   type: State
   key: Equal
+# WOLFGATE END
+# WOLFGATE(ShipBody) START: the wheel of gestures, yes and no, for whoever is a ship
+- function: WGShipBodyWheel
+  type: State
+  key: Insert
+- function: WGShipBodyNod
+  type: State
+  key: PageUp
+- function: WGShipBodyShake
+  type: State
+  key: PageDown
 # WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State

@@ -1,6 +1,7 @@
 #nullable enable
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.Planets;
+using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.Cyborgs;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -104,6 +105,40 @@ public sealed class WGAiEyeTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A right-click on the core lists the core, and not the AI's own eye, which has the same name and stands over it.</summary>
+    [Test]
+    public async Task OwnEyeIsNoMenuEntryTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        EntityUid core = default;
+        EntityUid brain = default;
+        await server.WaitPost(() =>
+        {
+            (core, brain) = SpawnAi(entMan, map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, brain);
+        });
+        await pair.RunSeconds(2);
+
+        EntityUid eye = default;
+        await server.WaitPost(() => eye = entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value);
+        var listed = await WGAiTestHelpers.RightClickMiddle(pair);
+        var clientCore = pair.ToClientUid(core);
+        var clientEye = pair.ToClientUid(eye);
+        await pair.Client.WaitAssertion(() =>
+        {
+            Assert.That(pair.Client.EntMan.HasComponent<WGAiEyeComponent>(clientEye), Is.True, "The client can't tell that it is an eye.");
+            Assert.That(listed, Does.Contain(clientCore), "An AI can't right-click its own core.");
+            Assert.That(listed, Does.Not.Contain(clientEye), "The AI's own eye is in its menu.");
+        });
+
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// A client that dropped the eye during a feed only predicts it again if the relay naming it is sent with it. The
     /// server used to send the eye alone.
@@ -193,6 +228,54 @@ public sealed class WGAiEyeTest
             Assert.That(avatar.LayerData[0].State, Is.EqualTo("alive"));
             Assert.That(holograms.SetFigure(brain, "MobHuman"), Is.False, "An AI took a figure that isn't on offer.");
             Assert.That(avatar.LayerData[0].State, Is.EqualTo("alive"));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The AI of a ship that was saved and loaded again gets a new eye, also when it was on a holopad. Its old one isn't saved, and
+    /// loading a reference to it logs an error, which fails the test.
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SavedShipGetsNewEyeTest(bool hologram)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var stationAi = entMan.System<SharedStationAiSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid ship = default;
+        await server.WaitAssertion(() =>
+        {
+            var (core, _) = SpawnAi(entMan, map.GridCoords);
+            stationAi.SwitchRemoteEntityMode((core, entMan.GetComponent<StationAiCoreComponent>(core)), !hologram);
+            var shipyard = entMan.System<ShipyardSystem>();
+            Assert.That(shipyard.TrySaveShip(map.Grid.Owner, out var copy), Is.True);
+            Assert.That(shipyard.TryAddSavedShip(copy!, out var loaded), Is.True);
+            ship = loaded!.Value;
+        });
+        await pair.RunSeconds(3);
+        await server.WaitAssertion(() =>
+        {
+            var found = false;
+            var cores = entMan.AllEntityQueryEnumerator<StationAiCoreComponent, TransformComponent>();
+            while (cores.MoveNext(out var uid, out var comp, out var xform))
+            {
+                if (xform.GridUid != ship)
+                    continue;
+
+                found = true;
+                Assert.That(comp.Remote, Is.True, "The AI of a used ship is stuck on a holopad.");
+                Assert.That(comp.RemoteEntity != null && entMan.EntityExists(comp.RemoteEntity), Is.True, "The AI of a used ship has no eye.");
+                Assert.That(stationAi.TryGetHeld((uid, comp), out var brain), Is.True);
+                Assert.That(entMan.GetComponent<EyeComponent>(brain).Target, Is.EqualTo(comp.RemoteEntity));
+            }
+
+            Assert.That(found, Is.True, "The saved ship lost its core.");
+            entMan.DeleteEntity(ship);
         });
 
         await pair.CleanReturnAsync();

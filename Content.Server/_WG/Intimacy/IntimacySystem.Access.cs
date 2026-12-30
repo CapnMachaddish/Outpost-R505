@@ -2,6 +2,7 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Intimacy;
 
 namespace Content.Server._WG.Intimacy;
@@ -14,6 +15,8 @@ public sealed partial class IntimacySystem
             return true;
         if (site == ContactSite.Mouth)
             return !_food.IsMouthBlocked(body);
+        if (site is ContactSite.Feet or ContactSite.Paws)
+            return Barefoot(body) && site == ContactSite.Paws == HasPaws(body);
         if (site >= ContactSite.Ears)
             return HasFeature(body, site);
         if (site != ContactSite.Chest && _gear.Locked(body))
@@ -43,7 +46,8 @@ public sealed partial class IntimacySystem
             && (!action.SpeciesAction || SpeciesEnabled)
             && Fits(source, target, action.Stance) && PoseMatches(source, target, action.Pose)
             && _gear.GearMatches(source, target, action.Gear) && Accessible(source, action.Source)
-            && Accessible(target, action.Target);
+            && Accessible(target, action.Target) && OrgansMatch(source, target, action)
+            && (!action.Webbed || HasComp<WGWebbedComponent>(target));
     }
 
     /// <summary>Check incoming categories on both discovery and execution.</summary>
@@ -56,13 +60,34 @@ public sealed partial class IntimacySystem
     }
 
     private bool CanClimax(Session s, Participant who) => who.Pleasure.Value == 100
-        && !Recovering(who.Body) && MayClimax(s, who);
+        && !Recovering(who.Body) && MayClimax(s, who) && !Denied(s, who);
+
+    /// <summary>How far an action takes someone's pleasure, by what is done to them in it.</summary>
+    private static int PleasureLimit(Session s, Participant who, IntimacyActionPrototype action, Participant lead) =>
+        s.Solo ? action.SoloPleasureLimit : action.PleasureLimit(who == lead);
+
+    /// <summary>Whether what is going on can finish someone, from the action or from what a tail does beside it.</summary>
+    private static bool Finishes(Session s, Participant who) =>
+        s.Action is { } action && s.Initiator is { } lead && PleasureLimit(s, who, action, lead) == 100
+        || s.Side is { } side && s.SideLead is { } beside && PleasureLimit(s, who, side, beside) == 100;
 
     /// <summary>Destinations can be chosen before pleasure is full.</summary>
     private bool MayClimax(Session s, Participant who)
     {
-        return _cfg.GetCVar(WolfgateCVars.ClimaxEnabled) && s.Action is { Intimate: true } && !s.Paused
-            && Accessible(who.Body, ContactSite.Groin);
+        return _cfg.GetCVar(WolfgateCVars.IntimacyClimaxEnabled) && Finishes(s, who) && !s.Paused
+            && (Accessible(who.Body, ContactSite.Groin) || UsesOvipositor(s, who));
+    }
+
+    /// <summary>Whether the running action is done with this player's ovipositor, which can be in a tail outside their clothes.</summary>
+    private static bool UsesOvipositor(Session s, Participant who) =>
+        (who == s.Initiator ? s.Action?.Organ : s.Action?.TargetOrgan) == InteractionOrgan.Ovipositor;
+
+    /// <summary>Whether a climax can lay a clutch in the partner. An action that lays one by itself needs no climax for it.</summary>
+    private bool CanFinishEggs(Session s, Participant who)
+    {
+        return !s.Solo && s.Action is { Eggs: false, Group: IntimacyGroup.Internal } && UsesOvipositor(s, who)
+            && !s.Other(who).Blocks(IntimacyGroup.Internal) && MayClimax(s, who)
+            && _reproduction.CanImplant(who.Body, s.Other(who).Body);
     }
 
     private bool Ejaculates(EntityUid body) =>
@@ -92,7 +117,7 @@ public sealed partial class IntimacySystem
 
     private bool CanDeposit(Session s, Participant who)
     {
-        return Ejaculates(who.Body) && _fluids.CanDeposit(who.Body, s.Other(who).Body);
+        return Accessible(who.Body, ContactSite.Groin) && Ejaculates(who.Body) && _fluids.CanDeposit(who.Body, s.Other(who).Body);
     }
 
     private bool StillAvailable(Session s)

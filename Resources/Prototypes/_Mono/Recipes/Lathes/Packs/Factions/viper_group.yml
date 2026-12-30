@@ -16,6 +16,8 @@
   # WOLFGATE(BoardingAction): Viper Group researches the hacking harpoon
   - WGHackHarpoonGunFlatpack
   - WGHackDart
+  # WOLFGATE(BoardingTube): and the boarding tube
+  - WGBoardingTubeFlatpack
 
 - type: latheRecipePack
   id: MonoViperGroupStatic

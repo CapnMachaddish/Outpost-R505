@@ -181,6 +181,23 @@ public sealed partial class IntimacySystem
             _stamina.TakeStaminaDamage(uid, cost, stamina, visual: false, damageLimit: stamina.CritThreshold - 1);
     }
 
+    private static readonly TimeSpan SingleGrace = TimeSpan.FromSeconds(10);
+
+    /// <summary>Whether the running action ends with its next beat. One someone is about to climax from doesn't.</summary>
+    private bool IsSingle(Session s) => s.Once && s.Phase == IntimacyPhase.Active && !s.Paused
+        && !CanClimax(s, s.First) && (s.Solo || !CanClimax(s, s.Second));
+
+    /// <summary>Ends an action that isn't repeated.</summary>
+    private bool FinishSingle(Session s, TimeSpan now)
+    {
+        if (!IsSingle(s))
+            return false;
+
+        s.FadeAfter = now + SingleGrace;
+        SetPhase(s, IntimacyPhase.Idle, s.Initiator, keepStance: true);
+        return true;
+    }
+
     /// <summary>Check both costs before spending anything. Solo actions apply one gain and one cost.</summary>
     private bool Perform(Session s, IntimacyActionPrototype action, TimeSpan now)
     {
@@ -200,9 +217,17 @@ public sealed partial class IntimacySystem
         Spend(other.Body, second);
         if (!s.Solo)
             Choke(action.Reverse ? lead.Body : other.Body, action.AirlossAt(s.Intensity));
-        Gain(lead, other, action.GainAt(s.Intensity, !s.Solo), action.Intimate);
+        Gain(lead, other, action.GainAt(s.Intensity, !s.Solo), PleasureLimit(s, lead, action, lead));
         if (!s.Solo)
-            Gain(other, lead, action.GainAt(s.Intensity), action.Intimate);
+            Gain(other, lead, action.GainAt(s.Intensity), PleasureLimit(s, other, action, lead));
+        GiveDose(s, action);
+        DrinkBlood(s, action);
+        Nurse(s, action);
+        LayEggs(s, action);
+        LeaveScent(s, action);
+        PerformSide(s);
+        if (BringOutEggs(s, action))
+            return false;
 
         if (Continuity)
         {
@@ -218,9 +243,10 @@ public sealed partial class IntimacySystem
 
         if (now >= s.NextCue)
         {
-            Cue(s, lead.Body, other.Body, InteractionEffect.Beat);
+            // One done once is heard as it starts.
+            Cue(s, lead.Body, other.Body, InteractionEffect.Beat, quiet: IsSingle(s));
             // Space out sustained sounds so a single gesture does not become a constant loop.
-            var sparse = action.Sound is InteractionSound.Default or InteractionSound.Rub or InteractionSound.Brush
+            var sparse = action.Sound is InteractionSound.Default or InteractionSound.Rub or InteractionSound.Skin or InteractionSound.Brush
                 or InteractionSound.Wings or InteractionSound.Link or InteractionSound.Chime;
             s.NextCue = now + s.Period * (sparse ? 3 : 1);
         }

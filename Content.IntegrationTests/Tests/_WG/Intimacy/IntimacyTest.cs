@@ -85,9 +85,9 @@ public sealed class IntimacyTest
 
                 var donor = SetMirror(em, a, penis: new GenitalOrganState { Shape = PenisHuman }, testicles: new GenitalOrganState());
                 SetMirror(em, b, vagina: new GenitalOrganState { Shape = VaginaHuman }, womb: true);
-                cfg.SetCVar(WolfgateCVars.ReproductionEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, true);
                 Assert.That(reproduction.CanConceive(a, b), Is.False);
-                cfg.SetCVar(WolfgateCVars.ClimaxEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, true);
                 Assert.That(reproduction.CanConceive(a, b), Is.False);
                 GrantConsent(em, b, "WGIntimacy", "WGReproduction");
                 var recipient = SetMirror(em, b, vagina: new GenitalOrganState { Shape = VaginaHuman }, womb: true);
@@ -109,7 +109,7 @@ public sealed class IntimacyTest
                 Assert.That(reproduction.CanConceive(a, b), Is.False);
                 recipient.Lost = GenitalSlotFlags.None;
 
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false);
                 Assert.That(anatomy.AnatomyEnabled, Is.False);
                 Assert.That(anatomy.CanReceiveAnatomy(null, b), Is.False);
                 Assert.That(consent.CanExamine(a, b), Is.False);
@@ -117,15 +117,15 @@ public sealed class IntimacyTest
                 Assert.That(reproduction.CanConceive(a, b), Is.False);
                 Assert.That(recipient.Womb, Is.False);
                 cfg.SetCVar(WolfgateCVars.AnatomyEnabled, false);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
                 Assert.That(anatomy.AnatomyEnabled, Is.False);
             }
             finally
             {
-                cfg.SetCVar(WolfgateCVars.ReproductionEnabled, false);
-                cfg.SetCVar(WolfgateCVars.ClimaxEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, false);
                 cfg.SetCVar(WolfgateCVars.IntimacyEnabled, false);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
                 cfg.SetCVar(WolfgateCVars.AnatomyEnabled, true);
                 em.DeleteEntity(a);
                 em.DeleteEntity(b);
@@ -181,13 +181,13 @@ public sealed class IntimacyTest
                 {
                     var climb = em.System<ClimbSystem>();
                     var table = em.GetComponent<ClimbableComponent>(furniture);
-                    Assert.That(climb.CanVault(table, player.Body, furniture, out _), Is.False);
-                    Assert.That(climb.TryClimb(player.Body, player.Body, furniture, out _), Is.False);
+                    Assert.That(climb.CanVault(table, player.Body, furniture, out _), Is.True,
+                        "Normal climbing keeps its longer reach.");
                     em.System<IntimacySystem>().Handle(player.Session, new IntimacyRequest(idle,
                         IntimacyCommand.Position, position: PositionChange.Table));
                 });
                 await pair.RunTicksSync(20); // Let the half-second posture cooldown expire before trying again.
-                Assert.That(panel.Revision, Is.EqualTo(idle), "The panel must reject the same out-of-range table.");
+                Assert.That(panel.Revision, Is.EqualTo(idle), "The panel must reject a table more than a tile away.");
                 await server.WaitAssertion(() =>
                 {
                     var obstacle = em.GetComponent<TransformComponent>(furniture).Coordinates;
@@ -471,7 +471,7 @@ public sealed class IntimacyTest
             await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, true);
-                server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, true);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyFluids, true);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyPhysiology, true);
             });
@@ -568,7 +568,7 @@ public sealed class IntimacyTest
             {
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyPhysiology, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyFluids, false);
-                server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, false);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false);
             });
         }
@@ -632,7 +632,7 @@ public sealed class IntimacyTest
                 Is.EqualTo(100), "Disabled climax must ignore a direct request."));
             await server.WaitPost(() =>
             {
-                server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, true);
                 server.EntMan.System<IntimacySystem>().Pleasure(player.Body)!.Adjust(10000);
             });
             await pair.Client.WaitPost(() => pair.Client.EntMan.EntityNetManager!.SendSystemNetworkMessage(
@@ -678,16 +678,16 @@ public sealed class IntimacyTest
                 pair.Client.CfgMan.SetCVar(InteractionPreferences.BlockedGroups, 0);
                 pair.Client.CfgMan.SetCVar(InteractionPreferences.Favorites, string.Empty);
             });
-            await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, false));
+            await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false));
             await GenitalConsentTestHelpers.WaitFor(pair, () => !panel.IsOpen, "master switch to close panel");
         }
         finally
         {
             await server.WaitPost(() =>
             {
-                server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, false);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false);
-                server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             });
         }
         await pair.CleanReturnAsync();

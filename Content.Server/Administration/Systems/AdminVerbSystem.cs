@@ -221,14 +221,7 @@ namespace Content.Server.Administration.Systems
                         Impact = LogImpact.High,
                     });
 
-                    // PlayerPanel
-                    args.Verbs.Add(new Verb
-                    {
-                        Text = Loc.GetString("admin-player-actions-player-panel"),
-                        Category = VerbCategory.Admin,
-                        Act = () => _console.ExecuteCommand(player, $"playerpanel \"{targetActor.PlayerSession.UserId}\""),
-                        Impact = LogImpact.Low
-                    });
+                    // WOLFGATE(PlayerPanel): the client's AdminVerbSystem offers the panel, on empty bodies as well
                 }
 
                 if (_mindSystem.TryGetMind(args.Target, out _, out var mind) && mind.UserId != null)

@@ -314,7 +314,7 @@
       prototypes:
         - ReagentSlime
         - ReagentSlimeBeer
-        - ReagentSlimePax
+        # WOLFGATE(WolfChem): Pax can no longer be obtained in play
         - ReagentSlimeNocturine
         - ReagentSlimeTHC
         - ReagentSlimeBicaridine

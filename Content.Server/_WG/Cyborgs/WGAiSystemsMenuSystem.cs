@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.Server.Construction.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Server._WG.ShipAi;
 using Content.Shared._WG.Cyborgs;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
+using Content.Shared.Popups;
 using Content.Shared.Power.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.UserInterface;
@@ -25,8 +27,11 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WGAiAlarmSystem _alarms = default!;
+    [Dependency] private WGAiShipNameSystem _shipNames = default!;
 
     public override void Initialize()
     {
@@ -40,6 +45,7 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
             subs.Event<WGAiViewAlarmMessage>(OnViewAlarm);
             subs.Event<WGAiMuteAlarmsMessage>(OnMute);
             subs.Event<WGAiRefreshSystemsMessage>(OnRefresh);
+            subs.Event<WGAiRenameShipMessage>(OnRenameShip);
         });
     }
 
@@ -62,7 +68,18 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
     private void OnViewLatest(Entity<StationAiHeldComponent> ent, ref WGAiViewAlarmActionEvent args)
     {
         args.Handled = true;
-        _alarms.ViewLatest(ent);
+        if (!_alarms.ViewLatest(ent))
+            TellWhyNoView(ent);
+    }
+
+    private void OnRenameShip(Entity<StationAiHeldComponent> ent, ref WGAiRenameShipMessage args)
+    {
+        if (args.Actor != ent.Owner)
+            return;
+
+        var renamed = _shipNames.TryRename(ent, args.Name, out var answer);
+        _popup.PopupCursor(answer, ent, renamed ? PopupType.Medium : PopupType.MediumCaution);
+        UpdateAlarms(ent);
     }
 
     private void OnRefresh(Entity<StationAiHeldComponent> ent, ref WGAiRefreshSystemsMessage args)
@@ -82,8 +99,13 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
 
     private void OnViewAlarm(Entity<StationAiHeldComponent> ent, ref WGAiViewAlarmMessage args)
     {
-        if (args.Actor == ent.Owner)
-            _alarms.View(ent, args.Id);
+        if (args.Actor == ent.Owner && !_alarms.View(ent, args.Id))
+            TellWhyNoView(ent);
+    }
+
+    private void TellWhyNoView(EntityUid ai)
+    {
+        _popup.PopupCursor(Loc.GetString(_alarms.WhyNoView(ai)), ai, PopupType.MediumCaution);
     }
 
     private void OnOpenConsole(Entity<StationAiHeldComponent> ent, ref WGAiOpenConsoleMessage args)
@@ -111,19 +133,22 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
         if (Transform(ai).GridUid is not { } ship)
             return found;
 
-        var query = EntityQueryEnumerator<ComputerComponent, StationAiWhitelistComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out _, out var xform))
+        _stationAi.WGAskMany(() =>
         {
-            if (xform.GridUid == ship && CanClick(ai, uid, out _))
-                found.Add(uid);
-        }
+            var query = EntityQueryEnumerator<ComputerComponent, StationAiWhitelistComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out _, out var xform))
+            {
+                if (xform.GridUid == ship && CanClick(ai, uid, out _))
+                    found.Add(uid);
+            }
+        });
 
         return found.OrderBy(uid => Name(uid), StringComparer.CurrentCultureIgnoreCase).ThenBy(uid => uid).ToList();
     }
 
     /// <summary>
-    /// Whether an AI could click a console now: a window to open, power if the window needs it, a whole AI wire and a
-    /// camera that shows it. The camera comes last, as it costs the most.
+    /// Whether an AI could click a console now: a window to open, power if the window needs it, a whole AI wire, and for one
+    /// that doesn't report to it (<c>SharedWGAiSightSystem</c>) a camera that shows it. The camera comes last, as it costs the most.
     /// </summary>
     private bool CanClick(EntityUid ai, EntityUid console, out Enum key)
     {
@@ -173,6 +198,7 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
     private void SetState(EntityUid ai, WGAiSystemsState state)
     {
         _alarms.Fill(ai, state);
+        state.ShipName = _shipNames.TryGetOwnShip(ai, out var ship) ? ship.Comp.ShuttleName : null;
         _ui.SetUiState(ai, WGAiSystemsUiKey.Key, state);
     }
 }

@@ -300,6 +300,41 @@ def overlay_textures():
     save(im, STYLE, "title_rule.png")
 
 
+def casing_textures():
+    """The ghost menu's casing and the clamps that hold its Now Watching bar on. The retro casing is a double rim with
+    one chipped corner and pale plastic clamps; the futurist one is a plain glass sheet, and its clamps are clear."""
+    if not P["rounded"]:
+        save(shape(48, 48, P["glass"], P["edge"], tl=7, br=7), STYLE, "casing.png")
+        save(Image.new("RGBA", (10, 16), CLEAR), STYLE, "casing_clamp.png")
+        return
+
+    # Rim, groove, rim, then the panel
+    im = shape(48, 48, P["header"], P["edge"], tl=9, tr=9, br=9, bl=9)
+    im.alpha_composite(shape(40, 40, P["glass"], P["edge"], tl=6, tr=6, br=6, bl=6), (4, 4))
+    px = im.load()
+    worn, cut = (141, 134, 114, 255), (107, 101, 83, 255)
+    for y in range(48):
+        for x in range(48):
+            depth = (47 - x) + (47 - y) - 13
+            if px[x, y][3] == 0:
+                continue
+            if depth < -3:
+                px[x, y] = CLEAR
+            elif depth < 0:
+                px[x, y] = worn
+            elif depth == 0:
+                px[x, y] = cut
+    save(im, STYLE, "casing.png")
+
+    im = shape(10, 16, (185, 177, 154, 255), (107, 101, 83, 255), tl=2, tr=2, br=2, bl=2, top=(206, 199, 178, 255))
+    px = im.load()
+    for y in (3, 11):
+        for x in (4, 5):
+            px[x, y] = (75, 71, 57, 255)
+            px[x, y + 1] = (107, 101, 83, 255)
+    save(im, STYLE, "casing_clamp.png")
+
+
 def hud_textures():
     accent = P["accent"]
     slot = shape(32, 32, P["slot_bg"], P["edge"], tl=5, br=5, inner=P["glass_inner"])
@@ -498,6 +533,7 @@ def main():
         style_textures()
         sex_icons()
         overlay_textures()
+        casing_textures()
         recolour_slots(hud_textures())
         recolour_storage()
         attributions()

@@ -8,7 +8,7 @@
 
   They are capable of playing digital music innately and suffer less damage from lacking air. They speak Canilunzt and the Encoded Audio Language, which cyborgs, AIs, IPCs, Synths and everyone with a Synthetic body share.
 
-  With leave from a ship's owner, a Protogen can buckle into a chair beside the helm, right-click the helm and [color=yellow]plug in[/color] to work the ship's doors, air and lights through its cameras. However it ends, they come back dazed: slower for 10 seconds and short of breath. The Synth page explains the rest.
+  With leave from a ship's owner, a Protogen can buckle into a chair beside the helm, right-click the helm and [color=yellow]plug in[/color] to work the ship's doors, air and lights through its cameras. However it ends, they come back dazed: slower for 10 seconds and short of breath. The [Synth page](Synth) explains the rest. They can also leave their body and become the AI of an empty core.
 
   They have a built-in radio on [color=#1fb0ff]Trinary[/color] ([color=#1fb0ff]:\][/color]), the channel all machine people share. They can also give readings, offer someone a line on their radio, keep a service record and, with machine arms or legs, fit limb kits: see [Machine Systems](WGMachineSystems).
 

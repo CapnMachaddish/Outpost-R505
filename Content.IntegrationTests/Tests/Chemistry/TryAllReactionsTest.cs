@@ -39,7 +39,7 @@ namespace Content.IntegrationTests.Tests.Chemistry
             var solutionContainerSystem = entityManager.System<SharedSolutionContainerSystem>();
 
             // WOLFGATE(Intimacy) START: these recipes only mix while the server allows them
-            CVarDef<bool>[] gates = [WolfgateCVars.NsfwEnabled, WolfgateCVars.IntimacyEnabled, WolfgateCVars.AphrodisiacsEnabled];
+            CVarDef<bool>[] gates = [WolfgateCVars.IntimacyNsfwEnabled, WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyAphrodisiacsEnabled];
             var before = gates.Select(gate => server.CfgMan.GetCVar(gate)).ToArray();
             await server.WaitPost(() =>
             {

@@ -40,7 +40,8 @@ public abstract partial class SharedAiRemoteControlSystem : EntitySystem
             // || !_stationAiSystem.TryGetCore(remoteComp.AiHolder.Value, out var stationAiCore)
             // || stationAiCore.Comp?.RemoteEntity == null)
             || !_stationAiSystem.WGTryGetCore(remoteComp.AiHolder.Value, out var stationAiCore)
-            || stationAiCore.Comp == null || stationAiCore.Comp.RemoteEntity == null && !TerminatingOrDeleted(entity))
+            // and out of a core that is loose or without power it looks out of the core itself
+            || stationAiCore.Comp == null)
             return;
 
         if (remoteComp.LinkedMind == null)

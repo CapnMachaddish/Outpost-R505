@@ -15,7 +15,7 @@ namespace Content.Server.Afk
     /// Tracks AFK (away from keyboard) status for players.
     /// </summary>
     /// <seealso cref="CCVars.AfkTime"/>
-    public interface IAfkManager
+    public partial interface IAfkManager // WOLFGATE(PlayerPanel): the module adds the idle time
     {
         /// <summary>
         /// Check whether this player is currently AFK.

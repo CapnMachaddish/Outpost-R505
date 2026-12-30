@@ -30,6 +30,11 @@ public sealed partial class PassiveDamageSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // WOLFGATE(Performance): every third tick; WGSetNext keeps the pace of looking on every one
+        if (_timing.CurTick.Value % 3 != 0)
+            return;
+
         var curTime = _timing.CurTime;
 
         // Go through every entity with the component
@@ -49,7 +54,7 @@ public sealed partial class PassiveDamageSystem : EntitySystem
                 || !TryComp(uid, out DamageableComponent? damage)
                 || !TryComp(uid, out MobStateComponent? mobState))
             {
-                comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);
+                WGSetNext(comp, curTime);
                 continue;
             }
             // WOLFGATE END
@@ -58,7 +63,8 @@ public sealed partial class PassiveDamageSystem : EntitySystem
                 continue;
 
             // Set the next time they can take damage
-            comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);
+            // comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);
+            WGSetNext(comp, curTime); // WOLFGATE(Performance)
 
             // WOLFGATE(Performance): healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
             if (damage.TotalDamage <= FixedPoint2.Zero && !comp.Damage.AnyPositive()

@@ -141,7 +141,8 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
         foreach (var ai in _ais)
         {
             // TODO: Filter API?
-            if (TryComp(ai.Owner, out ActorComponent? actorComp))
+            // WOLFGATE(Cyborgs): the player is on the brain in the core, or in the cyborg it drives, and never on the core
+            if (TryGetHeld(new Entity<StationAiCoreComponent?>(ai.Owner, ai.Comp), out var brain) && TryComp(WGBodyOf(brain), out ActorComponent? actorComp))
             {
                 filter.AddPlayer(actorComp.PlayerSession);
             }

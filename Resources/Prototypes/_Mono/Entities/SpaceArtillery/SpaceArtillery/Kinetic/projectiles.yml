@@ -101,6 +101,14 @@
     damage:
       types:
         Piercing: 120
+    # WOLFGATE(Weapons) START: a blast this small makes no explosion effect or sound, so the hit shows one
+    impactEffect: WGSmallShellImpactEffect
+    soundHit:
+      collection: ExplosionSmall
+      params:
+        volume: -4
+    forceSound: true # or a wall's own bullet sound plays instead
+    # WOLFGATE END
   - type: ShipWeaponProjectile
   - type: TimedDespawn
     lifetime: 3
@@ -150,6 +158,14 @@
     damage:
       types:
         Piercing: 160
+    # WOLFGATE(Weapons) START: a blast this small makes no explosion effect or sound, so the hit shows one
+    impactEffect: WGSmallShellImpactEffect
+    soundHit:
+      collection: ExplosionSmall
+      params:
+        volume: -4
+    forceSound: true # or a wall's own bullet sound plays instead
+    # WOLFGATE END
   - type: ShipWeaponProjectile
   - type: TimedDespawn
     lifetime: 2.2

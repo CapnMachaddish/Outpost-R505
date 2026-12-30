@@ -368,6 +368,12 @@ rolling 1 + total/full random limbs through `AmputationSystem.TryAmputate`. Tors
 *[M6 correction: until M3 Onyx's own per-part explosion roll could still take the head with the CVar off (P27). M3's
 veto in `AmputationSystem.HandlePartDamageApplied` makes this sentence true (`BlastHeadTest`).]*
 
+## Blast radiation limit (2026-12-29)
+
+One blast gives a body at most `wolfmed.blast_radiation_max` (2000) radiation damage, the owner's number for report 2794; a
+fissile uranium blast gave 30,000. 0 means no limit. The blast's other damage is not limited, and limbs are rolled on the
+whole blast. Tests: `WolfmedExplosionTest.BlastRadiationIsLimitedTest` and `LimitedRadiationStillTakesLimbsTest`.
+
 ## Dying view (2026-09-20)
 
 Client-only `WolfmedDyingEffectsSystem` + `WolfmedDyingOverlay` (shader `WolfmedDying`, `Textures/_WG/Wolfmed/Shaders/dying.swsl`).

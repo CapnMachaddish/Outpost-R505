@@ -32,6 +32,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
     [Dependency] private StorageSystem _storage = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private EntityManager _entity = default!;
+    [Dependency] private Content.Server._WG.LazyParts.WGLazyPartsSystem _wgLazyParts = default!; // WOLFGATE(LazyParts)
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -95,6 +96,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
 
     private void TryExchangeMachineParts(MachineComponent machine, EntityUid uid, EntityUid storageUid, Dictionary<ProtoId<MachinePartPrototype>, List<(EntityUid part, UpgradePartState state)>> partsByType)
     {
+        _wgLazyParts.Make(uid); // WOLFGATE(LazyParts): parts still left as data are swapped like any other
         var board = machine.BoardContainer.ContainedEntities.FirstOrNull();
 
         if (board == null || !TryComp<MachineBoardComponent>(board, out var macBoardComp))

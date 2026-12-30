@@ -13,7 +13,7 @@ public sealed partial class IntimacySystem
     /// <summary>The shortest nonzero limit wins, including the server maximum.</summary>
     internal int KnotDuration(EntityUid source, EntityUid target)
     {
-        var limit = Math.Clamp(_cfg.GetCVar(WolfgateCVars.KnottingSeconds), 1, 300);
+        var limit = Math.Clamp(_cfg.GetCVar(WolfgateCVars.IntimacyKnottingSeconds), 1, 300);
         var first = Settings(source).KnotSeconds;
         var second = Settings(target).KnotSeconds;
         return Math.Min(limit, Math.Min(first == 0 ? limit : first, second == 0 ? limit : second));
@@ -21,7 +21,7 @@ public sealed partial class IntimacySystem
 
     private bool CanKnot(EntityUid source, EntityUid target)
     {
-        return source != target && WolfgateCVars.AllowsClimax(_cfg) && _cfg.GetCVar(WolfgateCVars.KnottingEnabled)
+        return source != target && WolfgateCVars.AllowsClimax(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyKnottingEnabled)
             && Comp<GenitalsComponent>(source).SourceProfile?.CanKnot == true
             && Comp<GenitalsComponent>(target).SourceProfile?.CanBeKnotted == true
             && Accessible(source, ContactSite.Penis) && HasComp<PhysicsComponent>(source) && HasComp<PhysicsComponent>(target)

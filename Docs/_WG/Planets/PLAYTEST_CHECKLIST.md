@@ -108,7 +108,7 @@ A **hard landing** is what you get below 80 % of that - a partial-lift sink, or 
 
 **Setting down on things.** Any landing, gentle ones included, destroys what is under the hull: trees, rocks, crates, loose items, and anything built there. Trees and rock the planet grew are also broken within a hand's breadth of the hull, so it has nothing to rest against; a wall someone built that close is left alone unless the hull actually touches it. A mob under the hull is not gibbed: it takes 40 blunt, is floored for four seconds and ends up on the nearest clear ground beside the ship. Record a hull that still shudders against a tree after landing, and anyone left inside the hull or killed outright by a landing.
 
-**Note.** Planet terrain unloads about three minutes after the last viewer leaves (`wg.planet_terrain_unload_idle`), except round a ghost, under and one chunk round a hull, beside anything built, and for two chunks round whatever is still loaded. A hull parked with its crew back in orbit should keep its ground; record it if one loses it. Walk away from a mined-out patch and come back: the mined tiles stay mined and untouched rock is back as it was, ore and all. Water you drew from stays; still water comes back. Arriving somewhere new, the ground more than about 20 tiles out fills in over the next second or two (`wg.planet_terrain_load_budget`, 0 to turn it off); record a ship that touches down on ground that is not there yet.
+**Note.** Planet terrain unloads about a minute after the last viewer leaves (`wg.planet_terrain_unload_idle`), except round a ghost, under and one chunk round a hull, beside anything built, and for two chunks round whatever is still loaded. A hull parked with its crew back in orbit should keep its ground; record it if one loses it. Walk away from a mined-out patch and come back: the mined tiles stay mined and untouched rock is back as it was, ore and all. Water you drew from stays; still water comes back. Arriving somewhere new, the ground more than about 20 tiles out fills in over the next second or two (`wg.planet_terrain_load_budget`, 0 to turn it off); record a ship that touches down on ground that is not there yet.
 
 ---
 
@@ -129,7 +129,7 @@ Do not report these.
 ## Liftoff and Carcinoma hull infestation
 
 - A grounded shuttle offers **Liftoff**. With sufficient lift and power it spools up, climbs off the ground and settles hovering on the first air layer, then hands the hull back to the pilot; **R** from there climbs to orbit. Cancel from the same button or by pressing descend. Losing the pilot, power/lift, or acquiring a tether cancels the ascent.
-- Leave a stationary hull on Carcinoma for 45–75 seconds. Large flesh tendrils begin appearing around its perimeter, at most four; cut or attack every tendril to release the hull. The last tendril grants at least 45 seconds to launch before another can grow. A tendril on a docked hull also blocks departure.
+- Leave a stationary hull on Carcinoma for 45–75 seconds. Large flesh tendrils begin appearing around its perimeter, at most four; cut or attack every tendril to release the hull. Each tendril cut holds the next growth on that hull back at least 45 seconds, so cutting the last leaves at least that long to launch. A tendril on a docked hull also blocks departure.
 - Sealed hulls exclude biomass. Open an exterior door and wait for growth: actual chimera flesh enters and spreads across connected hull tiles. It cannot spread onto planet terrain or through a dock onto another grid. Growth is capped at 256 biomass entities per hull.
 - Supplied original audio is attributed to Gandalf under CC0-1.0. Existing borrowed audio retains its prior attribution.
 
@@ -145,7 +145,7 @@ Do not report these.
 ## Flesh ticks and pustule traps
 
 - Spawn a flesh tick (`WGMobFleshTick`) near a non-Chimera humanoid. It should jump, remain visibly attached, and play one bite sound when it successfully latches. Confirm recurring damage affects the attachment site, blood declines, and Natural Letoferol accumulates gradually.
-- Click the attached tick to remove it. Feeding must stop immediately on removal or death; removal must not leave a hidden attached entity. Chimera allies should not be attacked.
+- Click the attached tick with an empty hand, or alt-click it with any hand free (this also works in combat mode), and wait 1.5 seconds to pull it off. Another player can pull it off the host the same way. Feeding must stop immediately on removal or death; removal must not leave a hidden attached entity. Chimera allies should not be attacked.
 - An unlatched wandering tick occasionally plays a hunt vocalization. Death plays one death sound, without leaving a vocalization loop running.
 - Approach an intact flesh pustule as a non-Chimera character. It should burst once, release exactly three ticks and a Natural Letoferol spill, then remain visibly popped. Repeated approaches must not release more ticks.
 - Use the Chimera planting action on hive biomass, then try bare ground, an occupied trap tile, and an inaccessible location. Only the valid biomass location should accept a new pustule.

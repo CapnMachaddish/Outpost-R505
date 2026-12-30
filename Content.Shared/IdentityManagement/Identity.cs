@@ -1,7 +1,9 @@
 ﻿using Content.Shared.Ghost;
 using Content.Shared.IdentityManagement.Components;
 using Content.Shared._WG.AdultContent; // WOLFGATE(AdultContent)
+using Content.Shared._WG.InnateOrgans; // WOLFGATE(InnateOrgans)
 using Content.Shared._WG.RMCCore.IdentityManagement; // WOLFGATE(RMCCore)
+using Content.Shared.Mobs.Components; // WOLFGATE(InnateOrgans)
 using Content.Shared.Whitelist; // WOLFGATE(RMCCore)
 
 namespace Content.Shared.IdentityManagement;
@@ -26,6 +28,14 @@ public static class Identity
             return meta.EntityName; // Identity component and such will not yet have initialized and may throw NREs
 
         var uidName = meta.EntityName;
+
+        // WOLFGATE(InnateOrgans) START: sonar tells that someone is there, not who
+        if (viewer != null && viewer != uid
+            && ent.HasComponent<WGSonarSightComponent>(viewer) && ent.HasComponent<MobStateComponent>(uid))
+        {
+            return Loc.GetString("wg-sonar-someone");
+        }
+        // WOLFGATE END
 
         // WOLFGATE(RMCCore) START: RMC's FixedIdentity shows whitelisted viewers a fixed name instead
         if (viewer != null &&

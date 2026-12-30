@@ -20,6 +20,7 @@ public sealed partial class TransformableContainerSystem
                 Text = text,
                 Glass = Loc.GetString("transformable-container-component-glass", ("reagent", drink.LocalizedName)),
             };
+            content.Toggle = drink.WgAdultToggle;
             Dirty(ent, content);
         }
         else if (TryComp<WGAdultContentComponent>(ent, out var old) && old.Look is { Glass: not null })

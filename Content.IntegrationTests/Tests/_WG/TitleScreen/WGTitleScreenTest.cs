@@ -2,9 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CharacterPreview;
+using Content.Client._WG.Stylesheets;
 using Content.Client._WG.TitleScreen;
 using Content.Client.Lobby.UI;
+using Content.Shared._WG.CCVar;
 using Content.Shared._WG.TitleScreen;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
@@ -243,6 +247,39 @@ public sealed class WGTitleScreenTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The round start countdown is bright, larger than the name under the character and on a dark backing.</summary>
+    [Test]
+    public async Task CountdownStandsOut()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        var client = pair.Client;
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
+        var original = client.CfgMan.GetCVar(WolfgateCVars.UiStyle);
+
+        foreach (var skin in WolfgateSkins.All)
+        {
+            await client.WaitPost(() => client.CfgMan.SetCVar(WolfgateCVars.UiStyle, skin.Id));
+            await pair.RunTicksSync(2);
+            await client.WaitAssertion(() =>
+            {
+                var screen = (LobbyGui) ui.ActiveScreen!;
+                screen.SwitchState(LobbyGui.LobbyGuiState.Default);
+                foreach (var label in new[] { screen.StartTime, screen.MenuStartTime })
+                {
+                    Assert.That(label.TryGetStyleProperty(Label.StylePropertyFontColor, out Color color), Is.True);
+                    Assert.That(color, Is.EqualTo(skin.Text), $"{label.Name} on {skin.Id} uses the bright text colour");
+                    Assert.That(label.TryGetStyleProperty(Label.StylePropertyFont, out Font? font), Is.True);
+                    Assert.That(font!.GetLineHeight(1f), Is.GreaterThanOrEqualTo(25), $"{label.Name} on {skin.Id} is large");
+                }
+
+                Assert.That(screen.StartTime.Parent, Is.TypeOf<WGSoftShadow>());
+                Assert.That(((WGSoftShadow) screen.StartTime.Parent!).Strength, Is.GreaterThanOrEqualTo(0.8f));
+            });
+        }
+
+        await client.WaitPost(() => client.CfgMan.SetCVar(WolfgateCVars.UiStyle, original));
+        await pair.CleanReturnAsync();
+    }
     /// <summary>The panel's neon settings reach clients clamped to their ranges, and a forced effect reaches them too.</summary>
     [Test]
     public async Task NeonRuleFollowsThePanel()

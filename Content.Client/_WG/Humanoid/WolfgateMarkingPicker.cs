@@ -209,13 +209,13 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     protected override void EnteredTree()
     {
         base.EnteredTree();
-        _cfg.OnValueChanged(WolfgateCVars.NsfwEnabled, OnAdultFlag);
+        _cfg.OnValueChanged(WolfgateCVars.IntimacyNsfwEnabled, OnAdultFlag);
         _cfg.OnValueChanged(WolfgateCVars.AnatomyEnabled, OnAdultFlag);
     }
 
     protected override void ExitedTree()
     {
-        _cfg.UnsubValueChanged(WolfgateCVars.NsfwEnabled, OnAdultFlag);
+        _cfg.UnsubValueChanged(WolfgateCVars.IntimacyNsfwEnabled, OnAdultFlag);
         _cfg.UnsubValueChanged(WolfgateCVars.AnatomyEnabled, OnAdultFlag);
         base.ExitedTree();
     }

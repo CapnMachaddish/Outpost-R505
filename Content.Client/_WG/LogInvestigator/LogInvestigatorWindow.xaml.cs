@@ -1188,7 +1188,7 @@ public sealed partial class LogInvestigatorWindow : DefaultWindow
         if (_state != null && _state.RoundId == _state.CurrentRound)
         {
             AddButton(buttons, "wg-log-investigator-follow", () => _console.ExecuteCommand($"follow {net}"));
-            AddButton(buttons, "wg-log-investigator-vv", () => _console.ExecuteCommand($"vv {net}"));
+            AddButton(buttons, "wg-log-investigator-vv", () => _console.ExecuteCommand($"inspect {net}"));
         }
 
         if (reference is { Map: { } map, X: { } x, Y: { } y })

@@ -1,0 +1,87 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'wg-tidy-magnet-window-title'}"
+                      SetSize="440 640"
+                      MinSize="400 420">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+        <!-- What it is doing -->
+        <RichTextLabel Name="StatusLabel" HorizontalExpand="True" />
+        <Label Name="ServerLabel" Text="{Loc 'wg-tidy-magnet-server-set'}" StyleClasses="LabelSubText" Visible="False" />
+        <RichTextLabel Name="RoundLabel" HorizontalExpand="True" Visible="False" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <CheckBox Name="EnabledCheck" HorizontalExpand="True" />
+            <Button Name="PassButton" Visible="False" MinWidth="130" />
+        </BoxContainer>
+
+        <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="0 0 8 0">
+                <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                <Label Text="{Loc 'wg-tidy-magnet-section-target'}" StyleClasses="LabelHeading" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <Label Name="TargetLabel" HorizontalExpand="True" ClipText="True" />
+                    <Button Name="ClearTargetButton" Text="{Loc 'wg-tidy-magnet-target-clear'}" ToolTip="{Loc 'wg-tidy-magnet-target-clear-tooltip'}" />
+                </BoxContainer>
+                <Button Name="PickTargetButton" Visible="False" ToolTip="{Loc 'wg-tidy-magnet-pick-target-tooltip'}" />
+                <Label Name="TargetHelp" Text="{Loc 'wg-tidy-magnet-target-help'}" StyleClasses="LabelSubText" />
+                <BoxContainer Orientation="Horizontal" MouseFilter="Pass" ToolTip="{Loc 'wg-tidy-magnet-pile-tooltip'}">
+                    <Label Text="{Loc 'wg-tidy-magnet-pile'}" HorizontalExpand="True" />
+                    <SpinBox Name="PileSpin" MinWidth="140" />
+                </BoxContainer>
+                <CheckBox Name="OverflowCheck" Text="{Loc 'wg-tidy-magnet-overflow'}" ToolTip="{Loc 'wg-tidy-magnet-overflow-tooltip'}" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                    <Label Name="UnitLabel" HorizontalExpand="True" ClipText="True" />
+                    <Button Name="ClearOverflowButton" Text="{Loc 'wg-tidy-magnet-overflow-clear'}" ToolTip="{Loc 'wg-tidy-magnet-overflow-clear-tooltip'}" />
+                </BoxContainer>
+                <Button Name="PickUnitButton" Visible="False" ToolTip="{Loc 'wg-tidy-magnet-pick-unit-tooltip'}" />
+
+                <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                <Label Text="{Loc 'wg-tidy-magnet-section-area'}" StyleClasses="LabelHeading" />
+                <BoxContainer Name="ShapeRow" Orientation="Horizontal">
+                    <Label Text="{Loc 'wg-tidy-magnet-shape'}" HorizontalExpand="True" />
+                    <OptionButton Name="ShapeSelect" MinWidth="140" />
+                </BoxContainer>
+                <BoxContainer Name="ReachRow" Orientation="Horizontal">
+                    <Label Text="{Loc 'wg-tidy-magnet-reach'}" HorizontalExpand="True" />
+                    <SpinBox Name="ReachSpin" MinWidth="140" />
+                </BoxContainer>
+                <GridContainer Name="SidesGrid" Columns="4" Visible="False">
+                    <Label Text="{Loc 'wg-tidy-magnet-north'}" />
+                    <SpinBox Name="NorthSpin" MinWidth="120" />
+                    <Label Text="{Loc 'wg-tidy-magnet-south'}" />
+                    <SpinBox Name="SouthSpin" MinWidth="120" />
+                    <Label Text="{Loc 'wg-tidy-magnet-west'}" />
+                    <SpinBox Name="WestSpin" MinWidth="120" />
+                    <Label Text="{Loc 'wg-tidy-magnet-east'}" />
+                    <SpinBox Name="EastSpin" MinWidth="120" />
+                </GridContainer>
+                <CheckBox Name="WallsCheck" Text="{Loc 'wg-tidy-magnet-walls'}" ToolTip="{Loc 'wg-tidy-magnet-walls-tooltip'}" />
+
+                <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                <Label Text="{Loc 'wg-tidy-magnet-section-timing'}" StyleClasses="LabelHeading" />
+                <BoxContainer Orientation="Horizontal" MouseFilter="Pass" ToolTip="{Loc 'wg-tidy-magnet-lying-tooltip'}">
+                    <Label Text="{Loc 'wg-tidy-magnet-lying'}" HorizontalExpand="True" />
+                    <SpinBox Name="LyingSpin" MinWidth="140" />
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc 'wg-tidy-magnet-wait'}" HorizontalExpand="True" />
+                    <SpinBox Name="WaitSpin" MinWidth="140" />
+                </BoxContainer>
+                <BoxContainer Name="StillRow" Orientation="Horizontal" Visible="False" MouseFilter="Pass" ToolTip="{Loc 'wg-tidy-magnet-still-tooltip'}">
+                    <Label Text="{Loc 'wg-tidy-magnet-still'}" HorizontalExpand="True" />
+                    <SpinBox Name="StillSpin" MinWidth="140" />
+                </BoxContainer>
+
+                <PanelContainer StyleClasses="LowDivider" Margin="0 4" />
+                <Label Text="{Loc 'wg-tidy-magnet-section-kinds'}" StyleClasses="LabelHeading" />
+                <Label Text="{Loc 'wg-tidy-magnet-kinds-help'}" StyleClasses="LabelSubText" />
+                <GridContainer Name="KindsGrid" Columns="2" />
+                <CheckBox Name="LaserCheck" Text="{Loc 'wg-tidy-magnet-laser'}" ToolTip="{Loc 'wg-tidy-magnet-laser-tooltip'}" />
+            </BoxContainer>
+        </ScrollContainer>
+
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Text="{Loc 'wg-tidy-magnet-preview'}" StyleClasses="LabelSubText" HorizontalExpand="True" ClipText="True" />
+            <Button Name="ApplyButton" Text="{Loc 'wg-tidy-magnet-apply'}" MinWidth="110" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

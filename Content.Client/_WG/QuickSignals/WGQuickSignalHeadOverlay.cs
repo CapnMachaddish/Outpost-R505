@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.GhostHide;
 using Content.Shared.CCVar;
 using Content.Shared.Examine;
 using Robust.Client.GameObjects;
@@ -40,6 +41,7 @@ public sealed class WGQuickSignalHeadOverlay : Overlay
     private readonly ExamineSystemShared _examine;
     private readonly SharedContainerSystem _container;
     private readonly WGQuickSignalClientSystem _signals;
+    private readonly WGGhostHideSystem _hides;
 
     public WGQuickSignalHeadOverlay(IEntityManager entMan)
     {
@@ -52,6 +54,7 @@ public sealed class WGQuickSignalHeadOverlay : Overlay
         _examine = entMan.System<ExamineSystemShared>();
         _container = entMan.System<SharedContainerSystem>();
         _signals = entMan.System<WGQuickSignalClientSystem>();
+        _hides = entMan.System<WGGhostHideSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -74,7 +77,7 @@ public sealed class WGQuickSignalHeadOverlay : Overlay
                 && !_examine.InRangeUnOccluded(viewer.Value, body, ExamineSystemShared.MaxRaycastRange))
                 continue;
 
-            if (viewer != body && Hidden(body))
+            if (viewer != body && Hidden(body) || _hides.Hides(body))
                 continue;
 
             var age = (float) (_timing.CurTime - start).TotalSeconds;

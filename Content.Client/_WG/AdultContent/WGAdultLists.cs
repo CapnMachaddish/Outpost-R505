@@ -8,7 +8,7 @@ public static class WGAdultLists
 {
     public static bool Listed(ReagentPrototype reagent, IEntityManager entities)
     {
-        return reagent.WgAdult == null || Showing(entities);
+        return reagent.WgAdult == null || entities.System<WGAdultContentClientSystem>().Shows(reagent.WgAdultToggle);
     }
 
     public static bool Listed(TraitPrototype trait, IEntityManager entities)

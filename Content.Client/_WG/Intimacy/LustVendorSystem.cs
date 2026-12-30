@@ -23,8 +23,8 @@ public sealed partial class LustVendorSystem : EntitySystem
         base.Initialize();
         SubscribeNetworkEvent<LustCatalogue>(Show);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _window?.Close());
-        Subs.CVar(_cfg, WolfgateCVars.LustVendor, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyLustVendor, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
     }
@@ -44,8 +44,7 @@ public sealed partial class LustVendorSystem : EntitySystem
 
     private void Show(LustCatalogue catalogue)
     {
-        if (catalogue.Products.Length == 0 || !_cfg.GetCVar(WolfgateCVars.LustVendor)
-            || !WolfgateCVars.AllowsAnatomy(_cfg) || !_cfg.GetCVar(WolfgateCVars.IntimacyEnabled))
+        if (catalogue.Products.Length == 0 || !WolfgateCVars.AllowsLustVendor(_cfg))
         {
             _token = 0;
             _window?.Close();
@@ -78,7 +77,9 @@ public sealed partial class LustVendorSystem : EntitySystem
         _rows.RemoveAllChildren();
         foreach (var product in catalogue.Products)
         {
-            var name = Loc.GetString($"ent-{product.Id}");
+            // Its own name may be a plain one.
+            if (!Loc.TryGetString($"wg-intimacy-item-{product.Id}", out var name))
+                name = Loc.GetString($"ent-{product.Id}");
             var row = new BoxContainer { SeparationOverride = 6 };
             row.AddChild(new Label { Text = name, HorizontalExpand = true });
             row.AddChild(new Label { Text = Loc.GetString("wg-lust-stock", ("stock", product.Stock)) });

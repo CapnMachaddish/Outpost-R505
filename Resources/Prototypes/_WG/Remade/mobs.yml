@@ -68,10 +68,11 @@
     opportunityDamage:
       types:
         Slash: 8
-  # Breaks what is in its way when it has made no headway; the Monolith and its growths are its own.
+  # Breaks what is in its way when it has made no headway; the Monolith, its growths and a fragment's heart are its own.
   - type: WGStuckBreaker
     spare:
       components:
+      - WGFragmentHeart
       - WGMonolith
       - WGMonolithTap
       - WGGrowth

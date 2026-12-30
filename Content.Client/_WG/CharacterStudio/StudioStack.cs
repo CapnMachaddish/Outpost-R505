@@ -16,8 +16,8 @@ public sealed class StudioStack : IDisposable
 {
     public const int Depths = 3;
 
-    /// <summary>How strongly the other parts are drawn while the edited one is isolated.</summary>
-    private const float IsolatedAlpha = 0.25f;
+    /// <summary>How strongly the other parts are drawn while the edited one is isolated, or the other items while faded.</summary>
+    internal const float IsolatedAlpha = 0.25f;
 
     private readonly IClyde _clyde = IoCManager.Resolve<IClyde>();
     private readonly OwnedTexture?[] _under = new OwnedTexture?[Depths];

@@ -86,7 +86,7 @@ front is settled by the world's seed. A player is shot by whichever army his own
 
 Each army calls its men by its own ranks (`riflemanTitle`, `leaderTitle` on the army): Marine and Sergeant for the
 United Nations, Asvaran and Denasvar for the Dynasty, on the name and on the card. Vallum's pocket has its own sky
-(`WGPocketSkyVallum`, `parallax.yml`: a bank of smoke and thin cold stars) and is filled with the Litany, a little turned (`wgPocket.song`, Rests module).
+(`WGPocketSkyVallum`, `parallax.yml`: a bank of smoke and thin cold stars) and is filled with the pieces of the sites to fear (the Litany and others), a little turned (`wgPocket.song`, Rests module).
 
 **From orbit** the world is drawn by `WGShieldedPlanet`
 (`Resources/Textures/_WG/TrenchWar/Shaders/shielded_planet.swsl`): a grey storm torn open in a lane along the

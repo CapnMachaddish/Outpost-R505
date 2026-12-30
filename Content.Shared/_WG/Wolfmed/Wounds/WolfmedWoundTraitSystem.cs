@@ -102,6 +102,13 @@ public sealed partial class WolfmedWoundTraitSystem : EntitySystem
         (profile.TreatmentCapabilities.Contains(TreatmentCapability.Mechanical) ||
          profile.TreatmentCapabilities.Contains(TreatmentCapability.Electrical));
 
+    /// <summary>
+    /// Whether the part is a machine through and through. Plating over a living body wounds like a machine but holds
+    /// flesh, so whatever reads the torso for what the body is, or for its organs, asks this.
+    /// </summary>
+    public bool IsChassis(Entity<WoundableComponent?> part) =>
+        IsMechanical(part) && !HasComp<WolfmedPlatedPartComponent>(part);
+
     /// <summary>The wound's behavior of this type at its current severity, if its prototype declares one.</summary>
     public bool TryGetBehavior<T>(Entity<WoundComponent?> wound, out T behavior) where T : WoundBehavior
     {

@@ -156,6 +156,7 @@ namespace Content.Server.Connection
                     properties["delay"] = _cfg.GetCVar(CCVars.GameServerFullReconnectDelay);
                 // WOLFGATE(Symphony): Symphony, the Discord link as a property so the client can offer a button
                 AddSymphonyLink(userId, properties);
+                properties[Content.Shared._WG.Reconnect.ReconnectKeys.Refusal] = reason.ToString(); // WOLFGATE(Reconnect): for the code the player sees
 
                 e.Deny(new NetDenyReason(msg, properties));
             }

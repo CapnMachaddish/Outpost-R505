@@ -55,7 +55,7 @@ public sealed partial class IntimacySystem
     private ConceptionRoute FinishRoutes(Session s, Participant who)
     {
         var recipient = s.Other(who);
-        if (s.Solo || recipient.Blocks(IntimacyGroup.Internal) || !MayClimax(s, who))
+        if (s.Solo || recipient.Blocks(IntimacyGroup.Internal) || !MayClimax(s, who) || !Accessible(who.Body, ContactSite.Groin))
             return ConceptionRoute.None;
 
         // Preserve the action's non-fluid outcome when physical deposits are unavailable.
@@ -69,12 +69,14 @@ public sealed partial class IntimacySystem
             routes |= ConceptionRoute.Anal;
         if (Accessible(recipient.Body, ContactSite.Mouth))
             routes |= ConceptionRoute.Oral;
+        if (_organs.Reaches(recipient.Body, InteractionOrgan.Maw))
+            routes |= ConceptionRoute.Maw;
         return routes;
     }
 
     private bool CanFinishInside(Session s, Participant who, ConceptionRoute route)
     {
-        return route is ConceptionRoute.Vaginal or ConceptionRoute.Anal or ConceptionRoute.Oral
+        return route is ConceptionRoute.Vaginal or ConceptionRoute.Anal or ConceptionRoute.Oral or ConceptionRoute.Maw
             && (FinishRoutes(s, who) & route) != 0;
     }
 
@@ -118,7 +120,7 @@ public sealed partial class IntimacySystem
 
         var user = actor.PlayerSession.UserId;
         bool Visible(Participant person) =>
-            !_blocked.Contains((user, person.Player.UserId)) && !_blocked.Contains((person.Player.UserId, user))
+            !_blocked.ContainsKey((user, person.Player.UserId)) && !_blocked.ContainsKey((person.Player.UserId, user))
             && _interaction.InRangeUnobstructed(viewer, person.Body, 3f, popup: false);
 
         var here = _transform.GetMapCoordinates(viewer);
@@ -140,7 +142,7 @@ public sealed partial class IntimacySystem
 
         var other = s.Other(actor);
         var manner = key.StartsWith("wg-intimacy-describe-", StringComparison.Ordinal)
-            ? s.Action?.Manner(s.Pace, s.Intensity) : null;
+            && key.EndsWith($"-{s.Action?.ID}", StringComparison.Ordinal) ? s.Action?.Manner(s.Pace, s.Intensity) : null;
         // The pair can stand 1.5 tiles apart. Scan once and check exact distance to both above.
         foreach (var (uid, observer) in _lookup.GetEntitiesInRange<ActorComponent>(Transform(actor.Body).Coordinates, 3f))
         {
@@ -251,7 +253,7 @@ public sealed partial class IntimacySystem
     }
 
     private void Cue(Session s, EntityUid from, EntityUid to, InteractionEffect effect, int units = 0,
-        ConceptionRoute destination = ConceptionRoute.None, bool floor = false)
+        ConceptionRoute destination = ConceptionRoute.None, bool floor = false, bool quiet = false)
     {
         if (s.Discreet)
             return;
@@ -265,7 +267,7 @@ public sealed partial class IntimacySystem
         {
             InteractionEffect.Start or InteractionEffect.Beat when s.Phase == IntimacyPhase.Active
                 => s.Action!.Sound,
-            InteractionEffect.Dribble when destination == ConceptionRoute.Oral => InteractionSound.OralFinish,
+            InteractionEffect.Dribble when destination is ConceptionRoute.Oral or ConceptionRoute.Maw => InteractionSound.OralFinish,
             InteractionEffect.Dribble => InteractionSound.InternalFinish,
             _ => InteractionSound.Default,
         };
@@ -277,7 +279,7 @@ public sealed partial class IntimacySystem
         var cue = new InteractionCue(GetNetEntity(from), GetNetEntity(to), effect, style, s.Intensity,
             voice, surface, bell, Math.Clamp(1 + units / 3, 1, 3), s.Face, released?.LastClear ?? (production.Id == "WGClearFluid"), sound,
             voice == 0 ? SpeciesReaction.None : SpeciesFor(speaker.Body), beat && Reactions && (Wet(from) || Wet(to)),
-            route: effect == InteractionEffect.Dribble ? destination : released?.LastRoute ?? ConceptionRoute.None);
+            route: effect == InteractionEffect.Dribble ? destination : released?.LastRoute ?? ConceptionRoute.None, quiet: quiet);
         // Observers see the finish without learning the selected internal route.
         var nearby = effect == InteractionEffect.Dribble
             ? new InteractionCue(cue.From, cue.To, InteractionEffect.Finish, style, s.Intensity)

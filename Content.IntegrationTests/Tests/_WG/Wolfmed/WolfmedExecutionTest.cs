@@ -1800,8 +1800,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
     private Verb? ExecuteVerb(EntityUid victim, EntityUid attacker)
     {
+        var name = Loc.GetString(victim == attacker ? "wolfmed-execution-self-verb-name" : "execution-verb-name");
         return SEntMan.System<SharedVerbSystem>().GetLocalVerbs(victim, attacker, typeof(UtilityVerb), force: true)
-            .FirstOrDefault(verb => verb.Text == Loc.GetString("execution-verb-name"));
+            .FirstOrDefault(verb => verb.Text == name);
     }
 
     private string[] Wounds(EntityUid part)

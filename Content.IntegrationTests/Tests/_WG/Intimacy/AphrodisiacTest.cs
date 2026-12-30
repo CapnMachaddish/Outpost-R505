@@ -54,18 +54,18 @@ public sealed class AphrodisiacTest
                 solutions.TryAddReagent(batch.Value, "SodaWater", 5);
                 solutions.UpdateChemicals(batch.Value, mixerComponent: mixer);
                 Assert.That(drink!.GetTotalPrototypeQuantity(product).Int(), Is.Zero);
-                server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, false);
-                server.CfgMan.SetCVar(WolfgateCVars.AphrodisiacsEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyAphrodisiacsEnabled, true);
                 solutions.UpdateChemicals(batch.Value, mixerComponent: mixer);
                 Assert.That(drink.GetTotalPrototypeQuantity(baseJuice).Int(), Is.EqualTo(10));
-                server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
                 solutions.UpdateChemicals(batch.Value, mixerComponent: mixer);
                 Assert.That(drink.GetTotalPrototypeQuantity(product).Int(), Is.EqualTo(20));
             }
             finally
             {
-                server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
-                server.CfgMan.SetCVar(WolfgateCVars.AphrodisiacsEnabled, false);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyAphrodisiacsEnabled, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false);
                 em.DeleteEntity(shaker);
             }
@@ -106,10 +106,10 @@ public sealed class AphrodisiacTest
         {
             await server.WaitPost(() =>
             {
-                server.CfgMan.SetCVar(WolfgateCVars.AphrodisiacsEnabled, false);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyAphrodisiacsEnabled, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyPhysiology, false);
-                server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             });
         }
         await pair.CleanReturnAsync();
@@ -123,7 +123,7 @@ public sealed class AphrodisiacTest
             {
                 em.System<AtmosphereSystem>().SetMapAtmosphere(player.Map.MapUid, false, WolfmedScenario.Air());
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, true);
-                server.CfgMan.SetCVar(WolfgateCVars.AphrodisiacsEnabled, true);
+                server.CfgMan.SetCVar(WolfgateCVars.IntimacyAphrodisiacsEnabled, true);
                 server.CfgMan.SetCVar(WolfgateCVars.IntimacyPhysiology, true);
             });
             await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy");
@@ -296,7 +296,7 @@ public sealed class AphrodisiacTest
             if (ending == "withdraw")
                 await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy");
             else if (ending == "disable")
-                await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, false));
+                await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false));
             else if (ending == "fade")
                 await pair.RunTicksSync(server.Timing.TickRate * 14);
             else

@@ -26,6 +26,7 @@ public sealed partial class WGEncounterTest
 {
     private static ProtoId<WGEncounterPrototype> WGTestStoryRoundStartProto => "WGTestStoryRoundStart";
     private static ProtoId<WGEncounterPrototype> WGTestStoryDockProto => "WGTestStoryDock";
+    private static ProtoId<WGEncounterPrototype> WGTestStoryEscortProto => "WGTestStoryEscort";
     private static ProtoId<WGEncounterPrototype> WGTestStoryIffProto => "WGTestStoryIff";
     private static ProtoId<WGEncounterPrototype> WGTestStoryEveryoneProto => "WGTestStoryEveryone";
     private static ProtoId<WGEncounterPrototype> WGTestStoryFighterProto => "WGTestStoryFighter";
@@ -158,6 +159,32 @@ public sealed partial class WGEncounterTest
     vessel: WGDredger
     offset: 300, 0
     side: convoy
+
+- type: wgEncounter
+  id: WGTestStoryEscort
+  name: wg-encounter-name-convoy
+  start: Manual
+  ships:
+  - key: freighter
+    vessel: WGDredger
+    side: freight
+    objectives:
+    - kind: Dock
+      target: berth
+    - kind: Hold
+      duration: 300
+    - kind: Undock
+    - kind: GoTo
+      offset: 3000, 0
+      range: 200
+  - key: berth
+    vessel: WGDredger
+    offset: 300, 0
+    side: freight
+  - key: raider
+    vessel: WGDredger
+    offset: 0, 1500
+    side: raiders
 ";
 
     /// <summary>An encounter placed at round start takes no slot under the cap and nothing from the budget, round-long or not.</summary>
@@ -218,6 +245,62 @@ public sealed partial class WGEncounterTest
             Assert.That(row.Objectives.Any(item => item.Kind == WGCrewObjectiveKind.GoTo), Is.True, "The rest of its orders stand.");
             Server.System<WGEncounterSystem>().End(encounter);
         });
+        await RunTicks(10);
+    }
+
+    /// <summary>
+    /// A freighter whose raiders are beaten before it reaches its stop still flies its orders: a stop it cannot dock at
+    /// is passed over, and orders flown to the end count as done (feedback 2791).
+    /// </summary>
+    [Test]
+    public async Task FreighterFinishesItsOrdersOnceItsRaidersAreBeaten()
+    {
+        EntityUid encounter = default;
+        WGEncounterShipState freighter = default!;
+        var objectives = Server.System<WGCrewObjectiveSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index<WGEncounterPrototype>(WGTestStoryEscortProto);
+            Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(-51000, 31000), MapData.MapId), out encounter), Is.True);
+            var ships = SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships;
+            freighter = ships["freighter"];
+            SEntMan.DeleteEntity(ships["raider"].Grid);
+        });
+        await WaitUntilServer(() => SEntMan.GetComponent<WGEncounterComponent>(encounter).Resolution != null, 400);
+        await Server.WaitAssertion(() =>
+        {
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            Assert.That(comp.Resolution, Is.EqualTo(WGEncounterResolution.Decided));
+            Assert.That(freighter.Flown, Is.False, "It has yet to reach its stop.");
+
+            var pilot = EntityUid.Invalid;
+            var pilots = SEntMan.EntityQueryEnumerator<WGPilotDutyComponent, WGCrewComponent>();
+            while (pilots.MoveNext(out var uid, out _, out var crew))
+            {
+                if (crew.Group == freighter.Group)
+                    pilot = uid;
+            }
+
+            Assert.That(pilot.IsValid(), Is.True, "The freighter has a pilot.");
+            var failed = new WGPilotDockFailedEvent(pilot, freighter.Grid, comp.Ships["berth"].Grid);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref failed);
+            Assert.That(objectives.QueueStatus(freighter.Grid, freighter.Group), Is.EqualTo("dock-failed"));
+        });
+        await RunTicks(330);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(objectives.QueueStatus(freighter.Grid, freighter.Group), Is.Not.EqualTo("dock-failed"), "It is not left hanging off the stop.");
+            Assert.That(objectives.TryGetQueue(freighter.Grid, freighter.Group, out var left), Is.True);
+            Assert.That(left.Any(item => item.Kind == WGCrewObjectiveKind.Dock), Is.False);
+            Assert.That(left.Any(item => item.Kind == WGCrewObjectiveKind.GoTo), Is.True, "The rest of its orders stand.");
+            Assert.That(freighter.Flown, Is.False, "They are not flown yet.");
+
+            // A short last order in place of the rest of the run.
+            Assert.That(objectives.SetQueue(freighter.Grid, freighter.Group,
+                new List<WGCrewObjective> { new() { Kind = WGCrewObjectiveKind.Hold, Duration = 1f } }), Is.True);
+        });
+        await WaitUntilServer(() => freighter.Flown, 1800, () => $"queue {objectives.QueueStatus(freighter.Grid, freighter.Group)}");
+        await Server.WaitAssertion(() => Server.System<WGEncounterSystem>().End(encounter));
         await RunTicks(10);
     }
 

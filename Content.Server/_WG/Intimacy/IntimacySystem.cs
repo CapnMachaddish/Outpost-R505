@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Server.Nutrition.EntitySystems;
+using Content.Server._WG.Scents;
 using Content.Shared._Common.Consent;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Intimacy;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
@@ -49,6 +51,7 @@ public sealed partial class IntimacySystem : EntitySystem
     [Dependency] private IntimacyFluidSystem _fluids = default!;
     [Dependency] private InteractionGearSystem _gear = default!;
     [Dependency] private InteractionDrinkSystem _drinkEffects = default!;
+    [Dependency] private WGBodyScentSystem _scents = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
@@ -58,7 +61,10 @@ public sealed partial class IntimacySystem : EntitySystem
     private readonly Dictionary<EntityUid, Session> _sessions = new();
     private readonly Dictionary<NetUserId, TimeSpan> _openAfter = new();
     private readonly Dictionary<(NetUserId From, NetUserId To), TimeSpan> _contactAfter = new();
-    private readonly HashSet<(NetUserId From, NetUserId To)> _blocked = new();
+
+    /// <summary>Round blocks. The player in To set them, and only they can lift them.</summary>
+    private readonly Dictionary<(NetUserId From, NetUserId To), RoundBlock> _blocked = new();
+    private int _lastBlock;
     private readonly Dictionary<EntityUid, TimeSpan> _recoverUntil = new();
     private int _revision;
     private TimeSpan _nextCheck;
@@ -80,7 +86,7 @@ public sealed partial class IntimacySystem : EntitySystem
             _blocked.Clear();
             _recoverUntil.Clear();
         });
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyPositions, OnFlag);
@@ -89,9 +95,9 @@ public sealed partial class IntimacySystem : EntitySystem
         Subs.CVar(_cfg, WolfgateCVars.IntimacySpecies, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyPairing, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyContinuity, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.ClimaxEnabled, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.ReproductionEnabled, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.KnottingEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyClimaxEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyReproductionEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyKnottingEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyFluids, OnFlag);
     }
 
@@ -130,9 +136,15 @@ public sealed partial class IntimacySystem : EntitySystem
 
     private bool CanPair(EntityUid a, EntityUid b)
     {
-        return Eligible(a) && (a == b || Eligible(b) && _blocker.CanInteract(a, b)
-            && _blocker.CanInteract(b, a) && _interaction.InRangeUnobstructed(a, b, 1.5f, popup: false));
+        return Eligible(a) && (a == b || Eligible(b) && CanTouch(a, b)
+            && CanTouch(b, a) && _interaction.InRangeUnobstructed(a, b, 1.5f, popup: false));
     }
+
+    /// <summary>Silk and Lull keep a body from using anything, but not from being part of a scene, or from ending it.</summary>
+    private bool CanTouch(EntityUid body, EntityUid partner) => HeldStill(body) || _blocker.CanInteract(body, partner);
+
+    private bool HeldStill(EntityUid body) =>
+        HasComp<WGWebbedComponent>(body) || TryComp<WGGlandLulledComponent>(body, out var lull) && lull.Limp;
 
     private void OnVerbs(Entity<GenitalsComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
@@ -166,7 +178,7 @@ public sealed partial class IntimacySystem : EntitySystem
     private bool MayContact(ICommonSession from, ICommonSession to)
     {
         var pair = (from.UserId, to.UserId);
-        return !_blocked.Contains(pair) && !_blocked.Contains((to.UserId, from.UserId))
+        return !_blocked.ContainsKey(pair) && !_blocked.ContainsKey((to.UserId, from.UserId))
             && _time.CurTime >= _contactAfter.GetValueOrDefault(pair);
     }
 
@@ -242,6 +254,8 @@ public sealed partial class IntimacySystem : EntitySystem
                 continue;
             }
 
+            CheckSide(s);
+            CheckDenied(s);
             if (!ValidateHold(s))
                 HoldChanged(s, "wg-intimacy-hold-lost");
 
@@ -250,14 +264,14 @@ public sealed partial class IntimacySystem : EntitySystem
                 continue;
 
             s.NextEffect = now + s.Period;
-            if (s.Phase == IntimacyPhase.Active && !s.Paused && s.Action is { } action
-                && (action.Gain > 0 || Reactions))
+            if (s.Phase == IntimacyPhase.Active && !s.Paused && s.Action is { } action)
             {
-                if (!Perform(s, action, now))
+                var performed = action.Gain <= 0 && !Reactions || Perform(s, action, now);
+                if (FinishSingle(s, now) || !performed)
                     continue;
             }
 
-            if (s.Phase == IntimacyPhase.Idle)
+            if (s.Phase == IntimacyPhase.Idle && now >= s.FadeAfter)
             {
                 s.First.Pleasure.Adjust(-200);
                 if (!s.Solo)
@@ -275,15 +289,15 @@ public sealed partial class IntimacySystem : EntitySystem
         }
     }
 
-    private void Gain(Participant who, Participant source, int gain, bool intimate)
+    private void Gain(Participant who, Participant source, int gain, int pleasure)
     {
         if (Recovering(who.Body))
             return;
 
-        if (intimate)
+        if (pleasure > 0)
         {
             var arousal = Comp<GenitalsComponent>(who.Body).Arousal;
-            who.Pleasure.Build(gain, arousal, _drinkEffects.Sensitivity(who.Body));
+            who.Pleasure.Build(gain, arousal, _drinkEffects.Sensitivity(who.Body), pleasure);
         }
 
         var scaled = who.GainRemainder + gain * Settings(who.Body).Sensitivity;

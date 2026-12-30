@@ -42,7 +42,7 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
         // WOLFGATE END
 
         // delete one queued entity per update
-        if (_checkQueue.Count != 0)
+        if (_checkQueue.Count != 0 && !_wgWalking) // WOLFGATE(Cleanup): the queue is still being filled during a walk
         {
             _cleanupAccumulator += TimeSpan.FromSeconds(frameTime);
             while (_cleanupAccumulator > _cleanupDeferDuration)
@@ -71,26 +71,34 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
 
         // we appear to be done with previous queue so try get another
         var curTime = _timing.CurTime;
-        if (curTime < _nextCleanup)
-            return;
         var interval = !_doDebug ? _cleanupInterval : _debugCleanupInterval;
-        _nextCleanup = curTime + interval;
-        _wgPassStep = _cleanupInterval; // WOLFGATE(Cleanup): the time this pass stands for, whatever the cvar does meanwhile
-
-        _checkQueue.Clear();
-        var wgWalk = System.Diagnostics.Stopwatch.GetTimestamp(); // WOLFGATE(Cleanup): see the log line below
-        // queue the next batch
-        var query = EntityQueryEnumerator<TComp>();
-        while (query.MoveNext(out var uid, out _))
+        // WOLFGATE(Cleanup) START: a system can spread the walk that fills the queue over several ticks
+        if (!_wgWalking)
         {
-            _checkQueue.Enqueue(uid);
+            if (curTime < _nextCleanup)
+                return;
+            _nextCleanup = curTime + interval;
+            _wgPassStep = _cleanupInterval; // the time this pass stands for, whatever the cvar does meanwhile
+            _checkQueue.Clear();
+            _wgWalkTicks = 0;
+            _wgWalkMs = 0;
+            _wgWalking = true;
+            WGBeginWalk();
         }
+
+        var wgWalk = System.Diagnostics.Stopwatch.GetTimestamp();
+        _wgWalking = !WGStepWalk(_checkQueue);
+        _wgWalkTicks++;
+        _wgWalkMs += System.Diagnostics.Stopwatch.GetElapsedTime(wgWalk).TotalMilliseconds;
+        if (_wgWalking)
+            return;
+        // WOLFGATE END
         if (_checkQueue.Count != 0)
             _cleanupDeferDuration = interval * 0.9 / _checkQueue.Count;
 
-        // WOLFGATE(Cleanup) START: at info and with the time, since this walk is the one part of a pass that takes a single tick
+        // WOLFGATE(Cleanup) START: at info and with the time the walk took
         // Log.Debug($"Ran cleanup queue, found: {_checkQueue.Count}, deleting over {_cleanupDeferDuration}");
-        Log.Info($"Ran cleanup queue, found: {_checkQueue.Count} in {System.Diagnostics.Stopwatch.GetElapsedTime(wgWalk).TotalMilliseconds:0} ms, deleting over {_cleanupDeferDuration}");
+        Log.Info($"Ran cleanup queue, found: {_checkQueue.Count} in {_wgWalkMs:0} ms over {_wgWalkTicks} ticks, deleting over {_cleanupDeferDuration}");
         // WOLFGATE END
     }
 

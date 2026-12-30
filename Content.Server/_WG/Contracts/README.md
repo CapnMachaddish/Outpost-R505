@@ -184,7 +184,7 @@ the carrier. The client joins the two through `WGContractInbox`.
     (`WGContractRecallBeaconComponent`) brings whoever sets it off to the giver's station after fifteen seconds if they
     still hold it. A lent vehicle beacon lends its vehicle (`WGVehicleBeaconOpenedEvent`).
   - **Shops** (`WGContractSystem.Shops.cs`, `shops.yml`): a shop chit (`WGContractChitComponent`) held in hand takes
-    a fifth off one purchase, up to 5,000, at its contractor's station shops, and is spent when
+    a fifth off one purchase, up to 7,500, at its contractor's station shops, and is spent when
     `WGShipServiceSystem.Record` raises `WGServiceChargedEvent`. Each round one public contractor with station shops
     is short of hands (announced on the cargo channel); anyone who finishes a job for it gets
     `shortHandedDiscount` (15%) off there for the rest of the round. `WGContractRankCondition` hides scrip-store stock
@@ -211,7 +211,7 @@ the carrier. The client joins the two through `WGContractInbox`.
     gunnery drills are `WGContractClear` jobs on practice targets. The Port Authority ferry (`WGEncounterFerry`) is a
     freight-schedule encounter that calls at three or four stations and welcomes passengers aboard. A loaner
     (`WGContractCallInLoaner`, the Port Authority's Guppy) is bought through `ShipyardSystem.TryPurchaseShuttle`,
-    docked at the caller's station with no deed, and taken back (`WGContractLoanerComponent`) once its 45 minutes are
+    docked at the caller's station with no deed, and taken back (`WGContractLoanerComponent`) once its 90 minutes are
     up and nobody is aboard. Hokkaido, the Stellar Blessing and the Lantern Post each have a second pickup pad, and
     their boards post errands.
   - **Stories**: the story content is back from the shelf (`stories.yml`, `Contracts/stories.yml`,
@@ -220,7 +220,7 @@ the carrier. The client joins the two through `WGContractInbox`.
     thalers, a favour owed and standing with its contractor.
   - **Favour costs** follow worth (`favours.yml` header): favours, which are few, buy what changes a shift (escorts,
     supply pods, recalls, raises of a fifth, credit notes, a vehicle, a commendation); standing buys everyday help
-    (kit lent for a job, food, chits, first pick, an advance of 20,000); thalers buy the counter's stock.
+    (kit lent for a job, food, chits, first pick, an advance of 30,000); thalers buy the counter's stock.
   - **Escort wings** (`WGFavourEscortTsf`, `WGFavourEscortPdv`) fly as the `WGFavourEscort` NPC faction and list
     `foes` (`WGAds`, `WGAshfallReavers`): the build puts `WGCrewFoesComponent` on their grids, and
     `WGCrewAlertSystem.IsFoe` lets them fire only on a ship with a listed faction aboard and no players. Their
@@ -541,6 +541,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractCashTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractDepthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractDepthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractEscortTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractEscortTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractFavourWorthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractFavourWorthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractFlatpackGoodsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractFlatpackGoodsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractFlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractFlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractMapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractMapTest.cs)
@@ -548,10 +549,12 @@ the carrier. The client joins the two through `WGContractInbox`.
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPadsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractReputationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractsPdaTabsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStandingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractStoryTest.cs)
 

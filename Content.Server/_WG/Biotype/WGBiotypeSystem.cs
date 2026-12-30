@@ -92,6 +92,8 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
             // Converted back to its species' own biotype, it gets its species' own body.
             var native = effective == species.Biotype;
             var body = native && SpeciesBody(species) is { } own ? own : overlay.Body;
+            // Before the overlay, which can have a component of its own in the place of one of these.
+            TakeExtras(mob);
             Convert(mob, overlay, body);
             applied = native ? null : overlay.ID;
         }
@@ -109,6 +111,8 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
             humanoid.Biotype = effective;
             Dirty(mob, humanoid);
         }
+
+        SetExtras(mob, effective, species.ID);
 
         var settled = new WGBiotypeSettledEvent(mob, effective, species);
         RaiseLocalEvent(ref settled);

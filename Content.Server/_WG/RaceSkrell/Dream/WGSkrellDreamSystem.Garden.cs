@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.Cleanup;
 using Content.Shared._WG.FieldOfDreams;
 using Content.Shared.Gravity;
+using Content.Shared.Light.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -40,6 +41,7 @@ public sealed partial class WGSkrellDreamSystem
 
         var grid = _map.CreateGridEntity(mapId);
         _meta.SetEntityName(grid, name);
+        RemComp<ImplicitRoofComponent>(grid); // every new grid gets one, and it shades the garden black
         EnsureComp<CleanupImmuneComponent>(grid);
         var gravity = EnsureComp<GravityComponent>(grid);
         gravity.Enabled = true;

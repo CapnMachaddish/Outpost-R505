@@ -1,3 +1,4 @@
+using Content.Server._WG.BalanceStats;
 using Content.Server._WG.BodyRig;
 using Content.Shared._Onyx.Targeting;
 using Content.Shared._Onyx.Wounds;
@@ -9,8 +10,11 @@ using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.Wolfmed.Explosion;
@@ -24,6 +28,9 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private WolfmedBodySystem _wolfBody = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private WGFightStatsSystem _fights = default!;
+
+    private static readonly ProtoId<DamageTypePrototype> Radiation = "Radiation";
 
     /// <summary>Test seam: replaces every blast dismemberment roll with this value.</summary>
     public float? ForcedRoll;
@@ -47,7 +54,7 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
             return false;
 
         var applied = _routing.TryRouteDistributedDamage(entity,
-            damage,
+            CapRadiation(damage),
             TargetBodyPart.All,
             DamageDistribution.SplitWithVariation,
             ignoreResistances: true,
@@ -57,10 +64,23 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
             woundSeverityMultiplier: _multiplier,
             originFlag: DamageableSystem.DamageOriginFlag.Explosion);
 
+        _fights.MarkBlast(entity);
         if (applied)
             TryBlastDismember(entity, damage);
 
         return applied;
+    }
+
+    /// <summary>A blast's damage with its radiation held to the limit. Limbs are still rolled on the whole blast.</summary>
+    private DamageSpecifier CapRadiation(DamageSpecifier damage)
+    {
+        var max = FixedPoint2.New(_cfg.GetCVar(WolfmedCVars.BlastRadiationMax));
+        if (max <= 0 || damage.DamageDict.GetValueOrDefault(Radiation.Id) <= max)
+            return damage;
+
+        var capped = new DamageSpecifier(damage);
+        capped.DamageDict[Radiation.Id] = max;
+        return capped;
     }
 
     /// <summary>Rolls limbs off a body from the size of the blast it took, armour already counted in.</summary>

@@ -14,11 +14,13 @@ public sealed partial class NPCUtilitySystem
 {
     [Dependency] private IConfigurationManager _wgCfg = default!;
     [Dependency] private IGameTiming _wgTiming = default!;
+    [Dependency] private NPCSystem _wgNpc = default!;
 
     private static readonly TimeSpan WgEmptyPrune = TimeSpan.FromSeconds(30);
 
     private readonly Dictionary<(EntityUid Owner, string Query), TimeSpan> _wgEmptyUntil = new();
     private TimeSpan _wgEmptyFor;
+    private float _wgEmptyFarScale;
     private TimeSpan _wgNextPrune;
 
     private void WgInitializeEmptySearch()
@@ -28,6 +30,7 @@ public sealed partial class NPCUtilitySystem
             _wgEmptyFor = TimeSpan.FromSeconds(value);
             _wgEmptyUntil.Clear();
         }, true);
+        Subs.CVar(_wgCfg, WGNpcSearchCVars.EmptySearchFarScale, value => _wgEmptyFarScale = MathF.Max(1f, value), true);
     }
 
     /// <summary>Whether this NPC ran this search moments ago and found nothing it wants.</summary>
@@ -55,7 +58,12 @@ public sealed partial class NPCUtilitySystem
             }
         }
 
-        _wgEmptyUntil[(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner), query.ID)] = now + _wgEmptyFor;
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        var wait = _wgEmptyFor;
+        if (_wgEmptyFarScale > 1f && _wgNpc.WgFarFromPlayers(_transform.GetMapCoordinates(owner), WGNpcSearchCVars.FarRange))
+            wait *= _wgEmptyFarScale;
+
+        _wgEmptyUntil[(owner, query.ID)] = now + wait;
     }
 
     /// <summary>Whether a search is an area lookup by component; hostiles and an NPC's own pockets are always searched.</summary>

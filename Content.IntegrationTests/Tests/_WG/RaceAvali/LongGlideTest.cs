@@ -212,7 +212,8 @@ public sealed class LongGlideTest
             Assert.That(entMan.System<CESharedZFlightSystem>().TryActivateFlight(avali), Is.True);
             entMan.System<StaminaSystem>().TakeStaminaDamage(avali, 95f, visual: false);
 
-            var suit = entMan.SpawnAttachedTo("ClothingOuterHardsuitEngineering", map.GridCoords);
+            // Too heavy to glide in. A hardsuit would end the flight itself.
+            var suit = entMan.SpawnAttachedTo("ClothingOuterSuitFire", map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(avali, suit, "outerClothing", force: true), Is.True);
         });
         await pair.RunSeconds(1);

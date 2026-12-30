@@ -31,6 +31,16 @@ public sealed partial class HumanoidCharacterProfile
     [DataField]
     public List<ProtoId<WGAugmentPrototype>> AugmentSales { get; set; } = new();
 
+    /// <summary>The styles picked for the limbs a trait puts in; a slot left out is drawn in <see cref="WGAugmentRules.TraitLimbStyle"/>.</summary>
+    [DataField]
+    public Dictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> AugmentTraitStyles { get; set; } = new();
+
+    /// <summary>Copy of this profile with the given styles for its traits' limbs.</summary>
+    public HumanoidCharacterProfile WithAugmentTraitStyles(IReadOnlyDictionary<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>> styles)
+    {
+        return new(this) { AugmentTraitStyles = new(styles) };
+    }
+
     /// <summary>Copy of this profile with those of its owned copies up for sale that it doesn't pick.</summary>
     public HumanoidCharacterProfile WithAugmentSales(IEnumerable<ProtoId<WGAugmentPrototype>> sales)
     {
@@ -63,7 +73,7 @@ public sealed partial class HumanoidCharacterProfile
     }
 
     /// <summary>
-    /// Copy of this profile with another's augments: its picks, implants and owned copies. An imported character keeps
+    /// Copy of this profile with another's augments and cyborg modules: its picks, implants and owned copies. An imported character keeps
     /// the slot's, as an import that left a bought augment out would sell it back.
     /// </summary>
     public HumanoidCharacterProfile WithAugmentsOf(HumanoidCharacterProfile other)
@@ -72,6 +82,7 @@ public sealed partial class HumanoidCharacterProfile
         {
             Augments = new(other.Augments),
             AugmentImplants = new(other.AugmentImplants),
+            AugmentTraitStyles = new(other.AugmentTraitStyles),
             AugmentUnlocks = new(other.AugmentUnlocks),
             AugmentFound = new(other.AugmentFound),
             AugmentSales = new(),
@@ -79,6 +90,11 @@ public sealed partial class HumanoidCharacterProfile
             BankedGoo = other.BankedGoo,
             BankedIchor = other.BankedIchor,
             BioOrder = new(),
+            CyborgModules = new(other.CyborgModules),
+            CyborgModulesFree = new(other.CyborgModulesFree),
+            CyborgModulesFitted = new(other.CyborgModulesFitted),
+            CyborgModuleOrder = new(),
+            CyborgModuleSales = new(),
         };
     }
 
@@ -93,9 +109,12 @@ public sealed partial class HumanoidCharacterProfile
     private bool AugmentsEqual(HumanoidCharacterProfile other)
     {
         return BioEqual(other)
+               && CyborgModulesEqual(other)
                && Augments.Count == other.Augments.Count
                && Augments.All(a => other.Augments.TryGetValue(a.Key, out var o) && o == a.Value)
                && AugmentImplants.SetEquals(other.AugmentImplants)
+               && AugmentTraitStyles.Count == other.AugmentTraitStyles.Count
+               && AugmentTraitStyles.All(s => other.AugmentTraitStyles.TryGetValue(s.Key, out var o) && o == s.Value)
                && WGAugmentRules.SameCopies(AugmentUnlocks, other.AugmentUnlocks)
                && WGAugmentRules.SameCopies(AugmentFound, other.AugmentFound)
                && WGAugmentRules.SameCopies(AugmentSales, other.AugmentSales);
@@ -106,8 +125,10 @@ public sealed partial class HumanoidCharacterProfile
         // Crafted network data can deliver null.
         BioOrder ??= new();
         BioAugments ??= "";
+        EnsureCyborgModulesValid(proto);
         Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype, BodyRig != null);
+        AugmentTraitStyles = WGAugmentRules.ValidateTraitStyles(AugmentTraitStyles, TraitPreferences, proto);
         AugmentUnlocks = (AugmentUnlocks ?? new()).Take(WGAugmentRules.MaxCopies).Where(u => proto.HasIndex(u)).ToList();
         AugmentFound = Among((AugmentFound ?? new()).Take(WGAugmentRules.MaxCopies), AugmentUnlocks);
         AugmentSales = Among((AugmentSales ?? new()).Take(WGAugmentRules.MaxCopies), WGAugmentRules.Unpicked(this));

@@ -181,6 +181,8 @@ Prevention is most of the work, and it is cheap. Dressing a wound early cuts its
 Once it has, the answer is **spaceacillin** in the bloodstream. It clears contamination in every wound and every infected part at once and pulls sepsis back; a large dose is poisonous, so treat and stop.
 
 Bottles come out of the medical vendor and the medical supplies crate. Chemistry can also make it from cryptobiolin and inaprovaline in equal parts.
+
+A patient allergic to spaceacillin can have **phytoncin** instead. It does the same work half as fast, so it takes twice the dose, and it is poisonous from the same 25 units. Nobody sells it: chemistry makes it from allicin, ethanol and inaprovaline in equal parts, and the allicin comes out of ground garlic or onions.
   <Box>
     <GuideEntityEmbed Entity="Gauze"/>
     <GuideEntityEmbed Entity="WGSpaceacillinChemistryBottle"/>

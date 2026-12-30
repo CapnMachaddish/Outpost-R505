@@ -6,6 +6,7 @@ using Content.Shared._WG.Camera;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.CombatFacing;
 using Content.Shared._WG.Contracts;
+using Content.Shared._WG.Emotes;
 using Content.Shared._WG.Newbie;
 using Content.Shared._WG.RoundEndNames;
 using Content.Shared._WG.SuitSensors;
@@ -36,6 +37,7 @@ public sealed partial class WGInterfaceTab : Control
         Control.AddOptionCheckBox(WGRoundEndNameCVars.HideName, HideRoundEndNameCheckBox);
         WgAddMentorOptions();
         Control.AddOptionCheckBox(WGContractCVars.NewcomerStories, ContractNewcomerStoriesCheckBox);
+        Control.AddOptionCheckBox(WGEmoteCVars.ScreamOnBar, ScreamOnBarCheckBox);
 
         WgAddScreentipOptions();
         Control.AddOptionCheckBox(CCVars.OutlineEnabled, OutlineCheckBox);
@@ -47,6 +49,7 @@ public sealed partial class WGInterfaceTab : Control
         Control.AddOptionCheckBox(WolfgateCVars.RadarSmartTags, RadarSmartTagsCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarIconsOnly, RadarIconsOnlyCheckBox);
         Control.AddOptionCheckBox(WolfgateCVars.RadarHoverReveal, RadarHoverRevealCheckBox);
+        WgAddGhostMenuOptions();
 
         Control.AddOptionDropDown(
             WGSuitSensorCVars.AtSpawn,

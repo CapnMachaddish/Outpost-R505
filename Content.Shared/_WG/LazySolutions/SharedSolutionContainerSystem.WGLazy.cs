@@ -16,8 +16,23 @@ public abstract partial class SharedSolutionContainerSystem
     /// <summary>Whether a map init leaves such solutions unmade. Ones already left are still made when asked for.</summary>
     protected bool WGLazy;
 
+    /// <summary>Whether power cells and smokes are among them.</summary>
+    protected bool WGLazyItems;
+
+    /// <summary>Whether open water and the blood a body is about to spill are among them.</summary>
+    protected bool WGLazyPools;
+
     /// <summary>Solution names that are lazy on any entity; what an item grinds into is too, whatever its name.</summary>
     private static readonly HashSet<string> WGLazyNames = new() { "food", "organ", "limb" };
+
+    /// <summary>Solution names that are lazy while <see cref="WGLazyItems"/> is on: a power cell's, and a cigarette's.</summary>
+    private static readonly HashSet<string> WGLazyItemNames = new() { "battery", "smokable" };
+
+    /// <summary>
+    /// Solution names that are lazy while <see cref="WGLazyPools"/> is on: a water tile's, and the one lost blood gathers in
+    /// until there is enough for a puddle.
+    /// </summary>
+    private static readonly HashSet<string> WGLazyPoolNames = new() { "pool", "bloodstreamTemporary" };
 
     /// <summary>
     /// Whether a solution can wait. One shown on its owner's sprite or examine text, or poured, scooped or dropped in a
@@ -28,7 +43,10 @@ public abstract partial class SharedSolutionContainerSystem
         if (!WGLazy)
             return false;
 
-        if (!WGLazyNames.Contains(name) && (!TryComp(uid, out ExtractableComponent? extractable) || extractable.GrindableSolution != name))
+        if (!WGLazyNames.Contains(name)
+            && !(WGLazyItems && WGLazyItemNames.Contains(name))
+            && !(WGLazyPools && WGLazyPoolNames.Contains(name))
+            && (!TryComp(uid, out ExtractableComponent? extractable) || extractable.GrindableSolution != name))
             return false;
 
         return !HasComp<SolutionContainerVisualsComponent>(uid)
@@ -76,6 +94,18 @@ public abstract partial class SharedSolutionContainerSystem
     private static bool WGIsUnmade(SolutionContainerManagerComponent comp, string name)
     {
         return comp.Solutions?.ContainsKey(name) == true && !comp.Containers.Contains(name);
+    }
+
+    /// <summary>
+    /// Whether what can be drained from an entity is still data, so that no client can have predicted a pour from it.
+    /// Always false on a client.
+    /// </summary>
+    public bool WGDrainWaits(EntityUid uid)
+    {
+        return NetManager.IsServer
+               && TryComp(uid, out DrainableSolutionComponent? drain)
+               && TryComp(uid, out SolutionContainerManagerComponent? comp)
+               && WGIsUnmade(comp, drain.Solution);
     }
 
     /// <summary>Takes a solution still left as data off its owner, for its entity to be made from.</summary>

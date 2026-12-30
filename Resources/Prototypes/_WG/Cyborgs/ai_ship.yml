@@ -1,17 +1,23 @@
 # Cyborgs an AI ship is sold with: a network device in place of a brain, so the ship's AI can take one over from its
-# Remote Devices list. Mobs aren't saved in map files, so a ship's map holds the spawner.
+# Remote Devices list and pick its type. Mobs aren't saved in map files, so a ship's map holds the spawner.
 - type: entity
   id: WGBorgAiShip
-  parent: BorgChassisGeneric
-  suffix: AI remote, Battery, Module
+  parent: BorgChassisSelectable
+  suffix: AI remote, Battery
   components:
+  - type: WGShipCyborg
+    modules:
+    - WGBorgModuleMunitions # loads the ship's guns
+    # What the ships' prices were raised for: the modules of a generic cyborg. The rest resell for nothing.
+    priced:
+    - BorgModuleTool
+    - WGBorgModuleGripper
+    - WGBorgModuleMunitions
   - type: AiRemoteController
   - type: ContainerFill
     containers:
       borg_brain:
       - AiRemoteBrain
-      borg_module:
-      - WGBorgModuleMunitions # loads the ship's guns, on top of what every generic cyborg starts with
   - type: ItemSlots
     slots:
       cell_slot:
@@ -23,13 +29,11 @@
 - type: entity
   id: WGBorgAiShipTSF
   parent: BorgChassisSelectableTSF
-  name: TSF engineer cyborg
-  suffix: AI remote, Battery, Module
+  suffix: AI remote, Battery
   components:
-  - type: BorgSwitchableType
-    selectedBorgType: tsfengineer
-  - type: BorgSwitchableSubtype
-    borgSubtype: tsfengineer_default
+  - type: WGShipCyborg
+    modules:
+    - WGBorgModuleMunitions
   - type: AiRemoteController
   - type: ContainerFill
     containers:
@@ -73,4 +77,4 @@
     layers:
     - state: green
     - sprite: _Mono/Mobs/Silicon/TSFMC/tsfchassis.rsi
-      state: engineer
+      state: empty

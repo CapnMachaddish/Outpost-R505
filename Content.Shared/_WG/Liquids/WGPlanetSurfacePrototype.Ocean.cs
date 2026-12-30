@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._DV.Planet;
+using Content.Shared._WG.Liquids;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.Planets;
@@ -21,6 +22,14 @@ public sealed partial class WGPlanetSurfacePrototype
     /// <summary>Radius of dry terrain reserved for landing, in tiles.</summary>
     [DataField]
     public float LandingIsland;
+
+    /// <summary>Open sea temperature at the surface in kelvin. Null follows the world's air and season, like a lake.</summary>
+    [DataField]
+    public float? SeaTemperature;
+
+    /// <summary>Sea temperature in kelvin at <see cref="WGWaterTemperature.DeepDepth"/> and below.</summary>
+    [DataField]
+    public float DeepSeaTemperature = WGWaterTemperature.Deep;
 
     /// <summary>Additional island centres in tiles relative to the landing site, in site placement order.</summary>
     [DataField]

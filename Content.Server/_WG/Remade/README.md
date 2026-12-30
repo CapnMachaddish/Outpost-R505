@@ -170,7 +170,8 @@ shares, with the base weights cut to match. The flesh brute only has finished to
 tougher, faster hopper from Growth. A Remade steering for a target that hasn't moved 0.5 m in 3 s breaks the anchored thing in its way
 with its normal melee (`WGStuckBreakerSystem`); steering only climbs or smashes what the navmesh shows, so without this a Remade presses
 forever against anything the navmesh missed or hasn't rebuilt for yet.
-Only a brute or the Undying breaks a wall, and only after 6 s stuck with nothing else in the way.
+Only a brute or the Undying breaks a wall, and only after 6 s stuck with nothing else in the way. The breaker's `spare` list (a Monolith,
+its growths, a tap, a fragment's heart) also holds for a brute's charge and slam.
 
 Corruption coverage (`Corruption/`). A Monolith may cover a share of the floor it can walk to on its hull: a quarter at Growth, over
 half at Harvest, all of it at Rapture, and half as much again onto docked ships at Crescendo; small hulls keep 64, 160 and 256 tiles.
@@ -578,6 +579,7 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.IntegrationTests/Tests/_WG/Remade/SyntheticConversionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/SyntheticConversionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/TormentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/TormentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/VariantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/VariantsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Remade/WallDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WallDescriptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WGRemadeDirectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WGRemadeDirectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/WGRemadeSliceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/WGRemadeSliceTest.cs)

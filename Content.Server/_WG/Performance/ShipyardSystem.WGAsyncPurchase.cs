@@ -1,15 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using System.Threading.Tasks;
 using Content.Server._WG.Performance;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Prometheus;
 using Robust.Shared.Configuration;
-using Robust.Shared.ContentPack;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Utility;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
@@ -20,8 +18,8 @@ namespace Content.Server._NF.Shipyard.Systems;
 public sealed class WGShipyardCVars
 {
     /// <summary>
-    /// Whether a ship bought at a shipyard console, or from a trader's used lot, has its file parsed off the main thread
-    /// before the purchase goes through. Parsing a big hull in the purchase itself held the tick for most of a second.
+    /// Whether a ship bought at a shipyard console, or from a trader's used lot, is loaded over several ticks before the
+    /// purchase goes through. Loading a big hull in the purchase itself held the tick for most of a second.
     /// </summary>
     public static readonly CVarDef<bool> AsyncPurchase =
         CVarDef.Create("wg.shipyard.async_purchase", true, CVar.SERVERONLY);
@@ -29,11 +27,11 @@ public sealed class WGShipyardCVars
 
 public sealed partial class ShipyardSystem
 {
-    [Dependency] private IResourceManager _wgResources = default!;
+    [Dependency] private WGGridLoadSystem _wgGridLoad = default!;
 
     private static readonly Histogram WGPurchaseSeconds = Metrics.CreateHistogram(
         "wg_shipyard_purchase_seconds",
-        "Main-thread time of a shipyard console purchase, by step: loading the hull, then the purchase itself",
+        "Longest tick of a shipyard console purchase, by step: loading the hull, then the purchase itself",
         new HistogramConfiguration
         {
             LabelNames = ["step"],
@@ -41,7 +39,7 @@ public sealed partial class ShipyardSystem
         });
 
     /// <summary>
-    /// A purchase waiting for its hull: first for the parse on a worker, then for the tick after the hull is loaded,
+    /// A purchase waiting for its hull: first for the load, then for the tick after the hull is put on the shipyard map,
     /// when it runs again as it came in.
     /// </summary>
     private sealed class WGPendingPurchase
@@ -49,20 +47,18 @@ public sealed partial class ShipyardSystem
         public required ShipyardConsoleComponent Component;
         public required ShipyardConsolePurchaseMessage Message;
         public required ResPath Path;
-        public required Task<MappingDataNode?> Parsing;
+        public required WGGridLoad Loading;
         public required long Ordered;
 
         /// <summary>The hull on the shipyard map, once loaded; the purchase takes it on the next tick.</summary>
         public EntityUid? Hull;
 
-        public int Entities;
         public double WaitMs;
-        public double LoadMs;
-        public double LoadGcMs;
+        public double PlaceMs;
     }
 
     private readonly Dictionary<EntityUid, WGPendingPurchase> _wgPendingPurchases = new();
-    private readonly List<EntityUid> _wgParsedConsoles = new();
+    private readonly List<EntityUid> _wgReadyConsoles = new();
 
     /// <summary>The loaded hull a purchase running again takes in place of loading one.</summary>
     private (ResPath Path, EntityUid Grid)? _wgPreparedHull;
@@ -81,8 +77,8 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Whether a purchase waits for its hull to be parsed. If so it has returned; the parse is started, and the purchase
-    /// runs again from the top once the hull is loaded, so every check (card, access, funds, voucher) is made on the state
+    /// Whether a purchase waits for its hull to be loaded. If so it has returned; the load is started, and the purchase
+    /// runs again from the top once the hull is there, so every check (card, access, funds, voucher) is made on the state
     /// then.
     /// </summary>
     private bool WGDeferPurchase(EntityUid console, ShipyardConsoleComponent component,
@@ -104,7 +100,7 @@ public sealed partial class ShipyardSystem
             Component = component,
             Message = args,
             Path = vessel.ShuttlePath,
-            Parsing = WGGridFileReader.ReadAsync(_wgResources, vessel.ShuttlePath),
+            Loading = _wgGridLoad.Begin(vessel.ShuttlePath, urgent: true),
             Ordered = Stopwatch.GetTimestamp(),
         };
         ConsolePopup(player, Loc.GetString("wg-shipyard-preparing", ("vessel", vessel.Name)));
@@ -112,34 +108,34 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Runs again each purchase whose hull was loaded last tick, or else loads one parsed hull, so loading a hull and the
-    /// rest of a purchase never share a tick.
+    /// Runs again each purchase whose hull was put on the shipyard map last tick, or else puts one loaded hull there, so
+    /// moving a hull and the rest of a purchase never share a tick.
     /// </summary>
     private void WGFinishPurchases()
     {
         if (_wgPendingPurchases.Count == 0)
             return;
 
-        _wgParsedConsoles.Clear();
-        EntityUid? toLoad = null;
+        _wgReadyConsoles.Clear();
+        EntityUid? toPlace = null;
         foreach (var (console, pending) in _wgPendingPurchases)
         {
             if (pending.Hull != null)
-                _wgParsedConsoles.Add(console);
-            else if (toLoad == null && pending.Parsing.IsCompleted)
-                toLoad = console;
+                _wgReadyConsoles.Add(console);
+            else if (toPlace == null && pending.Loading.Finished)
+                toPlace = console;
         }
 
-        foreach (var console in _wgParsedConsoles)
+        foreach (var console in _wgReadyConsoles)
         {
             WGCompletePurchase(console);
         }
 
-        if (_wgParsedConsoles.Count == 0 && toLoad is { } next)
+        if (_wgReadyConsoles.Count == 0 && toPlace is { } next)
             WGPrepareHull(next);
     }
 
-    /// <summary>Loads a parsed hull onto the shipyard map for the purchase at this console.</summary>
+    /// <summary>Puts the loaded hull on the shipyard map for the purchase at this console.</summary>
     private void WGPrepareHull(EntityUid console)
     {
         var pending = _wgPendingPurchases[console];
@@ -148,39 +144,33 @@ public sealed partial class ShipyardSystem
             || TerminatingOrDeleted(player))
         {
             _wgPendingPurchases.Remove(console);
-            return;
-        }
-
-        // Completed by now, so reading it doesn't wait.
-        if (!pending.Parsing.IsCompletedSuccessfully || pending.Parsing.GetAwaiter().GetResult() is not { } data)
-        {
-            Log.Error($"Could not read {pending.Path} for a purchase at {ToPrettyString(console)}: {pending.Parsing.Exception?.InnerException}");
-            WGFailPurchase(console, pending, player);
+            _wgGridLoad.Abort(pending.Loading);
             return;
         }
 
         SetupShipyardIfNeeded();
-        var gc = GC.GetTotalPauseDuration();
         var start = Stopwatch.GetTimestamp();
+        // Beside the hulls already there, off by where the file has the grid.
         if (ShipyardMap is not { } map
-            || !WGGridFileReader.TryLoad(_mapLoader, data, pending.Path.ToString(), map, out var grid, out var entities,
-                new Vector2(500f + _shuttleIndex, 1f)))
+            || pending.Loading.Grid is not { } hull
+            || !TryComp<MapGridComponent>(hull, out var grid)
+            || !_wgGridLoad.Place(pending.Loading, new EntityCoordinates(_map.GetMap(map),
+                Transform(hull).LocalPosition + new Vector2(500f + _shuttleIndex, 1f))))
         {
             Log.Error($"Could not load {pending.Path} for a purchase at {ToPrettyString(console)}");
+            _wgGridLoad.Abort(pending.Loading);
             WGFailPurchase(console, pending, player);
             return;
         }
 
         // The purchase moves the slot on again when it takes the hull. That leaves a gap; a hull loaded meanwhile by
         // anything else would otherwise land on top of this one.
-        _shuttleIndex += grid.Value.Comp.LocalAABB.Width + ShuttleSpawnBuffer;
+        _shuttleIndex += grid.LocalAABB.Width + ShuttleSpawnBuffer;
 
-        pending.Hull = grid.Value.Owner;
-        pending.Entities = entities;
-        pending.LoadMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        pending.LoadGcMs = (GC.GetTotalPauseDuration() - gc).TotalMilliseconds;
+        pending.Hull = hull;
+        pending.PlaceMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         pending.WaitMs = Stopwatch.GetElapsedTime(pending.Ordered, start).TotalMilliseconds;
-        WGPurchaseSeconds.WithLabels("load").Observe(pending.LoadMs / 1000);
+        WGPurchaseSeconds.WithLabels("load").Observe(Math.Max(pending.Loading.WorstMs, pending.PlaceMs) / 1000);
     }
 
     /// <summary>Runs the purchase at this console again, with its loaded hull at hand.</summary>
@@ -227,8 +217,10 @@ public sealed partial class ShipyardSystem
 
         if (!TerminatingOrDeleted(hull) && HasComp<ShuttleDeedComponent>(hull))
         {
-            Log.Info($"Bought {pending.Path} at {ToPrettyString(console)}: ready after {pending.WaitMs:0} ms, load {pending.LoadMs:0} ms "
-                     + $"({pending.Entities} entities, GC {pending.LoadGcMs:0} ms), purchase {purchaseMs:0} ms (GC {purchaseGcMs:0} ms).");
+            var load = pending.Loading;
+            Log.Info($"Bought {pending.Path} at {ToPrettyString(console)}: ready after {pending.WaitMs:0} ms, load {load.SpentMs:0} ms "
+                     + $"over {load.Ticks} ticks, worst {load.WorstMs:0} ({load.Entities} entities), move {pending.PlaceMs:0} ms, "
+                     + $"purchase {purchaseMs:0} ms (GC {purchaseGcMs:0} ms).");
         }
     }
 

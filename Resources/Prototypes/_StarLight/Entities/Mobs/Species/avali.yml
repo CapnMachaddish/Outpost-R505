@@ -201,14 +201,6 @@
       stasisHeatHealPerSecond: 0.5
       stasisColdHealPerSecond: 0.5
       # WOLFGATE END
-    # WOLFGATE(Avali) START: flight between z-levels, on the moth's numbers
-    - type: CEZFlyer
-      flightSpeed: 0.35
-      flightMoveSpeedModifier: 0.35
-      hoverStaminaDrain: 4
-    - type: CEControllableFlight
-      startFlightDoAfter: 2
-    # WOLFGATE END
     - type: Carriable  # Hardlight change they can be carry now
     # WOLFGATE(RaceAvali) START: what only Avali can do
     - type: WGColdDiner

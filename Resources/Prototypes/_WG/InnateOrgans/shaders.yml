@@ -1,0 +1,14 @@
+- type: shader
+  id: WGSonar
+  kind: source
+  path: "/Textures/_WG/InnateOrgans/Shaders/sonar.swsl"
+
+- type: shader
+  id: WGSonarScreen
+  kind: source
+  path: "/Textures/_WG/InnateOrgans/Shaders/sonar_screen.swsl"
+
+- type: shader
+  id: WGGlare
+  kind: source
+  path: "/Textures/_WG/InnateOrgans/Shaders/glare.swsl"

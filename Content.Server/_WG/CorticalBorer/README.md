@@ -21,6 +21,10 @@ Players can refuse borers with the "Cortical borers may enter me" consent toggle
 on by default. `BorerEntryConsentSystem` checks it when a borer starts and finishes infesting; consent toggles now
 take a `defaultOn` field for this, and only the non-default state is stored. `BorerEntryConsentTest` covers it.
 
+A borer inside a host can't interact with anything around it, so it can't unbuckle its host from the verb menu.
+`BorerInsideHostSystem` (shared) refuses every interaction that has a target other than the borer itself. Its own
+actions, the chemicals menu and Check Blood still work. `BorerInsideHostTest` covers both.
+
 A borer can't infest a body whose brain is synthetic (`WGNeurowareHost`), checked with consent at the start and end of
 the do-after (#1068).
 
@@ -36,9 +40,15 @@ the do-after (#1068).
 - [`Content.Server/_WG/CorticalBorer/StationBorerSpawnRule.cs`](StationBorerSpawnRule.cs)
 - [`Content.Server/_WG/CorticalBorer/StationBorerSpawnRuleComponent.cs`](StationBorerSpawnRuleComponent.cs)
 
+### Shared
+
+- [`Content.Shared/_WG/CorticalBorer/BorerInsideHostSystem.cs`](../../../Content.Shared/_WG/CorticalBorer/BorerInsideHostSystem.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/CorticalBorer/BorerEntryConsentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CorticalBorer/BorerEntryConsentTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CorticalBorer/BorerInsideHostTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CorticalBorer/BorerInsideHostTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/CorticalBorer/ControlledHostEmoteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CorticalBorer/ControlledHostEmoteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CorticalBorer/EndControlOnEjectTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CorticalBorer/EndControlOnEjectTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/CorticalBorer/StationBorerSpawnRuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CorticalBorer/StationBorerSpawnRuleTest.cs)
 
@@ -56,6 +66,7 @@ the do-after (#1068).
   - consent to infest
   - players can refuse borers in the consent menu
   - consent may have been withdrawn during the do-after
+- [`Content.Server/_Mono/CorticalBorer/CorticalBorerSystem.cs`](../../_Mono/CorticalBorer/CorticalBorerSystem.cs): an animal host can emote and speak
 - [`Content.Shared/_Common/Consent/ConsentTogglePrototype.cs`](../../../Content.Shared/_Common/Consent/ConsentTogglePrototype.cs)
   - DefaultOn, for toggles that start on
   - DefaultState, the default as a stored state string

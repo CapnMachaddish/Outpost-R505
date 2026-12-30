@@ -1,30 +1,32 @@
-#kasature90 (github)/ _starch_ (discord)
+# WOLFGATE(Community) START: Use the Fracture remap by jdeuce22 for the TSF voucher.
+#original by kasature90 (github)/ _starch_ (discord), reworked by jdeuce22 (github)/ Jdeuce22 (discord)
+
 - type: vessel
   id: Fracture
-  parent: BaseVesselIFFDisabled
-  name: TSF-SKR Fracture
-  description: A one-man ship with the armor of a brawler and the guns of a sniper. Armed with 2 130x820mm CYREXAs and 2 90x630mm TARNYXs, but no PD. Don't miss your bursts.
-  price: 150000
-  purchasable: false # voucher only - T1
-  category: Medium
+  parent: BaseVessel
+  name: 'TSF-SKR Fracture'
+  description: 'A one-man ship with heavy frontal armor and the guns of a sniper. Armed with a single 203mm BOFORS, 2 130mm CYREXAs, and 2 90mm TARYNXs, but no PD. Keep the enemy to your front, and never miss.'
+  purchasable: false #T1 voucher
+  price: 190000 # appraised at 105571
+  category: Medium # 321 tiles
   group: Security
   access: Tsfmc
   shuttlePath: /SharedMaps/_Mono/Shuttles/TSF/fracture.yml
-  guidebookPage: Null
+  guidebookPage: null
   class:
-  - Brawler
   - Pursuit
+  - Brawler
   engine:
-  - Uranium
+  - Plasma
 
 - type: gameMap
   id: Fracture
-  mapName: 'Fracture'
+  mapName: 'TSF-SKR Fracture'
   mapPath: /SharedMaps/_Mono/Shuttles/TSF/fracture.yml
   minPlayers: 0
   stations:
     Fracture:
-      stationProto: StandardFrontierSecurityVessel
+      stationProto: StandardFrontierVessel
       components:
       - type: StationNameSetup
         mapNameTemplate: 'Fracture TSF{1}'
@@ -33,5 +35,5 @@
           prefixCreator: '14'
       - type: StationJobs
         availableJobs:
-          Deputy: [ 0, 0 ]
-          TsfBorg: [ 0, 0 ]
+          Contractor: [ 0, 0 ]
+# WOLFGATE END

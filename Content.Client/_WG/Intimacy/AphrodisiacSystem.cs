@@ -35,9 +35,9 @@ public sealed partial class AphrodisiacSystem : EntitySystem
         _worldEffects.Collect += Collect;
         SubscribeNetworkEvent<AphrodisiacView>(OnView);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Clear());
-        Subs.CVar(_cfg, WolfgateCVars.AphrodisiacsEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyAphrodisiacsEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
     }
 

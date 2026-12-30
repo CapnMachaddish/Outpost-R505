@@ -1,10 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._Common.Consent;
 using Content.Shared._WG.Genitals.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.NameModifier.Components;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.AdultContent;
 
@@ -25,16 +27,16 @@ public abstract partial class SharedWGAdultContentSystem : EntitySystem
         SubscribeLocalEvent<WGAdultContentComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
     }
 
-    /// <summary>Whether the viewer may be shown what adult things really are.</summary>
-    public virtual bool MaySee(EntityUid viewer)
+    /// <summary>Whether the viewer may be shown what adult things really are, those that need a toggle of their own with it on.</summary>
+    public virtual bool MaySee(EntityUid viewer, ProtoId<ConsentTogglePrototype>? toggle = null)
     {
-        return Consent.ExaminerMayRead(viewer);
+        return Consent.ExaminerMayRead(viewer) && (toggle is not { } own || Consent.HasStrictConsent(viewer, own));
     }
 
     /// <summary>Whether this is an adult thing the viewer gets only the plain version of, so nothing may say what it is.</summary>
     public bool IsPlainTo(EntityUid uid, EntityUid viewer)
     {
-        return HasComp<WGAdultContentComponent>(uid) && !MaySee(viewer);
+        return TryComp<WGAdultContentComponent>(uid, out var content) && !MaySee(viewer, content.Toggle);
     }
 
     /// <summary>The real name of an adult thing for this viewer, or null when they get the plain one.</summary>
@@ -62,7 +64,7 @@ public abstract partial class SharedWGAdultContentSystem : EntitySystem
 
     private bool TryGetLook(Entity<WGAdultContentComponent?> ent, EntityUid viewer, [NotNullWhen(true)] out WGAdultLook? look)
     {
-        look = Resolve(ent, ref ent.Comp, false) && MaySee(viewer) ? ent.Comp.Look : null;
+        look = Resolve(ent, ref ent.Comp, false) && MaySee(viewer, ent.Comp.Toggle) ? ent.Comp.Look : null;
         return look != null;
     }
 

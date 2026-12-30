@@ -1,11 +1,14 @@
 using Content.Shared.Storage.Components; // Frontier: Server<Shared
 using Content.Shared.Examine;
+using Content.Shared._WG.CCVar; // WOLFGATE(Performance)
 using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item.ItemToggle; // DeltaV
 using Content.Shared.Whitelist;
+using Robust.Shared.Configuration; // WOLFGATE(Performance)
 using Robust.Shared.Map;
+using Robust.Shared.Network; // WOLFGATE(Performance)
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -19,6 +22,8 @@ namespace Content.Shared.Storage.EntitySystems;
 /// </summary>
 public sealed partial class MagnetPickupSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _wgCfg = default!; // WOLFGATE(Performance)
+    [Dependency] private INetManager _wgNet = default!; // WOLFGATE(Performance)
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -37,6 +42,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
     private static readonly TimeSpan WGPileBackoff = TimeSpan.FromSeconds(5);
     private readonly HashSet<EntityUid> _wgNear = new();
     private readonly Stopwatch _wgTimer = new();
+    private float _wgBudgetMs;
 
     /// <summary>What the magnets of the last scan cost; the server's slow-tick log names it.</summary>
     public WGMagnetCost WGLastCost { get; private set; }
@@ -48,6 +54,8 @@ public sealed partial class MagnetPickupSystem : EntitySystem
     {
         base.Initialize();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
+        if (_wgNet.IsServer) // WOLFGATE(Performance): a server cvar doesn't exist on a client, which goes without the limit
+            Subs.CVar(_wgCfg, PerformanceCVars.MagnetBudgetMs, value => _wgBudgetMs = value, true); // WOLFGATE(Performance)
         SubscribeLocalEvent<MagnetPickupComponent, MapInitEvent>(OnMagnetMapInit);
         SubscribeLocalEvent<MagnetPickupComponent, ExaminedEvent>(OnExamined); // Frontier
         SubscribeLocalEvent<MagnetPickupComponent, GetVerbsEvent<AlternativeVerb>>(AddToggleMagnetVerb); // Frontier
@@ -131,6 +139,10 @@ public sealed partial class MagnetPickupSystem : EntitySystem
             if (comp.NextScan > currentTime)
                 continue;
 
+            // WOLFGATE(Performance): over the budget the rest stay due, and look first among those due 3 ticks later
+            if (WGOverBudget())
+                break;
+
             comp.NextScan = currentTime + ScanDelay; // Frontier: no need to rerun if built late in-round
             var wgStart = _wgTimer.Elapsed; // WOLFGATE(Performance)
 
@@ -179,6 +191,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
             if (_wgNear.Count >= WGPileSize)
                 comp.NextScan = currentTime + WGPileBackoff; // put back below if anything is taken
             var wgInserted = false;
+            var wgCut = false;
             var wgMaxSize = _storage.GetMaxItemSize((uid, storage)); // WOLFGATE(TradeGoods): see below
             foreach (var near in _wgNear)
             // WOLFGATE END
@@ -242,12 +255,19 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                     _storage.PlayPickupAnimation(near, nearCoords, finalCoords, nearXform.LocalRotation);
 
                 playedSound = true;
-                wgInserted = true; // WOLFGATE(Performance)
+                // WOLFGATE(Performance) START: out of time with a pile still to take, it goes on at the next look
+                wgInserted = true;
+                if (WGOverBudget())
+                {
+                    wgCut = true;
+                    break;
+                }
+                // WOLFGATE END
             }
 
             // WOLFGATE(Performance) START: a magnet that took something from a big pile keeps its one-second scan
             if (wgInserted)
-                comp.NextScan = currentTime + ScanDelay;
+                comp.NextScan = wgCut ? currentTime : currentTime + ScanDelay;
             var wgSpent = (_wgTimer.Elapsed - wgStart).TotalMilliseconds;
             if (wgSpent > wgCost.SlowestMs)
             {
@@ -265,4 +285,7 @@ public sealed partial class MagnetPickupSystem : EntitySystem
         WGLastCost = wgCost;
         // WOLFGATE END
     }
+
+    // WOLFGATE(Performance)
+    private bool WGOverBudget() => _wgBudgetMs > 0f && _wgTimer.Elapsed.TotalMilliseconds >= _wgBudgetMs;
 }

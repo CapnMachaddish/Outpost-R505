@@ -78,6 +78,7 @@ namespace Content.Server.Carrying
             SubscribeLocalEvent<BeingCarriedComponent, UnbuckledEvent>(OnBuckleChange);
             SubscribeLocalEvent<BeingCarriedComponent, StrappedEvent>(OnBuckleChange);
             SubscribeLocalEvent<BeingCarriedComponent, UnstrappedEvent>(OnBuckleChange);
+            SubscribeLocalEvent<BeingCarriedComponent, ComponentShutdown>(OnCarriedShutdown); // WOLFGATE(CharacterSize): a deleted patient frees its carrier
             SubscribeLocalEvent<CarriableComponent, CarryDoAfterEvent>(OnDoAfter);
         }
 
@@ -240,6 +241,23 @@ namespace Content.Server.Carrying
         {
             DropCarried(component.Carrier, uid);
         }
+
+        // WOLFGATE(CharacterSize) START: a carrier whose patient was deleted could never carry again
+        /// <summary>Frees the carrier when the carried entity is deleted. DropCarried has already done so by this point.</summary>
+        private void OnCarriedShutdown(Entity<BeingCarriedComponent> ent, ref ComponentShutdown args)
+        {
+            var carrier = ent.Comp.Carrier;
+            if (TerminatingOrDeleted(carrier)
+                || !TryComp<CarryingComponent>(carrier, out var carrying)
+                || carrying.Carried != ent.Owner)
+                return;
+
+            RemComp<CarryingComponent>(carrier);
+            RemComp<CarryingSlowdownComponent>(carrier);
+            _virtualItemSystem.DeleteInHandsMatching(carrier, ent);
+            _movementSpeed.RefreshMovementSpeedModifiers(carrier);
+        }
+        // WOLFGATE END
 
         private void OnDoAfter(EntityUid uid, CarriableComponent component, CarryDoAfterEvent args)
         {

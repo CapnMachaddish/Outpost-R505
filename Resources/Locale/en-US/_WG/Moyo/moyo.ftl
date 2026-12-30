@@ -579,3 +579,7 @@ wg-moyo-douse-vacuum = The water boils away before it can soak in.
 wg-moyo-taste-verb = Taste
 wg-moyo-taste-empty = There is nothing in it to taste.
 wg-moyo-taste-header = You dip your membrane in, and some of it soaks into you. It holds:
+
+## Swimming by water temperature (WGSwimThermal)
+wg-moyo-swim-cold = The cold water suits your body. You glide through it with little effort.
+wg-moyo-swim-warm = The warm water leaves your body slack. Swimming is slow, hard work.

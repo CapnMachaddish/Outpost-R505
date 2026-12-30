@@ -32,7 +32,7 @@ count (`[Access]` on the component), and the box sprite shows how full it is thr
   box opens the window; both `hardpointType` and `bulletType` can narrow the guns it lists.
 - The window shows one panel per gun with its ready magazine and reserve slots. A slot takes a click to load the held box
   into it or a right click to unload it, each after a `loadDelay` do-after. A box of another type is not offered a slot
-  and is refused if sent anyway; a full slot is refused; a box that runs empty is dropped at the loader. Unloading spawns
+  and is refused if sent anyway; a full slot is refused; a box that runs empty is deleted. Unloading spawns
   new boxes of the gun's `RefillableByBulletBox` type, one per box-full, into the user's hands or at their feet.
 - The loader keeps the window state in `VehicleAmmoLoaderComponent.Ui`, redrawn when the user's hands change, a box in
   their hand is selected or dropped, the gun's rounds change or a hardpoint is installed or removed. The hands part

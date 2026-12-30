@@ -1,5 +1,8 @@
 #nullable enable
+using System.Linq;
+using Content.Shared._NF.Interaction.Components;
 using Content.Shared._NF.Interaction.Systems;
+using Content.Shared._WG.Cyborgs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
@@ -10,6 +13,36 @@ namespace Content.IntegrationTests.Tests._WG.Cyborgs;
 [TestFixture]
 public sealed class BorgPlaceholderDeletionTest
 {
+    /// <summary>
+    /// A card taken out of a gripper module forgets its placeholder as soon as the module is deleted. The server logged an
+    /// error when it next sent the card's state.
+    /// </summary>
+    [Test]
+    public async Task DeletedModuleIsForgottenAtOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var containers = entMan.System<SharedContainerSystem>();
+            var module = entMan.SpawnAttachedTo("WGBorgModuleGripper", map.GridCoords);
+            var stowed = containers.GetContainer(module, "nf-droppable-items");
+            var card = stowed.ContainedEntities.Single(entMan.HasComponent<WGBorgIdCardComponent>);
+            Assert.That(containers.Remove(card, stowed), Is.True);
+            var removeable = entMan.GetComponent<HandPlaceholderRemoveableComponent>(card);
+            Assert.That(entMan.EntityExists(removeable.Placeholder), Is.True, "Precondition: the card has a placeholder.");
+
+            entMan.DeleteEntity(module);
+            Assert.That(removeable.Placeholder, Is.EqualTo(EntityUid.Invalid));
+            entMan.DeleteEntity(card);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// Deleting whoever holds a gripper item leaves its placeholder in the module. The client used to put it in the hand
     /// of the entity being deleted, which threw and skipped the rest of that state's deletions.

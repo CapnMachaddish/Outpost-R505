@@ -384,9 +384,7 @@ public sealed partial class WGCookingSystem : EntitySystem
             return;
 
         // A kettle pours what has brewed, topped up with water; powder still steeping stays in.
-        var powders = Comp<WGPotComponent>(pot).Kettle
-            ? BrewRecipes().Where(r => r.Powder != null).Select(r => r.Powder!.Value.Id).ToArray()
-            : Array.Empty<string>();
+        var powders = Comp<WGPotComponent>(pot).Kettle ? Powders() : Array.Empty<string>();
         var soup = _solutions.SplitSolutionWithout(potSoln.Value, amount, powders.Append(Water).ToArray());
         if (soup.Volume < amount)
             soup.AddSolution(_solutions.SplitSolutionWithout(potSoln.Value, amount - soup.Volume, powders), _proto);

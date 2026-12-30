@@ -71,6 +71,21 @@ public sealed partial class WGTitleWordmark : PanelContainer
     /// <summary>The text title, shown whenever the art isn't.</summary>
     public Control? Fallback { get; set; }
 
+    private bool _fallbackShown = true;
+
+    /// <summary>False keeps the text title hidden even when the art isn't showing: the panel hid it.</summary>
+    public bool FallbackShown
+    {
+        get => _fallbackShown;
+        set
+        {
+            if (_fallbackShown == value)
+                return;
+            _fallbackShown = value;
+            Refresh();
+        }
+    }
+
     /// <summary>The neon rule under the title, which things land on and light runs along.</summary>
     public WGNeonRule? Rule { get; set; }
 
@@ -516,7 +531,7 @@ public sealed partial class WGTitleWordmark : PanelContainer
     {
         Showing = HasArt && WGServerName.IsWolfgate(_title);
         if (Fallback != null)
-            Fallback.Visible = !Showing;
+            Fallback.Visible = !Showing && _fallbackShown;
         InvalidateMeasure();
     }
 }

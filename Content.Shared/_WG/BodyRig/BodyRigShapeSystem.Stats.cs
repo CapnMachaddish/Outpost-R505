@@ -274,6 +274,7 @@ public enum BodyRigStatGroup : byte
     Size,
     Body,
     Limbs,
+    Organs,
 }
 
 /// <summary>What a stat is next to a human's.</summary>

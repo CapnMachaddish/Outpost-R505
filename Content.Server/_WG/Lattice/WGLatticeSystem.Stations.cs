@@ -39,6 +39,7 @@ public sealed partial class WGLatticeSystem
     [Dependency] private ITileDefinitionManager _tiles = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     /// <summary>Furthest a station is pushed out along its bearing to find clear space, in metres.</summary>
     private const float StationNudge = 600f;
@@ -277,6 +278,7 @@ public sealed partial class WGLatticeSystem
     private void OnShieldMapInit(Entity<WGLatticeAnchorShieldComponent> ent, ref MapInitEvent args)
     {
         RemComp<AnchorableComponent>(ent);
+        _lazyParts.Make(ent);
         RemComp<MachineComponent>(ent);
     }
 

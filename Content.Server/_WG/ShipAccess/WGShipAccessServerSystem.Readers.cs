@@ -3,6 +3,7 @@ using Content.Server.Storage.Components;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.LazyParts;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.Xenonids.Construction.ResinWhisper;
@@ -126,6 +127,10 @@ public sealed partial class WGShipAccessServerSystem
             RefreshReader((grid, access), uid, owners);
             return;
         }
+
+        // Electronics that were never made hold no backup, and asking for the reader would make them.
+        if (HasComp<WGUnmadeBoardComponent>(uid))
+            return;
 
         if (_accessReader.GetMainAccessReader(uid, out var reader) && TryComp<WGShipReaderBackupComponent>(reader.Value, out var backup) && !backup.Released)
             RestoreReader(reader.Value);

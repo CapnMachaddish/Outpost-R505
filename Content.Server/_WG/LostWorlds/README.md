@@ -10,7 +10,7 @@ Vanguard, no counted years), and leans somber: much of it is letters home and th
 Players come by it two ways:
 
 - **The lore book.** "The Lost Worlds" is bound under Forbidden (`WGLoreLostWorlds`,
-  `Resources/ServerInfo/_WG/LostWorlds/LostWorlds.xml`). It tells what was lost and who still waits, and on purpose
+  `Resources/ServerInfo/_WG/LostWorlds/LostWorlds.md`). It tells what was lost and who still waits, and on purpose
   says nothing of what any of the worlds are: that is left to the records and to going there.
 - **Found records.** Seventy-one short papers and three answers (`WGLostWorldsScrap<Name>`), each a letter, log, notice or scratching.
   They glint faintly so they can be seen on open ground, and examining one has the lore button to the page above.

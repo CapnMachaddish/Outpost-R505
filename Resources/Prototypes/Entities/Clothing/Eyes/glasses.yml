@@ -151,6 +151,7 @@
   name: cheap sunglasses
   description: A pair of black sunglasses. Doesn't block light well, more of an accessory than something useful.
   components:
+  - type: WGSunglasses # WOLFGATE(Species): helps light sensitivity
   - type: Sprite
     sprite: Clothing/Eyes/Glasses/sunglasses.rsi
   - type: Clothing

@@ -599,6 +599,7 @@ public sealed partial class WGLendArmSystem : EntitySystem
         var comp = Comp<WGArmNymphComponent>(nymph);
         comp.Arm = arm;
         arm.Comp.Nymph = nymph;
+        _body.Colour(nymph, lender);
         _crowd.MakePart(nymph);
         _containers.Insert(arm.Owner, _containers.EnsureContainer<ContainerSlot>(nymph, WGArmNymphComponent.Container), force: true);
         _popup.PopupEntity(Loc.GetString("wg-diona-arm-off"), nymph, PopupType.Medium);

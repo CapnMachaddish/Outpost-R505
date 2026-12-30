@@ -1,7 +1,9 @@
+using System.Linq;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Intimacy;
 using Content.Shared.Database;
+using Content.Shared.IdentityManagement;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.Intimacy;
@@ -13,18 +15,28 @@ public sealed partial class IntimacySystem
     /// <summary>Use the same deadlines for incoming commands and periodic updates.</summary>
     private bool Expired(Session s)
     {
-        if (!Valid(s) || s.Phase == IntimacyPhase.Idle && _time.CurTime >= s.Deadline)
+        if (!Valid(s))
         {
             End(s);
             return true;
         }
 
+        // An idle panel stays open until someone leaves.
+        if (s.Phase == IntimacyPhase.Idle)
+            return false;
+
         // A pause holds the action clock, but an abandoned one still ends.
         if (_time.CurTime < (s.PausedAt is { } paused ? paused + TimeSpan.FromMinutes(10) : s.Deadline))
             return false;
 
+        if (s.PausedAt == null && s.Phase == IntimacyPhase.Active && s.Action is { Eggs: true } && StillAvailable(s))
+        {
+            FinishLaying(s);
+            return true;
+        }
+
         // A short gesture simply finishes. Reaching the full limit is worth explaining.
-        var gesture = s.PausedAt == null && s.Action is { Duration: < 180 };
+        var gesture = s.PausedAt == null && s.Action is { Sustained: false };
         var notice = gesture ? "wg-intimacy-settled" : "wg-intimacy-timeout";
         SetPhase(s, IntimacyPhase.Idle, s.First, notice, notice, keepStance: gesture);
         return true;
@@ -46,6 +58,12 @@ public sealed partial class IntimacySystem
         if (ev.Command is IntimacyCommand.End or IntimacyCommand.Block)
         {
             Leave(s, who, ev.Command == IntimacyCommand.Block);
+            return;
+        }
+
+        if (ev.Command == IntimacyCommand.Unblock)
+        {
+            Unblock(s, who, ev.Block);
             return;
         }
 
@@ -93,6 +111,10 @@ public sealed partial class IntimacySystem
             case IntimacyCommand.Tune
                 when s.Phase == IntimacyPhase.Active && s.Action is { Tunable: true }:
                 Tune(s, ev);
+                break;
+            case IntimacyCommand.SetRepeat when s.Phase == IntimacyPhase.Active && s.Action is { Sustained: true } && s.Once != ev.Once:
+                s.Once = ev.Once;
+                Refresh(s);
                 break;
             case IntimacyCommand.ShareNearby when !s.Discreet && !who.ShareNearby:
                 who.ShareNearby = true;
@@ -153,7 +175,7 @@ public sealed partial class IntimacySystem
                 break;
             case IntimacyCommand.Climax or IntimacyCommand.SelfFace or IntimacyCommand.FinishOnFloor
                 or IntimacyCommand.FillVessel or IntimacyCommand.FinishExternal or IntimacyCommand.FinishFace
-                or IntimacyCommand.FinishInternal or IntimacyCommand.FinishConceive
+                or IntimacyCommand.FinishInternal or IntimacyCommand.FinishConceive or IntimacyCommand.FinishEggs
                 when s.Phase == IntimacyPhase.Active && CanClimax(s, who):
                 var route = ev.Command == IntimacyCommand.FinishInternal && ev.Route == ConceptionRoute.None
                     && (who == s.Initiator) != s.Action!.Reverse ? s.Action.Route : ev.Route;
@@ -166,6 +188,12 @@ public sealed partial class IntimacySystem
                 && (ev.Finish.Command == IntimacyCommand.None || MayFinish(s, who, ev.Finish)):
                 who.Finish = ev.Finish;
                 Send(s, who, null);
+                break;
+            case IntimacyCommand.StartSide when s.Phase == IntimacyPhase.Active:
+                StartSide(s, who, ev.Action);
+                break;
+            case IntimacyCommand.Order:
+                Order(s, who, ev.Order);
                 break;
             case IntimacyCommand.HoldBack when s.Phase == IntimacyPhase.Active:
                 HoldBack(s, who);
@@ -195,7 +223,7 @@ public sealed partial class IntimacySystem
             var pair = (other.UserId, who.Player.UserId);
             if (block)
             {
-                _blocked.Add(pair);
+                _blocked[pair] = new RoundBlock(++_lastBlock, Identity.Name(s.Other(who).Body, EntityManager, who.Body), other);
                 _adminLog.Add(LogType.WGAnatomy, LogImpact.Low,
                     $"{who.Player:actor} blocked private interactions with {other:target} for this round");
             }
@@ -203,6 +231,34 @@ public sealed partial class IntimacySystem
                 _contactAfter[pair] = _time.CurTime + TimeSpan.FromMinutes(2);
         }
         End(s, who);
+    }
+
+    /// <summary>A round block, with the blocked player's name as the one who set it saw it then.</summary>
+    private readonly record struct RoundBlock(int Id, string Name, ICommonSession Player);
+
+    /// <summary>Lifts a round block that this player set.</summary>
+    private void Unblock(Session s, Participant who, int id)
+    {
+        foreach (var (pair, block) in _blocked)
+        {
+            if (block.Id != id || pair.To != who.Player.UserId)
+                continue;
+
+            _blocked.Remove(pair);
+            _adminLog.Add(LogType.WGAnatomy, LogImpact.Low,
+                $"{who.Player:actor} unblocked private interactions with {block.Player:target}");
+            Refresh(s);
+            return;
+        }
+    }
+
+    /// <summary>The round blocks this player set, oldest first.</summary>
+    private BlockedPlayer[] BlockedBy(ICommonSession player)
+    {
+        return _blocked.Where(entry => entry.Key.To == player.UserId)
+            .Select(entry => new BlockedPlayer(entry.Value.Id, entry.Value.Name))
+            .OrderBy(block => block.Id)
+            .ToArray();
     }
 
     /// <summary>Withdrawals still work when the partner has just changed the panel revision.</summary>
@@ -235,6 +291,13 @@ public sealed partial class IntimacySystem
                     s.Hold = null;
                     s.Other(who).HoldAfter = _time.CurTime + TimeSpan.FromMinutes(2);
                     HoldChanged(s, "wg-intimacy-hold-released");
+                }
+                return true;
+            case IntimacyCommand.StopSide:
+                if (s.Side != null)
+                {
+                    s.Side = null;
+                    Refresh(s);
                 }
                 return true;
             // An ordinary ending for either player, without the wait that Stop puts on the partner.
@@ -289,6 +352,7 @@ public sealed partial class IntimacySystem
         s.PartnerFocus = partnerFocus;
         s.Pace = action.Tunable ? ev.Pace : InteractionPace.Steady;
         s.Intensity = action.Tunable ? ev.Intensity : InteractionIntensity.Normal;
+        s.Once = ev.Once && action.Sustained;
         s.Initiator = who;
         if (!s.Solo)
             _contactAfter.Remove((s.Other(who).Player.UserId, who.Player.UserId));

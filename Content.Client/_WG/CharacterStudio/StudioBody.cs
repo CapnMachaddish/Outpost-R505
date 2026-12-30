@@ -687,7 +687,7 @@ public static partial class StudioBody
 
         part.Kind = kind;
         if (!BodyRigRules.TakesAbilities(kind))
-            part.Abilities = BodyRigAbility.None;
+            part.Abilities &= BodyRigAbility.Wing;
 
         part.Visor &= WGVisorParts.CanBe(part); // WOLFGATE(RaceProtogen): only a decoration is a visor
 

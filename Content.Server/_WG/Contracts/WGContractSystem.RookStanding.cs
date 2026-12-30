@@ -10,6 +10,10 @@ namespace Content.Server._WG.Contracts;
 public sealed partial class WGContractSystem
 {
     private static readonly TimeSpan RepeatDelay = TimeSpan.FromMinutes(20);
+
+    /// <summary>How often the night window's rare stock changes.</summary>
+    private static readonly TimeSpan StockPeriod = TimeSpan.FromMinutes(30);
+
     private readonly Dictionary<(WGContractHolder, string), TimeSpan> _repeats = new();
     private readonly Dictionary<WGContractHolder, TimeSpan> _privateOffers = new();
 
@@ -120,11 +124,14 @@ public sealed partial class WGContractSystem
         foreach (var ch in id)
             group = (group * 31 + ch) % 3;
 
-        return group != (int) (time.TotalMinutes / 30) % 3;
+        return group != (int) (time.Ticks / StockPeriod.Ticks) % 3;
     }
 
     /// <summary>Check again on purchase even when a store was left open.</summary>
     public bool InStock(string id) => InStock(id, _timing.CurTime);
+
+    /// <summary>How long until everything out of stock now comes back, as another third goes out.</summary>
+    public TimeSpan UntilRestock() => TimeSpan.FromTicks(StockPeriod.Ticks - _timing.CurTime.Ticks % StockPeriod.Ticks);
 
     /// <summary>Availability of the night window's restricted stock, checked again at purchase.</summary>
     public bool RookCustomer(EntityUid mob, int required) =>

@@ -88,7 +88,7 @@ public sealed class XenobiologyTest
             comp.MaxOffspring = 1;
             entities.System<XenobiologySystem>().DoMitosis((slime, comp));
 
-            var children = entities.EntityQuery<SlimeComponent>().Where(s => s.Uid() != slime).Select(s => s.Uid()).ToList();
+            var children = entities.EntityQuery<SlimeComponent>().Where(s => s.Uid() != slime && OnMap(entities, s.Uid(), map.MapId)).Select(s => s.Uid()).ToList();
             Assert.That(children, Has.Count.EqualTo(XenobiologySystem.MinOffspring));
             foreach (var child in children)
             {

@@ -103,6 +103,12 @@ public static class WGLegacyPrototypeIds
         ["ContractorMosinLoadout"] = "WGContractorMosinLoadout",
     };
 
+    /// <summary>wgOrganOption ids stored in the profile organ JSON and in character exports.</summary>
+    public static readonly IReadOnlyDictionary<string, string> OrganOptions = new Dictionary<string, string>
+    {
+        ["WGSilkGland"] = "WGProducerGland",
+    };
+
     /// <summary>shipAlertCode ids stored in ShipAlertComponent.Code on saved grids.</summary>
     public static readonly IReadOnlyDictionary<string, string> ShipAlertCodes = new Dictionary<string, string>
     {
@@ -132,6 +138,12 @@ public static class WGLegacyPrototypeIds
         ["ProtoVulp"] = "Protogen",
     };
 
+    /// <summary>vessel ids stored in company licence rows and saved crew setups.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Vessels = new Dictionary<string, string>
+    {
+        ["WGReach"] = "WGEspial",
+    };
+
     /// <summary>technology ids stored in research servers and their clients on saved grids.</summary>
     public static readonly IReadOnlyDictionary<string, string> Technologies = new Dictionary<string, string>
     {
@@ -143,10 +155,11 @@ public static class WGLegacyPrototypeIds
     private const string OldPrefix = "W" + "F";
     private static readonly Regex OldPrefixed = new($"(?<![A-Za-z0-9]){OldPrefix}(?=[A-Z])", RegexOptions.Compiled);
 
-    /// <summary>Moves a profile's species, loadouts and appearance off renamed ids; run before it is validated.</summary>
+    /// <summary>Moves a profile's species, loadouts and appearance off renamed ids, and its traits that became organs; run before it is validated.</summary>
     public static void ResolveProfile(HumanoidCharacterProfile profile)
     {
         profile.Species = Resolve(Species, profile.Species.Id);
+        profile.WithTraitsAsOrgans();
         foreach (var role in profile.Loadouts.Values)
         {
             foreach (var loadouts in role.SelectedLoadouts.Values)

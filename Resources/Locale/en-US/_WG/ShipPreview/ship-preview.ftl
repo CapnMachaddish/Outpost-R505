@@ -6,7 +6,7 @@ wg-ship-preview-info = {$width} x {$height} tiles, {$count} tiles filled
 wg-ship-preview-planet-lift = Planet flight: lifts off in up to {$gravity} g (estimate)
 wg-ship-preview-planet-none = Planet flight: no thrusters to lift off with
 wg-ship-preview-rated-load = Cargo: about {$tonnes}t before thrust drops a quarter
-wg-ship-preview-reset-view = Reset view
+wg-ship-preview-reset-view = Reset View
 wg-ship-preview-hint = Drag to pan, scroll to zoom
 
 cmd-wg_shippreview-desc = Opens a client-side preview window for a vessel prototype.

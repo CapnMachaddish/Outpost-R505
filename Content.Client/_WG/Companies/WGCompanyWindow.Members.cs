@@ -53,6 +53,8 @@ public sealed partial class WGCompanyWindow
     private Control BuildOverview(WGCompanyState state, WGCompanyDetail own)
     {
         var page = Column(10);
+        foreach (var notice in own.Notices)
+            page.AddChild(Card(BuildNotice(own, notice)));
         var identity = Column(4);
         identity.AddChild(new Label { Text = $"[{own.Tag}] {own.Name}", FontColorOverride = own.Colour, StyleClasses = { "LabelHeading" } });
         identity.AddChild(new Label { Text = Text("owned-by", ("name", own.OwnerName)) });
@@ -115,6 +117,18 @@ public sealed partial class WGCompanyWindow
             ? Paragraph(Text("owner-leave-help"))
             : Confirm(own.Members.Length == 1 ? "leave-disband" : "leave", () => Send(WGCompanyAction.Leave, own.Id)));
         return page;
+    }
+
+    /// <summary>A staff warning with the owner's button to acknowledge it, or why the company is locked.</summary>
+    private Control BuildNotice(WGCompanyDetail own, WGCompanyNotice notice)
+    {
+        var card = Column(6);
+        var locked = notice.Kind == WGCompanyNoticeKind.Lock;
+        card.AddChild(Heading(locked ? "notice-lock" : "notice-warning"));
+        card.AddChild(Paragraph(notice.Text));
+        if (!locked && IsOwner(own))
+            card.AddChild(Row(Button("notice-acknowledge", () => Send(WGCompanyAction.AcknowledgeNotice, own.Id, notice.Id))));
+        return card;
     }
 
     private Control BuildInvite(WGCompanyState state, WGCompanyDetail own)

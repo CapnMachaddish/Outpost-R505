@@ -1,0 +1,18 @@
+- type: soundCollection
+  id: WGShipBodyTick
+  files:
+  - /Audio/_WG/ShipBody/tick_1.ogg
+  - /Audio/_WG/ShipBody/tick_2.ogg
+  - /Audio/_WG/ShipBody/tick_3.ogg
+
+- type: soundCollection
+  id: WGShipBodyClack
+  files:
+  - /Audio/_WG/ShipBody/clack_1.ogg
+  - /Audio/_WG/ShipBody/clack_2.ogg
+
+- type: soundCollection
+  id: WGShipBodyGroan
+  files:
+  - /Audio/_WG/ShipBody/groan_1.ogg
+  - /Audio/_WG/ShipBody/groan_2.ogg

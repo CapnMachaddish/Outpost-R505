@@ -6,12 +6,17 @@ using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.RaceReptilian;
 using Content.Server._WG.Wolfmed.Consciousness;
+using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Carrying;
+using Content.Server.Nutrition.Components;
+using Content.Server.Nutrition.EntitySystems;
 using Content.Shared._WG.RaceReptilian;
 using Content.Shared.Administration;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Movement.Pulling.Components;
@@ -162,6 +167,48 @@ public sealed class ReptilianTailTest : WolfmedGameTest
                 Assert.That(SEntMan.HasComponent<WGTailGoneComponent>(lizard), Is.False);
             });
         });
+    }
+
+    /// <summary>A dropped tail is food, also for a stomach that takes nothing but meat, and a bite takes some of it.</summary>
+    [Test]
+    public async Task DroppedTailCanBeEaten()
+    {
+        var map = await CreateTestMap();
+        EntityUid lizard = default, tail = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            ReptilianTestFloor.Lay(SEntMan, map, 2);
+            lizard = Lizard(map, Tail);
+            var feroxi = SEntMan.SpawnAttachedTo("MobFeroxi", map.GridCoords);
+            tail = SEntMan.SpawnAttachedTo("WGDroppedTail", map.GridCoords);
+
+            Assert.That(SEntMan.TryGetComponent<FoodComponent>(tail, out var food), Is.True, "a dropped tail isn't food.");
+            Assert.That(SEntMan.System<BodySystem>().TryGetBodyOrganEntityComps<StomachComponent>(feroxi, out var stomachs), Is.True);
+            foreach (var stomach in stomachs!)
+                typeof(StomachComponent).GetField(nameof(StomachComponent.SpecialDigestibleOnly))!.SetValue(stomach.Comp1, true); // no write access from a test
+
+            var eating = SEntMan.System<FoodSystem>();
+            Assert.That(eating.IsDigestibleBy(feroxi, tail, food), Is.True, "a stomach that only takes meat refuses it.");
+            Assert.That(eating.TryFeed(lizard, lizard, tail, food!).Success, Is.True, "a lizard couldn't start on the tail.");
+        });
+
+        var before = await Meat(tail);
+        await RunSeconds(2);
+        Assert.That(await Meat(tail), Is.LessThan(before), "a bite took nothing off the tail.");
+    }
+
+    /// <summary>How much is left to eat, none once the food is gone.</summary>
+    private async Task<FixedPoint2> Meat(EntityUid food)
+    {
+        var left = FixedPoint2.Zero;
+        await Server.WaitPost(() =>
+        {
+            if (SEntMan.EntityExists(food)
+                && SEntMan.System<SharedSolutionContainerSystem>().TryGetSolution(food, "food", out _, out var solution))
+                left = solution.Volume;
+        });
+        return left;
     }
 
     /// <summary>A lizard with only the given tail, or none for an empty id.</summary>

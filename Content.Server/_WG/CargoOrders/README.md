@@ -1,5 +1,7 @@
 # CargoOrders
 
+Fixes to the cargo request console and the cargo telepad: who pays for an order, and how large orders arrive.
+
 The cargo request console charges the player who approves the request. If the bank refuses payment,
 the request stays pending and earns no sector tax. This includes Ironman characters whose accounts
 show enough money to cover the order.

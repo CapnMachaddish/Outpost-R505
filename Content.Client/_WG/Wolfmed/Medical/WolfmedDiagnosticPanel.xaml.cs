@@ -37,7 +37,7 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
     private IResourceCache _cache = default!;
     private WolfmedAnalyzerIcons _icons = default!; // UI2
 
-    private readonly Dictionary<NetEntity, (BoxContainer Row, EllipsisLabel Name, Label Health)> _organRows = new();
+    private readonly Dictionary<NetEntity, (BoxContainer Row, EllipsisLabel Name, Label Health, Label Note)> _organRows = new();
     private bool _organsUnavailable;
     private WolfmedDiagnosticTab _tab = WolfmedDiagnosticTab.Wounds;
 
@@ -175,6 +175,7 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
                 if (existing.Health.Text != health)
                     existing.Health.Text = health;
 
+                SetOrganNote(existing.Note, organ);
                 if (existing.Row.GetPositionInParent() != position)
                     existing.Row.SetPositionInParent(position);
                 position++;
@@ -200,7 +201,15 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
                 Text = name,
                 ToolTip = name,
             };
-            row.AddChild(nameLabel);
+            var noteLabel = new Label { HorizontalExpand = true, ClipText = true, MouseFilter = MouseFilterMode.Pass, StyleClasses = { "LabelSubText" } };
+            SetOrganNote(noteLabel, organ);
+            row.AddChild(new BoxContainer
+            {
+                Orientation = LayoutOrientation.Vertical,
+                HorizontalExpand = true,
+                VerticalAlignment = VAlignment.Center,
+                Children = { nameLabel, noteLabel },
+            });
             var healthLabel = new Label
             {
                 Text = OrganHealthText(organ, organEntity.Value, percent),
@@ -208,7 +217,7 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
             row.AddChild(healthLabel);
             OrgansContainer.AddChild(row);
             row.SetPositionInParent(position++);
-            _organRows[organ.Entity] = (row, nameLabel, healthLabel);
+            _organRows[organ.Entity] = (row, nameLabel, healthLabel, noteLabel);
         }
 
         foreach (var entity in _organRows.Keys.Where(entity => !present.Contains(entity)).ToArray())
@@ -216,6 +225,25 @@ public sealed partial class WolfmedDiagnosticPanel : BoxContainer
             OrgansContainer.RemoveChild(_organRows[entity].Row);
             _organRows.Remove(entity);
         }
+    }
+
+    /// <summary>What an organ picked in the character studio means for treatment, and where it is if that isn't the usual place.</summary>
+    private void SetOrganNote(Label label, HealthAnalyzerOrganInfo organ)
+    {
+        var notes = new List<string>();
+        if (organ.Place is { } place)
+            notes.Add(Loc.GetString("wg-organ-note-place", ("place", Loc.GetString($"wg-organ-place-{place.ToString().ToLowerInvariant()}").ToLower())));
+
+        if (organ.Innate is { } id && _prototypes.TryIndex(id, out var option) && option.Note is { } note)
+            notes.Add(Loc.GetString(note));
+
+        var text = string.Join(" ", notes);
+        label.Visible = text.Length > 0;
+        if (label.Text == text)
+            return;
+
+        label.Text = text;
+        label.ToolTip = text;
     }
 
     /// <summary>

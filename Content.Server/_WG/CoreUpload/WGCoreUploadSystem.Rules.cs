@@ -36,8 +36,8 @@ public sealed partial class WGCoreUploadSystem
     [Dependency] private WGAiDeedSystem _deeds = default!;
 
     /// <summary>
-    /// Whether a body is a machine with a mind of its own: a cyborg, an IPC, a Synth or anyone with a synthetic body. Not a cyborg an AI is
-    /// out in, and not a Protogen of flesh.
+    /// Whether a body is a machine with a mind of its own: a cyborg, an IPC, a Synth or a Protogen of either biotype, or anyone with a
+    /// synthetic body. Not a cyborg an AI is out in.
     /// </summary>
     public bool IsMachine(EntityUid body)
     {
@@ -47,7 +47,7 @@ public sealed partial class WGCoreUploadSystem
         if (TryComp<BorgChassisComponent>(body, out var chassis))
             return chassis.BrainEntity != null && CompOrNull<AiRemoteControllerComponent>(body)?.AiHolder == null;
 
-        return _chassis.IsSynthetic(body);
+        return _chassis.IsSynthetic(body) || HasComp<WGCoreMoverComponent>(body);
     }
 
     private bool Refuses(EntityUid body, Entity<WGCoreHostComponent> core)

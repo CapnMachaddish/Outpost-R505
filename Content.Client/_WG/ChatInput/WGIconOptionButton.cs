@@ -25,6 +25,16 @@ public sealed class WGIconOptionButton : OptionButton
 {
     private WGOptionLook? _next;
 
+    /// <summary>Cuts the picked entry's label to the room there is, instead of taking that room from what stands beside it.</summary>
+    public void ClipLabel()
+    {
+        foreach (var part in GetChild(0).Children)
+        {
+            if (part is Label label)
+                label.ClipText = true;
+        }
+    }
+
     /// <summary>Adds an entry with <paramref name="look"/>.</summary>
     public void AddItem(string label, int id, WGOptionLook look)
     {

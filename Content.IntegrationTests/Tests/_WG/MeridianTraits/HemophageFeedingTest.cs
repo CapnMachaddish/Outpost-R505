@@ -2,10 +2,13 @@
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.BloodChemistry;
 using Content.Server._WG.BloodChemistry;
+using Content.Server._WG.InnateOrgans;
 using Content.Server._WG.MeridianTraits.Hemophage;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.BloodChemistry;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared.Alert;
 using Content.Shared.Body.Systems;
@@ -14,7 +17,6 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
-using Content.Shared.Traits;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -468,13 +470,18 @@ public sealed class HemophageFeedingTest
 /// <summary>Spawning and measuring shared by the hemophage tests. Server thread only.</summary>
 internal static class HemophageKit
 {
-    public static readonly ProtoId<TraitPrototype> Trait = "WGHemophagia";
+    /// <summary>Builds a body with a tumor for a heart, which spreads a tick later, so run a second or two first.</summary>
+    public static void Turn(IEntityManager entMan, EntityUid uid, string diet = "Strict")
+    {
+        entMan.System<InnateOrganSystem>().SetPicks(uid,
+            new[] { new WGOrganPick("WGHemophageTumor", WGAugmentSlot.Chest).With("diet", diet) });
+    }
 
-    /// <summary>A human given the Hemophagia trait; the tumor goes in a tick later, so run a second or two first.</summary>
+    /// <summary>A human hemophage.</summary>
     public static EntityUid Spawn(IEntityManager entMan, IPrototypeManager protoMan, EntityCoordinates coords)
     {
         var uid = entMan.SpawnAttachedTo(BloodChemistryKit.Human, coords);
-        entMan.AddComponents(uid, protoMan.Index(Trait).Components, false);
+        Turn(entMan, uid);
         return uid;
     }
 

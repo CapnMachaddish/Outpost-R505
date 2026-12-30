@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.FireControl;
@@ -36,59 +37,79 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
     /// <summary>The run's random source: seeded, so the same hull with the same seed gets the same refit.</summary>
     private System.Random _rng = new();
 
+    /// <summary>When the current call to <see cref="Step"/> started and how long it may take.</summary>
+    private long _start;
+    private TimeSpan _budget;
+
     /// <summary>Retrofits a hull in one go. True if it mounted guns of its pool, false if it only dirtied the decks.</summary>
     public bool Apply(EntityUid grid, WGPirateRetrofitPrototype retrofit, int seed)
     {
         var run = Begin(seed);
-        while (!Step(grid, retrofit, run))
-        {
-        }
-
+        Step(grid, retrofit, run, TimeSpan.MaxValue);
         return run.Armed;
     }
 
-    /// <summary>Starts a retrofit to run a step at a time with <see cref="Step"/>.</summary>
+    /// <summary>Starts a retrofit to run a little at a time with <see cref="Step"/>.</summary>
     public WGPirateRetrofitRun Begin(int seed)
     {
         return new WGPirateRetrofitRun(new System.Random(seed));
     }
 
-    /// <summary>Runs a retrofit's next step: guns, rust, worn tiles, grime, cobwebs, then lights. True once it is done.</summary>
-    public bool Step(EntityUid grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run)
+    /// <summary>
+    /// Carries on a retrofit until it is done or the time is spent: guns, rust, worn tiles, grime, cobwebs, then lights.
+    /// True once it is done. However it is cut up, the same seed gives the same refit.
+    /// </summary>
+    public bool Step(EntityUid grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run, TimeSpan budget)
     {
-        if (run.Done || !TryComp<MapGridComponent>(grid, out var gridComp))
-        {
-            run.Step = WGPirateRetrofitRun.Steps;
-            return true;
-        }
-
         _rng = run.Rng;
-        var ent = new Entity<MapGridComponent>(grid, gridComp);
+        _start = Stopwatch.GetTimestamp();
+        _budget = budget;
+        do
+        {
+            if (run.Done || !TryComp<MapGridComponent>(grid, out var gridComp))
+            {
+                run.Step = WGPirateRetrofitRun.Steps;
+                return true;
+            }
+
+            if (RunStep((grid, gridComp), retrofit, run))
+            {
+                run.Step++;
+                run.Next = 0;
+            }
+        }
+        while (!run.Done && !OutOfTime());
+
+        return run.Done;
+    }
+
+    private bool OutOfTime()
+    {
+        return Stopwatch.GetElapsedTime(_start) >= _budget;
+    }
+
+    /// <summary>Runs or carries on the run's current step. False if it ran out of time first.</summary>
+    private bool RunStep(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run)
+    {
         switch (run.Step)
         {
             case 0:
-                run.Armed = retrofit.Guns.Count > 0 && Arm(ent, retrofit);
-                break;
+                run.Armed = retrofit.Guns.Count > 0 && Arm(grid, retrofit);
+                return true;
             case 1:
-                Rust(ent, retrofit);
-                break;
+                return Rust(grid, retrofit, run);
             case 2:
-                run.Floors = Floors(ent);
-                SwapTiles(ent, retrofit, run.Floors);
-                break;
+                run.Floors = Floors(grid);
+                SwapTiles(grid, retrofit, run.Floors);
+                return true;
             case 3:
-                Dirty(ent, retrofit, run.Floors!);
-                break;
+                return Dirty(grid, retrofit, run, run.Floors!);
             case 4:
-                Cobwebs(ent, retrofit, run.Floors!);
-                break;
+                return Cobwebs(grid, retrofit, run, run.Floors!);
             default:
                 LightsOut(grid, retrofit);
-                break;
+                return true;
         }
-
-        run.Step++;
-        return run.Done;
     }
 
     /// <summary>
@@ -266,12 +287,35 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
         return best < 0 ? int.MaxValue : best;
     }
 
-    /// <summary>Swaps a share of the walls for their rusted version.</summary>
-    private void Rust(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit)
+    /// <summary>Swaps a share of the walls for their rusted version. False if walls are left for the next call.</summary>
+    private bool Rust(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run)
     {
         if (retrofit.WallSwaps.Count == 0 || retrofit.WallChance <= 0f)
-            return;
+            return true;
 
+        var swaps = run.Walls ??= RustyWalls(grid, retrofit);
+        while (run.Next < swaps.Count)
+        {
+            var (wall, rusted) = swaps[run.Next++];
+            if (!Prob(retrofit.WallChance) || TerminatingOrDeleted(wall))
+                continue;
+
+            var xform = Transform(wall);
+            var coordinates = xform.Coordinates;
+            var rotation = xform.LocalRotation;
+            Del(wall);
+            var spawned = SpawnAttachedTo(rusted, coordinates);
+            _transform.SetLocalRotation(spawned, rotation);
+            if (OutOfTime())
+                return run.Next >= swaps.Count;
+        }
+
+        return true;
+    }
+
+    /// <summary>The walls with a rusted version, in a fixed order.</summary>
+    private List<(EntityUid Wall, EntProtoId Rusted)> RustyWalls(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit)
+    {
         // Anchored walls are direct children of the grid, so only walk those rather than every tagged entity in the world.
         var swaps = new List<(EntityUid Wall, EntProtoId Rusted)>();
         var children = Transform(grid).ChildEnumerator;
@@ -285,18 +329,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
         }
 
         swaps.Sort((a, b) => Order(a.Wall, b.Wall));
-        foreach (var (wall, rusted) in swaps)
-        {
-            if (!Prob(retrofit.WallChance))
-                continue;
-
-            var xform = Transform(wall);
-            var coordinates = xform.Coordinates;
-            var rotation = xform.LocalRotation;
-            Del(wall);
-            var spawned = SpawnAttachedTo(rusted, coordinates);
-            _transform.SetLocalRotation(spawned, rotation);
-        }
+        return swaps;
     }
 
     /// <summary>The tiles of a grid with a floor and no wall on them.</summary>
@@ -362,31 +395,39 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
             _map.SetTiles(grid, changes);
     }
 
-    /// <summary>Lays grime decals and litter across the floors.</summary>
-    private void Dirty(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, List<TileRef> floors)
+    /// <summary>Lays grime decals and litter across the floors. False if some is left for the next call.</summary>
+    private bool Dirty(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run, List<TileRef> floors)
     {
         if (floors.Count == 0)
-            return;
+            return true;
 
         var total = retrofit.Decals.Sum(decal => decal.Weight);
         var decals = total > 0f ? (int) (floors.Count * retrofit.DecalDensity) : 0;
-        for (var i = 0; i < decals; i++)
+        while (run.Next < decals)
         {
+            run.Next++;
             var decal = PickDecal(retrofit.Decals, total);
             var tile = Pick(floors).GridIndices;
             var jitter = new Vector2(NextFloat(-0.2f, 0.2f), NextFloat(-0.2f, 0.2f));
             var at = new EntityCoordinates(grid.Owner, (Vector2) tile + jitter);
             _decals.TryAddDecal(decal.Id, at, out _, decal.Color, new Angle(NextFloat(0f, MathF.Tau)), cleanable: true);
+            if (OutOfTime())
+                return false;
         }
 
         if (retrofit.Litter.Count == 0)
-            return;
+            return true;
 
         var litter = (int) (floors.Count * retrofit.LitterDensity);
-        for (var i = 0; i < litter; i++)
+        while (run.Next < decals + litter)
         {
+            run.Next++;
             SpawnAttachedTo(Pick(retrofit.Litter), _map.GridTileToLocal(grid.Owner, grid.Comp, Pick(floors).GridIndices));
+            if (OutOfTime())
+                return false;
         }
+
+        return true;
     }
 
     private WGPirateRetrofitDecal PickDecal(List<WGPirateRetrofitDecal> decals, float total)
@@ -402,15 +443,15 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
         return decals[^1];
     }
 
-    /// <summary>Hangs cobwebs in floor corners between two walls, turned to the corner.</summary>
-    private void Cobwebs(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, List<TileRef> floors)
+    /// <summary>Hangs cobwebs in floor corners between two walls, turned to the corner. False if floors are left for the next call.</summary>
+    private bool Cobwebs(Entity<MapGridComponent> grid, WGPirateRetrofitPrototype retrofit, WGPirateRetrofitRun run, List<TileRef> floors)
     {
         if (retrofit.CobwebChance <= 0f)
-            return;
+            return true;
 
-        foreach (var floor in floors)
+        while (run.Next < floors.Count)
         {
-            var at = floor.GridIndices;
+            var at = floors[run.Next++].GridIndices;
             var north = Walled(grid, at + Vector2i.Up);
             var south = Walled(grid, at + Vector2i.Down);
             var west = Walled(grid, at + Vector2i.Left);
@@ -429,7 +470,11 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
 
             var spawned = SpawnAttachedTo(web.Web, _map.GridTileToLocal(grid.Owner, grid.Comp, at));
             _transform.SetLocalRotation(spawned, web.Turn);
+            if (OutOfTime())
+                return false;
         }
+
+        return true;
     }
 
     /// <summary>Takes the bulb out of a share of the light fixtures.</summary>
@@ -498,7 +543,7 @@ public sealed partial class WGPirateRetrofitSystem : EntitySystem
     }
 }
 
-/// <summary>A retrofit run a step at a time: its random source, how far it has got and what it found.</summary>
+/// <summary>A retrofit run a little at a time: its random source, how far it has got and what it found.</summary>
 public sealed class WGPirateRetrofitRun
 {
     public const int Steps = 6;
@@ -506,6 +551,10 @@ public sealed class WGPirateRetrofitRun
     internal readonly System.Random Rng;
     internal int Step;
     internal List<TileRef>? Floors;
+    internal List<(EntityUid Wall, EntProtoId Rusted)>? Walls;
+
+    /// <summary>How far into the current step it has got.</summary>
+    internal int Next;
 
     /// <summary>Whether it mounted guns of its pool.</summary>
     public bool Armed { get; internal set; }

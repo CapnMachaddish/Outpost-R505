@@ -40,12 +40,23 @@ public enum WGCensusKind : byte
 {
     Nullspace,
     Space,
+
+    /// <summary>A world's own ground and all that stands on it: terrain, sites, roads. Not a grid standing on it.</summary>
     Planet,
     Station,
     PlayerShip,
     NpcShip,
     Asteroid,
     OtherGrid,
+
+    /// <summary>A deeded ship standing on a planet's ground.</summary>
+    PlayerShipOnPlanet,
+
+    /// <summary>An encounter's or a crewed NPC ship standing on a planet's ground.</summary>
+    NpcShipOnPlanet,
+
+    /// <summary>Any other grid standing on a planet's ground: a camp, a wreck, debris.</summary>
+    OtherGridOnPlanet,
     Count,
 }
 
@@ -83,7 +94,8 @@ public sealed class WGCensus
     public readonly List<(string Name, WGCensusKind Kind, int Count)> Grids = new();
 
     public readonly Dictionary<MapId, int> MapCounts = new();
-    public readonly List<(string Name, int Count)> Maps = new();
+    public readonly Dictionary<MapId, int> MapPaused = new();
+    public readonly List<(string Name, int Count, int Paused)> Maps = new();
 }
 
 /// <summary>
@@ -96,6 +108,10 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
 {
     /// <summary>Prototypes and grids kept in gauges and the log.</summary>
     private const int Top = 40;
+
+    /// <summary>Maps named in the log, and how often.</summary>
+    private const int LoggedMaps = 8;
+    private static readonly TimeSpan MapLogEvery = TimeSpan.FromHours(1);
 
     private const string NoPrototype = "(none)";
 
@@ -116,8 +132,11 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
     private readonly HashSet<EntityUid> _uncounted = new();
     private readonly List<EntityUid> _counted = new();
 
-    /// <summary>Live prototype-less entities made since the last count, not yet counted as made.</summary>
+    /// <summary>Live prototype-less entities not yet counted as made.</summary>
     private readonly HashSet<EntityUid> _pending = new();
+
+    /// <summary>How many of those are named a tick, so that thousands don't wait for the tick a count begins in.</summary>
+    private const int NamedATick = 20;
 
     private static readonly Gauge KindGauge = Metrics.CreateGauge(
         "wg_entities",
@@ -162,6 +181,8 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
     private GridTally? _lastTally;
     private MapId _lastMap;
     private int _onLastMap;
+    private int _pausedOnLastMap;
+    private TimeSpan _nextMapLog;
     private readonly HashSet<string> _prototypeLabels = new();
     private readonly HashSet<string> _spawnLabels = new();
     private Dictionary<string, int> _deleted = new();
@@ -240,6 +261,7 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
         _pending.Clear();
         _uncounted.Clear();
         _countedSince = _timing.CurTime;
+        _nextMapLog = TimeSpan.Zero;
         Last = null;
     }
 
@@ -274,13 +296,18 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
     }
 
     /// <summary>
-    /// Names the prototype-less entities made since the last count by what they turned out to be, and counts them
-    /// as made. Run before a count walks the entities, so it names each the same way.
+    /// Names up to this many of the prototype-less entities not named yet by what they turned out to be, and counts
+    /// them as made.
     /// </summary>
-    private void ResolvePending()
+    private void ResolvePending(int most = int.MaxValue)
     {
+        _counted.Clear();
         foreach (var uid in _pending)
         {
+            if (_counted.Count >= most)
+                break;
+
+            _counted.Add(uid);
             var id = NoPrototype;
             if (_metaQuery.TryComp(uid, out var meta))
             {
@@ -291,7 +318,14 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
             CountMade(id);
         }
 
-        _pending.Clear();
+        foreach (var uid in _counted)
+        {
+            _pending.Remove(uid);
+        }
+
+        // An emptied set is still walked through every slot it ever filled, and a round starts with tens of thousands.
+        if (_pending.Count == 0)
+            _pending.TrimExcess();
     }
 
     /// <summary>Counts the prototype-less entities made since the last count under what they turned out to be.</summary>
@@ -386,6 +420,7 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
             Flow.Mark();
         }
 
+        ResolvePending(NamedATick);
         if (_building == null)
         {
             if (_interval <= 0f)
@@ -445,6 +480,7 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
         _grids.Clear();
         _lastTally = null;
         _onLastMap = 0;
+        _pausedOnLastMap = 0;
         _building = new WGCensus { Taken = _timing.CurTime };
     }
 
@@ -486,7 +522,10 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
         census.Total++;
         census.Kinds[(int) kind]++;
         if (meta.EntityPaused)
+        {
             census.Paused[(int) kind]++;
+            _pausedOnLastMap++;
+        }
 
         if ((meta.Flags & MetaDataFlags.InContainer) != 0)
             census.Contained++;
@@ -498,7 +537,11 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
         if (_onLastMap > 0)
             census.MapCounts[_lastMap] = census.MapCounts.GetValueOrDefault(_lastMap) + _onLastMap;
 
+        if (_pausedOnLastMap > 0)
+            census.MapPaused[_lastMap] = census.MapPaused.GetValueOrDefault(_lastMap) + _pausedOnLastMap;
+
         _onLastMap = 0;
+        _pausedOnLastMap = 0;
     }
 
     /// <summary>A grid's tally, with whether it is in stasis now, as a count spans ticks; each sleeping grid is counted once.</summary>
@@ -519,9 +562,27 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
 
     private WGCensusKind KindOf(EntityUid grid)
     {
-        // A bought ship is its own station for late joins, so its deed is asked before its station membership.
-        if (HasComp<MapComponent>(grid) || HasComp<MapGridComponent>(Transform(grid).ParentUid))
+        if (HasComp<MapComponent>(grid))
             return WGCensusKind.Planet;
+
+        // A grid parented to another stands on a planet's ground.
+        if (HasComp<MapGridComponent>(Transform(grid).ParentUid))
+        {
+            return KindInSpace(grid) switch
+            {
+                WGCensusKind.PlayerShip => WGCensusKind.PlayerShipOnPlanet,
+                WGCensusKind.NpcShip => WGCensusKind.NpcShipOnPlanet,
+                _ => WGCensusKind.OtherGridOnPlanet,
+            };
+        }
+
+        return KindInSpace(grid);
+    }
+
+    /// <summary>What a grid is, wherever it is.</summary>
+    private WGCensusKind KindInSpace(EntityUid grid)
+    {
+        // A bought ship is its own station for late joins, so its deed is asked before its station membership.
         if (HasComp<WGEncounterGridComponent>(grid) || HasComp<WGCrewShipProfileComponent>(grid))
             return WGCensusKind.NpcShip;
         if (HasComp<ShuttleDeedComponent>(grid))
@@ -563,7 +624,7 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
             var name = _maps.TryGetMap(map, out var uid) && _metaQuery.TryComp(uid, out var mapMeta)
                 ? mapMeta.EntityName
                 : string.Empty;
-            census.Maps.Add(($"{map} {name}".Trim(), count));
+            census.Maps.Add(($"{map} {name}".Trim(), count, census.MapPaused.GetValueOrDefault(map)));
         }
 
         foreach (var (grid, count) in census.GridCounts.OrderByDescending(pair => pair.Value).Take(Top))
@@ -615,6 +676,14 @@ public sealed partial class WGEntityCensusSystem : EntitySystem
                 .Select(pair => $"{pair.Key} +{pair.Value} -{census.Deleted.GetValueOrDefault(pair.Key)}"));
             Log.Info($"Entity census, spawned and deleted over {census.Span:F0} s: {spawned}.");
         }
+
+        if (_timing.CurTime < _nextMapLog)
+            return;
+
+        _nextMapLog = _timing.CurTime + MapLogEvery;
+        var maps = string.Join("; ", census.Maps.Take(LoggedMaps)
+            .Select(map => $"{map.Name} {map.Count} ({map.Paused} paused)"));
+        Log.Info($"Entity census, largest maps: {maps}.");
     }
 
     /// <summary>Sets a gauge for the largest values and drops the labels that fell out of the top.</summary>

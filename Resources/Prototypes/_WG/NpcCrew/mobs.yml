@@ -48,6 +48,7 @@
     qualities:
     - Applicating
     - Prying
+    hideQualities: true
 
 # Remembers an attack for a minute so a fight is finished, not flickered, and can fly the ship.
 - type: entity

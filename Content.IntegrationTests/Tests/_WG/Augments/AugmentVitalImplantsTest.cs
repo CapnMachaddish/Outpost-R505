@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Augments;
+using Content.Server._WG.InnateOrgans;
 using Content.Server._WG.MeridianTraits.Hemophage;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server._WG.Wolfmed.Stasis;
@@ -11,6 +12,7 @@ using Content.Server.Medical.Components;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Actions;
@@ -245,7 +247,7 @@ public sealed class AugmentVitalImplantsTest
         await server.WaitPost(() =>
         {
             mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
-            entities.AddComponents(mob, proto.Index<TraitPrototype>("WGHemophagia").Components, false);
+            server.System<InnateOrganSystem>().SetPicks(mob, new[] { new WGOrganPick("WGHemophageTumor", WGAugmentSlot.Chest) });
         });
 
         await pair.RunSeconds(2);

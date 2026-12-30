@@ -1,5 +1,7 @@
 # PlanetWarrants
 
+Bounties on dangerous targets on the planets, posted to the Warrants app on the PDA.
+
 Dangerous things on the planets carry a bounty on the Warrants PDA app (the `WGWarrants` collection of the bounty
 board). Once a world's ground is preloaded, `WGPlanetWarrantSystem` keeps two or three warrants posted on it (one or
 two on Carcinoma), one every 90 seconds until it is full, and posts another `repostDelay` (10 minutes) after one

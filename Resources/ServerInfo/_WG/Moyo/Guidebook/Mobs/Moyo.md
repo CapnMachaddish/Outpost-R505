@@ -10,6 +10,7 @@
   - **You are fragile.** Piercing, slashing, heat, shocks and flashes all hit you harder. Only brute is slightly reduced.
   - **Only a Deep-Blue pack refills your Deep-Blue.** Universal globin packs and drips do nothing and you cannot regenerate whilst bleeding.
   - **Anything over 42 C burns you,** and heat stroke causes your deep-core to decay fast. This is the equivalent of your brain.
+  - **Cold water is your element.** You swim up to 30% faster and tire half as fast in near-freezing water. Around 22 C you swim like anyone else, and warmer water slows you down. A sealed suit keeps the water off, so it does nothing then.
   - [bold]You do not require a space-suit to enter vacuum, your membrane protects you as long as you stay hydrated.
 
   ## The Deep Lore

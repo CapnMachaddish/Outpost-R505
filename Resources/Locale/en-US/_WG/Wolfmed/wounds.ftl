@@ -106,6 +106,8 @@ alerts-wolfmed-out-septicshock-desc = The infection is in your blood. You wake o
 
 reagent-name-spaceacillin = spaceacillin
 reagent-desc-spaceacillin = A broad-spectrum antibiotic. Clears an infected wound and pulls a septic patient back; a heavy dose is poisonous in its own right.
+reagent-name-phytoncin = phytoncin
+reagent-desc-phytoncin = An antibiotic made from garlic or onions, for patients allergic to spaceacillin. It clears an infection half as fast, and a heavy dose is just as poisonous.
 
 reagent-effect-guidebook-clean-wounds =
     { $chance ->

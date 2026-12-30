@@ -1,0 +1,15 @@
+# An AI's search of its ship (WGAiFindSystem).
+- type: entity
+  id: WGActionAiFind
+  name: wg-ai-find-action-name # the action bar looks both up itself
+  description: wg-ai-find-action-description
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    checkCanInteract: false
+    checkConsciousness: false
+    priority: -4
+    itemIconStyle: BigAction
+    icon: _WG/FontAwesome/Solid/magnifying-glass.svg.192dpi.png
+    iconColor: "#3f9c98" # a white glyph hides the hotkey label
+    event: !type:WGAiFindActionEvent

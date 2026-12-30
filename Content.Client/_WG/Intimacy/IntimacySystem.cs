@@ -48,7 +48,8 @@ public sealed partial class IntimacySystem : EntitySystem
         _overlays.AddOverlay(_effects = new InteractionOverlay(() => _window?.SelectedVessel));
         SubscribeNetworkEvent<InteractionCue>(OnCue);
         SubscribeNetworkEvent<InteractionResidue>(OnResidue);
-        Subs.CVar(_cfg, WolfgateCVars.UrinationEnabled, enabled =>
+        SubscribeNetworkEvent<BladderPuddle>(OnPuddle);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyUrinationEnabled, enabled =>
         {
             if (!enabled)
                 _effects.Clear();
@@ -61,9 +62,9 @@ public sealed partial class IntimacySystem : EntitySystem
                 ExpireStains(true);
             }
         });
-        Subs.CVar(_cfg, WolfgateCVars.ClimaxEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyClimaxEnabled, OnFlag);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => OnFlag(false));
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyPositions, OnFlag);

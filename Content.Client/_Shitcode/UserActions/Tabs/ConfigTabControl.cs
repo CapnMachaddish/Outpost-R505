@@ -15,7 +15,8 @@ namespace Content.Client._Shitcode.UserActions.Tabs;
 [GenerateTypedNameReferences]
 public sealed partial class ConfigTabControl : BaseTabControl
 {
-    [Dependency] private readonly IClientConsoleHost _console = default!;
+    // [Dependency] private IClientConsoleHost _console = default!;
+    [Dependency] private Content.Client._WG.JoinSteps.LeaveManager _leave = default!; // WOLFGATE(JoinSteps): was the console, for its two commands
 
     public ConfigTabControl()
     {
@@ -35,7 +36,7 @@ public sealed partial class ConfigTabControl : BaseTabControl
                 Loc.GetString("ui-config-menu-disconnect"),
                 "/Textures/Interface/VerbIcons/open.svg.192dpi.png");
         disconnectButton.OnPressed += (_) =>
-            _console.ExecuteCommand("disconnect");
+            _leave.Disconnect(); // WOLFGATE(JoinSteps): was the disconnect command
         MenuList.AddChild(disconnectButton);
 
         var quitButton = CreateMenuButton(
@@ -43,7 +44,7 @@ public sealed partial class ConfigTabControl : BaseTabControl
                 Loc.GetString("ui-config-menu-quit"),
                 "/Textures/Interface/VerbIcons/Spare/poweronoff.svg.192dpi.png");
         quitButton.OnPressed += (_) =>
-            _console.ExecuteCommand("quit");
+            _leave.Quit(); // WOLFGATE(JoinSteps): was the quit command
         MenuList.AddChild(quitButton);
 
         var optionsButton = CreateMenuButton(

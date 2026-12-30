@@ -435,6 +435,8 @@ namespace Content.Shared.Interaction
             if (!ValidateInteractAndFace(user, coordinates))
                 return;
 
+            WgAiClicked(user, target); // WOLFGATE(AiCockpit): an AI is told why a click does nothing
+
             if (altInteract && target != null)
             {
                 // Perform alternative interactions, using context menu verbs.

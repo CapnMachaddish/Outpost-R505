@@ -68,7 +68,7 @@
   id: CMPosterUnicorn
   categories: [ WGStreets, WGStreetsSigns ]
   name: Unicorn
-  description: "This blacklight felt poster is depicts a unicorn under a rainbow with the word 'DRUG' boldly written under it. You had this same one when you were younger, but you'd never tell anyone."
+  description: "This blacklight felt poster is depicts a unicorn under a rainbow with the word 'DRUG' boldly written under it."
   components:
   - type: Sprite
     state: unicorn

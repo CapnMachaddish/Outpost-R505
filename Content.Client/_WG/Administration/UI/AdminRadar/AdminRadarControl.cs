@@ -130,13 +130,13 @@ public sealed class AdminRadarControl : ShuttleNavControl
                 detection.AlwaysDetect = alwaysDetect;
         }
 
-        if (_coordinates == null || _rotation == null)
+        if (_coordinates is not { } centre || !centre.IsValid(EntManager) || _rotation == null)
             return;
 
         DrawFarCircles(handle);
 
         if (_adminRadar.ShowPlayers)
-            DrawPlayers(handle, _coordinates.Value, _rotation.Value);
+            DrawPlayers(handle, centre, _rotation.Value);
     }
 
     /// <summary>

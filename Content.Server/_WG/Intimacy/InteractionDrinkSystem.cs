@@ -50,7 +50,7 @@ public sealed partial class InteractionDrinkSystem : EntitySystem
     [Dependency] private PopupSystem _popup = default!;
     private IntimacySystem _sessions = default!;
 
-    private static readonly ProtoId<ConsentTogglePrototype> DrinkConsent = "WGAphrodisiacs";
+    internal static readonly ProtoId<ConsentTogglePrototype> DrinkConsent = "WGAphrodisiacs";
     private static readonly ProtoId<AlertPrototype> RoseAlert = "WGRoseglow";
     private static readonly ProtoId<AlertPrototype> SunAlert = "WGSunbright";
 
@@ -83,10 +83,10 @@ public sealed partial class InteractionDrinkSystem : EntitySystem
             if (!WolfgateCVars.AllowsAphrodisiacs(_cfg))
                 QueueDel(uid);
         });
-        Subs.CVar(_cfg, WolfgateCVars.AphrodisiacsEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyAphrodisiacsEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
     }
 
     private void OnFlag(bool enabled)
@@ -100,13 +100,19 @@ public sealed partial class InteractionDrinkSystem : EntitySystem
         while (items.MoveNext(out var item, out _))
             QueueDel(item);
         EntityManager.System<IntimacyFluidSystem>().ClearWorldFluid("WGRoseglow", "WGSunbright",
-            "WGRoseglowExtract", "WGSunbrightExtract");
+            "WGRoseglowExtract", "WGSunbrightExtract", LullSystem.Reagent);
     }
 
     /// <summary>Without the server switches and the player's own opt-in a dose does nothing at all.</summary>
     private bool Affects(EntityUid uid, ICommonSession player) => WolfgateCVars.AllowsAphrodisiacs(_cfg)
         && player.Status == SessionStatus.InGame && player.AttachedEntity == uid
         && _sessions.OptedIn(uid) && _consent.HasStrictConsent(uid, DrinkConsent) && _arousal.CanBeAroused((uid, null));
+
+    /// <summary>Whether aphrodisiacs do anything to a body now.</summary>
+    internal bool Affects(EntityUid uid) => TryComp<ActorComponent>(uid, out var actor) && Affects(uid, actor.PlayerSession);
+
+    /// <summary>How much of a reagent is in someone's blood.</summary>
+    internal float Units(EntityUid uid, string reagent) => Blood(uid)?.GetTotalPrototypeQuantity(reagent).Float() ?? 0f;
 
     private void OnDrank(Entity<GenitalsComponent> body, ref WGDrankEvent args)
     {
@@ -117,8 +123,12 @@ public sealed partial class InteractionDrinkSystem : EntitySystem
     /// <summary>The strength follows the units left in the blood, however they got there.</summary>
     private void OnMetabolized(Entity<GenitalsComponent> body, ref WGAphrodisiacMetabolizedEvent args)
     {
-        if (TryComp<ActorComponent>(body.Owner, out var actor) && Affects(body.Owner, actor.PlayerSession))
-            Refresh(body.Owner, actor.PlayerSession, args.Blood);
+        if (!TryComp<ActorComponent>(body.Owner, out var actor) || !Affects(body.Owner, actor.PlayerSession))
+            return;
+
+        Refresh(body.Owner, actor.PlayerSession, args.Blood);
+        if (args.Blood.GetTotalPrototypeQuantity(LullSystem.Reagent) > 0)
+            EntityManager.System<LullSystem>().Begin(body.Owner);
     }
 
     private void OnUse(Entity<WGPrivateDoseComponent> ent, ref UseInHandEvent args)

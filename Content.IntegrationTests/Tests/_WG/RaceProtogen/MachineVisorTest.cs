@@ -45,7 +45,6 @@ public sealed class MachineVisorTest : WolfmedGameTest
     private const string BareHead = "CyberLimbsMarkingMorpheusHeadAlt";
 
     private static readonly ProtoId<SpeciesPrototype> Ipc = "IPC";
-    private static readonly ProtoId<SpeciesPrototype> Synth = "Synth";
     private static readonly ProtoId<WGVisorMoodPrototype> LowCharge = "WGVisorLowCharge";
 
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
@@ -74,10 +73,11 @@ public sealed class MachineVisorTest : WolfmedGameTest
                 }
             });
 
-            foreach (var species in new[] { Ipc, Synth })
+            // Those of a synthetic body of every other species too.
+            foreach (var species in prototypes.EnumeratePrototypes<SpeciesPrototype>().Where(species => species.RoundStart && species.ID != "Protogen"))
             {
-                var visor = VisorOf(prototypes, species);
-                Assert.That(visor.Optional, Is.True);
+                var visor = VisorOf(prototypes, species.ID, WGBiotype.Synthetic);
+                Assert.That(visor.Optional, Is.True, species.ID);
                 var design = WGVisorCode.Read(visor.Start, prototypes);
                 Assert.That(design, Is.Not.Null, "it can't be started with.");
                 // Others take their light from the face.
@@ -414,9 +414,9 @@ public sealed class MachineVisorTest : WolfmedGameTest
         });
     }
 
-    private static WGProtogenVisorComponent VisorOf(IPrototypeManager prototypes, ProtoId<SpeciesPrototype> species)
+    private static WGProtogenVisorComponent VisorOf(IPrototypeManager prototypes, ProtoId<SpeciesPrototype> species, WGBiotype biotype = WGBiotype.Default)
     {
-        var visor = WGVisorCode.VisorOf(species, prototypes, IoCManager.Resolve<IComponentFactory>());
+        var visor = WGVisorCode.VisorOf(species, prototypes, IoCManager.Resolve<IComponentFactory>(), biotype);
         Assert.That(visor, Is.Not.Null, $"{species} has none.");
         return visor!;
     }

@@ -26,6 +26,10 @@ public partial class BodyPartEffectSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance): this only puts back effects that went missing, each part every 5 s, so it needn't look every tick
+        if (_gameTiming.CurTick.Value % 10 != 0)
+            return;
+
         var query = EntityQueryEnumerator<BodyPartEffectComponent, BodyPartComponent>();
         var now = _gameTiming.CurTime;
         while (query.MoveNext(out var uid, out var comp, out var part))

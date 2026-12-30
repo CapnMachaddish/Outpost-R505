@@ -89,16 +89,15 @@ public sealed partial class LustVendorSystem : EntitySystem
         SubscribeLocalEvent<WGLustTerminalComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeNetworkEvent<LustOrder>(OnOrder);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _visits.Clear());
-        Subs.CVar(_cfg, WolfgateCVars.LustVendor, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyLustVendor, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEquipment, OnFlag);
-        Subs.CVar(_cfg, WolfgateCVars.AphrodisiacsEnabled, OnFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyAphrodisiacsEnabled, OnFlag);
     }
 
-    private bool Enabled => WolfgateCVars.AllowsAnatomy(_cfg) && _cfg.GetCVar(WolfgateCVars.IntimacyEnabled)
-        && _cfg.GetCVar(WolfgateCVars.LustVendor);
+    private bool Enabled => WolfgateCVars.AllowsLustVendor(_cfg);
 
     private void OnActivate(Entity<WGLustTerminalComponent> ent, ref ActivateInWorldEvent args)
     {

@@ -8,8 +8,9 @@ structure, and the same thing done for them when they are stuck for good.
   towards that, to the first place they fit (`TryBackOut`). They came that way, so it doesn't matter how much wall is in
   between, someone from outside comes out in space, and nobody is carried through a hull.
 - **When that isn't known**, such as someone who spawned in a wall: the nearest clear floor within five tiles, then ten, on
-  the side they were mostly on. A tile behind another wall, window or door doesn't count, nor does one where the body
-  would still overlap something; breathable air only breaks a tie. With no floor in reach, open space.
+  the side they were mostly on. A tile behind another wall, window or door doesn't count, nor does one outside the
+  barrier round a planet or one where the body would still overlap something; breathable air only breaks a tie. With no
+  floor in reach, open space.
 - **Without asking:** a player whose middle has been inside something solid for `wg.unstuck.auto_seconds` (5; 0 turns it
   off) is freed, at most once every 10 seconds, so a moving hull that catches them again doesn't hold them long. The
   solver pushes a body out of a wall's edge, but not out of the middle of a row of them.

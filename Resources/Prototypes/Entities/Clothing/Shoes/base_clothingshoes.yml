@@ -72,6 +72,7 @@
           tags:
           - Knife
           - Sidearm
+          - WGFeroxiTooth # WOLFGATE(RaceFeroxi): a shed tooth is carried like a boot knife
   - type: ClothingSlowOnDamageModifier # Mono: Added to parent
     modifier: 0.5 
 

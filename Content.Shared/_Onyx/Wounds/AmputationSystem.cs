@@ -168,8 +168,8 @@ public sealed partial class AmputationSystem : EntitySystem
         if (!_wgBody.TryDetachPart(part)) // WOLFGATE(Wolfmed): compat shim
             return false;
 
-        // WOLFGATE(Wolfmed) START: a limb off a chassis leaves a socket to snap it back into, not a bleeding stump
-        if (!_wgTraits.IsMechanical(parent))
+        // WOLFGATE(Wolfmed) START: a limb off a chassis leaves a socket to snap it back into, not a bleeding stump; plating over flesh still leaves the stump
+        if (!_wgTraits.IsChassis(parent))
         {
         if (TryComp(body, out WoundHostComponent? host))
             _wounds.CreateOrMergeWound(parent, host.DismembermentWound,

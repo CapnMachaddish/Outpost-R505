@@ -1,5 +1,5 @@
 # A Rest: a Lattice anchor with no station, so Drift, hazards and radar static stop inside its well. It sings Compline
-# as far as the well reaches (WGRestSystem).
+# or another gentle piece as far as the well reaches (WGRestSystem).
 - type: entity
   id: WGRest
   categories: [ HideSpawnMenu ]

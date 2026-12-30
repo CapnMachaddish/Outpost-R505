@@ -83,6 +83,8 @@ public sealed partial class WGMeleeCombatSystem
         }
 
         ent.Comp.Guarding = guarding;
+        if (guarding)
+            KeepBusy(ent);
         Dirty(ent);
         _movementSpeed.RefreshMovementSpeedModifiers(ent);
     }

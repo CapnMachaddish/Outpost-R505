@@ -40,6 +40,12 @@ public sealed partial class WGNpcIntentSystem
         var there = _transform.GetMapCoordinates(victim);
         var near = there.MapId == here.MapId ? Vector2.Distance(here.Position, there.Position) : float.MaxValue;
 
+        if (WindsUp(comp, out var set))
+        {
+            TickHarvest(ent, victim, set, near, now);
+            return;
+        }
+
         // A brain with the intent tree walks up and takes as a step of it (its Taking step); this is for the rest.
         if (near <= comp.TakeRange && !TreeRuns(ent))
         {
@@ -57,13 +63,19 @@ public sealed partial class WGNpcIntentSystem
         }
     }
 
-    /// <summary>The intent tree's step: takes from the downed victim once the NPC stands within reach of them.</summary>
+    /// <summary>
+    /// The intent tree's step: takes from the downed victim once the NPC stands within reach of them, or starts the
+    /// wind-up of a harvest that has one.
+    /// </summary>
     public void Take(EntityUid npc)
     {
         if (!TryComp(npc, out WGNpcIntentComponent? comp) || Ready((npc, comp)) is not { } victim)
             return;
 
-        Take((npc, comp), victim);
+        if (!WindsUp(comp, out var set))
+            Take((npc, comp), victim);
+        else if (!Harvesting(npc) && !Floored(npc) && IsDowned(victim))
+            StartWindup((npc, comp), victim, set);
     }
 
     /// <summary>The victim, when the NPC is at the taking and close enough to them.</summary>
@@ -85,6 +97,8 @@ public sealed partial class WGNpcIntentSystem
     {
         var set = _proto.Index(ent.Comp.Set);
         var took = ent.Comp.Active == WGNpcIntentKind.Harvest ? Harvest(ent, victim, set) : Mug(ent, victim, set);
+        if (took && WindsUp(ent.Comp, out _))
+            Splatter(ent, victim, set);
         if (took)
             Say(ent, ent.Comp.Active == WGNpcIntentKind.Harvest ? set.HarvestLines : set.MugLines);
 

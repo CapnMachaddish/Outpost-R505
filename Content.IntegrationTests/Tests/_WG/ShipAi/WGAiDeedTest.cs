@@ -63,7 +63,7 @@ public sealed class WGAiDeedTest
 
             var unbolt = new UnanchorAttemptEvent(stranger, stranger);
             entMan.EventBus.RaiseLocalEvent(core, unbolt);
-            Assert.That(unbolt.Cancelled, Is.True, "A core with a deed in it can be carried off.");
+            Assert.That(unbolt.Cancelled, Is.False, "An empty core with a deed in it can't be unwrenched.");
             Assert.That(entMan.System<WGAiDeedServerSystem>().IsKept(ship), Is.True, "A records console would copy a deed kept in a core.");
 
             if (!damaged)

@@ -48,6 +48,17 @@ public sealed partial class WGThermalTintsSystem : EntitySystem
     private void OnShutdown(Entity<WGThermalTintsComponent> ent, ref ComponentShutdown args)
     {
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
+
+        // A body with night vision of its own keeps it when the eyes go: hand it back without their phosphor.
+        if (_timing.ApplyingState
+            || TerminatingOrDeleted(ent)
+            || ent.Comp.BodyPhosphor is not { } own
+            || !TryComp<NightVisionComponent>(ent, out var night))
+            return;
+
+        night.PhosphorColor = own;
+        Dirty(ent, night);
+        _nightVision.SetEnabled((ent, night), DarkShadekin(ent));
     }
 
     private void OnPick(WGPhosphorPickEvent msg, EntitySessionEventArgs args)

@@ -36,9 +36,9 @@ public sealed class WGChargeLaneOverlay : Overlay
         var handle = args.WorldHandle;
         var now = _timing.CurTime;
         var query = _entities.EntityQueryEnumerator<WGChargingComponent>();
-        while (query.MoveNext(out _, out var charge))
+        while (query.MoveNext(out var uid, out var charge))
         {
-            if (!charge.Start.IsValid(_entities) || charge.Length <= 0f)
+            if (!charge.Start.IsValid(_entities) || charge.Length <= 0f || _entities.System<GhostHide.WGGhostHideSystem>().Hides(uid))
                 continue;
 
             var start = _transform.ToMapCoordinates(charge.Start);

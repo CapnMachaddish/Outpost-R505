@@ -24,38 +24,50 @@ public sealed partial class WGPlanetPoiSystem
     {
         foreach (var path in AtlasesOf(config))
         {
-            if (AtlasLoaded(path))
-                continue;
-
-            if (await ReadMapAsync(path) is not { } data || MapRoot(data) is not { } root)
-                continue;
-
-            var deferred = await Task.Run(() => TakePlainEntities(data, root));
-            await _preload.Breathe();
-            // Another dungeon may have loaded it meanwhile.
-            if (AtlasLoaded(path))
-                continue;
-
-            var options = new MapLoadOptions
-            {
-                DeserializationOptions = DeserializationOptions.Default with { PauseMaps = true },
-                ExpectedCategory = FileCategory.Map,
-            };
-
-            LoadResult? result;
-            using (_preload.Time($"loading room atlas {path}, {deferred.Count} spawned after"))
-            {
-                if (!_loader.TryLoadGeneric(data, path.ToString(), out result, options) || result.Maps.Count != 1)
-                    continue;
-            }
-
-            var map = result.Maps.Single().Owner;
-            await SpawnDeferredAsync(map, deferred);
-            if (TerminatingOrDeleted(map) || AtlasLoaded(path))
-                continue;
-
-            EnsureComp<DungeonAtlasTemplateComponent>(map).Path = path;
+            await WarmAtlasAsync(path);
         }
+    }
+
+    /// <summary>Loads a room atlas within the generation budget, unless it is loaded already.</summary>
+    public async Task WarmAtlasAsync(ResPath path)
+    {
+        if (AtlasLoaded(path))
+            return;
+
+        if (await ReadMapAsync(path) is not { } data || MapRoot(data) is not { } root)
+            return;
+
+        var deferred = await Task.Run(() => TakePlainEntities(data, root));
+        await _preload.Breathe();
+        // Another dungeon may have loaded it meanwhile.
+        if (AtlasLoaded(path))
+            return;
+
+        var options = new MapLoadOptions
+        {
+            DeserializationOptions = DeserializationOptions.Default with { PauseMaps = true },
+            ExpectedCategory = FileCategory.Map,
+        };
+
+        LoadResult? result;
+        using (_preload.Time($"loading room atlas {path}, {deferred.Count} spawned after"))
+        {
+            if (!_loader.TryLoadGeneric(data, path.ToString(), out result, options) || result.Maps.Count != 1)
+                return;
+        }
+
+        var map = result.Maps.Single().Owner;
+        await SpawnDeferredAsync(map, deferred);
+        if (TerminatingOrDeleted(map))
+            return;
+
+        if (AtlasLoaded(path))
+        {
+            QueueDel(map);
+            return;
+        }
+
+        EnsureComp<DungeonAtlasTemplateComponent>(map).Path = path;
     }
 
     /// <summary>The uid of a map file's map entity: listed under <c>maps</c>, or in older files the one with a Map component.</summary>
@@ -81,7 +93,8 @@ public sealed partial class WGPlanetPoiSystem
         return null;
     }
 
-    private bool AtlasLoaded(ResPath path)
+    /// <summary>Whether a room atlas is there for dungeons to draw from.</summary>
+    public bool AtlasLoaded(ResPath path)
     {
         var query = AllEntityQuery<DungeonAtlasTemplateComponent>();
         while (query.MoveNext(out var atlas))

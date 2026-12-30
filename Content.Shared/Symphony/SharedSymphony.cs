@@ -41,9 +41,11 @@ public static class SharedSymphony
     /// Version 27 added the
     /// guidebook: /symphony/guidebook/stats, /symphony/guidebook/ratings and
     /// /symphony/guidebook/misses, the guidebook category and guide_page in feedback reports, and the guidebook edit
-    /// endpoints.
+    /// endpoints. Version 28 added /symphony/companies/action: locking, unlocking, warning, paying out and deleting
+    /// a player company, and wolfgate_company_notice, which the panel reads. Version 29 added /symphony/lobby/fields:
+    /// the size, colour, shadow and visibility of the title screen's text fields.
     /// </summary>
-    public const int ModuleVersion = 27;
+    public const int ModuleVersion = 29; // WOLFGATE(TitleScreen): 29 adds /symphony/lobby/fields
 
     /// <summary>
     /// Key of the one-time Discord link URL in a whitelist refusal's structured properties.

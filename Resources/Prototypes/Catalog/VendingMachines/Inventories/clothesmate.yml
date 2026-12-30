@@ -718,6 +718,14 @@
     WGClothingUniformMoyoColdSuit: 2
     WGClothingNeckMoyoCoolingField: 2
     # WOLFGATE END
+    # WOLFGATE(Scents) START: perfumes
+    WGPerfumeJasmine: 3
+    WGPerfumeCitrus: 3
+    WGPerfumeLavender: 3
+    WGPerfumePine: 3
+    WGPerfumeRose: 3
+    WGPerfumeSea: 3
+    # WOLFGATE END
     WGClothingNeckShadeHood: 2 # WOLFGATE(RaceShadekin): the hood Shadekin wear in bright light
 
   contrabandInventory:

@@ -64,8 +64,13 @@ public sealed partial class RadarBlipsSystem : EntitySystem
 
     private void RemoveBlip(BlipRemovalEvent args)
     {
-        var blipid = _blips.FirstOrDefault(x => x.Uid == args.NetBlipUid);
-        _blips.Remove(blipid);
+        // WOLFGATE(Performance) START: the held bolted blips drop it too
+        // var blipid = _blips.FirstOrDefault(x => x.Uid == args.NetBlipUid);
+        // _blips.Remove(blipid);
+        _wgRemoved.Clear();
+        _wgRemoved.Add(args.NetBlipUid);
+        WGDropRemoved();
+        // WOLFGATE END
     }
 
     public void RequestBlips(EntityUid console)

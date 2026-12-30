@@ -241,6 +241,7 @@ public sealed partial class StaminaSystem : EntitySystem
 
     private void SetStaminaAlert(EntityUid uid, StaminaComponent? component = null)
     {
+        _wgMeleeCombat.StaminaChanged(uid); // WOLFGATE(MeleeCombat): every change of stamina comes through here, and a tired fighter slows on the next tick
         if (!Resolve(uid, ref component, false) || component.Deleted)
             return;
 

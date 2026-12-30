@@ -70,3 +70,4 @@
     checkCanAccess: false
     range: 0
     itemIconStyle: BigAction
+  - type: WGActionRecharge # WOLFGATE(Chimera): the button shows the spike gun's recharge

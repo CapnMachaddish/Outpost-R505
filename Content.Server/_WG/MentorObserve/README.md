@@ -1,7 +1,7 @@
 # MentorObserve
 
 Mentors going to the player they are helping, from a Mentor Help ticket they hold and only after the player allows
-it (feature plan 4.5, D10, D11). `WGMentorVisitSystem` runs both kinds of visit: watching, here, and joining as a
+it. `WGMentorVisitSystem` runs both kinds of visit: watching, here, and joining as a
 critter (the body is the [MentorCritters module](../MentorCritters/README.md)).
 
 - **Asking:** Watch or Join as a Critter on the selected question in the mentor window, on a question the mentor
@@ -17,6 +17,9 @@ critter (the body is the [MentorCritters module](../MentorCritters/README.md)).
   `WGMentorRecentHurtComponent`), critical, dead, cuffed or being pulled, or while holding an antagonist role.
 - Any visit waits 30 seconds after the last one ended. Nobody visits an asker who is themselves stepped out or a
   critter.
+- **Medical Scan:** while visiting, any mentor or trainee can open the health analyzer's window on the asker, on any
+  question. It opens on the mentor's own ghost, observer or critter (`HealthAnalyzerSystem.GhostScan`), the asker gets
+  a popup each time one is opened, it goes to the admin log, and it closes when the visit ends.
 - **Back:** Return to Body (an action, the `WGMentorReturn` key, Shift+F3 by default, or the button; the window and
   a popup show the key as bound), and on its own when `wg.mentor.step_out_minutes` (10) runs out (stepping out and
   every critter visit), when the body takes damage, falls, is cuffed, pulled, buckled, stunned or shut in something,
@@ -56,6 +59,7 @@ puts Return to Body on Ctrl+F3.
 
 - [`Content.IntegrationTests/Tests/_WG/MentorObserve/MentorObserveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorObserve/MentorObserveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorObserve/MentorVisitEdgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorObserve/MentorVisitEdgeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorObserve/MentorVisitScanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorObserve/MentorVisitScanTest.cs)
 
 ### Prototypes
 

@@ -235,6 +235,56 @@ public sealed class WGNavmeshBuildTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>With next to no time a tick, two grids are still built, a few chunks a tick, into the mesh one build makes.</summary>
+    [Test]
+    public async Task TimeBudgetMakesTheSameMesh()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var rooms = new List<(EntityUid Grid, GridPathfindingComponent Comp)>();
+
+        await server.WaitPost(() =>
+        {
+            BuildRoom(server.EntMan, maps, map.Grid, map.Tile.Tile);
+            var second = maps.CreateGridEntity(map.MapId);
+            server.System<SharedTransformSystem>().SetLocalPosition(second, new System.Numerics.Vector2(200f, 0f));
+            BuildRoom(server.EntMan, maps, second, map.Tile.Tile);
+            foreach (var grid in new[] { map.Grid.Owner, second.Owner })
+            {
+                rooms.Add((grid, server.EntMan.GetComponent<GridPathfindingComponent>(grid)));
+            }
+        });
+        await pair.RunTicksSync(60);
+
+        var whole = new List<List<string>>();
+        await server.WaitPost(() =>
+        {
+            whole = rooms.Select(room => Snapshot(room.Comp)).ToList();
+            server.CfgMan.SetCVar(WGPathfindingBuildTimeCVars.BuildBudgetMs, 0.0001f);
+            foreach (var (grid, comp) in rooms)
+            {
+                Rebuild(pathfinding, grid, comp);
+            }
+        });
+        var left = rooms.Sum(room => room.Comp.DirtyChunks.Count);
+        await pair.RunTicksSync(1);
+        var after = rooms.Sum(room => room.Comp.DirtyChunks.Count);
+        Assert.That(after, Is.LessThan(left).And.GreaterThan(0), "A tick with no time left builds nothing, or everything.");
+
+        await pair.RunTicksSync(left + 5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rooms.Sum(room => room.Comp.DirtyChunks.Count), Is.Zero, "The build stopped part of the way.");
+            Assert.That(rooms.Select(room => Snapshot(room.Comp)).ToList(), Is.EqualTo(whole));
+            server.CfgMan.SetCVar(WGPathfindingBuildTimeCVars.BuildBudgetMs, 0f);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// While a grid is built over several ticks, a path that crosses it from one docked grid to another waits for it, and
     /// a queue of paths on it holds up neither one on another grid nor one between two grids docked elsewhere.
@@ -329,6 +379,125 @@ public sealed class WGNavmeshBuildTest
 
         await server.WaitPost(() => server.CfgMan.SetCVar(WGPathfindingSliceCVars.GridChunkBudget,
             WGPathfindingSliceCVars.GridChunkBudget.DefaultValue));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A grid with no NPC aboard is rebuilt late, and at once when a path is asked for on it.</summary>
+    [Test]
+    public async Task IdleGridWaitsUntilAskedFor()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        Task<PathResultEvent> path = null;
+
+        await server.WaitPost(() => BuildRoom(server.EntMan, server.System<SharedMapSystem>(), map.Grid, map.Tile.Tile));
+        await pair.RunTicksSync(60);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, "The mesh hasn't settled.");
+            server.CfgMan.SetCVar(WGPathfindingIdleCVars.IdleBuildSeconds, 5f);
+            server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 2.5f, 1.5f));
+        });
+
+        await pair.RunTicksSync(60);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True, "A grid nobody walks on is rebuilt early.");
+            path = pathfinding.GetPath(new EntityCoordinates(grid, 1.5f, 1.5f), new EntityCoordinates(grid, 3.5f, 1.5f), 0.5f,
+                (int) CollisionGroup.MobLayer, (int) CollisionGroup.MobMask, CancellationToken.None);
+        });
+
+        await pair.RunTicksSync(3);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, "A path is looked for on a stale mesh.");
+            Assert.That(path.IsCompleted, "The path is never answered.");
+        });
+        var found = await path;
+        Assert.That(found.Result, Is.EqualTo(PathResult.Path));
+        Assert.That(found.Path.Any(poly => poly.Box.Contains(new System.Numerics.Vector2(2.5f, 1.5f))), Is.False,
+            "The path goes through the new wall.");
+
+        // Asked for ten seconds ago, it is idle again, and is rebuilt once it has been left alone for five.
+        await pair.RunSeconds(11);
+        await server.WaitPost(() => server.EntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 5.5f, 1.5f)));
+        await pair.RunSeconds(3);
+        Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True);
+        await pair.RunSeconds(4);
+        Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, "An idle grid is never rebuilt.");
+
+        await server.WaitPost(() => server.CfgMan.SetCVar(WGPathfindingIdleCVars.IdleBuildSeconds, 0f));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A path that stays on its grid wakes a joined grid it can pass through and not one that is a dead end, which only a
+    /// random walk wakes.
+    /// </summary>
+    [Test]
+    public async Task JoinedGridsWakeOnlyForPathsThatCanUseThem()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        EntityUid through = default;
+        EntityUid deadEnd = default;
+        EntityUid walker = default;
+
+        EntityUid Annex(float x)
+        {
+            var annex = maps.CreateGridEntity(map.MapId);
+            for (var tileX = 0; tileX < 4; tileX++)
+            for (var tileY = 0; tileY < 4; tileY++)
+            {
+                maps.SetTile(annex, annex, new Vector2i(tileX, tileY), map.Tile.Tile);
+            }
+
+            server.System<SharedTransformSystem>().SetLocalPosition(annex, new System.Numerics.Vector2(x, 0f));
+            return annex;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            BuildRoom(entMan, maps, map.Grid, map.Tile.Tile);
+            through = Annex(-5f);
+            deadEnd = Annex(Width + 1f);
+            walker = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, 1.5f, 1.5f));
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(through, 3.5f, 1.5f), new EntityCoordinates(grid, 0.5f, 1.5f), out _));
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(through, 3.5f, 3.5f), new EntityCoordinates(grid, 0.5f, 3.5f), out _));
+            Assert.That(pathfinding.TryCreatePortal(new EntityCoordinates(deadEnd, 0.5f, 1.5f), new EntityCoordinates(grid, Width - 0.5f, 1.5f), out _));
+        });
+        await pair.RunTicksSync(60);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pathfinding.WgIsDirty(through, Vector2i.Zero), Is.False, "The mesh hasn't settled.");
+            Assert.That(pathfinding.WgIsDirty(deadEnd, Vector2i.Zero), Is.False, "The mesh hasn't settled.");
+            server.CfgMan.SetCVar(WGPathfindingIdleCVars.IdleBuildSeconds, 5f);
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(through, 1.5f, 1.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(deadEnd, 1.5f, 1.5f));
+            _ = pathfinding.GetPath(new EntityCoordinates(grid, 1.5f, 1.5f), new EntityCoordinates(grid, 3.5f, 1.5f), 0.5f,
+                (int) CollisionGroup.MobLayer, (int) CollisionGroup.MobMask, CancellationToken.None);
+        });
+        await pair.RunTicksSync(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pathfinding.WgIsDirty(through, Vector2i.Zero), Is.False, "A path can go through a grid with a stale mesh.");
+            Assert.That(pathfinding.WgIsDirty(deadEnd, Vector2i.Zero), Is.True, "A path wakes a grid it has no use for.");
+            _ = pathfinding.GetRandomPath(walker, 10f, CancellationToken.None);
+        });
+        await pair.RunTicksSync(3);
+        Assert.That(pathfinding.WgIsDirty(deadEnd, Vector2i.Zero), Is.False, "A random walk can come to a grid with a stale mesh.");
+
+        await server.WaitPost(() => server.CfgMan.SetCVar(WGPathfindingIdleCVars.IdleBuildSeconds, 0f));
         await pair.CleanReturnAsync();
     }
 

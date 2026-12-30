@@ -70,6 +70,7 @@ public sealed partial class WGMeleeCombatSystem
         var now = _timing.CurTime;
         LowerGuard((user, combatant));
         combatant.WindupWeapon = weapon;
+        KeepBusy(user);
         combatant.CommitCued = false;
         combatant.WindupStart = now;
         combatant.WindupEnd = now + TimeSpan.FromSeconds(MathF.Max(seconds, 0f));

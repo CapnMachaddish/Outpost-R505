@@ -1,4 +1,4 @@
-# The Visor tab of the character creator. For an IPC it is the Screen tab, and $kind is screen.
+# The Visor tab of the character creator, for Protogens, Synths and synthetic bodies. For an IPC it is the Screen tab, and $kind is screen.
 wg-visor-tab = { $kind ->
     [screen] Screen
     *[visor] Visor
@@ -11,6 +11,8 @@ wg-visor-own-tooltip = { $kind ->
     [screen] It takes the place of your screen marking. Untick it to go back to the marking.
     *[visor] It takes the place of your visor marking. Untick it to go back to the marking.
 }
+# For a species without a visor marking, whose synthetic bodies can have one.
+wg-visor-own-tooltip-bare = It covers your eyes and mouth and lies over your snout. Untick it to have your own face back.
 wg-visor-note = { $kind ->
     [screen] Pick a mood below to see its face and change it. The preview of your character shows the same mood. A reboot, low charge or a shutdown shows over any of them. Helmets and cloaks hide the screen.
     *[visor] Pick a mood below to see its face and change it. The preview of your character shows the same mood. Masks, helmets and cloaks hide the visor.

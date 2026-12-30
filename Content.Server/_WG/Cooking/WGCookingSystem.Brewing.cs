@@ -69,7 +69,7 @@ public sealed partial class WGCookingSystem
             var water = solution.GetTotalPrototypeQuantity(Water).Float();
             var units = MathF.Min(MathF.Min(solution.GetTotalPrototypeQuantity(powder.Id).Float(), PowderPerSecond * heat),
                 water / recipe.PowderYield);
-            if (units < 0.01f)
+            if (units < LeastPowder)
                 continue;
 
             _solutions.RemoveReagent(soln, powder.Id, FixedPoint2.New(units));
@@ -83,14 +83,31 @@ public sealed partial class WGCookingSystem
         }
     }
 
-    /// <summary>A kettle lifted off the hob won't pour while powder is still steeping in it; spent powder with no water left doesn't hold it.</summary>
+    /// <summary>The least powder that steeps at once; water for less than this counts as none.</summary>
+    private const float LeastPowder = 0.01f;
+
+    /// <summary>The reagents that steep in a kettle as powders.</summary>
+    private string[] Powders()
+    {
+        return BrewRecipes().Where(r => r.Powder != null).Select(r => r.Powder!.Value.Id).ToArray();
+    }
+
+    /// <summary>Whether a kettle holds powder and enough water to steep it.</summary>
+    private bool Steeping(Solution solution)
+    {
+        var water = solution.GetTotalPrototypeQuantity(Water).Float();
+        return BrewRecipes().Any(r => r.Powder is { } powder
+            && water / r.PowderYield >= LeastPowder
+            && solution.GetTotalPrototypeQuantity(powder.Id) > FixedPoint2.Zero);
+    }
+
+    /// <summary>A kettle keeps powder that is still steeping when it pours; spent powder goes out with the drink.</summary>
     private void OnKettlePourAttempt(Entity<WGPotComponent> ent, ref SolutionTransferAttemptEvent args)
     {
         if (args.From != ent.Owner || !ent.Comp.Kettle || !_solutions.TryGetSolution(ent.Owner, ent.Comp.Solution, out _, out var solution))
             return;
-        if (solution.GetTotalPrototypeQuantity(Water) > FixedPoint2.Zero
-            && BrewRecipes().Any(r => r.Powder is { } powder && solution.GetTotalPrototypeQuantity(powder.Id) > FixedPoint2.Zero))
-            args.Cancel(Loc.GetString("wg-brew-still-steeping"));
+        if (Steeping(solution))
+            args.Kept = Powders();
     }
 
     private void ExamineKettle(Entity<WGPotComponent> ent, ExaminedEvent args)

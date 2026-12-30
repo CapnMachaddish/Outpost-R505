@@ -2,7 +2,6 @@
 using System.Linq;
 using Content.Server._WG.Ghost;
 using Content.Server.Nuke;
-using Content.Server.Storage.EntitySystems;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Ghost;
 using Content.Shared.Hands.EntitySystems;
@@ -14,8 +13,8 @@ using Robust.Shared.Localization;
 namespace Content.IntegrationTests.Tests._WG.Ghost;
 
 /// <summary>
-/// The ghost menu's targets carry the faction and place its two views group by, and the nuke and its disk are only
-/// listed while something is happening with them.
+/// The ghost menu's targets carry the faction and place its two views group by, and only what is happening is listed as an
+/// event: an armed nuke is, its disk never is.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(GhostOrbitSystem))]
@@ -52,7 +51,7 @@ public sealed class GhostOrbitGroupingTest
     }
 
     [Test]
-    public async Task NukeAndDiskOnlyWhenSomethingIsHappening()
+    public async Task OnlyWhatIsHappeningIsAnEvent()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -66,24 +65,27 @@ public sealed class GhostOrbitGroupingTest
                 .Any(t => t.Entity == entities.GetNetEntity(uid) && t.Category == GhostOrbitCategory.Interest);
 
             var nuke = entities.SpawnAttachedTo("NuclearBomb", map.GridCoords);
-            Assert.That(Listed(nuke), Is.False, "A nuke sitting idle is not listed.");
+            Assert.That(Listed(nuke), Is.False, "A nuke sitting idle is no event.");
+            Assert.That(orbit.BuildTarget(nuke, isAdmin: false)?.Category, Is.EqualTo(GhostOrbitCategory.Object), "It is a thing, and no spot in its station.");
             var nukes = entities.System<NukeSystem>();
             nukes.ArmBomb(nuke);
             Assert.That(entities.GetComponent<NukeComponent>(nuke).Status, Is.EqualTo(NukeStatus.ARMED));
             Assert.That(Listed(nuke), Is.True, "An armed nuke is.");
             nukes.DisarmBomb(nuke);
 
+            // The disk is only a thing, wherever it is, but a ghost can still find it.
             var disk = entities.SpawnAttachedTo("NukeDisk", map.GridCoords);
-            Assert.That(Listed(disk), Is.True, "A disk lying loose is listed.");
-
-            var crate = entities.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
-            Assert.That(entities.System<EntityStorageSystem>().Insert(disk, crate), Is.True);
-            Assert.That(Listed(disk), Is.False, "A disk stowed away is not.");
-
-            entities.System<EntityStorageSystem>().Remove(disk, crate);
+            CheckDisk("lying loose");
             var carrier = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(carrier, disk), Is.True);
-            Assert.That(Listed(disk), Is.True, "A disk someone carries is listed.");
+            CheckDisk("in somebody's hand");
+
+            void CheckDisk(string where)
+            {
+                var rows = orbit.BuildTargets(EntityUid.Invalid, isAdmin: false).Where(t => t.Entity == entities.GetNetEntity(disk)).ToList();
+                Assert.That(rows.Select(row => row.Category), Is.EqualTo(new[] { GhostOrbitCategory.Object }), $"The disk {where} is one object and no event.");
+                Assert.That(rows[0].Section?.Id, Is.EqualTo("WGGhostPlacesObjects"));
+            }
         });
 
         await pair.CleanReturnAsync();

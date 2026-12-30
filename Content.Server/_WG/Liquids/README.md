@@ -1,5 +1,7 @@
 # Liquids
 
+Water and other liquids deep enough to wade, swim and dive in, and Neris, the freshwater world built around them.
+
 Neris is a freshwater world between Aerumna and Thrascias, southwest of Kyphrus. Fly there with planet networks enabled,
 or run `wgplanet spawn WGSurfaceNeris` on a development server. Land on the central island.
 Walk north to the standard comms outpost. Repair its wrecked mass transceiver with five steel sheets,
@@ -25,11 +27,23 @@ A rested human can tread water for about a minute or hold their breath for about
 Creatures nobody plays don't tire at the surface, so an animal that wanders into the sea doesn't drown.
 Feroxi breathe underwater through their gills, swim 15% faster and spend half the stamina treading water.
 Their `WGSwimAffinity` stacks with fins and armour. Swimming speed is capped at normal land speed.
+A Moyo swims by the water's temperature (`WGSwimThermal`): 1.3 times as fast on half the effort at 4 °C or colder,
+1.2 at 12 °C, like anyone else from 22 to 26 °C, and 0.7 times as fast on 1.5 times the effort at 38 °C or warmer,
+in straight lines between. `WGSwimThermalSystem` reads the same water temperature as the swimmer's examine line
+when they touch new water and once a second while they swim, and keeps the last reading out of the water. A
+pressure suit with a pressure helmet keeps it at 1. Any species can take the component with its own curve.
 Fins multiply surface and underwater speed by 1.55, divide stroke time by 1.55 and reduce effort by 35%.
 Armoured outerwear adds 35% to swimming effort. The vest supports an exhausted swimmer
 on the surface. It cannot provide air underwater or inside a flooded room.
 Water exchanges heat with swimmers. A pressure suit with a matching protective helmet
 prevents this direct exposure. Finite baths use the solution temperature.
+Open water follows its world (`WGSeaSpillSystem.Temperature`): a sea or lake is the world's base air plus its season,
+kept between 1 and 35 °C, unless the surface recipe sets `seaTemperature`. The sea cools with depth in a straight line
+to `deepSeaTemperature` (default 4 °C) at eight metres, so on Neris sand and reef are about 25 °C, a channel bed 17 °C and
+a trench 4 °C. Swimmers at the surface feel the surface. Thrascias's polar lakes stay at 2 °C or colder. Lakes are 0.45 m
+deep, too shallow to swim in, so their temperature only warms or cools a wader. Floodwater, and what a bilge pump draws,
+is the sea it came from: on the seabed, the sea at the depth of the natural bed, which a hull or built floor reads from
+the seabed's own terrain recipe. Water off a world stays 25 °C.
 
 Print pool tiles at the cutter machine, lay them edge to edge, then use an open bucket. A filled vessel pours
 and an empty one draws. The Homestead guide covers filling and rescue.
@@ -252,6 +266,10 @@ a quarter of the occupied samples have less than a metre of water beneath them. 
 hits the hull, the system checks the full footprint. Impacts and final descent always use the
 shallowest tile centre. Water cuts vertical impact speed by 3.75% per metre, up to 30%.
 
+Water at least a metre deep has no grip on a hull (`CEZLevelsSystem.WaterGrip`), so a floating ship moves and turns
+under its own thrusters. Shallows, reefs and lakes still hold it. A ship docked to a port on the planet's own ground
+keeps the old water grip, since that ground has no physics body to weld it to.
+
 A sinking ship carries its occupants and cargo to the same position on the seabed and
 becomes permanently anchored. Docks, multi-level ships, nearby divers, overlapping grids
 or an obstructed bottom delay the descent. A blocked hull retries every three seconds.
@@ -423,6 +441,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 
 - [`Content.Server/_WG/Liquids/BiomeSystem.Liquids.cs`](BiomeSystem.Liquids.cs)
 - [`Content.Server/_WG/Liquids/CEZLevelsSystem.Sinking.cs`](CEZLevelsSystem.Sinking.cs)
+- [`Content.Server/_WG/Liquids/CEZLevelsSystem.WaterGrip.cs`](CEZLevelsSystem.WaterGrip.cs)
 - [`Content.Server/_WG/Liquids/RespiratorSystem.Swimming.cs`](RespiratorSystem.Swimming.cs)
 - [`Content.Server/_WG/Liquids/WGAquaticSystem.cs`](WGAquaticSystem.cs)
 - [`Content.Server/_WG/Liquids/WGBasinSystem.Climate.cs`](WGBasinSystem.Climate.cs)
@@ -453,8 +472,10 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGSeabedViewSystem.cs`](WGSeabedViewSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeaEvents.cs`](WGSeaEvents.cs)
 - [`Content.Server/_WG/Liquids/WGSeaSpillSystem.cs`](WGSeaSpillSystem.cs)
+- [`Content.Server/_WG/Liquids/WGSeaSpillSystem.Temperature.cs`](WGSeaSpillSystem.Temperature.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.cs`](WGSplashSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.Walls.cs`](WGSplashSystem.Walls.cs)
+- [`Content.Server/_WG/Liquids/WGSwimThermalSystem.cs`](WGSwimThermalSystem.cs)
 
 ### Shared
 
@@ -472,6 +493,8 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Shared/_WG/Liquids/WGSeabed.cs`](../../../Content.Shared/_WG/Liquids/WGSeabed.cs)
 - [`Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs`](../../../Content.Shared/_WG/Liquids/WGSurfaceChemistryPrototype.cs)
 - [`Content.Shared/_WG/Liquids/WGSwimming.cs`](../../../Content.Shared/_WG/Liquids/WGSwimming.cs)
+- [`Content.Shared/_WG/Liquids/WGSwimThermal.cs`](../../../Content.Shared/_WG/Liquids/WGSwimThermal.cs)
+- [`Content.Shared/_WG/Liquids/WGWaterTemperature.cs`](../../../Content.Shared/_WG/Liquids/WGWaterTemperature.cs)
 
 ### Client
 
@@ -498,6 +521,8 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/WaterTemperatureTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Liquids/WGSeaHandlingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/WGSeaHandlingTest.cs)
 
 ### Unit tests
 
@@ -593,6 +618,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
   - coat the stored icon directly
   - coat only this item during its draw
   - use the normal sprite draw without a pooled post-shader target
+- [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs): none on water a hull floats in
 - [`Content.Server/_ES/TileFires/ESTileFireSystem.cs`](../../_ES/TileFires/ESTileFireSystem.cs)
   - a fire lit in standing water goes straight out
   - fire doesn't spread over floodwater

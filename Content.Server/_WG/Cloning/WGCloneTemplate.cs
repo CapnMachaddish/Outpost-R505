@@ -1,6 +1,7 @@
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.EmoteVoices;
 using Content.Shared._WG.Genitals.Profile;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Voice;
 using Content.Shared.Speech;
 using Robust.Shared.Prototypes;
@@ -26,6 +27,9 @@ public sealed class WGCloneTemplate
 
     /// <summary>The custom body, whose hash is in the appearance.</summary>
     public BodyRigData? Body;
+
+    /// <summary>The organs picked for the character.</summary>
+    public List<WGOrganPick>? InnateOrgans;
 
     /// <summary>The height a reshaped slime came with, or null for one that kept it.</summary>
     public float? OwnHeight;

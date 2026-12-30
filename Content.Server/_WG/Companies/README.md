@@ -67,7 +67,8 @@ moved money that round: members who played and hours, new members, crews fielded
 and the account's start and end.
 
 **Crews under a company.** A company's members in its crew always play their company rank: job, title and icon. They
-can't pick another job, and a character outside the company picks from the openings as usual. A host who switches to a
+can't pick another job, except to be the ship's AI: as the leader, or in the crew's AI opening. A character outside the
+company picks from the openings as usual. A host who switches to a
 character who can't field the company drops it from the crew.
 
 **Quick join.** `WGCompanyQuickJoin` is one card with every way a member can get into the round: their company's crews,
@@ -149,6 +150,16 @@ a deleted owner's company passes to the highest-ranked member at the next round 
 The Mono company on a character profile no longer applies at spawn; jobs still set gameplay factions. The selectable
 flavour companies are commented out of `_Mono/companies.yml`.
 
+**Staff control.** `WGCompanySystem.Staff` holds what staff can do to a company, used by the SSymphony panel through
+`/symphony/companies/action` (the [Symphony module](../../Symphony/README.md)). A locked company (`Frozen`, also set by
+`companyfreeze`) moves no money, takes no new members and can't be changed or disbanded. Members can still leave and join
+the round, except that the last one can't leave, which would disband it. If all its characters are deleted it is kept, and
+can't be unlocked, until staff deal with its money and delete it. `companyfreeze` gives members no reason. A warning is
+told to online members, reminds the owner when they connect, and stays on the Overview tab until the owner acknowledges it. Warnings and lock reasons are rows in `wolfgate_company_notice`. A payout goes from the
+account to members' banks, online or not, and works on a locked company. The debit, its ledger row and the member's new
+balance are one save (`BankSystem.PayFromCompany`), and staff actions run one at a time. Players see "Staff" in the ledger; the admin
+log has the name.
+
 `WGCompanySystem` keeps every company in memory and writes each change through to the database (the `WolfgateCompany*`
 tables via `ServerDbBase.Companies`); it reloads at each round restart once pending writes land. Admin commands:
 `companylist`, `companyinfo`, `companyledger`, `companyfreeze`, `companyadjust`, `companyrename`, `companytransfer`,
@@ -161,6 +172,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 
 ### Server
 
+- [`Content.Server/_WG/Companies/BankSystem.Companies.cs`](BankSystem.Companies.cs)
 - [`Content.Server/_WG/Companies/RadioSystem.Company.cs`](RadioSystem.Company.cs)
 - [`Content.Server/_WG/Companies/ServerDbBase.Companies.cs`](ServerDbBase.Companies.cs)
 - [`Content.Server/_WG/Companies/ServerDbManager.Companies.cs`](ServerDbManager.Companies.cs)
@@ -176,6 +188,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Server/_WG/Companies/WGCompanySystem.Payroll.cs`](WGCompanySystem.Payroll.cs)
 - [`Content.Server/_WG/Companies/WGCompanySystem.Report.cs`](WGCompanySystem.Report.cs)
 - [`Content.Server/_WG/Companies/WGCompanySystem.Requests.cs`](WGCompanySystem.Requests.cs)
+- [`Content.Server/_WG/Companies/WGCompanySystem.Staff.cs`](WGCompanySystem.Staff.cs)
 - [`Content.Server/_WG/Companies/WGStoredCompany.cs`](WGStoredCompany.cs)
 
 ### Shared
@@ -220,6 +233,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Identity.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Identity.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Payroll.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Payroll.cs)
 - [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.RankTree.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.RankTree.cs)
+- [`Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Staff.cs`](../../../Content.IntegrationTests/Tests/_WG/Companies/WGCompanyTest.Staff.cs)
 
 ### Unit tests
 

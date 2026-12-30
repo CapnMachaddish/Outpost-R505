@@ -97,7 +97,7 @@ public sealed partial class WGVisorEditor : BoxContainer
     private bool _syncing;
     private float? _previewIn;
 
-    /// <param name="visor">The visor of the character's species.</param>
+    /// <param name="visor">The visor of the character's body.</param>
     public WGVisorEditor(WGProtogenVisorComponent visor)
     {
         IoCManager.InjectDependencies(this);
@@ -111,7 +111,9 @@ public sealed partial class WGVisorEditor : BoxContainer
         _moods = WGVisorCode.Moods(_prototypes).Where(mood => visor.Kind != WGVisorKind.Screen || mood.ID != visor.DarkMood).ToList();
         _mood = _moods[0];
         _view = new WGVisorView { HorizontalExpand = true };
-        _own = new CheckBox { Name = "OwnVisor", Text = Loc.GetString("wg-visor-own", _kind), ToolTip = Loc.GetString("wg-visor-own-tooltip", _kind), HorizontalExpand = true };
+        // Only some species have a marking that is a visor.
+        var tooltip = visor.Art.Count + visor.Replaces.Count > 0 ? "wg-visor-own-tooltip" : "wg-visor-own-tooltip-bare";
+        _own = new CheckBox { Name = "OwnVisor", Text = Loc.GetString("wg-visor-own", _kind), ToolTip = Loc.GetString(tooltip, _kind), HorizontalExpand = true };
         _own.OnToggled += args => SwitchOwn(args.Pressed);
         _note = new RichTextLabel { Name = "VisorNote", HorizontalExpand = true };
 

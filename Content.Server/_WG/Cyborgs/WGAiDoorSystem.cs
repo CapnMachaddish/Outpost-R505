@@ -82,7 +82,7 @@ public sealed partial class WGAiDoorSystem : EntitySystem
         // At the cursor: the AI is looking through a camera far from its core.
         _popup.PopupCursor(Loc.GetString("wg-ai-door-started", ("seconds", (int) OverrideTime.TotalSeconds)), ai);
         _popup.PopupEntity(Loc.GetString("wg-ai-door-warning"), door, PopupType.LargeCaution);
-        _adminLog.Add(LogType.Action, LogImpact.Medium,
+        _adminLog.Add(LogType.WGShipAi, LogImpact.Medium,
             $"{ToPrettyString(ai):player} started forcing emergency access on {ToPrettyString(door):door}, watching {ToPrettyString(watched):watched}");
         return true;
     }
@@ -134,7 +134,7 @@ public sealed partial class WGAiDoorSystem : EntitySystem
 
             RemCompDeferred(door, comp);
             _airlocks.SetEmergencyAccess((door, Comp<AirlockComponent>(door)), true, comp.Ai);
-            _adminLog.Add(LogType.Action, LogImpact.High,
+            _adminLog.Add(LogType.WGShipAi, LogImpact.High,
                 $"{ToPrettyString(comp.Ai):player} forced emergency access on {ToPrettyString(door):door}, watching {ToPrettyString(watched):watched}");
         }
     }

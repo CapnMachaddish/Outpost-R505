@@ -25,6 +25,8 @@
   ground: WGNerisSurface
   automaticSeabed: true
   landingIsland: 32
+  # The sea follows Neris's seasonal air at the surface (25 C) and cools to 4 C at trench depth (WGSeaSpillSystem.Temperature).
+  deepSeaTemperature: 277.15
   # The first island joins the north shore for the comms outpost. The other two stand offshore.
   islandOffsets: ["0,42", "-108,68", "122,-78"]
   seed: 20260913

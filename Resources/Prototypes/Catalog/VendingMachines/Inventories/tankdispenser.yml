@@ -14,6 +14,7 @@
     DoubleEmergencyNitrogenTankFilled: 4294967295
     WaterVaporTankFilled: 4294967295 # Goob, Feroxi
   # WOLFGATE END
+    WGDoubleEmergencyPlasmaTankFilled: 10 # WOLFGATE(InnateOrgans): refills for plasma lungs; limited, as plasma burns and sells
 
 - type: vendingMachineInventory
   id: TankDispenserEngineeringInventory

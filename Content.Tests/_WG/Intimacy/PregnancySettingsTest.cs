@@ -48,7 +48,10 @@ public sealed class PregnancySettingsTest
         Assert.That(legacy.WithEggColor(EggColor.Red).MemberwiseEquals(legacy), Is.False);
         Assert.That(legacy.WithEggColor((EggColor) 255).EggColor, Is.EqualTo(EggColor.White));
         Assert.That(legacy.Ejaculate, Is.EqualTo(EjaculateType.Cum));
-        var profile = legacy.WithOviposition(true).WithEggColor(EggColor.Blue).WithEjaculate(EjaculateType.Cum).Clone();
+        Assert.That(legacy is { EggsFrom: 3, EggsTo: 3, EggSize: EggSize.Medium }, Is.True);
+        Assert.That(legacy.WithEggCount(9, 2) is { EggsFrom: 9, EggsTo: 9 }, Is.True);
+        Assert.That(legacy.WithEggCount(0, 900) is { EggsFrom: 1, EggsTo: GenitalProfile.MostEggs }, Is.True);
+        var profile = legacy.WithOviposition(true).WithEggCount(2, 7).WithEggSize(EggSize.Large).WithEggColor(EggColor.Blue).WithEjaculate(EjaculateType.Cum).Clone();
         Assert.That(profile.MemberwiseEquals(legacy), Is.False);
         var saved = GenitalProfileJson.Deserialize(GenitalProfileJson.Serialize(profile), log, 1)!;
         Assert.That(saved.MemberwiseEquals(profile), Is.True);

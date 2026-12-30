@@ -613,7 +613,7 @@ public static class BodyRigRules
     public static bool CarriesCore(BodyRigPart part)
     {
         return part.Kind is BodyRigKind.None or BodyRigKind.Torso
-               || part.Kind == BodyRigKind.Segment && part.Abilities == BodyRigAbility.None;
+               || part.Kind == BodyRigKind.Segment && (part.Abilities & ~BodyRigAbility.Wing) == 0;
     }
 
     /// <summary>The parts the torso or the head is drawn on that they may not be.</summary>
@@ -766,7 +766,7 @@ public static class BodyRigRules
                 || !Enum.IsDefined(part.Kind) || !Enum.IsDefined(part.Side) || !Enum.IsDefined(part.Tint)
                 || part.Colour is < 0 or > White
                 || part.Wears?.Length != WarpedSlots.Length || !Array.TrueForAll(part.Wears, wear => Enum.IsDefined(wear))
-                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves)) != 0
+                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves | BodyRigAbility.Wing)) != 0
                 || !IsValidMount(part.Mount)
                 || part.Parent < -1 || part.Parent >= count || part.Parent == i)
             {
@@ -779,7 +779,7 @@ public static class BodyRigRules
                     return "wg-body-rig-error-invalid";
             }
 
-            if (part.Abilities != BodyRigAbility.None && !TakesAbilities(part.Kind))
+            if ((part.Abilities & ~BodyRigAbility.Wing) != 0 && !TakesAbilities(part.Kind))
                 return "wg-body-rig-error-abilities";
 
             // What the kind always does is not stored, so equal bodies store equal bytes.

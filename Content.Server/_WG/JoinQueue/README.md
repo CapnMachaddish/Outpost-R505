@@ -5,9 +5,9 @@ refused. A queued player is connected but not in the game, and sees a screen wit
 in the queue, how long they have waited and a rough estimate of the wait. When a slot opens the first in line joins
 the lobby or the game as usual.
 
-While they wait they can play Freedoom or Freedoom Phase 2 from buttons on the screen (DoomArcade, with no cabinet, so
-nobody else hears it and finished levels win nothing; the window closes when they are let in), and the moproach from
-the connect screen wanders about asking for spills, mopping up any the player clicks onto the background.
+While they wait they can play every game of the Gamehub (`wgGame` prototypes) from buttons on the screen. Freedoom runs
+with no cabinet, so nobody else hears it and finished levels win nothing, and its window closes when they are let in. The
+Powder Toy keeps its window, so no drawing is lost. The moproach from the connect screen wanders about asking for spills, mopping up any the player clicks onto the background.
 
 - Admins who bypass the cap and players who already reached the lobby this round skip the queue, as they skip the cap.
 - While players wait, someone who has sat inactive in the lobby for `wg.join_queue.lobby_idle_minutes` (10, 0 turns it

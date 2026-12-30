@@ -101,6 +101,21 @@ public sealed partial class WGTumorCorruptionSystem : EntitySystem
         }
     }
 
+    /// <summary>Gives a body back its organs as they were before a tumor turned them.</summary>
+    public void Cure(EntityUid body)
+    {
+        foreach (var organ in _body.GetBodyOrgans(body))
+        {
+            if (!RemComp<WGTumorCorruptedComponent>(organ.Id) || MetaData(organ.Id).EntityPrototype is not { } made)
+                continue;
+
+            _metaData.SetEntityName(organ.Id, made.Name);
+            _metaData.SetEntityDescription(organ.Id, made.Description);
+        }
+
+        RemComp<WGHemophageDrainerComponent>(body);
+    }
+
     /// <summary>Whether the organ is a corrupted tongue that still works.</summary>
     private bool IsLiveTongue(EntityUid organ)
     {

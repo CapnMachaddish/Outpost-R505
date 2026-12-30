@@ -10,6 +10,6 @@ public sealed partial class MetabolizerSystem
     /// <summary>An adult drug or drink does nothing to a body whose player hasn't Adult content on; it only leaves the body.</summary>
     private bool WgInert(EntityUid body, ReagentPrototype reagent)
     {
-        return reagent.WgAdult != null && !_wgConsent.CanAffect(body);
+        return reagent.WgAdult != null && reagent.WgAdultToggle == null && !_wgConsent.CanAffect(body);
     }
 }

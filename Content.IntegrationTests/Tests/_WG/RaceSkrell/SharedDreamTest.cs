@@ -6,11 +6,14 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Ghost;
+using Content.Shared.Light.Components;
 using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.SSDIndicator;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Player;
 
 namespace Content.IntegrationTests.Tests._WG.RaceSkrell;
@@ -78,6 +81,45 @@ public sealed class SharedDreamTest
             Assert.That(host.Map, Is.Null);
             Assert.That(host.Garden, Has.Count.EqualTo(1), "the garden forgot the gift");
             Assert.That(entMan.IsQueuedForDeletion(garden!.Value), Is.True, "the garden stays");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The garden has no lamps, so its map's light has to reach the ground, with no roof to shade it.</summary>
+    [Test]
+    public async Task TheGardenIsLitByItsMap()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await SkrellTestKit.Deck(pair);
+
+        EntityUid garden = default, ground = default;
+        await server.WaitAssertion(() =>
+        {
+            var skrell = Player(entMan, map, pair.Player!, SkrellTestKit.Skrell, 1);
+            SkrellTestKit.SetWater(entMan, skrell, 600f);
+            var host = entMan.GetComponent<WGSkrellDreamHostComponent>(skrell);
+            Assert.That(entMan.System<WGSkrellDreamSystem>().TryOpen((skrell, host)), Is.True, "the dream doesn't open");
+            garden = host.Map!.Value;
+            ground = host.Ground!.Value;
+
+            Assert.That(entMan.GetComponent<MapLightComponent>(garden).AmbientLightColor, Is.EqualTo(Color.White), "the garden's map is dark");
+            Assert.That(entMan.HasComponent<ImplicitRoofComponent>(ground), Is.False, "a roof shades the garden");
+            Assert.That(entMan.HasComponent<RoofComponent>(ground), Is.False, "a roof shades the garden");
+        });
+
+        // The client draws the shade, so it must not have the roof either.
+        var client = pair.Client;
+        for (var tick = 0; tick < 300 && !client.EntMan.TryGetEntity(entMan.GetNetEntity(ground), out _); tick++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(client.EntMan.TryGetEntity(entMan.GetNetEntity(ground), out var seen), Is.True, "the dreamer's client never gets the garden");
+            Assert.That(client.EntMan.HasComponent<ImplicitRoofComponent>(seen), Is.False, "the client shades the garden");
         });
         await pair.CleanReturnAsync();
     }

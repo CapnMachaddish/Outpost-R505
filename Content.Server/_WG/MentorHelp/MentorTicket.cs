@@ -41,6 +41,9 @@ public sealed class MentorTicket
     /// <summary>Responders who wrote in it; they hear its new lines along with the claimer.</summary>
     public readonly HashSet<NetUserId> Participants = new();
 
+    /// <summary>The number each responder shows to the asker, given at their first reply and kept.</summary>
+    public readonly Dictionary<NetUserId, int> ResponderNumbers = new();
+
     /// <summary>Lines added since it was last sent, so one new line can go out alone.</summary>
     public int NewLines;
 
@@ -99,6 +102,12 @@ public sealed class MentorTicketLine
 
     public string Text = string.Empty;
     public DateTime SentAt;
+
+    /// <summary>For a responder's reply: their number in this ticket, as the asker sees it.</summary>
+    public int ResponderNumber;
+
+    /// <summary>For a reply from Staff: the asker sees it as Staff's, as its writer chose when they sent it.</summary>
+    public bool ShownAsStaff;
 
     /// <summary>Seen by responders only, never by the asker (take-over notes).</summary>
     public bool RespondersOnly;

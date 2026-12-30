@@ -8,6 +8,7 @@ using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Construction.Steps;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components; // WOLFGATE(NpcCrew)
 using Content.Shared.Prying.Systems;
 using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Temperature;
@@ -366,6 +367,10 @@ namespace Content.Server.Construction
                     // If we're validating whether this event handles the step...
                     if (validation)
                     {
+                        // WOLFGATE(NpcCrew): another mob's body is no tool (WGBodyToolSystem), so leave the drag to the machine's own handlers
+                        if (interactUsing.Used != interactUsing.User && HasComp<MobStateComponent>(interactUsing.Used))
+                            return HandleResult.False;
+
                         // Then we only really need to check whether the tool entity has that quality or not.
                         return _toolSystem.HasQuality(interactUsing.Used, toolInsertStep.Tool)
                             ? HandleResult.Validated

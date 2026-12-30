@@ -7,18 +7,24 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.NpcIntents;
 using Content.Server._WG.Numob;
+using Content.Server.Body.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.Modsuits.Systems;
 using Content.Shared._WG.NpcIntents;
 using Content.Shared._WG.Wolfmed.Consciousness;
+using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -28,6 +34,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Stacks;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Stunnable;
 using static Robust.UnitTesting.RobustIntegrationTest;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -51,7 +58,7 @@ public sealed class NpcIntentTest
     /// <summary>Between the Downed line and the Unconscious line, so a body is down but still alive.</summary>
     private const float DownedPressure = 0.75f;
 
-    private async Task<(TestMapData Map, EntityUid Raider, EntityUid Victim)> Setup(Content.IntegrationTests.Pair.TestPair pair, string set, bool holds = true)
+    private async Task<(TestMapData Map, EntityUid Raider, EntityUid Victim)> Setup(Content.IntegrationTests.Pair.TestPair pair, string set, bool holds = true, string mob = "WGMobTunnelRaider")
     {
         var server = pair.Server;
         var entMan = server.EntMan;
@@ -64,9 +71,9 @@ public sealed class NpcIntentTest
             for (var x = -20; x <= 20; x++)
             for (var y = -20; y <= 20; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            raider = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            raider = entMan.SpawnAttachedTo(mob, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
-            var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+            var comp = entMan.EnsureComponent<WGNpcIntentComponent>(raider);
             comp.Set = set;
             comp.Holds = holds;
             comp.PlayersOnly = false;
@@ -492,6 +499,269 @@ public sealed class NpcIntentTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Puts the victim down in front of a Reaver out to harvest them, and waits until it starts cutting.</summary>
+    private static async Task StartHarvest(Pair.TestPair pair, EntityUid raider, EntityUid victim)
+    {
+        var server = pair.Server;
+        var comp = server.EntMan.GetComponent<WGNpcIntentComponent>(raider);
+        await server.WaitPost(() =>
+        {
+            Begin(server, raider, victim, WGNpcIntentKind.Harvest);
+            PutDown(server, victim);
+        });
+        await WaitForWindup(pair, comp);
+    }
+
+    private static async Task WaitForWindup(Pair.TestPair pair, WGNpcIntentComponent comp)
+    {
+        for (var i = 0; i < 100 && comp.WindupEnd == null; i++)
+        {
+            await pair.Server.WaitRunTicks(pair.SecondsToTicks(0.1f));
+        }
+
+        Assert.That(comp.WindupEnd, Is.Not.Null, "The Reaver never started a wind-up.");
+    }
+
+    /// <summary>A Reaver pins its victim and cuts for a while before it has anything, with every kind of brain.</summary>
+    [TestCase("WGMobTunnelRaider", false)]
+    [TestCase("WGMobTunnelRaider", true)]
+    [TestCase("WGMobCrewBodyHuman", false)]
+    public async Task ReaverWindsUpBeforeTheCut(string mob, bool holds)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds, mob);
+        var comp = server.EntMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Took, Is.Empty, "He took something before the wind-up was over.");
+            Assert.That(comp.WindupEnd, Is.Not.Null, "The wind-up broke by itself.");
+            Assert.That(comp.Tries, Is.Zero);
+            if (!holds)
+            {
+                Assert.That(server.System<MobCommandSystem>().Kind(raider), Is.EqualTo(MobCommandKind.Hold),
+                    "Nothing keeps him over the victim.");
+            }
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(1.6f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Took, Has.Count.EqualTo(1), "The wind-up ran out and he took nothing.");
+            Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Leaving));
+            Assert.That(comp.WindupEnd, Is.Null);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A victim who gets out of reach during the wind-up keeps everything.</summary>
+    [Test]
+    public async Task MovingAwayCancelsTheCut()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var comp = server.EntMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        await server.WaitPost(() => server.System<SharedTransformSystem>()
+            .SetLocalPosition(victim, new System.Numerics.Vector2(6.5f, 0.5f)));
+        await server.WaitRunTicks(pair.SecondsToTicks(0.6f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Took, Is.Empty, "He cut them from five tiles away.");
+            Assert.That(comp.WindupEnd, Is.Null, "He is still cutting.");
+            Assert.That(comp.Tries, Is.EqualTo(1));
+            Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Taking), "He gave up after one try.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A shove or a stun breaks the wind-up, a blow doesn't, and he goes again after a moment.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ShovingOrStunningTheReaverCancels(bool stun)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        await server.WaitPost(() =>
+        {
+            var blunt = server.ResolveDependency<IPrototypeManager>().Index(Blunt);
+            server.System<DamageableSystem>().TryChangeDamage(raider, new DamageSpecifier(blunt, 1), origin: victim);
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(0.3f));
+        await server.WaitPost(() =>
+        {
+            Assert.That(comp.WindupEnd, Is.Not.Null, "A light blow broke the wind-up.");
+            if (stun)
+            {
+                Assert.That(server.System<SharedStunSystem>().TryParalyze(raider, TimeSpan.FromSeconds(1), true), Is.True);
+                return;
+            }
+
+            var shove = new DisarmedEvent(raider, victim, 0f);
+            entMan.EventBus.RaiseLocalEvent(raider, ref shove);
+        });
+        await server.WaitRunTicks(pair.SecondsToTicks(0.4f));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.WindupEnd, Is.Null, "He is still cutting.");
+            Assert.That(comp.Tries, Is.EqualTo(1));
+            Assert.That(comp.Took, Is.Empty);
+        });
+
+        await WaitForWindup(pair, comp);
+        Assert.That(comp.Tries, Is.EqualTo(1), "The second go cost a try before it failed.");
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Broken off three times, a Reaver leaves with nothing and lets the victim be.</summary>
+    [Test]
+    public async Task ReaverGivesUpAfterThreeTries()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        for (var i = 1; i <= 3; i++)
+        {
+            await WaitForWindup(pair, comp);
+            await server.WaitAssertion(() =>
+            {
+                var shove = new DisarmedEvent(raider, victim, 0f);
+                entMan.EventBus.RaiseLocalEvent(raider, ref shove);
+                Assert.That(comp.Tries, Is.EqualTo(i));
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Leaving), "He didn't give up.");
+            Assert.That(comp.Took, Is.Empty);
+            Assert.That(server.System<WGNpcIntentSystem>().InCooldown(raider, victim), Is.True, "No cooldown.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A victim who recovers during the wind-up is fought again, and it costs him no try.</summary>
+    [Test]
+    public async Task RecoveringDuringTheCutResumesTheFight()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var system = server.System<WGNpcIntentSystem>();
+        var comp = server.EntMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        await server.WaitPost(() =>
+        {
+            // The body itself may take a while to get up, so the wind-up is held open until it does.
+            comp.WindupEnd = TimeSpan.MaxValue;
+            PutDown(server, victim, 0f);
+        });
+        for (var i = 0; i < 600 && comp.Phase == WGNpcIntentPhase.Taking; i++)
+        {
+            await server.WaitRunTicks(pair.SecondsToTicks(0.1f));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Phase, Is.EqualTo(WGNpcIntentPhase.Fighting), "He didn't take the fight up again.");
+            Assert.That(comp.Took, Is.Empty);
+            Assert.That(comp.Tries, Is.Zero);
+            Assert.That(system.InCooldown(raider, victim), Is.False);
+            Assert.That(server.System<NpcFactionSystem>().IsIgnored(raider, victim), Is.False);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A harvest leaves one puddle's worth of the victim's own blood under them, on top of what they bleed.</summary>
+    [Test]
+    public async Task HarvestLeavesBlood()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (map, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await StartHarvest(pair, raider, victim);
+        for (var i = 0; i < 40 && comp.Phase == WGNpcIntentPhase.Taking; i++)
+        {
+            await server.WaitRunTicks(pair.SecondsToTicks(0.1f));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(comp.Took, Has.Count.EqualTo(1));
+            var blood = entMan.GetComponent<BloodstreamComponent>(victim).BloodReagent.Id;
+            var maps = server.System<SharedMapSystem>();
+            var tile = maps.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, entMan.GetComponent<TransformComponent>(victim).Coordinates);
+            var solutions = server.System<SharedSolutionContainerSystem>();
+            var spilled = 0f;
+            foreach (var uid in maps.GetAnchoredEntities(map.Grid.Owner, map.Grid.Comp, tile))
+            {
+                if (entMan.TryGetComponent(uid, out PuddleComponent? puddle)
+                    && solutions.TryGetSolution(uid, puddle.SolutionName, out _, out var solution))
+                    spilled += solution.GetTotalPrototypeQuantity(blood).Float();
+            }
+
+            TestContext.Progress.WriteLine($"Harvest: {spilled} u of {blood} on the victim's tile.");
+            Assert.That(spilled, Is.InRange(9f, 15f), "The harvest left no blood, or left it twice.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The owner's rule for report 2905: enough damage counts as down even for somebody still on their feet.</summary>
+    [Test]
+    public async Task ReaverHarvestsAStandingTarget()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var (_, raider, victim) = await Setup(pair, "WGIntentsReaver", holds: false);
+        var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
+
+        await server.WaitAssertion(() =>
+        {
+            // Doped up enough that the pain doesn't put them down.
+            server.System<WolfmedPainReliefSystem>().AddDose(victim, "opiate", WolfmedPainReliefTier.Strong, 100f,
+                TimeSpan.FromSeconds(60), 0f);
+            var blunt = server.ResolveDependency<IPrototypeManager>().Index(Blunt);
+            foreach (var part in new[] { TargetBodyPart.Torso, TargetBodyPart.LeftArm, TargetBodyPart.RightArm, TargetBodyPart.LeftLeg, TargetBodyPart.RightLeg })
+            {
+                server.System<DamageableSystem>().TryChangeDamage(victim, new DamageSpecifier(blunt, 24), ignoreResistances: true, targetPart: part);
+            }
+
+            var state = entMan.GetComponent<WolfmedConsciousnessComponent>(victim).State;
+            TestContext.Progress.WriteLine($"Standing: {entMan.GetComponent<DamageableComponent>(victim).TotalDamage} damage, {state}.");
+            Assert.That(state, Is.EqualTo(WolfmedConsciousness.Up), "The fixture put them down.");
+            Assert.That(server.System<WGNpcIntentSystem>().IsDowned(victim), Is.True, "They don't count as down.");
+            Begin(server, raider, victim, WGNpcIntentKind.Harvest);
+        });
+
+        await server.WaitRunTicks(pair.SecondsToTicks(5f));
+        await server.WaitAssertion(() => Assert.That(comp.Took, Has.Count.EqualTo(1), "He took nothing."));
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Cultists take a limb as a trophy; the victim lives.</summary>
     [Test]
     public async Task CultistTakesALimb()
@@ -811,7 +1081,7 @@ public sealed class NpcIntentTest
             {
                 Assert.That(set.Intents.Sum(i => i.Weight), Is.GreaterThan(0f), $"{set.ID} rolls nothing.");
                 foreach (var lines in new[] { set.DemandLines, set.PaidLines, set.ShortLines, set.RefusedLines, set.MugLines,
-                             set.BeatLines, set.HarvestLines, set.WarnLines, set.WarnOffLines })
+                             set.BeatLines, set.HarvestLines, set.HarvestStartLines, set.HarvestLostLines, set.WarnLines, set.WarnOffLines })
                 {
                     foreach (var line in lines)
                     {

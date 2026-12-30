@@ -1,0 +1,222 @@
+# The modules synthetics can pick in place of the flesh organs in organs.yml. They work the same way.
+
+- type: entity
+  parent: BaseItem
+  id: WGBaseSynthModule
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _HL/Mobs/Species/Synth/organs.rsi
+    state: kidneys
+  - type: Item
+    size: Small
+  - type: EmitSoundOnPickup
+    sound:
+      collection: OrganInteraction
+  - type: EmitSoundOnDrop
+    sound:
+      collection: OrganInteraction
+  - type: Organ
+    toolName: a module
+  - type: WGInnateOrgan
+  - type: WGWeldableModule
+  - type: WolfmedOrgan
+    destructionWound: IpcMechanicalDamageWound
+    destructionWoundSeverity: 25
+  - type: OrganDamage
+    selectionWeight: 0.5
+    damageMultipliers:
+      Blunt: 0.1
+      Slash: 0.3
+      Piercing: 0.4375
+      Heat: 0.15
+      Cold: 0.05
+      Shock: 0.25
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganSonar
+  name: sonar module
+  description: Pings, and listens for what comes back.
+  components:
+  - type: Sprite
+    state: ears
+  - type: Organ
+    slotId: wg_innate_sonar
+  - type: WGInnateOrgan
+    grants:
+    - type: WGEchoEars
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganRepairNanites
+  name: nanite hive
+  description: Something in it is moving.
+  components:
+  - type: Sprite
+    state: kidneys
+  - type: Organ
+    slotId: wg_innate_nanites
+  - type: WGInnateOrgan
+    grants:
+    - type: PlateletFactories
+      intervalSeconds: 1
+      damagePerInterval:
+        groups:
+          Brute: -0.15
+          Burn: -0.15
+      critMultiplier: 0.25
+      mendCapabilities: [ Biological, Mechanical, Electrical ]
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganRadShielding
+  name: radiation shielding
+  description: Folded lead plates. Heavy.
+  components:
+  - type: Sprite
+    state: appendix
+  - type: Organ
+    slotId: wg_innate_plating
+  - type: WGInnateOrgan
+    grants:
+    - type: WGRadShielding
+      share: 0.5
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganInjector
+  name: toxin injector
+  description: A tank, a pump and a needle that folds away.
+  components:
+  - type: Sprite
+    state: kidneys
+  - type: Organ
+    slotId: wg_innate_injector
+  - type: SolutionContainerManager
+    solutions:
+      venom:
+        maxVol: 15
+  - type: MeleeChemicalInjector
+    solution: venom
+    transferAmount: 5
+  - type: WGStrikeGland
+    reagent: WGVenomSlow
+    action: WGActionReadyStrike
+    readySound:
+      path: /Audio/Items/ratchet.ogg
+    strikeSound:
+      path: /Audio/Items/hypospray.ogg
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganThreadSpinner
+  name: thread spinner
+  description: A spool that never runs out. Runs on cell power.
+  components:
+  - type: Sprite
+    state: kidneys
+  - type: Organ
+    slotId: wg_innate_spinner
+  - type: WGInnateOrgan
+    grants:
+    - type: Sericulture
+      action: ActionSericulture
+      productionLength: 2
+      entityProduced: MaterialWebSilk1
+      hungerCost: 0
+    - type: WGPoweredSpinner
+    - type: WGWebSpinner
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganTalons
+  name: talon mount
+  description: Holds the blades in the fingers of a chassis.
+  components:
+  - type: Sprite
+    state: kidneys
+  - type: Organ
+    slotId: wg_innate_talons
+  - type: WGClawOrgan
+    damage:
+      types:
+        Blunt: 3
+    attackRate: 1.5
+    hitSound:
+      collection: AlienClaw
+    animation: WeaponArcClaw
+  - type: WGInnateOrgan
+    grants:
+    - type: Claws
+      clawStage: WGTalons
+      claws:
+        0: WGTalons
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganWingActuators
+  name: wing actuators
+  description: Servos strong enough to flap a pair of wings.
+  components:
+  - type: Sprite
+    state: kidneys
+  - type: Organ
+    slotId: wg_innate_actuators
+  - type: WGInnateOrgan
+    grants:
+    - type: CEZFlyer
+      flightSpeed: 0.35
+      flightMoveSpeedModifier: 0.35
+      hoverStaminaDrain: 4
+    - type: CEControllableFlight
+      startFlightDoAfter: 2
+    - type: WGWingedFlyer
+      needsWings: true
+
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganGlowStrips
+  name: light strip driver
+  description: Runs the light strips under a synthetic's plating.
+  components:
+  - type: Organ
+    slotId: wg_innate_strips
+  - type: WGGlowOrgan
+
+# No hit picks it out, as breaking it would be a cure.
+- type: entity
+  parent: WGBaseSynthModule
+  id: WGOrganNoisyServos
+  name: worn servos
+  description: They grind. They always have.
+  components:
+  - type: Organ
+    slotId: wg_innate_servos
+  - type: WGFixedModule
+  - type: OrganDamage
+    selectionWeight: 0
+  - type: WGInnateOrgan
+    grants:
+    - type: FootstepModifier
+      footstepSoundCollection:
+        collection: FootstepBorg
+        params:
+          volume: 3
+
+# Metal claws neither grow nor get clipped.
+- type: claw
+  id: WGTalons
+  canGrow: false
+  clawType: !type:SharpClaw
+    canBeCut: false
+    damage:
+      types:
+        Slash: 11
+        Blunt: -3
+    meleeDamageModifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+    clawsExaminationString: wg-talons-examine

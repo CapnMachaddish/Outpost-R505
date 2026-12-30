@@ -14,6 +14,7 @@ namespace Content.Server._WG.Cyborgs;
 /// </summary>
 public sealed partial class WGAiEyeSystem : EntitySystem
 {
+    [Dependency] private SharedEyeSystem _eyes = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
 
     private readonly HashSet<EntityUid> _lost = new();
@@ -28,6 +29,13 @@ public sealed partial class WGAiEyeSystem : EntitySystem
 
     private void OnEyeTerminating(Entity<WGAiEyeComponent> ent, ref EntityTerminatingEvent args)
     {
+        // Whoever still looks through it, or their next state names an entity that is gone. It happens a few times a round.
+        var viewers = AllEntityQuery<EyeComponent>();
+        while (viewers.MoveNext(out var uid, out var view))
+        {
+            if (view.Target == ent.Owner)
+                _eyes.SetTarget(uid, null, view);
+        }
         // An eye the core replaced itself is already off it.
         if (TerminatingOrDeleted(ent.Comp.Core)
             || !TryComp<StationAiCoreComponent>(ent.Comp.Core, out var core)

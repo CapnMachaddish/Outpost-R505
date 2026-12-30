@@ -61,7 +61,7 @@ public sealed partial class WGDrydockSystem
     private List<Entity<WGRepairCreditComponent>> CreditsFor(EntityUid mob, EntityUid ship)
     {
         var credits = new List<Entity<WGRepairCreditComponent>>();
-        foreach (var item in _inventory.GetHandOrInventoryEntities(mob).Concat(_borgItems.StowedItems(mob)))
+        foreach (var item in PaymentItems(mob))
         {
             if (TryComp<WGRepairCreditComponent>(item, out var comp) && comp.Value > 0 && comp.Ship == ship)
                 credits.Add((item, comp));

@@ -127,18 +127,26 @@ public sealed partial class ThermalSignatureSystem : EntitySystem
         var sliceSeconds = UpdateIntervalSeconds * SliceCount;
         foreach (var uid in _due.Due)
         {
-            if (TerminatingOrDeleted(uid) || Paused(uid) || !_sigQuery.TryComp(uid, out var sigComp))
+            if (!_sigQuery.TryComp(uid, out var sigComp))
                 continue;
 
-            // On its other turns a signature keeps its stored heat and only adds to the totals.
-            if (WGTickSpread.Due(uid, tick, period * SliceCount))
+            // On its other turns a signature keeps its stored heat and only adds to the totals. Most are cold and add nothing.
+            var refresh = WGTickSpread.Due(uid, tick, period * SliceCount);
+            if (!refresh && sigComp.StoredHeat == 0f && sigComp.TotalHeat == 0f)
+                continue;
+
+            if (TerminatingOrDeleted(uid) || Paused(uid))
+                continue;
+
+            if (refresh)
             {
                 var ev = new GetThermalSignatureEvent();
                 RaiseLocalEvent(uid, ref ev);
 
                 sigComp.StoredHeat += ev.Signature * sliceSeconds;
                 sigComp.StoredHeat *= MathF.Pow(sigComp.HeatDissipation, sliceSeconds);
-                if (!float.IsFinite(sigComp.StoredHeat)) // WOLFGATE: one bad source must not poison a grid's heat for good
+                // The last trace of an old fire counts as cold.
+                if (!float.IsFinite(sigComp.StoredHeat) || MathF.Abs(sigComp.StoredHeat) < 0.01f) // WOLFGATE: one bad source must not poison a grid's heat for good
                     sigComp.StoredHeat = 0f;
             }
 

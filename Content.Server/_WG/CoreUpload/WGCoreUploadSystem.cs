@@ -20,7 +20,9 @@ using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mind;
+using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
+using Content.Shared.Radio.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.StationAi;
@@ -168,6 +170,7 @@ public sealed partial class WGCoreUploadSystem : EntitySystem
         _metaData.SetEntityName(brain, name);
         _metaData.SetEntityName(core, name);
         BringLanguages(body, (brain, comp));
+        BringKeys(body, (brain, comp));
 
         // An AI that owns its ship has no laws (ShipAi).
         if (owns)
@@ -178,6 +181,8 @@ public sealed partial class WGCoreUploadSystem : EntitySystem
 
         var empty = AddComp<WGEmptyBodyComponent>(body);
         empty.Brain = brain;
+        empty.Hunger = TryComp<HungerComponent>(body, out var hunger) ? _hunger.GetHunger(hunger) : null;
+        empty.Thirst = CompOrNull<ThirstComponent>(body)?.CurrentThirst;
         _mind.TransferTo(mindId, brain, ghostCheckOverride: true, mind: mind);
         empty.ShowedMind = _mind.WgShowExamineInfo(body, false);
         if (!_buckle.IsBuckled(body) && !_standing.IsDown(body))
@@ -221,6 +226,38 @@ public sealed partial class WGCoreUploadSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>The core sends and hears on the encryption keys built into the body, besides its own channels.</summary>
+    private void BringKeys(EntityUid body, Entity<WGCoreMindComponent> brain)
+    {
+        if (!TryComp<EncryptionKeyHolderComponent>(body, out var keys) || keys.Channels.Count == 0)
+            return;
+
+        if (TryComp<IntrinsicRadioTransmitterComponent>(brain, out var transmitter))
+        {
+            foreach (var channel in keys.Channels)
+            {
+                if (transmitter.Channels.Add(channel))
+                    brain.Comp.KeysSent.Add(channel);
+            }
+        }
+
+        if (TryComp<ActiveRadioComponent>(brain, out var receiver))
+        {
+            foreach (var channel in keys.Channels)
+            {
+                if (receiver.Channels.Add(channel))
+                    brain.Comp.KeysHeard.Add(channel);
+            }
+        }
+
+        if (brain.Comp.KeysSent.Count == 0)
+            return;
+
+        var listed = EnsureComp<WGCoreKeysComponent>(brain);
+        listed.Channels = brain.Comp.KeysSent.Select(channel => channel.Id).ToHashSet();
+        Dirty(brain, listed);
     }
 
     /// <summary>The core speaks and understands what its new mind does, besides its own languages.</summary>

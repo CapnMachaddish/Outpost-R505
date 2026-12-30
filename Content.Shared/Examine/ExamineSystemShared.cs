@@ -198,6 +198,14 @@ namespace Content.Shared.Examine
                 length = MaxRaycastRange;
             }
 
+            // WOLFGATE(Performance) START: open windows are checked on several threads, and two must not update the tree at once
+            // A query writes pending moves to the tree first. After this there are none left, so the rest only reads.
+            lock (_occluder)
+            {
+                _occluder.UpdateTreePositions();
+            }
+            // WOLFGATE END
+
             var ray = new Ray(origin.Position, dir.Normalized());
             var rayResults = _occluder
                 .IntersectRayWithPredicate(origin.MapId, ray, length, state, predicate, false);

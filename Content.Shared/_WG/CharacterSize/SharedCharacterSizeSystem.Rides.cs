@@ -1,5 +1,6 @@
 using Content.Shared._WG.RMCCore.Vents;
 using Content.Shared.Buckle.Components;
+using Content.Shared.IdentityManagement;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 
@@ -50,6 +51,22 @@ public sealed partial class SharedCharacterSizeSystem
     {
         return HasComp<WGShoulderRideComponent>(user) && _shape.IsNear(user, _transform.ToMapCoordinates(door).Position, range)
             && !MayPutIn(user, user);
+    }
+
+    /// <summary>A carrier can't take a seat, or be put in one. Their own client knows it too, so it doesn't sit them down first.</summary>
+    private void OnCarrierBuckle(Entity<WGShoulderRideComponent> ent, ref BuckleAttemptEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        args.Cancelled = true;
+        if (!args.Popup || args.User is not { } user)
+            return;
+
+        var message = user == ent.Owner
+            ? Loc.GetString("wg-size-ride-sit")
+            : Loc.GetString("wg-size-ride-sit-other", ("carrier", Identity.Entity(ent, EntityManager)));
+        _popup.PopupClient(message, user);
     }
 
     private void OnRideVent(Entity<WGShoulderRideComponent> ent, ref VentEnterAttemptEvent args)

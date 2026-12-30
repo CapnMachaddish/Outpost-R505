@@ -51,7 +51,8 @@ public sealed partial class ThermalVisionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture is null || Comp is null)
+        if (ScreenTexture is null || Comp is null
+            || _entity.HasComponent<Content.Shared._WG.InnateOrgans.WGSonarSightComponent>(_player.LocalEntity)) // WOLFGATE(InnateOrgans): sonar has no eyes to put them on
             return;
 
         var worldHandle = args.WorldHandle;

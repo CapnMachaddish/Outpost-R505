@@ -1,5 +1,6 @@
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.BloodChemistry;
+using Content.Shared._WG.InnateOrgans;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Preferences;
@@ -17,7 +18,7 @@ public sealed partial class HumanoidCharacterProfile
     }
 
     /// <summary>
-    /// Whether the character may pick a blood chemistry at all: an organic body, and no trait that needs the species'
+    /// Whether the character may pick a blood chemistry at all: an organic body, and no organ that needs the species'
     /// own blood.
     /// </summary>
     public bool CanPickBloodChemistry(IPrototypeManager proto)
@@ -25,16 +26,22 @@ public sealed partial class HumanoidCharacterProfile
         if (WGBiotypeGates.Effective(this, proto) != WGBiotype.Organic)
             return false;
 
-        foreach (var id in TraitPreferences)
-        {
-            if (proto.TryIndex(id, out var trait) && trait.NativeBloodOnly)
-                return false;
-        }
-
-        return true;
+        return OrganLockingBlood(proto) == null;
     }
 
-    /// <summary>Drops a pick the species, effective biotype or traits rule out, leaving the species' own.</summary>
+    /// <summary>The picked organ that needs the species' own blood, if there is one.</summary>
+    public WGOrganOptionPrototype? OrganLockingBlood(IPrototypeManager proto)
+    {
+        foreach (var pick in InnateOrgans)
+        {
+            if (proto.TryIndex(pick.Option, out var option) && option.NativeBlood != null)
+                return option;
+        }
+
+        return null;
+    }
+
+    /// <summary>Drops a pick the species, effective biotype or organs rule out, leaving the species' own.</summary>
     public void EnsureBloodChemistryValid(IPrototypeManager proto)
     {
         BloodChemistry = CanPickBloodChemistry(proto)

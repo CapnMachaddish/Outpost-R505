@@ -57,6 +57,14 @@ public static class WGFactionLockPolicy
     public static bool IsCommandPost(JobPrototype job) =>
         CivilianFactions.Contains(WGCompanyFamily.Of(job.AssignedCompany.Id)) && job.Access.Contains(CommandPostAccess);
 
+    /// <summary>Every faction some job locks characters to, by name.</summary>
+    public static IEnumerable<string> LockableFactions(IPrototypeManager prototypes) =>
+        prototypes.EnumeratePrototypes<JobPrototype>()
+            .Select(job => LockedFactionOf(job.AssignedCompany.Id))
+            .OfType<string>()
+            .Distinct()
+            .OrderBy(faction => DisplayName(faction, prototypes), StringComparer.CurrentCultureIgnoreCase);
+
     /// <summary>Human-readable name for a faction id, falling back to the raw id.</summary>
     public static string DisplayName(string factionId, IPrototypeManager prototypes) =>
         prototypes.TryIndex<CompanyPrototype>(factionId, out var company) && company.Name.Length > 0

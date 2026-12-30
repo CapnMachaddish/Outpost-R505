@@ -1,38 +1,36 @@
 using System.Diagnostics;
-using System.Threading.Tasks;
+using System.Numerics;
 using Content.Server._WG.Performance;
 using Content.Server.GameTicking;
-using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
-using Robust.Shared.Serialization.Markdown.Mapping;
 
 namespace Content.Server._WG.PoiArrivals;
 
 /// <summary>
-/// An arrival that is due, one step a tick: its file is parsed on a worker, then the grid loads on the holding map, is
-/// set up as a station, and jumps. Until the jump it stays on the holding map, which nobody can reach.
+/// An arrival that is due, in steps: its grid is built a little a tick, then put on the holding map, set up as a station
+/// and jumped, a tick each. Until the jump it stays on the holding map, which nobody can reach.
 /// </summary>
 public sealed partial class WGPoiArrivalSystem
 {
-    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private WGGridDeleteSystem _gridDeletes = default!;
+    [Dependency] private WGGridLoadSystem _gridLoads = default!;
 
     private Staged? _staged;
 
     /// <summary>For tests: the grid loaded for the arrival in progress, until it jumps.</summary>
     internal EntityUid? StagedGrid => _staged?.Grid;
 
-    private sealed class Staged(string id, Pending entry, Task<MappingDataNode?> reading)
+    private sealed class Staged(string id, Pending entry, WGGridLoad load)
     {
         public readonly string Id = id;
         public readonly Pending Entry = entry;
-        public readonly Task<MappingDataNode?> Reading = reading;
+        public readonly WGGridLoad Load = load;
         public EntityUid Holding;
         public EntityUid? Grid;
 
         /// <summary>Where it jumps to, once it is a station.</summary>
         public EntityCoordinates? Target;
 
-        public double LoadMs;
         public double SetUpMs;
     }
 
@@ -40,7 +38,7 @@ public sealed partial class WGPoiArrivalSystem
     internal void BeginArrival(string id)
     {
         if (_staged == null && _pending.TryGetValue(id, out var entry))
-            _staged = new Staged(id, entry, WGGridFileReader.ReadAsync(_resources, entry.Poi.GridPath));
+            _staged = new Staged(id, entry, _gridLoads.Begin(entry.Poi.GridPath));
     }
 
     private void StepArrival(Staged staged)
@@ -49,9 +47,17 @@ public sealed partial class WGPoiArrivalSystem
         {
             // Forced in by an admin meanwhile, or the shift ended first.
             if (!_pending.ContainsKey(staged.Id) || _ticker.RunLevel == GameRunLevel.PostRound)
+            {
                 _staged = null;
-            else if (staged.Reading.IsCompleted)
-                LoadStaged(staged);
+                if (staged.Load.Grid is { } unwanted)
+                    _gridDeletes.TryQueueDel(unwanted);
+                _gridLoads.Abort(staged.Load);
+            }
+            else if (staged.Load.Finished)
+            {
+                HoldStaged(staged);
+            }
+
             return;
         }
 
@@ -75,27 +81,24 @@ public sealed partial class WGPoiArrivalSystem
 
         _staged = null;
         Jump(staged.Id, grid, target);
-        Log.Info($"{staged.Id} is on its way: load {staged.LoadMs:0} ms, set-up {staged.SetUpMs:0} ms, jump {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms.");
+        Log.Info($"{staged.Id} is on its way: load {staged.Load.SpentMs:0} ms over {staged.Load.Ticks} ticks, set-up {staged.SetUpMs:0} ms, jump {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms.");
     }
 
-    private void LoadStaged(Staged staged)
+    /// <summary>Puts a grid that is built on the holding map it jumps from.</summary>
+    private void HoldStaged(Staged staged)
     {
         _pending.Remove(staged.Id);
-        var start = Stopwatch.GetTimestamp();
-        staged.Holding = _map.CreateMap(out var holdingId);
-
-        // Completed by now, so reading it doesn't wait.
-        if (!staged.Reading.IsCompletedSuccessfully
-            || staged.Reading.GetAwaiter().GetResult() is not { } data
-            || !_poi.WgLoadArrival(holdingId, staged.Entry.Poi, data, out var grid))
+        staged.Holding = _map.CreateMap(out _);
+        if (staged.Load.Grid is not { } grid
+            || !_gridLoads.Place(staged.Load, new EntityCoordinates(staged.Holding, Vector2.Zero), _random.NextAngle()))
         {
-            Log.Error($"{staged.Id} failed to load for its arrival: {staged.Reading.Exception?.InnerException}");
+            Log.Error($"{staged.Id} failed to load for its arrival.");
+            _gridLoads.Abort(staged.Load);
             QueueDel(staged.Holding);
             _staged = null;
             return;
         }
 
         staged.Grid = grid;
-        staged.LoadMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 }

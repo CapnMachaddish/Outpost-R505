@@ -599,6 +599,7 @@ public sealed class DrydockTest
     private static List<string> PartsOf(TestPair pair, EntityUid machine)
     {
         var em = pair.Server.EntMan;
+        em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(machine);
         var container = em.GetComponent<MachineComponent>(machine).PartContainer;
         return container.ContainedEntities
             .Where(e => em.HasComponent<MachinePartComponent>(e))
@@ -698,6 +699,7 @@ public sealed class DrydockTest
         await server.WaitAssertion(() =>
         {
             // Swap the two single manipulators for one stack of two, as a machine frame inserts them.
+            em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(gyroscope);
             var parts = em.GetComponent<MachineComponent>(gyroscope).PartContainer;
             foreach (var part in parts.ContainedEntities.ToList())
             {

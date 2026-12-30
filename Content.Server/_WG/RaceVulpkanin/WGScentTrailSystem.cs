@@ -262,13 +262,13 @@ public sealed partial class WGScentTrailSystem : EntitySystem
     }
 
     /// <summary>Whether the body is a ghost or an observer, which never have a scent.</summary>
-    private bool IsSpirit(EntityUid uid)
+    public bool IsSpirit(EntityUid uid)
     {
         return HasComp<GhostComponent>(uid) || HasComp<WGAdminObserverComponent>(uid);
     }
 
     /// <summary>Whether the body is one players aren't shown now: a spirit, a cloaked one, or one off the normal layer.</summary>
-    private bool IsUnseen(EntityUid uid)
+    public bool IsUnseen(EntityUid uid)
     {
         return IsSpirit(uid)
                || _cloak.IsCloaked(uid)

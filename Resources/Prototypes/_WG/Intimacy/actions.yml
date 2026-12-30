@@ -173,6 +173,7 @@
   ticks: 7
   effort: 1
   partnerEffort: 0
+  sound: MakeOut
 
 - type: wgIntimacyAction
   id: WGNeckKiss
@@ -512,6 +513,7 @@
   effort: 1
   partnerEffort: 0
   leadGain: 1
+  sound: Skin
 
 - type: wgIntimacyAction
   id: WGHipSway
@@ -539,6 +541,7 @@
   effort: 2
   partnerEffort: 1
   leadGain: 3
+  sound: Grind
 
 - type: wgIntimacyAction
   id: WGLapRock
@@ -554,6 +557,7 @@
   effort: 2
   partnerEffort: 1
   leadGain: 2
+  sound: Grind
 
 - type: wgIntimacyAction
   id: WGTableTease
@@ -611,6 +615,7 @@
   effort: 2
   partnerEffort: 2
   leadGain: 5
+  sound: Grind
 
 - type: wgIntimacyAction
   id: WGFrot
@@ -625,6 +630,7 @@
   effort: 1
   partnerEffort: 1
   leadGain: 4
+  sound: Manual
 
 - type: wgIntimacyAction
   id: WGChestRub
@@ -1448,6 +1454,7 @@
   effort: 2
   partnerEffort: 0
   leadGain: 1
+  pleasure: 70
 
 - type: wgIntimacyAction
   id: WGPaddleBeat
@@ -1463,6 +1470,7 @@
   effort: 2
   partnerEffort: 0
   leadGain: 1
+  pleasure: 70
 
 - type: wgIntimacyAction
   id: WGFloggerTrace
@@ -1491,6 +1499,7 @@
   effort: 2
   partnerEffort: 0
   leadGain: 1
+  pleasure: 70
 
 - type: wgIntimacyAction
   id: WGBulletBuzz
@@ -1577,3 +1586,271 @@
   effort: 1
   partnerEffort: 0
   leadGain: 1
+
+# Breasts.
+
+- type: wgIntimacyAction
+  id: WGBreastSqueeze
+  name: wg-intimacy-act-BreastSqueeze
+  target: Chest
+  intimate: true
+  solo: true
+  group: Intimate
+  gain: 4
+  style: Massage
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGNipplePinch
+  name: wg-intimacy-act-NipplePinch
+  target: Chest
+  intimate: true
+  solo: true
+  group: Intimate
+  gain: 5
+  style: Tap
+  ticks: 5
+  effort: 1
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGBreastBury
+  name: wg-intimacy-act-BreastBury
+  source: Mouth
+  target: Chest
+  group: Touch
+  gain: 3
+  style: Glide
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 4
+
+- type: wgIntimacyAction
+  id: WGBreastSmother
+  name: wg-intimacy-act-BreastSmother
+  source: Chest
+  target: Mouth
+  flavor: Hold
+  group: Touch
+  gain: 4
+  style: Hold
+  ticks: 7
+  effort: 1
+  partnerEffort: 1
+  leadGain: 3
+
+- type: wgIntimacyAction
+  id: WGBreastPress
+  name: wg-intimacy-act-BreastPress
+  source: Chest
+  target: Chest
+  intimate: true
+  flavor: Body
+  group: Intimate
+  gain: 4
+  style: Glide
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 4
+  sound: Skin
+
+- type: wgIntimacyAction
+  id: WGTitjob
+  name: wg-intimacy-act-Titjob
+  source: Chest
+  target: Penis
+  intimate: true
+  flavor: Body
+  group: Intimate
+  gain: 6
+  style: Stroke
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+  sound: Breasts
+
+- type: wgIntimacyAction
+  id: WGTitjobLick
+  name: wg-intimacy-act-TitjobLick
+  source: Chest
+  target: Penis
+  intimate: true
+  flavor: Mouth
+  sound: Oral
+  group: Intimate
+  gain: 7
+  style: Glide
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGTitFuck
+  name: wg-intimacy-act-TitFuck
+  source: Penis
+  target: Chest
+  intimate: true
+  group: Intimate
+  gain: 3
+  style: Rock
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 6
+  sound: Breasts
+
+# Bare feet, or paws on the species that have them. Never both.
+
+- type: wgIntimacyAction
+  id: WGFootRub
+  name: wg-intimacy-act-FootRub
+  source: Feet
+  flavor: Stroke
+  group: Touch
+  gain: 3
+  style: Glide
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 1
+  sound: Skin
+
+- type: wgIntimacyAction
+  id: WGFootKiss
+  name: wg-intimacy-act-FootKiss
+  source: Mouth
+  target: Feet
+  group: Touch
+  gain: 4
+  style: Kiss
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGFootShaft
+  name: wg-intimacy-act-FootShaft
+  source: Feet
+  target: Penis
+  intimate: true
+  flavor: Hands
+  sound: Manual
+  group: Intimate
+  gain: 6
+  style: Stroke
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGFootVulva
+  name: wg-intimacy-act-FootVulva
+  source: Feet
+  target: Vagina
+  intimate: true
+  flavor: Hands
+  group: Intimate
+  gain: 5
+  style: Glide
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+  sound: Slick
+
+- type: wgIntimacyAction
+  id: WGFootFuck
+  name: wg-intimacy-act-FootFuck
+  source: Penis
+  target: Feet
+  intimate: true
+  group: Intimate
+  gain: 3
+  style: Rock
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 6
+
+- type: wgIntimacyAction
+  id: WGPawRub
+  name: wg-intimacy-act-PawRub
+  source: Paws
+  flavor: Stroke
+  group: Touch
+  gain: 3
+  style: Glide
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 1
+  sound: Skin
+
+- type: wgIntimacyAction
+  id: WGPawKiss
+  name: wg-intimacy-act-PawKiss
+  source: Mouth
+  target: Paws
+  group: Touch
+  gain: 4
+  style: Kiss
+  ticks: 6
+  effort: 1
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGPawShaft
+  name: wg-intimacy-act-PawShaft
+  source: Paws
+  target: Penis
+  intimate: true
+  flavor: Hands
+  sound: Manual
+  group: Intimate
+  gain: 6
+  style: Stroke
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+
+- type: wgIntimacyAction
+  id: WGPawVulva
+  name: wg-intimacy-act-PawVulva
+  source: Paws
+  target: Vagina
+  intimate: true
+  flavor: Hands
+  group: Intimate
+  gain: 5
+  style: Glide
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 2
+  sound: Slick
+
+- type: wgIntimacyAction
+  id: WGPawFuck
+  name: wg-intimacy-act-PawFuck
+  source: Penis
+  target: Paws
+  intimate: true
+  group: Intimate
+  gain: 3
+  style: Rock
+  ticks: 6
+  effort: 2
+  partnerEffort: 0
+  leadGain: 6

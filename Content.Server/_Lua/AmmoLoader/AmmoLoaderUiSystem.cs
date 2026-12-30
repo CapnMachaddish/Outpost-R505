@@ -5,6 +5,7 @@
 using System.Linq;
 using Content.Server._Mono.AmmoLoader;
 using Content.Server._WG.MachineMagnet; // WOLFGATE(MachineMagnet)
+using Content.Shared._WG.AmmoLoader; // WOLFGATE(AmmoLoader)
 using Content.Shared._Lua.AmmoLoader;
 using Content.Shared._Mono.AmmoLoader;
 using Content.Shared.DeviceLinking.Events;
@@ -134,6 +135,8 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
             if (args.EmptyOnly != isEmpty)
                 continue;
 
+            if (args.PartUsed != WGAmmoLoaderMagazines.IsPartUsed(EntityManager, contained)) continue; // WOLFGATE(AmmoLoader): from the tile pressed
+
             if (!_containers.CanRemove(contained, ent.Comp.Container))
                 continue;
 
@@ -166,7 +169,7 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
         if (!TryGetEntity(args.Turret, out var turret) || turret == null)
             return;
 
-        if (_ammoLoader.TryLoadAmmoToTurret(ent, turret.Value, args.AmmoPrototypeId, args.Actor))
+        if (_ammoLoader.TryLoadAmmoToTurret(ent, turret.Value, args.AmmoPrototypeId, args.Actor, args.PartUsed)) // WOLFGATE(AmmoLoader): PartUsed
         {
             UpdateUi(ent);
             _audio.PlayPvs(ActionSound, ent, SoundParams);
@@ -185,10 +188,11 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
         }
     }
 
-    private void UpdateUi(Entity<AmmoLoaderComponent> ent)
+    public void UpdateUi(Entity<AmmoLoaderComponent> ent) // WOLFGATE(AmmoLoader): public, for the live counts
     {
         var filledGroups = new Dictionary<string, int>();
         var emptyGroups = new Dictionary<string, int>();
+        var partUsedGroups = new Dictionary<string, int>(); // WOLFGATE(AmmoLoader): counted apart from the full ones
         var currentCount = 0;
 
         foreach (var contained in ent.Comp.Container.ContainedEntities)
@@ -207,6 +211,14 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
             var unitCount = AmmoLoaderCapacity.GetStoredAmmoUnitCount(EntityManager, contained);
             currentCount += unitCount;
 
+            // WOLFGATE(AmmoLoader) START: part-used magazines get a tile of their own
+            if (WGAmmoLoaderMagazines.IsPartUsed(EntityManager, contained))
+            {
+                partUsedGroups[protoId] = partUsedGroups.GetValueOrDefault(protoId) + unitCount;
+                continue;
+            }
+            // WOLFGATE END
+
             filledGroups.TryGetValue(protoId, out var count);
             filledGroups[protoId] = count + unitCount;
         }
@@ -214,6 +226,9 @@ public sealed class AmmoLoaderUiSystem : EntitySystem
         var groupList = filledGroups
             .OrderBy(kvp => kvp.Key)
             .Select(kvp => new AmmoLoaderInventoryGroup(kvp.Key, kvp.Value))
+            .Concat(partUsedGroups // WOLFGATE(AmmoLoader): the window sorts them in beside the full ones
+                .OrderBy(kvp => kvp.Key) // WOLFGATE(AmmoLoader): part-used tiles
+                .Select(kvp => new AmmoLoaderInventoryGroup(kvp.Key, kvp.Value, isPartUsed: true))) // WOLFGATE(AmmoLoader): part-used tiles
             .Concat(emptyGroups
                 .OrderBy(kvp => kvp.Key)
                 .Select(kvp => new AmmoLoaderInventoryGroup(kvp.Key, kvp.Value, isEmpty: true)))

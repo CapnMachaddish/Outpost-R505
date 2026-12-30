@@ -1,14 +1,17 @@
 <!-- WOLFGATE(Traits): the tr xmlns on the root tag below is for the card-based trait editor. -->
 <!-- WOLFGATE(Augments): the wga xmlns on the root tag below is for the augment editor. -->
 <!-- WOLFGATE(CharacterPreview): the wfcp xmlns on the root tag below is for the preview frame. -->
+<!-- WOLFGATE(CustomMarkings): the access xmlns on the root tag below is for the wrapped hint. -->
 <BoxContainer xmlns="https://spacestation14.io"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
          xmlns:wgh="clr-namespace:Content.Client._WG.Humanoid"
+         xmlns:wgws="clr-namespace:Content.Client._WG.WalkingSound"
          xmlns:wgg="clr-namespace:Content.Client._WG.Genitals.UI"
          xmlns:tr="clr-namespace:Content.Client._WG.Traits.UI"
          xmlns:wga="clr-namespace:Content.Client._WG.Augments.UI"
          xmlns:wfcp="clr-namespace:Content.Client._WG.CharacterPreview"
+         xmlns:access="clr-namespace:Content.Client._WG.ShipAccess"
          HorizontalExpand="True"
          SeparationOverride="0">
     <!-- WOLFGATE(Stylesheets) START: creator rebuilt as cards with a preview column (also covers the root tag above, which
@@ -282,6 +285,8 @@
                                     <Label Text="{Loc 'wg-creator-body'}" StyleClasses="CreatorHeading" />
                                     <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
                                     <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" />
+                                    <!-- WOLFGATE(InnateOrgans): opens the studio on the organs (HumanoidProfileEditor.InnateOrgans.cs) -->
+                                    <Button Name="InnateOrgansButton" ToolTip="{Loc 'wg-organ-creator-tooltip'}" />
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-height-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
                                         <!-- WOLFGATE(CharacterSize): the body canvas and height determine the slider range -->
@@ -316,6 +321,13 @@
                                         <Label Text="{Loc 'wg-biotype-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
                                         <Control HorizontalExpand="True" />
                                         <BoxContainer Name="BiotypeSwitch" MinWidth="240" ToolTip="{Loc 'wg-biotype-tooltip'}" />
+                                    </BoxContainer>
+                                    <!-- WOLFGATE(WalkingSound): shoeless step sound, and the wgws xmlns (HumanoidProfileEditor.WalkingSound.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-walking-sound-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                                        <Control HorizontalExpand="True" />
+                                        <OptionButton Name="WalkingSoundButton" MinWidth="180" ToolTip="{Loc 'wg-walking-sound-tooltip'}" />
+                                        <wgws:WGWalkingSoundPreviewButton Name="WalkingSoundPreview" MinWidth="32" />
                                     </BoxContainer>
                                     <!-- WOLFGATE(ChatFont): the font the character's speech is shown in (HumanoidProfileEditor.ChatFont.cs) -->
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
@@ -421,19 +433,19 @@
             </BoxContainer>
             <!-- Markings -->
             <BoxContainer Name="MarkingsTab" Orientation="Vertical" Margin="8">
-                <!-- WOLFGATE(CustomMarkings): integrates the drawing library with the creator's marking cards -->
-                <PanelContainer Name="CustomMarkingsCard" StyleClasses="CreatorCard" Margin="0 0 0 8">
-                    <BoxContainer Name="CustomMarkingsBody" Orientation="Vertical" SeparationOverride="6">
-                        <BoxContainer SeparationOverride="12">
-                            <Label Text="{Loc 'wg-custom-marking-library-title'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
-                            <Button Name="CustomMarkingsButton" StyleClasses="CreatorToggle" />
-                        </BoxContainer>
-                        <Label Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" />
-                    </BoxContainer>
-                </PanelContainer>
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <!-- WOLFGATE(BodyRig): says that a custom body shows none of these; outside the scroll area it pushes the preview out of the window -->
                     <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                        <!-- WOLFGATE(CustomMarkings): the drawing library's card; it scrolls so that its hint wraps beside the preview -->
+                        <PanelContainer Name="CustomMarkingsCard" StyleClasses="CreatorCard" Margin="0 0 0 8">
+                            <BoxContainer Name="CustomMarkingsBody" Orientation="Vertical" SeparationOverride="6">
+                                <BoxContainer SeparationOverride="12">
+                                    <Label Text="{Loc 'wg-custom-marking-library-title'}" StyleClasses="CreatorHeading" HorizontalExpand="True" VAlign="Center" />
+                                    <Button Name="CustomMarkingsButton" StyleClasses="CreatorToggle" />
+                                </BoxContainer>
+                                <access:WGWrappedLabel Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" Align="Left" />
+                            </BoxContainer>
+                        </PanelContainer>
                         <RichTextLabel Name="BodyRigMarkingsNote" Margin="0 0 0 8" Visible="False" />
                         <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
                         <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />

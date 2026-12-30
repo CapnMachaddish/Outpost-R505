@@ -16,6 +16,11 @@ anything without the component keeps fighting to the death (monsters, xenos, cav
 - **BeatDown**: fights until the target is down, says its line and leaves.
 - **Harvest**: fights until the target is down, then takes an organ (`harvestOrgans`) or a limb (`harvestLimbChance`,
   `harvestLimbs`) with the Wolfmed body APIs and leaves. The victim lives and needs a medic. Reavers and cultists.
+  With a `harvestWindup` (Reavers, 2.5 s; cultists have none and take at once) the NPC first stands over the victim
+  cutting, with a popup and a sound. Getting out of its reach, or shoving, stunning or knocking down the NPC, breaks it;
+  hurting the NPC doesn't. It tries again after `harvestRetryDelay`, `harvestTries` times in all, then leaves. A victim
+  who gets back up during it is fought again. A harvest that lands sprays the victim's blood (`harvestSplatter`) and
+  leaves a puddle (`harvestPuddle`), neither of which comes out of their bloodstream.
 - **WarnOff**: says a warning, fires past the target, gives `warnSeconds`, then chases them out and stops when they are
   `warnRange` away or down.
 - **Lethal**: no change; the NPC never spares anyone.
@@ -46,6 +51,7 @@ profile), `WGIntentsCultist` (blood cultists), `WGIntentsMugger` (strangers' mug
 
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentComponent.cs`](WGNpcIntentComponent.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.cs`](WGNpcIntentSystem.cs)
+- [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.Harvest.cs`](WGNpcIntentSystem.Harvest.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.Hold.cs`](WGNpcIntentSystem.Hold.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.Take.cs`](WGNpcIntentSystem.Take.cs)
 

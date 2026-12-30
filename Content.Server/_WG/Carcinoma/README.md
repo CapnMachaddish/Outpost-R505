@@ -1,5 +1,8 @@
 # Carcinoma
 
+What lives in the Gut, the cavern of the flesh world Carcinoma: the progenitor heart that crews harvest for ichor, its
+defenders and Avatar, and roaming predators.
+
 Follow the heartbeat in the Gut to a progenitor chamber. Touch the heart with an empty hand to grow an ichor bladder. Keep a living crew member within five metres and in sight. At 10u or more, touch it again with an empty hand to start a two-second extraction. Moving, taking damage or changing hands interrupts it. A successful pickup seals the heart for an hour. You keep the amount drawn so far, up to 500u. Carry the bladder to a powered personal deposit ATM and use it directly on the machine.
 
 `WGProgenitorHeartSystem` starts a wave every 30 seconds of collection. Up to two chambers can be planned per cavern. The first minute yields 60u against groups of three and four. The next three minutes bring the total to 350u. Collection pauses at 400u until this heart's Avatar dies. Crews can harvest at the cap or hold the chamber for the final 100u. Main waves start with up to 18 base defenders, arriving 10–11 tiles from the heart and at least five tiles from nearby crew. Reinforcements arrive every 15 seconds between waves from wave three, every ten from wave six and every six from wave nine.

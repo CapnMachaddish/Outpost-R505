@@ -5,6 +5,7 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
+using Content.Client.Stylesheets;
 using Content.Shared._WG.CustomMarkings;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -93,6 +94,7 @@ public sealed partial class CharacterStudioWindow
     private CheckBox _dressed = default!;
     private CheckBox _isolate = default!;
     private CheckBox _showBones = default!;
+    private CheckBox _fadeItems = default!;
 
     private ArtLayer _layer = ArtLayer.Drawing;
     private Tool _tool = Tool.Pencil;
@@ -151,7 +153,7 @@ public sealed partial class CharacterStudioWindow
         // What the cursor does on the canvas, and what of a marking it does it to.
         var modeGroup = new ButtonGroup();
         var modes = Row();
-        modes.SeparationOverride = 2;
+        modes.SeparationOverride = 0;
         foreach (var mode in Enum.GetValues<StudioMode>())
         {
             var button = new Button
@@ -161,6 +163,9 @@ public sealed partial class CharacterStudioWindow
                 Group = modeGroup,
                 StyleClasses = { StyleWolfgate.StyleClassCreatorToggle },
             };
+            // Joined and small, because otherwise they are wider than the canvas on a small screen.
+            button.AddStyleClass(StyleBase.ButtonOpenBoth);
+            button.Label.AddStyleClass(StyleNano.StyleClassLabelSmall);
             button.OnPressed += _ => SetMode(mode);
             _modeButtons[mode] = button;
             modes.AddChild(button);
@@ -289,8 +294,9 @@ public sealed partial class CharacterStudioWindow
         _dressed = Check("wg-character-studio-view-dressed", "wg-character-studio-view-dressed-tooltip", false, _ => UpdateStack());
         _isolate = Check("wg-character-studio-view-isolate", "wg-character-studio-view-isolate-tooltip", false, _ => UpdateStack());
         _showBones = Check("wg-character-studio-view-bones", "wg-character-studio-view-bones-tooltip", true, _ => { });
+        _fadeItems = Check("wg-character-studio-view-fade-items", "wg-character-studio-view-fade-items-tooltip", false, _ => { });
         var grid = Check("wg-character-studio-view-grid", "wg-character-studio-view-grid-tooltip", true, on => _canvas.ShowGrid = on);
-        var view = Column(_showBody, _showHair, _dressed, _isolate, _showBones, grid);
+        var view = Column(_showBody, _showHair, _dressed, _isolate, _showBones, _fadeItems, grid);
         view.SeparationOverride = 1;
 
         return Column(
@@ -977,13 +983,14 @@ public sealed partial class CharacterStudioWindow
 
     /// <summary>
     /// Keeps drawing a marking to the body shown and the margin around it, and darkens the rest of the canvas, while
-    /// the server holds markings to the body. A part is drawn anywhere: it is the body.
+    /// the server holds markings to the body. Underwear always is. A part is drawn anywhere: it is the body.
     /// </summary>
     private void UpdateSections()
     {
         var sections = new byte[]?[CustomMarkingRules.Facings];
         var size = Art.Size;
-        if (PickedMarking is { } marking && _markings.BodyReach && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite))
+        if (PickedMarking is { } marking && _body is { } body && _entMan.TryGetComponent(body, out SpriteComponent? sprite)
+            && (_markings.BodyReach || _markings.IsTrimmed(body, marking.Placement)))
         {
             for (var f = 0; f < sections.Length; f++)
             {
@@ -1050,7 +1057,8 @@ public sealed partial class CharacterStudioWindow
         _dollsOf = now;
         if (now.Species == before.Species && now.Sex == before.Sex && now.LegStance == before.LegStance
             && now.Appearance.MemberwiseEquals(before.Appearance) && now.Genitals.MemberwiseEquals(before.Genitals)
-            && now.MarkingGlow.SequenceEqual(before.MarkingGlow) && now.Augments.SequenceEqual(before.Augments))
+            && now.MarkingGlow.SequenceEqual(before.MarkingGlow) && now.Augments.SequenceEqual(before.Augments)
+            && now.AugmentTraitStyles.SequenceEqual(before.AugmentTraitStyles))
             return;
 
         FillOwnColours();

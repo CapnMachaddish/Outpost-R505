@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client._WG.DoomArcade;
 using Content.Client._WG.GameHub;
 using Content.Client._WG.JoinProgress;
@@ -21,7 +22,7 @@ namespace Content.Client._WG.JoinQueue;
 
 /// <summary>
 /// The join queue as the player sees it, in the join console's terminal look: how full the server is, their place,
-/// how long they have waited and roughly how long is left. Freedoom and Freedoom Phase 2 can be played while waiting, and
+/// how long they have waited and roughly how long is left. Every game of the Gamehub can be played while waiting, and
 /// the moproach from the connect screen keeps them company.
 /// </summary>
 public sealed class JoinQueueScreen : Control
@@ -29,6 +30,7 @@ public sealed class JoinQueueScreen : Control
     private const int Columns = 56;
     private const int BarWidth = Columns - 2;
     private const float UpdateSeconds = 0.25f;
+    private const int GameColumns = 2;
 
     private readonly JoinQueueManager _queue;
     private readonly IGameTiming _timing;
@@ -77,9 +79,12 @@ public sealed class JoinQueueScreen : Control
         rows.AddChild(_notes);
         AddDivider(rows);
         rows.AddChild(new Label { Text = Loc.GetString("join-queue-arcade"), FontColorOverride = _style.Done });
-        var arcade = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, Align = BoxContainer.AlignMode.Center };
-        arcade.AddChild(ArcadeButton(WGGameHubSystem.DoomGame));
-        arcade.AddChild(ArcadeButton(WGGameHubSystem.Doom2Game));
+        var arcade = new GridContainer { Columns = GameColumns, HorizontalAlignment = HAlignment.Center };
+        foreach (var game in IoCManager.Resolve<IPrototypeManager>().EnumeratePrototypes<WGGamePrototype>().OrderBy(game => Loc.GetString(game.Name)))
+        {
+            arcade.AddChild(ArcadeButton(game));
+        }
+
         rows.AddChild(arcade);
 
         var window = new Control
@@ -134,17 +139,27 @@ public sealed class JoinQueueScreen : Control
         _arcade?.Close();
     }
 
-    private Button ArcadeButton(string game)
+    private Button ArcadeButton(WGGamePrototype game)
     {
-        var name = Loc.GetString(IoCManager.Resolve<IPrototypeManager>().Index<WGGamePrototype>(game).Name);
-        var button = new Button { Text = Loc.GetString("join-queue-arcade-play", ("game", name)), Margin = new Thickness(4, 4) };
+        var button = new Button
+        {
+            Text = Loc.GetString("join-queue-arcade-play", ("game", Loc.GetString(game.Name))),
+            Margin = new Thickness(4, 4),
+        };
         button.OnPressed += _ =>
         {
+            // One that every client has, such as The Powder Toy, keeps its window when the player is let in.
+            if (game.DataPath == null)
+            {
+                IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<WGGameHubSystem>().Launch(game.ID, null);
+                return;
+            }
+
             _arcade?.Close();
             _arcade = new DoomArcadeWindow();
             _arcade.OnClose += () => _arcade = null;
             _arcade.OpenCentered();
-            _arcade.Begin(null, game);
+            _arcade.Begin(null, game.ID);
         };
         return button;
     }

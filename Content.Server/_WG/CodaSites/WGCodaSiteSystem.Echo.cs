@@ -34,6 +34,7 @@ public sealed partial class WGCodaSiteSystem
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
 
     private static readonly string[] DebrisProtos = { "Cobweb1", "ShardGlass", "SalvageSpawnerScrapCommon", "WGCodaBones" };
 
@@ -205,6 +206,9 @@ public sealed partial class WGCodaSiteSystem
         }
 
         SpawnAttachedTo("WGEchoAnchor", anchorAt);
+
+        // Parts made later would pass for something brought aboard.
+        _lazyParts.MakeAll(uid);
 
         // Everything loose aboard is Echo matter, the figures' clothes too: it crumbles once taken away.
         var items = EntityQueryEnumerator<ItemComponent, TransformComponent>();

@@ -22,7 +22,8 @@ public static class WGCharacterCopies
             .WithPersistentData(new List<string>(), new List<PersistentProfileComponent>(), new List<PersistentProfileItem>())
             .WithAugmentsOf(new HumanoidCharacterProfile())
             .WithAugments(original.Augments.Where(pick => isFree(pick.Value.Augment)).ToDictionary(pick => pick.Key, pick => pick.Value))
-            .WithAugmentImplants(original.AugmentImplants.Where(pick => isFree(pick.Augment)));
+            .WithAugmentImplants(original.AugmentImplants.Where(pick => isFree(pick.Augment)))
+            .WithAugmentTraitStyles(original.AugmentTraitStyles);
 
         // The other copies share the loadouts with the original; this one clones every one of them.
         return copy.Loadouts.Values.FirstOrDefault() is { } loadout ? copy.WithLoadout(loadout) : copy;

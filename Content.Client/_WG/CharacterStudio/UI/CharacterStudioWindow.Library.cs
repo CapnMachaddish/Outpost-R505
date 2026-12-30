@@ -3,6 +3,7 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Timer = Robust.Shared.Timing.Timer;
@@ -50,6 +51,10 @@ public sealed partial class CharacterStudioWindow
 
     private bool _saving;
     private bool _wearAfter;
+
+    /// <summary>Whether the character then has the organs picked here. They are in no library, so every Save but a copy does.</summary>
+    private bool _organsAfter;
+
     private bool _closeAfter;
     private int _retries;
 
@@ -378,7 +383,7 @@ public sealed partial class CharacterStudioWindow
 
     #region Saving
 
-    /// <summary>Saves everything that changed, and puts it on the character.</summary>
+    /// <summary>Saves everything that changed, and puts it on the character. The organs always go on.</summary>
     /// <param name="wear">Whether the character then wears all that is open here, instead of only what it wore already.</param>
     /// <param name="close">Whether the window closes when all of it is saved.</param>
     public void Save(bool wear, bool close)
@@ -396,7 +401,10 @@ public sealed partial class CharacterStudioWindow
         }
 
         wear &= !_released;
-        if (wear && _doc.Markings.Count(m => !IsEmpty(m)) > MaxWorn)
+        // Without putting everything on, only what the character wears already has to fit: a drawing may have been moved
+        // off an underwear slot, which is free.
+        var willWear = _doc.Markings.Where(m => wear ? !IsEmpty(m) : !_released && m.Worn != null);
+        if (!CustomMarkingRules.Fits(willWear.Select(m => m.Placement), MaxWorn))
         {
             SetStatus(Loc.GetString("wg-character-studio-error-worn", ("max", MaxWorn)), true);
             return;
@@ -430,7 +438,7 @@ public sealed partial class CharacterStudioWindow
             _queue.Enqueue(marking.Key);
         }
 
-        StartSaving(wear, close);
+        StartSaving(wear, close, true);
     }
 
     /// <summary>
@@ -474,7 +482,7 @@ public sealed partial class CharacterStudioWindow
             return;
         }
 
-        StartSaving(false, false);
+        StartSaving(false, false, false);
     }
 
     /// <summary>Whether a save is under way, and says so when one is.</summary>
@@ -502,9 +510,10 @@ public sealed partial class CharacterStudioWindow
         SetStatus(_bodies.ErrorText(error), true);
     }
 
-    private void StartSaving(bool wear, bool close)
+    private void StartSaving(bool wear, bool close, bool organs)
     {
         _wearAfter = wear;
+        _organsAfter = organs;
         _closeAfter = close;
         _retries = 0;
         _refused = null;
@@ -718,7 +727,7 @@ public sealed partial class CharacterStudioWindow
         foreach (var marking in character.CustomMarkings)
         {
             var now = _swapped.TryGetValue(marking, out var swapped) ? swapped : marking;
-            if (worn.Contains(now) || worn.Count >= MaxWorn || everything && _opened.Contains(marking))
+            if (worn.Contains(now) || !CustomMarkingRules.HasRoom(worn, now.Placement, MaxWorn) || everything && _opened.Contains(marking))
                 continue;
 
             worn.Add(now);
@@ -729,6 +738,10 @@ public sealed partial class CharacterStudioWindow
         _swapped.Clear();
         if (!worn.SequenceEqual(character.CustomMarkings))
             OnWornChanged?.Invoke(worn);
+
+        // Not for a body that was refused, which may have the parts they go in.
+        if (_organsAfter && !_bodyRefused && !WGOrganPick.Same(_doc.Organs, character.InnateOrgans))
+            OnOrgansChanged?.Invoke(_doc.Organs.ToList());
 
         // While a body is loading, what is open isn't what will be worn.
         if (BodiesEnabled && (_loading == null || !everything))

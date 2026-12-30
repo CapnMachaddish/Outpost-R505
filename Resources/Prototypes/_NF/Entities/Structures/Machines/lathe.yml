@@ -115,6 +115,8 @@
     runningState: icon
     staticPacks:
     - NFSalvageTechfabDeprecatedStatic
+    - WGAiLinkStatic # WOLFGATE(Cyborgs): the AI-Cyborg Network Device
+    - WGResearchDisksStatic # WOLFGATE(ResearchDisks): the research disk case
     dynamicPacks:
     - NFSalvageTechfabDeprecated
   - type: EmagLatheRecipes

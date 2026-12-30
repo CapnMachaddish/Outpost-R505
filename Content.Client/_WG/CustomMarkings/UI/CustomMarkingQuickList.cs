@@ -208,7 +208,7 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
 
         var placement = Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement));
         var worn = _worn.Contains(marking);
-        var full = !worn && _worn.Count >= MaxWorn;
+        var full = !worn && !CustomMarkingRules.HasRoom(_worn, marking.Placement, MaxWorn);
         var lines = new List<string>
         {
             Loc.GetString("wg-custom-marking-tile-tooltip", ("name", name), ("placement", placement)),

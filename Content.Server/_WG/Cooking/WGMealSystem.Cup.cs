@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._WG.Cooking;
+using Content.Shared._WG.MeleeCombat;
 using Content.Shared._WG.Traits;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -28,6 +29,7 @@ public sealed partial class WGWarmCupComponent : Component
 public sealed partial class WGMealSystem
 {
     [Dependency] private StaminaSystem _stamina = default!;
+    [Dependency] private WGMeleeCombatSystem _meleeCombat = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
 
     /// <summary>Soothed: comfort builds this many times as fast, and fades this share as fast.</summary>
@@ -88,6 +90,7 @@ public sealed partial class WGMealSystem
                 {
                     stamina.StaminaDamage = MathF.Max(0f, stamina.StaminaDamage - 3f * s);
                     Dirty(uid, stamina);
+                    _meleeCombat.StaminaChanged(uid);
                 }
                 break;
             case WGMealTrait.ClearHeaded:

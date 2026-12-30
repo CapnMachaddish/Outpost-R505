@@ -20,10 +20,14 @@ one without knowing about this module. What the thing really is sits in `WGAdult
 **Names that aren't an entity's** (reagents, a trait, a drug family) go through the Fluent function
 `WGADULT("real", "plain")`. The server always reads the plain one. Only a client with the switch on reads the real one.
 
+**A consent toggle of its own:** `WGAdultContent.toggle`, a reagent's `wgAdultToggle` and a third `WGADULT` argument name one that
+the viewer needs on top of the switch. The aphrodisiacs in [Intimacy](../Intimacy/README.md) use it. Such a reagent's
+effects check consent themselves.
+
 **Effects** are checked on the server when they would land, with `GenitalConsentSystem.CanAffect`: the player is present with
 Adult content on, and the body is an adult. Who gave it doesn't matter.
 
-- A reagent with `wgAdult` does nothing as it is metabolised; it only leaves the body (`MetabolizerSystem`).
+- A reagent with `wgAdult` and no toggle does nothing as it is metabolised; it only leaves the body (`MetabolizerSystem`).
 - A drug profile with `adult: true` gives no level, crash, dependence or neuroware program (`WolfChem`), and stops within a
   second of the switch going off.
 - Adult clothing can't be put on anyone else, and drops off when its wearer turns the switch off. On a body its player has

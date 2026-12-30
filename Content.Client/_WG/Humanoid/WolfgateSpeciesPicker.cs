@@ -19,6 +19,7 @@ namespace Content.Client._WG.Humanoid;
 public sealed partial class WolfgateSpeciesPicker : BoxContainer
 {
     [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private ILogManager _logManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     /// <summary>Raised with the species id when a card is clicked.</summary>
@@ -115,10 +116,14 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
 
     private WolfgateSpeciesCard AddCard(SpeciesPrototype species)
     {
+        var summary = Summary(species);
+        if (summary.Length == 0)
+            _logManager.GetSawmill("species").Warning($"{species.ID} has no species-summary-{species.ID.ToLowerInvariant()} string, so its card is empty.");
+
         var card = new WolfgateSpeciesCard(
             species.ID,
             DisplayName(species),
-            Summary(species),
+            summary,
             Preview(species),
             _prototypeManager.HasIndex<GuideEntryPrototype>(species.ID))
         {
@@ -166,7 +171,8 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
         return view;
     }
 
-    private static string Summary(SpeciesPrototype species)
+    /// <summary>The line on a species' card, or nothing when no <c>species-summary-</c> string has its id in lower case.</summary>
+    public static string Summary(SpeciesPrototype species)
     {
         var key = $"species-summary-{species.ID.ToLowerInvariant()}";
         return IoCManager.Resolve<ILocalizationManager>().TryGetString(key, out var summary) ? summary : string.Empty;

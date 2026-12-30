@@ -272,7 +272,7 @@ Where the code differs from the plan below, and why:
   asked for, whether it is accepted or not. A body that is saved or blocked while it is being read is read again.
 - **Refitted clothing is drawn as for a human**, whatever the wearer's species has drawn for it: the maps are made from
   the human's. It is the species' art only where there is no other. Hats and the like aren't refitted, and stay as the
-  species has them.
+  species has them, except eyewear on a body with an eyes anchor: the anchor is measured from where a human wears it.
 - **Stored bodies are read against `Limits.Widest`**, the most any settings allow: what a save accepted stays wearable
   when the settings change. Settings are checked when a body is saved.
 - **Which loop shows** is read on each client. Of one part's loops, that started with its button goes first, then one

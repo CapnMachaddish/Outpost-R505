@@ -53,7 +53,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         _guideWindow.OnClose += OnWindowClosed;
         _guideWindow.OnOpen += OnWindowOpen;
 
-        if (state is LobbyState &&
+        if (state is LobbyState && Content.Shared._WG.StartupPopups.WGStartupPopups.Allowed(_configuration) && // WOLFGATE(StartupPopups): not while start popups are off
             _jobRequirements.FetchOverallPlaytime() < TimeSpan.FromMinutes(PlaytimeOpenGuidebook) && _configuration.GetCVar(Content.Shared._WG.Guidebook.WGGuidebookSettingsCVars.AutoOpenNewPlayers)) // WOLFGATE(Guidebook): players can turn the lobby auto-open off
         {
             OpenGuidebook();

@@ -1073,6 +1073,7 @@ public sealed partial class WGContractSystem
         if (_station.GetLargestGrid(station) is not { } grid)
             return null;
 
+        GatherSiteObstacles();
         var centre = _transform.GetMapCoordinates(grid);
         var far = Math.Max(min, max);
         for (var pass = 0; pass < SitePasses; pass++)

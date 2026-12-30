@@ -1,6 +1,8 @@
 using System.Linq;
+using Content.Server._Common.Consent;
 using Content.Server._WG.Genitals;
 using Content.Server.Nutrition.EntitySystems;
+using Content.Shared._Common.Consent;
 using Content.Shared._WG.AdultContent;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals.Events;
@@ -12,6 +14,7 @@ using Content.Shared.VendingMachines;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameStates;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.AdultContent;
@@ -24,6 +27,7 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
 {
     [Dependency] private GenitalsSystem _genitals = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IServerConsentManager _consents = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedMindSystem _mind = default!;
@@ -34,6 +38,9 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
 
     /// <summary>Bodies a mind has just entered. Its player's switch reaches the body after the event.</summary>
     private readonly HashSet<EntityUid> _entered = new();
+
+    /// <summary>A player saved their toggles, so things that need one of their own may have a new viewer.</summary>
+    private bool _toggled;
 
     public override void Initialize()
     {
@@ -46,6 +53,18 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
         SubscribeLocalEvent<InventoryComponent, MindAddedMessage>(OnMindAdded);
         SubscribeLocalEvent<FlavorProfileModificationEvent>(OnFlavors);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, _ => ResendAll());
+        _consents.OnConsentUpdated += OnToggles;
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _consents.OnConsentUpdated -= OnToggles;
+    }
+
+    private void OnToggles(ICommonSession player, PlayerConsentSettings settings)
+    {
+        _toggled = true;
     }
 
     public override void Update(float frameTime)
@@ -59,6 +78,11 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
         }
 
         _entered.Clear();
+        if (!_toggled)
+            return;
+
+        _toggled = false;
+        ResendAll(true);
     }
 
     /// <summary>
@@ -67,7 +91,8 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
     /// </summary>
     private void OnGetStateAttempt(Entity<WGAdultContentComponent> ent, ref ComponentGetStateAttemptEvent args)
     {
-        if (args.Player != null && !_genitals.IsAdultViewer(args.Player))
+        if (args.Player is { } player
+            && (!_genitals.IsAdultViewer(player) || ent.Comp.Toggle is { } toggle && !_genitals.HasToggle(player, toggle)))
             args.Cancelled = true;
     }
 
@@ -126,12 +151,13 @@ public sealed partial class WGAdultContentSystem : SharedWGAdultContentSystem
         }
     }
 
-    private void ResendAll()
+    /// <summary>Resends every look, or only those that need a toggle of their own.</summary>
+    private void ResendAll(bool toggled = false)
     {
         var query = AllEntityQuery<WGAdultContentComponent>();
         while (query.MoveNext(out var uid, out var content))
         {
-            if (!TerminatingOrDeleted(uid))
+            if (!TerminatingOrDeleted(uid) && (!toggled || content.Toggle != null))
                 Dirty(uid, content);
         }
     }

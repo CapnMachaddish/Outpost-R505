@@ -1,5 +1,4 @@
 using Content.Shared._NF.Interaction.Components;
-using Content.Shared._WG.Cyborgs; // WOLFGATE(Cyborgs)
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -29,7 +28,6 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
     [Dependency] private MetaDataSystem _metadata = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!; // WOLFGATE(Cyborgs): for the state check below
-    [Dependency] private WGAiChipSystem _wgAiChip = default!; // WOLFGATE(Cyborgs)
 
     public readonly EntProtoId<HandPlaceholderComponent> Placeholder = "HandPlaceholder";
 
@@ -39,6 +37,7 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
 
         SubscribeLocalEvent<HandPlaceholderComponent, BeforeRangedInteractEvent>(BeforeRangedInteract);
         SubscribeLocalEvent<HandPlaceholderComponent, ContainerGettingRemovedAttemptEvent>(OnRemoveAttempt);
+        WgInitializeLinks(); // WOLFGATE(Cyborgs)
     }
 
     /// <summary>
@@ -71,6 +70,7 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
         var comp = EnsureComp<HandPlaceholderRemoveableComponent>(item);
         comp.Placeholder = placeholder;
         Dirty(item, comp);
+        WgLink((item, comp)); // WOLFGATE(Cyborgs)
     }
 
     public void SetEnabled(EntityUid item, bool enabled)
@@ -145,10 +145,6 @@ public sealed partial class HandPlaceholderSystem : EntitySystem
         if (!item.PickupStatic && TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static)
             return;
         // WOLFGATE END
-
-        // WOLFGATE(Cyborgs): a cyborg an AI drives can't take the device that would give the AI another body
-        if (_wgAiChip.Refuses(user, target))
-            return;
 
         if (!TryComp<HandsComponent>(user, out var hands))
             return;

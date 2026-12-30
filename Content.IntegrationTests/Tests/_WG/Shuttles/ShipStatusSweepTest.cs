@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Server._WG.Shuttles.Systems;
 using Content.Server.Destructible;
 using Content.Shared._WG.Shuttles;
@@ -82,6 +84,39 @@ public sealed class ShipStatusSweepTest
             float Damage(EntityUid uid) => em.GetComponent<DamageableComponent>(uid).TotalDamage.Float();
 
             EntityCoordinates At(int x, int y) => new(grid.Owner, new Vector2(x + 0.5f, y + 0.5f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A part bolted down after the hull's parts were listed is in the list the next periodic sweep goes by.</summary>
+    [Test]
+    public async Task PartBoltedDownLaterIsListed()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var xforms = em.System<SharedTransformSystem>();
+            var status = em.System<ShipStatusSystem>();
+            var list = typeof(ShipStatusSystem).GetMethod("PartsOf", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var grid = map.Grid.Owner;
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var xform = em.GetComponent<TransformComponent>(wall);
+            xforms.Unanchor(wall);
+
+            Assert.That(Parts(true), Is.Zero);
+            xforms.AnchorEntity((wall, xform));
+            Assert.That(xform.Anchored);
+            Assert.That(Parts(false), Is.EqualTo(1));
+
+            em.DeleteEntity(wall);
+
+            int Parts(bool relist) =>
+                ((ICollection) list.Invoke(status, new object[] { grid, em.GetComponent<TransformComponent>(grid), relist })!).Count;
         });
 
         await pair.CleanReturnAsync();

@@ -5,6 +5,7 @@ using Content.Client._WG.RaceDiona;
 using Content.Client.Lobby;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._WG.RaceDiona;
+using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.RaceDiona;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
@@ -87,6 +88,9 @@ public sealed class HangingFruitTest : InteractionTest
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Diona");
             doll = Client.ResolveDependency<IUserInterfaceManager>().GetUIController<LobbyUIController>().LoadProfileEntity(profile, null, false);
             var hanging = CEntMan.EnsureComponent<WGHangingFruitComponent>(doll);
+            // As for a body that has just come into view: it is drawn before the state of its fruit is there.
+            Assert.DoesNotThrow(() => CEntMan.EventBus.RaiseLocalEvent(doll, new HumanoidMarkingsAppliedEvent()));
+            Assert.That(CountShown(CEntMan, doll), Is.Zero);
             hanging.Fruit = "FoodPumpkin";
             hanging.Count = 3;
             bodies.Refresh(doll);

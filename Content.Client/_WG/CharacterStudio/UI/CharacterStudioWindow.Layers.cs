@@ -87,7 +87,8 @@ public sealed partial class CharacterStudioWindow
         else
             AddSpeciesParts();
 
-        _tree.AddNote(0, Loc.GetString("wg-character-studio-markings", ("count", _doc.Markings.Count), ("max", MaxWorn)),
+        var counted = CustomMarkingRules.CountWorn(_doc.Markings.Select(m => m.Placement));
+        _tree.AddNote(0, Loc.GetString("wg-character-studio-markings", ("count", counted), ("max", MaxWorn)),
             StyleWolfgate.StyleClassCreatorHeading);
         foreach (var marking in _doc.Markings)
         {
@@ -116,7 +117,7 @@ public sealed partial class CharacterStudioWindow
         Allow(_mirrorPart, Loc.GetString("wg-character-studio-part-mirror"), unpicked ?? crowded);
         Allow(_removePart, Loc.GetString("wg-character-studio-part-remove"), unpicked);
         Allow(_addMarking, Loc.GetString("wg-custom-marking-tile-new-tooltip"),
-            _doc.Markings.Count >= MaxWorn ? Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)) : null);
+            HasRoom(CustomMarkingPlacement.Skin) ? null : Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)));
         Allow(_removeMarking, Loc.GetString("wg-character-studio-marking-remove-tooltip"),
             PickedMarking == null ? Loc.GetString("wg-character-studio-reason-pick-marking") : null);
         FillMerge();
@@ -277,6 +278,9 @@ public sealed partial class CharacterStudioWindow
 
             if (BodyRigRules.Can(part, BodyRigAbility.Moves))
                 chips.Add(Loc.GetString("wg-character-studio-chip-moves"));
+
+            if (BodyRigRules.Can(part, BodyRigAbility.Wing))
+                chips.Add(Loc.GetString("wg-character-studio-chip-wing"));
 
             if (part.Mount.Length > 0)
                 chips.Add(Loc.GetString("wg-character-studio-chip-mount"));
@@ -476,7 +480,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Adds a blank marking and picks it to draw on.</summary>
     private void AddMarking(CustomMarkingPlacement placement)
     {
-        if (_doc.Markings.Count >= MaxWorn)
+        if (!HasRoom(placement))
         {
             SetStatus(Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)), true);
             return;

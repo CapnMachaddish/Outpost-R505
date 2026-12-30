@@ -98,7 +98,7 @@ public sealed partial class WGHemophageSystem
             if (!rejected)
                 continue;
 
-            if (TryComp<WGHemophageTraitComponent>(uid, out var trait) && trait.Masquerade)
+            if (comp.Masquerade)
             {
                 AddNausea((uid, comp), comp.MasqueradeNausea);
                 continue;

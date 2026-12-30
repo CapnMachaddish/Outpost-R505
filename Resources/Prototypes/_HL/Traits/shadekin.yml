@@ -81,7 +81,7 @@
     - Shadekin
   mutuallyExclusiveTraits:
   - ExtremeShadekinRegeneration
-  - PlateletFactories
+# WOLFGATE(InnateOrgans): PlateletFactories is an organ now, which rules this trait out itself
   components:
   - type: ShadekinRegeneration
     healPerSecond: 0.18
@@ -107,7 +107,7 @@
     - Shadekin
   mutuallyExclusiveTraits:
   - ShadekinRegeneration
-  - PlateletFactories
+# WOLFGATE(InnateOrgans): PlateletFactories is an organ now, which rules this trait out itself
   - LightSensitivity
   # WOLFGATE(RaceShadekin) START: replaces the race's own healing, which a plain components list would leave in place
   effects:

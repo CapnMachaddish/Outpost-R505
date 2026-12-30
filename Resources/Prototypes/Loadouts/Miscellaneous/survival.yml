@@ -2,7 +2,8 @@
 - type: loadoutEffectGroup
   id: NitrogenBreather
   effects:
-  - !type:SpeciesLoadoutEffect
+  - !type:WGBreathesLoadoutEffect # WOLFGATE(InnateOrgans): by the lungs picked for the character first, then by its species
+    gas: Nitrogen
     species:
     - SlimePerson
     - Vox
@@ -14,7 +15,8 @@
 - type: loadoutEffectGroup
   id: OxygenBreather
   effects:
-  - !type:SpeciesLoadoutEffect
+  - !type:WGBreathesLoadoutEffect # WOLFGATE(InnateOrgans): by the lungs picked for the character first, then by its species
+    gas: Oxygen
     species:
     - Arachnid
     - Diona

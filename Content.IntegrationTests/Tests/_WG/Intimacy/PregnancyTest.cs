@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Content.Client._Common.Consent.UI;
 using Content.Client._WG.Genitals;
 using Content.Client._WG.Genitals.UI;
@@ -51,8 +52,8 @@ public sealed class PregnancyTest
         var flags = new[]
         {
             WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyPositions, WolfgateCVars.IntimacyPhysiology,
-            WolfgateCVars.ClimaxEnabled, WolfgateCVars.ReproductionEnabled, WolfgateCVars.KnottingEnabled,
-            WolfgateCVars.OvipositionEnabled, WolfgateCVars.IntimacyFluids, WolfgateCVars.AphrodisiacsEnabled,
+            WolfgateCVars.IntimacyClimaxEnabled, WolfgateCVars.IntimacyReproductionEnabled, WolfgateCVars.IntimacyKnottingEnabled,
+            WolfgateCVars.IntimacyOvipositionEnabled, WolfgateCVars.IntimacyFluids, WolfgateCVars.IntimacyAphrodisiacsEnabled,
             WolfgateCVars.IntimacyEquipment, WolfgateCVars.IntimacyLeaks,
             WolfgateCVars.IntimacyReactions, WolfgateCVars.IntimacySpecies, WolfgateCVars.IntimacyPairing,
             WolfgateCVars.IntimacyContinuity,
@@ -119,6 +120,22 @@ public sealed class PregnancyTest
             var shells = editor.FindControl<OptionButton>("EggColorChoice");
             Assert.That(shells.VisibleInTree, Is.True);
             Assert.That(shells.ItemCount, Is.EqualTo(Enum.GetValues<EggColor>().Length));
+            Pick("EggsFromChoice", 5);
+            Assert.That(editor.FindControl<OptionButton>("EggsToChoice").SelectedId, Is.EqualTo(5), "It takes the other end along.");
+            Pick("EggsToChoice", 8);
+            Pick("EggSizeChoice", (int) EggSize.Large);
+            Assert.That(profile.Profile!.Genitals is { EggsFrom: 5, EggsTo: 8, EggSize: EggSize.Large }, Is.True);
+
+            void Pick(string name, int id)
+            {
+                var button = editor.FindControl<OptionButton>(name);
+                Assert.That(button.VisibleInTree, Is.True, name);
+                Assert.That(Enumerable.Range(0, button.ItemCount).Select(button.GetItemId), Does.Contain(id), name);
+                // The list opens in a popup that needs frames to lay out, so this raises what its buttons do.
+                var chosen = typeof(OptionButton).GetField(nameof(OptionButton.OnItemSelected), BindingFlags.Instance | BindingFlags.NonPublic);
+                ((Action<OptionButton.ItemSelectedEventArgs>) chosen!.GetValue(button))!.Invoke(new OptionButton.ItemSelectedEventArgs(id, button));
+            }
+
             var choice = editor.FindControl<OptionButton>("FluidChoice");
             Assert.That(choice.VisibleInTree, Is.True);
             Assert.That(choice.ItemCount, Is.EqualTo(2));
@@ -148,7 +165,7 @@ public sealed class PregnancyTest
             Assert.That(anatomy.PregnancyChance, Is.EqualTo(37));
             Assert.That(anatomy.Routes, Is.EqualTo(ConceptionRoute.Anal | ConceptionRoute.Oral));
         });
-        await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, false));
+        await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false));
         await pair.RunTicksSync(5);
         await client.WaitAssertion(() =>
         {
@@ -157,7 +174,7 @@ public sealed class PregnancyTest
         });
         await server.WaitPost(() =>
         {
-            server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             foreach (var flag in flags)
                 server.CfgMan.SetCVar(flag, false);
         });
@@ -198,8 +215,8 @@ public sealed class PregnancyTest
             await server.WaitAssertion(() =>
             {
                 cfg.SetCVar(WolfgateCVars.IntimacyEnabled, true);
-                cfg.SetCVar(WolfgateCVars.ClimaxEnabled, true);
-                cfg.SetCVar(WolfgateCVars.ReproductionEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, true);
                 source = GenitalConsentTestHelpers.SpawnPresentAdult(em, player.Map.GridCoords);
                 GrantConsent(em, source, "WGIntimacy", "WGReproduction");
                 var donor = SetMirror(em, source, penis: new GenitalOrganState { Shape = PenisHuman }, testicles: new GenitalOrganState());
@@ -208,7 +225,7 @@ public sealed class PregnancyTest
                 recipient.SourceProfile = GenitalProfile.Empty.WithFertility(true, 100, ConceptionRoute.Vaginal)
                     .WithOviposition(true).WithEggColor(EggColor.Blue);
                 Assert.That(system.CanConceive(source, body), Is.False, "No silent fallback to regular pregnancy.");
-                cfg.SetCVar(WolfgateCVars.OvipositionEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyOvipositionEnabled, true);
                 Assert.That(system.Conceive(source, body, ConceptionRoute.Anal), Is.False);
                 Assert.That(system.Conceive(source, body, ConceptionRoute.Vaginal), Is.True);
                 Assert.That(system.Conceive(source, body, ConceptionRoute.Vaginal), Is.False);
@@ -216,7 +233,7 @@ public sealed class PregnancyTest
                 Assert.That(clutch.Remaining, Is.EqualTo(3));
                 Assert.That(clutch.NextEgg - clutch.Started, Is.EqualTo(TimeSpan.FromMinutes(5)));
                 Assert.That(Eggs(), Is.Empty);
-                cfg.SetCVar(WolfgateCVars.EggCount, 1);
+                cfg.SetCVar(WolfgateCVars.IntimacyEggMax, 1);
                 clutch.Started = timing.CurTime - TimeSpan.FromMinutes(5);
                 clutch.NextEgg = timing.CurTime;
             });
@@ -255,7 +272,7 @@ public sealed class PregnancyTest
                 Assert.That(system.Conceive(source, body, ConceptionRoute.Vaginal), Is.True);
                 Assert.That(system.Clear(body), Is.True);
                 Assert.That(system.Conceive(source, body, ConceptionRoute.Vaginal), Is.True);
-                cfg.SetCVar(WolfgateCVars.OvipositionEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyOvipositionEnabled, false);
                 Assert.That(em.HasComponent<PrivatePregnancyComponent>(body), Is.False);
                 Assert.That(Eggs(), Has.Count.EqualTo(3));
             });
@@ -264,14 +281,29 @@ public sealed class PregnancyTest
         {
             await server.WaitPost(() =>
             {
-                cfg.SetCVar(WolfgateCVars.EggCount, 3);
-                cfg.SetCVar(WolfgateCVars.OvipositionEnabled, false);
-                cfg.SetCVar(WolfgateCVars.ReproductionEnabled, false);
-                cfg.SetCVar(WolfgateCVars.ClimaxEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyEggMax, 12);
+                cfg.SetCVar(WolfgateCVars.IntimacyOvipositionEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, false);
                 cfg.SetCVar(WolfgateCVars.IntimacyEnabled, false);
             });
         }
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>How full a clutch makes a body depends on the number and size of the eggs and the size of the body.</summary>
+    [TestCase(3, EggSize.Medium, 1f, 0)]
+    [TestCase(4, EggSize.Medium, 1f, 1)]
+    [TestCase(6, EggSize.Medium, 1f, 2)]
+    [TestCase(12, EggSize.Medium, 1f, 3)]
+    [TestCase(12, EggSize.Small, 1f, 2)]
+    [TestCase(3, EggSize.Large, 1f, 2)]
+    [TestCase(3, EggSize.Medium, 0.64f, 1)]
+    [TestCase(12, EggSize.Medium, 4f, 0)]
+    public void Fullness(int eggs, EggSize size, float bulk, int level)
+    {
+        Assert.That(ReproductionSystem.FullnessOf(eggs, size, bulk), Is.EqualTo(level));
+        Assert.That(new PregnancyStageComponent { Effects = true, Fullness = (byte) level }.Speed, level == 0 ? Is.EqualTo(1f) : Is.LessThan(1f));
     }
 
     [Test]
@@ -288,8 +320,8 @@ public sealed class PregnancyTest
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, true);
-            server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, true);
-            server.CfgMan.SetCVar(WolfgateCVars.ReproductionEnabled, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, true);
             var source = GenitalConsentTestHelpers.SpawnPresentAdult(em, player.Map.GridCoords);
             GrantConsent(em, source, "WGIntimacy", "WGReproduction");
             var donor = SetMirror(em, source, penis: new GenitalOrganState { Shape = PenisHuman }, testicles: new GenitalOrganState());
@@ -334,11 +366,11 @@ public sealed class PregnancyTest
             var hunger = em.GetComponent<HungerComponent>(body);
             var before = movement.CurrentSprintSpeed;
             var drain = hunger.ActualDecayRate;
-            server.CfgMan.SetCVar(WolfgateCVars.PregnancyEffects, false);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyPregnancyEffects, false);
             Assert.That(stage.Speed, Is.EqualTo(1f));
             Assert.That(before, Is.EqualTo(movement.CurrentSprintSpeed * 0.94f).Within(0.001f));
             Assert.That(drain, Is.EqualTo(hunger.ActualDecayRate * 1.3f).Within(0.001f));
-            server.CfgMan.SetCVar(WolfgateCVars.PregnancyVisuals, false);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyPregnancyVisuals, false);
         });
         await pair.RunTicksSync(5);
         await pair.Client.WaitAssertion(() =>
@@ -348,15 +380,15 @@ public sealed class PregnancyTest
         });
         await server.WaitAssertion(() =>
         {
-            server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, false);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false);
             Assert.That(em.HasComponent<PregnancyStageComponent>(body), Is.False);
             Assert.That(em.HasComponent<PrivatePregnancyComponent>(body), Is.False);
-            server.CfgMan.SetCVar(WolfgateCVars.ReproductionEnabled, false);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyReproductionEnabled, false);
             server.CfgMan.SetCVar(WolfgateCVars.IntimacyEnabled, false);
-            server.CfgMan.SetCVar(WolfgateCVars.ClimaxEnabled, false);
-            server.CfgMan.SetCVar(WolfgateCVars.PregnancyEffects, true);
-            server.CfgMan.SetCVar(WolfgateCVars.PregnancyVisuals, true);
-            server.CfgMan.SetCVar(WolfgateCVars.NsfwEnabled, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyClimaxEnabled, false);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyPregnancyEffects, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyPregnancyVisuals, true);
+            server.CfgMan.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
         });
         await pair.CleanReturnAsync();
     }

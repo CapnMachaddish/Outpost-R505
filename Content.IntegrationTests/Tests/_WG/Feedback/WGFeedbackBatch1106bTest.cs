@@ -218,6 +218,7 @@ public sealed class WGFeedbackBatch1106bTest
     /// <summary>Swaps a machine's parts of the given types for the given prototypes, then refreshes its upgrades.</summary>
     private static void SetParts(IEntityManager em, EntityUid uid, Dictionary<string, string> parts)
     {
+        em.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid);
         var machine = em.GetComponent<MachineComponent>(uid);
         var containers = em.System<SharedContainerSystem>();
         var coords = em.GetComponent<TransformComponent>(uid).Coordinates;

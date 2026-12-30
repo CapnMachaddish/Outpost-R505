@@ -47,7 +47,7 @@ public sealed partial class WGAiHologramSystem : EntitySystem
             entries.Add(new RadialSelectorEntry { Prototype = figure });
         }
 
-        _ui.SetUiState(ent.Owner, RadialSelectorUiKey.Key, new RadialSelectorState(entries, true));
+        _ui.SetUiState(ent.Owner, RadialSelectorUiKey.Key, new RadialSelectorState(entries));
         _ui.OpenUi(ent.Owner, RadialSelectorUiKey.Key, args.Performer);
     }
 

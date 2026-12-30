@@ -90,6 +90,46 @@ public sealed partial class WGCustomItemSystem : EntitySystem
             owner.Pending.Add(note);
     }
 
+    /// <summary>
+    /// Puts a player's text on the items inside those they just spawned with, each on every copy of its item. The items in
+    /// <paramref name="spawned"/> themselves are left alone, also when one lies in another.
+    /// </summary>
+    public void ApplyNested(EntityUid wearer, IReadOnlyCollection<EntityUid> spawned, IEnumerable<WGNestedItemText> texts)
+    {
+        var left = new Dictionary<string, WGNestedItemText>();
+        foreach (var text in texts)
+        {
+            left.TryAdd(text.Item.Id, text);
+        }
+
+        var holders = spawned.ToList();
+        for (var depth = 0; depth < WGCustomItemRules.MaxDepth; depth++)
+        {
+            var inside = holders
+                .Where(h => !TerminatingOrDeleted(h) && HasComp<ContainerManagerComponent>(h))
+                .SelectMany(h => _container.GetAllContainers(h))
+                .SelectMany(c => c.ContainedEntities)
+                .Where(i => !spawned.Contains(i))
+                .ToList();
+
+            foreach (var item in inside)
+            {
+                if (HasComp<WGCustomItemComponent>(item)
+                    || MetaData(item).EntityPrototype?.ID is not { } id
+                    || !left.TryGetValue(id, out var text))
+                    continue;
+
+                Apply(wearer, item, text.Name, text.Description);
+
+                // Refused for a blocked word: the player is told once, not for every copy.
+                if (!HasComp<WGCustomItemComponent>(item))
+                    left.Remove(id);
+            }
+
+            holders = inside;
+        }
+    }
+
     private void OnOwnerAttached(Entity<WGCustomItemOwnerComponent> ent, ref PlayerAttachedEvent args)
     {
         foreach (var note in ent.Comp.Pending)

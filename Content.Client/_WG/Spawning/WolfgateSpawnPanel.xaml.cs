@@ -191,6 +191,16 @@ public sealed partial class WolfgateSpawnPanel : BoxContainer
     /// <summary>Gives the search bar keyboard focus.</summary>
     public void FocusSearch() => SearchBar.GrabKeyboardFocus();
 
+    /// <summary>Refresh the catalogue and cancel placement if a server switch removed the selection.</summary>
+    internal void SetExtraPrototypes(IReadOnlySet<string>? ids)
+    {
+        if (_catalog.ExtraPrototypes == ids)
+            return;
+
+        _catalog.ExtraPrototypes = ids;
+        Reload();
+    }
+
     /// <summary>Re-reads the prototypes, for example after a prototype hot reload.</summary>
     public void Reload()
     {

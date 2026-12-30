@@ -54,13 +54,28 @@ public sealed partial class IntimacySystem
         };
     }
 
+    /// <summary>A take from the bank for how hard it is, given how many each has.</summary>
+    private string Force(InteractionIntensity intensity, string bank, int gentle, int firm, int rough) => intensity switch
+    {
+        InteractionIntensity.Gentle => Take(bank + "_gentle", gentle),
+        InteractionIntensity.Strong => Take(bank + "_rough", rough),
+        _ => Take(bank + "_firm", firm),
+    };
+
     /// <summary>Start with the selected contact sound, even if the action ends before its first beat.</summary>
     private string ActionSound(InteractionCue cue) => cue.Sound switch
     {
-        InteractionSound.Kiss => Take("saliva", 3),
-        InteractionSound.Oral => Take("oral", 7),
-        InteractionSound.Manual => Bank + "fap",
-        InteractionSound.Pulse => Bank + "fingering",
+        InteractionSound.Kiss => Take("kiss", 6),
+        InteractionSound.MakeOut => Take("saliva", 3),
+        InteractionSound.Lick => Take("lick", 6),
+        InteractionSound.Oral => Force(cue.Intensity, "suck", 5, 6, 5),
+        InteractionSound.Manual => Force(cue.Intensity, "hand", 5, 6, 6),
+        InteractionSound.Slick => Take("slick", 6),
+        InteractionSound.Pulse => Take("finger", 6),
+        InteractionSound.Grind => Force(cue.Intensity, "grind", 3, 5, 3),
+        InteractionSound.Breasts => Take("breasts", 6),
+        InteractionSound.Skin => Take("skin", 6),
+        InteractionSound.Spank => Take("spank", 6),
         InteractionSound.Inner => Contact(true, cue.Intensity),
         InteractionSound.Outer => Contact(false, cue.Intensity),
         InteractionSound.Motor => "Machines/buzz-two",
@@ -92,6 +107,9 @@ public sealed partial class IntimacySystem
         if (cue.Stream && !_consent.CanNameUrine())
             return;
         _effects.Add(from.Value, to.Value, cue);
+        if (cue.Quiet)
+            return;
+
         // A nearby action must never mute a new start or another participant's beat.
         if (cue.Effect == InteractionEffect.Beat)
         {
@@ -111,11 +129,11 @@ public sealed partial class IntimacySystem
             InteractionEffect.Start when cue.Sound == InteractionSound.Inner => Take("insert", 2),
             InteractionEffect.Start when cue.Sound == InteractionSound.Outer => Bank + "segso",
             InteractionEffect.Start or InteractionEffect.Beat => ActionSound(cue),
-            InteractionEffect.Dribble when cue.Sound == InteractionSound.OralFinish => Take("mouthend", 2),
-            InteractionEffect.Dribble => Bank + "endin",
-            InteractionEffect.Pour => Bank + "endout",
+            InteractionEffect.Dribble when cue.Sound == InteractionSound.OralFinish => Take("swallow", 5),
+            InteractionEffect.Dribble => Take("fill", 5),
+            InteractionEffect.Pour => Take("shoot", 6),
             InteractionEffect.Spill => "Effects/Fluids/splat",
-            InteractionEffect.Release => "Effects/Fluids/glug",
+            InteractionEffect.Release => Take("drip", 6),
             InteractionEffect.Tie => Take("inner_knotfuck", 4),
             InteractionEffect.Untie => Bank + "pop",
             InteractionEffect.Stop => "Effects/rustle5",
@@ -141,7 +159,7 @@ public sealed partial class IntimacySystem
                 SpeciesReaction.Slime => "Voice/Slime/slime_squish",
                 SpeciesReaction.Synthetic => "Machines/quickbeep",
                 SpeciesReaction.Insect => "Voice/Arachnid/arachnid_chitter",
-                _ when cue.Sound == InteractionSound.Oral => cue.Voice == 2 ? Take("girlmouth", 2) : Take("guymouth", 5),
+                _ when cue.Sound is InteractionSound.Oral or InteractionSound.Lick => cue.Voice == 2 ? Take("girlmouth", 2) : Take("guymouth", 5),
                 _ => cue.Voice == 2 ? "Voice/Human/female_sigh" : "Voice/Human/male_sigh",
             };
             Play(voice, volume - 3, pitch);
@@ -158,10 +176,12 @@ public sealed partial class IntimacySystem
         else if (cue.Surface == InteractionSurface.Seat)
             Play("Items/Toys/toy_rustle", volume - 6, pitch);
 
+        if (cue.Effect == InteractionEffect.Beat && cue.Sound == InteractionSound.Inner)
+            Play(Take("wet", 5), volume - 5, pitch);
         if (cue.Effect != InteractionEffect.Beat || cue.Intensity == InteractionIntensity.Gentle)
             return;
         if (cue.Sound == InteractionSound.Inner)
-            Play(Take("inner_plap_layer", 4), volume - 7, pitch);
+            Play(Take("plap", 8), volume - 4, pitch);
         else if (cue.Sound == InteractionSound.Outer)
             Play(cue.Intensity == InteractionIntensity.Strong
                 ? Take("thicc", 4) : Take("outer_wetness", 3), volume - 7, pitch);
@@ -317,7 +337,8 @@ public sealed partial class InteractionOverlay : Overlay
     private void DrawDribble(DrawingHandleWorld handle, EntityUid uid, TransformComponent transform, InteractionCue cue,
         float age, Vector2 up, Vector2 right, Angle eye)
     {
-        if (!_entities.TryGetComponent<SpriteComponent>(uid, out var sprite) || !sprite.Visible)
+        // A tail maw swallows it all.
+        if (cue.Route == ConceptionRoute.Maw || !_entities.TryGetComponent<SpriteComponent>(uid, out var sprite) || !sprite.Visible)
             return;
 
         var angle = _transform.GetWorldRotation(uid) + eye;

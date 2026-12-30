@@ -6,7 +6,7 @@
   contractor: WGContractorCaelPort
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -29,7 +29,7 @@
   contractor: WGContractorCaelPort
   name: wg-contract-callin-tow-gear
   description: wg-contract-callin-tow-gear-desc
-  standing: 75
+  standing: 50
   perShift: 1
   order: 2
   effect: !type:WGContractCallInGive
@@ -37,18 +37,17 @@
     - id: WGRopeTowCableCoil
       amount: 30
     - id: WGTetherInstaller
-      loanMinutes: 45
 
 - type: wgContractCallIn
   id: WGCallInPortAdvance
   contractor: WGContractorCaelPort
   name: wg-contract-callin-advance
   description: wg-contract-callin-advance-desc
-  standing: 300
+  standing: 250
   from: 750
   order: 3
   effect: !type:WGContractCallInPay
-    amount: 20000
+    amount: 30000
 
 
 - type: wgContractCallIn
@@ -100,7 +99,7 @@
   contractor: WGContractorMMC
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -139,7 +138,7 @@
   contractor: WGContractorSevastopol
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -183,7 +182,7 @@
   contractor: WGContractorStellarBlessing
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -210,7 +209,7 @@
   contractor: WGContractorHalcyon
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -240,7 +239,7 @@
   contractor: WGContractorCamelot
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -266,7 +265,7 @@
   contractor: WGContractorAnomalousLab
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 0
@@ -292,11 +291,11 @@
   contractor: WGContractorAnomalousLab
   name: wg-contract-callin-advance
   description: wg-contract-callin-advance-desc
-  standing: 300
+  standing: 250
   from: 750
   order: 2
   effect: !type:WGContractCallInPay
-    amount: 20000
+    amount: 30000
 
 
 - type: wgContractCallIn
@@ -509,7 +508,7 @@
   contractor: WGContractorColonialDevelopment
   name: wg-contract-callin-chit
   description: wg-contract-callin-chit-desc
-  standing: 150
+  standing: 75
   from: 250
   perShift: 2
   order: 1
@@ -584,7 +583,7 @@
   contractor: WGContractorCaelPort
   name: wg-contract-callin-tow-kit
   description: wg-contract-callin-tow-kit-desc
-  thalers: 6000
+  thalers: 4000
   from: 250
   perShift: 2
   order: 10
@@ -644,7 +643,7 @@
   effect: !type:WGContractCallInGive
     items:
     - id: WGContractMaintenancePass
-      loanMinutes: 30
+      loanMinutes: 120
 
 
 - type: wgContractCallIn
@@ -1248,7 +1247,7 @@
       name: wg-contract-callin-item-ribbon
       description: wg-contract-callin-item-ribbon-desc
 
-# A loaner shuttle for newcomers with no ship of their own: docked at the station they stand on, for 45 minutes.
+# A loaner shuttle for newcomers with no ship of their own: docked at the station they stand on, for 90 minutes.
 - type: wgContractCallIn
   id: WGCallInPortLoaner
   contractor: WGContractorCaelPort
@@ -1258,3 +1257,4 @@
   order: 15
   effect: !type:WGContractCallInLoaner
     vessel: Guppy
+    minutes: 90

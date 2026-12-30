@@ -68,7 +68,7 @@ public sealed class InteractionFeaturesTest
         var flags = new[]
         {
             WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyPositions, WolfgateCVars.IntimacyEquipment,
-            WolfgateCVars.ClimaxEnabled, WolfgateCVars.IntimacyFluids, WolfgateCVars.IntimacyLeaks,
+            WolfgateCVars.IntimacyClimaxEnabled, WolfgateCVars.IntimacyFluids, WolfgateCVars.IntimacyLeaks,
         };
         EntityUid Spawn(string id) => em.SpawnAttachedTo(id, player.Map.GridCoords);
         IntimacyActionPrototype Action(string id) => prototypes.Index<IntimacyActionPrototype>(id);
@@ -239,7 +239,7 @@ public sealed class InteractionFeaturesTest
                 await server.WaitAssertion(() =>
                 {
                     var all = prototypes.EnumeratePrototypes<IntimacyActionPrototype>().ToArray();
-                    Assert.That(all.Length, Is.InRange(120, 140));
+                    Assert.That(all.Length, Is.InRange(200, 240));
                     Assert.That(all.Count(a => a.SpeciesAction), Is.GreaterThanOrEqualTo(30));
                     Assert.That(all.Count(a => a.Group == IntimacyGroup.Aftercare), Is.GreaterThanOrEqualTo(6));
                     Assert.That(all.Where(a => a.Stance != PairPose.Free).Select(a => a.Stance).Distinct().Count(),
@@ -251,12 +251,12 @@ public sealed class InteractionFeaturesTest
                     Assert.That(IntimacySystem.EarMarking("FelinidEarsBasic"), Is.True);
                     Assert.That(IntimacySystem.EarMarking("EarsFox"), Is.True);
                     Assert.That(Action("WGKiss").Sound, Is.EqualTo(InteractionSound.Kiss));
-                    Assert.That(Action("WGManualVulva").Sound, Is.EqualTo(InteractionSound.Manual));
+                    Assert.That(Action("WGManualVulva").Sound, Is.EqualTo(InteractionSound.Slick));
                     Assert.That(Action("WGWandContact").Sound, Is.EqualTo(InteractionSound.Motor));
                     Assert.That(Action("WGBulletPulse").Sound, Is.EqualTo(InteractionSound.Motor));
                     Assert.That(Action("WGBellDance").Sound, Is.EqualTo(InteractionSound.Chime));
                     Assert.That(Action("WGBrushGroin").Sound, Is.EqualTo(InteractionSound.Brush));
-                    Assert.That(Action("WGPaddleBeat").Sound, Is.EqualTo(InteractionSound.Paddle));
+                    Assert.That(Action("WGPaddleBeat").Sound, Is.EqualTo(InteractionSound.Spank));
                     Assert.That(Action("WGFloggerTrace").Sound, Is.EqualTo(InteractionSound.Brush));
                     Assert.That(Action("WGFloggerSnap").Sound, Is.EqualTo(InteractionSound.Lash));
                     Assert.That(Action("WGWingWrap").Sound, Is.EqualTo(InteractionSound.Wings));
@@ -267,7 +267,7 @@ public sealed class InteractionFeaturesTest
                     Assert.That(Action("WGRollerPress").Sound, Is.EqualTo(InteractionSound.Rub));
                     Assert.That(Action("WGProbeAnal").Sound, Is.EqualTo(InteractionSound.Pulse));
                     Assert.That(Action("WGAnalFinger").Sound, Is.EqualTo(InteractionSound.Pulse));
-                    Assert.That(Action("WGGrind").Sound, Is.EqualTo(InteractionSound.Outer));
+                    Assert.That(Action("WGGrind").Sound, Is.EqualTo(InteractionSound.Grind));
                     Assert.That(Action("WGReceiveOral").Sound, Is.EqualTo(InteractionSound.Oral));
                     Assert.That(Action("WGRideVaginal").Sound, Is.EqualTo(InteractionSound.Inner));
                     foreach (var action in all)
@@ -506,7 +506,7 @@ public sealed class InteractionFeaturesTest
                 {
                     Assert.That(em.System<InteractionGearSystem>().Locked(body), Is.False);
                     Assert.That(inventory.TryUnequip(body, "belt", silent: true), Is.True);
-                    cfg.SetCVar(WolfgateCVars.NsfwEnabled, false);
+                    cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false);
                 });
                 await pair.RunTicksSync(3);
                 await server.WaitAssertion(() =>
@@ -529,14 +529,14 @@ public sealed class InteractionFeaturesTest
                 try
                 {
                     await Command(IntimacyCommand.Start, "WGManualShaft");
-                    await client.WaitAssertion(() => Assert.That(played, Does.Contain("/Audio/_WG/Intimacy/fap.ogg")));
+                    await client.WaitAssertion(() => Assert.That(played, Has.Some.StartsWith("/Audio/_WG/Intimacy/hand_")));
                     await Command(IntimacyCommand.Stop);
                     await pair.RunTicksSync(server.Timing.TickRate * 2 + 1);
                     await Command(IntimacyCommand.Discreet);
                     await client.WaitPost(played.Clear);
                     await Command(IntimacyCommand.Start, "WGManualShaft");
                     await pair.RunTicksSync(server.Timing.TickRate);
-                    await client.WaitAssertion(() => Assert.That(played, Does.Not.Contain("/Audio/_WG/Intimacy/fap.ogg")));
+                    await client.WaitAssertion(() => Assert.That(played, Has.None.StartsWith("/Audio/_WG/Intimacy/hand_")));
                     await Command(IntimacyCommand.Stop);
                     await Command(IntimacyCommand.Discreet);
 
@@ -621,7 +621,7 @@ public sealed class InteractionFeaturesTest
             {
                 foreach (var flag in flags)
                     cfg.SetCVar(flag, false);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             });
         }
         await pair.CleanReturnAsync();

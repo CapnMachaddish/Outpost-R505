@@ -10,6 +10,9 @@ public sealed partial class StationSpawningSystem
 
     protected override void ApplyWGCustomText(EntityUid wearer, LoadoutPrototype proto, Loadout loadout)
     {
+        if (loadout.WGNestedText is { } nested)
+            _wgCustomItems.ApplyNested(wearer, WgSpawned, nested);
+
         if (loadout is { WGCustomName: null, WGCustomDescription: null }
             || WGCustomItemRules.ItemOf(proto, PrototypeManager, Factory) is not { } id)
             return;

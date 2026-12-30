@@ -68,6 +68,23 @@ public sealed partial class GenitalProfile
     [DataField]
     public EggColor EggColor { get; private set; }
 
+    /// <summary>The most eggs any server can allow in a clutch.</summary>
+    public const int MostEggs = 24;
+
+    /// <summary>Eggs in a clutch when nothing was chosen.</summary>
+    public const int DefaultEggs = 3;
+
+    /// <summary>The fewest eggs in a clutch from this character.</summary>
+    [DataField]
+    public int EggsFrom { get; private set; } = DefaultEggs;
+
+    /// <summary>The most eggs in a clutch from this character.</summary>
+    [DataField]
+    public int EggsTo { get; private set; } = DefaultEggs;
+
+    [DataField]
+    public EggSize EggSize { get; private set; } = EggSize.Medium;
+
     /// <summary>Whether the character can cause or carry a pregnancy.</summary>
     [DataField]
     public bool Fertile { get; private set; }
@@ -124,6 +141,9 @@ public sealed partial class GenitalProfile
             CanBeKnotted = CanBeKnotted,
             LayEggs = LayEggs,
             EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
             Fertile = Fertile,
             PregnancyChance = PregnancyChance,
             Routes = Routes,
@@ -151,6 +171,9 @@ public sealed partial class GenitalProfile
                && CanBeKnotted == other.CanBeKnotted
                && LayEggs == other.LayEggs
                && EggColor == other.EggColor
+               && EggsFrom == other.EggsFrom
+               && EggsTo == other.EggsTo
+               && EggSize == other.EggSize
                && Fertile == other.Fertile
                && PregnancyChance == other.PregnancyChance
                && Routes == other.Routes
@@ -257,6 +280,22 @@ public sealed partial class GenitalProfile
         return copy;
     }
 
+    /// <summary>Choose the range a clutch's size is drawn from. A range the wrong way round becomes its lower end.</summary>
+    public GenitalProfile WithEggCount(int from, int to)
+    {
+        var copy = Edit();
+        copy.EggsFrom = Math.Clamp(from, 1, MostEggs);
+        copy.EggsTo = Math.Clamp(to, copy.EggsFrom, MostEggs);
+        return copy;
+    }
+
+    public GenitalProfile WithEggSize(EggSize size)
+    {
+        var copy = Edit();
+        copy.EggSize = Enum.IsDefined(size) ? size : EggSize.Medium;
+        return copy;
+    }
+
     /// <summary>Replace reproductive preferences independently of the current organ preset.</summary>
     public GenitalProfile WithFertility(bool fertile, int chance, ConceptionRoute routes)
     {
@@ -320,6 +359,8 @@ public sealed partial class GenitalProfile
         if (version == Version
             && Enum.IsDefined(Ejaculate)
             && Enum.IsDefined(EggColor)
+            && Enum.IsDefined(EggSize)
+            && EggsFrom >= 1 && EggsFrom <= EggsTo && EggsTo <= MostEggs
             && Physiology == Physiology.Normalized()
             && PregnancyChance is >= 0 and <= 100
             && (Routes & ~ConceptionRoute.All) == 0
@@ -349,6 +390,9 @@ public sealed partial class GenitalProfile
             CanBeKnotted = CanBeKnotted,
             LayEggs = LayEggs,
             EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
             Fertile = Fertile,
             PregnancyChance = Math.Clamp(PregnancyChance, 0, 100),
             Routes = Routes & ConceptionRoute.All,
@@ -378,6 +422,9 @@ public sealed partial class GenitalProfile
             CanBeKnotted = CanBeKnotted,
             LayEggs = LayEggs,
             EggColor = Enum.IsDefined(EggColor) ? EggColor : EggColor.White,
+            EggsFrom = Math.Clamp(EggsFrom, 1, MostEggs),
+            EggsTo = Math.Clamp(EggsTo, Math.Clamp(EggsFrom, 1, MostEggs), MostEggs),
+            EggSize = Enum.IsDefined(EggSize) ? EggSize : EggSize.Medium,
             Fertile = Fertile,
             PregnancyChance = PregnancyChance,
             Routes = Routes,

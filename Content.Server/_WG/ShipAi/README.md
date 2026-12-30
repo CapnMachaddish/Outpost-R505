@@ -29,9 +29,12 @@ role does, and a job ban on the station AI bars it too.
   saved, so a copied or saved ship comes without it. An ID reissue for the buyer neither voids it nor moves its deed, even
   once the card is gone (`WGAiBoughtShip` on the hull). An intellicard takes the AI and leaves the card: an AI on an
   intellicard doesn't own the ship, and an AI put into the core does.
+- **Naming the ship** (`WGAiShipNameSystem`): the Ship Systems window of an AI that owns its ship renames it, by the rules
+  of a shipyard console: up to 30 characters, free, logged, with the ship's number kept. Deeds, records, the radar and the
+  station list follow.
 - **Losing the core**: a core that is destroyed ([AiCores](../AiCores/README.md)) or deleted while its ship lives leaves
   the card where it stood. Whoever holds it owns the ship by the rules of any deed card. Nothing takes the card out of a
-  whole core, and a core with a deed in it can't be unbolted.
+  whole core. A core with a deed in it can be unwrenched and carried off once its AI lets go of the floor, and keeps the card ([AiCoreCell](../AiCoreCell/README.md)).
 - **Selling up** (`WGAiSellUpSystem`): from the helm's Sell Ship verb, docked at a station whose shipyard would buy
   the ship from a person with the AI's card and company, and with nobody else aboard. That is a console that is on and
   lets them in, or a used ship salesman (`TraderUsedShips`), who asks for neither access nor company but turns away
@@ -68,13 +71,16 @@ Entry points: `WGShipAiRules` (the job and the tag), `WGAiDeedSystem` and `WGAiD
 - [`Content.Server/_WG/ShipAi/WGAiCoreReservedComponent.cs`](WGAiCoreReservedComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedCoreComponent.cs`](WGAiDeedCoreComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedServerSystem.cs`](WGAiDeedServerSystem.cs)
+- [`Content.Server/_WG/ShipAi/WGAiOwnedShipSystem.cs`](WGAiOwnedShipSystem.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpEui.cs`](WGAiSellUpEui.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpSystem.cs`](WGAiSellUpSystem.cs)
+- [`Content.Server/_WG/ShipAi/WGAiShipNameSystem.cs`](WGAiShipNameSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs)
+- [`Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs`](../../../Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiRules.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiRules.cs)

@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Underwear;
 
 namespace Content.Client._WG.CharacterStudio;
@@ -57,11 +58,11 @@ public sealed class StudioDocument
     /// <param name="Made">The new body it started as, which nobody has worked on yet.</param>
     private sealed record Source(int Key, int Entry, string? Hash, BodyRigData? Body, string Name, BodyRigData? Made = null);
 
-    private readonly record struct State(BodyRigData? Body, string Name, Source Source, IReadOnlyList<StudioMarking> Markings);
+    private readonly record struct State(BodyRigData? Body, string Name, Source Source, IReadOnlyList<StudioMarking> Markings, IReadOnlyList<WGOrganPick> Organs);
 
     private readonly List<State> _undo = new();
     private readonly List<State> _redo = new();
-    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>());
+    private State _state = new(null, string.Empty, new Source(0, 0, null, null, string.Empty), Array.Empty<StudioMarking>(), Array.Empty<WGOrganPick>());
     private int _lastKey;
     private int _lastSource;
 
@@ -74,6 +75,20 @@ public sealed class StudioDocument
     public BodyRigData? Body => _state.Body;
 
     public IReadOnlyList<StudioMarking> Markings => _state.Markings;
+
+    /// <summary>The organs picked for the character.</summary>
+    public IReadOnlyList<WGOrganPick> Organs => _state.Organs;
+
+    /// <param name="step">Whether it can be undone; what the character has already isn't.</param>
+    public void SetOrgans(IReadOnlyList<WGOrganPick> organs, bool step = true)
+    {
+        if (step)
+            Push();
+        else
+            EachStep(state => state with { Organs = organs });
+
+        _state = _state with { Organs = organs };
+    }
 
     /// <summary>Tells the body apart from others opened before and after it, through all edits of it.</summary>
     public int BodyKey => _state.Source.Key;
@@ -165,7 +180,7 @@ public sealed class StudioDocument
         Push();
         var keyed = markings.ConvertAll(marking => marking with { Key = ++_lastKey });
         var source = new Source(++_lastSource, entry, hash, changed || hash == null ? null : body, savedName);
-        _state = new State(body, name, source, keyed);
+        _state = new State(body, name, source, keyed, _state.Organs);
     }
 
     private void EachStep(Func<State, State> change)

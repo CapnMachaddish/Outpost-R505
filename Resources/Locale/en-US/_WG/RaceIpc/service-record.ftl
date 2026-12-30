@@ -15,7 +15,7 @@ wg-ipc-service-entry-service = Full service
 wg-ipc-service-verb = Give a Full Service
 wg-ipc-service-verb-desc = Ask to go over all their machine parts. It takes 90 seconds, 5 cable and some welding fuel, and leaves a tag with your name.
 wg-ipc-service-alert-name = Full Service
-wg-ipc-service-alert-desc = A mechanic offers you a full service. Click to accept, then stand still for 90 seconds with your chest open, or your visor bare if your body is flesh. The tag it leaves makes overclocking heat a chassis more slowly, and lets a body of flesh give readings more often.
+wg-ipc-service-alert-desc = A mechanic offers you a full service. Click to accept, then stand still for 90 seconds with your chest open, or your face uncovered if your body is flesh. The tag it leaves makes overclocking heat a chassis more slowly, and lets a body of flesh give readings more often.
 
 wg-ipc-service-offer-user = You offer { THE($target) } a full service.
 wg-ipc-service-offer-target = { CAPITALIZE(THE($user)) } offers you a full service. Click the icon to accept.
@@ -27,7 +27,7 @@ wg-ipc-service-done-visor = The service is done. You wait half as long between r
 
 wg-ipc-service-refuse-self = Someone else has to do that.
 wg-ipc-service-refuse-closed = The chest has to be open.
-wg-ipc-service-refuse-covered = The visor has to be uncovered.
+wg-ipc-service-refuse-covered = The face has to be uncovered.
 wg-ipc-service-refuse-tool = You need a multitool in hand.
 wg-ipc-service-refuse-far = You're too far away.
 wg-ipc-service-refuse-supplies = You need { $cable } cable and a welder with { $fuel } fuel.

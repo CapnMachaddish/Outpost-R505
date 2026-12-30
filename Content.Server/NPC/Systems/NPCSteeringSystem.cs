@@ -117,6 +117,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             Directions[i] = new Angle(InterestRadians * i).ToVec();
         }
 
+        WgInitializeNearby(); // WOLFGATE(Performance): how long a walking NPC keeps the bodies near it
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
         Subs.CVar(_configManager, CCVars.NPCEnabled, SetNPCEnabled, true);
         Subs.CVar(_configManager, CCVars.NPCPathfinding, SetNPCPathfinding, true);
@@ -277,47 +278,43 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
 
         // Not every mob has the modifier component so do it as a separate query.
-        var npcs = new (EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)[Count<ActiveNPCComponent>()];
+        // WOLFGATE(Performance): kept between ticks; it was a new array each tick
+        // var npcs = new (EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)[Count<ActiveNPCComponent>()];
+        var npcs = _wgSteering;
+        npcs.Clear();
 
         var query = EntityQueryEnumerator<ActiveNPCComponent, NPCSteeringComponent, InputMoverComponent, TransformComponent>();
-        var index = 0;
 
         while (query.MoveNext(out var uid, out _, out var steering, out var mover, out var xform))
         {
-            npcs[index] = (uid, steering, mover, xform);
-            index++;
+            npcs.Add((uid, steering, mover, xform));
         }
 
-        // Dependency issues across threads.
-        var options = new ParallelOptions
-        {
-            MaxDegreeOfParallelism = 1,
-        };
         var curTime = _timing.CurTime;
-
         _activeSteeringCount = 0;
 
-        Parallel.For(0, index, options, i =>
+        // WOLFGATE(Performance) START: a plain loop; Parallel.For held to one thread only added its own setup and garbage
+        // _wgNearby and _wgSteerNearby are shared by every NPC, so steering has to stay on one thread.
+        // Parallel.For(0, index, options, i =>
+        foreach (var (uid, steering, mover, xform) in npcs)
         {
-            var (uid, steering, mover, xform) = npcs[i];
+            // WOLFGATE END
             // WOLFGATE(Numob) START: a mob with no player near holds its course between steers
             // Steer(uid, steering, mover, xform, frameTime, curTime);
             var wgTime = frameTime;
             if (!HoldsCourse(uid, steering, mover, xform, ref wgTime))
                 Steer(uid, steering, mover, xform, wgTime, curTime);
             // WOLFGATE END
-        });
+        }
 
         ActiveSteeringGauge.Set(_activeSteeringCount);
 
         if (_subscribedSessions.Count > 0)
         {
-            var data = new List<NPCSteeringDebugData>(index);
+            var data = new List<NPCSteeringDebugData>(npcs.Count);
 
-            for (var i = 0; i < index; i++)
+            foreach (var (uid, steering, mover, _) in npcs)
             {
-                var (uid, steering, mover, _) = npcs[i];
-
                 data.Add(new NPCSteeringDebugData(
                     GetNetEntity(uid),
                     mover.CurTickSprintMovement,
@@ -443,7 +440,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         // Avoid static objects like walls
-        CollisionAvoidance(uid, offsetRot, worldPos, agentRadius, layer, mask, xform, danger);
+        CollisionAvoidance(uid, steering, offsetRot, worldPos, agentRadius, layer, mask, xform, danger); // WOLFGATE(Performance): steering keeps the bodies near
         DebugTools.Assert(!float.IsNaN(danger[0]));
 
         Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);

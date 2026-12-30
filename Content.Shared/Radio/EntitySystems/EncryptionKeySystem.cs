@@ -79,9 +79,11 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             }
         }
 
-        // WOLFGATE(BuiltInRadio) START: channels the radio has without a key
+        // WOLFGATE(BuiltInRadio) START: channels the radio has without a key, and the list sent to the client
         foreach (var channel in component.WgBuiltInChannels)
             component.Channels.Add(channel);
+
+        Dirty(uid, component);
         // WOLFGATE END
 
         RaiseLocalEvent(uid, new EncryptionChannelsChangedEvent(component));

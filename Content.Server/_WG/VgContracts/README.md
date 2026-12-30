@@ -1,5 +1,7 @@
 # VgContracts
 
+V.NET, a PDA app for hiring the Viper Group as mercenaries, with offers, payment holds and quotes.
+
 V.NET lets players hire the Viper Group through a PDA. Download it from Utility in the App Store.
 Viper jobs and Viper cyborgs start with it. The Viper contract board at Camelot also offers **V.NET dispatch**
 from its context menu. The board keeps its usual faction missions.

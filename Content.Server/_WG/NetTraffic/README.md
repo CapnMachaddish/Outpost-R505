@@ -35,6 +35,9 @@ is no longer sent; the client engine stays stock.
   heat in half-second steps (`SolutionHeaterSystem.NetTraffic`); decal chunk updates gather for 3 ticks before going
   out, and a player's chunks are worked out on those ticks or as they change map, body or camera
   (`DecalSystem.NetTraffic`).
+- **Decals** (`DecalSystem.Deltas`): a player who already has a decal chunk is sent only the decals that changed in it,
+  with the chunk's decal count and id sum. A client whose copy doesn't match asks for the whole chunk. A chunk new to
+  the player, split off with a grid or more than half changed goes whole.
 - **Broadcasts**: encounter markers, world-forming progress and faction counts go out on change, with the current
   state for players who join later; instrument notes and beam visuals only go to players near enough to have the
   entity.
@@ -49,6 +52,7 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 
 ### Server
 
+- [`Content.Server/_WG/NetTraffic/DecalSystem.Deltas.cs`](DecalSystem.Deltas.cs)
 - [`Content.Server/_WG/NetTraffic/DecalSystem.NetTraffic.cs`](DecalSystem.NetTraffic.cs)
 - [`Content.Server/_WG/NetTraffic/FactionTrackingSystem.NetTraffic.cs`](FactionTrackingSystem.NetTraffic.cs)
 - [`Content.Server/_WG/NetTraffic/GasCanisterSystem.NetTraffic.cs`](GasCanisterSystem.NetTraffic.cs)
@@ -69,16 +73,19 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 
 - [`Content.Shared/_WG/NetTraffic/NetTrafficCVars.cs`](../../../Content.Shared/_WG/NetTraffic/NetTrafficCVars.cs)
 - [`Content.Shared/_WG/NetTraffic/WGDamageNetSystem.cs`](../../../Content.Shared/_WG/NetTraffic/WGDamageNetSystem.cs)
+- [`Content.Shared/_WG/NetTraffic/WGDecalChunkDelta.cs`](../../../Content.Shared/_WG/NetTraffic/WGDecalChunkDelta.cs)
 - [`Content.Shared/_WG/NetTraffic/WGExplosionEvent.cs`](../../../Content.Shared/_WG/NetTraffic/WGExplosionEvent.cs)
 - [`Content.Shared/_WG/NetTraffic/WGShellEvents.cs`](../../../Content.Shared/_WG/NetTraffic/WGShellEvents.cs)
 
 ### Client
 
+- [`Content.Client/_WG/NetTraffic/DecalSystem.Deltas.cs`](../../../Content.Client/_WG/NetTraffic/DecalSystem.Deltas.cs)
 - [`Content.Client/_WG/NetTraffic/WGNetExplosionSystem.cs`](../../../Content.Client/_WG/NetTraffic/WGNetExplosionSystem.cs)
 - [`Content.Client/_WG/NetTraffic/WGNetShellSystem.cs`](../../../Content.Client/_WG/NetTraffic/WGNetShellSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGDecalDeltaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGDecalDeltaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGGeneratorFuelNetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGGeneratorFuelNetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.NewGrids.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.NewGrids.cs)
@@ -92,6 +99,9 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 
 ## Non-modular edits
 
+- [`Content.Client/Decals/DecalSystem.cs`](../../../Content.Client/Decals/DecalSystem.cs)
+  - changes to chunks sent before
+  - the changes sent later are applied to it
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): test maps have no viewer, and the pair waits for the client to get them
 - [`Content.Server/_Battlefield14/FactionTracking/FactionTrackingSystem.cs`](../../_Battlefield14/FactionTracking/FactionTrackingSystem.cs)
   - partial for send-on-change
@@ -104,10 +114,17 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 - [`Content.Server/Chemistry/EntitySystems/ChemMasterSystem.cs`](../../Chemistry/EntitySystems/ChemMasterSystem.cs): closed windows get no state; the BoundUIOpenedEvent subscription sets it on opening
 - [`Content.Server/Chemistry/EntitySystems/SolutionHeaterSystem.cs`](../../Chemistry/EntitySystems/SolutionHeaterSystem.cs): heat in steps, as each one re-sends every heated solution to everyone in view
 - [`Content.Server/Decals/DecalSystem.cs`](../../Decals/DecalSystem.cs)
+  - a client whose copy is wrong asks for the whole chunk
+  - only these decals are sent
   - update them at the next tick
+  - a change nobody names sends the whole chunk
+  - only this decal is sent
   - with PVS, dirty chunks gather over a few ticks so a chunk changed every tick goes once per flush
   - between flushes only a player whose view moved to other entities or maps is updated
+  - players who have a dirty chunk are sent its changes only
   - nor for one that left every map the player looks at, which the client may have dropped by now
+  - a chunk the player has goes as its changes, where those are known
+  - with the changes of chunks the player has
 - [`Content.Server/DeviceLinking/Systems/SignalTimerSystem.cs`](../../DeviceLinking/Systems/SignalTimerSystem.cs): closed windows get no state; AfterActivatableUIOpenEvent sets it on opening
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs`](../../Explosion/EntitySystems/ExplosionSystem.cs)
   - the sounds go out in the explosion's message instead of as audio entities.
@@ -127,6 +144,7 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 - [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../../Content.Shared/Damage/Systems/DamageableSystem.cs)
   - a structure's damage is sent at most once an interval.
   - sent with the deferred damage.
+- [`Content.Shared/Decals/DecalChunkUpdateEvent.cs`](../../../Content.Shared/Decals/DecalChunkUpdateEvent.cs): changes to chunks the player already has, applied after Data; null when there are none
 - [`Resources/engineCommandPerms.yml`](../../../Resources/engineCommandPerms.yml): Lupine traffic breakdown for server ops
 
 <!-- WOLFGATE-GENERATED END -->

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._Onyx.Wounds;
 using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Life;
@@ -45,7 +46,7 @@ namespace Content.IntegrationTests.Tests._WG.Moyo;
 [TestFixture]
 public sealed class MoyoMedicineTest : WolfmedGameTest
 {
-    private static readonly ProtoId<TraitPrototype> PlateletFactories = "PlateletFactories";
+    private static readonly ProtoId<WGOrganOptionPrototype> MendingMarrow = "WGMendingMarrow";
 
     /// <summary>A Moyo that makes no deep-blue of its own, so every unit that moves is the drip's.</summary>
     [TestPrototypes]
@@ -382,8 +383,8 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index(PlateletFactories).SpeciesBlacklist.Contains("WGMoyo"),
-                "Platelet Factories is still offered to a Moyo.");
+            Assert.That(prototypes.Index(MendingMarrow).SpeciesBlacklist.Contains("WGMoyo"),
+                "Mending marrow is still offered to a Moyo.");
 
             var comp = SEntMan.GetComponent<WGMoyoRegenerationComponent>(moyo);
             var damage = SEntMan.GetComponent<DamageableComponent>(moyo);

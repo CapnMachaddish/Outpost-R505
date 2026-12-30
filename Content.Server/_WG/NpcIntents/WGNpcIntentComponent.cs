@@ -76,6 +76,18 @@ public sealed partial class WGNpcIntentComponent : Component
     [ViewVariables]
     public TimeSpan PhaseEnd;
 
+    /// <summary>When the harvest wind-up under way lands, or null with none.</summary>
+    [ViewVariables]
+    public TimeSpan? WindupEnd;
+
+    /// <summary>When it goes up to its victim again after a failed try, or null when it is not waiting.</summary>
+    [ViewVariables]
+    public TimeSpan? NextTry;
+
+    /// <summary>Failed harvest tries on this victim.</summary>
+    [ViewVariables]
+    public int Tries;
+
     /// <summary>When the engagement started.</summary>
     [ViewVariables]
     public TimeSpan Started;

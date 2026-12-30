@@ -6,4 +6,9 @@ public sealed class RejuvenateEvent : EntityEventArgs
     /// <summary>Whether the body deletes loose parts that look like its own.</summary>
     public bool WGCleanupLooseParts = true;
     // WOLFGATE END
+
+    // WOLFGATE(Wolfmed) START: only a heal by staff empties the stomach, drops what is stuck in the body and closes surgeries
+    /// <summary>Whether staff heal the body, rather than something in the game.</summary>
+    public bool WGStaff;
+    // WOLFGATE END
 }

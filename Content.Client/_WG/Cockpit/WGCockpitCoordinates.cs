@@ -96,13 +96,13 @@ public sealed class WGCockpitCoordinates : Control
                 UIScale, skin.TextMuted);
         else
         {
-            var half = MathF.Max(0, (width - 2 * edge) / 2);
+            var half = MathF.Max(0, (width - 2 * edge) / 2 - UIScale);
             var color = skin.Accent;
             WGInstrumentText.DrawReading(handle, _digits, _xText, _x,
-                UIBox2.FromDimensions(new Vector2(inset + edge, top), new Vector2(half - UIScale, height)),
+                UIBox2.FromDimensions(new Vector2(inset + edge, top), new Vector2(half, height)),
                 UIScale, color, skin.TextMuted, true);
             WGInstrumentText.DrawReading(handle, _digits, _yText, _y,
-                UIBox2.FromDimensions(new Vector2(PixelWidth / 2f + UIScale, top), new Vector2(half - UIScale, height)),
+                UIBox2.FromDimensions(new Vector2(PixelWidth / 2f + UIScale, top), new Vector2(half, height)),
                 UIScale, color, skin.TextMuted, true);
             handle.DrawLine(new Vector2(PixelWidth / 2f, top + 3 * UIScale),
                 new Vector2(PixelWidth / 2f, top + height - 3 * UIScale), skin.EdgeSoft);

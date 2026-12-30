@@ -58,4 +58,11 @@ public sealed class WGPerformanceCVars
     /// </summary>
     public static readonly CVarDef<bool> IdleAtmosDevicesRest =
         CVarDef.Create("wg.atmos.idle_devices_rest", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether the air leaves a body that sleeps for want of a player near (its breath, blood and own heat stand still
+    /// then) at the temperature it has. Off lets the air go on cooling, heating and hurting it.
+    /// </summary>
+    public static readonly CVarDef<bool> SleepingBodiesKeepHeat =
+        CVarDef.Create("wg.atmos.sleeping_bodies_keep_heat", true, CVar.SERVERONLY);
 }

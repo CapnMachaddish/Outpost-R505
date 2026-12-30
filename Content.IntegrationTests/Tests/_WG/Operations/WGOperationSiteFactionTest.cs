@@ -44,8 +44,15 @@ public sealed class WGOperationSiteFactionTest
             }
         });
 
-        // Sites arrive on the operation system's next one-second check.
-        await pair.RunSeconds(2f);
+        // A site loads over many ticks, its file on a worker in real time, and arrives on the check after.
+        var waiting = true;
+        for (var i = 0; i < 600 && waiting; i++)
+        {
+            await Task.Delay(1);
+            await pair.RunTicksSync(10);
+            await server.WaitPost(() => waiting = started.Values.Any(manager =>
+                entMan.TryGetComponent(manager, out WGActiveOperationComponent active) && active.ArrivesAt != null));
+        }
 
         await server.WaitAssertion(() =>
         {

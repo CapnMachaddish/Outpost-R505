@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261023-201310-d5515d3-tm231-b5e79818
   time: 10/25/2026 17:14:38
-  entityCount: 4725
+  entityCount: 4726
 maps: []
 grids:
 - 1
@@ -21335,6 +21335,13 @@ entities:
     - type: Transform
       pos: -7.5,25.5
       parent: 1
+- proto: TelecomServerFilledSyndicate
+  entities:
+  - uid: 4908
+    components:
+    - type: Transform
+      parent: 1
+      pos: -18.5,2.5
 - proto: ToiletDirtyWater
   entities:
   - uid: 3178

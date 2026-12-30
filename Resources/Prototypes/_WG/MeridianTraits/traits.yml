@@ -39,9 +39,6 @@
   description: trait-wg-fragility-desc
   category: Physical
   cost: -4
-  mutuallyExclusiveTraits:
-  - HardenedLymphocytes
-  - WGRadFiend
   components:
   - type: DamageProtectionBuff
     modifiers:
@@ -50,24 +47,6 @@
         coefficients:
           Blunt: 1.25
           Heat: 1.25
-
-- type: trait
-  id: WGRadFiend
-  name: trait-wg-rad-fiend-name
-  description: trait-wg-rad-fiend-desc
-  category: Physical
-  cost: 6
-  # One damage trait per character, to keep the points honest.
-  mutuallyExclusiveTraits:
-  - HardenedLymphocytes
-  - WGFragility
-  components:
-  - type: DamageProtectionBuff
-    modifiers:
-      radFiend:
-        id: WGRadFiendTrait
-        coefficients:
-          Radiation: 0
 
 - type: trait
   id: WGHardenedSoles

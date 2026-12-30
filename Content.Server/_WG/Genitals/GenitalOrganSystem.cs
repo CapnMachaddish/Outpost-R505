@@ -63,7 +63,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
         SubscribeLocalEvent<GenitalOrganComponent, OrganRemovedFromBodyEvent>(OnOrganRemoved);
         SubscribeLocalEvent<GenitalConsentChangedEvent>(OnConsentChanged);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, OnAnatomyEnabledChanged);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, OnAnatomyEnabledChanged);
 
         InitializeTransfer();
     }

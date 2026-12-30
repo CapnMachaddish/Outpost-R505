@@ -10,8 +10,6 @@ trait-wg-illuminated-desc = You give off a soft glow. It won't replace a flashli
 trait-wg-fragility-name = Fragility
 trait-wg-fragility-desc = Bruises and burns hurt you more than most. You take 25% more blunt and heat damage.
 
-trait-wg-rad-fiend-name = Rad Fiend
-trait-wg-rad-fiend-desc = Radiation does you no harm.
 
 trait-wg-hardened-soles-name = Hardened Soles
 trait-wg-hardened-soles-desc = You're used to going barefoot. Glass shards and other floor hazards don't hurt you.

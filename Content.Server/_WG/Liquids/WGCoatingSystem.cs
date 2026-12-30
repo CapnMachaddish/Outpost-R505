@@ -278,6 +278,25 @@ public sealed partial class WGCoatingSystem : EntitySystem
             WashSoles(body, all);
     }
 
+    /// <summary>
+    /// Clears everything off a body's own skin and its worn gloves, and blood off its outermost clothing, but not its
+    /// soles. Returns the clothing it cleaned, if any.
+    /// </summary>
+    public EntityUid? WashHands(EntityUid body)
+    {
+        WashAcid(body, 1f);
+        WashStain(body, body, 1f);
+        if (Hands(body) is var gloves && gloves != body)
+            Wash(gloves);
+
+        var clothes = Surface(body);
+        if (clothes == body || SurfaceMark(clothes) is not { Finish: WGFinish.Blood, Coverage: > 0 })
+            return null;
+
+        WashStain(body, clothes, 1f);
+        return clothes;
+    }
+
     private void Wash(EntityUid target, float strength, Immersion water)
     {
         var uid = Surface(target);

@@ -1,6 +1,6 @@
 # RaceProtogen
 
-What only a Protogen can do, and the visor, which IPCs and Synths have too. Every piece is a component on the abstract prototype
+What only a Protogen can do, and the visor, which IPCs, Synths and synthetic bodies of any other species have too. Every piece is a component on the abstract prototype
 `WGProtogenBody` (`body.yml`), which `MobProtogen` inherits. `WGProtogenReadySystem` holds the refusals they share.
 
 - **Visor** (`WGProtogenVisorSystem`): the action opens a wheel of moods (`visor.yml`), one change every 3 seconds. A laugh, a cry, a
@@ -9,8 +9,8 @@ What only a Protogen can do, and the visor, which IPCs and Synths have too. Ever
   color on the sprite layer of the visor marking, so the marking and the saved character keep their own colors. The two visors that
   can be colored are listed in `body.yml` with the light their dark art needs. Any other head only gets the examine line. Another
   system adds an effect by handling `WGVisorLookEvent`, and asks `IsVisible` before it says anything about the visor.
-- **Visor editor** (`WGVisorEditor`): a tab of the character creator, for a species whose body has `WGProtogenVisorComponent`. See
-  below.
+- **Visor editor** (`WGVisorEditor`): a tab of the character creator, for a character whose body has `WGProtogenVisorComponent`, by its
+  species or by its biotype (`WGVisorCode.VisorOf`). See below.
 - **IPCs and Synths** have the same component, set up in `body.yml` here and in `RaceIpc`. It is `optional` there: until the player
   makes one, no mood is held or shown, there is no action and the marking is left alone. See "On an IPC and a Synth" below.
 - **Night watch** (`WGNightWatchSystem`): an action, changed only while awake, leaves the sensors on for the next sleep. While
@@ -39,7 +39,7 @@ free text and no drawing by hand.
 
 - **Saved** in the profile's stored markings, as an entry without an `@`, which builds without this module skip. The density of
   `CharacterSize` is stored the same way, so neither needed a migration. An empty line means the visor marking. `EnsureValid`
-  empties it for a species without a visor.
+  empties it for a body without a visor, as that of a Vulpkanin who becomes organic.
 - **On a severed head** it is `WGSeveredVisorComponent`, dark. A head put on another body doesn't take the visor along.
 - **On the body** it is `HumanoidAppearanceComponent.Visor`, which clones and copies take along.
 - **Added later**: the material, the speed and the strength come last in the group of the screen, and the animation of one mood last in
@@ -85,6 +85,21 @@ free text and no drawing by hand.
 - **Where a wheel opens** (`OpenBeside`): at the mouse, or beside the body when it would lie over that, so the face stays in sight.
 - **Protogens only**: the night watch, the ramsticks and the paired friend are on `WGProtogenBody`, so their effects are too.
 
+### On a synthetic body of another species
+
+A synthetic Vulpkanin has a visor as a Synth does: only once its player ticks **Make My Own Visor**, with the same start and the mood wheel.
+
+- **Where it comes from**: `synthetic_visors.yml` has a `wgBiotypeExtra` for each head (see the Biotype README). The server adds the component to a
+  body, and the client to a doll. The client gets `Optional`, `Head` and `Above` from the server, as they aren't on the mob's prototype. Any other field that
+  an entry sets and a client reads has to be networked too.
+- **Heads**: `natural` in `gen_visor.py` places a band over the eyes and mouth on the bare head sprite and drops loose hairs and twigs. Snouts
+  are left out, as they differ, so a long one sticks out from under the visor in profile. Every species that can be picked has a head. Dwarves,
+  Felinids and Oni share the Human one.
+- **Layers**: above the head, snout and eye markings, below hair, ears and horns. It is hidden with the snout. There is no marking that it takes the
+  place of. The pictures of the live screen stay an IPC's.
+- **A new species** needs a line in `HEADS`, a run of the script and an entry. `SyntheticVisorTest` fails without them.
+- **Cost**: the sheets are those of any other head, so the numbers above hold. A synthetic body without a visor costs one look each half second.
+
 ### On a custom body
 
 A decoration part of a `BodyRig` body can be its visor (`BodyRigPart.Visor`, one for a body, set with **Visor** in the character
@@ -102,7 +117,7 @@ studio). What the player draws for it on each side is the outline of the screen.
 - **Covered**: headgear covers a visor that is on the head, unless the body hides that headgear. On another part, the server counts it
   as covered by a garment that is drawn over it. A lost part takes the face along, and a body that is removed or blocked leaves the
   plain visor.
-- **Other species** show the art as drawn. Only a body with `WGProtogenVisorComponent` draws a face.
+- **Other species** with an organic body show the art as drawn. Only a body with `WGProtogenVisorComponent` draws a face.
 - **Stored** in version 12 of `BodyRigCodec`, which only bodies with a visor are written in, so no other hash changes. The upload is
   validated, limited and blocked like any body. The design and the faces stay with the character.
 - **Editing**: the Visor tab shows the visor on the body, with a button for the studio in place of the outline. In the studio,
@@ -110,7 +125,7 @@ studio). What the player draws for it on each side is the outline of the screen.
 
 A Protogen with the synthetic biotype has the body of an IPC, so it has no night watch.
 
-Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `MachineVisorTest`, `NightWatchTest`, `PairedFriendTest`, `RamstickTest`.
+Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `MachineVisorTest`, `SyntheticVisorTest`, `NightWatchTest`, `PairedFriendTest`, `RamstickTest`.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -165,6 +180,7 @@ Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `Machin
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/NightWatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/NightWatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/PairedFriendTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/PairedFriendTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/RamstickTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/RamstickTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceProtogen/SyntheticVisorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/SyntheticVisorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorDesignTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorDesignTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceProtogen/VisorTest.cs)
@@ -174,6 +190,7 @@ Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `Machin
 - [`Resources/Prototypes/_WG/RaceProtogen/body.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/body.yml)
 - [`Resources/Prototypes/_WG/RaceProtogen/pair.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/pair.yml)
 - [`Resources/Prototypes/_WG/RaceProtogen/ramsticks.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/ramsticks.yml)
+- [`Resources/Prototypes/_WG/RaceProtogen/synthetic_visors.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/synthetic_visors.yml)
 - [`Resources/Prototypes/_WG/RaceProtogen/visor.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/visor.yml)
 - [`Resources/Prototypes/_WG/RaceProtogen/visor_shapes.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/visor_shapes.yml)
 - [`Resources/Prototypes/_WG/RaceProtogen/watch.yml`](../../../Resources/Prototypes/_WG/RaceProtogen/watch.yml)
@@ -207,7 +224,7 @@ Tests: `VisorTest`, `VisorDrawTest`, `VisorDesignTest`, `VisorBodyTest`, `Machin
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs)
   - copies wear the same visor
   - the visor the player made
-- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): a visor stays within its limits, and only a species with one keeps it
+- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): a visor stays within its limits, and only a body with one keeps it
 - [`Resources/Prototypes/_HL/Entities/Mobs/Player/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Player/synth.yml): a visor its player can make
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): the visor its player made shows in the creator
 - [`Resources/Prototypes/_Mono/Body/Organs/protogen.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/protogen.yml): takes ramsticks as well as everything else

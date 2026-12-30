@@ -1,3 +1,4 @@
+using Content.Client._WG.JoinSteps;
 using Robust.Client;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -24,6 +25,7 @@ public sealed partial class JoinQueueState : State
     [Dependency] private IResourceCache _cache = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private JoinQueueManager _queue = default!;
+    [Dependency] private LeaveManager _leave = default!;
 
     private JoinQueueScreen? _screen;
 
@@ -49,8 +51,8 @@ public sealed partial class JoinQueueState : State
     {
         // From the launcher there is no menu to fall back to.
         if (_controller.LaunchState.FromLauncher)
-            _controller.Shutdown("Left the join queue");
+            _leave.Leave(() => _controller.Shutdown("Left the join queue"), true);
         else
-            _net.ClientDisconnect(Loc.GetString("join-queue-leave-reason"));
+            _leave.Leave(() => _net.ClientDisconnect(Loc.GetString("join-queue-leave-reason")), false);
     }
 }

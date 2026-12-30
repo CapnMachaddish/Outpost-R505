@@ -42,9 +42,6 @@ public sealed partial class ClimbSystem : VirtualController
     [Dependency] private SharedStunSystem _stunSystem = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
 
-    // WOLFGATE: self-climbing uses one tile of reach in both the panel and drag-and-drop
-    public const float SelfClimbRange = 1f;
-
     private const string ClimbingFixtureName = "climb";
     private const int ClimbingCollisionGroup = (int) (CollisionGroup.TableLayer | CollisionGroup.LowImpassable);
 
@@ -70,11 +67,20 @@ public sealed partial class ClimbSystem : VirtualController
         SubscribeLocalEvent<ClimbableComponent, DragDropTargetEvent>(OnClimbableDragDrop);
 
         SubscribeLocalEvent<GlassTableComponent, ClimbedOnEvent>(OnGlassClimbed);
+        WGInitializeClimbing(); // WOLFGATE(Performance): the server visits only bodies on their way up
     }
 
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
     {
         base.UpdateBeforeSolve(prediction, frameTime);
+
+        // WOLFGATE(Performance) START: every mob can climb, so the server keeps a list of those that are
+        if (_wgNet.IsServer)
+        {
+            WGStepClimbing(frameTime);
+            return;
+        }
+        // WOLFGATE END
 
         var query = EntityQueryEnumerator<ClimbingComponent>();
         var curTime = _timing.CurTime;
@@ -85,16 +91,23 @@ public sealed partial class ClimbSystem : VirtualController
             if (comp.NextTransition == null)
                 continue;
 
-            if (comp.NextTransition < curTime)
-            {
-                FinishTransition(uid, comp);
-                continue;
-            }
-
-            var xform = _xformQuery.GetComponent(uid);
-            _xformSystem.SetLocalPosition(uid, xform.LocalPosition + comp.Direction * frameTime, xform);
+            WGStepClimb(uid, comp, curTime, frameTime); // WOLFGATE(Performance): the rest of the step is below, for both walks
         }
     }
+
+    // WOLFGATE(Performance) START: one body's step, as it was in the loop above
+    private void WGStepClimb(EntityUid uid, ClimbingComponent comp, TimeSpan curTime, float frameTime)
+    {
+        if (comp.NextTransition < curTime)
+        {
+            FinishTransition(uid, comp);
+            return;
+        }
+
+        var xform = _xformQuery.GetComponent(uid);
+        _xformSystem.SetLocalPosition(uid, xform.LocalPosition + comp.Direction * frameTime, xform);
+    }
+    // WOLFGATE END
 
     private void FinishTransition(EntityUid uid, ClimbingComponent comp)
     {
@@ -233,11 +246,6 @@ public sealed partial class ClimbSystem : VirtualController
         if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
             return;
 
-        // WOLFGATE: a moving surface can leave self-climb range during the delay
-        if (uid == args.Args.User && (!_climbableQuery.TryComp(args.Args.Target.Value, out var surface)
-            || !CanVault(surface, uid, args.Args.Target.Value, out _)))
-            return;
-
         Climb(uid, args.Args.User, args.Args.Target.Value, climbing: component);
         args.Handled = true;
     }
@@ -284,6 +292,7 @@ public sealed partial class ClimbSystem : VirtualController
         {
             var climbDuration = TimeSpan.FromSeconds(distance / climbing.TransitionRate);
             climbing.NextTransition = _timing.CurTime + climbDuration;
+            WGKeepClimbing(uid); // WOLFGATE(Performance): the server's list of bodies on their way up
 
             climbing.Direction = localDirection.Normalized() * climbing.TransitionRate;
             _actionBlockerSystem.UpdateCanMove(uid);
@@ -456,10 +465,7 @@ public sealed partial class ClimbSystem : VirtualController
             return false;
         }
 
-        // WOLFGATE: cap center distance because interaction reach measures the gap between fixtures
-        if ((_xformSystem.GetWorldPosition(target) - _xformSystem.GetWorldPosition(user)).LengthSquared()
-                > SelfClimbRange * SelfClimbRange
-            || !_interactionSystem.InRangeUnobstructed(user, target, component.Range))
+        if (!_interactionSystem.InRangeUnobstructed(user, target, component.Range))
         {
             reason = Loc.GetString("comp-climbable-cant-reach");
             return false;

@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Cyborgs;
 using Content.IntegrationTests.Tests._WG.ShipAccess;
 using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.AiCoreCell;
 using Content.Server._WG.Cyborgs;
 using Content.Server._WG.RoundSetup;
 using Content.Server._WG.ShipAi;
@@ -16,18 +18,24 @@ using Content.Server.Preferences.Managers;
 using Content.Server.Shuttles.Components;
 using Content.Server.Silicons.Borgs;
 using Content.Server.Silicons.Laws;
+using Content.Server.Station.Systems;
 using Content.Server.Voting.Managers;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
+using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Cyborgs;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared._WG.ShipAi;
+using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Doors.Components;
 using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.Preferences;
+using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws;
@@ -90,6 +98,63 @@ public sealed partial class WGRoundSetupLobbyTest
                 Assert.That(laws.GetLaws(ai).Laws, Has.Count.EqualTo(3), "A law board should give it the board's laws.");
                 Assert.That(ui.TryGetUiState<SiliconLawBuiState>(ai, SiliconLawsUiKey.Key, out var shown), Is.True);
                 Assert.That(shown!.Laws, Has.Count.EqualTo(3), "The open laws window still shows the old laws.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// The AI goes by its character's cyborg name everywhere, its unnamed ship gets the name a shipyard would give it, and
+    /// it can rename the ship. It leaves the core by a right-click.
+    /// </summary>
+    [Test]
+    public async Task AiLeaderNamesItselfAndItsShip()
+    {
+        await WithAiRound(async pair =>
+        {
+            var server = pair.Server;
+            var em = server.EntMan;
+            var preferences = server.ResolveDependency<IServerPreferencesManager>();
+            var player = pair.Player!;
+            await server.WaitPost(() =>
+            {
+                var current = preferences.GetPreferences(player.UserId);
+                var loadout = new RoleLoadout("JobBorg") { EntityName = "Patient Hull" };
+                preferences.SetProfile(player.UserId, current.SelectedCharacterIndex,
+                    ((HumanoidCharacterProfile) current.SelectedCharacter).WithLoadout(loadout)).Wait();
+            });
+            await LaunchAiCrew(pair);
+
+            await server.WaitAssertion(() =>
+            {
+                var (ai, core, ship) = AiOf(pair);
+                string Name(EntityUid uid) => em.GetComponent<MetaDataComponent>(uid).EntityName;
+                var name = Name(ai);
+                Assert.That(name, Does.StartWith("Patient Hull"), "The AI didn't take its character's cyborg name.");
+                Assert.That(Name(core), Is.EqualTo(name));
+                Assert.That(server.System<WGAiCoreCellSystem>().BoltsHold((core, em.GetComponent<WGAiCoreCellComponent>(core))), Is.True,
+                    "The AI of a bought ship starts with its floor bolts off.");
+                Assert.That(Name(em.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value), Is.EqualTo(name));
+                Assert.That(server.System<SharedMindSystem>().TryGetMind(ai, out _, out var mind), Is.True);
+                Assert.That(mind!.CharacterName, Is.EqualTo(name));
+                Assert.That(server.System<WGAiDeedSystem>().TryGetStored(core, out var card), Is.True);
+                Assert.That(em.GetComponent<IdCardComponent>(card).FullName, Is.EqualTo(name));
+                server.System<MetaDataSystem>().SetEntityName(core, "Restless Hull");
+                Assert.That(em.GetComponent<IdCardComponent>(card).FullName, Is.EqualTo("Restless Hull"), "A staff rename missed the AI's card.");
+
+                // The leader named no ship.
+                Assert.That(Name(ship), Does.Match(@"^Scarab CIV\S+$"), "An unnamed ship should get the name a shipyard gives.");
+                Assert.That(Name(ship), Does.StartWith(em.GetComponent<ShuttleDeedComponent>(card).ShuttleName!));
+
+                var names = server.System<WGAiShipNameSystem>();
+                Assert.That(names.TryRename(ai, "  ", out _), Is.False);
+                Assert.That(names.TryRename(ai, new string('a', ShuttleDeedComponent.MaxNameLength + 1), out _), Is.False);
+                Assert.That(names.TryRename(ai, " Second Wind ", out var answer), Is.True, answer);
+                Assert.That(Name(ship), Does.StartWith("Second Wind"));
+                Assert.That(em.GetComponent<ShuttleDeedComponent>(card).ShuttleName, Is.EqualTo("Second Wind"));
+                Assert.That(Name(server.System<StationSystem>().GetOwningStation(ship)!.Value), Is.EqualTo(Name(ship)));
+
+                Assert.That(WGAiTestHelpers.LeaveVerb(em, core, ai), Is.Not.Null, "A ship's own AI has no way out of its core.");
+                Assert.That(server.System<WGAiCoreGhostRoleSystem>().RoleAfter(ai), Is.EqualTo(WGAiRoleAfter.None), "A ship's own AI is told that ghosts can take it.");
             });
         });
     }
@@ -363,16 +428,25 @@ public sealed partial class WGRoundSetupLobbyTest
         });
     }
 
-    /// <summary>Only a Ship crew has the AI job: a doomed crew's leader isn't offered it and can't ask for it.</summary>
+    /// <summary>A crashlanded crew's leader isn't offered the ship AI job and can't ask for it.</summary>
     [Test]
     public async Task OtherCrewsHaveNoAiJob()
     {
         await WithAiRound(async pair =>
         {
-            var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Doomed });
-            Assert.That(state.Jobs.Select(job => job.Id), Does.Not.Contain(WGShipAiRules.Job));
-            state = await Request(pair, new(WGRoundSetupAction.SelectJob) { LobbyId = OwnLobby(state).Id, Job = WGShipAiRules.Job });
-            Assert.That(OwnLobby(state).HostJob, Is.Null);
+            var enabled = pair.Server.CfgMan.GetCVar(PlanetCVars.PlanetNetworks);
+            await pair.Server.WaitPost(() => pair.Server.CfgMan.SetCVar(PlanetCVars.PlanetNetworks, true));
+            try
+            {
+                var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Crashlanded });
+                Assert.That(state.Jobs.Select(job => job.Id), Does.Not.Contain(WGShipAiRules.Job));
+                state = await Request(pair, new(WGRoundSetupAction.SelectJob) { LobbyId = OwnLobby(state).Id, Job = WGShipAiRules.Job });
+                Assert.That(OwnLobby(state).HostJob, Is.Null);
+            }
+            finally
+            {
+                await pair.Server.WaitPost(() => pair.Server.CfgMan.SetCVar(PlanetCVars.PlanetNetworks, enabled));
+            }
         });
     }
 
@@ -522,7 +596,10 @@ public sealed partial class WGRoundSetupLobbyTest
     }
 
     /// <summary>Launches a crew led by the AI of a ship it buys, and runs the test on it.</summary>
-    private static Task WithAiCrew(Func<TestPair, int, Task> test) => WithAiRound(async pair =>
+    private static Task WithAiCrew(Func<TestPair, int, Task> test) => WithAiRound(async pair => await test(pair, await LaunchAiCrew(pair)));
+
+    /// <summary>Launches a crew led by the AI of a ship it buys, and returns the crew's id.</summary>
+    private static async Task<int> LaunchAiCrew(TestPair pair)
     {
         var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Ship });
         var id = OwnLobby(state).Id;
@@ -530,8 +607,8 @@ public sealed partial class WGRoundSetupLobbyTest
         await Request(pair, new(WGRoundSetupAction.SelectVessel) { LobbyId = id, Vessel = AiShip });
         state = await Request(pair, new(WGRoundSetupAction.ConfirmJoin) { LobbyId = id });
         Assert.That(OwnLobby(state).Started, Is.True, state.Message);
-        await test(pair, id);
-    });
+        return id;
+    }
 
     /// <summary>Starts a round with role timers off and a rich character, and puts everything back afterwards.</summary>
     private static async Task WithAiRound(Func<TestPair, Task> test)

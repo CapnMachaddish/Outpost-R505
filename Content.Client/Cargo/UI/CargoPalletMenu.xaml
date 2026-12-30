@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-            SetSize="300 195"
-            MinSize="300 195"
+            SetSize="300 215"
+            MinSize="300 215"
                       Title="{Loc 'cargo-pallet-console-menu-title'}">
     <BoxContainer Orientation="Vertical" Margin="5">
         <BoxContainer Orientation="Horizontal">
@@ -32,6 +32,14 @@
               <Label Name="OtherMultiplierLabel"
                    Text="1.00x" />
         </BoxContainer>
+        <!-- WOLFGATE(CargoSales) START: what the viewer's company takes, already off the value; the window is 20 taller for it -->
+        <BoxContainer Name="WgCompanyCutRow" Orientation="Horizontal" Visible="False">
+              <Label Text="{Loc 'wg-cargo-pallet-company-cut'}"
+                   StyleClasses="LabelKeyText" />
+              <Control HorizontalExpand="True" />
+              <Label Name="WgCompanyCutLabel" />
+        </BoxContainer>
+        <!-- WOLFGATE END -->
         <Control MinSize="0 5" HorizontalExpand="True"/>
         <Button Name="AppraiseButton"
                 Text="{Loc 'cargo-pallet-appraise-button'}"/>

@@ -42,10 +42,11 @@ internal sealed partial class ChatManager
         return rest;
     }
 
-    /// <summary>Sends a message to every client, the pinged ones their own copies.</summary>
-    private void WgSendToAll(ChatMessage msg)
+    /// <summary>Sends a message to every client but the ghosts that hid its author, the pinged ones their own copies.</summary>
+    private void WgSendToAll(ChatMessage msg, HashSet<NetUserId>? hiders)
     {
-        if (WgMentions is not { } mentions || !mentions.Active(msg.Channel))
+        var mentions = WgMentions is { } system && system.Active(msg.Channel) ? system : null;
+        if (mentions == null && hiders == null)
         {
             _netManager.ServerSendToAll(new MsgChatMessage { Message = msg });
             return;
@@ -54,10 +55,10 @@ internal sealed partial class ChatManager
         foreach (var client in _netManager.Channels)
         {
             // As ServerSendToAll does: a client still joining drops its connection at a chat message.
-            if (!client.IsHandshakeComplete)
+            if (!client.IsHandshakeComplete || hiders?.Contains(client.UserId) == true)
                 continue;
 
-            _netManager.ServerSendMessage(new MsgChatMessage { Message = mentions.ForRecipient(msg, client.UserId) }, client);
+            _netManager.ServerSendMessage(new MsgChatMessage { Message = mentions?.ForRecipient(msg, client.UserId) ?? msg }, client);
         }
     }
 }

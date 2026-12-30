@@ -9,7 +9,7 @@ namespace Content.Client._WG.Intimacy;
 internal sealed partial class IntimacyWindow
 {
     private static readonly ConceptionRoute[] Routes =
-        { ConceptionRoute.Vaginal, ConceptionRoute.Anal, ConceptionRoute.Oral };
+        { ConceptionRoute.Vaginal, ConceptionRoute.Anal, ConceptionRoute.Oral, ConceptionRoute.Maw };
 
     private GenitalSlotFlags _focus;
     private GenitalSlotFlags _partnerFocus;
@@ -23,6 +23,7 @@ internal sealed partial class IntimacyWindow
     {
         ConceptionRoute.Vaginal => "wg-intimacy-vaginal",
         ConceptionRoute.Anal => "wg-intimacy-anal",
+        ConceptionRoute.Maw => "wg-intimacy-maw",
         _ => "wg-intimacy-oral",
     });
 
@@ -79,6 +80,7 @@ internal sealed partial class IntimacyWindow
         IntimacyCommand.FinishFace => Loc.GetString("wg-intimacy-partner-face"),
         IntimacyCommand.FinishInternal => Loc.GetString("wg-intimacy-partner-route", ("route", RouteName(finish.Route))),
         IntimacyCommand.FinishConceive => Loc.GetString("wg-intimacy-conceive-route", ("route", RouteName(finish.Route))),
+        IntimacyCommand.FinishEggs => Loc.GetString("wg-intimacy-finish-eggs"),
         IntimacyCommand.FillVessel when view.Vessels.FirstOrDefault(v => v.Id == finish.Vessel) is { Units: > 0 } vessel
             => Loc.GetString("wg-intimacy-vessel", ("name", vessel.Name), ("units", vessel.Units)),
         _ => Loc.GetString(view.DepositsFluid ? "wg-intimacy-self-body" : "wg-intimacy-self-only"),
@@ -89,14 +91,14 @@ internal sealed partial class IntimacyWindow
     /// <summary>The destination can be set at any time. The countdown only needs it when it runs out.</summary>
     private void UpdateFinish(IntimacyView view)
     {
-        _finishPlate.Visible = view.MayClimax;
+        _finishPlate.Visible = view.MayClimax && !view.Single;
         _climaxRemaining = view.ClimaxIn;
         _climaxTimer.Visible = _climaxRemaining > 0 && _climaxRemaining < _remaining;
         if (_climaxTimer.Visible)
             ShowCountdown(view, _climaxRemaining);
         var key = string.Join('|', new object?[] { view.MayClimax, view.CanClimax, view.Finish, view.Planned, view.HoldBackCost,
             view.DepositsFluid, view.CanSelfFace, view.FloorUnits, view.CanFinishExternal, view.CanFinishFace, view.Routes,
-            view.FinishRoutes, string.Join(',', view.Vessels) });
+            view.FinishRoutes, view.CanFinishEggs, string.Join(',', view.Vessels) });
         if (key == _finishKey)
             return;
         _finishKey = key;
@@ -113,6 +115,8 @@ internal sealed partial class IntimacyWindow
             choices.Add(new InteractionFinish(IntimacyCommand.FinishExternal));
         if (view.CanFinishFace)
             choices.Add(new InteractionFinish(IntimacyCommand.FinishFace));
+        if (view.CanFinishEggs)
+            choices.Add(new InteractionFinish(IntimacyCommand.FinishEggs));
         foreach (var route in Routes)
         {
             if ((view.Routes & route) != 0)
@@ -141,9 +145,10 @@ internal sealed partial class IntimacyWindow
         var plan = view.Planned;
         void Send() => _send(new IntimacyRequest(Revision, plan.Command, route: plan.Route, vessel: plan.Vessel));
         Button finish;
-        if (plan.Command == IntimacyCommand.FinishConceive)
+        if (plan.Command is IntimacyCommand.FinishConceive or IntimacyCommand.FinishEggs)
         {
-            var warn = new WGWarnButton { Warning = Loc.GetString("wg-intimacy-conceive-warning") };
+            var warn = new WGWarnButton { Warning = Loc.GetString(plan.Command == IntimacyCommand.FinishEggs
+                ? "wg-intimacy-finish-eggs-warning" : "wg-intimacy-conceive-warning") };
             warn.OnConfirmed += _ => Send();
             finish = warn;
         }

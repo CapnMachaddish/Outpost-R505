@@ -13,8 +13,9 @@ public sealed partial class WGDrydockAutoLinkSystem : EntitySystem
 {
     [Dependency] private DeviceLinkSystem _links = default!;
 
-    /// <summary>Bolted down since the last update. A ship still loading reads its saved links first.</summary>
+    /// <summary>Bolted down and not looked at yet. A ship still loading reads its saved links first.</summary>
     private readonly HashSet<EntityUid> _bolted = new();
+    private readonly List<EntityUid> _ready = new();
 
     public override void Initialize()
     {
@@ -39,12 +40,20 @@ public sealed partial class WGDrydockAutoLinkSystem : EntitySystem
         if (_bolted.Count == 0)
             return;
 
+        _ready.Clear();
         foreach (var uid in _bolted)
         {
-            if (!TerminatingOrDeleted(uid) && !Paused(uid))
+            // On a hull still loading, or in stasis, it waits.
+            if (TerminatingOrDeleted(uid) || !Paused(uid))
+                _ready.Add(uid);
+        }
+
+        foreach (var uid in _ready)
+        {
+            _bolted.Remove(uid);
+            if (!TerminatingOrDeleted(uid))
                 TryLink(uid);
         }
-        _bolted.Clear();
     }
 
     private void TryLink(EntityUid uid)

@@ -53,6 +53,7 @@ public sealed class WGShipFittingTest
 
         await server.WaitAssertion(() =>
         {
+            entMan.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(lathe);
             var parts = entMan.GetComponent<MachineComponent>(lathe).PartContainer.ContainedEntities
                 .Where(entMan.HasComponent<MachinePartComponent>).ToList();
             Assert.That(parts, Is.Not.Empty, "Precondition: the lathe built its stock parts.");

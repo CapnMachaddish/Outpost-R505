@@ -49,11 +49,20 @@
 
   ## Plugging Into a Ship
 
-  With leave from a ship's owner, you can buckle into a chair beside the helm, right-click the helm and [color=yellow]plug in[/color] to work the ship's doors, air and lights through its cameras. It takes 0.35 charge a second on top of your own draw, so a standard cell lasts 12 minutes. The Synth page explains the rest.
+  With leave from a ship's owner, you can buckle into a chair beside the helm, right-click the helm and [color=yellow]plug in[/color] to work the ship's doors, air and lights through its cameras. It takes 0.35 charge a second on top of your own draw, so a standard cell lasts 12 minutes. The [Synth page](Synth) explains the rest.
 
   ## Moving Into an AI Core
 
   You can leave your body and become the AI of an empty core: right-click it and pick [color=yellow]Move Into the Core[/color]. Your body stays behind, helpless and using charge. [Machine Systems](WGMachineSystems) explains the rest.
+
+  ## With an Organic Body
+
+  An IPC with the Organic biotype has a body of flesh in place of the chassis. It eats, breathes and is treated with medicine, and it has no chassis panel, no fittings and no Change Screen.
+
+  - It can still plug into a ship. It uses no charge and comes back dazed: 10 seconds slower and short of breath.
+  - It can still move into an AI core. The body it leaves gets no hungrier, but it needs air and can bleed and die.
+  - It keeps its radio, its languages, the screen you made with its moods, programs, readings, lines on the radio and the service record. Limb kits go on cybernetic arms or legs.
+  - [Machine Systems](WGMachineSystems) says who has what.
 
   ## Repairing
   <Box HorizontalAlignment="Stretch">

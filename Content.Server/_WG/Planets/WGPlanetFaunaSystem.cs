@@ -59,6 +59,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         SubscribeLocalEvent<WGPlanetFaunaSpawnerComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGPlanetWildlifeComponent, DamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<WGPlanetWildlifeComponent, EntParentChangedMessage>(OnParentChanged);
+        InitializeCorpses();
     }
 
     private void OnDamage(Entity<WGPlanetWildlifeComponent> ent, ref DamageChangedEvent args)
@@ -70,7 +71,10 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
     private void OnParentChanged(Entity<WGPlanetWildlifeComponent> ent, ref EntParentChangedMessage args)
     {
         if (args.Transform.ParentUid != ent.Comp.Ground)
+        {
             ent.Comp.Protected = true;
+            ent.Comp.Taken = true;
+        }
     }
 
     private void OnMapInit(Entity<WGPlanetFaunaSpawnerComponent> ent, ref MapInitEvent args)
@@ -131,21 +135,21 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         {
             if (session.AttachedEntity is not { } uid || !TryComp(uid, out TransformComponent? xform))
                 continue;
-            AddObserver(xform);
+            AddObserver(xform, _observers);
             if (xform.MapUid is { } ground && HasComp<BiomeComponent>(ground))
                 _visitors.Add(_transform.WithEntityId(xform.Coordinates, ground));
             // Orbital/atmospheric viewers protect animals they can see, but never seed surface encounters.
             foreach (var view in session.ViewSubscriptions)
                 if (TryComp(view, out TransformComponent? eye))
-                    AddObserver(eye);
+                    AddObserver(eye, _observers);
         }
         RefreshPopulation(_observers, _visitors);
     }
 
-    private void AddObserver(TransformComponent xform)
+    private void AddObserver(TransformComponent xform, List<EntityCoordinates> to)
     {
         if (xform.MapUid is { } ground && HasComp<BiomeComponent>(ground))
-            _observers.Add(_transform.WithEntityId(xform.Coordinates, ground));
+            to.Add(_transform.WithEntityId(xform.Coordinates, ground));
     }
 
     /// <summary>One bounded ecology pass. Coordinates are surface-local observer positions.</summary>
@@ -158,6 +162,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
             if (TerminatingOrDeleted(uid) || !TryComp<MobStateComponent>(uid, out var state) || state.CurrentState == MobState.Dead)
             {
                 _expired.Add(uid);
+                NoteCorpse(uid, ground);
                 continue;
             }
             var wildlife = Comp<WGPlanetWildlifeComponent>(uid);
@@ -178,6 +183,7 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
         }
         foreach (var uid in _expired)
             _living.Remove(uid);
+        RetireCorpses(observers);
         foreach (var key in new List<(EntityUid, Vector2i)>(_sites.Keys))
             if (TerminatingOrDeleted(key.Item1) ||
                 _sites[key].Source is { } source &&

@@ -29,7 +29,7 @@ public abstract partial class SharedGenitalsSystem : EntitySystem
     {
         base.Initialize();
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, RefreshEnabled, true);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, RefreshEnabled, true);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, RefreshEnabled, true);
         InitializeRequests();
     }
 

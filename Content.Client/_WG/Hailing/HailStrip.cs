@@ -16,7 +16,7 @@ public sealed partial class HailStrip : BoxContainer
     [Dependency] private IEntityManager _entManager = default!;
 
     /// <summary>Wide enough for the longest caption, since console keys clip their text.</summary>
-    private const float KeyWidth = 78f;
+    private const float KeyWidth = 84f;
 
     private const float PollInterval = 0.2f;
 

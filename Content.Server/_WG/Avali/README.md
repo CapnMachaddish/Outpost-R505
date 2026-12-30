@@ -7,7 +7,7 @@ feathers and briefly suppress injury slowdown. Feathers regenerate over time, up
 Entry points: `PreenableComponent`, `PreenableSystem`, the `AvaliFeather` prototype, and the component attached
 to `BaseMobAvali`. The existing HardLight biology, stasis and chemistry remain in the Species module.
 
-Avali fly between z-levels on the moth's settings (`CEZFlyer`, `CEControllableFlight` on `BaseMobAvali`); they are
+Avali fly between z-levels on the moth's settings (`WGOrganNativeFlightMuscles` in their torso, InnateOrgans); they are
 about half a moth's mass, so the flyer's mass scaling makes them faster and cheaper to keep up. Their stasis is cut
 down there too: slower mending and a longer cooldown on the prototype, with the time limit and the whole hit in
 `WolfmedStasisSystem` (Wolfmed).
@@ -102,7 +102,6 @@ Resomi preen and shed feathers too (#1407), reusing the Avali feather tinted to 
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml)
   - enable feather preening and regrowth for Avali
   - stasis mends at a quarter of the stock rate and rests twice as long
-  - flight between z-levels, on the moth's numbers
 - [`Resources/Prototypes/_StarLight/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/_StarLight/Voice/speech_emote_sounds.yml): Avali deathgasp from Moffstation in place of the human one
 - [`Resources/Prototypes/Reagents/botany.yml`](../../../Resources/Prototypes/Reagents/botany.yml)
   - ammonia quenches Avali thirst; in the Poison group so only their heart takes it up

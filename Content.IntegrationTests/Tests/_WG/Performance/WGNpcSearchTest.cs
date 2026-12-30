@@ -230,6 +230,8 @@ public sealed class WGNpcSearchTest
 
         await server.WaitAssertion(() =>
         {
+            // Nobody plays on the test map, so the wait would be the longer one.
+            server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchFarScale, 1f);
             blackboard.SetValue(NPCBlackboard.Owner, entMan.SpawnAttachedTo(null, map.GridCoords));
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid));
 
@@ -250,6 +252,7 @@ public sealed class WGNpcSearchTest
             crayon = entMan.SpawnAttachedTo("CrayonRed", map.GridCoords);
             Assert.That(Search(), Is.EqualTo(crayon), "With the cvar at 0 a search is put off.");
             server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchSeconds, WGNpcSearchCVars.EmptySearchSeconds.DefaultValue);
+            server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchFarScale, WGNpcSearchCVars.EmptySearchFarScale.DefaultValue);
         });
 
         await pair.CleanReturnAsync();

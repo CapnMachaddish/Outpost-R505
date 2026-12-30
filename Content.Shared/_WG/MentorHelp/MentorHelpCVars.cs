@@ -26,6 +26,10 @@ public sealed class MentorHelpCVars
     public static readonly CVarDef<bool> Sound =
         CVarDef.Create("wg.mentor.sound", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>Whether askers see this member of Staff as "Staff" beside their replies, rather than as a Mentor.</summary>
+    public static readonly CVarDef<bool> ShowStaff =
+        CVarDef.Create("wg.mentor.show_staff", false, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
     /// <summary>Days a ticket's transcript is kept before its text is deleted. 0 keeps it for good.</summary>
     public static readonly CVarDef<int> TranscriptDays =
         CVarDef.Create("wg.mentor.transcript_days", 180, CVar.SERVERONLY);

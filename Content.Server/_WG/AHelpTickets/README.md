@@ -90,6 +90,7 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 - [`Content.Server/_WG/AHelpTickets/DiscordLink.AHelpTickets.cs`](DiscordLink.AHelpTickets.cs)
 - [`Content.Server/_WG/AHelpTickets/ServerDbBase.AHelpTickets.cs`](ServerDbBase.AHelpTickets.cs)
 - [`Content.Server/_WG/AHelpTickets/ServerDbManager.AHelpTickets.cs`](ServerDbManager.AHelpTickets.cs)
+- [`Content.Server/_WG/AHelpTickets/WGAssistSection.cs`](WGAssistSection.cs)
 
 ### Shared
 
@@ -105,8 +106,8 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 - [`Content.Client/_WG/AHelpTickets/AHelpTicketsControl.xaml`](../../../Content.Client/_WG/AHelpTickets/AHelpTicketsControl.xaml)
 - [`Content.Client/_WG/AHelpTickets/AHelpTicketsControl.xaml.cs`](../../../Content.Client/_WG/AHelpTickets/AHelpTicketsControl.xaml.cs)
 - [`Content.Client/_WG/AHelpTickets/AHelpTicketStatusLabel.cs`](../../../Content.Client/_WG/AHelpTickets/AHelpTicketStatusLabel.cs)
-- [`Content.Client/_WG/AHelpTickets/PlayerPanel.AHelpTickets.cs`](../../../Content.Client/_WG/AHelpTickets/PlayerPanel.AHelpTickets.cs)
 - [`Content.Client/_WG/AHelpTickets/WGAHelpChatPanel.cs`](../../../Content.Client/_WG/AHelpTickets/WGAHelpChatPanel.cs)
+- [`Content.Client/_WG/AHelpTickets/WGAssistControl.cs`](../../../Content.Client/_WG/AHelpTickets/WGAssistControl.cs)
 - [`Content.Client/_WG/AHelpTickets/WGChatBubbleRow.cs`](../../../Content.Client/_WG/AHelpTickets/WGChatBubbleRow.cs)
 - [`Content.Client/_WG/AHelpTickets/WGGuideLinkTag.cs`](../../../Content.Client/_WG/AHelpTickets/WGGuideLinkTag.cs)
 - [`Content.Client/_WG/AHelpTickets/WGGuidePickerWindow.cs`](../../../Content.Client/_WG/AHelpTickets/WGGuidePickerWindow.cs)
@@ -152,8 +153,6 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 - [`Content.Client/Administration/UI/CustomControls/PlayerListControl.xaml.cs`](../../../Content.Client/Administration/UI/CustomControls/PlayerListControl.xaml.cs)
   - keep the selection on the refreshed record, so its body and name are current
   - a closed or popped-out list stops listening, or it kept sorting forever
-- [`Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml`](../../../Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml): Margin and SeparationOverride on this BoxContainer keep the text off the window edge
-- [`Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs`](../../../Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs): Provide loadout, as on the ticket panel
 - [`Content.Client/UserInterface/Systems/Bwoink/AHelpUIController.cs`](../../../Content.Client/UserInterface/Systems/Bwoink/AHelpUIController.cs)
   - systems are rebuilt on reconnect, so a window built on the old ones goes with them
   - staff get the ticket panel and players the ticket window unless wg.ahelp.tickets_panel is off

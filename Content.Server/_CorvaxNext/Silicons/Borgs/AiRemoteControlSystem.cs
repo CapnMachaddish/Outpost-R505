@@ -9,10 +9,12 @@
 using Content.Shared.Radio.Components;
 using Content.Server.Silicons.Laws;
 using Content.Server._WG.Cyborgs; // WOLFGATE(Cyborgs)
+using Content.Server._WG.AiStations; // WOLFGATE(AiStations)
 using Content.Shared._CorvaxNext.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared.Actions;
 using Content.Shared.Mind;
+using Content.Shared.Shuttles.Components; // WOLFGATE(Cyborgs)
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.StationAi;
@@ -35,6 +37,8 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
 
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private WGAiRemoteLinkSystem _aiLink = default!; // WOLFGATE(Cyborgs)
+    [Dependency] private WGAiShellDeathSystem _wgShellDeath = default!; // WOLFGATE(Cyborgs)
+    [Dependency] private WGAiStationSystem _wgAiStations = default!; // WOLFGATE(AiStations)
 
     public override void Initialize()
     {
@@ -110,6 +114,11 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (!TryComp<StationAiHeldComponent>(ai, out var stationAiHeldComp))
             return;
 
+        // WOLFGATE(Cyborgs) START: a core that is loose or without power works nothing
+        if (_stationAiSystem.WGLooksFromCore(ai))
+            return;
+        // WOLFGATE END
+
         if (!TryComp<AiRemoteControllerComponent>(entity, out var aiRemoteComp))
             return;
 
@@ -119,6 +128,12 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (!_aiLink.CanReach(ai, entity))
             return;
         // WOLFGATE END
+
+        if (_wgAiStations.RefusesCyborg(ai, entity)) // WOLFGATE(AiStations): another side's station keeps its cyborgs
+            return;
+
+        if (_wgShellDeath.RefusesDead(ai, entity)) // WOLFGATE(Cyborgs): moving in a dead cyborg makes a ghost of the AI
+            return;
 
         if (TryComp(entity, out IntrinsicRadioTransmitterComponent? transmitter))
         {
@@ -140,6 +155,8 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (aiRemoteComp.BackToAiActionEntity == null)
             _actions.AddAction(entity, ref aiRemoteComp.BackToAiActionEntity, aiRemoteComp.BackToAiAction);
         // WOLFGATE END
+
+        _userInterface.CloseUserUis<ShuttleConsoleUiKey>(ai); // WOLFGATE(Cyborgs): the AI lets go of the helm, or its core goes on flying the ship
 
         // WOLFGATE(Cyborgs) START: named first, so what hears the player arrive in the cyborg can tell that an AI drives it
         // _mind.ControlMob(ai, entity);

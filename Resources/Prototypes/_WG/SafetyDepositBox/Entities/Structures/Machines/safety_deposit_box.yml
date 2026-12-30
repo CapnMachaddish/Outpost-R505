@@ -18,6 +18,9 @@
       - IdCard # Fuckery, abusable
       - Store # Balance
       - EncryptionKey # Balance
+      - Headset # nobody hoards the round's radios
+      - RadioMicrophone # handheld radios and radio microphones, for the same reason
+      - RadioJammer # nor jammers
       - SubdermalImplant # Prevent recursion
       - SafetyDepositBox # Prevent recursion
       - ShipyardVoucher # Mfw 6 T4 vouchers in one box

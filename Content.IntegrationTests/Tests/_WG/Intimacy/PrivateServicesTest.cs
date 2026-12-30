@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Client._WG.AdultContent;
+using Content.Client._WG.Spawning;
 using Content.IntegrationTests.Tests._WG.Genitals;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Intimacy;
@@ -10,6 +12,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Robust.Client.UserInterface;
 using Content.Server.Power.Components;
+using Content.Shared._WG.AdultContent;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Intimacy;
@@ -17,6 +20,8 @@ using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Stacks;
@@ -40,13 +45,14 @@ public sealed class PrivateServicesTest
         var body = player.Body;
         var flags = new[]
         {
-            WolfgateCVars.IntimacyEnabled, WolfgateCVars.ClimaxEnabled, WolfgateCVars.IntimacyFluids,
-            WolfgateCVars.IntimacyEquipment, WolfgateCVars.AphrodisiacsEnabled,
-            WolfgateCVars.UrinationEnabled, WolfgateCVars.LustVendor,
+            WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyClimaxEnabled, WolfgateCVars.IntimacyFluids,
+            WolfgateCVars.IntimacyEquipment, WolfgateCVars.IntimacyAphrodisiacsEnabled,
+            WolfgateCVars.IntimacyUrinationEnabled, WolfgateCVars.IntimacyLustVendor,
         };
         var vendor = em.System<LustVendorSystem>();
         var bladder = em.System<BladderSystem>();
         EntityUid Spawn(string id) => em.SpawnAttachedTo(id, player.Map.GridCoords);
+        int Spots() => pair.Client.EntMan.AllEntities<MetaDataComponent>().Count(ent => ent.Comp.EntityPrototype?.ID == "WGPrivatePuddle");
         void Sip(bool forced)
         {
             var sip = new WGDrankEvent(body, new Solution("Water", 40), forced);
@@ -78,22 +84,33 @@ public sealed class PrivateServicesTest
                 var state = em.GetComponent<WGBladderComponent>(body);
                 Assert.That(state.Units, Is.EqualTo(60));
                 Assert.That(bladder.Release(body, body, true), Is.Zero);
-                var glass = Spawn("DrinkGlass");
-                var solutions = em.System<SharedSolutionContainerSystem>();
-                Assert.That(solutions.TryGetSolution(glass, "drink", out var vessel, out var drink), Is.True);
-                solutions.TryAddReagent(vessel!.Value, "Water", 2);
-                var available = drink!.AvailableVolume.Int();
-                Assert.That(bladder.Release(body, glass), Is.EqualTo(available));
-                Assert.That(bladder.Release(body, glass), Is.Zero);
-                Assert.That(state.Units, Is.EqualTo(60 - available));
-                Assert.That(bladder.Release(body, Spawn("ToiletEmpty")), Is.EqualTo(60 - available));
-                Assert.That(drink.GetTotalPrototypeQuantity("WGUrine").Int(), Is.EqualTo(available));
-                cfg.SetCVar(WolfgateCVars.UrinationEnabled, false);
+                Assert.That(bladder.Release(body, Spawn("DrinkGlass")), Is.Zero, "It can't be collected.");
+                Assert.That(bladder.Release(body, Spawn("ToiletEmpty")), Is.EqualTo(60));
+                Assert.That(bladder.Puddles, Is.Zero);
+                Sip(false);
+                Assert.That(bladder.Release(body, body), Is.EqualTo(40));
+                Assert.That(state.Units, Is.Zero);
+                Assert.That(bladder.Puddles, Is.EqualTo(1));
+                var liquids = em.EntityQueryEnumerator<SolutionComponent>();
+                while (liquids.MoveNext(out _, out var liquid))
+                {
+                    Assert.That(liquid.Solution.GetTotalPrototypeQuantity("WGUrine").Int(), Is.Zero, "It is only a picture.");
+                }
+            });
+            // The client draws it for as long as its player has the simulation on.
+            await GenitalConsentTestHelpers.WaitFor(pair, () => Spots() == 1, "puddle");
+            await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy", "WGIntimacyFluids", "WGIntimacyGear");
+            await GenitalConsentTestHelpers.WaitFor(pair, () => Spots() == 0, "puddle hidden");
+            await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy", "WGIntimacyFluids",
+                "WGIntimacyGear", "WGUrination");
+            await server.WaitAssertion(() =>
+            {
+                cfg.SetCVar(WolfgateCVars.IntimacyUrinationEnabled, false);
                 Assert.That(em.HasComponent<WGBladderComponent>(body), Is.False);
-                Assert.That(drink.Volume.Int(), Is.EqualTo(2));
+                Assert.That(bladder.Puddles, Is.Zero);
                 Sip(false);
                 Assert.That(em.HasComponent<WGBladderComponent>(body), Is.False);
-                cfg.SetCVar(WolfgateCVars.UrinationEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyUrinationEnabled, true);
                 Sip(false);
 
                 var machine = Spawn("VendingMachineBooze");
@@ -115,11 +132,11 @@ public sealed class PrivateServicesTest
                 var roller = hands.EnumerateHeld(body).Single(item => em.HasComponent<WGInteractionGearComponent>(item));
                 var gear = em.System<InteractionGearSystem>();
                 Assert.That(gear.GearMatches(body, body, InteractionGear.Roller), Is.True);
-                cfg.SetCVar(WolfgateCVars.LustVendor, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyLustVendor, false);
                 Assert.That(vendor.Buy(body, machine, "WGInteractionWand"), Is.False);
                 Assert.That(em.IsQueuedForDeletion(terminal), Is.True);
-                cfg.SetCVar(WolfgateCVars.LustVendor, true);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, false);
+                cfg.SetCVar(WolfgateCVars.IntimacyLustVendor, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false);
                 Assert.That(vendor.Access(body, machine), Is.False);
                 Assert.That(em.IsQueuedForDeletion(roller), Is.True);
                 Assert.That(em.HasComponent<WGBladderComponent>(body), Is.False);
@@ -132,7 +149,7 @@ public sealed class PrivateServicesTest
             {
                 foreach (var flag in flags)
                     cfg.SetCVar(flag, false);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
             });
         }
         await pair.CleanReturnAsync();
@@ -149,7 +166,7 @@ public sealed class PrivateServicesTest
         var body = player.Body;
         var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
         bool Open(string name) => ui.WindowRoot.Children.Any(c => c.Name == name);
-        var flags = new[] { WolfgateCVars.IntimacyEnabled, WolfgateCVars.LustVendor, WolfgateCVars.AphrodisiacsEnabled };
+        var flags = new[] { WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyLustVendor, WolfgateCVars.IntimacyAphrodisiacsEnabled };
         try
         {
             await server.WaitPost(() =>
@@ -180,7 +197,7 @@ public sealed class PrivateServicesTest
                 () => Open("LustVendorWindow"), "catalogue");
             await pair.RunTicksSync(server.Timing.TickRate * 25);
             await server.WaitAssertion(() => Assert.That(em.System<InteractionDrinkSystem>().Sensitivity(body), Is.GreaterThan(100)));
-            await server.WaitPost(() => cfg.SetCVar(WolfgateCVars.NsfwEnabled, false));
+            await server.WaitPost(() => cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false));
             await GenitalConsentTestHelpers.WaitFor(pair,
                 () => !Open("LustVendorWindow"), "master switch closed private UI");
             await server.WaitAssertion(() => Assert.That(em.System<InteractionDrinkSystem>().Sensitivity(body), Is.EqualTo(100)));
@@ -191,7 +208,68 @@ public sealed class PrivateServicesTest
             {
                 foreach (var flag in flags)
                     cfg.SetCVar(flag, false);
-                cfg.SetCVar(WolfgateCVars.NsfwEnabled, true);
+                cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, true);
+            });
+        }
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>An aphrodisiac is an ordinary drink or tablet to everyone who didn't turn Aphrodisiacs on.</summary>
+    [Test]
+    public async Task AphrodisiacsLookOrdinary()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var player = await GenitalConsentTestHelpers.AttachToNewBody(pair);
+        var flags = new[] { WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyAphrodisiacsEnabled };
+        EntityUid tablet = default;
+        EntityUid glass = default;
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                foreach (var flag in flags)
+                    server.CfgMan.SetCVar(flag, true);
+                tablet = server.EntMan.SpawnAttachedTo("WGRoseglowTablet", player.Map.GridCoords);
+                glass = server.EntMan.SpawnAttachedTo("WGRoseglowGlass", player.Map.GridCoords);
+            });
+            await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy");
+            await pair.RunTicksSync(20);
+
+            async Task Check(bool real)
+            {
+                await client.WaitAssertion(() =>
+                {
+                    var viewer = client.AttachedEntity!.Value;
+                    string Name(EntityUid uid) => Identity.Name(pair.ToClientUid(uid), client.EntMan, viewer);
+                    var drug = client.ProtoMan.Index<ReagentPrototype>("WGRoseglow");
+                    Assert.Multiple(() =>
+                    {
+                        Assert.That(drug.LocalizedName, Is.EqualTo(real ? "Roseglow" : "berry fizz"));
+                        Assert.That(drug.LocalizedDescription.Contains("horny"), Is.EqualTo(real));
+                        Assert.That(WGAdultLists.Listed(drug, client.EntMan), Is.EqualTo(real));
+                        Assert.That(Name(tablet), Is.EqualTo(real ? "Roseglow tablet" : "tablet"));
+                        Assert.That(Name(glass), Is.EqualTo(real ? "Roseglow glass" : "berry fizz glass"));
+                        Assert.That(client.EntMan.GetComponentOrNull<WGAdultContentComponent>(pair.ToClientUid(tablet))?.Look != null,
+                            Is.EqualTo(real), "The server only tells who may know.");
+                    });
+                });
+            }
+
+            await Check(false);
+            await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle, "WGIntimacy", "WGAphrodisiacs");
+            await pair.RunTicksSync(20);
+            await Check(true);
+            await server.WaitAssertion(() =>
+                Assert.That(server.ProtoMan.Index<ReagentPrototype>("WGLull").LocalizedName, Is.EqualTo("sweet extract")));
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                foreach (var flag in flags)
+                    server.CfgMan.SetCVar(flag, false);
             });
         }
         await pair.CleanReturnAsync();
@@ -226,6 +304,58 @@ public sealed class PrivateServicesTest
             Assert.That(high.Crashes.ContainsKey("WGBarAlcohol"), Is.True);
             Assert.That(sys.GetSpeed(high), Is.EqualTo(0.94f).Within(0.01));
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task VendorInEntitySpawner()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var client = pair.Client;
+        var server = pair.Server;
+        WolfgateSpawnWindow window = default!;
+        var flags = new[] { WolfgateCVars.IntimacyNsfwEnabled, WolfgateCVars.AnatomyEnabled,
+            WolfgateCVars.IntimacyEnabled, WolfgateCVars.IntimacyLustVendor };
+        var previous = flags.Select(flag => server.CfgMan.GetCVar(flag)).ToArray();
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                foreach (var flag in flags)
+                    server.CfgMan.SetCVar(flag, true);
+            });
+            await GenitalConsentTestHelpers.WaitFor(pair,
+                () => WolfgateCVars.AllowsLustVendor(client.CfgMan), "vendor switches");
+            await client.WaitAssertion(() =>
+            {
+                window = new WolfgateSpawnWindow();
+                window.Open();
+                window.Panel.SetSelected("WGSunbrightTablet");
+                Assert.That(window.Panel.SelectedId, Is.Null);
+                window.Panel.SetSelected("WGLustVendorFlatpack");
+                Assert.That(window.Panel.SelectedId, Is.EqualTo("WGLustVendorFlatpack"));
+                window.Panel.SetSelected("WGLustVendor");
+                Assert.That(window.Panel.SelectedId, Is.EqualTo("WGLustVendor"));
+            });
+            await server.WaitPost(() => server.CfgMan.SetCVar(WolfgateCVars.IntimacyLustVendor, false));
+            await GenitalConsentTestHelpers.WaitFor(pair,
+                () => !client.CfgMan.GetCVar(WolfgateCVars.IntimacyLustVendor), "vendor disabled");
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(window.Panel.SelectedId, Is.Null);
+                window.Panel.SetSelected("WGLustVendorFlatpack");
+                Assert.That(window.Panel.SelectedId, Is.Null);
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() => window?.Close());
+            await server.WaitPost(() =>
+            {
+                for (var i = 0; i < flags.Length; i++)
+                    server.CfgMan.SetCVar(flags[i], previous[i]);
+            });
+        }
         await pair.CleanReturnAsync();
     }
 }

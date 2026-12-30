@@ -47,6 +47,7 @@ public abstract partial class SharedDoorSystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): doors make no sound entity
 
 
     public static readonly ProtoId<TagPrototype> DoorBumpTag = "DoorBumpOpener";
@@ -329,9 +330,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.DenySound, uid, user, AudioParams.Default.WithVolume(-3));
+            _wgLightSound.PlayPredicted(door.DenySound, uid, user, AudioParams.Default.WithVolume(-3)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.DenySound, uid, AudioParams.Default.WithVolume(-3));
+            _wgLightSound.PlayPvs(door.DenySound, uid, AudioParams.Default.WithVolume(-3)); // WOLFGATE(Performance): was Audio.PlayPvs
     }
 
     public bool TryToggleDoor(EntityUid uid, DoorComponent? door = null, EntityUid? user = null, bool predicted = false)
@@ -409,9 +410,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.OpenSound, uid, user, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPredicted(door.OpenSound, uid, user, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.OpenSound, uid, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPvs(door.OpenSound, uid, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPvs
 
         if (lastState == DoorState.Emagging && TryComp<DoorBoltComponent>(uid, out var doorBoltComponent))
             SetBoltsDown((uid, doorBoltComponent), !doorBoltComponent.BoltsDown, user, true);
@@ -502,9 +503,9 @@ public abstract partial class SharedDoorSystem : EntitySystem
             return;
 
         if (predicted)
-            Audio.PlayPredicted(door.CloseSound, uid, user, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPredicted(door.CloseSound, uid, user, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPredicted
         else if (_net.IsServer)
-            Audio.PlayPvs(door.CloseSound, uid, AudioParams.Default.WithVolume(-5));
+            _wgLightSound.PlayPvs(door.CloseSound, uid, AudioParams.Default.WithVolume(-5)); // WOLFGATE(Performance): was Audio.PlayPvs
     }
 
     /// <summary>

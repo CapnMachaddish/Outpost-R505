@@ -42,6 +42,16 @@ public sealed class WGAiSystemsState : BoundUserInterfaceState
     public List<WGAiAlarmEntry> Alarms = new();
 
     public bool Muted;
+
+    /// <summary>The name of the ship, without its number, if the AI owns it and can rename it.</summary>
+    public string? ShipName;
+}
+
+/// <summary>Renames the ship the AI owns.</summary>
+[Serializable, NetSerializable]
+public sealed class WGAiRenameShipMessage(string name) : BoundUserInterfaceMessage
+{
+    public string Name = name;
 }
 
 /// <summary>Opens a console from the menu.</summary>

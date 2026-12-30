@@ -33,6 +33,23 @@ public sealed partial class ChatUIController
     /// </summary>
     public WGComposerDraft? WgComposerDraft { get; set; }
 
+    /// <summary>How many messages sent from the composer are kept.</summary>
+    public const int WgComposerSentMax = 20;
+
+    private readonly List<WGComposerSent> _wgComposerSent = new();
+
+    /// <summary>What was sent from the composer since the game started, newest first.</summary>
+    public IReadOnlyList<WGComposerSent> WgComposerSent => _wgComposerSent;
+
+    /// <summary>Keeps a message sent from the composer; one sent again moves to the front.</summary>
+    public void WgRememberComposed(WGComposerSent sent)
+    {
+        _wgComposerSent.Remove(sent);
+        _wgComposerSent.Insert(0, sent);
+        if (_wgComposerSent.Count > WgComposerSentMax)
+            _wgComposerSent.RemoveAt(WgComposerSentMax);
+    }
+
     /// <summary>The target the last subtle emote was set to, and the body it was set for.</summary>
     private (EntityUid Owner, WGSubtleChoice Choice)? _wgLastSubtle;
 

@@ -52,6 +52,9 @@ public sealed partial class MobEvaSystem : EntitySystem
     /// <summary>The least partial pressure, in kPa, of the gas a body breathes that air needs to be breathable.</summary>
     private const float MinBreathGas = 16f;
 
+    /// <summary>Ticks between two walks over the mobs for due air checks.</summary>
+    private const int WalkTicks = 2;
+
     /// <summary>An asleep mob checks its air this many times less often.</summary>
     private const int AsleepSlowdown = 4;
 
@@ -91,10 +94,15 @@ public sealed partial class MobEvaSystem : EntitySystem
         base.Update(frameTime);
         var now = _timing.CurTime;
         PruneBreaths(now);
-        var query = EntityQueryEnumerator<MobEvaComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var eva, out var xform))
+        // Every body that can wear a suit has the component and a check is due twice a second, so the walk that finds
+        // the due ones is made every other tick.
+        if (_timing.CurTick.Value % WalkTicks != 0)
+            return;
+
+        var query = EntityQueryEnumerator<MobEvaComponent>();
+        while (query.MoveNext(out var uid, out var eva))
         {
-            if (now < eva.NextCheck)
+            if (now < eva.NextCheck || !TryComp(uid, out TransformComponent? xform))
                 continue;
 
             var interval = HasComp<ActiveNPCComponent>(uid) ? _ai.Pace(uid, eva.Interval) : eva.Interval * AsleepSlowdown;

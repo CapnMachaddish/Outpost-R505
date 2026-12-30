@@ -46,7 +46,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private WGDormancySystem _dormancy = default!;
     [Dependency] private EntityRadiusHeaterSystem _heaters = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -89,9 +88,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
     private const float VacuumMoles = 0.5f;
 
     private readonly WGTickBuckets _due = new();
-    private readonly HashSet<Entity<EntityRadiusHeaterComponent>> _fires = new();
-    private readonly HashSet<EntityUid> _heaterMaps = new();
-    private TimeSpan _nextHeaterScan;
 
     // Cached cvars, kept current by Subs.CVar.
     private float _windChillPerSpeed;
@@ -117,12 +113,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         SubscribeLocalEvent<WGWarmthComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<WGWarmthComponent, PlayerAttachedEvent>(OnPlayerAttached);
         InitializeClothing();
-    }
-
-    /// <summary>A new heater may be on a map the last scan found empty.</summary>
-    private void OnHeaterStartup(Entity<EntityRadiusHeaterComponent> ent, ref ComponentStartup args)
-    {
-        _nextHeaterScan = TimeSpan.Zero;
     }
 
     /// <summary>A player taking over a body gets its warmth as it stands, since an unplayed body sends none.</summary>
@@ -256,8 +246,8 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         return true;
     }
 
-    /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
-    private bool Sealed(EntityUid body) =>
+    /// <summary>Whether a pressure suit with a pressure helmet keeps water off the body.</summary>
+    public bool Sealed(EntityUid body) =>
         _inventory.TryGetSlotEntity(body, "outerClothing", out var suit) && HasComp<PressureProtectionComponent>(suit) &&
         _inventory.TryGetSlotEntity(body, "head", out var helmet) && HasComp<PressureProtectionComponent>(helmet);
 
@@ -286,6 +276,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
             Dirty(body, comp);
     }
 
+    /// <summary>Soaks the body in the open while it rains or snows; otherwise dries it, faster under cover or by a fire.</summary>
     private bool UpdateWetness(EntityUid body, WGWarmthComponent comp, TransformComponent xform, bool open,
         float wetting, float seconds)
     {
@@ -307,48 +298,6 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         }
 
         return Quantize(before) != Quantize(comp.Wetness);
-    }
-
-    /// <summary>Whether a lit fire, or another active radiant heater, reaches the body.</summary>
-    public bool NearFire(TransformComponent xform)
-    {
-        if (xform.MapUid is not { } map || !MapHasHeater(map))
-            return false;
-
-        _fires.Clear();
-        _lookup.GetEntitiesInRange(xform.Coordinates, EntityRadiusHeaterSystem.MaxRadius, _fires);
-        foreach (var fire in _fires)
-        {
-            if (!_heaters.IsActive(fire.Owner, fire.Comp))
-                continue;
-
-            if (xform.Coordinates.TryDistance(EntityManager, Transform(fire.Owner).Coordinates, out var distance) &&
-                distance < fire.Comp.Radius)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Whether any radiant heater is on the map, from a scan at most a second old; a new heater forces a rescan.
-    /// Most maps have none, which spares their bodies the range lookup.
-    /// </summary>
-    private bool MapHasHeater(EntityUid map)
-    {
-        if (_timing.CurTime >= _nextHeaterScan)
-        {
-            _nextHeaterScan = _timing.CurTime + TickInterval;
-            _heaterMaps.Clear();
-            var heaters = EntityQueryEnumerator<EntityRadiusHeaterComponent, TransformComponent>();
-            while (heaters.MoveNext(out _, out _, out var heaterXform))
-            {
-                if (heaterXform.MapUid is { } heaterMap)
-                    _heaterMaps.Add(heaterMap);
-            }
-        }
-
-        return _heaterMaps.Contains(map);
     }
 
     /// <summary>The body feel, and the warning signs once the cold or heat passes the warning line.</summary>

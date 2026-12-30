@@ -17,6 +17,7 @@ internal sealed partial class IntimacyWindow
     private readonly BoxContainer _rhythm = Row(14);
     private readonly Dictionary<InteractionPace, Button> _paces = new();
     private readonly Dictionary<InteractionIntensity, Button> _intensities = new();
+    private readonly CheckBox _repeat = new() { Name = "Repeat", VerticalAlignment = VAlignment.Center };
     private readonly BoxContainer _postureRow = Row(8);
     private readonly Label _posture = new() { HorizontalExpand = true, ClipText = true, VerticalAlignment = VAlignment.Center };
     private readonly Label _holdStatus = new() { Name = "HoldStatus", Modulate = Mint, VerticalAlignment = VAlignment.Center };
@@ -31,6 +32,9 @@ internal sealed partial class IntimacyWindow
     private InteractionIntensity _intensity;
     private string _positionKey = string.Empty;
     private string _nextKey = string.Empty;
+
+    /// <summary>A key nothing has, so what it is of is made again.</summary>
+    private const string Stale = "-";
     private bool _tuning;
     private float _tuneIn;
 
@@ -46,6 +50,16 @@ internal sealed partial class IntimacyWindow
             InteractionPace.Slow, InteractionPace.Steady, InteractionPace.Quick);
         Segments(_intensities, "Intensity", "wg-intimacy-intensity", value => _intensity = value,
             InteractionIntensity.Gentle, InteractionIntensity.Normal, InteractionIntensity.Strong);
+        _repeat.Text = Loc.GetString("wg-intimacy-repeat");
+        _repeat.ToolTip = Loc.GetString("wg-intimacy-repeat-hint");
+        _repeat.OnToggled += args =>
+        {
+            _config.SetCVar(InteractionPreferences.Repeat, args.Pressed);
+            _config.SaveToFile();
+            if (_view is { Phase: IntimacyPhase.Active })
+                _send(new IntimacyRequest(Revision, IntimacyCommand.SetRepeat, once: !args.Pressed));
+        };
+        _rhythm.AddChild(_repeat);
         _scene.AddChild(_rhythm);
 
         _postureRow.AddChild(_posture);
@@ -59,6 +73,7 @@ internal sealed partial class IntimacyWindow
                 _send(_moves[args.Id]());
         };
         _release.OnPressed += _ => Release();
+        BuildExtras();
         _scene.AddChild(_focusRow);
         _scene.AddChild(_next);
     }
@@ -150,7 +165,7 @@ internal sealed partial class IntimacyWindow
         _phase.Text = view.Paused ? Loc.GetString("wg-intimacy-phase-paused")
             : view.Reactions && active ? Loc.GetString($"wg-intimacy-rhythm-{view.Motion.Stage}")
             : Loc.GetString($"wg-intimacy-phase-{view.Phase}");
-        _beat.Visible = active && !view.Paused && action is { Tunable: true };
+        _beat.Visible = active && !view.Single && !view.Paused && action is { Tunable: true };
         _wait.Visible = view.WaitSeconds > 0 && view.Phase != IntimacyPhase.Attached;
         _wait.Text = Loc.GetString("wg-intimacy-wait", ("seconds", view.WaitSeconds));
 
@@ -166,7 +181,21 @@ internal sealed partial class IntimacyWindow
         foreach (var button in _paces.Values.Concat(_intensities.Values))
             button.Disabled = view.Paused || active && action is not { Tunable: true };
         ShowRhythm();
+
+        // The running action's own, which the partner may have set, and this player's choice for the next one.
+        var sustained = active && action is { Sustained: true };
+        _repeat.Pressed = sustained ? !view.Once : _config.GetCVar(InteractionPreferences.Repeat);
+        _repeat.Disabled = view.Paused;
         UpdatePosition(view);
+        UpdateExtras(view);
+
+        // The pickers and suggestions stay as they were for one done once.
+        if (view.Single && _nextKey.Length > 0)
+        {
+            if (newChoices)
+                _nextKey = Stale;
+            return;
+        }
 
         var key = string.Join('|', new object?[] { view.Phase, view.Action, view.Paused, view.Continuity, view.Stance,
             view.RecoverySeconds > 0, Mood(view), Options(view, false), Options(view, true) });
@@ -273,6 +302,7 @@ internal sealed partial class IntimacyWindow
     private void Suggest(IntimacyView view)
     {
         _next.RemoveAllChildren();
+        _suggested.Clear();
         var choices = view.Choices ?? Array.Empty<string>();
         _next.Visible = !view.Paused && choices.Length > 0;
         if (!_next.Visible)
@@ -315,10 +345,11 @@ internal sealed partial class IntimacyWindow
             var chip = Key($"Next{action.ID}", GroupIcon(action.Group), Loc.GetString(action.Name), Rose);
             chip.ToolTip = Details(action);
             chip.OnPressed += _ => Start(action.ID);
+            _suggested[action.ID] = chip;
             _next.AddChild(chip);
         }
 
-        if (view.Phase != IntimacyPhase.Active)
+        if (view.Phase != IntimacyPhase.Active || view.Single)
             return;
         var more = Key("MoreActions", "layer-group", Loc.GetString(_changing ? "wg-intimacy-back" : "wg-intimacy-more"));
         more.OnPressed += _ =>

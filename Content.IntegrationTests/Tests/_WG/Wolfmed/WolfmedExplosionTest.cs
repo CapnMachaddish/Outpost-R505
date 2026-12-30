@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._WG.Wolfmed.Explosion;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._Shitmed.Medical.Surgery.Steps;
+using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Surgery;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -213,6 +215,65 @@ public sealed class WolfmedExplosionTest : WolfmedGameTest
             explosion.ForcedRoll = null;
         });
         await server.WaitPost(() => explosion.ForcedRoll = null);
+    }
+
+    /// <summary>#2794: one blast gives at most 2000 radiation, and its other damage in full.</summary>
+    [Test]
+    public async Task BlastRadiationIsLimitedTest()
+    {
+        Assert.That(WolfmedCVars.BlastRadiationMax.DefaultValue, Is.EqualTo(2000f));
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastRadiationMax, 2000f);
+        await Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var explosion = SEntMan.System<WolfmedExplosionSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            explosion.ForcedRoll = 1f;
+            Assert.That(Taken(30000), Is.EqualTo(2000f).Within(1f), "a fissile uranium blast is held to the limit.");
+            Assert.That(Taken(500), Is.EqualTo(500f).Within(1f), "a smaller dose is given in full.");
+
+            var blast = Spec("Radiation", 30000);
+            blast.DamageDict["Blunt"] = 40;
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            explosion.TryApplyExplosionDamage(body, blast);
+            Assert.That(Total(SEntMan, body), Is.GreaterThan(FixedPoint2.Zero), "the blunt damage still lands.");
+            Assert.That(blast.DamageDict["Radiation"].Float(), Is.EqualTo(30000f),
+                "the blast is shared with everyone else it hits.");
+        });
+        await Server.WaitPost(() => explosion.ForcedRoll = null);
+
+        float Taken(int amount)
+        {
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            explosion.TryApplyExplosionDamage(body, Spec("Radiation", amount));
+            return SEntMan.GetComponent<DamageableComponent>(body).Damage.DamageDict
+                .GetValueOrDefault("Radiation").Float();
+        }
+    }
+
+    /// <summary>Limbs are rolled on the whole blast, not on what the radiation limit leaves of it.</summary>
+    [Test]
+    public async Task LimitedRadiationStillTakesLimbsTest()
+    {
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastRadiationMax, 10f);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismember, true);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismemberMin, 30f);
+        await OverrideCVar(Side.Server, WolfmedCVars.BlastDismemberFull, 150f);
+        await Server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var explosion = SEntMan.System<WolfmedExplosionSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            var graph = SEntMan.System<SharedBodySystem>();
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var before = graph.GetBodyChildren(body).Count();
+            explosion.ForcedRoll = 0f;
+            explosion.TryApplyExplosionDamage(body, Spec("Radiation", 200));
+            Assert.That(graph.GetBodyChildren(body).Count(), Is.LessThan(before));
+        });
+        await Server.WaitPost(() => explosion.ForcedRoll = null);
     }
 
     /// <summary>

@@ -91,7 +91,7 @@ public sealed partial class PathfindingSystem
             if (now - last < idleFor)
                 continue;
 
-            WgEvictChunk(comp, origin);
+            WgEvictChunk(_wgEvictGrid, comp, origin);
             seen.Remove(origin);
         }
     }
@@ -181,11 +181,11 @@ public sealed partial class PathfindingSystem
         return false;
     }
 
-    /// <summary>Frees a grid's built chunk at an origin; see <see cref="WgEvictChunk(GridPathfindingComponent, Vector2i)"/>.</summary>
+    /// <summary>Frees a grid's built chunk at an origin; see <see cref="WgEvictChunk(EntityUid, GridPathfindingComponent, Vector2i)"/>.</summary>
     public void WgEvictChunk(EntityUid grid, Vector2i origin)
     {
         if (TryComp<GridPathfindingComponent>(grid, out var comp))
-            WgEvictChunk(comp, origin);
+            WgEvictChunk(grid, comp, origin);
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public sealed partial class PathfindingSystem
     /// chunks around, and marked invalid for any path still holding it. The chunk is left dirty, so it is built again
     /// when someone comes near or a path is asked for across it.
     /// </summary>
-    public void WgEvictChunk(GridPathfindingComponent comp, Vector2i origin)
+    public void WgEvictChunk(EntityUid grid, GridPathfindingComponent comp, Vector2i origin)
     {
         if (!comp.Chunks.Remove(origin, out var chunk))
             return;
@@ -215,5 +215,6 @@ public sealed partial class PathfindingSystem
         }
 
         comp.DirtyChunks.Add(origin);
+        _wgDirtyGrids.Add(grid);
     }
 }

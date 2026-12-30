@@ -7,6 +7,7 @@ using Content.Server.NPC.HTN;
 using Content.Server.NPC.Pathfinding;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Performance;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -87,6 +88,9 @@ public sealed partial class NumobSystem : EntitySystem
 
     /// <summary>Most rethinks replanned in one tick; the rest carry over to the next.</summary>
     private const int MaxRethinks = 8;
+
+    /// <summary>Ticks between two looks at what a mob's paths may cross.</summary>
+    private const int PathRuleTicks = 3;
 
     /// <summary>A rethink whose sense pass hasn't come by then replans anyway.</summary>
     private static readonly TimeSpan RethinkWait = TimeSpan.FromSeconds(0.5);
@@ -1047,11 +1051,16 @@ public sealed partial class NumobSystem : EntitySystem
                 continue;
             }
 
-            SyncHomeAccess(uid, ai, htn);
-            SyncSpaceWalk(uid, htn);
-            TraceWalk(uid);
-
+            // What its paths may cross changes as it boards a ship or straps on a pack. A mob that thinks every tick
+            // looks every third; one in low energy, which seldom thinks, each time.
             _sensesQuery.TryComp(uid, out var senses);
+            if (senses is { LowEnergy: true } || WGTickSpread.Due(uid, _timing.CurTick, PathRuleTicks))
+            {
+                SyncHomeAccess(uid, ai, htn);
+                SyncSpaceWalk(uid, htn);
+            }
+
+            TraceWalk(uid);
             if (senses != null)
             {
                 if (senses.StuckTime > 0f && now >= senses.NextStuckCheck)

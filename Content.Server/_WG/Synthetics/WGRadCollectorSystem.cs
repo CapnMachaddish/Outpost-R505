@@ -1,5 +1,6 @@
 using Content.Shared._Onyx.Body.Systems;
 using Content.Server._WG.Wolfmed.Life;
+using Content.Shared._WG.InnateOrgans;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Body.Organ;
@@ -93,11 +94,14 @@ public sealed partial class WGRadCollectorSystem : EntitySystem
     }
 
     /// <summary>
-    /// The rads that get through what the chassis wears. They skip the damage pass, where armour cuts a body's
+    /// The rads that get through what the chassis wears and any shielding inside it. They skip the damage pass, where armour cuts a body's
     /// radiation, so they are run through the worn armour here as that radiation would be.
     /// </summary>
     public float Shielded(EntityUid body, float rads)
     {
+        if (TryComp<WGRadShieldingComponent>(body, out var shielding))
+            rads *= shielding.Share;
+
         if (rads <= 0f || !TryComp<InventoryComponent>(body, out var inventory))
             return rads;
 

@@ -1,0 +1,20 @@
+# A fireball on the tile hit, for ship rounds whose blast is too small to make explosion visuals of its own.
+- type: entity
+  id: WGSmallShellImpactEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.48
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - shader: unshaded
+      map: ["enum.EffectLayers.Unshaded"]
+      sprite: Effects/explosion.rsi
+      state: explosionfast
+      scale: 0.5, 0.5
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu

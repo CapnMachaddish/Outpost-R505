@@ -57,16 +57,6 @@ public sealed partial class WGCompanySystem
         return text.ToString().TrimEnd();
     }
 
-    public bool SetFrozen(int id, bool frozen)
-    {
-        if (!_companies.TryGetValue(id, out var company))
-            return false;
-        company.Frozen = frozen;
-        PersistCompany(company);
-        Touch(company);
-        return true;
-    }
-
     /// <summary>An admin correction to the balance; it can't overdraw and works while frozen.</summary>
     public bool AdminAdjust(int id, long amount, string admin, string reason)
     {

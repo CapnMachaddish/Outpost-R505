@@ -1,0 +1,190 @@
+# The visor a player can make for a synthetic body of a species that is flesh by nature. It is a Synth's, on the head of the
+# species, and there is no marking it takes the place of. A new species needs its head in Tools/_WG/RaceProtogen/gen_visor.py and
+# an entry here.
+- type: wgBiotypeExtra
+  id: WGVisorOnSynthetic
+  abstract: true
+  biotype: Synthetic
+  doll: true
+  components:
+  - type: WGProtogenVisor
+    optional: true
+    above: [ Head, Snout, Eyes ]
+    # Smooth dark glass without a rim.
+    start: "1|Classic,100,100,0,0,0,0,100|1b1f2a,7fe0ff,8a93a3,0,1,6,0,1,1,0,0"
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticHuman
+  species: [ Human, Dwarf, Felinid, Oni ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadHuman
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticArachnid
+  species: [ Arachnid ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadArachnid
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticAvali
+  species: [ Avali ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadAvali
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticCanine
+  species: [ WGCanine ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadCanine
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticChitinid
+  species: [ Chitinid ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadChitinid
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticDiona
+  species: [ Diona ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadDiona
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticFelionoid
+  species: [ Felionoid ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadFelionoid
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticFeroxi
+  species: [ Feroxi ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadFeroxi
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticGoblin
+  species: [ Goblin ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadGoblin
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticHarpy
+  species: [ Harpy ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadHarpy
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticMoth
+  species: [ Moth ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadMoth
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticMoyo
+  species: [ WGMoyo ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadMoyo
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticReptilian
+  species: [ Reptilian ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadReptilian
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticResomi
+  species: [ Resomi ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadResomi
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticRodentia
+  species: [ Rodentia ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadRodentia
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticShadekin
+  species: [ Shadekin ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadShadekin
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticSkrell
+  species: [ Skrell ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadSkrell
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticSlime
+  species: [ SlimePerson ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadSlime
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticTajaran
+  species: [ Tajaran ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadTajaran
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticThaven
+  species: [ Thaven ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadThaven
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticVox
+  species: [ Vox ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadVox
+
+- type: wgBiotypeExtra
+  parent: WGVisorOnSynthetic
+  id: WGVisorOnSyntheticVulpkanin
+  species: [ Vulpkanin ]
+  components:
+  - type: WGProtogenVisor
+    head: WGVisorHeadVulpkanin

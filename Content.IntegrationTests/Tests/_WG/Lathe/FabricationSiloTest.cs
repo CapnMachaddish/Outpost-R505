@@ -247,6 +247,7 @@ public sealed class FabricationSiloTest
 
             // A spawned machine, as from a flatpack, gets the default parts for its board.
             var uid = entities.SpawnAttachedTo(machine, map.GridCoords);
+            server.System<Content.Server._WG.LazyParts.WGLazyPartsSystem>().Make(uid);
             var parts = server.System<ContainerSystem>().GetContainer(uid, MachineFrameComponent.PartContainerName);
             foreach (var (_, info) in expected.TagRequirements)
             {

@@ -8,6 +8,7 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.ContentPack;
@@ -50,6 +51,7 @@ public sealed partial class CharacterStudioWindow
     private Label _attached = default!;
     private CheckBox _holds = default!;
     private CheckBox _moves = default!;
+    private CheckBox _wing = default!;
     private OptionButton _tint = default!;
     private Control _tintColourRow = default!;
     private WolfgateColorPicker _tintColour = default!;
@@ -159,7 +161,8 @@ public sealed partial class CharacterStudioWindow
         _anchorPanel = BuildAnchorPanel();
         _clothingPanel = BuildClothingPanel();
         _arrangePanel = BuildArrangePanel();
-        var panels = Column(BuildPosePanel(), _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, _markingPanel);
+        _organPanel = BuildOrganPanel();
+        var panels = Column(BuildPosePanel(), _organPanel, _arrangePanel, _clothingPanel, _anchorPanel, _speciesPanel, _bodyPanel, _partPanel, _markingPanel);
         panels.HorizontalExpand = true;
         panels.Margin = new Thickness(0, 0, 8, 0);
         var inspector = Card(new ScrollContainer
@@ -241,6 +244,8 @@ public sealed partial class CharacterStudioWindow
             on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Holds, on)));
         _moves = Check("wg-character-studio-moves", "wg-character-studio-moves-tooltip", false,
             on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Moves, on)));
+        _wing = Check("wg-character-studio-wing", "wg-character-studio-wing-tooltip", false,
+            on => EditBody(body => StudioBody.SetAbility(body, _pick.Id, BodyRigAbility.Wing, on)));
         _tint = Options<BodyRigTint>("wg-character-studio-tint", tint => EditPart(part => part.Tint = tint));
         _tint.ToolTip = Loc.GetString("wg-character-studio-tint-tooltip");
         _tintColour = new WolfgateColorPicker(false);
@@ -293,7 +298,7 @@ public sealed partial class CharacterStudioWindow
         _detachGarment.OnItemSelected += args =>
         {
             _detachGarment.SelectId(0);
-            if (args.Id == 0 || PickedPart == null || _doc.Markings.Count >= MaxWorn)
+            if (args.Id == 0 || PickedPart == null || !HasRoom((CustomMarkingPlacement) args.Id))
                 return;
 
             EndStroke();
@@ -312,6 +317,7 @@ public sealed partial class CharacterStudioWindow
             Field("wg-character-studio-attached", _attached),
             _holds,
             _moves,
+            _wing,
             Field("wg-character-studio-tint", _tint),
             _tintColourRow,
             Row(FieldLabel("wg-character-studio-mount"), _mount, _placeMount),
@@ -502,18 +508,27 @@ public sealed partial class CharacterStudioWindow
     private void FillInspector()
     {
         var body = _doc.Body;
-        var placing = _mode is StudioMode.Clothing or StudioMode.Anchors;
+        var placing = _mode is StudioMode.Clothing or StudioMode.Anchors or StudioMode.Organs;
+        _organPanel.Visible = _mode == StudioMode.Organs;
         _clothingPanel.Visible = _mode == StudioMode.Clothing;
         _arrangePanel.Visible = _mode == StudioMode.Arrange;
         _withAttached.Visible = PickedPart != null;
-        _coloursCard.Visible = _mode != StudioMode.Clothing;
+        _coloursCard.Visible = _mode is not (StudioMode.Clothing or StudioMode.Organs);
         _anchorPanel.Visible = _mode == StudioMode.Anchors;
-        _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null;
+        _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null && !placing;
         _bodyPanel.Visible = _pick.Kind == StudioPickKind.Body && body != null && !placing;
         _partPanel.Visible = PickedPart != null && !placing;
         _detachGarment.Visible = _partPanel.Visible && PoseFrame == null && _cfg.GetCVar(CustomMarkingCVars.Enabled)
                                  && _doc.CanDetachGarment(_pick.Id);
-        _detachGarment.Disabled = _doc.Markings.Count >= MaxWorn;
+        var room = false;
+        for (var i = 1; i < _detachGarment.ItemCount; i++)
+        {
+            var fits = HasRoom((CustomMarkingPlacement) _detachGarment.GetItemId(i));
+            _detachGarment.SetItemDisabled(i, !fits);
+            room |= fits;
+        }
+
+        _detachGarment.Disabled = !room;
         _markingPanel.Visible = PickedMarking != null && !placing;
 
         FillAnchors();
@@ -552,6 +567,7 @@ public sealed partial class CharacterStudioWindow
         _tintColour.Color = BodyRigRules.FromColour(part.Colour);
         FillAbility(body, part, _holds, BodyRigAbility.Holds, _bodies.Limits.MaxHolders);
         FillAbility(body, part, _moves, BodyRigAbility.Moves, _bodies.Limits.MaxMovers);
+        _wing.Pressed = BodyRigRules.Can(part, BodyRigAbility.Wing);
         FillMount(body, part);
         FillVisor(part); // WOLFGATE(RaceProtogen)
         for (var f = 0; f < BodyRigRules.Facings; f++)
@@ -801,6 +817,7 @@ public sealed partial class CharacterStudioWindow
     {
         _pickedAnchor = anchor;
         FillAnchors();
+        FollowGarment();
     }
 
     /// <summary>Runs an edit of the picked anchor, as the body stands or in the frame picked.</summary>
@@ -945,7 +962,9 @@ public sealed partial class CharacterStudioWindow
         _placement.SelectId((int) marking.Placement);
         var key = CustomMarkingPlacementNames.Name(marking.Placement);
         var hint = Loc.GetString(key + "-hint");
-        if (_markings.BodyReach)
+        if (UnderwearSlots.Of(marking.Placement) != UnderwearSlot.None)
+            hint += "\n" + Loc.GetString("wg-custom-marking-editor-trim");
+        else if (_markings.BodyReach)
             hint += "\n" + Loc.GetString("wg-custom-marking-editor-reach", ("margin", CustomMarkingSections.Margin));
 
         // Underwear is a garment, on every side alike.

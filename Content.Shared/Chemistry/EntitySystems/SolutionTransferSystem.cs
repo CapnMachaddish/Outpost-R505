@@ -106,6 +106,8 @@ public sealed partial class SolutionTransferSystem : EntitySystem
 
         var (uid, comp) = ent;
 
+        _wgUnseen = _solution.WGDrainWaits(target); // WOLFGATE(LazySolutions): the client can't predict a pour from a solution that is still data
+
         //Special case for reagent tanks, because normally clicking another container will give solution, not take it.
         if (comp.CanReceive
             && !HasComp<RefillableSolutionComponent>(target) // target must not be refillable (e.g. Reagent Tanks)
@@ -128,10 +130,13 @@ public sealed partial class SolutionTransferSystem : EntitySystem
                     ? "comp-solution-transfer-fill-fully"
                     : "comp-solution-transfer-fill-normal";
 
-                _popup.PopupClient(Loc.GetString(msg, ("owner", args.Target), ("amount", transferred), ("target", uid)), uid, args.User);
+                WGPopup(Loc.GetString(msg, ("owner", args.Target), ("amount", transferred), ("target", uid)), uid, args.User); // WOLFGATE(LazySolutions): was PopupClient
+                _wgUnseen = false; // WOLFGATE(LazySolutions)
                 return;
             }
         }
+
+        _wgUnseen = false; // WOLFGATE(LazySolutions): everything below is predicted
 
         // if target is refillable, and owner is drainable
         if (comp.CanSend
@@ -171,14 +176,21 @@ public sealed partial class SolutionTransferSystem : EntitySystem
         RaiseLocalEvent(sourceEntity, ref transferAttempt);
         if (transferAttempt.CancelReason is {} reason)
         {
-            _popup.PopupClient(reason, sourceEntity, user);
+            WGPopup(reason, sourceEntity, user); // WOLFGATE(LazySolutions): was PopupClient
             return FixedPoint2.Zero;
         }
 
         var sourceSolution = source.Comp.Solution;
-        if (sourceSolution.Volume == 0)
+        // WOLFGATE(Cooking) START: a source can keep some of its reagents back from the pour
+        var kept = transferAttempt.Kept ?? Array.Empty<string>();
+        var pourable = sourceSolution.Volume;
+        foreach (var reagent in kept)
+            pourable -= sourceSolution.GetTotalPrototypeQuantity(reagent);
+
+        if (pourable <= 0)
+        // WOLFGATE END
         {
-            _popup.PopupClient(Loc.GetString("comp-solution-transfer-is-empty", ("target", sourceEntity)), sourceEntity, user);
+            WGPopup(Loc.GetString("comp-solution-transfer-is-empty", ("target", sourceEntity)), sourceEntity, user); // WOLFGATE(LazySolutions): was PopupClient
             return FixedPoint2.Zero;
         }
 
@@ -186,20 +198,24 @@ public sealed partial class SolutionTransferSystem : EntitySystem
         RaiseLocalEvent(targetEntity, ref transferAttempt);
         if (transferAttempt.CancelReason is {} targetReason)
         {
-            _popup.PopupClient(targetReason, targetEntity, user);
+            WGPopup(targetReason, targetEntity, user); // WOLFGATE(LazySolutions): was PopupClient
             return FixedPoint2.Zero;
         }
 
         var targetSolution = target.Comp.Solution;
         if (targetSolution.AvailableVolume == 0)
         {
-            _popup.PopupClient(Loc.GetString("comp-solution-transfer-is-full", ("target", targetEntity)), targetEntity, user);
+            WGPopup(Loc.GetString("comp-solution-transfer-is-full", ("target", targetEntity)), targetEntity, user); // WOLFGATE(LazySolutions): was PopupClient
             return FixedPoint2.Zero;
         }
 
-        var actualAmount = FixedPoint2.Min(amount, FixedPoint2.Min(sourceSolution.Volume, targetSolution.AvailableVolume));
+        // WOLFGATE(Cooking) START: what the source keeps stays in it
+        var actualAmount = FixedPoint2.Min(amount, FixedPoint2.Min(pourable, targetSolution.AvailableVolume));
 
-        var solution = _solution.SplitSolution(source, actualAmount);
+        var solution = kept.Length == 0
+            ? _solution.SplitSolution(source, actualAmount)
+            : _solution.SplitSolutionWithout(source, actualAmount, kept);
+        // WOLFGATE END
         _solution.AddSolution(target, solution);
 
         var ev = new SolutionTransferredEvent(sourceEntity, targetEntity, user, actualAmount);
@@ -220,6 +236,9 @@ public sealed partial class SolutionTransferSystem : EntitySystem
 [ByRefEvent]
 public record struct SolutionTransferAttemptEvent(EntityUid From, EntityUid To, string? CancelReason = null)
 {
+    /// <summary>Reagents the source keeps back while the rest is poured; only the source may set it.</summary>
+    public string[]? Kept; // WOLFGATE(Cooking): a kettle keeps its steeping powder
+
     /// <summary>
     /// Cancels the transfer.
     /// </summary>

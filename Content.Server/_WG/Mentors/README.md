@@ -71,7 +71,7 @@ round-start sweep, once they have `wg.mentor.promote_tickets` resolved, `wg.ment
 helpful and `wg.mentor.promote_days`, all counted from when they last became a Trainee, so a Staff demotion starts the
 count again.
 
-Bans (D5): role bans stored as `Mentor:Mentor` (a mentor ban: suspended at once, can't apply) and `Mentor:Help` (a
+Bans: role bans stored as `Mentor:Mentor` (a mentor ban: suspended at once, can't apply) and `Mentor:Help` (a
 Mentor Help mute: no new tickets and no posts in an open one; the ahelp still works; a timed one ends on time, not at
 round restart), without the `Job:` prefix. Placed from the Ban Panel's Mentor group or
 `mentorban <player> <mentor|help> <minutes or 0> <reason>` (Ban), which refuses a second ban of the same kind.

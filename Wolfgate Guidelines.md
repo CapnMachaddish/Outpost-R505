@@ -163,6 +163,7 @@ new technology fitted on top. Read it before you draw a sprite, map a ship or de
 - Only one system can subscribe to a given component + event. A duplicate compiles fine and then crashes the server on startup, so grep first.
 - In a `DefaultWindow`, don't name controls `CloseButton`, `ContentsContainer`, `TitleLabel` or `WindowHeader`.
 - Ship grids go in `Resources/SharedMaps`, since the client doesn't get `Resources/Maps`.
+- Saving something between rounds? Staff have to be able to roll it back. Read [Persistence](Docs/_WG/Persistence/README.md) first. `RollbackCoverageTest` fails on a new table or profile column until it's listed.
 - Keep each file's existing line endings.
 
 ## 7. Test before you PR

@@ -222,28 +222,75 @@ public sealed partial class WGContractSystem
         _cartridgeLoader.UpdateCartridgeUiState(loader, new WGContractCartridgeUiState(sequence), loader: cartridge);
     }
 
-    /// <summary>Sends every open board and Contracts app its viewer's state.</summary>
+    /// <summary>Milliseconds a tick may spend on <see cref="StepPushes"/>. At least one viewer is always sent theirs.</summary>
+    private const double PushMs = 1;
+
+    /// <summary>Who is still to be sent their state: a board and its reader, or a Contracts app.</summary>
+    private readonly Queue<(EntityUid Ui, EntityUid? Reader)> _pushes = new();
+    private readonly HashSet<(EntityUid Ui, EntityUid? Reader)> _pushing = new();
+    private readonly System.Diagnostics.Stopwatch _pushWatch = new();
+
+    /// <summary>Lines up every open board and Contracts app to be sent its viewer's state. One still waiting keeps its place.</summary>
     private void PushAll()
     {
-        Dictionary<string, EntityUid>? homes = null;
         var boards = EntityQueryEnumerator<WGContractBoardComponent>();
         while (boards.MoveNext(out var board, out _))
         {
-            foreach (var actor in _ui.GetActors(board, WGContractBoardUiKey.Key).ToList())
+            foreach (var actor in _ui.GetActors(board, WGContractBoardUiKey.Key))
             {
-                SendBoard(board, actor, homes ??= ContractorHomes());
+                LineUp(board, actor);
             }
         }
 
-        var cartridges = EntityQueryEnumerator<WGContractCartridgeComponent, CartridgeComponent>();
-        while (cartridges.MoveNext(out var uid, out _, out var cartridge))
+        var cartridges = EntityQueryEnumerator<WGContractCartridgeComponent>();
+        while (cartridges.MoveNext(out var uid, out _))
         {
-            if (cartridge.LoaderUid is not { } loader || !TryComp<CartridgeLoaderComponent>(loader, out var loaderComp)
-                || loaderComp.ActiveProgram != uid || !_ui.IsUiOpen(loader, loaderComp.UiKey))
-                continue;
-
-            SendApp(loader, LoaderViewer(loader), homes ??= ContractorHomes());
+            if (OpenOn(uid) != null)
+                LineUp(uid, null);
         }
+
+        return;
+
+        void LineUp(EntityUid ui, EntityUid? reader)
+        {
+            if (_pushing.Add((ui, reader)))
+                _pushes.Enqueue((ui, reader));
+        }
+    }
+
+    /// <summary>Sends the state to those lined up, a few a tick: each one's is built for them alone.</summary>
+    private void StepPushes()
+    {
+        if (_pushes.Count == 0)
+            return;
+
+        _pushWatch.Restart();
+        var homes = ContractorHomes();
+        while (_pushes.TryDequeue(out var next))
+        {
+            _pushing.Remove(next);
+            if (next.Reader is { } reader)
+            {
+                if (_ui.IsUiOpen(next.Ui, WGContractBoardUiKey.Key, reader))
+                    SendBoard(next.Ui, reader, homes);
+            }
+            else if (OpenOn(next.Ui) is { } loader)
+            {
+                SendApp(loader, LoaderViewer(loader), homes);
+            }
+
+            if (_pushWatch.Elapsed.TotalMilliseconds >= PushMs)
+                return;
+        }
+    }
+
+    /// <summary>The PDA a Contracts app is open on, if it is.</summary>
+    private EntityUid? OpenOn(EntityUid app)
+    {
+        return CompOrNull<CartridgeComponent>(app)?.LoaderUid is { } loader && TryComp<CartridgeLoaderComponent>(loader, out var comp)
+               && comp.ActiveProgram == app && _ui.IsUiOpen(loader, comp.UiKey)
+            ? loader
+            : null;
     }
 
     /// <summary>

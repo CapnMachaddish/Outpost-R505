@@ -20,6 +20,15 @@ public sealed class WGNpcSearchCVars
     /// </summary>
     public static readonly CVarDef<float> EmptySearchSeconds =
         CVarDef.Create("wg.npc.empty_search_seconds", 0.9f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// How many times longer that wait is for an NPC with no player within <see cref="FarRange"/>. 1 treats them all alike.
+    /// </summary>
+    public static readonly CVarDef<float> EmptySearchFarScale =
+        CVarDef.Create("wg.npc.empty_search_far_scale", 4f, CVar.SERVERONLY);
+
+    /// <summary>How far from every player an NPC is out of anyone's sight, in metres.</summary>
+    public const float FarRange = 18f;
 }
 
 /// <summary>Gives the shared faction system its server-only cvar.</summary>

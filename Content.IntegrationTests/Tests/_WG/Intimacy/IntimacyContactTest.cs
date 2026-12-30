@@ -1,9 +1,15 @@
+using Content.Server._WG.InnateOrgans;
+using Content.Shared._WG.Augments;
+using Content.Shared._WG.InnateOrgans;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client._WG.Intimacy;
 using Content.IntegrationTests.Tests._WG.CombatConsole;
 using Content.IntegrationTests.Tests._WG.Genitals;
 using Content.Server._WG.Intimacy;
+using Content.Server._WG.Scents;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
@@ -49,7 +55,7 @@ public sealed class IntimacyContactTest : IntimacySceneTest
             if (dribbles.Length == 0)
                 return;
             Assert.That(dribbles[0].Route, Is.EqualTo(route == ConceptionRoute.None ? ConceptionRoute.Vaginal : route));
-            Assert.That(dribbles[0].Sound, Is.EqualTo(route == ConceptionRoute.Oral
+            Assert.That(dribbles[0].Sound, Is.EqualTo(route is ConceptionRoute.Oral or ConceptionRoute.Maw
                 ? InteractionSound.OralFinish : InteractionSound.InternalFinish));
         });
         await Pair.Server.WaitAssertion(() =>
@@ -60,6 +66,21 @@ public sealed class IntimacyContactTest : IntimacySceneTest
             Assert.That(Em.HasComponent<PrivateFluidComponent>(Source), Is.False);
         });
     }
+
+    /// <summary>A tail maw can be finished and knotted in, but keeps nothing and never conceives.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public Task MawSwallows(bool fertile) => Run(new SceneSetup { Reproduction = fertile }, async () =>
+    {
+        await Pair.Server.WaitPost(() =>
+        {
+            Em.GetComponent<HumanoidAppearanceComponent>(Target).MarkingSet.Markings[MarkingCategories.Tail] = new() { new Marking("CatTail", 1) };
+            Em.System<InnateOrganSystem>().SetPicks(Target, new[] { new WGOrganPick("WGTailMaw", WGAugmentSlot.Chest) });
+            Sessions.Pleasure(Source)!.Adjust(10000);
+        });
+        await PartnerSends(IntimacyCommand.Start, "WGMawFuck");
+        await Finish(route: ConceptionRoute.Maw, attaches: !fertile, deposits: false);
+    });
 
     private InteractionOverlay Effects() =>
         Pair.Client.ResolveDependency<IOverlayManager>().GetOverlay<InteractionOverlay>();
@@ -214,6 +235,91 @@ public sealed class IntimacyContactTest : IntimacySceneTest
         await CheckNothingLeft();
     });
 
+    /// <summary>Sex leaves a scent on whoever opted in to it, and none after a discreet session.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public Task LingeringScent(bool discreet) => Run(new SceneSetup
+    {
+        PartnerConsent = new[] { "WGIntimacy", "WGIntimacyFluids", "WGIntimacyGear", "WGIntimateScents" },
+    }, async () =>
+    {
+        if (discreet)
+            await PartnerSends(IntimacyCommand.Discreet);
+        await Start();
+        await Finish(drips: !discreet);
+        await Pair.Server.WaitAssertion(() =>
+        {
+            var scents = Em.System<WGBodyScentSystem>();
+            Assert.That(scents.Level(Source, "WGScentSex"), discreet ? Is.Zero : Is.GreaterThan(0.4f));
+            Assert.That(scents.Level(Target, "WGScentSex"), Is.Zero, "This player didn't opt in.");
+        });
+    });
+
+    /// <summary>Without Repeat an action ends after a beat and its pleasure stays a while, but never cuts off a climax.</summary>
+    [Test]
+    public Task SingleActions() => Run(new SceneSetup(), async () =>
+    {
+        IntimacyRequest Once() => new(Panel.Revision, IntimacyCommand.Start, Contact, once: true);
+        bool Active() => IntimacyTest.Descendants(Ui.WindowRoot.Children.Single(c => c.Name == "PrivateInteraction"))
+            .Any(c => c.Name == "DecisionStop");
+
+        await PartnerSends(Once());
+        await Pair.Client.WaitAssertion(() =>
+        {
+            Assert.That(Active(), Is.True);
+            Assert.That(Find<LineEdit>("ActionSearch").VisibleInTree, Is.True, "The list of actions stays open.");
+            Assert.That(Find<ProgressBar>("TimeLeft").Visible, Is.False, "There is no long countdown.");
+        });
+        await Pair.RunTicksSync(Second * 2);
+        await Pair.Client.WaitAssertion(() =>
+        {
+            var cues = Effects().Cues.Select(c => c.Cue).ToArray();
+            Assert.That(cues.Where(c => c.Effect == InteractionEffect.Start), Is.Not.Empty);
+            Assert.That(cues.Where(c => c.Effect == InteractionEffect.Stop), Is.Not.Empty);
+            Assert.That(cues.Where(c => c.Effect != InteractionEffect.Start).All(c => c.Quiet), Is.True, "Only its start is heard.");
+        });
+        byte built = 0;
+        await Pair.Client.WaitAssertion(() => Assert.That(Active(), Is.False, "It ended by itself."));
+        await Pair.Server.WaitAssertion(() =>
+        {
+            built = Sessions.Pleasure(Source)!.Value;
+            Assert.That(built, Is.GreaterThan(0));
+        });
+        await Pair.RunTicksSync(Second * 4);
+        await Pair.Server.WaitAssertion(() => Assert.That(Sessions.Pleasure(Source)!.Value, Is.EqualTo(built), "It fades later."));
+        await Pair.RunTicksSync(Second * 8);
+        await Pair.Server.WaitAssertion(() => Assert.That(Sessions.Pleasure(Source)!.Value, Is.LessThan(built)));
+
+        // Repeated by default, until the player clears the box in the panel.
+        await PartnerSends(IntimacyCommand.Start, Contact);
+        await Pair.RunTicksSync(Second * 4);
+        try
+        {
+            await Pair.Client.WaitAssertion(() =>
+            {
+                Assert.That(Active(), Is.True, "It goes on.");
+                Assert.That(Find<CheckBox>("Repeat").Pressed, Is.True);
+                WGButtonTestInput.Click(Find<CheckBox>("Repeat"));
+            });
+            await Pair.RunTicksSync(Second * 3);
+            await Pair.Client.WaitAssertion(() =>
+            {
+                Assert.That(Active(), Is.False, "Either player can end the repeating.");
+                Assert.That(Pair.Client.CfgMan.GetCVar(InteractionPreferences.Repeat), Is.False);
+            });
+        }
+        finally
+        {
+            await Pair.Client.WaitPost(() => Pair.Client.CfgMan.SetCVar(InteractionPreferences.Repeat, true));
+        }
+
+        await Pair.Server.WaitPost(() => Sessions.Pleasure(Source)!.Adjust(10000));
+        await PartnerSends(Once());
+        await Pair.RunTicksSync(Second * 4);
+        await Pair.Client.WaitAssertion(() => Assert.That(Active(), Is.True, "The climax countdown is still running."));
+        await PartnerSends(IntimacyCommand.Settle);
+    });
+
     [Test]
     public Task LiveRhythmChange() => Run(new SceneSetup(), async () =>
     {
@@ -247,6 +353,40 @@ public sealed class IntimacyContactTest : IntimacySceneTest
         await PartnerSends(IntimacyCommand.AttachedRest);
         await PlayerSends(IntimacyCommand.Stop);
         await CheckDeposit();
+    });
+
+    /// <summary>Someone who only pleases another gets aroused by it, and no more than that.</summary>
+    [Test]
+    public Task OnlyTheirOwnPleasureCounts() => Run(new SceneSetup { ClimaxSeconds = 1 }, async () =>
+    {
+        await Pair.Server.WaitAssertion(() =>
+        {
+            int Limit(string id, bool lead) => Pair.Server.ProtoMan.Index<IntimacyActionPrototype>(id).PleasureLimit(lead);
+            Assert.Multiple(() =>
+            {
+                foreach (var id in new[] { "WGTailBrush", "WGTailStroke", "WGTailGroom", "WGNeckKiss", "WGFootRub" })
+                    Assert.That((Limit(id, true), Limit(id, false)), Is.EqualTo((0, 0)), id);
+                foreach (var id in new[] { "WGManualShaft", "WGOralVulva", "WGFootShaft", "WGVaginalFinger", "WGGraspGroin" })
+                    Assert.That((Limit(id, true), Limit(id, false)), Is.EqualTo((0, 100)), id);
+                foreach (var id in new[] { "WGNippleTouch", "WGPaddlePat", "WGFangsThigh" })
+                    Assert.That(Limit(id, false), Is.EqualTo(IntimacyActionPrototype.TeasePleasure), id);
+                foreach (var id in new[] { "WGVaginalContact", "WGGrind", "WGOvipositorVaginal", "WGMawSuck" })
+                    Assert.That((Limit(id, true), Limit(id, false)), Is.EqualTo((100, 100)), id);
+                Assert.That((Limit("WGOralPenetration", true), Limit("WGOralPenetration", false)), Is.EqualTo((100, 0)));
+            });
+            Assert.That(Arousal.SetArousal((Target, Em.GetComponent<GenitalsComponent>(Target)), 0), Is.True);
+        });
+        await PlayerSends(IntimacyCommand.Start, "WGManualShaft");
+        await WaitFor(() => Sessions.Pleasure(Source)!.Value > 0, "pleasure from a hand");
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(ArousalOf(Target), Is.GreaterThan(0));
+            Assert.That(Sessions.Pleasure(Target)!.Value, Is.Zero);
+            Sessions.Pleasure(Target)!.Adjust(10000);
+        });
+        await Pair.RunTicksSync(Second * 3);
+        await Pair.Server.WaitAssertion(() =>
+            Assert.That(Sessions.Pleasure(Target)!.Value, Is.EqualTo(100), "Nothing touches them, so they don't come."));
     });
 
     [Test]
@@ -478,7 +618,7 @@ public sealed class IntimacyContactTest : IntimacySceneTest
     {
         await Start();
         await Finish();
-        await Pair.Server.WaitPost(() => Cfg.SetCVar(WolfgateCVars.NsfwEnabled, false));
+        await Pair.Server.WaitPost(() => Cfg.SetCVar(WolfgateCVars.IntimacyNsfwEnabled, false));
         await CheckNothingLeft();
     });
 

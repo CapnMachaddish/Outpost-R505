@@ -234,7 +234,8 @@ namespace Content.Client.Examine
 
             vBox.AddChild(hBox);
 
-            if (EntityManager.HasComponent<SpriteComponent>(target))
+            if (EntityManager.HasComponent<SpriteComponent>(target)
+                && !HasComp<Content.Shared._WG.InnateOrgans.WGSonarSightComponent>(player)) // WOLFGATE(InnateOrgans): sonar has no picture to show
             {
                 var spriteView = new BodyRigSpriteView // WOLFGATE(BodyRig): places a custom body's hair and items for the facing it shows
                 {

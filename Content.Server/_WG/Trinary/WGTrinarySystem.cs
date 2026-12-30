@@ -63,7 +63,10 @@ public sealed partial class WGTrinarySystem : EntitySystem
         // Where the body holds keys of its own, they decide the channels each time one goes in or out. Asking for that now
         // would take channels away that came from elsewhere, such as the common one of a Synthetic body.
         if (TryComp<EncryptionKeyHolderComponent>(body, out var holder) && holder.WgBuiltInChannels.Add(Channel))
+        {
             holder.Channels.Add(Channel);
+            Dirty(body, holder);
+        }
 
         transmitter.Channels.Add(Channel);
         active.Channels.Add(Channel);
@@ -76,7 +79,10 @@ public sealed partial class WGTrinarySystem : EntitySystem
 
         var hasKeys = TryComp<EncryptionKeyHolderComponent>(body, out var holder);
         if (hasKeys && holder!.WgBuiltInChannels.Remove(Channel))
+        {
             holder.Channels.Remove(Channel);
+            Dirty(body, holder);
+        }
 
         if (TryComp<IntrinsicRadioTransmitterComponent>(body, out var transmitter))
         {

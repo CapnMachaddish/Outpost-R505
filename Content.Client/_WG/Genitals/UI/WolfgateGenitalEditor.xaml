@@ -93,10 +93,6 @@
                 <BoxContainer Name="PregnancySettings" Orientation="Vertical" SeparationOverride="6">
                     <CheckBox Name="LayEggsCheck" Text="{Loc 'wg-intimacy-lay-eggs'}" />
                     <RichTextLabel Name="EggHint" />
-                    <BoxContainer Name="EggColorRow" SeparationOverride="8">
-                        <Label Text="{Loc 'wg-intimacy-egg-color'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
-                        <OptionButton Name="EggColorChoice" MinWidth="180" />
-                    </BoxContainer>
                     <BoxContainer SeparationOverride="8">
                         <Label Text="{Loc 'wg-intimacy-chance'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
                         <Slider Name="ChanceSlider" MinValue="0" MaxValue="100" Rounded="True" HorizontalExpand="True" VerticalAlignment="Center" />
@@ -110,6 +106,24 @@
                     </BoxContainer>
                 </BoxContainer>
                 <RichTextLabel Name="FertilityStatus" StyleClasses="CreatorWarning" />
+                <BoxContainer Name="EggSettings" Orientation="Vertical" SeparationOverride="6">
+                    <Label Text="{Loc 'wg-intimacy-egg-heading'}" StyleClasses="CreatorHeading" />
+                    <RichTextLabel Name="EggSettingsHint" />
+                    <BoxContainer SeparationOverride="8">
+                        <Label Text="{Loc 'wg-intimacy-egg-count'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <OptionButton Name="EggsFromChoice" MinWidth="70" />
+                        <Label Text="{Loc 'wg-intimacy-egg-count-to'}" VAlign="Center" />
+                        <OptionButton Name="EggsToChoice" MinWidth="70" />
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="8">
+                        <Label Text="{Loc 'wg-intimacy-egg-size'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <OptionButton Name="EggSizeChoice" MinWidth="180" />
+                    </BoxContainer>
+                    <BoxContainer SeparationOverride="8">
+                        <Label Text="{Loc 'wg-intimacy-egg-color'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="150" />
+                        <OptionButton Name="EggColorChoice" MinWidth="180" />
+                    </BoxContainer>
+                </BoxContainer>
             </BoxContainer>
         </PanelContainer>
         <!-- Penis, with testicles as its linked option -->

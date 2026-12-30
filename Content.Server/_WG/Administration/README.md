@@ -1,5 +1,7 @@
 # Administration
 
+The Wolfgate tab in the admin menu, the tools behind it, and fixes to upstream admin tools.
+
 `UpdateAdminStatus` also sends the Toolshed commands an admin's flags allow (`AdminManager.WGToolshedCommandsFor`), so
 `entities` and the like run without the `>` prefix. The server still checks each command in a pipeline.
 
@@ -18,8 +20,8 @@ prompt with a chime for every current ghost, like an ERT call. A mob nobody is p
 draw; an entity that is already an open ghost role, such as a spawner or one set up with Make Ghost Role for custom
 text, is advertised as it is. Prompts close once the role is taken or gone.
 
-Offer Second Chance (right-click Admin verb on a body or a player's ghost, the Player Panel's Second Chance button,
-which replaces Rejuvenate, or `secondchance <entity>`) asks the
+Offer Second Chance (right-click Admin verb on a body or a player's ghost, the Player Panel's Second Chance button
+or `secondchance <entity>`) asks the
 body's player, wherever they are now, whether they want to come back. Yes puts them back in the body and rejuvenates
 it; no or closing the prompt leaves them as they are. Admins are told the answer.
 
@@ -171,8 +173,6 @@ are logged.
 
 - [`Content.Client/Administration/UI/AdminMenuWindow.xaml`](../../../Content.Client/Administration/UI/AdminMenuWindow.xaml): admin tooling tab (xmlns:wgTabs above)
 - [`Content.Client/Administration/UI/AdminMenuWindow.xaml.cs`](../../../Content.Client/Administration/UI/AdminMenuWindow.xaml.cs)
-- [`Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml`](../../../Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml): Rejuvenate is now Second Chance
-- [`Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs`](../../../Content.Client/Administration/UI/PlayerPanel/PlayerPanel.xaml.cs): Second Chance needs Admin, not Debug
 - [`Content.Client/Administration/UI/SetOutfit/SetOutfitEui.cs`](../../../Content.Client/Administration/UI/SetOutfit/SetOutfitEui.cs): set outfit uses the Spawn as Outfit picker in set mode
 - [`Content.Client/Shuttles/BUI/RadarConsoleBoundUserInterface.cs`](../../../Content.Client/Shuttles/BUI/RadarConsoleBoundUserInterface.cs)
   - the scanner window an admin in a ghost gets instead
@@ -182,9 +182,6 @@ are logged.
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): follow link on admin alerts about an entity
 - [`Content.Server/Administration/Commands/FollowCommand.cs`](../../Administration/Commands/FollowCommand.cs): aghost before orbiting
 - [`Content.Server/Administration/Managers/AdminManager.cs`](../../Administration/Managers/AdminManager.cs): the client refuses a command missing from this list
-- [`Content.Server/Administration/PlayerPanelEui.cs`](../../Administration/PlayerPanelEui.cs)
-  - the Rejuvenate button offers a Second Chance instead
-  - handled above as Second Chance
 - [`Content.Server/Administration/UI/AdminCameraEui.cs`](../../Administration/UI/AdminCameraEui.cs): aghost before orbiting
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../Chat/Managers/ChatManager.cs): the alert carries its entity for the follow link
 - [`Content.Server/RoundEnd/RoundEndSystem.cs`](../../RoundEnd/RoundEndSystem.cs): no auto-call while delayroundend holds the round

@@ -60,6 +60,9 @@ public sealed partial class ConstructionSystem
         if (container.ContainedEntities.Count != 0)
             return;
 
+        if (_wgLazyParts.TryLeaveBoard(ent)) // WOLFGATE(LazyParts): it stays data until something asks for it
+            return;
+
         var board = EntityManager.SpawnEntity(component.BoardPrototype, Transform(ent).Coordinates);
 
         if (!_container.Insert(board, container))

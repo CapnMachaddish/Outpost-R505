@@ -114,7 +114,17 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     /// <summary>Steps of the stamina bar a fighter's tired speed moves in, so it refreshes now and then, not every tick.</summary>
     public const int WindedSteps = 20;
 
+    /// <summary>Ticks between two looks at the stamina of a body that isn't fighting: a tenth of a second.</summary>
+    private const int IdleTicks = 3;
+
+    /// <summary>How long after its last blow, dodge or guard a body still counts as fighting.</summary>
+    private static readonly TimeSpan RecentExertion = TimeSpan.FromSeconds(5);
+
     private float _holdDrainAccumulator;
+
+    /// <summary>On the server, the bodies looked at on the ticks between two walks of them all.</summary>
+    private readonly HashSet<EntityUid> _busy = new();
+    private readonly List<EntityUid> _busyNow = new();
 
     public override void Initialize()
     {
@@ -331,8 +341,24 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             args.ReloadTimeMul *= mult;
     }
 
+    /// <summary>The last gunner checked for crowding this tick: each shot asks twice, for its spread and its rate.</summary>
+    private (EntityUid Gunner, float Range, GameTick Tick, bool Crowded) _lastCrowded;
+
     /// <summary>Whether an active combat-mode melee fighter holding a melee weapon is crowding <paramref name="gunner"/>.</summary>
     public bool IsCrowdedInMelee(EntityUid gunner, float range)
+    {
+        // A client predicts a tick more than once, from other places.
+        if (_net.IsClient)
+            return FindCrowder(gunner, range);
+
+        var tick = _timing.CurTick;
+        if (_lastCrowded.Gunner != gunner || _lastCrowded.Range != range || _lastCrowded.Tick != tick)
+            _lastCrowded = (gunner, range, tick, FindCrowder(gunner, range));
+
+        return _lastCrowded.Crowded;
+    }
+
+    private bool FindCrowder(EntityUid gunner, float range)
     {
         foreach (var other in _lookup.GetEntitiesInRange<WGMeleeCombatantComponent>(Transform(gunner).Coordinates, range))
         {
@@ -395,6 +421,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                         return false;
 
                     combatant.Releasing = true;
+                    KeepBusy(attacker);
                     combatant.ReleasedAt = now;
                     EndWindup((attacker, combatant));
                     _breath.EndSteady(attacker);
@@ -413,7 +440,10 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                 // A second blade following up a released heavy lands as one too.
                 if (!fromInput && HasComp<ActiveMultihitComponent>(weapon) && combatant.ReleasedAt is { } last &&
                     now - last <= FollowUpWindow)
+                {
                     combatant.Releasing = true;
+                    KeepBusy(attacker);
+                }
 
                 // Guns that club with their alt key swing at once.
                 return !fromInput || HasComp<AltFireMeleeComponent>(weapon);
@@ -683,63 +713,73 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         Dirty(uid, combatant);
     }
 
+    /// <summary>
+    /// Whether a fighter's tired speed is looked at every tick: always on the client, and for one that is fighting or was
+    /// lately, or whose stamina just changed. The server walks the rest, which is nearly every body there is, every <see cref="IdleTicks"/>.
+    /// </summary>
+    private bool EveryTick(WGMeleeCombatantComponent combatant, TimeSpan now)
+    {
+        return _net.IsClient
+               || combatant.StaminaChanged
+               || combatant.Guarding
+               || combatant.WindupWeapon != null
+               || now - combatant.LastExertion < RecentExertion;
+    }
+
+    /// <summary>Has a body's tired speed looked at on the next update, as when a stun baton or a drug changes its stamina.</summary>
+    public void StaminaChanged(EntityUid uid)
+    {
+        if (!TryComp<WGMeleeCombatantComponent>(uid, out var combatant))
+            return;
+
+        combatant.StaminaChanged = true;
+        KeepBusy(uid);
+    }
+
+    /// <summary>Has the server look at a body on the next tick, for a guard, a windup or a swing that just began.</summary>
+    private void KeepBusy(EntityUid uid)
+    {
+        if (_net.IsServer)
+            _busy.Add(uid);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        // Every mob is a combatant, so between two walks of them all the server visits only the busy ones.
+        var everyone = _net.IsClient || _timing.CurTick.Value % IdleTicks == 0;
         var drain = false;
         if (_net.IsServer)
         {
             _holdDrainAccumulator += frameTime;
-            if (_holdDrainAccumulator >= HoldDrainInterval)
+            // Anyone may be catching their breath, so the drain waits for the tick that walks them all.
+            if (everyone && _holdDrainAccumulator >= HoldDrainInterval)
             {
                 drain = true;
                 _holdDrainAccumulator -= HoldDrainInterval;
             }
         }
 
-        var combatants = EntityQueryEnumerator<WGMeleeCombatantComponent>();
-        while (combatants.MoveNext(out var uid, out var combatant))
+        if (everyone)
         {
-            // Set for one swing only; an attack refused after CanSwing never reaches OnSwing to clear it.
-            combatant.Releasing = false;
-            UpdateWinded(uid, combatant);
-            ForgetAutoDefendSource(uid, combatant, now);
-
-            if (!combatant.Guarding && combatant.WindupWeapon == null)
+            var combatants = EntityQueryEnumerator<WGMeleeCombatantComponent>();
+            while (combatants.MoveNext(out var uid, out var combatant))
             {
-                if (drain)
-                    CatchBreath(uid, combatant, now);
-                continue;
+                UpdateCombatant(uid, combatant, now, drain);
             }
-
-            var ent = (uid, combatant);
-            if (!CanGuard(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
+        }
+        else
+        {
+            _busyNow.Clear();
+            _busyNow.AddRange(_busy);
+            foreach (var uid in _busyNow)
             {
-                LowerGuard(ent);
-                EndWindup(ent);
-                continue;
-            }
-
-            // A windup ends at once when its body goes down or its weapon leaves the hand, and lapses if its blow never
-            // came. A guard holds on the floor.
-            if (combatant.WindupWeapon is { } winding && (_standing.IsDown(uid) ||
-                HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
-                EndWindup(ent);
-
-            if (_net.IsServer && combatant.WindupWeapon is { } committing && !combatant.CommitCued &&
-                Committed(uid, combatant, committing))
-            {
-                combatant.CommitCued = true;
-                _audio.PlayPvs(CommitSound, uid);
-            }
-            HoldWindupAim(ent);
-
-            if (drain && combatant.Guarding)
-            {
-                var held = HeldWeapon(uid);
-                Wind(uid, Stat(uid, held, WGMeleeStat.GuardHoldDrain) * HoldDrainInterval);
+                if (!TryComp<WGMeleeCombatantComponent>(uid, out var combatant) || Paused(uid))
+                    _busy.Remove(uid);
+                else
+                    UpdateCombatant(uid, combatant, now, false);
             }
         }
 
@@ -755,6 +795,55 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (_net.IsServer && !status.WasSlowed && now >= status.ExposedUntil &&
                 now >= status.AttackLockUntil && now >= status.ShootStaggerUntil && now >= status.VulnerableUntil)
                 RemCompDeferred(uid, status);
+        }
+    }
+
+    private void UpdateCombatant(EntityUid uid, WGMeleeCombatantComponent combatant, TimeSpan now, bool drain)
+    {
+        // Set for one swing only; an attack refused after CanSwing never reaches OnSwing to clear it.
+        combatant.Releasing = false;
+        if (EveryTick(combatant, now))
+            KeepBusy(uid);
+        else
+            _busy.Remove(uid);
+
+        combatant.StaminaChanged = false;
+        UpdateWinded(uid, combatant);
+        ForgetAutoDefendSource(uid, combatant, now);
+
+        if (!combatant.Guarding && combatant.WindupWeapon == null)
+        {
+            if (drain)
+                CatchBreath(uid, combatant, now);
+            return;
+        }
+
+        var ent = (uid, combatant);
+        if (!CanGuard(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
+        {
+            LowerGuard(ent);
+            EndWindup(ent);
+            return;
+        }
+
+        // A windup ends at once when its body goes down or its weapon leaves the hand, and lapses if its blow never
+        // came. A guard holds on the floor.
+        if (combatant.WindupWeapon is { } winding && (_standing.IsDown(uid) ||
+            HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
+            EndWindup(ent);
+
+        if (_net.IsServer && combatant.WindupWeapon is { } committing && !combatant.CommitCued &&
+            Committed(uid, combatant, committing))
+        {
+            combatant.CommitCued = true;
+            _audio.PlayPvs(CommitSound, uid);
+        }
+        HoldWindupAim(ent);
+
+        if (drain && combatant.Guarding)
+        {
+            var held = HeldWeapon(uid);
+            Wind(uid, Stat(uid, held, WGMeleeStat.GuardHoldDrain) * HoldDrainInterval);
         }
     }
 

@@ -36,6 +36,8 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     /// <summary>Most tendrils one hull can carry.</summary>
     public const int MaxTendrils = 4;
+    /// <summary>The least time from losing a tendril to the next growth on that hull.</summary>
+    public static readonly TimeSpan CutDelay = TimeSpan.FromSeconds(45);
     private static readonly EntProtoId Tendril = "WGCarcinomaHullTendril";
     private static readonly EntProtoId Flesh = "ChimeraFleshKudzu";
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
@@ -76,10 +78,10 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
     {
         if (ent.Comp.Hull is not { } hull || !TryComp<WGCarcinomaInfestationComponent>(hull, out var state)) return;
         state.Tendrils.Remove(ent);
-        if (state.Tendrils.Count != 0) return;
-        Release(hull, state);
-        // Clearing a hull grants a window to spool up, even if the last growth deadline was imminent.
-        state.NextGrowth = _timing.CurTime + TimeSpan.FromSeconds(45);
+        // Every cut makes headway, even if the next growth was imminent. The last one leaves a window to spool up.
+        var earliest = _timing.CurTime + CutDelay;
+        if (state.NextGrowth < earliest) state.NextGrowth = earliest;
+        if (state.Tendrils.Count == 0) Release(hull, state);
     }
 
     /// <summary>Whether the hull rests on the carcinoma world's ground layer.</summary>

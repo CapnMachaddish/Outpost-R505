@@ -82,6 +82,14 @@
     - fullstatereset
     - dumpentities
     - fuckrules # Frontier
+    # WOLFGATE(Inspector): opens the Inspector; the server checks the flags on every request
+    - inspect
+
+# WOLFGATE(Inspector) START: the flag that may change values opens it too
+- Flags: VAREDIT
+  Commands:
+    - inspect
+# WOLFGATE END
 
 - Flags: MAPPING
   Commands:

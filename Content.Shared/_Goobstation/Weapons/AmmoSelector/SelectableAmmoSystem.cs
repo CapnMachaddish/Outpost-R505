@@ -57,6 +57,10 @@ public sealed partial class SelectableAmmoSystem : EntitySystem
         if (name != null)
             _popup.PopupClient(Loc.GetString("mode-selected", ("mode", name)), ent, args.Actor);
         _audio.PlayPredicted(ent.Comp.SoundSelect, ent, args.Actor);
+        // WOLFGATE(Weapons) START: Play mode announcements.
+        if (GetModeAnnouncement(args.ProtoId) is { } announcement)
+            _audio.PlayPredicted(announcement, ent, args.Actor);
+        // WOLFGATE END
     }
 
     public bool TrySetProto(Entity<AmmoSelectorComponent> ent, ProtoId<SelectableAmmoPrototype> proto)

@@ -39,7 +39,9 @@
     actions:
     - WGActionAiHologram # WOLFGATE(Cyborgs): the AI picks its hologram
     - WGActionAiSystems # WOLFGATE(Cyborgs): the ship's consoles and alarms in one menu
+    - WGActionAiFind # WOLFGATE(AiCockpit): search the ship by name
     - WGActionAiViewAlarm # WOLFGATE(Cyborgs): moves the AI's view to the latest alarm
+    - WGActionShipBody # WOLFGATE(ShipBody): the ship speaks with its lamps, doors and hull
     - ActionJumpToCore
     - ActionSurvCameraLights
     - ActionAIViewLaws
@@ -62,6 +64,8 @@
         type: RadialSelectorMenuBUI
       enum.WGAiSystemsUiKey.Key: # WOLFGATE(Cyborgs): the ship systems menu
         type: WGAiSystemsBoundUserInterface
+      enum.WGAiFindUiKey.Key: # WOLFGATE(AiCockpit): the search of the ship
+        type: WGAiFindBoundUserInterface
   - type: IntrinsicUI
     uis:
       enum.RadarConsoleUiKey.Key:
@@ -427,6 +431,7 @@
   - type: Anchorable
     flags:
     - Anchorable
+    - Unanchorable # WOLFGATE(AiCoreCell): a core can be moved; WGAiCoreCell makes that slow and warns the AI
   - type: Rotatable
   #- type: WarpPoint # Mono - comment out
   #  blacklist:
@@ -447,8 +452,31 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: ApcPowerReceiver
-    powerLoad: 1000
-    needsPower: false # Mono
+    powerLoad: 200 # WOLFGATE(AiCoreCell): was 1000, which nothing drew as the core wasn't on the cables
+    needsPower: false # WOLFGATE(AiCoreCell): Mono's value; WGAiCoreCell changes it as the core loses and gets power
+  # WOLFGATE(AiCoreCell) START: runs from the grid, or from a cell behind a panel
+  - type: ExtensionCableReceiver
+  - type: WGAiCoreCell
+  - type: WiresPanel
+  - type: PowerCellSlot
+    cellSlotId: cell_slot
+    fitsInCharger: false
+  - type: ContainerContainer
+    containers:
+      station_ai_mind_slot: !type:ContainerSlot
+        showEnts: True # Load-bearing, as on AiHolder, which this replaces
+      cell_slot: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        locked: true
+        lockedFailPopup: wg-ai-core-panel-locked
+        whitelist:
+          components:
+          - PowerCell
+  - type: CargoSellBlacklist
+  # WOLFGATE END
   - type: StationAiCore
   - type: StationRecordKeyStorage # WOLFGATE(ShipAccess): holds the ship key of the grid the core is anchored on
   - type: StationAiVision
@@ -606,6 +634,8 @@
   parent: PlayerStationAiEmpty
   suffix: Job spawn
   components:
+  - type: WGAiCoreCell # WOLFGATE(AiCoreCell): the station's own people move its core
+    unwrenchAccess: [ Command ]
   - type: ContainerSpawnPoint
     containerId: station_ai_mind_slot
     job: StationAi

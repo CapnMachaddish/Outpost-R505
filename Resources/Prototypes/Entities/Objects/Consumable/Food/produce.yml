@@ -2340,8 +2340,7 @@
           Quantity: 3
         - ReagentId: Nutriment
           Quantity: 3
-        - ReagentId: Pax
-          Quantity: 2
+        # WOLFGATE(WolfChem): Pax can no longer be obtained in play
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/world_pea.rsi
   - type: Produce

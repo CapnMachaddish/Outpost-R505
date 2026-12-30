@@ -1,0 +1,7 @@
+# What everyone near sees of a foot thump. Only the action makes it.
+- type: emote
+  id: WGFootThump
+  name: wg-reptilian-foot-thump-emote-name
+  available: false
+  icon: { sprite: _WG/BloodTrail/footprints.rsi, state: footprint-shoes }
+  chatMessages: [ wg-reptilian-foot-thump-emote ]

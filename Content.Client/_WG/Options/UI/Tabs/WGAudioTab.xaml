@@ -7,8 +7,11 @@
                 <Label Text="{Loc 'ui-options-volume-label'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionSlider Name="SliderVolumeVoices" Title="{Loc 'ui-options-speech-voices-volume'}" />
                 <ui:OptionSlider Name="SliderVolumeShipPa" Title="{Loc 'ui-options-ship-pa-volume'}" />
+                <ui:OptionSlider Name="SliderVolumeShipBody" Title="{Loc 'ui-options-wg-ship-body-volume'}" />
                 <ui:OptionSlider Name="InternetSoundVolumeSlider" Title="{Loc 'ui-options-wg-internet-sound-volume'}" />
                 <ui:OptionSlider Name="JukeboxVolumeSlider" Title="{Loc 'ui-options-wg-jukebox-volume'}" />
+                <ui:OptionSlider Name="GeigerVolumeSlider" Title="{Loc 'ui-options-wg-geiger-volume'}" />
+                <ui:OptionSlider Name="ColoTalkAlertVolumeSlider" Title="{Loc 'ui-options-wg-colotalk-alert-volume'}" />
                 <CheckBox Name="SpeechVoicesCheckBox" Text="{Loc 'ui-options-speech-voices'}" />
                 <CheckBox Name="RadioVoicesCheckBox" Text="{Loc 'ui-options-speech-voices-radio'}" />
                 <ui:OptionDropDown Name="DropDownGasps" Title="{Loc 'ui-options-wg-gasps'}" />

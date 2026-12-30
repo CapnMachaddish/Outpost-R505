@@ -1,38 +1,32 @@
+using System.Numerics;
+using Content.Client._WG.UserInterface.Wheels;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._WG.Modsuits.RadialSelector;
 using JetBrains.Annotations;
-using Robust.Client.Graphics;
-using Robust.Client.Input;
 
 namespace Content.Client._WG.Modsuits.RadialSelector;
 
-/// <summary>Centered radial menu used by MODsuit modules with several deployable tools.</summary>
+/// <summary>Radial menu used by MODsuit modules with several deployable tools and by the AI's hologram picker.</summary>
 [UsedImplicitly]
 public sealed partial class RadialSelectorMenuBUI(EntityUid owner, Enum uiKey)
     : BasedRadialSelectorMenuBUI(owner, uiKey)
 {
-    [Dependency] private IClyde _displayManager = default!;
-    [Dependency] private IInputManager _inputManager = default!;
-
     private readonly RadialMenu _menu = new()
     {
         HorizontalExpand = true,
         VerticalExpand = true,
+        // Room for the outer ring, so that all of it stays on the screen.
+        MinSize = new Vector2(450, 450),
         BackButtonStyleClass = "RadialMenuBackButton",
         CloseButtonStyleClass = "RadialMenuCloseButton"
     };
-
-    private bool _openCentered;
 
     protected override void Open()
     {
         base.Open();
         _menu.OnClose += Close;
 
-        if (_openCentered)
-            _menu.OpenCentered();
-        else
-            _menu.OpenCenteredAt(_inputManager.MouseScreenPosition.Position / _displayManager.ScreenSize);
+        WGWheelPlacement.Open(_menu, Owner);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -44,7 +38,9 @@ public sealed partial class RadialSelectorMenuBUI(EntityUid owner, Enum uiKey)
 
         ClearExistingContainers(_menu);
         CreateMenu(radialSelectorState.Entries, _menu);
-        _openCentered = radialSelectorState.OpenCentered;
+        // The state comes after the menu has opened.
+        if (radialSelectorState.OpenCentered)
+            _menu.RecenterWindow(new Vector2(0.5f, 0.5f));
     }
 
     protected override void Dispose(bool disposing)

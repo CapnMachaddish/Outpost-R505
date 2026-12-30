@@ -59,4 +59,3 @@ wg-brew-leaflet = [head=2]Brewing a proper pot[/head]
 
 guide-entry-wg-brewing = Brewing
 wg-brew-not-ready = Nothing has brewed yet.
-wg-brew-still-steeping = The tea is still steeping. Put the kettle back on the hob until it's done.

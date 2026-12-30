@@ -46,6 +46,12 @@ public sealed class SymphonyTestMergesTest
         json["round_start_time"] = "2026-12-15T12:38:54.3865218Z";
     }
 
+    /// <summary>What Lupine adds after every handler, with longer numbers than it has today.</summary>
+    private static void AddEngine(JsonObject json)
+    {
+        json["lupine"] = new JsonObject { ["build"] = "lupine-1299.12.14-1000", ["protocol"] = 65535, ["min_protocol"] = 65535 };
+    }
+
     [Test]
     public void ReplyStaysUnderTheHubLimit([Values(0, 1, 5, 8, 12, 20, 40)] int count, [Values] bool tickerFirst)
     {
@@ -56,6 +62,7 @@ public sealed class SymphonyTestMergesTest
         json["symphony_paused"] = false;
         if (!tickerFirst)
             AddTicker(json);
+        AddEngine(json);
 
         Assert.That(SymphonyTestMerges.Size(json), Is.LessThanOrEqualTo(2048));
         var numbers = list["merged"].AsArray().Select(pr => (int) pr["number"]);
@@ -72,6 +79,7 @@ public sealed class SymphonyTestMergesTest
         json["symphony_round_duration"] = 1652.4316809;
         json["symphony_paused"] = false;
         AddTicker(json, map);
+        AddEngine(json);
         Assert.That(SymphonyTestMerges.Size(json), Is.LessThanOrEqualTo(2048));
     }
 

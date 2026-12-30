@@ -26,6 +26,7 @@ public sealed partial class WGContractSystem
     [Dependency] private WGTradeMarketSystem _market = default!;
     [Dependency] private WGMarketCartridgeSystem _marketApp = default!;
     [Dependency] private WGPlanetWarrantSystem _warrants = default!;
+    [Dependency] private LazyParts.WGLazyPartsSystem _lazyParts = default!;
     [Dependency] private Content.Server._NF.Shipyard.Systems.ShipyardSystem _shipyard = default!;
 
     /// <summary>How far from the caller a supply pod lands, in tiles.</summary>
@@ -474,6 +475,7 @@ public sealed partial class WGContractSystem
     /// <summary>Everything in a lent thing's containers, however deep, as it was lent.</summary>
     private void CollectLentParts(EntityUid uid, HashSet<EntityUid> parts)
     {
+        _lazyParts.Make(uid);
         if (!TryComp<ContainerManagerComponent>(uid, out var manager))
             return;
 

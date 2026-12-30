@@ -8,13 +8,14 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.CustomItems;
 
 /// <summary>
-/// The name and description fields of one loadout pick, folded behind a button until something is written. Typing raises
+/// The name and description fields of a loadout pick's item, or of one inside it, folded behind a button until something is written. Typing raises
 /// <see cref="OnTextChanged"/> with the text as the server will keep it.
 /// </summary>
 public sealed class WGCustomItemFields : BoxContainer
 {
     private readonly Label _counter;
     private readonly Button _clear;
+    private readonly bool _titled;
 
     /// <summary>Raised with the cleaned name and description, null for one left empty.</summary>
     public event Action<string?, string?>? OnTextChanged;
@@ -26,7 +27,8 @@ public sealed class WGCustomItemFields : BoxContainer
 
     public readonly TextEdit DescriptionEdit;
 
-    public WGCustomItemFields(string item, string? name, string? description)
+    /// <param name="title">The button's text, or null for the plain "Name and Description". Clear only shows beside it when it has something to clear.</param>
+    public WGCustomItemFields(string item, string? name, string? description, string? title = null)
     {
         Orientation = LayoutOrientation.Vertical;
         SeparationOverride = 2;
@@ -34,12 +36,22 @@ public sealed class WGCustomItemFields : BoxContainer
         var written = name != null || description != null;
         Toggle = new Button
         {
-            Text = Loc.GetString("wg-custom-item-fields"),
+            Text = title ?? Loc.GetString("wg-custom-item-fields"),
             ToolTip = Loc.GetString("wg-custom-item-fields-tooltip", ("item", item)),
             ToggleMode = true,
             Pressed = written,
             HorizontalExpand = true,
         };
+        if (title != null)
+        {
+            // An item's name can be longer than the row: its start is what tells items apart.
+            Toggle.ClipText = true;
+            // The stylesheet centres button labels, whatever TextAlign says.
+            Toggle.Label.RemoveStyleClass(ContainerButton.StyleClassButton);
+            Toggle.TextAlign = Label.AlignMode.Left;
+        }
+
+        _titled = title != null;
         _clear = new Button
         {
             Text = Loc.GetString("wg-custom-item-clear"),
@@ -111,6 +123,7 @@ public sealed class WGCustomItemFields : BoxContainer
         var length = Description.Length;
         var tooLong = length > WGCustomItemRules.MaxDescriptionLength;
         _clear.Disabled = length == 0 && NameEdit.Text.Length == 0;
+        _clear.Visible = !_titled || !_clear.Disabled;
         _counter.Text = Loc.GetString(tooLong ? "wg-custom-item-counter-over" : "wg-custom-item-counter",
             ("count", length),
             ("max", WGCustomItemRules.MaxDescriptionLength));

@@ -32,9 +32,9 @@ public sealed class WGPalmLockOverlay : Overlay
         var handle = args.WorldHandle;
         var upright = -(args.Viewport.Eye?.Rotation ?? Angle.Zero);
         var query = _entities.EntityQueryEnumerator<WGPalmLockComponent, TransformComponent>();
-        while (query.MoveNext(out _, out var comp, out var xform))
+        while (query.MoveNext(out var uid, out var comp, out var xform))
         {
-            if (!comp.Palms || xform.MapID != args.MapId)
+            if (!comp.Palms || xform.MapID != args.MapId || _entities.System<GhostHide.WGGhostHideSystem>().Hides(uid))
                 continue;
 
             var at = _transform.GetWorldPosition(xform);

@@ -38,7 +38,7 @@ public sealed class BiotypeGatesTest
         await server.WaitAssertion(() =>
         {
             var profile = Profile("Human", WGBiotype.Default);
-            var traits = new ProtoId<TraitPrototype>[] { "PlateletFactories", "Helmsmanship", "Lethargy", "GlassJaw" };
+            var traits = new ProtoId<TraitPrototype>[] { "Voracious", "Helmsmanship", "Lethargy", "GlassJaw" };
             var valid = profile.GetValidTraits(traits, proto);
             Assert.That(valid, Is.EquivalentTo(traits));
         });

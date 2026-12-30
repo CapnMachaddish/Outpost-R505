@@ -47,8 +47,8 @@ public sealed class WolfgateCVars
         CVarDef.Create("wg.cockpit_mfd_maximised", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>Server-wide switch for all adult features, including existing anatomy.</summary>
-    public static readonly CVarDef<bool> NsfwEnabled =
-        CVarDef.Create("wg.nsfw_enabled", true, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyNsfwEnabled =
+        CVarDef.Create("wg.intimacy_nsfw_enabled", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Private interaction sessions for consenting adults.</summary>
     public static readonly CVarDef<bool> IntimacyEnabled =
@@ -83,99 +83,103 @@ public sealed class WolfgateCVars
         CVarDef.Create("wg.intimacy_equipment", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Allow eligible adults to access the private vending catalogue.</summary>
-    public static readonly CVarDef<bool> LustVendor =
-        CVarDef.Create("wg.lust_vendor", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyLustVendor =
+        CVarDef.Create("wg.intimacy_lust_vendor", false, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>Shared prerequisites for the Lust vendor.</summary>
+    public static bool AllowsLustVendor(IConfigurationManager cfg) =>
+        AllowsAnatomy(cfg) && cfg.GetCVar(IntimacyEnabled) && cfg.GetCVar(IntimacyLustVendor);
 
     /// <summary>Enable optional bladder simulation and release.</summary>
-    public static readonly CVarDef<bool> UrinationEnabled =
-        CVarDef.Create("wg.urination_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyUrinationEnabled =
+        CVarDef.Create("wg.intimacy_urination_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Require the same gates as physical interaction fluids.</summary>
     public static bool AllowsUrination(IConfigurationManager cfg) =>
-        AllowsClimax(cfg) && cfg.GetCVar(IntimacyFluids) && cfg.GetCVar(UrinationEnabled);
+        AllowsClimax(cfg) && cfg.GetCVar(IntimacyFluids) && cfg.GetCVar(IntimacyUrinationEnabled);
 
     /// <summary>Enable periodic, separately opted-in public spills.</summary>
     public static readonly CVarDef<bool> IntimacyLeaks =
         CVarDef.Create("wg.intimacy_leaks", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Allow optional aphrodisiac effects for consenting adults.</summary>
-    public static readonly CVarDef<bool> AphrodisiacsEnabled =
-        CVarDef.Create("wg.aphrodisiacs_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyAphrodisiacsEnabled =
+        CVarDef.Create("wg.intimacy_aphrodisiacs_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Shared prerequisites for mixing and using aphrodisiacs.</summary>
     public static bool AllowsAphrodisiacs(IConfigurationManager cfg)
     {
-        return AllowsAnatomy(cfg) && cfg.GetCVar(IntimacyEnabled) && cfg.GetCVar(AphrodisiacsEnabled);
+        return AllowsAnatomy(cfg) && cfg.GetCVar(IntimacyEnabled) && cfg.GetCVar(IntimacyAphrodisiacsEnabled);
     }
 
     /// <summary>Allow climax and ejaculation within an active interaction.</summary>
-    public static readonly CVarDef<bool> ClimaxEnabled =
-        CVarDef.Create("wg.climax_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyClimaxEnabled =
+        CVarDef.Create("wg.intimacy_climax_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Seconds at maximum during active intimate contact before automatic climax. Zero disables it.</summary>
-    public static readonly CVarDef<int> AutomaticClimaxSeconds =
-        CVarDef.Create("wg.automatic_climax_seconds", 10, CVar.SERVERONLY);
+    public static readonly CVarDef<int> IntimacyAutomaticClimaxSeconds =
+        CVarDef.Create("wg.intimacy_automatic_climax_seconds", 10, CVar.SERVERONLY);
 
     /// <summary>Allow consenting players to handle physical fluid deposits.</summary>
     public static readonly CVarDef<bool> IntimacyFluids =
         CVarDef.Create("wg.intimacy_fluids", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Allow opt-in temporary attachment during a confirmed internal climax.</summary>
-    public static readonly CVarDef<bool> KnottingEnabled =
-        CVarDef.Create("wg.knotting_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyKnottingEnabled =
+        CVarDef.Create("wg.intimacy_knotting_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Attachment duration in seconds, limited to 1 through 300.</summary>
-    public static readonly CVarDef<int> KnottingSeconds =
-        CVarDef.Create("wg.knotting_seconds", 30, CVar.SERVERONLY);
+    public static readonly CVarDef<int> IntimacyKnottingSeconds =
+        CVarDef.Create("wg.intimacy_knotting_seconds", 30, CVar.SERVERONLY);
 
     /// <summary>Shared prerequisites for all climax outcomes.</summary>
     public static bool AllowsClimax(IConfigurationManager cfg)
     {
-        return AllowsAnatomy(cfg) && cfg.GetCVar(IntimacyEnabled) && cfg.GetCVar(ClimaxEnabled);
+        return AllowsAnatomy(cfg) && cfg.GetCVar(IntimacyEnabled) && cfg.GetCVar(IntimacyClimaxEnabled);
     }
 
     /// <summary>Allow mutually confirmed, round-local pregnancies.</summary>
-    public static readonly CVarDef<bool> ReproductionEnabled =
-        CVarDef.Create("wg.reproduction_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyReproductionEnabled =
+        CVarDef.Create("wg.intimacy_reproduction_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Allow a recipient to choose egg laying instead of a regular pregnancy.</summary>
-    public static readonly CVarDef<bool> OvipositionEnabled =
-        CVarDef.Create("wg.oviposition_enabled", false, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyOvipositionEnabled =
+        CVarDef.Create("wg.intimacy_oviposition_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Delay before the first egg, in minutes (1 to 1440).</summary>
-    public static readonly CVarDef<int> EggDelayMinutes =
-        CVarDef.Create("wg.egg_delay_minutes", 5, CVar.SERVERONLY);
+    public static readonly CVarDef<int> IntimacyEggDelayMinutes =
+        CVarDef.Create("wg.intimacy_egg_delay_minutes", 5, CVar.SERVERONLY);
 
-    /// <summary>Number of inert eggs per confirmed clutch (1 to 12).</summary>
-    public static readonly CVarDef<int> EggCount =
-        CVarDef.Create("wg.egg_count", 3, CVar.SERVERONLY);
+    /// <summary>The most eggs a character can choose to have in a clutch (1 to 24).</summary>
+    public static readonly CVarDef<int> IntimacyEggMax =
+        CVarDef.Create("wg.intimacy_egg_max", 12, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Seconds between consecutive eggs (1 to 3600).</summary>
-    public static readonly CVarDef<int> EggIntervalSeconds =
-        CVarDef.Create("wg.egg_interval_seconds", 60, CVar.SERVERONLY);
+    public static readonly CVarDef<int> IntimacyEggIntervalSeconds =
+        CVarDef.Create("wg.intimacy_egg_interval_seconds", 60, CVar.SERVERONLY);
 
     /// <summary>Minutes per pregnancy stage, clamped to 1 through 1440.</summary>
-    public static readonly CVarDef<int> PregnancyStageMinutes =
-        CVarDef.Create("wg.pregnancy_stage_minutes", 15, CVar.SERVERONLY);
+    public static readonly CVarDef<int> IntimacyPregnancyStageMinutes =
+        CVarDef.Create("wg.intimacy_pregnancy_stage_minutes", 15, CVar.SERVERONLY);
 
     /// <summary>Allow metabolic, movement and stamina changes and optional symptoms.</summary>
-    public static readonly CVarDef<bool> PregnancyEffects =
-        CVarDef.Create("wg.pregnancy_effects", true, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyPregnancyEffects =
+        CVarDef.Create("wg.intimacy_pregnancy_effects", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Allow the stage overlay for the owner and any opted-in viewers.</summary>
-    public static readonly CVarDef<bool> PregnancyVisuals =
-        CVarDef.Create("wg.pregnancy_visuals", true, CVar.SERVER | CVar.REPLICATED);
+    public static readonly CVarDef<bool> IntimacyPregnancyVisuals =
+        CVarDef.Create("wg.intimacy_pregnancy_visuals", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>All server switches required for reproduction.</summary>
     public static bool AllowsReproduction(IConfigurationManager cfg)
     {
-        return AllowsClimax(cfg) && cfg.GetCVar(ReproductionEnabled);
+        return AllowsClimax(cfg) && cfg.GetCVar(IntimacyReproductionEnabled);
     }
 
     /// <summary>Both server switches must allow anatomy.</summary>
     public static bool AllowsAnatomy(IConfigurationManager cfg)
     {
-        return cfg.GetCVar(NsfwEnabled) && cfg.GetCVar(AnatomyEnabled);
+        return cfg.GetCVar(IntimacyNsfwEnabled) && cfg.GetCVar(AnatomyEnabled);
     }
 
     /// <summary>

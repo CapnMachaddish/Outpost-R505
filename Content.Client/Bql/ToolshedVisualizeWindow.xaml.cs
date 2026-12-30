@@ -37,7 +37,7 @@ internal sealed partial class ToolshedVisualizeWindow : DefaultWindow
 
             var vvButton = new Button { Text = _loc.GetString("ui-bql-results-vv") };
             vvButton.ToolTip = _loc.GetString("ui-bql-results-vv-tooltip");
-            vvButton.OnPressed += _ => _console.ExecuteCommand($"vv {entity}");
+            vvButton.OnPressed += _ => _console.ExecuteCommand($"inspect {entity}"); // WOLFGATE(Inspector): was vv
 
             ItemList.AddChild(new BoxContainer
             {

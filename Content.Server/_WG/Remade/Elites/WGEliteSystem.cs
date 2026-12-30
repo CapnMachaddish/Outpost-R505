@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Remade.Variants;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
@@ -9,6 +10,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -24,6 +26,7 @@ public sealed partial class WGEliteSystem : EntitySystem
 
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -38,7 +41,7 @@ public sealed partial class WGEliteSystem : EntitySystem
 
     /// <summary>
     /// Damages every solid, anchored thing in a sector in front of the mob that isn't a wall: doors, windows, grilles,
-    /// machines. Returns how many it hit.
+    /// machines. It leaves alone what its <see cref="WGStuckBreakerComponent.Spare"/> covers. Returns how many it hit.
     /// </summary>
     public int Smash(EntityUid owner, Vector2 aim, float reach, float halfArc, float damage)
     {
@@ -51,10 +54,14 @@ public sealed partial class WGEliteSystem : EntitySystem
         var half = Angle.FromDegrees(halfArc);
         var facing = new Angle(aim);
         var spec = new DamageSpecifier(_proto.Index(Structural), FixedPoint2.New(damage));
+        var spare = CompOrNull<WGStuckBreakerComponent>(owner)?.Spare;
         var hit = 0;
         foreach (var structure in _structures.ToList())
         {
             if (structure.Owner == owner || !IsBreakable(structure))
+                continue;
+
+            if (spare != null && _whitelist.IsValid(spare, structure))
                 continue;
 
             var offset = _transform.GetWorldPosition(structure) - origin;

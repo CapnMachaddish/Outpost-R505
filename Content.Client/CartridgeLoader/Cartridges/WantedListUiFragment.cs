@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._WG.MarkupTags; // WOLFGATE(MarkupTags)
+using Content.Shared._WG.Species; // WOLFGATE(Species)
 using Content.Shared.CriminalRecords.Systems;
 using Content.Shared.Security;
 using Content.Shared.StatusIcon;
@@ -105,7 +106,7 @@ public sealed partial class WantedListUiFragment : BoxContainer
         ));
         TargetSpecies.SetMessage(GetLoc(
             "wanted-list-species-label",
-            ("species", record.TargetInfo.Species.ToLower())
+            ("species", WGSpeciesNames.Display(_prototypeManager, record.TargetInfo.Species).ToLower()) // WOLFGATE(Species): the name, not the prototype id
         ));
         TargetGender.SetMessage(GetLoc(
             "wanted-list-gender-label",

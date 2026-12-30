@@ -13,7 +13,10 @@ using Content.Shared.Examine;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.Radio.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Standing;
 using Robust.Shared.Containers;
@@ -29,9 +32,14 @@ public sealed partial class WGCoreUploadSystem
     /// <summary>The systems that would otherwise deal with the player of a core that goes.</summary>
     private static readonly Type[] BeforeLoss = { typeof(MindSystem), typeof(WGAiCoreLossSystem) };
 
+    /// <summary>How much hunger or thirst is let run up before it is made good, so that it isn't sent every second.</summary>
+    private const float Appetite = 1f;
+
     [Dependency] private AiRemoteControlSystem _remotes = default!;
+    [Dependency] private HungerSystem _hunger = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
+    [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private WGAiCoreLossSystem _coreLoss = default!;
     [Dependency] private WGBorgRadioKeysServerSystem _radioKeys = default!;
 
@@ -77,9 +85,30 @@ public sealed partial class WGCoreUploadSystem
         {
             if (!IsAway(ent))
                 RemComp(ent, ent.Comp);
-            else if (ent.Comp.Body is { } body && !TerminatingOrDeleted(body) && !HasBrain(body, ent.Comp.BodyBrain) && BrainOf(body) != null)
-                GiveUpBody(ent, body);
+            else if (ent.Comp.Body is { } body && !TerminatingOrDeleted(body))
+            {
+                if (!HasBrain(body, ent.Comp.BodyBrain) && BrainOf(body) != null)
+                    GiveUpBody(ent, body);
+                else
+                    KeepFed(body);
+            }
         }
+    }
+
+    /// <summary>
+    /// A body of flesh gets no hungrier or thirstier than its mind left it, as nobody is there to feed it. It breathes, bleeds, heals and
+    /// dies like any other.
+    /// </summary>
+    private void KeepFed(EntityUid body)
+    {
+        if (!TryComp(body, out WGEmptyBodyComponent? empty) || _mobState.IsDead(body))
+            return;
+
+        if (empty.Hunger is { } fed && TryComp<HungerComponent>(body, out var hunger) && _hunger.GetHunger(hunger) < fed - Appetite)
+            _hunger.SetHunger(body, fed, hunger);
+
+        if (empty.Thirst is { } watered && TryComp<ThirstComponent>(body, out var thirst) && thirst.CurrentThirst < watered - Appetite)
+            _thirst.SetThirst(body, thirst, watered);
     }
 
     /// <summary>Whether the mind is still the AI's, in the core or out in a cyborg.</summary>
@@ -116,6 +145,12 @@ public sealed partial class WGCoreUploadSystem
         TryStartReturn(ent);
     }
 
+    /// <summary>How long going back into the body takes.</summary>
+    public TimeSpan ReturnTime(Entity<WGCoreMindComponent> ent)
+    {
+        return CompOrNull<WGCoreHostComponent>(ent.Comp.Core)?.ReturnTime ?? TimeSpan.FromSeconds(10);
+    }
+
     /// <summary>Begins to go back into the body, or says why it can't.</summary>
     public bool TryStartReturn(Entity<WGCoreMindComponent> ent)
     {
@@ -126,8 +161,7 @@ public sealed partial class WGCoreUploadSystem
         }
 
         EnsureComp<DoAfterComponent>(ent);
-        var time = CompOrNull<WGCoreHostComponent>(ent.Comp.Core)?.ReturnTime ?? TimeSpan.FromSeconds(10);
-        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, time, new WGCoreReturnDoAfterEvent(), ent)
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, ent, ReturnTime(ent), new WGCoreReturnDoAfterEvent(), ent)
         {
             NeedHand = false,
             RequireCanInteract = false,
@@ -285,7 +319,7 @@ public sealed partial class WGCoreUploadSystem
             TryComeHome(ent.Comp.Brain, "wg-core-home-lost");
     }
 
-    /// <summary>Gives the brain back its name, laws and languages, opens the core again and lets go of the body.</summary>
+    /// <summary>Gives the brain back its name, laws, languages and radio channels, opens the core again and lets go of the body.</summary>
     private void OnMindShutdown(Entity<WGCoreMindComponent> ent, ref ComponentShutdown args)
     {
         var comp = ent.Comp;
@@ -308,6 +342,14 @@ public sealed partial class WGCoreUploadSystem
 
         foreach (var language in comp.Understood)
             _languages.RemoveLanguage(ent.Owner, language, removeSpoken: false);
+
+        if (TryComp<IntrinsicRadioTransmitterComponent>(ent, out var transmitter))
+            transmitter.Channels.ExceptWith(comp.KeysSent);
+
+        if (TryComp<ActiveRadioComponent>(ent, out var receiver))
+            receiver.Channels.ExceptWith(comp.KeysHeard);
+
+        RemComp<WGCoreKeysComponent>(ent);
 
         // Laws from a board used meanwhile stay, as they would for the next ghost.
         if (comp.Laws is { } laws && _laws.GetLaws(ent).Laws.Count == 0)

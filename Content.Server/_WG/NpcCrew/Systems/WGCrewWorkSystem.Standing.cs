@@ -22,8 +22,8 @@ public sealed partial class WGCrewWorkSystem
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private WGDormancySystem _dormancy = default!;
 
-    /// <summary>Marked ships looked at per one-second sweep, so a fleet's repair scans never share a tick.</summary>
-    private const int StandingPerSweep = 2;
+    /// <summary>Seconds between looks at a marked ship, one ship a look, so a fleet's repair scans never share a tick.</summary>
+    private const float StandingEvery = 0.5f;
 
     /// <summary>
     /// How long after the first hit a ship is first looked at, so a salvo makes one look and not one per hit.
@@ -38,6 +38,8 @@ public sealed partial class WGCrewWorkSystem
     private readonly List<EntityUid> _standing = new();
     private readonly HashSet<string> _standingGroups = new();
     private bool _standingRepair;
+    private float _standingTimer;
+    private readonly Stack<EntityUid> _hurtWalk = new();
 
     /// <summary>Repairable things that took damage and may still have it, wherever they are.</summary>
     private readonly HashSet<EntityUid> _hurt = new();
@@ -82,7 +84,7 @@ public sealed partial class WGCrewWorkSystem
     }
 
     /// <summary>
-    /// The repairable things on the ship that have damage, from those heard to take it. The whole world's are walked
+    /// The repairable things on the ship that have damage, from those heard to take it. All that is aboard is walked
     /// only once per ship, for damage older than this system. Read once per <see cref="Advance"/>.
     /// </summary>
     private List<EntityUid> HurtOn(EntityUid grid)
@@ -94,11 +96,18 @@ public sealed partial class WGCrewWorkSystem
         _hurtOn.Clear();
         if (_hurtRead.Add(grid))
         {
-            var all = EntityQueryEnumerator<RepairableComponent, DamageableComponent, TransformComponent>();
-            while (all.MoveNext(out var uid, out _, out var damage, out var xform))
+            _hurtWalk.Clear();
+            _hurtWalk.Push(grid);
+            while (_hurtWalk.TryPop(out var parent))
             {
-                if (damage.TotalDamage > 0 && xform.GridUid == grid && !HasComp<MobStateComponent>(uid))
-                    _hurt.Add(uid);
+                var children = Transform(parent).ChildEnumerator;
+                while (children.MoveNext(out var uid))
+                {
+                    _hurtWalk.Push(uid);
+                    if (HasComp<RepairableComponent>(uid) && TryComp<DamageableComponent>(uid, out var hurt) && hurt.TotalDamage > 0
+                        && !HasComp<MobStateComponent>(uid))
+                        _hurt.Add(uid);
+                }
             }
         }
 
@@ -155,7 +164,8 @@ public sealed partial class WGCrewWorkSystem
         }
 
         var objectives = EntityManager.System<WGCrewObjectiveSystem>();
-        for (var i = 0; i < StandingPerSweep && _standing.Count > 0; i++)
+        // One ship a look; one that turns out to have gone, or was mended meanwhile, doesn't count.
+        while (_standing.Count > 0)
         {
             var grid = _standing[^1];
             _standing.RemoveAt(_standing.Count - 1);
@@ -203,6 +213,7 @@ public sealed partial class WGCrewWorkSystem
 
             if (!left)
                 _damaged.Remove(grid);
+            return;
         }
     }
 }

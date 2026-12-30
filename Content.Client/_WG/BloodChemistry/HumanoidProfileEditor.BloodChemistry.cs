@@ -56,17 +56,11 @@ public sealed partial class HumanoidProfileEditor
         _bloodChemistryPicker.SetChemistries(native, offered, pick, locked);
     }
 
-    /// <summary>Why a character with nothing to pick keeps the species' own blood: a trait that needs it, else the species.</summary>
+    /// <summary>Why a character with nothing to pick keeps the species' own blood: an organ that needs it, else the species.</summary>
     private string BloodChemistryLockReason(HumanoidCharacterProfile profile, WGBloodChemistryPrototype native)
     {
-        if (!native.Locked)
-        {
-            foreach (var id in profile.TraitPreferences)
-            {
-                if (_prototypeManager.TryIndex(id, out var trait) && trait.NativeBloodOnly)
-                    return Loc.GetString("wg-blood-chemistry-editor-locked-trait", ("trait", Loc.GetString(trait.Name)));
-            }
-        }
+        if (!native.Locked && profile.OrganLockingBlood(_prototypeManager) is { } organ)
+            return Loc.GetString("wg-blood-chemistry-editor-locked-organ", ("organ", Loc.GetString(organ.Name)));
 
         return Loc.GetString("wg-blood-chemistry-editor-locked-species");
     }

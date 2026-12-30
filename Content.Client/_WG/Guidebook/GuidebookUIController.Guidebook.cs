@@ -5,6 +5,7 @@ using Content.Client._WG.LoreBook;
 using Content.Client.Lobby;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Guidebook;
+using Content.Shared._WG.StartupPopups;
 using Content.Shared.CCVar;
 using Content.Shared.Guidebook;
 using Content.Shared.Input;
@@ -50,7 +51,7 @@ public sealed partial class GuidebookUIController
         window.OnOpen += OnWindowOpen;
         WGWindowCreated?.Invoke(window);
 
-        if (state is LobbyState && WGIsNewPlayer() &&
+        if (state is LobbyState && WGIsNewPlayer() && WGStartupPopups.Allowed(_configuration) &&
             _configuration.GetCVar(WGGuidebookSettingsCVars.AutoOpenNewPlayers))
         {
             OpenGuidebook();

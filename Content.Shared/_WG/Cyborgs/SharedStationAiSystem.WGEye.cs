@@ -5,12 +5,19 @@ public abstract partial class SharedStationAiSystem
     /// <summary>Drops the references a core and its AI hold to an eye that is being deleted.</summary>
     public void WGForgetEye(Entity<StationAiCoreComponent> core)
     {
-        // A player who comes back to the AI starts watching its target, and a deleted one can't be watched.
-        if (GetInsertedAI(core) is { } ai && TryComp<EyeComponent>(ai, out var view) && view.Target == core.Comp.RemoteEntity)
-            _eye.SetTarget(ai, null, view);
-
+        WGLookAway(core);
         core.Comp.RemoteEntity = null;
         Dirty(core);
+    }
+
+    /// <summary>
+    /// Takes an AI's view off its core's eye before that is deleted. A player who comes back to the AI starts watching its
+    /// target, and a deleted one can be neither watched nor sent.
+    /// </summary>
+    private void WGLookAway(Entity<StationAiCoreComponent> core)
+    {
+        if (core.Comp.RemoteEntity is { } eye && GetInsertedAI(core) is { } ai && TryComp<EyeComponent>(ai, out var view) && view.Target == eye)
+            _eye.SetTarget(ai, null, view);
     }
 
     /// <summary>The core an AI sits in, even while it has no eye; <see cref="TryGetCore"/> only finds one that has.</summary>

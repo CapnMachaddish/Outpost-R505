@@ -199,7 +199,7 @@ public sealed partial class WolfmedConditionEmoteSystem : EntitySystem
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso)
-                return _traits.IsOrganic(part);
+                return !_traits.IsChassis(part);
         }
 
         return false;

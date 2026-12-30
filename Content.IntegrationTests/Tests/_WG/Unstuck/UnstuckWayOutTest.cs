@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Drydock;
 using Content.Server._WG.Unstuck;
+using Content.Server.Salvage;
 using Content.Shared._WG.Unstuck;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -22,6 +23,9 @@ public sealed class UnstuckWayOutTest
     private const int OuterRow = 4;
 
     private const float Space = OuterRow + 1f;
+
+    /// <summary>Where a world's barrier crosses the floor, just past the third row.</summary>
+    private const float Barrier = 3.05f;
 
     /// <summary>
     /// A player who was outside comes back out, though the floor inside is as near; one who was inside comes back in. Either
@@ -241,6 +245,65 @@ public sealed class UnstuckWayOutTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Someone who builds a wall on themselves beside a world's barrier comes out on the inside, though the floor past it
+    /// is nearest (feedback 2935).
+    /// </summary>
+    [Test]
+    public async Task WalledInBesideABarrierStaysInside()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = await BuildBarrier(pair);
+        var mob = await SpawnPlayer(pair, grid, Barrier - 0.4f);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Local(pair, grid, mob).Y, Is.EqualTo(Barrier - 0.4f).Within(0.01f), "The player didn't stay where they were put.");
+            DrydockTest.SpawnAnchored(pair, grid, "WallSolid", new Vector2i(2, 2));
+            Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
+            Assert.That(Local(pair, grid, mob).Y, Is.LessThan(Barrier), "The player was put outside the barrier.");
+        });
+
+        await Finish(pair, mob);
+    }
+
+    /// <summary>Someone in a wall outside a world's barrier is put back inside it.</summary>
+    [Test]
+    public async Task StuckOutsideABarrierComesBackInside()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = await BuildBarrier(pair);
+
+        await server.WaitAssertion(() =>
+        {
+            DrydockTest.SpawnAnchored(pair, grid, "WallSolid", new Vector2i(2, 3));
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 2.5f, 3.8f));
+            Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
+            Assert.That(Local(pair, grid, mob).Y, Is.LessThan(Barrier), "The player was left outside the barrier.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A floor with the top of a world's barrier across it, and two rows of floor outside.</summary>
+    private static async Task<EntityUid> BuildBarrier(TestPair pair)
+    {
+        // The barrier stands a quarter of a tile past its range.
+        const float range = 60f;
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitPost(() =>
+        {
+            DrydockTest.SetFloor(pair, map.Grid, 5);
+            var top = pair.Server.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(map.Grid, 2.5f, Barrier)).Position;
+            pair.Server.System<RestrictedRangeSystem>()
+                .CreateBoundary(new EntityCoordinates(map.MapUid, top - new Vector2(0f, range + 0.25f)), range);
+        });
+        await pair.Server.WaitRunTicks(5);
+        return map.Grid;
     }
 
     private static async Task<EntityUid> BuildHull(TestPair pair)

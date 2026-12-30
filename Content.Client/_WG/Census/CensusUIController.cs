@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Lobby;
 using Content.Shared._WG.Census;
+using Content.Shared._WG.StartupPopups;
 using JetBrains.Annotations;
 using Robust.Client.State;
 using Robust.Client.UserInterface.Controllers;
@@ -86,7 +87,7 @@ public sealed partial class CensusUIController : UIController, IOnSystemChanged<
         Changed?.Invoke();
 
         // The server only prompts in the lobby; the state check keeps a late message from opening it in a round.
-        if (ev.Prompt && Enabled && _state.CurrentState is LobbyState)
+        if (ev.Prompt && Enabled && _state.CurrentState is LobbyState && WGStartupPopups.Allowed(_cfg))
             OpenWindow();
     }
 

@@ -59,7 +59,7 @@
     DrinkLithiumFlask: 1
     StrangePill: 3
   emaggedInventory:
-    PaxChemistryBottle: 3
+    # WOLFGATE(WolfChem): Pax can no longer be obtained in play
     MuteToxinChemistryBottle: 3
     LeadChemistryBottle: 2
     ToxinChemistryBottle: 1

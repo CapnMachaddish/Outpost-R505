@@ -1,6 +1,7 @@
 // WOLFGATE(Species): ported from HardLight (Shadekin traits)
 using Content.Server._Starlight;
 using Content.Server._Starlight.Shadekin;
+using Content.Server._WG.Species; // WOLFGATE(Species)
 using Content.Shared._HL.Traits.Physical;
 using Content.Shared._Starlight;
 using Content.Shared._Starlight.Shadekin;
@@ -34,6 +35,7 @@ public sealed class LightSensitivitySystem : EntitySystem
     [Dependency] private readonly ShadekinSystem _shadekin = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly IComponentFactory _compFactory = default!;
+    [Dependency] private WGEyewearShadeSystem _wgEyewear = default!; // WOLFGATE(Species)
 
     // Cached thresholds resolved from the shadekin prototype; invalidated on prototype reload.
     private SortedDictionary<FixedPoint2, ShadekinState>? _thresholds;
@@ -112,7 +114,7 @@ public sealed class LightSensitivitySystem : EntitySystem
             // identically for non-shadekins as they do for shadekins.
             var raw = _shadekin.GetLightExposure(uid);
             var was = comp.CurrentLightExposure;
-            comp.CurrentLightExposure = (int) ShadekinSystem.GetLightExposureLevel(Thresholds, raw);
+            comp.CurrentLightExposure = (int) _wgEyewear.Felt(uid, ShadekinSystem.GetLightExposureLevel(Thresholds, raw)); // WOLFGATE(Species): covering eyewear lowers it
 
             ApplyBurnDamage(uid, comp);
             // WOLFGATE(Performance): the slowdown depends on nothing else that changes

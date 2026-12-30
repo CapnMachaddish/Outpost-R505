@@ -42,6 +42,8 @@
   <Project Path="Content.Tests/Content.Tests.csproj" />
   <Project Path="Content.Tools/Content.Tools.csproj" />
   <Project Path="Content.YAMLLinter/Content.YAMLLinter.csproj" />
+  <!-- WOLFGATE(Harness): built with the rest so it keeps up with the game; a client loads it only when told to -->
+  <Project Path="Tools/_WG/Harness/Content.Client.Harness/Content.Client.Harness.csproj" />
   <Project Path="Pow3r/Pow3r.csproj" />
   <Folder Name="/RobustToolbox/.github/workflows/">
     <File Path="RobustToolbox/.github/workflows/benchmarks.yml" />

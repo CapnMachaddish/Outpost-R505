@@ -40,7 +40,7 @@ public sealed partial class InteractionGearSystem : EntitySystem
         SubscribeLocalEvent<WGInteractionGearComponent, BeingUnequippedAttemptEvent>(OnRemove);
         SubscribeLocalEvent<WGInteractionGearComponent, GotUnequippedEvent>(OnRemoved);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEquipment, GearFlag);
-        Subs.CVar(_cfg, WolfgateCVars.NsfwEnabled, GearFlag);
+        Subs.CVar(_cfg, WolfgateCVars.IntimacyNsfwEnabled, GearFlag);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, GearFlag);
         Subs.CVar(_cfg, WolfgateCVars.IntimacyEnabled, GearFlag);
     }

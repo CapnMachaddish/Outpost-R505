@@ -21,6 +21,14 @@ public sealed partial class WGHemophageComponent : Component
     [DataField, AutoNetworkedField]
     public bool Dormant;
 
+    /// <summary>The tumor puts up with ordinary food and drink.</summary>
+    [DataField]
+    public bool Masquerade;
+
+    /// <summary>The body was built with its tumor, which has yet to spread through it.</summary>
+    [ViewVariables]
+    public bool Unsettled;
+
     /// <summary>Master of the House is on: the lungs breathe again, and a starving body regains blood.</summary>
     [DataField, AutoNetworkedField]
     public bool MasterOfTheHouse;

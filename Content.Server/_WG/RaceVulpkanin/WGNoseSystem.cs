@@ -88,15 +88,24 @@ public sealed partial class WGNoseSystem : EntitySystem
         return TryComp<CuffableComponent>(uid, out var cuffs) && !cuffs.CanStillInteract ? "wg-nose-refuse-cuffed" : null;
     }
 
-    private string? NoseRefusal(Entity<WGNoseComponent> ent)
+    /// <summary>Whether a mask or a sealed helmet is over the nose, whatever nose it is.</summary>
+    public bool IsCovered(EntityUid uid)
     {
         foreach (var slot in CoveringSlots)
         {
-            if (_inventory.TryGetSlotEntity(ent, slot, out var worn)
+            if (_inventory.TryGetSlotEntity(uid, slot, out var worn)
                 && TryComp<IngestionBlockerComponent>(worn, out var blocker)
                 && blocker.Enabled)
-                return "wg-nose-refuse-covered";
+                return true;
         }
+
+        return false;
+    }
+
+    private string? NoseRefusal(Entity<WGNoseComponent> ent)
+    {
+        if (IsCovered(ent))
+            return "wg-nose-refuse-covered";
 
         return _timing.CurTime < ent.Comp.NumbUntil ? "wg-nose-refuse-numb" : null;
     }

@@ -155,12 +155,14 @@
   - NfsdBoxSurvivalNfsdVapor
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGContractorBoxSurvivalPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
   fallbacks:
   - NfsdBoxSurvivalNfsdOxygen
   - NfsdBoxSurvivalNfsdNitrogen
   - NfsdBoxSurvivalNfsdVapor
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
   - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
+  - WGContractorBoxSurvivalPlasma # WOLFGATE(InnateOrgans): the box for plasma lungs
 
 - type: loadoutGroup
   id: NfsdFace

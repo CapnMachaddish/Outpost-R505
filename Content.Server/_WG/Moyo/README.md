@@ -1,5 +1,7 @@
 # Moyo
 
+The Moyo, a playable species from the abyssal plains of an ocean world, with a body, blood and medicine of its own.
+
 > **Advanced species.** A Moyo breaks most of the habits other species teach, and a player who has not read the
 > guidebook page runs a real risk of dying early and easily, veterans included: a hardsuit other than the abyssal one
 > cooks them unless they wear the cold suit under it, water is
@@ -471,6 +473,12 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   touch raised while `WGSeaSpillSystem.Sampling` is set. A dose of any size poured on a wading Moyo counts: the weakest
   bottle sprays one unit. Smoke and foam aren't used up by who they touch either. They react without a
   `WGSurfaceTouchEvent`, which is what this system listens to. Puddles only touch who slips, and a Moyo doesn't.
+- **Cold water swimming** (`WGSwimThermal` on the mob, from the Liquids module; Kiki, 2026-12-23). In deep water a
+  Moyo's swimming speed and effort follow the water's temperature: 1.3 and 0.5 at 4 °C or colder, 1.2 and 0.65 at
+  12 °C, 1 from 22 to 26 °C (Neris's surface sea, 25 °C), 0.85 and 1.25 at 32 °C, 0.7 and 1.5 at
+  38 °C or warmer. On Neris that is about 1.1 diving over a channel and 1.3 in a trench. Lakes are too shallow to swim in,
+  so they give nothing. It stacks with fins and the cap at land speed, and a sealed suit keeps it at 1. Examining oneself
+  while swimming says when the water helps or hinders. Shelf-Born keeps the same curve.
 - **Open Core** (`WGMoyoCoreChargeSystem`, `WGMoyoCoreChargeComponent`, action `WGActionMoyoCharge`, a toggle). While
   on, once a second, whatever the active hand holds that has a battery (a cell, or a device with a cell slot or a
   battery of its own, guns included) gains up to 15 charge times the throttle; each unit leaves 600 J in the body
@@ -562,7 +570,7 @@ skips `BaseMobSpeciesOrganic` so it never gets a Respirator, and copies the orga
   (`WGPartMoyoHeadHollow`) is the Moyo head under its own name: a part spawned loose has no organs, and the patient's
   deep-core and a pair of eyes go in by surgery. No limbs (they grow back, and a bio-synthetic one serves meanwhile),
   no torso (it is the body) and no deep-core (it is the patient).
-- **The medic's page** (`Guidebook/medical.yml`, `ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`). A child
+- **The medic's page** (`Guidebook/medical.yml`, `ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md`). A child
   of the Medical guide, as the synthetic repair guide is, with what a medic has to know and nothing else: the purge,
   deep-blue, the wounds, heat, the five organs, regrowth, rejection, death and cloning. `GuideHelp` on the mob and on
   the deep-blue pack offers it from an examine. Keep it in step with the mechanics, as the species page is.
@@ -773,6 +781,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoStockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSurvivalKitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoSwimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoTransplantTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoVentTest.cs)
 
@@ -899,7 +908,6 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml`](../../../Resources/Prototypes/_Mono/Loadouts/Underground/universal_groups.yml)
   - the Moyo outfits, for every species
   - the Moyo wardrobe, for every species
-- [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): a Moyo's membrane knits itself (WGMoyoRegenerationSystem) and cannot take this on top
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/astrovend.yml)
   - the Moyo's hardsuit beside the spatio
   - Infinite, the Moyo's hardsuit beside the spatio

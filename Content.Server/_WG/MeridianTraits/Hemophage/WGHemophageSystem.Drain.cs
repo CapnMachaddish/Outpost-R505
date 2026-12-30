@@ -18,6 +18,21 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.MeridianTraits.Hemophage;
 
+/// <summary>What came of a sip of a willing donor's blood.</summary>
+public enum WGSip : byte
+{
+    Drank,
+
+    /// <summary>The drinker can hold no more.</summary>
+    Full,
+
+    /// <summary>The donor has none left.</summary>
+    Dry,
+
+    /// <summary>The tongue won't take this donor's blood.</summary>
+    Refused,
+}
+
 public sealed partial class WGHemophageSystem
 {
     [Dependency] private AudioSystem _audio = default!;
@@ -276,10 +291,7 @@ public sealed partial class WGHemophageSystem
         if (drained <= FixedPoint2.Zero)
             return FixedPoint2.Zero;
 
-        drained = TakeBlood(donor, donorBlood, drained);
-        Intake(drinker, meal, drained, WGBloodIntake.LivingDonor, donor, yield);
-        SiphonChemicals((drinker, blood), (donor, donorBlood), rules, drained.Float() / bite.Float());
-        MarkBitten(donor, rules.BiteMarkDuration);
+        drained = Swallow((drinker, blood), (donor, donorBlood), meal, drained, yield, 1f);
 
         var donorLeft = BloodOf(donor, donorBlood);
         var how = willing ? "was given" : "drained";
@@ -311,6 +323,59 @@ public sealed partial class WGHemophageSystem
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-hesitate", ("target", donor)), drinker, drinker, PopupType.MediumCaution);
 
         return drained;
+    }
+
+    /// <summary>
+    /// A small part of a bite from a donor who agreed to more of them, told to nobody: what came of it is the caller's to
+    /// tell. Nothing but an empty donor stops it, so enough of them kill.
+    /// </summary>
+    /// <param name="share">How much of a full bite it is.</param>
+    public WGSip Sip(EntityUid drinker, EntityUid donor, float share)
+    {
+        if (!TryComp<BloodstreamComponent>(drinker, out var blood)
+            || !TryComp<BloodstreamComponent>(donor, out var donorBlood)
+            || _mobState.IsDead(donor))
+            return WGSip.Refused;
+
+        var rules = Rules(drinker);
+        var meal = DonorMeal(drinker, donor, donorBlood);
+        if (meal.Refused
+            || HasComp<BibleUserComponent>(donor)
+            || HasComp<BibleUserImplantComponent>(donor)
+            || HasRepellent(rules, donor, donorBlood))
+            return WGSip.Refused;
+
+        var room = BloodLimit(drinker, blood, meal) - BloodOf(drinker, blood);
+        if (room <= FixedPoint2.Zero)
+            return WGSip.Full;
+
+        var left = BloodOf(donor, donorBlood);
+        if (left <= FixedPoint2.Zero)
+            return WGSip.Dry;
+
+        var sip = FixedPoint2.Min(blood.BloodMaxVolume * rules.BiteRatio * share, left);
+        var fill = meal.Fill * rules.WillingYield;
+        if (fill > 0f)
+            sip = FixedPoint2.Min(sip, room / fill);
+
+        sip = Swallow((drinker, blood), (donor, donorBlood), meal, sip, rules.WillingYield, share);
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"{ToPrettyString(drinker):player} sipped {sip}u of blood from {ToPrettyString(donor):target} in a private interaction");
+        return WGSip.Drank;
+    }
+
+    /// <summary>Moves blood from a donor to a drinker, with what else is in it, and leaves the mark.</summary>
+    /// <param name="bite">How much of a full bite was meant, which its nausea goes by.</param>
+    /// <returns>The blood taken from the donor.</returns>
+    private FixedPoint2 Swallow(Entity<BloodstreamComponent> drinker, Entity<BloodstreamComponent> donor,
+        WGBloodMealPrototype meal, FixedPoint2 amount, float yield, float bite)
+    {
+        var rules = Rules(drinker);
+        amount = TakeBlood(donor, donor.Comp, amount);
+        Intake(drinker, meal, amount, WGBloodIntake.LivingDonor, donor, yield, bite);
+        SiphonChemicals(drinker, donor, rules, amount.Float() / (drinker.Comp.BloodMaxVolume * rules.BiteRatio).Float());
+        MarkBitten(donor, rules.BiteMarkDuration);
+        return amount;
     }
 
     /// <summary>Drink and drugs in the donor's blood come with it: <paramref name="bite"/> of a full bite's share.</summary>

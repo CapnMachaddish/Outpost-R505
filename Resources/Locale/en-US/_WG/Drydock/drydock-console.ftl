@@ -88,6 +88,7 @@ drydock-module-removed = Removed { $module } from slot { $slot }.
 drydock-record-no-record = This ship has no repair record to change.
 drydock-record-not-owner = Only the ship's owner can change its repair record. Carry the ship's deed.
 drydock-record-damaged = Repair the ship first. Only an undamaged ship can be recorded.
+drydock-record-tube-out = Retract the ship's docking umbilical first.
 drydock-record-unchanged = The ship already matches its repair record.
 drydock-record-only-uncovered = Nothing to record. These can't be covered: { $parts }.
 drydock-record-offer = Recording the ship's current fit costs { $price } thlr. Press again within { $seconds } seconds to pay.

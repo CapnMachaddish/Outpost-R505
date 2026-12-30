@@ -83,7 +83,7 @@ public sealed partial class CharacterStudioWindow
             return;
 
         var body = _doc.Body;
-        _stats.Show(body, Measures(body), _character?.Species);
+        _stats.Show(body, Measures(body), _character?.Species, OrganStats());
     }
 
     private CharacterSizeMetrics Measures(BodyRigData? body)

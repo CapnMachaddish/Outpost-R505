@@ -95,6 +95,26 @@ public sealed partial class WGNpcIntentSetPrototype : IPrototype
     [DataField]
     public List<BodyPartType> HarvestLimbs = new() { BodyPartType.Arm, BodyPartType.Leg };
 
+    /// <summary>Seconds a harvester stands over its victim cutting before it has anything. Zero takes at once.</summary>
+    [DataField]
+    public float HarvestWindup;
+
+    /// <summary>Goes a harvester with a wind-up has before it gives up on the victim.</summary>
+    [DataField]
+    public int HarvestTries = 1;
+
+    /// <summary>Seconds before it tries again after a broken wind-up.</summary>
+    [DataField]
+    public float HarvestRetryDelay = 1.5f;
+
+    /// <summary>Severity of the blood spray a harvest throws. Zero throws none.</summary>
+    [DataField]
+    public float HarvestSplatter;
+
+    /// <summary>Units of the victim's kind of blood a harvest leaves on the floor. None of it comes out of them.</summary>
+    [DataField]
+    public float HarvestPuddle;
+
     [DataField]
     public List<LocId> DemandLines = new() { "wg-npc-intent-demand-1", "wg-npc-intent-demand-2", "wg-npc-intent-demand-3" };
 
@@ -115,6 +135,14 @@ public sealed partial class WGNpcIntentSetPrototype : IPrototype
 
     [DataField]
     public List<LocId> HarvestLines = new() { "wg-npc-intent-harvest-1", "wg-npc-intent-harvest-2" };
+
+    /// <summary>Said when it goes up to a downed victim to harvest them.</summary>
+    [DataField]
+    public List<LocId> HarvestStartLines = new();
+
+    /// <summary>Said when it gives up on a victim who kept breaking free.</summary>
+    [DataField]
+    public List<LocId> HarvestLostLines = new();
 
     [DataField]
     public List<LocId> WarnLines = new() { "wg-npc-intent-warn-1", "wg-npc-intent-warn-2" };

@@ -1,5 +1,7 @@
 # RaceOni
 
+What Oni can do that other races can't: feats of strength, unarmed schools and a breath attack.
+
 Oni fight with two empty hands, a school and a breath, and their strength shows in where people end up. No part of this adds a
 damage bonus. This module is that, and what else an Oni's body is good for. Each part is a component on `WGOniBody`, a parent of
 `MobOniBase`, so any mob can be given one. Shoulder load, one arm and holding a door change no damage, stamina or gun numbers.

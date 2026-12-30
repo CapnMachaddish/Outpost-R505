@@ -60,6 +60,8 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private WGSiteGridSystem _siteGrid = default!;
 
+    private static readonly ProtoId<TagPrototype> RemadeTag = "WGRemade";
+
     /// <summary>Points sampled in the spawn circle on each boarded grid per wave.</summary>
     private const int NearbySamples = 64;
 
@@ -134,10 +136,10 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
             args.Cancelled = true;
     }
 
-    /// <summary>Whether <paramref name="origin"/> stands on the heart's grid within its reach.</summary>
+    /// <summary>Whether <paramref name="origin"/> stands on the heart's grid within its reach and isn't one of the Remade.</summary>
     public bool CanHurtHeart(Entity<WGFragmentHeartComponent> heart, EntityUid? origin)
     {
-        if (origin is not { } attacker || TerminatingOrDeleted(attacker))
+        if (origin is not { } attacker || TerminatingOrDeleted(attacker) || _tags.HasTag(attacker, RemadeTag))
             return false;
 
         var heartXform = Transform(heart);

@@ -20,11 +20,13 @@ public sealed class AmmoLoaderUnloadOneMessage : BoundUserInterfaceMessage
 {
     public readonly EntProtoId PrototypeId;
     public readonly bool EmptyOnly;
+    public readonly bool PartUsed; // WOLFGATE(AmmoLoader): which of a type's two tiles it came from
 
-    public AmmoLoaderUnloadOneMessage(EntProtoId prototypeId, bool emptyOnly = false)
+    public AmmoLoaderUnloadOneMessage(EntProtoId prototypeId, bool emptyOnly = false, bool partUsed = false) // WOLFGATE(AmmoLoader): PartUsed
     {
         PrototypeId = prototypeId;
         EmptyOnly = emptyOnly;
+        PartUsed = partUsed; // WOLFGATE(AmmoLoader): which of a type's two tiles it came from
     }
 }
 
@@ -36,11 +38,13 @@ public sealed class AmmoLoaderLoadTurretMessage : BoundUserInterfaceMessage
 {
     public readonly NetEntity Turret;
     public readonly EntProtoId AmmoPrototypeId;
+    public readonly bool PartUsed; // WOLFGATE(AmmoLoader): which of a type's two tiles was dragged
 
-    public AmmoLoaderLoadTurretMessage(NetEntity turret, EntProtoId ammoPrototypeId)
+    public AmmoLoaderLoadTurretMessage(NetEntity turret, EntProtoId ammoPrototypeId, bool partUsed = false) // WOLFGATE(AmmoLoader): PartUsed
     {
         Turret = turret;
         AmmoPrototypeId = ammoPrototypeId;
+        PartUsed = partUsed; // WOLFGATE(AmmoLoader): which of a type's two tiles was dragged
     }
 }
 
@@ -61,16 +65,18 @@ public sealed class AmmoLoaderInventoryGroup
     public EntProtoId PrototypeId;
     public int Count;
     public bool IsEmpty;
+    public bool IsPartUsed; // WOLFGATE(AmmoLoader): part-used magazines have a tile of their own
 
     public AmmoLoaderInventoryGroup()
     {
     }
 
-    public AmmoLoaderInventoryGroup(EntProtoId prototypeId, int count, bool isEmpty = false)
+    public AmmoLoaderInventoryGroup(EntProtoId prototypeId, int count, bool isEmpty = false, bool isPartUsed = false) // WOLFGATE(AmmoLoader): isPartUsed
     {
         PrototypeId = prototypeId;
         Count = count;
         IsEmpty = isEmpty;
+        IsPartUsed = isPartUsed; // WOLFGATE(AmmoLoader): part-used magazines have a tile of their own
     }
 }
 
@@ -109,7 +115,7 @@ public sealed class AmmoLoaderLinkedTurret
 }
 
 [Serializable, NetSerializable]
-public sealed class AmmoLoaderBoundUserInterfaceState : BoundUserInterfaceState
+public sealed partial class AmmoLoaderBoundUserInterfaceState : BoundUserInterfaceState // WOLFGATE(AmmoLoader): partial, compared by content
 {
     public List<AmmoLoaderInventoryGroup> Groups = new();
     public List<AmmoLoaderLinkedTurret> LinkedTurrets = new();
