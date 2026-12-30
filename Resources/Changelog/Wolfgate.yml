@@ -19246,3 +19246,14 @@ Entries:
   id: 110208
   time: '2026-12-30T13:20:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1561
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: A sunk ship floats back up once it is sealed and pumped dry.
+    - type: Fix
+      message: >-
+        A ship's flood warnings reach its crew on a planet with no working
+        comms.
+  id: 110209
+  time: '2026-12-30T14:10:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1567
