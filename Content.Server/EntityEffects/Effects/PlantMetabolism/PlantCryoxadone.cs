@@ -24,6 +24,7 @@ public sealed partial class PlantCryoxadone : EntityEffect
         else
             deviation = (int) (seed.Maturation / seed.GrowthStages);
         plantHolderComp.Age -= deviation;
+        plantHolderComp.LastProduce -= deviation; // WOLFGATE(Farming): keeps the wait for the next harvest when the plant gets younger
         plantHolderComp.SkipAging++;
         plantHolderComp.ForceUpdate = true;
     }

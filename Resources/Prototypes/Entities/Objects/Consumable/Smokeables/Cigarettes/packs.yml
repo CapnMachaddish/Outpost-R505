@@ -240,8 +240,7 @@
       prob: 0.25
     - id: CigaretteDexalin
       prob: 0.25
-    - id: CigarettePax
-      prob: 0.10
+    # WOLFGATE(WolfChem): Pax can no longer be obtained in play
 
 
 - type: entity
@@ -300,7 +299,6 @@
     - id: CigaretteTHC
     - id: CigaretteLicoxide
       prob: 0.50
-    - id: CigarettePax
-      prob: 0.10
+    # WOLFGATE(WolfChem): Pax can no longer be obtained in play
     - id: CigaretteMuteToxin
       prob: 0.05

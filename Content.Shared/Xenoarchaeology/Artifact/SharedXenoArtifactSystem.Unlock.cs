@@ -55,7 +55,9 @@ public abstract partial class SharedXenoArtifactSystem
 
         if (!HasUnlockedPredecessor((artifact.Value, artiComp), ent)
             // unlocked final nodes should not listen for unlocking
-            || (!ent.Comp.Locked && GetSuccessorNodes((artifact.Value, artiComp), (ent.Owner, ent.Comp)).Count == 0)
+            // by index: a client may not have the successors themselves yet
+            || (!ent.Comp.Locked && (!TryGetIndex((artifact.Value, artiComp), ent, out var index)
+                                     || GetDirectSuccessorNodes((artifact.Value, artiComp), index.Value).Count == 0))
             )
             return false;
 
@@ -137,7 +139,10 @@ public abstract partial class SharedXenoArtifactSystem
         foreach (var nodeIndex in GetAllNodeIndices((ent, ent)))
         {
             var artifactComponent = ent.Comp2;
-            var curNode = GetNode((ent, artifactComponent), nodeIndex);
+            if (!TryGetNode((ent, artifactComponent), nodeIndex, out var found))
+                continue;
+
+            var curNode = found.Value;
             if (!curNode.Comp.Locked || !CanUnlockNode((curNode, curNode)))
                 continue;
 

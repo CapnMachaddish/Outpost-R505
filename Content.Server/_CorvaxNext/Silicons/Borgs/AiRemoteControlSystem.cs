@@ -9,6 +9,7 @@
 using Content.Shared.Radio.Components;
 using Content.Server.Silicons.Laws;
 using Content.Server._WG.Cyborgs; // WOLFGATE(Cyborgs)
+using Content.Server._WG.AiStations; // WOLFGATE(AiStations)
 using Content.Shared._CorvaxNext.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared.Actions;
@@ -36,6 +37,8 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
 
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private WGAiRemoteLinkSystem _aiLink = default!; // WOLFGATE(Cyborgs)
+    [Dependency] private WGAiShellDeathSystem _wgShellDeath = default!; // WOLFGATE(Cyborgs)
+    [Dependency] private WGAiStationSystem _wgAiStations = default!; // WOLFGATE(AiStations)
 
     public override void Initialize()
     {
@@ -125,6 +128,12 @@ public sealed partial class AiRemoteControlSystem : SharedAiRemoteControlSystem
         if (!_aiLink.CanReach(ai, entity))
             return;
         // WOLFGATE END
+
+        if (_wgAiStations.RefusesCyborg(ai, entity)) // WOLFGATE(AiStations): another side's station keeps its cyborgs
+            return;
+
+        if (_wgShellDeath.RefusesDead(ai, entity)) // WOLFGATE(Cyborgs): moving in a dead cyborg makes a ghost of the AI
+            return;
 
         if (TryComp(entity, out IntrinsicRadioTransmitterComponent? transmitter))
         {

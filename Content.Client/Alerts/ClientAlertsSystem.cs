@@ -60,7 +60,8 @@ public sealed partial class ClientAlertsSystem : AlertsSystem
         if (args.Current is not AlertComponentState cast)
             return;
 
-        alerts.Comp.Alerts = cast.Alerts;
+        // WOLFGATE(CharacterSize): a copy, or a predicted alert is written into the saved server state and never rolled back
+        alerts.Comp.Alerts = new(cast.Alerts);
 
         UpdateHud(alerts);
     }

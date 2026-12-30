@@ -1,5 +1,7 @@
 # ShipAccess
 
+Who can open the doors and lockers of a player's ship, set by its owner from the shuttle console.
+
 Owners select Private, Crew or (on company ships) Faction from the console access mode selector. Crew adds the linked crew's issued ID cards to default readers without granting ownership. The per-door Crew rule admits only owners and that crew, regardless of ship mode or lock state. Scenario ships link at launch; an owner in a spawned crew can also select Crew on another ship to link it. Crew credentials update on arrival, leaving and respawning, survive temporary disconnects, and stay separate from explicit guest permissions. Resale clears the link. Public is a mode only staff set, from Shipmaster: every door without a rule of its own admits anyone, locked ship or not, while lockers stay as they were; the console lists it only while it is on, so the owner can switch away from it.
 
 Per-card access control for purchased ships, built on the normal airlock access system: every door, locker and

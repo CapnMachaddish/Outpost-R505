@@ -150,12 +150,15 @@
   name: PDV CV-67 combat tacsuit
   description: An adorned tacsuit designed with an imperfect nanolaminate composition. High maneuverability, sturdy armor.
   components:
-  # WOLFGATE(ArmorSpecialization): commander's weave.
+  # WOLFGATE(ArmorSpecialization): Making colonel suit and vizier suit equivalent, and buffed (Commander's Weave)
   - type: WGWoundWard
     examine: wg-armor-spec-commander-examine
     blocks:
+    - WGWolfmedLodgedRoundWound
+    - WGWolfmedShrapnelWound
     - WGWolfmedConcussionWound
     - WGWolfmedArterialBleedWound
+  - type: WGLimbLock
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/pdv_vizier.rsi
   - type: Clothing

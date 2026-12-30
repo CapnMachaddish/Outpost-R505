@@ -47,6 +47,7 @@ namespace Content.Server.GameTicking
         [Dependency] private StationSystem _stationSystem = default!;
         [Dependency] private BankSystem _bank = default!;
         [Dependency] private Content.Server._WG.RoundEndNames.WGRoundEndNameSystem _wgRoundEndNames = default!; // WOLFGATE(RoundEndNames)
+        [Dependency] private Content.Server._WG.RoundPrebuild.WGRoundPrebuildSystem _wgPrebuild = default!; // WOLFGATE(RoundPrebuild)
 
         private static readonly Counter RoundNumberMetric = Metrics.CreateCounter(
             "ss14_round_number",
@@ -232,9 +233,10 @@ namespace Content.Server.GameTicking
                 return g;
             }
 
-            if (!_loader.TryLoadMap(ev.GameMap.MapPath,
-                    out var map,
-                    out var grids,
+            if (!_wgPrebuild.TryTakeMap(ev, out var map, out var grids) // WOLFGATE(RoundPrebuild): the lobby built its grid ahead
+                && !_loader.TryLoadMap(ev.GameMap.MapPath,
+                    out map,
+                    out grids,
                     ev.Options,
                     ev.Offset,
                     ev.Rotation))

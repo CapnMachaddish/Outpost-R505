@@ -1,12 +1,20 @@
 namespace Content.Shared._WG.RaceOni.HoldDoor;
 
-/// <summary>Someone strong enough to get under a fire shutter or a dead airlock and hold it up.</summary>
+/// <summary>Someone strong enough to hold up a fire shutter and to pry an airlock open with bare hands.</summary>
 [RegisterComponent]
 public sealed partial class WGDoorHolderComponent : Component
 {
-    /// <summary>How long raising a door takes.</summary>
+    /// <summary>How long raising a fire shutter takes.</summary>
     [DataField]
     public TimeSpan RaiseTime = TimeSpan.FromSeconds(2);
+
+    /// <summary>How long prying an airlock without power takes.</summary>
+    [DataField]
+    public TimeSpan PryTime = TimeSpan.FromSeconds(1);
+
+    /// <summary>How long prying an airlock with power takes: as long as with the jaws of life.</summary>
+    [DataField]
+    public TimeSpan PoweredPryTime = TimeSpan.FromSeconds(9);
 
     /// <summary>Stamina holding a door costs each second.</summary>
     [DataField]

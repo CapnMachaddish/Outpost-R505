@@ -24,6 +24,7 @@ The Ripley APLU and the Ripley MK-II use tgstation's sprites, in `Resources/Text
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Resprites/RespritesLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Resprites/RespritesLoadoutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Resprites/ThermoMachineLightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Resprites/ThermoMachineLightTest.cs)
 
 ### Prototypes
 

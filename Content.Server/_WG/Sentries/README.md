@@ -1,5 +1,7 @@
 # Sentries
 
+Deployed sentry guns that keep a list of who they spare, which their owners edit with ID cards or by job.
+
 Deployed ASMGT sentries (the CSec and civilian models) keep a list of who they spare (`WGSentryListComponent`,
 `WGSentryListSystem`). They still spare their own faction and whoever stood within 3 m when they were set down
 (`NPCImprintingOnSpawnBehaviour`); those people alone can edit the list. Swiping an ID card or a PDA adds or drops that

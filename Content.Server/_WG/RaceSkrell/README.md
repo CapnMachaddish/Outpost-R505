@@ -332,6 +332,7 @@ Tests: `CenturiesDeepTest`, `SharedDreamTest`, `HearRelicTest`, `StillPointTest`
 
 ## Non-modular edits
 
+- [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): a mind joined or left in play opens or closes its chat channel
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - the pages of a Skrell's chronicle
   - a character's chronicle goes with the character, one page a round

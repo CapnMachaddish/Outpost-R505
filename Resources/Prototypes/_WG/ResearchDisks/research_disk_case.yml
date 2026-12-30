@@ -1,0 +1,46 @@
+# A case that sweeps up research point disks and hands them all in at an R&D server (#2768).
+- type: entity
+  parent: BaseStorageItem
+  id: WGResearchDiskCase
+  name: research disk case
+  description: A case for research point disks. Use it on the floor to sweep up the disks nearby, and on an R&D server to hand in everything inside.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/diskcases.rsi
+    state: icon_base
+  - type: Item
+    size: Large
+  - type: Storage
+    grid:
+    - 0,0,9,3 # 20 disks
+    maxItemSize: Small
+    quickInsert: true
+    areaInsert: true
+    whitelist:
+      tags:
+      - PointDisk
+      - ResearchDisk10000 # these disks' own tag replaces PointDisk
+    storageOpenSound: /Audio/Machines/screwdriveropen.ogg
+    storageCloseSound: /Audio/Machines/screwdriverclose.ogg
+    storageInsertSound: /Audio/_Goobstation/Items/handling/disk_drop.ogg
+    storageRemoveSound: /Audio/_Goobstation/Items/handling/disk_pickup.ogg
+  - type: WGResearchDiskCase
+  - type: StaticPrice
+    price: 30
+    vendPrice: 150
+  - type: GuideHelp
+    guides:
+    - Science
+
+- type: latheRecipe
+  id: WGResearchDiskCase
+  parent: NFBaseToolsRecipe
+  result: WGResearchDiskCase
+  materials:
+    Steel: 300
+    Plastic: 200
+
+- type: latheRecipePack
+  id: WGResearchDisksStatic
+  recipes:
+  - WGResearchDiskCase

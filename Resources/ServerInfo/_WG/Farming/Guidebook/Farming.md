@@ -10,7 +10,7 @@ Farming grows crops from seed. A plant needs water, light and the right weather,
 </Box>
 
 ## Getting Set Up
-- The **Homestead Supply** vendor stocks the seeds, sprinklers, scarecrows, water collectors and every farm machine on this page, along with kitchen and fishing gear. Its machines come flatpacked: set one down where it should stand and use a wrench on it to unpack it. A wrench also fastens a machine down, or frees it to be moved. If there isn't a vendor nearby, cargo can order one as a flatpack.
+- The **Homestead Supply** vendor stocks the seeds, sprinklers, scarecrows, water collectors and every farm machine on this page, along with kitchen and fishing gear. Its machines come flatpacked: set one down where it should stand and use a wrench on it to unpack it. A wrench also fastens a machine down, or frees it to be moved. It sells soil too: set a crate of fertile soil down where you want a bed and use a shovel on it. If there isn't a vendor nearby, cargo can order one as a flatpack.
 - Its seeds are for the homestead crops: blackberries, coffee, cucumbers, pears, plums, raspberries, rocknuts, strawberries, sunflowers, tangerines and turnips. Cargo also sells a crate of them, and wild seeds turn up while [foraging](WGForaging).
 - Every farm machine, and the grow lamp, can also be built from the construction menu.
 - Planting, harvesting and plant genetics work just as they always have. See [Botany](Botany) for the basics.

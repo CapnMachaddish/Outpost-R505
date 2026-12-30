@@ -14,6 +14,7 @@ using Robust.Shared.Random;
 using Content.Server._NF.Station.Systems;
 using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._WG.PlanetCargoHubs; // WOLFGATE(PlanetCargoHubs)
+using Content.Server._WG.RoundPrebuild; // WOLFGATE(RoundPrebuild)
 
 namespace Content.Server._NF.GameRule;
 
@@ -32,6 +33,7 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     [Dependency] private StationRenameWarpsSystems _renameWarps = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private WGPlanetCargoHubSystem _wgCargoHubs = default!; // WOLFGATE(PlanetCargoHubs)
+    [Dependency] private WGRoundPrebuildSystem _wgPrebuild = default!; // WOLFGATE(RoundPrebuild)
 
     private List<Vector2> _stationCoords = new();
 
@@ -124,12 +126,12 @@ public sealed partial class PointOfInterestSystem : EntitySystem
 
         marketStations = new List<EntityUid>();
         var marketCount = _cfg.GetCVar(NFCCVars.MarketStations);
-        _random.Shuffle(marketPrototypes);
         int marketsAdded = 0;
 
         if (_ticker.CurrentPreset is null)
             return;
         var currentPreset = _ticker.CurrentPreset.ID;
+        _wgPrebuild.Shuffle(currentPreset, marketPrototypes); // WOLFGATE(RoundPrebuild): in the order the lobby rolled; was _random.Shuffle
 
         foreach (var proto in marketPrototypes)
         {
@@ -241,14 +243,14 @@ public sealed partial class PointOfInterestSystem : EntitySystem
         foreach (var prototypeList in uniquePrototypes.Values)
         {
             // Try to spawn
-            _random.Shuffle(prototypeList);
+            _wgPrebuild.Shuffle(currentPreset, prototypeList); // WOLFGATE(RoundPrebuild): in the order the lobby rolled; was _random.Shuffle
             foreach (var proto in prototypeList)
             {
                 // Safety check: ensure selected POIs are either fine in any preset or accepts this current one.
                 if (proto.SpawnGamePreset.Length > 0 && !proto.SpawnGamePreset.Contains(currentPreset))
                     continue;
 
-                var chance = _random.NextFloat(0, 1);
+                var chance = _wgPrebuild.Roll(proto); // WOLFGATE(RoundPrebuild): the lobby's roll; was _random.NextFloat(0, 1)
                 if (chance <= proto.SpawnChance)
                 {
                     var offset = GetRandomPOICoord(proto.MinimumDistance, proto.MaximumDistance);
@@ -270,8 +272,18 @@ public sealed partial class PointOfInterestSystem : EntitySystem
     private bool TrySpawnPoiGrid(MapId mapUid, PointOfInterestPrototype proto, Vector2 offset, out EntityUid? gridUid, string? overrideName = null)
     {
         gridUid = null;
-        if (!_map.TryLoadGrid(mapUid, proto.GridPath, out var loadedGrid, offset: offset, rot: _random.NextAngle()))
+        // WOLFGATE(RoundPrebuild) START: placed from what the lobby built, if it did
+        var wgRotation = _random.NextAngle();
+        if (_wgPrebuild.TryTake(mapUid, proto.GridPath, offset, wgRotation, out var wgBuilt))
+        {
+            gridUid = wgBuilt;
+            WgSetUpPoiGrid(wgBuilt, proto, overrideName);
+            return true;
+        }
+
+        if (!_map.TryLoadGrid(mapUid, proto.GridPath, out var loadedGrid, offset: offset, rot: wgRotation))
             return false;
+        // WOLFGATE END
         gridUid = loadedGrid.Value;
         // WOLFGATE(PoiArrivals): the rest as its own method, since an arriving POI is set up a tick after its grid loads
         WgSetUpPoiGrid(loadedGrid.Value, proto, overrideName);

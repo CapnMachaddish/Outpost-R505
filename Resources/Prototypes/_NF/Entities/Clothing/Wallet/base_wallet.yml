@@ -44,6 +44,7 @@
       # WOLFGATE END
       - WGContractChit # WOLFGATE(Contracts): shop chits, credit notes and loyalty cards go in wallets
       - WGFactionCurrency # WOLFGATE(Currency): faction money goes in wallets
+      - WGDrydockRepairVoucher # WOLFGATE(Drydock): repair vouchers and repair credit go in wallets
     blacklist:
       tags:
       - Book
@@ -63,6 +64,8 @@
           - Paper
           - NFShipyardVoucher
           - Card
+          tags:
+          - WGDrydockRepairVoucher # WOLFGATE(Drydock): repair vouchers show as paper, as ship vouchers do
       closed-cash:
         whitelist:
           components:

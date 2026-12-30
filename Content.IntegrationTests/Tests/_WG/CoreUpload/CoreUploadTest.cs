@@ -1,18 +1,23 @@
 #nullable enable
+using System.Linq;
 using System.Numerics;
+using Content.Client.UserInterface.Systems.Chat;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.Cyborgs;
+using Content.IntegrationTests.Tests._WG.PlanetComms;
 using Content.IntegrationTests.Tests._WG.RaceSlime;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Server._NF.CryoSleep;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.CoreUpload;
 using Content.Server._WG.Cyborgs;
 using Content.Server._WG.PlayerAsk;
 using Content.Server._WG.ShipAi;
 using Content.Server._WG.Shipyard;
 using Content.Server.Body.Components;
+using Content.Server.Chat.Systems;
 using Content.Server.Ghost;
 using Content.Server.Silicons.Laws;
 using Content.Server.Storage.EntitySystems;
@@ -21,8 +26,10 @@ using Content.Shared._Mono.Company;
 using Content.Shared._WG.Biotype;
 using Content.Shared._WG.CoreUpload;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.CCVar;
+using Content.Shared.Chat;
 using Content.Shared.Ghost;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Mind;
@@ -32,9 +39,12 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.PowerCell;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Standing;
+using Robust.Client.UserInterface;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -51,6 +61,7 @@ public sealed class CoreUploadTest : WolfmedGameTest
 {
     private const string Cyborg = "PlayerBorgBattery";
     private const string BodyName = "Testing Machine";
+    private static readonly ProtoId<RadioChannelPrototype> KeyChannel = "Service";
 
     // Connected: a player's bans and hours are only known once they have joined.
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
@@ -145,6 +156,127 @@ public sealed class CoreUploadTest : WolfmedGameTest
             Assert.That(Refused(), Is.Null, "it can't go in a second time.");
         });
     }
+
+    /// <summary>
+    /// A visiting mind keeps its character's name in the core, out in a cyborg and home again, so its contracts stay its own
+    /// (reports 3046 and 3055).
+    /// </summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CharacterNameStaysTest(bool viaCyborg)
+    {
+        const string character = "Testing Character";
+        await Start("MobIPC");
+        var contracts = SEntMan.System<WGContractSystem>();
+        EntityUid mindId = default;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Minds.TryGetMind(_body, out mindId, out var mind), Is.True);
+            mind!.CharacterName = character;
+        });
+        await MoveIn();
+        await Server.WaitAssertion(() =>
+        {
+            AssertName(_brain);
+            if (viaCyborg)
+            {
+                var driven = SEntMan.SpawnAttachedTo("WGAiCoreTestBorg", At(0f, 2f));
+                SEntMan.System<AiRemoteControlSystem>().AiTakeControl(_brain, driven);
+                Assert.That(Player.AttachedEntity, Is.EqualTo(driven), "Precondition: the AI is out in the cyborg.");
+                AssertName(driven);
+
+                // A rename still reaches the core from there, and not the visitor's mind.
+                SEntMan.System<MetaDataSystem>().SetEntityName(driven, "Out And About");
+                Assert.That(SEntMan.GetComponent<MetaDataComponent>(_core).EntityName, Is.EqualTo("Out And About"));
+                AssertName(driven);
+            }
+
+            Assert.That(Uploads.TryComeHome(_brain, "wg-core-home"), Is.True);
+            AssertHome();
+            AssertName(_body);
+        });
+
+        void AssertName(EntityUid at)
+        {
+            Assert.That(SEntMan.GetComponent<MindComponent>(mindId).CharacterName, Is.EqualTo(character), "the mind was renamed.");
+            Assert.That(contracts.HolderOf(at)?.Character, Is.EqualTo(character), "contracts go by another name.");
+        }
+    }
+
+    /// <summary>A ship's own AI is no visitor: its player's mind takes the AI's name, then and on a rename (reports 3046 and 3055).</summary>
+    [Test]
+    public async Task ShipAiTakesTheNameTest()
+    {
+        await Start("MobIPC");
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EnsureComponent<WGShipAiBrainComponent>(_brain);
+            var mind = Minds.CreateMind(null, "Testing Person");
+            Minds.TransferTo(mind, _brain);
+            Assert.That(mind.Comp.CharacterName, Is.EqualTo(SEntMan.GetComponent<MetaDataComponent>(_brain).EntityName));
+
+            SEntMan.System<MetaDataSystem>().SetEntityName(_core, "Restless Hull");
+            Assert.That(mind.Comp.CharacterName, Is.EqualTo("Restless Hull"));
+        });
+    }
+
+    /// <summary>A mind speaks and hears on its body's encryption keys in the core, and the core has only its own channels after it (report 2908).</summary>
+    [TestCase(Cyborg)]
+    [TestCase("MobIPC")]
+    public async Task KeysComeAlongTest(string prototype)
+    {
+        await Start(prototype);
+        var channel = SProtoMan.Index(KeyChannel);
+        var spy = SEntMan.System<WGPlanetCommsTestSystem>();
+        EntityUid listener = default;
+        string[] sent = [], heard = [];
+        await Server.WaitAssertion(() =>
+        {
+            sent = Sends(_brain);
+            heard = Hears(_brain);
+            Assert.That(sent, Does.Not.Contain(KeyChannel.Id), "Precondition: the core doesn't have the channel itself.");
+
+            var keys = SEntMan.GetComponent<EncryptionKeyHolderComponent>(_body);
+            var key = SEntMan.SpawnAttachedTo("EncryptionKeyService", At(-1f));
+            Assert.That(SEntMan.System<SharedContainerSystem>().Insert(key, keys.KeyContainer), Is.True, "the key didn't go in.");
+            Assert.That(Sends(_body), Does.Contain(KeyChannel.Id), "Precondition: the body has the channel.");
+
+            listener = SEntMan.SpawnAttachedTo(null, At(-2f));
+            SEntMan.EnsureComponent<ActiveRadioComponent>(listener).Channels.Add(KeyChannel);
+            SEntMan.EnsureComponent<WGPlanetCommsTestReceiverComponent>(listener);
+            SEntMan.EnsureComponent<WGPlanetCommsTestReceiverComponent>(_brain);
+        });
+        await MoveIn();
+
+        // The map has no telecom server.
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EnsureComponent<TelecomExemptComponent>(_brain);
+            spy.Deliveries.Clear();
+            SEntMan.System<ChatSystem>().TrySendInGameICMessage(_brain, $":{channel.KeyCode} the core calls", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(spy.Deliveries, Does.Contain(listener), "nobody heard the mind on its key's channel.");
+            Assert.That(spy.Deliveries, Does.Contain(_brain), "the mind doesn't hear its key's channel.");
+        });
+        await RunTicksSync(10);
+        await Client.WaitAssertion(() =>
+        {
+            var chat = Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>();
+            Assert.That(chat.WgRadioChannels().Select(c => c.ID), Does.Contain(KeyChannel.Id), "the chat box doesn't list the channel.");
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Uploads.TryComeHome(_brain, "wg-core-home"), Is.True);
+            AssertHome();
+            Assert.That(Sends(_brain), Is.EquivalentTo(sent), "the core kept the key.");
+            Assert.That(Hears(_brain), Is.EquivalentTo(heard), "the core still hears the key's channel.");
+            Assert.That(Sends(_body), Does.Contain(KeyChannel.Id), "the body lost its key.");
+        });
+    }
+
+    private string[] Sends(EntityUid uid) => SEntMan.GetComponent<IntrinsicRadioTransmitterComponent>(uid).Channels.Select(c => c.Id).ToArray();
+
+    private string[] Hears(EntityUid uid) => SEntMan.GetComponent<ActiveRadioComponent>(uid).Channels.Select(c => c.Id).ToArray();
 
     /// <summary>
     /// A machine person of flesh goes in and comes back too. Its body breathes on for minutes by itself, no hungrier than it was, and

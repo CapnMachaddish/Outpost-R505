@@ -1,5 +1,5 @@
 ent-WGProgenitorHeart = progenitor heart
-    .desc = A golden vein throbs beneath the skin. Touch it with an empty hand to grow an ichor bladder. Stay in sight within five metres to feed it.
+    .desc = A golden vein throbs beneath the skin. Touch it with an empty hand to grow an ichor bladder, then stay in sight within five metres while it fills. The heart sends waves of defenders until you tear the bladder free. Do that with an empty hand once it holds 10u. You keep what is inside, up to 500u, and can bank it at a powered personal deposit ATM to pay for Chimera mutations.
 ent-WGIchorBladder = ichor bladder
     .desc = A heavy sac of progenitor ichor. Press it against a powered personal deposit ATM to bank the ichor.
 wg-heart-ready = Touch the vein with an empty hand to start a draw. The heart can yield 500u.

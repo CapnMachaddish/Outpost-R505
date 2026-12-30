@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Client._WG.ShipBody;
 using Content.Shared._WG.ShipBody;
 using NUnit.Framework;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
 
 namespace Content.Tests._WG.ShipBody;
 
@@ -97,6 +100,43 @@ public sealed class WGShipBodyLogicTest
         Assert.That(WGGestureScore.Sample(track, 1.2f, 1f), Is.EqualTo(0.5f).Within(0.001f), "The repeat is missing.");
         Assert.That(WGGestureScore.Sample(track, 9f, 1f), Is.EqualTo(1f));
         Assert.That(WGGestureScore.Beats(track), Is.EqualTo(new[] { 0f, 1f }), "Two dips are two knocks.");
+    }
+
+    /// <summary>A performance lasts until the last part had its turn: ten doors with one lamp, and the far end of a long ship.</summary>
+    [Test]
+    public void ThePlayWaitsForItsLastPart()
+    {
+        var laugh = new WGShipGesturePrototype
+        {
+            Length = 1.8f,
+            Tracks = new List<WGGestureTrack>
+            {
+                new() { Part = WGGesturePart.Shiver, Order = WGGestureOrder.Turns, Step = 0.2f },
+                new() { Part = WGGesturePart.Lamps, Order = WGGestureOrder.Turns, Step = 0.05f },
+            },
+        };
+        var msg = new WGShipGestureEvent { Lamps = new List<NetEntity> { new(1) }, Doors = new List<NetEntity>() };
+        for (var i = 0; i < 10; i++)
+            msg.Doors.Add(new NetEntity(i + 2));
+        Assert.That(WGGestureScore.LongestWait(laugh, msg, default), Is.GreaterThanOrEqualTo(1.8f));
+
+        var waking = new WGShipGesturePrototype
+        {
+            Reach = WGGestureReach.Ship,
+            Length = 7f,
+            Tracks = new List<WGGestureTrack> { new() { Part = WGGesturePart.Lamps, Order = WGGestureOrder.Outward, Step = 0.15f } },
+        };
+        Assert.That(WGGestureScore.LongestWait(waking, new WGShipGestureEvent(), new Box2(-10f, 0f, 10f, 150f)), Is.GreaterThanOrEqualTo(22.5f));
+    }
+
+    /// <summary>A nod is shorter than a slow fade, and still fades to its end.</summary>
+    [Test]
+    public void AShortGestureFadesToItsEnd()
+    {
+        var nod = new WGShipGesturePrototype { Length = 1.2f };
+        Assert.That(new WGShipPlay { Gesture = nod, Age = 1.3f }.Over, Is.True);
+        Assert.That(new WGShipPlay { Gesture = nod, Age = 1.3f, Slow = true }.Over, Is.False);
+        Assert.That(new WGShipPlay { Gesture = nod, Age = WGGestureScore.SlowFade, Slow = true }.Over, Is.True);
     }
 
     /// <summary>Slow fades turn two dips into one.</summary>

@@ -6,6 +6,8 @@ wg-custom-item-counter = {$count}/{$max}
 wg-custom-item-counter-over = {$count}/{$max}, the end is cut off
 wg-custom-item-clear = Clear
 wg-custom-item-clear-tooltip = Remove the name and description.
+wg-custom-item-nested = Items Inside
+wg-custom-item-nested-tooltip = Name the items this one comes with inside. Several of the same item share one name.
 
 wg-custom-item-examine-name = Custom name: [color=#D8B45A]{$name}[/color] ({$item})
 wg-custom-item-examine-description = Custom description: {$description}

@@ -5,7 +5,7 @@ Standing patrols round a station. A `wgStationPatrol` prototype names a station,
 evenly spaced, once a round is running with `wg.encounters.enabled` on. It paces the circling ships so they keep
 their spacing, and replaces a lost or ended one after `respawn` seconds, opposite the gap the others leave.
 
-`WGStationPatrolCaelestinus` keeps two judge ships (`WGEncounterJudgePatrol`: Hornet, Lightning, Petra or Roswell,
+`WGStationPatrolCaelestinus` keeps two judge ships (`WGEncounterJudgePatrol`: Hornet, Lightning or Petra,
 a pilot, a gunner and two guards) 2000 m out round Caelestinus Central. They fly as `WGJudges`, at war only with the
 Reavers, the ADS and the corsairs: their NPC ships are fought on sight within 1500 m and driven 2500 m off. With
 `npcTargetsOnly` their zones never take on a player ship, whatever its flag. Hostile drones
@@ -43,6 +43,7 @@ starts its respawn timer.
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.KnownThreats.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.KnownThreats.cs)
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.NpcTargetsOnly.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.NpcTargetsOnly.cs)
 - [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.StationPatrol.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WGEncounterTest.StationPatrol.cs)
+- [`Content.IntegrationTests/Tests/_WG/JudgePatrol/WithdrawnJudgeShipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/JudgePatrol/WithdrawnJudgeShipTest.cs)
 
 ### Prototypes
 

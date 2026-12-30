@@ -61,8 +61,8 @@
     energy: 1.5
   - type: AmbientSound
     enabled: true
-    range: 18
-    volume: -4
+    range: 24
+    volume: -1
     sound:
       path: /Audio/_WG/Wolfmed/heartbeat_loop.ogg
   - type: WGProgenitorHeart

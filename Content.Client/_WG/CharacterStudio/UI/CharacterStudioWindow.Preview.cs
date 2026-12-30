@@ -48,6 +48,10 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _outfit = default!;
     private CheckBox _raised = default!;
     private CheckBox _hat = default!;
+    private CheckBox _underwear = default!;
+
+    /// <summary>The garments the dolls were made to keep on while the rest is hidden.</summary>
+    private UnderwearSlot _keptOn;
     private Label _summary = default!;
     private Button _errorButton = default!;
     private Button _tasksButton = default!;
@@ -137,6 +141,8 @@ public sealed partial class CharacterStudioWindow
             RebuildDolls();
         });
 
+        _underwear = Check("wg-character-studio-underwear", "wg-character-studio-underwear-tooltip", true, _ => RebuildDolls());
+
         // Both separations are the same: GridContainer measures with them and then arranges with them swapped.
         var slots = new GridContainer { Columns = 6, HSeparationOverride = 6, VSeparationOverride = 6 };
         foreach (var slot in PreviewSlots)
@@ -172,7 +178,7 @@ public sealed partial class CharacterStudioWindow
         _openFolder = TextButton("wg-character-studio-open-folder", () => _res.UserData.OpenOsWindow(ExportFolder));
         _openFolder.Visible = false;
         var side = Column(
-            Row(FieldLabel("wg-character-studio-outfit"), _outfit, _raised, _tasksButton, _statsButton),
+            Row(FieldLabel("wg-character-studio-outfit"), _outfit, _raised, _underwear, _tasksButton, _statsButton),
             slots,
             _summary,
             _errorButton,
@@ -220,6 +226,7 @@ public sealed partial class CharacterStudioWindow
             return;
         }
 
+        _keptOn = WorkedGarment;
         var old = RegisterBody();
         foreach (var doll in _dolls.Concat(_outfitDolls))
         {
@@ -301,6 +308,7 @@ public sealed partial class CharacterStudioWindow
             return;
 
         _dollsOf = _character;
+        _keptOn = WorkedGarment;
         var old = RegisterBody();
         _dollsCustom = _doc.Body != null;
         // The studio puts its own body and markings on them.
@@ -437,7 +445,8 @@ public sealed partial class CharacterStudioWindow
         var worn = new List<CustomMarking>();
         foreach (var marking in _doc.Markings)
         {
-            if (uid == _body && (marking.Key == PickedMarking?.Key || _hiddenMarkings.Contains(marking.Key)) || worn.Count >= MaxWorn)
+            if (uid == _body && (marking.Key == PickedMarking?.Key || _hiddenMarkings.Contains(marking.Key))
+                || !CustomMarkingRules.HasRoom(worn, marking.Placement, MaxWorn))
                 continue;
 
             if (DraftOf(marking) is { } key)
@@ -445,11 +454,14 @@ public sealed partial class CharacterStudioWindow
         }
 
         humanoid.CustomMarkings = worn;
+        humanoid.ClientSocksDrawn = uid == _body && PickedMarking?.Placement == CustomMarkingPlacement.UndergarmentSocks;
         humanoid.BodyRig = _doc.Body == null ? null : _localKey;
         if (_character != null)
         {
             humanoid.BodyRigUnderwear = _character.BodyRig == null || _character.BodyRigUnderwear;
-            _character.ApplyUnderwearDefaults(humanoid);
+            // For the view only: the character keeps what it starts the shift with.
+            var shown = _underwear.Pressed ? _character : _character.WithUnderwearShown(UnderwearSlot.All & ~WorkedGarment, false);
+            shown.ApplyUnderwearDefaults(humanoid);
         }
 
         humanoid.BodyRigPresent = ulong.MaxValue;
@@ -457,6 +469,24 @@ public sealed partial class CharacterStudioWindow
         DressVisor(doll); // WOLFGATE(RaceProtogen): the visor as it was changed beside the studio
         if (uid != _body)
             DressMounts(doll);
+    }
+
+    /// <summary>The garment being drawn or fitted, which stays on while underwear is hidden.</summary>
+    private UnderwearSlot WorkedGarment => PickedMarking != null
+        ? UnderwearSlots.Of(Placement)
+        : PickedAnchor?.Slot switch
+        {
+            BodyRigAnchorSlot.Undershirt => UnderwearSlot.Top,
+            BodyRigAnchorSlot.Bottoms => UnderwearSlot.Bottom,
+            BodyRigAnchorSlot.Socks => UnderwearSlot.Socks,
+            _ => UnderwearSlot.None,
+        };
+
+    /// <summary>While underwear is hidden, has the dolls put on the garment worked on now and take off the one before.</summary>
+    private void FollowGarment()
+    {
+        if (!_underwear.Pressed && _keptOn != WorkedGarment)
+            RebuildDolls();
     }
 
     /// <summary>Puts gear on a doll's mounts, if it wears an outfit to go with it.</summary>
@@ -627,7 +657,7 @@ public sealed partial class CharacterStudioWindow
         if (error == null && _erasedTooMuch)
             error = Loc.GetString("wg-custom-marking-editor-erase-too-much", ("percent", CustomMarkingErase.MinKeptPercent));
 
-        if (error == null && _doc.Markings.Count > MaxWorn)
+        if (error == null && !CustomMarkingRules.Fits(_doc.Markings.Select(m => m.Placement), MaxWorn))
             error = Loc.GetString("wg-character-studio-error-worn", ("max", MaxWorn));
 
         _errorButton.Visible = error != null;

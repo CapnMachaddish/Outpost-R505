@@ -4,3 +4,4 @@ wg-suit-sensors-option-as-made = As Issued (random for most)
 wg-suit-sensors-option-off = Off
 wg-suit-sensors-option-vitals = Vitals
 wg-suit-sensors-option-location = Vitals and Location
+wg-suit-sensors-mode-state-cyborg = Sensors: { $mode }

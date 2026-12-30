@@ -37,6 +37,9 @@ public sealed partial class WGAugmentEditor : BoxContainer
     /// <summary>Raised with the new choices and implants when the player changes one.</summary>
     public event Action<Dictionary<WGAugmentPlace, WGAugmentChoice>, HashSet<WGAugmentPick>>? OnAugmentsChanged;
 
+    /// <summary>Raised with the style picked for a limb a trait puts in.</summary>
+    public event Action<WGAugmentSlot, ProtoId<WGAugmentStylePrototype>>? OnTraitStyleChanged;
+
     /// <summary>Raised with the owned copies up for sale when the player adds or takes back one.</summary>
     public event Action<List<ProtoId<WGAugmentPrototype>>>? OnSalesChanged;
 
@@ -598,6 +601,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
                 var trait = _claimed[slot];
                 var name = _proto.TryIndex(trait, out var traitProto) ? Loc.GetString(traitProto.Name) : trait.Id;
                 _part.AddChild(_theme.Label(Loc.GetString("wg-augments-claimed", ("trait", name)), _theme.Faint));
+                if (_body == null)
+                    AddStyleRow(slot, WGAugmentRules.TraitStyle(_profile, slot), style => OnTraitStyleChanged?.Invoke(slot, style));
                 continue;
             }
 
@@ -678,6 +683,16 @@ public sealed partial class WGAugmentEditor : BoxContainer
         if (picked is not { Styled: true } || _body != null)
             return;
 
+        AddStyleRow(slot, current.Style, style =>
+        {
+            _choices[place] = new WGAugmentChoice(picked.ID, style);
+            Changed();
+        });
+    }
+
+    /// <summary>The row that picks the style of a slot's limb.</summary>
+    private void AddStyleRow(WGAugmentSlot slot, ProtoId<WGAugmentStylePrototype>? current, Action<ProtoId<WGAugmentStylePrototype>> pick)
+    {
         var styles = WGAugmentRules.StylesFor(slot, _proto);
         var entries = new List<(IReadOnlyList<WGAugmentIconLayer> Icon, string Name)>();
         foreach (var style in styles)
@@ -690,12 +705,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         var label = _theme.Label(Loc.GetString("wg-augments-style"), _theme.Muted, _theme.Heading);
         label.VerticalAlignment = VAlignment.Center;
         row.AddChild(label);
-        var picker = new WGAugmentStylePicker(_theme, entries, styles.FindIndex(s => s.ID == current.Style?.Id));
-        picker.OnPicked += index =>
-        {
-            _choices[place] = new WGAugmentChoice(picked.ID, styles[index].ID);
-            Changed();
-        };
+        var picker = new WGAugmentStylePicker(_theme, entries, styles.FindIndex(s => s.ID == current?.Id));
+        picker.OnPicked += index => pick(styles[index].ID);
         row.AddChild(picker);
         _part.AddChild(row);
     }

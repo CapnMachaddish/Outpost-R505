@@ -4,6 +4,9 @@ What Shadekin do with the dark. Each part is a component on `BaseMobShadekin`. N
 state `ShadekinSystem` works out once a second (`ShadekinComponent.CurrentState`). That system asks
 `WGShadekinShadeSystem` for what lamps alone don't tell it.
 
+Their language, Marrish, gives a listener who doesn't speak it one or two sounds a word, so it takes no more of the chat than
+other languages do.
+
 ## The dark heals
 
 Every Shadekin heals 0.18 a second of each brute and burn type but acid in real darkness, wounds included. It is the
@@ -105,6 +108,7 @@ leave the eyes free, and Low stays Low here too. Nothing adds up: the hood count
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/DarkHandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/DarkHandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/DarkHealingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/DarkHealingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/DuskLampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/DuskLampTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceShadekin/MarishLengthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/MarishLengthTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/ShadeHoodTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/ShadeHoodTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/ShadekinClosedTraitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/ShadekinClosedTraitsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceShadekin/SnuffLampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceShadekin/SnuffLampTest.cs)
@@ -144,6 +148,7 @@ leave the eyes free, and Low stays Low here too. Nothing adds up: the hood count
   - the refresh still finds the component, and would keep its overlay
   - something over the eyes keeps every kind of it from showing
 - [`Resources/Locale/en-US/_HL/traits/traits.ftl`](../../../Resources/Locale/en-US/_HL/traits/traits.ftl): every Shadekin heals in the dark, so this says what the trait adds
+- [`Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/marish.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/marish.yml): one or two sounds a word, as they are long ones and filled the chat
 - [`Resources/Prototypes/_HL/Traits/shadekin.yml`](../../../Resources/Prototypes/_HL/Traits/shadekin.yml)
   - LightSensitivitySystem leaves the race to ShadekinSystem, so it paid Shadekin for nothing
   - every Shadekin has the ShadekinRegenerationComponent these gave, at the rate of the first.

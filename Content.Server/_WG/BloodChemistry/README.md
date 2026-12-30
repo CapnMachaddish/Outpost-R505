@@ -4,7 +4,7 @@ Every blood has a chemistry: the chemical that rebuilds it and a natural conditi
 faster. A species' blood sets its chemistry, and players can pick another on the Body card of the character creator
 (`Content.Client/_WG/BloodChemistry/BloodChemistryPicker.cs`, under the blood colour). A health analyzer names the
 patient's blood and, while it is low, what restores it. The guidebook page is
-`Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.xml`.
+`Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.md`.
 
 A chemistry is a `wgBloodChemistry` prototype (`Resources/Prototypes/_WG/BloodChemistry/chemistries.yml`): its blood
 `reagent` (and `otherReagents` that share it), the species it is native to, whether it is `pickable` or `locked`, its

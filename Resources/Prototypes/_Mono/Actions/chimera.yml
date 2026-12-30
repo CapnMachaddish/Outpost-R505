@@ -7,6 +7,7 @@
     checkCanAccess: true
     useDelay: 5
     icon: { sprite: _Mono/Objects/Misc/fleshkudzu.rsi, state: kudzu_33 }
+    itemIconStyle: NoItem # WOLFGATE(Chimera): the cursor shows the icon while it is selected
     event: !type:PlaceTileEntityEvent
       entity: ChimeraFleshKudzu
       length: 3
@@ -25,6 +26,7 @@
     checkCanAccess: true
     useDelay: 1
     icon: { sprite: Structures/Walls/meat.rsi, state: full }
+    itemIconStyle: NoItem # WOLFGATE(Chimera): the cursor shows the icon while it is selected
     event: !type:PlaceTileEntityEvent
       entity: WallMeat
       length: 3
@@ -43,6 +45,7 @@
     checkCanAccess: true
     useDelay: 120
     icon: { sprite: Mobs/Aliens/flesh.rsi, state: jared }
+    itemIconStyle: NoItem # WOLFGATE(Chimera): the cursor shows the icon while it is selected
     event: !type:PlaceTileEntityEvent
       entity: MobLetoferolBeast
       length: 15

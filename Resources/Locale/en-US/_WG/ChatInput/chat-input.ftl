@@ -44,6 +44,9 @@ wg-chat-compose-note-plain-folded = { $channel } has no formatting and its messa
 wg-chat-compose-preview = As others will see it
 wg-chat-compose-preview-empty = Your message will show here the way it will look in chat.
 wg-chat-compose-send = Send
+wg-chat-compose-sent-tooltip = Sent messages. Pick one to put it back in the editor.
+wg-chat-compose-sent-empty = Nothing sent from the composer yet.
+wg-chat-compose-sent-entry = { $channel }: { $line }
 wg-chat-compose-remaining = { $remaining } characters left
 
 wg-chat-selector-radio-row = { "  " }:{ $key }  { $name }

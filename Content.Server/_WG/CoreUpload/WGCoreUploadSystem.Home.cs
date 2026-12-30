@@ -16,6 +16,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.Radio.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Standing;
 using Robust.Shared.Containers;
@@ -318,7 +319,7 @@ public sealed partial class WGCoreUploadSystem
             TryComeHome(ent.Comp.Brain, "wg-core-home-lost");
     }
 
-    /// <summary>Gives the brain back its name, laws and languages, opens the core again and lets go of the body.</summary>
+    /// <summary>Gives the brain back its name, laws, languages and radio channels, opens the core again and lets go of the body.</summary>
     private void OnMindShutdown(Entity<WGCoreMindComponent> ent, ref ComponentShutdown args)
     {
         var comp = ent.Comp;
@@ -341,6 +342,14 @@ public sealed partial class WGCoreUploadSystem
 
         foreach (var language in comp.Understood)
             _languages.RemoveLanguage(ent.Owner, language, removeSpoken: false);
+
+        if (TryComp<IntrinsicRadioTransmitterComponent>(ent, out var transmitter))
+            transmitter.Channels.ExceptWith(comp.KeysSent);
+
+        if (TryComp<ActiveRadioComponent>(ent, out var receiver))
+            receiver.Channels.ExceptWith(comp.KeysHeard);
+
+        RemComp<WGCoreKeysComponent>(ent);
 
         // Laws from a board used meanwhile stay, as they would for the next ghost.
         if (comp.Laws is { } laws && _laws.GetLaws(ent).Laws.Count == 0)

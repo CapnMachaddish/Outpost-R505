@@ -1,5 +1,7 @@
 # NpcDialogue
 
+What the crews of NPC ships say over the radio, and when.
+
 Encounter ships talk by how the fight is going instead of repeating one threat. Each ship rates itself every second
 (`WGNpcDialogueSystem.Assess`): hull left above the wreck line, crew aboard, working guns, and the strength of the
 vessel it is fighting give a mood of Confident, Wary, Hurt, Desperate or Broken. In a fight the mood only gets worse;

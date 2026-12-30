@@ -1,6 +1,6 @@
 # CodaSites
 
-Seven small places, a piece of the lost colony of Fallowstone, and an echo of Central that goes by another name each round (Afterimage, The Hollow Hour...), far out in the Lattice's Coda (95 to 130 km). `WGCodaSiteSystem` places them at round start, one a tick,
+Seven small places, a piece of the lost colony of Fallowstone, and an echo of Central that goes by another name each round (Afterimage, The Hollow Hour...), far out in the Lattice's Coda (95 to 130 km). `WGCodaSiteSystem` places them at round start, one after another and each loaded over many ticks,
 on every Lattice map, on a random bearing in the last band and clear of other grids (`wgCodaSite` prototypes in
 `Resources/Prototypes/_WG/CodaSites/sites.yml`; admins: `wgcodasite place|where`). `Docs/_WG/CodaSites/DESIGN.md` has
 the design and the decisions taken.
@@ -242,6 +242,6 @@ only something solid that wasn't mapped on that tile, or anyone standing there, 
 
 ## Non-modular edits
 
-None.
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): every test with a Lattice would have the sites, a second Central among them, loading behind it
 
 <!-- WOLFGATE-GENERATED END -->

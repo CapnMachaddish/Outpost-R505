@@ -24,7 +24,7 @@ public sealed partial class WGRoundSetupSystem
     private IReadOnlyCollection<EntityUid> CrewGrids(Lobby lobby) => _ships.HasAssignedShip(lobby.Id) || WGRoundSetupPolicy.IsShip(lobby.Scenario) ||
         WGRoundSetupPolicy.IsFormed(lobby.Scenario)
         ? _ships.GetActiveGrids(lobby.Id)
-        : lobby.Scenario == WGRoundScenario.Doomed ? _doomed.GetGrids(lobby.Id) : _crash.GetGrids(lobby.Id);
+        : _crash.GetGrids(lobby.Id);
 
     private WGRoundSetupShip? CurrentShip(Lobby lobby) => CrewGrids(lobby)
         .Select(grid => _ships.SnapshotShip(grid)).FirstOrDefault(ship => ship != null);
@@ -71,7 +71,7 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>
     /// Whether a crew still holds a ship against a deed holder outside it: they aren't its registered owner, so the card
     /// may be taken or lent; a spawned member wears the ship's deed too; it is company property; or it is the hull of a
-    /// crash or doomed start.
+    /// crash start.
     /// </summary>
     private bool KeepsClaim(Lobby crew, EntityUid grid, NetUserId holder)
     {

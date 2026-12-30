@@ -1,6 +1,6 @@
 # CargoLoad
 
-Cargo weight. Every trade crate has a weight class (Light 1t, Standard 2t, Heavy 3t, Bulk 5t, in `WGCargoLoadDefault`),
+Cargo has weight, so a loaded ship flies worse. Every trade crate has a weight class (Light 1t, Standard 2t, Heavy 3t, Bulk 5t, in `WGCargoLoadDefault`),
 in the grid-mass units lift, gravgens and FTL already use: a hull tile weighs 0.5, so a 200-tile hauler is about 100.
 A sweep every two seconds sums the cargo aboard each grid. A ship carries `freeLoad` (5%) of its hull mass free, so its starting stock costs nothing; past that it keeps `hull / (hull + load - hull * freeLoad)` of its thrust in
 space (accelerating, braking, strafing and docking; not turning), down to `thrustFloor`; its cargo counts against

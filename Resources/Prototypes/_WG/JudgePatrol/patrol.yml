@@ -91,7 +91,7 @@
   ships:
   - key: judge
     navigation: WGCrewNavigationWarship
-    vessels: [ Hornet, Lightning, Petra, WGRoswell ]
+    vessels: [ Hornet, Lightning, Petra ]
     deckhands: 0
     guards: 2
     captain: false

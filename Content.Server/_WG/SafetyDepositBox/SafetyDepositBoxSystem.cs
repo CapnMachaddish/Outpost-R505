@@ -72,6 +72,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositDepositMessage>(OnDeposit);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositWithdrawMessage>(OnWithdraw);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositReclaimMessage>(OnReclaim);
+        SubscribeLocalEvent<SafetyDepositConsoleComponent, SafetyDepositRenameMessage>(OnRename);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntInsertedIntoContainerMessage>(OnSlotChanged);
         SubscribeLocalEvent<SafetyDepositConsoleComponent, EntRemovedFromContainerMessage>(OnSlotChanged);
     }
@@ -142,7 +143,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             string? nickname = null;
             if (TryComp<LabelComponent>(boxInSlot.Value, out var labelComp))
             {
-                nickname = labelComp.CurrentLabel;
+                nickname = Unlabel(labelComp.CurrentLabel);
             }
 
             if (!TryPrototype(boxInSlot.Value, out var boxProto))
@@ -450,7 +451,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         string? nickname = null;
         if (TryComp<LabelComponent>(boxEntity, out var boxLabel) && !string.IsNullOrEmpty(boxLabel.CurrentLabel))
         {
-            nickname = boxLabel.CurrentLabel;
+            nickname = Unlabel(boxLabel.CurrentLabel);
             Log.Info($"Saving box nickname: {nickname}");
         }
 

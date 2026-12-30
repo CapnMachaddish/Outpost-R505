@@ -33,6 +33,7 @@ doesn't occur.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Xenoarch/XenoarchEntityTableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoarch/XenoarchEntityTableTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenoarch/XenoArtifactMissingNodeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoarch/XenoArtifactMissingNodeTest.cs)
 
 ### Prototypes
 

@@ -5,6 +5,7 @@ using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client._WG.AHelpTickets;
 using Content.Client._WG.ChatInput;
 using Content.Client._WG.Mentors;
+using Content.Client._WG.ShipAccess;
 using Content.Client._WG.ShipAdmin;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.MentorHelp;
@@ -40,6 +41,7 @@ public sealed class MentorHelpWindowState
     public IReadOnlyList<MentorCannedAnswer> Canned = Array.Empty<MentorCannedAnswer>();
     public bool CanEditCanned;
     public bool Sound;
+    public bool ShowStaff;
     public MentorTier Tier;
 
     /// <summary>Watching and critters: the prompt waiting for this player, and where their visits stand.</summary>
@@ -75,6 +77,7 @@ public sealed partial class MentorHelpWindow : DefaultWindow
     public event Action<bool>? StartOffDutyToggled;
     public event Action<bool>? CrownToggled;
     public event Action<bool>? SoundToggled;
+    public event Action<bool>? ShowStaffToggled;
     public event Action<int?, bool>? TypingChanged;
     public event Action<MentorCannedAnswer>? CannedSaved;
     public event Action<int>? CannedDeleted;
@@ -134,6 +137,7 @@ public sealed partial class MentorHelpWindow : DefaultWindow
     private readonly CheckBox _startOff = new();
     private readonly CheckBox _crown = new();
     private readonly CheckBox _sound = new();
+    private readonly CheckBox _showStaff = new();
 
     // The responder's queue: the list on the left.
     private readonly RichTextLabel _offDuty = new() { Visible = false };
@@ -195,7 +199,7 @@ public sealed partial class MentorHelpWindow : DefaultWindow
     // The right: the selected question and what can be done with it.
     private readonly BoxContainer _sideColumn = SideBox();
     private readonly ScrollContainer _side;
-    private readonly Label _headerTitle = Line();
+    private readonly WGWrappedLabel _headerTitle = new() { HorizontalExpand = true, MouseFilter = MouseFilterMode.Stop };
     private readonly Label _headerName = Line();
     private readonly Label _headerTags = Line(sub: true);
     private readonly GridContainer _actionGrid = Grid(1);
@@ -509,11 +513,15 @@ public sealed partial class MentorHelpWindow : DefaultWindow
         _crown.OnToggled += args => CrownToggled?.Invoke(args.Pressed);
         _sound.Text = Loc.GetString("wg-mhelp-sound-option");
         _sound.OnToggled += args => SoundToggled?.Invoke(args.Pressed);
+        _showStaff.Text = Loc.GetString("wg-mhelp-show-staff-option");
+        _showStaff.ToolTip = Loc.GetString("wg-mhelp-show-staff-option-tooltip");
+        _showStaff.OnToggled += args => ShowStaffToggled?.Invoke(args.Pressed);
 
         page.AddChild(_duty);
         page.AddChild(_startOff);
         page.AddChild(_crown);
         page.AddChild(_sound);
+        page.AddChild(_showStaff);
         return Dark(page);
     }
 
@@ -726,8 +734,7 @@ public sealed partial class MentorHelpWindow : DefaultWindow
         {
             MentorTicketStatus.Waiting => Loc.GetString(_state.MentorsOnDuty == 0 ? "wg-mhelp-none-on-duty" : "wg-mhelp-waiting"),
             MentorTicketStatus.Claimed => Loc.GetString("wg-mhelp-claimed"),
-            _ when own.CloseReason == MentorCloseReason.Resolved => Loc.GetString("wg-mhelp-resolved"),
-            _ => Loc.GetString("wg-mhelp-closed"),
+            _ => Loc.GetString(ClosedStatus(own)),
         }), Color.Gray);
 
         _ownChat.SetLines(own.Id, own.Lines);
@@ -764,6 +771,8 @@ public sealed partial class MentorHelpWindow : DefaultWindow
         _startOff.Pressed = _state.StartOffDuty;
         _crown.Pressed = _state.ShowCrown;
         _sound.Pressed = _state.Sound;
+        _showStaff.Visible = _state.Staff;
+        _showStaff.Pressed = _state.ShowStaff;
     }
 
     /// <summary>Redraws the list after a search or filter change.</summary>
@@ -1258,6 +1267,19 @@ public sealed partial class MentorHelpWindow : DefaultWindow
     private static string Asker(MentorHelpTicketView ticket)
     {
         return Loc.GetString(ticket.AskerInLobby ? "wg-mhelp-asker-lobby" : "wg-mhelp-asker", ("character", ticket.Asker));
+    }
+
+    /// <summary>Why the asker's question closed. A close they didn't make says so for as long as the question shows.</summary>
+    private static string ClosedStatus(MentorHelpPlayerTicket ticket)
+    {
+        return ticket.CloseReason switch
+        {
+            MentorCloseReason.Resolved => "wg-mhelp-resolved",
+            MentorCloseReason.Fallback => "wg-mhelp-closed-fallback",
+            MentorCloseReason.Escalated => "wg-mhelp-escalated-player",
+            MentorCloseReason.Idle => ticket.Answered ? "wg-mhelp-idle-closed-answered" : "wg-mhelp-idle-closed",
+            _ => "wg-mhelp-closed",
+        };
     }
 
     private static string StateName(MentorTicketStatus status, MentorCloseReason? reason)

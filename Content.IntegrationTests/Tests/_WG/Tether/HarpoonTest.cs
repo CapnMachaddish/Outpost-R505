@@ -14,12 +14,14 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
+using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Tether;
 
@@ -811,6 +813,46 @@ public sealed class HarpoonTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The Scarab's two launchers cover its bow, not its own hull (report 2975).</summary>
+    [Test]
+    public async Task ScarabLaunchersFaceForward()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            maps.CreateMap(out var mapId);
+            Assert.That(entities.System<MapLoaderSystem>().TryLoadGrid(mapId, new ResPath("/SharedMaps/_WG/Shipyard/Shuttles/scarab.yml"), out var grid), Is.True);
+
+            var harpoons = server.System<SharedShipHarpoonTurretSystem>();
+            var launchers = 0;
+            var query = entities.EntityQueryEnumerator<ShipHarpoonTurretComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out var turret, out var xform))
+            {
+                if (xform.GridUid != grid!.Value.Owner)
+                    continue;
+
+                launchers++;
+                var ahead = new EntityCoordinates(grid.Value.Owner, xform.LocalPosition + new Vector2(0f, 10f));
+                var astern = new EntityCoordinates(grid.Value.Owner, xform.LocalPosition - new Vector2(0f, 10f));
+                Assert.Multiple(() =>
+                {
+                    Assert.That(turret.MountRotation.EqualsApprox(new Vector2(0f, 1f).ToWorldAngle(), 0.01), Is.True,
+                        $"The launcher at {xform.LocalPosition} is mounted at {turret.MountRotation.Degrees} degrees.");
+                    Assert.That(harpoons.InArc((uid, turret), ahead), Is.True, $"The launcher at {xform.LocalPosition} can't fire ahead.");
+                    Assert.That(harpoons.InArc((uid, turret), astern), Is.False, $"The launcher at {xform.LocalPosition} fires over the ship.");
+                });
+            }
+
+            Assert.That(launchers, Is.EqualTo(2));
+            maps.DeleteMap(mapId);
+        });
+
+        await pair.CleanReturnAsync();
+    }
     /// <summary>A turret bolted to the east edge of a hull, facing east, with an operator standing on it.</summary>
     private static (EntityUid Turret, EntityUid User) MakeTurret(IEntityManager entities, EntityUid grid, string prototype = DefaultTurret)
     {

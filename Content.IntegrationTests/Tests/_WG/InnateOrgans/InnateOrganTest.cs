@@ -16,6 +16,8 @@ using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Humanoid;
+using Content.Server.Medical;
+using Content.Server.NightVision;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._CE.ZLevels.Flight;
 using Content.Shared._CE.ZLevels.Flight.Components;
@@ -74,6 +76,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Sericulture;
 using Content.Shared.Standing;
+using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Traits.Assorted;
 using Content.Shared.UserInterface;
@@ -242,6 +245,20 @@ public sealed class InnateOrganTest
                 Assert.That(PartOf(Organ(body, "stomach")), Is.EqualTo(BodyPartType.Leg));
                 Assert.That(Ent.HasComponent<NightVisionComponent>(body), Is.True);
             });
+        });
+    }
+
+    /// <summary>The analyzer names a hurt added organ, not the slot made for it.</summary>
+    [Test]
+    public async Task HurtAddedOrganIsNamedOnTheAnalyzerTest()
+    {
+        await Run(() =>
+        {
+            var body = Spawn("MobHuman", Pick("WGMendingMarrow"));
+            Ent.GetComponent<WolfmedOrganComponent>(Organ(body, "wg_innate_marrow")).Health = FixedPoint2.New(1);
+
+            var line = WolfmedVitalsText.VitalsLine(_server.System<HealthAnalyzerSystem>().BuildVitals(body)!);
+            Assert.That(line, Does.Contain("Mending marrow impaired").And.Not.Contain("wg_innate"));
         });
     }
 
@@ -818,9 +835,10 @@ public sealed class InnateOrganTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Night eyes stand a dim light, are nearly blind and shoot wide under lamps, and sunglasses stop it.</summary>
-    [Test]
-    public async Task LightBlursNightEyesTest()
+    /// <summary>With night vision on, night eyes stand a dim light, are nearly blind and shoot wide under lamps, and sunglasses stop it.</summary>
+    [TestCase("ClothingEyesGlassesSunglasses", true)]
+    [TestCase("WGMeridianClothingGlassesOsi", false)]
+    public async Task LightBlursNightEyesTest(string sunglasses, bool stopsFlashes)
     {
         await using var pair = await PoolManager.GetServerClient();
         _server = pair.Server;
@@ -832,6 +850,7 @@ public sealed class InnateOrganTest
         {
             body = Spawn("MobHuman", Pick("WGNightEyes", WGAugmentSlot.Head));
             eyes = Ent.GetComponent<WGLightBlindEyesComponent>(body);
+            _server.System<NightVisionSystem>().SetEnabled(body, true);
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() =>
@@ -840,16 +859,9 @@ public sealed class InnateOrganTest
             var system = _server.System<LightBlindEyesSystem>();
             Assert.That(system.GlareAt((body, eyes), 0.25f), Is.Zero);
             Assert.That(system.GlareAt((body, eyes), 1.2f), Is.Zero, "An ordinary room doesn't glare.");
-            Assert.That(system.GlareAt((body, eyes), 2.2f), Is.InRange(0.4f, 0.7f));
+            Assert.That(system.GlareAt((body, eyes), 2.2f), Is.InRange(0.7f, 0.9f));
             Assert.That(eyes.Settled, Is.False, "The light they start in goes without a word.");
-            for (var i = 0; i < 2; i++)
-            {
-                var lamp = Ent.SpawnAttachedTo(null, _at);
-                var light = _server.System<SharedPointLightSystem>().EnsureLight(lamp);
-                _server.System<SharedPointLightSystem>().SetRadius(lamp, 10, light);
-                _server.System<SharedPointLightSystem>().SetEnergy(lamp, 4, light);
-                _server.System<SharedPointLightSystem>().SetEnabled(lamp, true, light);
-            }
+            SpawnLamps();
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() =>
@@ -862,7 +874,8 @@ public sealed class InnateOrganTest
             Assert.That(_server.System<SharedHandsSystem>().TryPickupAnyHand(body, gun), Is.True);
             _server.System<GlareAimSystem>().RefreshGun(body);
             Assert.That(Ent.GetComponent<GunComponent>(gun).MaxAngleModified.Theta, Is.GreaterThan(before.Theta));
-            Equip(body, "ClothingEyesGlassesSunglasses", "eyes");
+            Equip(body, sunglasses, "eyes");
+            Assert.That(_server.System<ShadedEyesSystem>().IsShaded(body), Is.EqualTo(stopsFlashes), "Other checks count only what stops flashes.");
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() =>
@@ -878,13 +891,73 @@ public sealed class InnateOrganTest
             _server.System<InventorySystem>().TryUnequip(body, "eyes", silent: true, force: true);
             Toggle();
             Assert.That(vision.Enabled, Is.True);
-            Equip(body, "ClothingEyesGlassesSunglasses", "eyes");
+            Equip(body, sunglasses, "eyes");
             Assert.That(vision.Enabled, Is.False);
+            Toggle();
+            Assert.That(vision.Enabled, Is.False, "It can't be turned on through them.");
         });
         await pair.RunSeconds(1.5f);
         await _server.WaitAssertion(() => Assert.That(eyes.Settled, Is.True));
         await _server.WaitPost(() => Ent.DeleteEntity(map.MapUid));
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Strong lamps don't glare or blur while night vision is off, and do once it is on.</summary>
+    [TestCase("MobHuman", "WGNightEyes")]
+    [TestCase("MobIPC", "WGLowLightOptics")]
+    public async Task NoGlareWithNightVisionOffTest(string mob, string option)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        _server = pair.Server;
+        var map = await pair.CreateTestMap();
+        _at = map.GridCoords;
+        EntityUid body = default;
+        WGLightBlindEyesComponent eyes = default!;
+        await _server.WaitPost(() =>
+        {
+            body = Spawn(mob, Pick(option, WGAugmentSlot.Head));
+            eyes = Ent.GetComponent<WGLightBlindEyesComponent>(body);
+            SpawnLamps();
+        });
+        float Blur() => Ent.TryGetComponent<BlurryVisionComponent>(body, out var blurry) ? blurry.Magnitude : 0f;
+
+        await pair.RunSeconds(1.5f);
+        await _server.WaitAssertion(() =>
+        {
+            Assert.That(Ent.GetComponent<NightVisionComponent>(body).Enabled, Is.False);
+            Assert.That(eyes.Glare, Is.Zero, "Night vision has not been turned on.");
+            Assert.That(Blur(), Is.Zero);
+            _server.System<NightVisionSystem>().SetEnabled(body, true);
+        });
+        await pair.RunSeconds(1.5f);
+        await _server.WaitAssertion(() =>
+        {
+            Assert.That(eyes.Glare, Is.EqualTo(1f));
+            Assert.That(Blur(), Is.EqualTo(eyes.MaxBlur));
+            _server.System<NightVisionSystem>().SetEnabled(body, false);
+        });
+        await pair.RunSeconds(1.5f);
+        await _server.WaitAssertion(() =>
+        {
+            Assert.That(eyes.Glare, Is.Zero, "Night vision was turned off.");
+            Assert.That(Blur(), Is.Zero);
+        });
+        await _server.WaitPost(() => Ent.DeleteEntity(map.MapUid));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Two lamps strong enough to blind night eyes.</summary>
+    private void SpawnLamps()
+    {
+        var lights = _server.System<SharedPointLightSystem>();
+        for (var i = 0; i < 2; i++)
+        {
+            var lamp = Ent.SpawnAttachedTo(null, _at);
+            var light = lights.EnsureLight(lamp);
+            lights.SetRadius(lamp, 10, light);
+            lights.SetEnergy(lamp, 4, light);
+            lights.SetEnabled(lamp, true, light);
+        }
     }
 
     /// <summary>A spleen's damage buff goes in beside a trait's, and leaves it there.</summary>
@@ -1301,6 +1374,30 @@ public sealed class InnateOrganTest
             Ent.DeleteEntity(map.MapUid);
         });
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>One strike of dream venom holds its status long enough for the screen effect, which stays hidden up to 10 seconds.</summary>
+    [Test]
+    public async Task DreamVenomShowsTest()
+    {
+        EntityUid target = default;
+        await Run(() =>
+        {
+            var body = Spawn("MobHuman", Pick("WGVenomGland", WGAugmentSlot.LeftHand).With("venom", "WGVenomDream"));
+            target = Spawn("MobHuman");
+            Ready(body, Organ(body, "wg_innate_venom"));
+            Hit(body, target);
+        }, async () =>
+        {
+            await _server.WaitRunTicks(_server.Timing.TickRate * 10);
+            await _server.WaitAssertion(() =>
+            {
+                Assert.That(_server.System<StatusEffectsSystem>().TryGetTime(target, "SeeingRainbows", out var time), Is.True);
+                var (start, end) = time!.Value;
+                Assert.That((end - start).TotalSeconds, Is.EqualTo(100).Within(5), "20 seconds for each unit, started once.");
+                Assert.That((end - _server.Timing.CurTime).TotalSeconds, Is.InRange(80, 95), "It runs down.");
+            });
+        });
     }
 
     /// <summary>A tumor picked for a heart makes a hemophage, and picking another heart leaves no trace of it.</summary>

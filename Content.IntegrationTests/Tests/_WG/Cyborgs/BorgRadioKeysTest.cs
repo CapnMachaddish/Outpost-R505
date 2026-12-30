@@ -1,9 +1,11 @@
 #nullable enable
 using System.Linq;
+using Content.Server._CorvaxNext.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Lock;
+using Content.Shared.Mind;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Wires;
@@ -24,6 +26,8 @@ public sealed class BorgRadioKeysTest
     private const string Key = "EncryptionKeyMedical";
     private static readonly ProtoId<RadioChannelPrototype> KeyChannel = "Medical";
     private const string TestAi = "WGBorgRadioKeysTestAi";
+    private const string CompanyKey = "EncryptionKeyMieyo";
+    private static readonly ProtoId<RadioChannelPrototype> CompanyChannel = "Mieyo";
 
     [TestPrototypes]
     private const string Prototypes = @"
@@ -105,10 +109,52 @@ public sealed class BorgRadioKeysTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>An AI that moves into a cyborg with a key in it keeps its own channels and has the key's too.</summary>
+    [Test]
+    public async Task ADrivingAiHasTheKeysChannelsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var minds = entMan.System<SharedMindSystem>();
+            var brain = WGAiTestHelpers.SpawnAi(entMan, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            entMan.EnsureComponent<AiRemoteControllerComponent>(borg);
+            var holder = entMan.GetComponent<EncryptionKeyHolderComponent>(borg);
+            var key = entMan.SpawnAttachedTo(CompanyKey, map.GridCoords);
+            Assert.That(entMan.System<SharedContainerSystem>().Insert(key, holder.KeyContainer), "The key didn't go in.");
+
+            EntityUid mind = minds.CreateMind(pair.Player!.UserId, "Testing Designation");
+            minds.TransferTo(mind, brain);
+            var aiTransmit = entMan.GetComponent<IntrinsicRadioTransmitterComponent>(brain).Channels.ToHashSet();
+            var aiReceive = entMan.GetComponent<ActiveRadioComponent>(brain).Channels.ToHashSet();
+            Assert.That(aiTransmit, Does.Not.Contain(CompanyChannel), "The AI has the key's channel already, so this proves nothing.");
+
+            entMan.System<AiRemoteControlSystem>().AiTakeControl(brain, borg);
+            Assert.That(entMan.GetComponent<AiRemoteControllerComponent>(borg).AiHolder, Is.EqualTo(brain), "The AI didn't move in.");
+
+            var transmit = entMan.GetComponent<IntrinsicRadioTransmitterComponent>(borg).Channels;
+            var receive = entMan.GetComponent<ActiveRadioComponent>(borg).Channels;
+            Assert.Multiple(() =>
+            {
+                Assert.That(transmit, Does.Contain(CompanyChannel), "The AI can't talk on the cyborg's key.");
+                Assert.That(receive, Does.Contain(CompanyChannel), "The AI can't hear the cyborg's key.");
+                Assert.That(transmit, Is.SupersetOf(aiTransmit), "The AI lost a channel of its own to talk on.");
+                Assert.That(receive, Is.SupersetOf(aiReceive), "The AI lost a channel of its own to hear.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
-    /// While an AI drives the cyborg its channels stay live and a key added meanwhile is saved for later; the back-to-AI
-    /// action then gives the cyborg its own channels and keys back, once. The AI's hold is set up the way
-    /// <c>AiRemoteControlSystem.AiTakeControl</c> leaves it, without a player in the core.
+    /// While an AI drives the cyborg its channels stay live, and a key added meanwhile adds its channel to them and is
+    /// kept for later; the back-to-AI action then gives the cyborg its own channels and keys back, once. The AI's hold is
+    /// set up the way <c>AiRemoteControlSystem.AiTakeControl</c> leaves it, without a player in the core.
     /// </summary>
     [Test]
     public async Task AiReturnRestoresCyborgChannelsTest()
@@ -150,7 +196,10 @@ public sealed class BorgRadioKeysTest
             remote.AiHolder = ai;
 
             Assert.That(entMan.System<SharedContainerSystem>().Insert(key, holder.KeyContainer), "The key didn't go in.");
-            Assert.That(transmitter.Channels, Is.EquivalentTo(aiTransmit), "A key added under the AI replaced the AI's channels.");
+            var keyed = holder.Channels.Select(c => new ProtoId<RadioChannelPrototype>(c)).ToHashSet();
+            Assert.That(keyed, Does.Contain(KeyChannel));
+            Assert.That(transmitter.Channels, Is.EquivalentTo(aiTransmit.Union(keyed)), "A driving AI should talk on its own channels and the keys'.");
+            Assert.That(receiver.Channels, Is.EquivalentTo(aiReceive.Union(keyed)), "A driving AI should hear its own channels and the keys'.");
             Assert.That(remote.PreviouslyTransmitterChannels, Does.Contain(KeyChannel.Id), "The key added under the AI wasn't saved for the cyborg.");
 
             // What ReturnMindIntoAi does once the mind is back in the core, then the action event it runs from.

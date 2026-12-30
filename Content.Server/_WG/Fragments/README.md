@@ -22,7 +22,7 @@ an elite every other wave, at most 30 alive. Four in ten of a wave board a ship 
 near the heart is aboard, within 60 m of it, on tiles at least 6 m from every player. The rest land on the fragment, out
 of sight where they can. When the fragment leaves, living Remade that boarded a ship leave with it; corpses stay. Nobody near, no wave. Breaking the heart
 (3000 damage) stops the waves. Only someone standing on the fragment within 20 m of the heart can hurt it: blasts
-never do, and harm from ship guns, ramming or anyone off the fragment is dropped, so a crew has to board. The hull
+never do, and harm from ship guns, ramming or anyone off the fragment is dropped, so a crew has to board. The Remade never hurt it. The hull
 is sealed as the fragment lands (`SealHull`): its floors are blast-proof and every wall, door and window takes no
 damage and stops blasts, so nothing fired from outside reaches in. Crews get in by prying its doors. Breaking it pays 500 to each faction's uplink, half again if members of both factions were aboard
 at some point before it broke. Every player who was aboard or within 60 m of the heart while it stood, whatever their

@@ -1,5 +1,7 @@
 # PlanetVents
 
+The breathing vents of the flesh world Carcinoma, which draw its bad air in and blow it out.
+
 Carcinoma breathes. Its air is mostly carbon dioxide (3 kPa oxygen, 12 kPa nitrogen, 90 kPa carbon dioxide at 37 °C),
 so nobody walks it without internals, and ventricles, fleshy mounds round a ring of openings, breathe it in and out.
 They grow in wide fields over part of the surface, a few to a screen there, and along the caverns' throats; the biome

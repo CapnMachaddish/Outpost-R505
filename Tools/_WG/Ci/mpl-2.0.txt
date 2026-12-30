@@ -496,6 +496,7 @@ Resources/SharedMaps/_Mono/Shuttles/PDV/ontos.yml
 Resources/SharedMaps/_Mono/Shuttles/PDV/scorpion.yml
 Resources/SharedMaps/_Mono/Shuttles/PDV/tethys.yml
 Resources/SharedMaps/_Mono/Shuttles/TSF/dagger.yml
+Resources/SharedMaps/_Mono/Shuttles/TSF/fracture.yml
 Resources/SharedMaps/_Mono/Shuttles/TSF/polaris.yml
 Resources/SharedMaps/_Mono/Shuttles/USSP/drakon.yml
 Resources/SharedMaps/_Mono/Shuttles/USSP/strayk.yml

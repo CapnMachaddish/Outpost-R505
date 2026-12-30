@@ -106,6 +106,7 @@ public sealed partial class WGEncounterMarkerSystem
                 || a.WarnRange != b.WarnRange
                 || a.AttackRange != b.AttackRange
                 || a.Threat != b.Threat
+                || a.Attacking != b.Attacking
                 || a.Retrofitted != b.Retrofitted)
                 return true;
 

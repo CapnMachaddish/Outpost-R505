@@ -125,6 +125,24 @@ public static class CustomMarkingSections
         return map;
     }
 
+    /// <summary>Takes out of a map every pixel that isn't on what owns it, the margin included.</summary>
+    /// <param name="on">Whether an owner counts and draws something at a pixel of a facing: its number less one, facing, x, y.</param>
+    public static void Trim(byte[] map, Func<int, int, int, int, bool> on, int canvas = FrameSize)
+    {
+        for (var facing = 0; facing < Facings; facing++)
+        {
+            for (var y = 0; y < canvas; y++)
+            {
+                for (var x = 0; x < canvas; x++)
+                {
+                    var at = Index(facing, x, y, canvas);
+                    if (map[at] != None && !on(map[at] - 1, facing, x, y))
+                        map[at] = None;
+                }
+            }
+        }
+    }
+
     private static (int X, int Y)[] BuildNearby()
     {
         var steps = new List<(int X, int Y)>();

@@ -975,57 +975,117 @@ public sealed partial class WGEncounterSystem : EntitySystem
         base.Update(frameTime);
         HoldTimers();
         StepSimulation();
-        if (_timing.CurTime < _nextPoll)
-            return;
+        switch (_stage)
+        {
+            case PollStage.Waiting when _timing.CurTime >= _nextPoll:
+                _nextPoll = _timing.CurTime + PollInterval;
+                BeginPoll();
+                break;
+            case PollStage.Tending:
+                TendSome();
+                break;
+            case PollStage.Planning:
+                _stage = PollStage.Judging;
+                PlanSimulation();
+                break;
+            case PollStage.Judging:
+                _stage = PollStage.Waiting;
+                JudgeAll();
+                break;
+        }
+    }
 
-        _nextPoll = _timing.CurTime + PollInterval;
+    /// <summary>How far a poll has come. Each part has ticks of its own, so that no tick carries a whole poll.</summary>
+    private enum PollStage : byte
+    {
+        Waiting,
+        Tending,
+        Planning,
+        Judging,
+    }
+
+    /// <summary>Milliseconds a tick may spend tending encounters. At least one is always tended.</summary>
+    private const double TendMs = 1;
+
+    private readonly Queue<Entity<WGEncounterComponent>> _untended = new();
+    private readonly System.Diagnostics.Stopwatch _pollWatch = new();
+    private PollStage _stage;
+
+    private void BeginPoll()
+    {
         _running.Clear();
-        var playersKnown = false;
+        _untended.Clear();
         var query = EntityQueryEnumerator<WGEncounterComponent>();
         while (query.MoveNext(out var uid, out var encounter))
         {
-            if (!playersKnown)
-            {
-                FindPlayers();
-                playersKnown = true;
-            }
-
-            if (encounter.Resolution == null)
-            {
-                if (!encounter.Begun && PlayerWithin(encounter, encounter.StartRadius) && HasPlayerTargets(encounter)
-                    && !Begin(encounter))
-                {
-                    Remove((uid, encounter));
-                    continue;
-                }
-
-                SkipBlockedOrders(encounter);
-                Tend((uid, encounter));
-                Retarget((uid, encounter));
-                _running.Add((uid, encounter));
-                continue;
-            }
-
-            if (encounter.Resolution == WGEncounterResolution.Decided)
-                FinishOrders(encounter);
-
-            // An admin's ships are never swept up, whoever is near; he removes them with the encounter.
-            if (encounter.Pinned)
-                continue;
-
-            if (!CleanUp(encounter))
-                QueueDel(uid);
+            _untended.Enqueue((uid, encounter));
         }
 
-        if (!playersKnown)
-            FindPlayers();
-        PlanSimulation();
+        _stage = PollStage.Tending;
+    }
 
+    /// <summary>Tends the next encounters of a poll until the tick's time is up.</summary>
+    private void TendSome()
+    {
+        _pollWatch.Restart();
+        // Read again each tick: one who has just boarded a hull must not have it swept from under them.
+        FindPlayers();
+        while (_untended.TryDequeue(out var encounter))
+        {
+            if (TerminatingOrDeleted(encounter))
+                continue;
+
+            TendOne(encounter, encounter.Comp);
+            if (_pollWatch.Elapsed.TotalMilliseconds >= TendMs)
+                return;
+        }
+
+        _stage = PollStage.Planning;
+    }
+
+    private void TendOne(EntityUid uid, WGEncounterComponent encounter)
+    {
+        if (encounter.Resolution == null)
+        {
+            if (!encounter.Begun && PlayerWithin(encounter, encounter.StartRadius) && HasPlayerTargets(encounter)
+                && !Begin(encounter))
+            {
+                Remove((uid, encounter));
+                return;
+            }
+
+            SkipBlockedOrders(encounter);
+            Tend((uid, encounter));
+            Retarget((uid, encounter));
+            _running.Add((uid, encounter));
+            return;
+        }
+
+        if (encounter.Resolution == WGEncounterResolution.Decided)
+            FinishOrders(encounter);
+
+        // An admin's ships are never swept up, whoever is near; he removes them with the encounter.
+        if (!encounter.Pinned && !CleanUp(encounter))
+            QueueDel(uid);
+    }
+
+    /// <summary>
+    /// Judges every encounter once all have been tended, against the crews as the poll left them. Judging asks after a
+    /// ship's living crew several times over, so the crew is indexed once for it, and again after anything resolves.
+    /// </summary>
+    private void JudgeAll()
+    {
         if (_running.Count == 0)
             return;
 
-        // Judged once every encounter has been tended, against the crews as this poll left them. Judging asks after a
-        // ship's living crew several times over, so the crew is indexed once for it, and again after anything resolves.
+        FindPlayers();
+        // An attack may have been flown since its encounter was tended: it turns on the next enemy before it is judged.
+        foreach (var (uid, encounter) in _running)
+        {
+            if (!TerminatingOrDeleted(uid))
+                Retarget((uid, encounter));
+        }
+
         var crews = _objectives.Snapshot();
         IndexCrew();
         foreach (var (uid, encounter) in _running)

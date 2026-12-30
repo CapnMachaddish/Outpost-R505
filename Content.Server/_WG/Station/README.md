@@ -1,5 +1,7 @@
 # Station
 
+Small changes to joining a station: what a player gets when their jobs are full, and how Zvezda is listed.
+
 Round-start overflow hands out only Vagrant. A player whose chosen jobs are all taken gets Vagrant, or, if no station
 has a Vagrant slot left, stays in the lobby with a message saying so, instead of being given another unlimited job.
 

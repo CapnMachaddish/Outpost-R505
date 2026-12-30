@@ -1,6 +1,7 @@
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
+using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Physics.Components;
@@ -11,13 +12,15 @@ namespace Content.Server._WG.MachineMagnet;
 
 /// <summary>
 /// Runs <see cref="WGMachineMagnetComponent"/> by the material silo magnet's rules: a toggle on the machine, one scan a
-/// second and up to 15 items a scan, all lying on the ground outside any container. It does nothing without power.
+/// second and up to 15 items a scan, all lying on the ground outside any container, with the silo's popup for each. It does
+/// nothing without power.
 /// </summary>
 public sealed partial class WGMachineMagnetSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private const int MaxItems = 15;
     private const int WalkTicks = 3;
@@ -107,7 +110,10 @@ public sealed partial class WGMachineMagnetSystem : EntitySystem
             var ev = new WGMachineMagnetPullEvent(item);
             RaiseLocalEvent(ent, ref ev);
             if (ev.Taken)
+            {
                 taken++;
+                _popup.PopupEntity(Loc.GetString("machine-insert-item", ("user", ent.Owner), ("machine", ent.Owner), ("item", item)), ent);
+            }
 
             if (ev.Full || taken >= MaxItems)
                 break;

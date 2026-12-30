@@ -182,15 +182,29 @@ public static class WGScratchTicketRules
         cells.AddRange(own);
     }
 
+    /// <summary>
+    /// No symbol shows twice but as the winning game's pair, so two alike in different games never pass for a win.
+    /// </summary>
     private static void FillPairs(int symbols, int winner, System.Random random, List<int> cells)
     {
         var winningGame = winner < 0 ? -1 : random.Next(Games);
+
+        // The winner stays out of the other games, unless there is too little else to draw a game from.
+        var rest = new List<int>();
+        for (var i = 0; i < symbols; i++)
+        {
+            if (i != winner || symbols < 3)
+                rest.Add(i);
+        }
+
+        Shuffle(rest, random);
+        var next = 0;
         for (var game = 0; game < Games; game++)
         {
-            var first = game == winningGame ? winner : random.Next(symbols);
-            var second = game == winningGame || symbols < 2 ? first : (first + 1 + random.Next(symbols - 1)) % symbols;
-            cells.Add(first);
-            cells.Add(second);
+            for (var side = 0; side < 2; side++)
+            {
+                cells.Add(game == winningGame ? winner : rest[next++ % rest.Count]);
+            }
         }
     }
 

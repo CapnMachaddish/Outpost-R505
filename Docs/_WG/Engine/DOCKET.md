@@ -127,3 +127,46 @@ reaches players at the next engine bump.
   `Exception in ParallelManager: DebugAssertException`. Asserts are off in release builds, and the live server has logged
   none since v299.
 - **Done:** Lupine#28 on the server. Upstream master has the same loop, so the fix can go there too.
+
+## Server: a joining player's state holds up a whole tick
+
+- **Where:** `Robust.Shared/Serialization/RobustSerializer.cs`, and `OnGridGetState` and `GetFullState` in
+  `Robust.Shared/GameObjects/Systems/SharedMapSystem.Grid.cs`.
+- **Evidence:** round 566, 23:58:20 to 00:24:48 UTC on 28 December 2026: 20 slow ticks without a GC pause, in which
+  `engine GameState` took 103 to 135 ms, while the player count went from 173 to 193. Maps are sent whole on joining and don't
+  wait for `net.pvs_forced_budget`. NetSerializer writes a tile as four fields, one `Stream.WriteByte` per byte, and one
+  thread writes the whole state while the tick waits.
+- **Wanted:** write states and tiles in blocks, with the same bytes, and build a chunk's tile array once for everyone.
+
+## Server: engine component states that players can share
+
+- **Where:** `Robust.Server/GameStates/PvsSystem.SharedStates.cs`.
+- **Evidence:** `net.pvs_share_states` leaves out every hand-written get-state handler until content opts it in, and content
+  never did. Transform and physics, which change most, are among them.
+- **Wanted:** opt in the engine's own handlers that never read the player. The setting stays off until a test server has run
+  it with `net.pvs_share_states_verify`.
+
+## Server: moving a body takes it out of the broadphase tree and puts it back
+
+- **Where:** `Robust.Shared/Physics/B2DynamicTree.cs`, `MoveProxy`.
+- **Evidence:** `EntityLookup.OnMove` was 0.81 ms a tick on 26 December, 0.56 of it in `AddOrUpdatePhysicsTree`. Every move
+  removes the leaf, searches from the root for a new place and corrects every ancestor twice.
+- **Wanted:** leave a leaf where it is until its moves add up to 40 cm, and correct the boxes above it. Queries find the
+  same things. `physics.tree_refit` turns it off.
+- **Measured:** without the 40 cm limit, lookups in a tree of 500 still and 200 moving boxes took 597 ns instead of 302. With
+  it they are within 3%, and 200 walking bodies move in 44 us instead of 95.
+
+## Server: a person who moves has everything they carry looked at
+
+- **Where:** `Robust.Shared/GameObjects/Systems/EntityLookupSystem.cs`, `AddOrUpdateEntityTreeDown`.
+- **Evidence:** in a 20 s profile of 150 dressed people walking, `EntityLookupSystem.OnMove` was 0.44 ms a tick. About 0.2 of
+  that went through each person's children, only to skip the organs, clothes and held items that are in containers.
+- **Wanted:** remember which children are loose, and forget it when a child comes or goes or its `InContainer` flag is
+  cleared. The lookup trees stay the same. `lookup.skip_contained` turns it off, and debug builds compare with all children.
+
+## Server: slow engine Inputs and AsyncTasks don't say what ran
+
+- **Where:** `Robust.Shared/Asynchronous`, and `DispatchWithinBudget` in `Robust.Shared/Network/NetManager.ClientBudget.cs`.
+- **Evidence:** 28 December 2026, 23:55:49: `engine Inputs` 253 ms with no GC pause and no slow entity message. 18:09:26 and
+  11:55:55: `engine AsyncTasks` 278 and 244 ms. Nothing in the log names the callback or the message.
+- **Wanted:** one log line with the name of a callback or message handler that took longer than `log.slow_callback_ms`.

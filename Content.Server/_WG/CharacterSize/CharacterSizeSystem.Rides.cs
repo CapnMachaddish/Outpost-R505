@@ -52,7 +52,6 @@ public sealed partial class CharacterSizeSystem
         SubscribeLocalEvent<HumanoidAppearanceComponent, GetVerbsEvent<AlternativeVerb>>(OnRideVerbs);
         SubscribeLocalEvent<WGShoulderRideComponent, StrapAttemptEvent>(OnRideStrap);
         SubscribeLocalEvent<WGShoulderRideComponent, UnstrappedEvent>(OnRideEnded);
-        SubscribeLocalEvent<WGShoulderRideComponent, BuckleAttemptEvent>(OnCarrierBuckle);
         SubscribeLocalEvent<WGShoulderRideComponent, EntGotInsertedIntoContainerMessage>(OnCarrierInserted);
         SubscribeLocalEvent<WGShoulderRideComponent, PolymorphedEvent>(OnCarrierPolymorphed);
     }
@@ -170,11 +169,6 @@ public sealed partial class CharacterSizeSystem
     {
         if (args.Buckle.Owner != ent.Comp.Rider || args.User != ent.Comp.Rider)
             args.Cancelled = true;
-    }
-
-    private void OnCarrierBuckle(Entity<WGShoulderRideComponent> ent, ref BuckleAttemptEvent args)
-    {
-        args.Cancelled = true;
     }
 
     /// <summary>Someone was put into a locker, a pod or a stomach. Nobody goes in on their shoulders.</summary>

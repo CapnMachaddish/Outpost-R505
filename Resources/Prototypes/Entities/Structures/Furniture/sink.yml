@@ -16,6 +16,7 @@
     graph: WGSink
     node: sink
   # WOLFGATE END
+  - type: WGSink # WOLFGATE(Sinks): wash hands, wet and wring out rags
   - type: Clickable
   - type: InteractionOutline
   - type: Sprite

@@ -30,6 +30,9 @@ public readonly record struct WGComposeDraft(ChatSelectChannel Channel, WGSubtle
 /// <summary>Text left in a closed composer, with the channel and radio channel's id it was set to.</summary>
 public sealed record WGComposerDraft(string Text, ChatSelectChannel Channel, string? Radio);
 
+/// <summary>A message sent from the composer: its text as typed, and the name of where it went.</summary>
+public sealed record WGComposerSent(string Text, string Channel);
+
 /// <summary>
 /// A larger editor for long messages, opened from beside the chat input. It picks its own channel, buttons apply the
 /// emphasis, and a preview shows the message as the chat log will. For a subtle emote the channel list gives way to a
@@ -136,8 +139,8 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         _box = box;
         _chat = UserInterfaceManager.GetUIController<ChatUIController>();
         _entities.EntitySysManager.TryGetEntitySystem(out _subtleSystem);
-        MinSize = new Vector2(560, 400);
-        SetSize = new Vector2(640, 540);
+        MinSize = new Vector2(600, 400);
+        SetSize = new Vector2(700, 540);
 
         _composer = new WGComposer { Hint = Loc.GetString("wg-chat-compose-hint") };
         _text = _composer.Editor;
@@ -146,9 +149,14 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         _composer.AddFormatButton("color", WGFormatButton.ColorIcon(_colorSwatch), _ => ShowColors());
         _composer.AddFormatButton("gradient", _gradientSwatch, _ => ShowGradients());
         _composer.AddFormatButton("effect", WGFontAwesome.Label("wand-magic-sparkles"), ShowEffects);
+        AddSentButton();
 
         _channelPicker = new WGIconOptionButton { ToolTip = Loc.GetString("wg-chat-compose-channel-tooltip"), MinWidth = 140 };
-        _reachPicker = new WGIconOptionButton { ToolTip = Loc.GetString("wg-subtle-reach-tooltip"), MinWidth = 220, Visible = false };
+        _reachPicker = new WGIconOptionButton { ToolTip = Loc.GetString("wg-subtle-reach-tooltip"), MinWidth = 190, Visible = false };
+        // Its names are long, so it fills what the buttons on either side leave.
+        _reachPicker.ClipLabel();
+        _reachPicker.HorizontalExpand = true;
+        _reachPicker.SizeFlagsStretchRatio = 1000;
         _refresh = new Button
         {
             Text = Loc.GetString("wg-subtle-refresh"),
@@ -238,6 +246,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
             _subtleSystem.TargetsChanged += FillReaches;
         OnClose += KeepDraft;
         OnClose += CloseStyleWindows;
+        OnClose += CloseSent;
 
         SetSubtle(subtle);
     }
@@ -619,6 +628,8 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
 
         var current = Text;
         _text.TextRope = new Rope.Leaf(current.Length == 0 ? text : $"{current}\n{text}");
+        // Setting the text doesn't raise its change, so a refusal for the old text is cleared here.
+        _refusal.Visible = false;
         _text.CursorPosition = new TextEdit.CursorPos(_text.TextLength, TextEdit.LineBreakBias.Top);
         Refresh();
     }
@@ -647,6 +658,11 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         return prefixChannel;
     }
 
+    private static string ChannelName(ChatSelectChannel channel, RadioChannelPrototype? radio)
+    {
+        return radio != null ? Loc.GetString(radio.Name) : ChannelSelectorButton.ChannelSelectorName(channel);
+    }
+
     private void Refresh()
     {
         _composer.Refresh();
@@ -659,7 +675,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         var channel = EffectiveChannel(text, out var body, out var overridden, out var radio);
         _composer.MaxLength = WGChatLimits.MaxFor(_cfg, channel);
 
-        var channelName = radio != null ? Loc.GetString(radio.Name) : ChannelSelectorButton.ChannelSelectorName(channel);
+        var channelName = ChannelName(channel, radio);
         _override.Visible = overridden;
         if (overridden)
         {
@@ -728,6 +744,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         }
 
         _sent = true;
+        RememberSent();
         if (_subtle)
             _chat.WgLastSubtleChoice = _reach;
 

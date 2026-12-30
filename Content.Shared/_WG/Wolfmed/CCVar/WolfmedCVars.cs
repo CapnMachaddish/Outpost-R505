@@ -143,6 +143,10 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<bool> BlastDismemberHead =
         CVarDef.Create("wolfmed.blast_dismember_head", false, CVar.SERVERONLY);
 
+    /// <summary>The most radiation damage one blast gives a body, and 0 for no limit. Its other damage is not limited.</summary>
+    public static readonly CVarDef<float> BlastRadiationMax =
+        CVarDef.Create("wolfmed.blast_radiation_max", 2000f, CVar.SERVERONLY);
+
     /// <summary>Client: the fading-out view and camera sway when close to death.</summary>
     public static readonly CVarDef<bool> DyingEffects =
         CVarDef.Create("wolfmed.dying_effects", true, CVar.CLIENTONLY | CVar.ARCHIVE);
@@ -1352,4 +1356,12 @@ public sealed class WolfmedCVars
     /// </summary>
     public static readonly CVarDef<bool> OffPlanetDormancy =
         CVarDef.Create("wolfmed.off_planet_dormancy", false, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Seconds a mindless body off-planet has to be well before it skips its life upkeep: unhurt, conscious, nothing in
+    /// its blood, in good air that doesn't change, its NPC asleep and no player within about 48-64 m. It wakes within
+    /// half a second of being hurt or approached. 0 keeps every such body running.
+    /// </summary>
+    public static readonly CVarDef<float> WellBodyRestSeconds =
+        CVarDef.Create("wolfmed.well_body_rest_seconds", 30f, CVar.SERVERONLY);
 }

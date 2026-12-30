@@ -343,19 +343,10 @@ public sealed partial class WGPlanetPoiSystem
                 || data.TryGet("grids", out roots) && roots.Count == 1)
             ? await Task.Run(() => TakePlainEntities(data, ((ValueDataNode) roots[0]).Value))
             : new List<DeferredSpawn>();
-        var staging = _maps.CreateMap(out var stagingId, runMapInit: false);
-        var options = new MapLoadOptions { MergeMap = stagingId, ExpectedCategory = FileCategory.Grid };
-        LoadResult? result;
-        bool loaded;
-        using (_preload.Time($"loading city level {path}, {deferred.Count} spawned after"))
-            loaded = _loader.TryLoadGeneric(data, path.ToString(), out result, options);
-        if (!loaded || result!.Grids.Count != 1)
-        {
-            QueueDel(staging);
+        if (await StepGridAsync(data, path) is not { } load)
             return null;
-        }
 
-        var grid = result.Grids.Single();
+        var (staging, grid) = load;
         if (stripped.Count > 0)
             _maps.SetTiles(grid.Owner, grid.Comp, stripped.Select(tile => (tile, Tile.Empty)).ToList());
 

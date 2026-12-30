@@ -1,5 +1,7 @@
 # StartupPopups
 
+One switch that turns off every window that opens by itself when a player joins, for use in development.
+
 `wg.startup.popups` (server, replicated, on by default) is one switch for every window that opens by itself when a
 player joins, sits in the lobby, spawns or starts a round. The `development` and `debug` presets in
 `Resources/ConfigPresets/Build` turn it off, so a dev build starts without them.

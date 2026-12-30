@@ -12,6 +12,7 @@ using Content.Shared.Containers;
 using Content.Shared.DeviceLinking;
 using Content.Shared.DeviceLinking.Components;
 using Content.Shared.Doors.Components;
+using Content.Shared.GameTicking;
 using Content.Shared.Interaction;
 using Content.Shared.Storage.Components;
 using Robust.Shared.Audio.Components;
@@ -35,6 +36,7 @@ public sealed class WGGridLoadTest
     private const string Shutter = "BlastDoorExterior1Open";
     private const string PlainShip = "/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml";
     private const string SpawnerShip = "/SharedMaps/_WG/Shipyard/Shuttles/Reaver/minerva.yml";
+    private const string Station = "/Maps/_Mono/Outpost/caelestinus_central.yml";
     private static readonly ResPath Hull = new(PlainShip);
 
     [Test]
@@ -125,6 +127,78 @@ public sealed class WGGridLoadTest
         });
 
         await Compare(pair, path);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A grid built without map init and kept waiting is, once its map is initialised, the grid a one-call load onto that
+    /// map gives: whole, running, and with no timer put off by the wait.
+    /// </summary>
+    [Test]
+    public async Task AWaitingGridIsInitialisedWithItsMap()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var metas = server.System<MetaDataSystem>();
+        var loads = server.System<WGGridLoadSystem>();
+        var running = await pair.CreateTestMap();
+
+        WGGridLoad load = default!;
+        await server.WaitPost(() => load = loads.Begin(PlainShip,
+            WGGridFileReader.ReadAsync(server.ResolveDependency<IResourceManager>(), Hull), mapInit: false));
+        await Finish(pair, load);
+        await pair.RunTicksSync(pair.SecondsToTicks(5f));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(load.State, Is.EqualTo(WGGridLoadState.Done));
+            var grid = load.Grid!.Value;
+            Assert.That(entMan.GetComponent<MetaDataComponent>(grid).EntityLifeStage, Is.LessThan(EntityLifeStage.MapInitialized));
+            Assert.That(loads.Place(load, new EntityCoordinates(running.MapUid, Vector2.Zero)), Is.False,
+                "It was put on a map that runs, where nothing would ever initialise it.");
+
+            List<Thing> Start(Action<MapId, EntityUid> fill, out EntityUid sector)
+            {
+                sector = maps.CreateMap(out var id, runMapInit: false);
+                fill(id, sector);
+                maps.InitializeMap(id);
+                var children = entMan.GetComponent<TransformComponent>(sector).ChildEnumerator;
+                while (children.MoveNext(out var child))
+                {
+                    if (entMan.HasComponent<MapGridComponent>(child))
+                        return Describe(entMan, child);
+                }
+
+                Assert.Fail("There is no grid on the map.");
+                return new List<Thing>();
+            }
+
+            var direct = Start((id, unused) => Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(id, Hull, out _, offset: new Vector2(100f, 0f)), Is.True),
+                out var directMap);
+            var waited = Start((_, sector) =>
+            {
+                Assert.That(loads.Place(load, new EntityCoordinates(sector, entMan.GetComponent<TransformComponent>(grid).LocalPosition + new Vector2(100f, 0f))), Is.True);
+                foreach (var uid in Aboard(entMan, grid))
+                {
+                    Assert.That(metas.GetPauseTime(uid), Is.EqualTo(TimeSpan.Zero), $"{entMan.ToPrettyString(uid)} still counts its wait.");
+                }
+            }, out var waitedMap);
+
+            direct = direct.Where(thing => !thing.Filled).ToList();
+            waited = waited.Where(thing => !thing.Filled).ToList();
+            Assert.That(Without(direct, waited).Select(thing => thing.Line), Is.Empty, "Missing from the grid that waited.");
+            Assert.That(Without(waited, direct).Select(thing => thing.Line), Is.Empty, "Only on the grid that waited.");
+            foreach (var uid in Aboard(entMan, grid))
+            {
+                Assert.That(entMan.GetComponent<MetaDataComponent>(uid).EntityPaused, Is.False, entMan.ToPrettyString(uid).ToString());
+            }
+
+            entMan.DeleteEntity(directMap);
+            entMan.DeleteEntity(waitedMap);
+        });
+
         await pair.CleanReturnAsync();
     }
 
@@ -424,8 +498,14 @@ public sealed class WGGridLoadTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task GivenUpLoadLeavesNothing()
+    /// <summary>
+    /// Nothing is left of a load given up while its things are starting, and no system trips over the half of them. A
+    /// whole station has most kinds of thing aboard. A round that restarts has it gone within the tick.
+    /// </summary>
+    [TestCase(PlainShip, 0.1f, false)]
+    [TestCase(Station, 20f, false)]
+    [TestCase(Station, 20f, true)]
+    public async Task GivenUpLoadLeavesNothing(string file, float budget, bool restart)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -436,30 +516,57 @@ public sealed class WGGridLoadTest
         WGGridLoad load = default!;
         await server.WaitPost(() =>
         {
-            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, 0.1f);
+            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, budget);
             before = entMan.EntityCount;
-            load = loads.Begin(Hull);
+            load = loads.Begin(new ResPath(file), wholeMap: file == Station);
         });
 
-        for (var i = 0; i < 2000 && load.State != WGGridLoadState.Building; i++)
+        // The grid is the first to start, and lies on its map from then on.
+        await load.Reading;
+        for (var i = 0; i < 5000 && !Started(); i++)
         {
-            await Task.Delay(1);
             await pair.RunTicksSync(1);
         }
 
-        await pair.RunTicksSync(5);
+        EntityUid holding = default;
         await server.WaitAssertion(() =>
         {
             Assert.That(load.State, Is.EqualTo(WGGridLoadState.Building), "The load never got under way, or finished too soon to give up.");
-            Assert.That(entMan.EntityCount, Is.GreaterThan(before));
-            loads.Abort(load);
+            Assert.That(entMan.EntityCount, Is.GreaterThan(before + 100));
+            holding = load.Map!.Value;
+            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, 500f);
+            if (restart)
+            {
+                entMan.EventBus.RaiseEvent(EventSource.Local, new RoundRestartCleanupEvent());
+                Assert.That(loads.Pending, Is.Zero, "The restart left some of it to do.");
+            }
+            else
+            {
+                loads.Abort(load);
+            }
+
             Assert.That(load.State, Is.EqualTo(WGGridLoadState.Failed));
-            Assert.That(loads.Pending, Is.Zero);
-            Assert.That(entMan.EntityCount, Is.EqualTo(before), "A load given up left entities behind.");
-            server.CfgMan.SetCVar(PerformanceCVars.GridLoadBudgetMs, PerformanceCVars.GridLoadBudgetMs.DefaultValue);
+        });
+
+        // Otherwise it is built to the end before it goes.
+        for (var i = 0; i < 1000 && loads.Pending > 0; i++)
+        {
+            await pair.RunTicksSync(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(loads.Pending, Is.Zero, "It was never finished with.");
+            Assert.That(entMan.Deleted(holding), Is.True, "Its map was left behind.");
+            // A restart clears away more than the load.
+            if (!restart)
+                Assert.That(entMan.EntityCount, Is.EqualTo(before), "A load given up left entities behind.");
         });
 
         await pair.CleanReturnAsync();
+        return;
+
+        bool Started() => load.State == WGGridLoadState.Building && load.Map is { } map && entMan.GetComponent<TransformComponent>(map).ChildCount > 0;
     }
 
     // The file is parsed on the thread pool, in real time, so the ticks can't run ahead of it.

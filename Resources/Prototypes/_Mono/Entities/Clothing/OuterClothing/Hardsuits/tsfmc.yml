@@ -146,11 +146,15 @@
   name: TSFMC M92 colonel tacsuit
   description: A heavy, gilded tacsuit, stripped of its shield but now capable of taking a lot of physical damage. Usually assigned to commanding officers of TSF flagships.
   components:
-  # WOLFGATE(ArmorSpecialization): concussion ward.
+  # WOLFGATE(ArmorSpecialization): Making colonel suit and vizier suit equivalent, and buffed (Commander's Weave)
   - type: WGWoundWard
-    examine: wg-armor-spec-concussion-ward-examine
+    examine: wg-armor-spec-commander-examine
     blocks:
+    - WGWolfmedLodgedRoundWound
+    - WGWolfmedShrapnelWound
     - WGWolfmedConcussionWound
+    - WGWolfmedArterialBleedWound
+  - type: WGLimbLock
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/tsfmc_colonel.rsi # Mono
   - type: Clothing

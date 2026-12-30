@@ -1,5 +1,7 @@
 # ShipCombat
 
+Rules for how ship guns fire: where they work, how fast they turn, and when a gun holds its shot.
+
 Ship guns work in space and orbit. `WGPlanetFireSystem` blocks them on the surface, in the atmosphere and in transit
 between planet layers. Fire control checks each mount before starting a burst and the shot event catches queued and
 signal-triggered shots. Flares and mining beams still work, even in a mixed selection.

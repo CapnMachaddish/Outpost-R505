@@ -8,6 +8,7 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.GearMounts;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.ContentPack;
@@ -297,7 +298,7 @@ public sealed partial class CharacterStudioWindow
         _detachGarment.OnItemSelected += args =>
         {
             _detachGarment.SelectId(0);
-            if (args.Id == 0 || PickedPart == null || _doc.Markings.Count >= MaxWorn)
+            if (args.Id == 0 || PickedPart == null || !HasRoom((CustomMarkingPlacement) args.Id))
                 return;
 
             EndStroke();
@@ -519,7 +520,15 @@ public sealed partial class CharacterStudioWindow
         _partPanel.Visible = PickedPart != null && !placing;
         _detachGarment.Visible = _partPanel.Visible && PoseFrame == null && _cfg.GetCVar(CustomMarkingCVars.Enabled)
                                  && _doc.CanDetachGarment(_pick.Id);
-        _detachGarment.Disabled = _doc.Markings.Count >= MaxWorn;
+        var room = false;
+        for (var i = 1; i < _detachGarment.ItemCount; i++)
+        {
+            var fits = HasRoom((CustomMarkingPlacement) _detachGarment.GetItemId(i));
+            _detachGarment.SetItemDisabled(i, !fits);
+            room |= fits;
+        }
+
+        _detachGarment.Disabled = !room;
         _markingPanel.Visible = PickedMarking != null && !placing;
 
         FillAnchors();
@@ -808,6 +817,7 @@ public sealed partial class CharacterStudioWindow
     {
         _pickedAnchor = anchor;
         FillAnchors();
+        FollowGarment();
     }
 
     /// <summary>Runs an edit of the picked anchor, as the body stands or in the frame picked.</summary>
@@ -952,7 +962,9 @@ public sealed partial class CharacterStudioWindow
         _placement.SelectId((int) marking.Placement);
         var key = CustomMarkingPlacementNames.Name(marking.Placement);
         var hint = Loc.GetString(key + "-hint");
-        if (_markings.BodyReach)
+        if (UnderwearSlots.Of(marking.Placement) != UnderwearSlot.None)
+            hint += "\n" + Loc.GetString("wg-custom-marking-editor-trim");
+        else if (_markings.BodyReach)
             hint += "\n" + Loc.GetString("wg-custom-marking-editor-reach", ("margin", CustomMarkingSections.Margin));
 
         // Underwear is a garment, on every side alike.

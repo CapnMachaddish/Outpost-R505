@@ -1,10 +1,14 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.IntegrationTests.Tests._WG.CombatConsole;
 using Content.IntegrationTests.Tests._WG.Genitals;
 using Content.Server._WG.Intimacy;
+using Content.Server.Administration.Logs;
+using Content.Server.Database;
 using Content.Server.Atmos.Components;
 using Content.Shared._Shitmed.Body.Components;
 using Content.Shared._WG.Genitals;
@@ -13,10 +17,13 @@ using Content.Shared._WG.Intimacy;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.CombatMode;
+using Content.Shared.Database;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
+using Content.Shared.Verbs;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -96,6 +103,85 @@ public sealed class IntimacySessionTest : IntimacySceneTest
         await WaitFor(() => !Panel.IsOpen, "round block");
         await Pair.RunTicksSync(Second * 16);
         await Pair.Server.WaitAssertion(() => Assert.That(InviteVerb(), Is.Null));
+    });
+
+    /// <summary>The player who set a round block lifts it from the Boundaries page of their own panel. Nobody else can.</summary>
+    [Test]
+    public Task RoundBlockCanBeLifted() => Run(new SceneSetup { AdminLogs = true }, async () =>
+    {
+        await Pair.Server.WaitPost(() =>
+        {
+            foreach (var body in new[] { Source, Target })
+            {
+                Em.EnsureComponent<BreathingImmunityComponent>(body);
+                Em.EnsureComponent<PressureImmunityComponent>(body);
+                Em.EnsureComponent<TemperatureImmunityComponent>(body);
+            }
+        });
+        var name = Pair.Server.EntMan.GetComponent<MetaDataComponent>(Source).EntityName;
+        var last = Panel.Revision;
+        await Pair.Client.WaitPost(() => Pair.Client.EntMan.EntityNetManager!.SendSystemNetworkMessage(
+            new IntimacyRequest(last, IntimacyCommand.Block)));
+        await WaitFor(() => !Panel.IsOpen, "round block");
+        await Pair.RunTicksSync(Second * 16);
+
+        // The blocked player's own panel can't lift it.
+        await Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(InviteVerb(), Is.Null);
+            OpenAlone(Source);
+            for (var revision = last; revision < last + 20; revision++)
+            {
+                for (var id = 1; id < 50; id++)
+                    Sessions.Handle(Partner, new IntimacyRequest(revision, IntimacyCommand.Unblock, block: id));
+            }
+            for (var revision = last; revision < last + 20; revision++)
+                Sessions.Handle(Partner, new IntimacyRequest(revision, IntimacyCommand.End));
+            Assert.That(InviteVerb(), Is.Null, "Only the player who blocked can lift it.");
+            OpenAlone(Target);
+        });
+        await WaitFor(() => Panel.IsOpen, "solo panel");
+        await WaitFor(() => Controls().OfType<ContainerButton>().Any(tab => tab.Name == "TabBoundaries" && tab.Width > 0), "the Boundaries tab");
+        await Pair.Client.WaitPost(() => WGButtonTestInput.Click(Find<ContainerButton>("TabBoundaries")));
+        await WaitFor(() => Unblocks().Any(button => button.Width > 0), "the unblock row");
+        await Pair.Client.WaitAssertion(() =>
+        {
+            var row = Unblocks().Single().Parent!;
+            Assert.That(row.Children.OfType<Label>().Single().Text, Is.EqualTo(name));
+            Assert.That(Headings(), Is.EqualTo(1));
+            WGButtonTestInput.Click(Unblocks().Single());
+        });
+        await WaitFor(() => !Unblocks().Any(), "the row to go");
+        await Pair.Client.WaitAssertion(() => Assert.That(Headings(), Is.Zero));
+        await Pair.Client.WaitPost(() => Pair.Client.EntMan.EntityNetManager!.SendSystemNetworkMessage(
+            new IntimacyRequest(Panel.Revision, IntimacyCommand.End)));
+        await WaitFor(() => !Panel.IsOpen, "closing the solo panel");
+        await Pair.Server.WaitAssertion(() => Assert.That(InviteVerb(), Is.Not.Null, "They can start again."));
+
+        await Pair.Server.WaitAssertion(() =>
+        {
+            var logs = Pair.Server.ResolveDependency<IAdminLogManager>();
+            var queued = new[] { "_logQueue", "_preRoundLogQueue" }
+                .Select(field => typeof(AdminLogManager).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(logs))
+                .SelectMany(queue => (IEnumerable<AdminLog>) queue!)
+                .Where(log => log.Type == LogType.WGAnatomy && log.Message.Contains("unblocked private interactions with"))
+                .ToArray();
+            Assert.That(queued, Has.Length.EqualTo(1));
+            Assert.That(queued[0].Message, Does.StartWith(Pair.Player!.Name));
+        });
+
+        void OpenAlone(EntityUid body)
+        {
+            var verbs = Em.System<SharedVerbSystem>();
+            verbs.ExecuteVerb(verbs.GetLocalVerbs(body, body, typeof(InteractionVerb))
+                .Single(verb => verb.Text == Loc.GetString("wg-intimacy-self")), body, body);
+        }
+
+        IEnumerable<Button> Unblocks() => Controls().OfType<Button>().Where(button => button.Name?.StartsWith("Unblock") == true);
+
+        int Headings() => Controls().OfType<Label>().Count(label => label.Text == Loc.GetString("wg-intimacy-blocked-heading"));
+
+        IEnumerable<Control> Controls() => IntimacyTest.Descendants(Ui.WindowRoot);
     });
 
     [Test]

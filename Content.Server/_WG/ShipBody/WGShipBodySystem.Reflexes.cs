@@ -87,6 +87,7 @@ public sealed partial class WGShipBodySystem
     /// <summary>Looks over every ship somebody is, as the timer does.</summary>
     public void Look()
     {
+        ReleaseGone();
         FindMinds();
         foreach (var (being, uid, view, linked, session) in _live)
         {
@@ -126,19 +127,19 @@ public sealed partial class WGShipBodySystem
         var ais = EntityQueryEnumerator<StationAiHeldComponent>();
         while (ais.MoveNext(out var ai, out _))
         {
-            AddMind(ai, _stationAi.WGBodyOf(ai));
+            AddMind(ai);
         }
 
         var pilots = EntityQueryEnumerator<WGHelmLinkComponent>();
         while (pilots.MoveNext(out var pilot, out _))
         {
-            AddMind(pilot, pilot);
+            AddMind(pilot);
         }
     }
 
-    private void AddMind(EntityUid being, EntityUid played)
+    private void AddMind(EntityUid being)
     {
-        if (TryComp<ActorComponent>(played, out var actor)
+        if (TryComp<ActorComponent>(being, out var actor)
             && TryGetBody(being, out var ship, out var view, out var linked)
             && _aboard.TryAdd(ship, new List<EntityUid>()))
             _live.Add((being, ship.Owner, view, linked, actor.PlayerSession));
@@ -161,10 +162,10 @@ public sealed partial class WGShipBodySystem
         if (!linked && _stationAi.TryGetCore(being, out var core))
         {
             mind.Core = core.Owner;
-            mind.CorePlace = Transform(core.Owner).LocalPosition;
+            mind.CorePlace = PlaceOf(ship, core.Owner);
         }
 
-        var looks = Transform(view).LocalPosition;
+        var looks = PlaceOf(ship, view);
         if ((looks - mind.LastView).LengthSquared() > 0.25f)
         {
             mind.LastView = looks;
@@ -289,7 +290,7 @@ public sealed partial class WGShipBodySystem
         var tiles = new List<Vector2i>();
         foreach (var person in aboard)
         {
-            tiles.Add(Tile(ship, Transform(person).LocalPosition));
+            tiles.Add(TileOf(ship, person));
         }
 
         if (mind.TogetherSince != null)
@@ -306,7 +307,7 @@ public sealed partial class WGShipBodySystem
             var count = 0;
             foreach (var person in aboard)
             {
-                if (room.Contains(Tile(ship, Transform(person).LocalPosition)))
+                if (room.Contains(TileOf(ship, person)))
                     count++;
             }
 
@@ -340,6 +341,11 @@ public sealed partial class WGShipBodySystem
         var now = _timing.CurTime;
         var again = now < mind.LastHit + ClenchGap;
         mind.LastHit = now;
+
+        // With its reflexes off the ship keeps its mood too.
+        if (!TryComp<WGShipBodyComponent>(uid, out var body) || !MovesByItself(body))
+            return;
+
         if (now < mind.NextFlinch || TerminatingOrDeleted(attacker) || !TryComp<MapGridComponent>(uid, out var grid))
             return;
 
@@ -370,8 +376,8 @@ public sealed partial class WGShipBodySystem
     /// <summary>The lamps by a lock brighten when something docks there.</summary>
     private void PrickUp(EntityUid? dock)
     {
-        if (dock is { } uid && !TerminatingOrDeleted(uid) && Transform(uid) is { GridUid: { } grid } xform && IsAwake(grid, out var ship))
-            Reflex(ship, EarsUp, xform.LocalPosition);
+        if (dock is { } uid && !TerminatingOrDeleted(uid) && Transform(uid).GridUid is { } grid && IsAwake(grid, out var ship))
+            Reflex(ship, EarsUp, PlaceOf(ship, uid));
     }
 
     private void OnJumpStarted(ref FTLStartedEvent args)

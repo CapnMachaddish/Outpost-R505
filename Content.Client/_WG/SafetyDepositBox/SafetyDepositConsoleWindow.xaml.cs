@@ -75,6 +75,7 @@ public sealed partial class SafetyDepositConsoleWindow : FancyWindow
         }
 
         // Update owned boxes list
+        KeepNameEdit(state);
         OwnedBoxesContainer.RemoveAllChildren();
 
         if (state.OwnedBoxes.Count == 0)
@@ -121,6 +122,7 @@ public sealed partial class SafetyDepositConsoleWindow : FancyWindow
                 {
                     Text = boxInfoText,
                     HorizontalExpand = true,
+                    ClipText = true,
                     VerticalAlignment = Control.VAlignment.Center
                 };
 
@@ -185,10 +187,12 @@ public sealed partial class SafetyDepositConsoleWindow : FancyWindow
                 }
 
                 rowContainer.AddChild(boxIdLabel);
+                rowContainer.AddChild(RenameButton(box, boxIdLabel));
                 rowContainer.AddChild(statusLabel);
                 rowContainer.AddChild(actionButton);
                 rowPanel.AddChild(rowContainer);
                 OwnedBoxesContainer.AddChild(rowPanel);
+                RestoreNameEdit(box, boxIdLabel);
 
                 index++;
             }

@@ -28,8 +28,8 @@ public sealed partial class WGEncounterSystem
     /// <summary>How long a plotted jump keeps the ships near its exit spawned.</summary>
     private static readonly TimeSpan JumpNotice = TimeSpan.FromSeconds(90);
 
-    /// <summary>How near two simulated ships come for a fight between them to be rolled.</summary>
-    private const float DuelRange = 2000f;
+    /// <summary>How near two ships are to be in one fight: simulated ones have a duel rolled at this range.</summary>
+    public const float DuelRange = 2000f;
 
 
     /// <summary>How many times a spawned hull is moved on to clear a grid it landed on.</summary>

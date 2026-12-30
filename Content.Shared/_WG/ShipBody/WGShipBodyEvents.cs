@@ -83,7 +83,10 @@ public sealed class WGShipTouchEvent : EntityEventArgs
     /// <summary>Seconds the mark stays.</summary>
     public float Length;
 
-    /// <summary>What the hand feels like, never whose it is.</summary>
+    /// <summary>Which hold this begins or ends, or 0. It says nothing of whose hand it is.</summary>
+    public int Hold;
+
+    /// <summary>What the hand feels like, never whose it is. Empty when it is gone.</summary>
     public string Words = string.Empty;
 }
 

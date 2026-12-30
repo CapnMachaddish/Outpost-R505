@@ -298,6 +298,7 @@ public sealed partial class WGSentNymphSystem : EntitySystem
         comp.Body = ent;
         ent.Comp.Out = nymph;
         ent.Comp.OutPart = part;
+        _body.Colour(nymph, ent);
 
         // It has no will of its own, and it is a part of someone: it can't grow a body for itself.
         RemComp<HTNComponent>(nymph);

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._NF.LoggingExtensions;
+using Content.Shared._WG.AiStations; // WOLFGATE(AiStations)
 using Content.Shared._WG.InteractionParticles; // WOLFGATE(InteractionParticles)
 using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared._WG.Traders; // WOLFGATE(Traders)
@@ -434,6 +435,8 @@ namespace Content.Shared.Interaction
 
             if (!ValidateInteractAndFace(user, coordinates))
                 return;
+
+            WgAiClicked(user, target); // WOLFGATE(AiCockpit): an AI is told why a click does nothing
 
             if (altInteract && target != null)
             {
@@ -1199,6 +1202,16 @@ namespace Content.Shared.Interaction
             // WOLFGATE(Xenonids): xenonids can't use what people built
             if (!WgMayUse(user, used))
                 return false;
+
+            // WOLFGATE(AiStations) START: what a repair lets through doesn't let another side's machine be activated
+            if (checkCanInteract)
+            {
+                var operate = new WGStationOperateAttemptEvent(used);
+                RaiseLocalEvent(user, ref operate);
+                if (operate.Cancelled)
+                    return false;
+            }
+            // WOLFGATE END
 
             if (checkAccess && !InRangeUnobstructed(user, used))
                 return false;

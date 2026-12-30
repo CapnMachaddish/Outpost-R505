@@ -120,7 +120,7 @@ public sealed partial class IntimacySystem
 
         var user = actor.PlayerSession.UserId;
         bool Visible(Participant person) =>
-            !_blocked.Contains((user, person.Player.UserId)) && !_blocked.Contains((person.Player.UserId, user))
+            !_blocked.ContainsKey((user, person.Player.UserId)) && !_blocked.ContainsKey((person.Player.UserId, user))
             && _interaction.InRangeUnobstructed(viewer, person.Body, 3f, popup: false);
 
         var here = _transform.GetMapCoordinates(viewer);

@@ -16,6 +16,7 @@ ui-options-wg-synthetic-hud-scale = Diagnostics Readout Text Size
 ui-options-wg-audio = Audio
 ui-options-wg-internet-sound-volume = Admin Radio Volume
 ui-options-wg-jukebox-volume = Jukebox and Boombox Volume
+ui-options-wg-geiger-volume = Geiger Counter Volume
 ui-options-wg-gasps = Gasping for Air
 ui-options-wg-gasps-realistic = Realistic
 ui-options-wg-gasps-classic = Classic

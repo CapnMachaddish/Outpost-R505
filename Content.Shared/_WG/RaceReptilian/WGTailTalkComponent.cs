@@ -1,13 +1,15 @@
 using Content.Shared._EinsteinEngines.Language;
 using Content.Shared.Actions;
 using Content.Shared.Chat.Prototypes;
+using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.RaceReptilian;
 
-/// <summary>A body that can thump out a message with its tail. Its client opens the wheel of patterns.</summary>
-[RegisterComponent]
+/// <summary>A body that can thump out a message with its tail or a foot. Its client opens the wheel of patterns.</summary>
+[RegisterComponent, NetworkedComponent]
 public sealed partial class WGTailTalkComponent : Component
 {
     [DataField]
@@ -24,6 +26,14 @@ public sealed partial class WGTailTalkComponent : Component
     [DataField]
     public ProtoId<EmotePrototype> Emote = "Thump";
 
+    /// <summary>Thumps with a foot, not a tail. Given to other species while they know the language.</summary>
+    [DataField]
+    public bool Foot;
+
+    /// <summary>The sound of a foot thump. A tail's comes with its emote.</summary>
+    [DataField]
+    public SoundSpecifier FootSound = new SoundPathSpecifier("/Audio/Effects/Footsteps/largethud.ogg");
+
     /// <summary>Tiles the thump carries through the floor.</summary>
     [DataField]
     public float Range = 12f;
@@ -31,7 +41,7 @@ public sealed partial class WGTailTalkComponent : Component
     [DataField]
     public TimeSpan Cooldown = TimeSpan.FromSeconds(5);
 
-    /// <summary>When the tail can thump again. Server only.</summary>
+    /// <summary>When the body can thump again. Server only.</summary>
     [ViewVariables]
     public TimeSpan NextThump;
 

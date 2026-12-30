@@ -217,7 +217,7 @@ public sealed partial class WolfmedSurgeryConditionSystem : EntitySystem
 
     private void OnOrganValid(Entity<WolfmedSurgeryOrganDamagedConditionComponent> ent, ref SurgeryValidEvent args)
     {
-        if (ent.Comp.Mechanical is { } mechanical && _traits.IsMechanical(args.Part) != mechanical)
+        if (ent.Comp.Mechanical is { } mechanical && _traits.IsChassis(args.Part) != mechanical)
         {
             args.Cancelled = true;
             return;

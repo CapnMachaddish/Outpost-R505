@@ -503,6 +503,7 @@ public sealed partial class WGCrowdSystem : EntitySystem
         var spare = Comp<WGSpareNymphComponent>(nymph);
         spare.Belongs = OwnerKey(diona);
         spare.Was = was;
+        _body.Colour(nymph, diona);
         MakePart(nymph);
         return nymph;
     }

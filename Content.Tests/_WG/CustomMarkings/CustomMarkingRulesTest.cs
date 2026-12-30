@@ -90,6 +90,50 @@ public sealed class CustomMarkingRulesTest
         Assert.That(CustomMarkingRules.Clean(many, 1000), Has.Count.EqualTo(CustomMarkingRules.MaxWornCap), "the setting can't lift the cap");
     }
 
+    /// <summary>Eight markings by default, and one in each underwear slot on top of them wherever it sits in the list.</summary>
+    [Test]
+    public void UnderwearIsFreeTest()
+    {
+        var max = CustomMarkingCVars.MaxWorn.DefaultValue;
+        Assert.That(max, Is.EqualTo(8));
+
+        var id = 0;
+        CustomMarking Next(CustomMarkingPlacement placement) => new((++id).ToString("x64"), placement);
+
+        var top = Next(CustomMarkingPlacement.UndergarmentTop);
+        var bottom = Next(CustomMarkingPlacement.UndergarmentBottom);
+        var socks = Next(CustomMarkingPlacement.UndergarmentSocks);
+        var skin = Enumerable.Range(0, max).Select(_ => Next(CustomMarkingPlacement.Skin)).ToList();
+        var ninth = Next(CustomMarkingPlacement.Front);
+        var secondTop = Next(CustomMarkingPlacement.UndergarmentTop);
+        var all = new List<CustomMarking>(skin) { bottom, socks };
+        all.Insert(0, top);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(CustomMarkingRules.Clean(all, max), Is.EqualTo(all), "underwear doesn't use up the eight");
+            Assert.That(CustomMarkingRules.Clean(all.Append(ninth).Append(secondTop), max), Is.EqualTo(all), "a ninth and a second top go");
+            Assert.That(CustomMarkingRules.Clean(skin.Append(ninth).Append(socks), max), Is.EqualTo(skin.Append(socks)),
+                "one that doesn't fit doesn't take the underwear after it along");
+            Assert.That(CustomMarkingRules.Clean(new[] { top, secondTop }, max), Has.Count.EqualTo(2), "a second top is worn as one of the eight");
+            Assert.That(CustomMarkingRules.CountWorn(all.Append(secondTop).Select(m => m.Placement)), Is.EqualTo(max + 1));
+            Assert.That(CustomMarkingRules.Clean(new[] { top }, 0), Is.Empty, "a limit of 0 allows none");
+            Assert.That(CustomMarkingRules.HasRoom(skin, CustomMarkingPlacement.UndergarmentTop, max), Is.True);
+            Assert.That(CustomMarkingRules.HasRoom(skin, CustomMarkingPlacement.Skin, max), Is.False);
+        });
+
+        var worn = new List<CustomMarking>(skin);
+        Assert.That(CustomMarkingRules.Toggle(worn, ninth, max), Is.False);
+        Assert.That(CustomMarkingRules.Toggle(worn, top, max), Is.True);
+        Assert.That(CustomMarkingRules.Toggle(worn, secondTop, max), Is.False);
+        Assert.That(worn, Has.Count.EqualTo(max + 1));
+
+        // One moved from the top to the skin takes up room there.
+        var entry = new CustomMarkingEntry(1, "Top", top.Hash, CustomMarkingPlacement.UndergarmentTop);
+        Assert.That(CustomMarkingRules.ApplySaved(worn, entry, entry with { Placement = CustomMarkingPlacement.Skin }, max), Is.True);
+        Assert.That(worn, Is.EqualTo(skin));
+    }
+
     [Test]
     public void StoredFormTest()
     {

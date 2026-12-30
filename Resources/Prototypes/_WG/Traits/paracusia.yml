@@ -1,0 +1,8 @@
+# The voices people with the Paracusia trait hear now and then. The recordings belong to the Remade module.
+- type: soundCollection
+  id: WGParacusiaVoices
+  files:
+  - /Audio/_WG/Remade/dread/voice_behind_you_1.ogg
+  - /Audio/_WG/Remade/dread/voice_behind_you_2.ogg
+  - /Audio/_WG/Remade/dread/voice_look_up_1.ogg
+  - /Audio/_WG/Remade/dread/voice_turn_around_1.ogg

@@ -65,6 +65,9 @@ public sealed partial class WGNpcIntentSystem : EntitySystem, IMobJob
                     : HTNOperatorStatus.Finished;
             case nameof(WGNpcIntentPhase.Taking):
                 Take(mob);
+                // It stands over the victim until the wind-up lands or breaks, and through the wait before the next.
+                if (Harvesting(mob))
+                    return HTNOperatorStatus.Continuing;
                 break;
         }
 
@@ -152,6 +155,7 @@ public sealed partial class WGNpcIntentSystem : EntitySystem, IMobJob
         SubscribeLocalEvent<WGNpcIntentComponent, AttackAttemptEvent>(OnAttackAttempt);
         SubscribeLocalEvent<WGNpcIntentComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<WGNpcIntentComponent, MobStateChangedEvent>(OnMobState);
+        SubscribeLocalEvent<WGNpcIntentComponent, DisarmedEvent>(OnShoved);
         SubscribeLocalEvent<WGNpcIntentComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<WGNpcIntentComponent, GetVerbsEvent<InteractionVerb>>(OnVerbs);
         SubscribeLocalEvent<MobJudgeHostileEvent>(OnJudgeHostile);
@@ -667,6 +671,8 @@ public sealed partial class WGNpcIntentSystem : EntitySystem, IMobJob
             case WGNpcIntentKind.Mug or WGNpcIntentKind.Harvest when !comp.Follower:
                 comp.Phase = WGNpcIntentPhase.Taking;
                 comp.PhaseEnd = now + TimeSpan.FromSeconds(comp.TakeSeconds);
+                if (comp.Active == WGNpcIntentKind.Harvest)
+                    Say(ent, set.HarvestStartLines);
                 Walk(ent, new EntityCoordinates(target, Vector2.Zero), comp.TakeSeconds);
                 break;
             case WGNpcIntentKind.BeatDown:
@@ -776,6 +782,8 @@ public sealed partial class WGNpcIntentSystem : EntitySystem, IMobJob
     {
         var comp = ent.Comp;
         comp.Phase = WGNpcIntentPhase.Leaving;
+        comp.WindupEnd = null;
+        comp.NextTry = null;
         comp.PhaseEnd = _timing.CurTime + TimeSpan.FromSeconds(comp.LeaveSeconds);
         ReleaseHold(ent);
         _combat.SetInCombatMode(ent, false);
@@ -818,6 +826,9 @@ public sealed partial class WGNpcIntentSystem : EntitySystem, IMobJob
         comp.Target = null;
         comp.Follower = false;
         comp.Paid = 0;
+        comp.WindupEnd = null;
+        comp.NextTry = null;
+        comp.Tries = 0;
     }
 
     private void Speak(EntityUid npc, List<LocId> lines, params (string, object)[] args)

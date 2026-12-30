@@ -370,14 +370,16 @@
   fallbacks:
   - TsfmcHud
 
+# WOLFGATE(Clothing) START: Colonel gets prescription glasses as an option.
 - type: loadoutGroup
   id: TsfmcGlassesColonel
   name: loadout-group-contractor-glasses
-  hidden: true # No point in showing this, it gets auto-selected.
   loadouts:
   - TsfmcCommanderGlasses
+  - WGLoadoutClothingEyesGlassesTsfmcPrescription
   fallbacks:
   - TsfmcCommanderGlasses
+# WOLFGATE END
 
 - type: loadoutGroup
   id: TsfmcNeck
@@ -925,14 +927,13 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - TsfmcClothingOuterHardsuitColonel
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
   - WGRMCLoadoutArmorM3CO
   - WGRMCLoadoutArmorM3Officer
   - WGRMCLoadoutCoatDressGeneral
   # WOLFGATE END
   fallbacks:
-  - TsfmcClothingOuterHardsuitColonel
+  - WGRMCLoadoutCoatDressGeneral # WOLFGATE(Clothing): Colonel now defaults to dress coat, as they spawn with their suit guaranteed.
 
 # armor plates
 - type: loadoutGroup

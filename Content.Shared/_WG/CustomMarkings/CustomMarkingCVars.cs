@@ -13,9 +13,12 @@ public sealed class CustomMarkingCVars
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.custom_markings.enabled", true, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>Most custom markings one character can wear. Replicated so the creator can show it.</summary>
+    /// <summary>
+    /// Most custom markings one character can wear, one drawing in each underwear slot not counted. Replicated so the
+    /// creator can show it.
+    /// </summary>
     public static readonly CVarDef<int> MaxWorn =
-        CVarDef.Create("wg.custom_markings.max_worn", 5, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("wg.custom_markings.max_worn", 8, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Most markings a player's library holds. Replicated so the creator can show it.</summary>
     public static readonly CVarDef<int> LibraryLimit =

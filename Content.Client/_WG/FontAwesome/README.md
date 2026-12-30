@@ -224,6 +224,8 @@ their owners; use them only to refer to that brand.
 - [`Resources/Textures/_WG/FontAwesome/Solid/thumbtack.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/FontAwesome/Solid/thumbtack.svg.192dpi.png.yml)
 - [`Resources/Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png`](../../../Resources/Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png)
 - [`Resources/Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/FontAwesome/Solid/tower-broadcast.svg.192dpi.png.yml)
+- [`Resources/Textures/_WG/FontAwesome/Solid/triangle-exclamation.svg.192dpi.png`](../../../Resources/Textures/_WG/FontAwesome/Solid/triangle-exclamation.svg.192dpi.png)
+- [`Resources/Textures/_WG/FontAwesome/Solid/triangle-exclamation.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/FontAwesome/Solid/triangle-exclamation.svg.192dpi.png.yml)
 - [`Resources/Textures/_WG/FontAwesome/Solid/user-secret.svg.192dpi.png`](../../../Resources/Textures/_WG/FontAwesome/Solid/user-secret.svg.192dpi.png)
 - [`Resources/Textures/_WG/FontAwesome/Solid/user-secret.svg.192dpi.png.yml`](../../../Resources/Textures/_WG/FontAwesome/Solid/user-secret.svg.192dpi.png.yml)
 - [`Resources/Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png`](../../../Resources/Textures/_WG/FontAwesome/Solid/users.svg.192dpi.png)

@@ -350,7 +350,7 @@ public sealed partial class BodyRigSystem
     /// <param name="again">Whether the body is fitted to the same custom body as before, so that its limbs keep their parts.</param>
     private void FitParts(EntityUid uid, EntityUid torso, BodyRigData rig, BodyRigLimbsComponent limbs, bool again)
     {
-        var defaults = _traits.IsMechanical(torso) ? SyntheticLimbs : HumanLimbs;
+        var defaults = _traits.IsChassis(torso) ? SyntheticLimbs : HumanLimbs;
 
         // Its own limbs rather than the ones it has now: cyberware in one must not be copied to the others.
         var templates = NaturalLimbs((uid, Comp<BodyComponent>(uid)));

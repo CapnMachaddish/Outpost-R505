@@ -12,7 +12,7 @@ It also covers player AI cores; see **Station AI** below.
   cell, so restocking can't run the cyborg flat. Plasteel and reinforced glass are issued once.
 - **Gripper module** (`gripper_module.yml`): every cyborg type that has a tool module also starts with this one, which
   uses no spare slot. Its four droppable hands take loose items (two hands with the same list), anything that stacks, and
-  an ID card. The loose list holds power cells, tanks and fuel, flatpacks, vouchers, vehicle keys and heavy vehicle
+  an ID card. The loose list holds power cells, tanks and fuel, fuel-grade rods, flatpacks, vouchers, vehicle keys and heavy vehicle
   licences, cyborg modules, reactor parts, PDA cartridges, ship harpoons, mech equipment, tether installers, vehicle
   ammo boxes, wheels, repair kits and beacons, safety deposit boxes, hand labelers, AI network devices, and anything that opens in hand (presents, drone data recorders). Coils of rope and power cord are stacks. To let a
   cyborg do one more job, add the item's component to both loose lists. What is stuck fast, such as a harpoon in a hull,
@@ -95,9 +95,9 @@ It also covers player AI cores; see **Station AI** below.
   use a key on it; wirecutters take them all out. The stock key path (`IntrinsicRadioKeySystem`) would replace the
   cyborg's radio channels with its keys', so `WGBorgRadioKeysServerSystem` puts the built-in channels back on top,
   and takes the type's channels as the new built-in set when a type is picked. While an AI drives the cyborg it
-  keeps the AI's channels and updates the ones it restores. The Corvax back-to-AI action restores no channels (only
-  removing the controller does), so the system gives the cyborg its own back when that action or a reopened core
-  (`WGAiCoreGhostRoleSystem`) lets the AI go. The key holder isn't networked, so
+  keeps the AI's channels, has the keys' channels besides, and updates the ones it restores. The Corvax back-to-AI
+  action restores no channels (only removing the controller does), so the system gives the cyborg its own back when
+  that action or a reopened core (`WGAiCoreGhostRoleSystem`) lets the AI go. The key holder isn't networked, so
   `WGBorgRadioKeysSystem` opens the slots from the networked lock right before each use or examine. A marked edit on
   `BaseBorgChassis`.
 - **NCI AK-220 weapon module** (`nci_ak220.yml`): Viper Assault starts with a one-handed AK-220 with integrated,
@@ -155,7 +155,8 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   has. The Station AI job and its loadout are hidden from the editor, so the cyborg name stands in. A player who starts as
   their ship's AI is named the same way. `WGAiNameSystem` keeps an AI to one name: renaming its core, its brain or the
   cyborg it is out in renames all of them, its eye or hologram, its mind, and the deed card and crew record in its core. An
-  AI that takes over a cyborg leaves the cyborg its name until one of them is renamed.
+  AI that takes over a cyborg leaves the cyborg its name until one of them is renamed. A machine person visiting the core
+  (module CoreUpload) keeps the character name on their mind.
 - **Off-grid borgs** (`WGAiRemoteLinkSystem`): an AI can still only take control of networked borgs on its core's
   grid, but every borg it controls is linked to it (`WGAiRemoteLinkComponent`). It can list and reconnect to a
   linked borg anywhere on the same map, on any layer of the same planet, and between space and a planet whose comms are
@@ -165,6 +166,8 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   breaks it. Hooked into the Corvax-Next `AiRemoteControlSystem` by marked edits. A marked guard in its
   `ReturnMindIntoAi` leaves the AI in its borg when the core has been destroyed, where it used to throw on the
   deleted brain.
+- **A cyborg that dies** (`WGAiShellDeathSystem`) sends the AI driving it back to its core. The link stays, and the AI can take the
+  cyborg again once it is repaired, but not before.
 - **Faction company**: the TSFMC and PDV AI brains carry `Company`, so they pass their faction's requisition station
   and overwatch console readers. So do the TSF and PDV borg chassis, so built and ghost-role borgs (and an AI
   controlling one) pass them too, not only job-spawned borgs.
@@ -179,6 +182,7 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
   relay again as the AI returns to it, or the client stops predicting the eye and it snaps about. The eye isn't saved with a ship, and neither is anything that
   points at it (`WGAiSaveSystem`), so the core of a used ship gets a new one. An AI that takes a cyborg lets go of the
   helm, and one that got a new eye while it held the helm moves that eye afterwards. The eye isn't an entry in its own AI's right-click menu (`WGAiOwnEyeSystem`).
+  A player who leaves the AI for another body stops being sent its eye, which they would otherwise go on seeing.
 - **A loose core** (`WGAiCoreLooseSystem`): unwrenching a core takes its eye away and ends what the AI was doing through the
   ship: the helm, a camera feed, a hologram and its open windows. It then looks out of the core itself, 3.5 tiles far
   (`WGNearSight`) with walls in the way, on any ship or in space, and works nothing. An AI out in a cyborg stays there, and can
@@ -201,7 +205,9 @@ itself, the gripper, carried mech gear, harpoon guns, rope and anchor eyes, modu
 - **Alarms** (`WGAiAlarmSystem`): the same menu lists the ship's latest alarms. Every three seconds, for ships with an
   AI awake, it compares the rooms atmos has venting, burning tiles, APCs without supply and the people aboard with the
   last look; what was so at the first look is no news. Each kind speaks at most once in 30 seconds, adding up. View Alarm
-  moves the AI's eye to the latest one, and mute stops the chat lines and the sound. A boarding is a living person or
+  moves the AI's eye to the latest one, and mute stops the chat lines and the sound. Gas thrown overboard through a passive
+  vent or injector is no venting: a room with one, of four tiles or fewer or at least half beside open space, is left
+  out. A boarding is a living person or
   cyborg who isn't the ship's owner, on its access list, in its linked crew or company, trusted by its command, of its
   faction or the AI's, or its NPC crew. Animals don't count, nor the AI's own cyborg, cyborgs that were aboard before
   the AI or before their player, or a crew member who comes back in a new body under the same name. A station takes
@@ -273,6 +279,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiSaveSystem.cs`](WGAiSaveSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGAiShellDeathSystem.cs`](WGAiShellDeathSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiShockSystem.cs`](WGAiShockSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiShockWarningComponent.cs`](WGAiShockWarningComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiSystemsMenuSystem.cs`](WGAiSystemsMenuSystem.cs)
@@ -363,8 +370,10 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiDoorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiEyeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiFaultsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiFaultsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiGeneratorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiGeneratorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiHelmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiHelmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiLeaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiLeaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShellDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShellDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiShipCyborgTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiSystemsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/WGAiTestHelpers.cs)
@@ -418,6 +427,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs)
   - a core that is loose or without power works nothing
   - a borg the AI already controlled stays reachable off the core's grid
+  - moving in a dead cyborg makes a ghost of the AI
   - the AI lets go of the helm, or its core goes on flying the ship
   - named first, so what hears the player arrive in the cyborg can tell that an AI drives it
   - lets this AI reconnect once the borg leaves the grid
@@ -437,6 +447,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - grants on shared trigger words bypass availability, not entity restrictions
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Ghost/Roles/GhostRoleSystem.cs`](../../Ghost/Roles/GhostRoleSystem.cs): the winner taking the role already removed it, and removing it again logs a warning
+- [`Content.Server/Power/Generator/PortableGeneratorSystem.cs`](../../Power/Generator/PortableGeneratorSystem.cs): an AI has no hands and starts it from its core
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): an AI, which clicks the helm from afar, is told why nothing opens
 - [`Content.Server/Silicons/Borgs/BorgSwitchableTypeSystem.cs`](../../Silicons/Borgs/BorgSwitchableTypeSystem.cs): a second gripper module would bring a second ID card
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
@@ -558,6 +569,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
 - [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/borg.yml): stamped on the issued card so the PDV shipyard sells to it
 - [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/borg.yml): stamped on the issued card so the TSFMC shipyard sells to it
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/luda.yml): 6900 more for the AI cyborg aboard
+- [`Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml): a cyborg's loose gripper hands take fuel rods
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Research/rped.yml): emptied like the construction bag, by anyone
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/Robotics/borg_modules.yml)
   - the GPS module's items, so flying takes one module
@@ -609,6 +621,7 @@ and the cockpit, `WGAiDoorTest` the doors, `WGAiSystemsTest` the menu and alarms
   - four beakers, two were not enough to mix anything
   - to read the patient without swapping modules
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): the AI-Cyborg Network Device
+- [`Resources/Prototypes/Entities/Structures/Power/Generation/portable_generator.yml`](../../../Resources/Prototypes/Entities/Structures/Power/Generation/portable_generator.yml): a ship's AI works its generators
 - [`Resources/Prototypes/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/Loadouts/role_loadouts.yml): a hat on the chassis
 - [`Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/robotics.yml)
 - [`Resources/Prototypes/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/Voice/speech_emote_sounds.yml)

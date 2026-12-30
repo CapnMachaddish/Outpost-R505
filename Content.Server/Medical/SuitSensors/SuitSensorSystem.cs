@@ -89,7 +89,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             var wgSensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>();
             while (wgSensors.MoveNext(out var wgUid, out var wgSensor, out var wgDevice))
             {
-                if (wgDevice.TransmitFrequency is not null && wgSensor.NextUpdate <= curTime + wgWalk)
+                if (WgFrequency(wgSensor, wgDevice) is not null && wgSensor.NextUpdate <= curTime + wgWalk) // WOLFGATE(SuitSensors): a cyborg's device is set to another frequency
                     _wgDue.Add(wgUid);
             }
         }
@@ -107,7 +107,9 @@ public sealed partial class SuitSensorSystem : EntitySystem
                 continue;
         // WOLFGATE END
 
-            if (device.TransmitFrequency is null)
+            // WOLFGATE(SuitSensors): a cyborg's device is set to another frequency
+            // if (device.TransmitFrequency is null)
+            if (WgFrequency(sensor, device) is not { } wgFrequency)
                 continue;
 
             // check if sensor is ready to update
@@ -167,7 +169,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
             var payload = SuitSensorToPacket(status);
             // WOLFGATE END
 
-            _deviceNetworkSystem.QueuePacket(uid, sensor.ConnectedServer, payload, device: device);
+            _deviceNetworkSystem.QueuePacket(uid, sensor.ConnectedServer, payload, wgFrequency, device: device); // WOLFGATE(SuitSensors): was the device's own frequency
         }
     }
 
@@ -219,6 +221,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
         // Fallback
         component.StationId ??= _stationSystem.GetOwningStation(uid);
         */
+
+        // WOLFGATE(SuitSensors): a cyborg wears its own sensors
+        if (component.WGBuiltIn)
+            component.User = uid;
 
         // generate random mode
         if (component.RandomMode)
@@ -280,6 +286,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
         if (component.ControlsLocked)
             return;
 
+        // WOLFGATE(SuitSensors): a cyborg's own sensors are nobody else's to switch
+        if (component.WGBuiltIn && args.User != uid)
+            return;
+
         // standard interaction checks
         if (!args.CanInteract || args.Hands == null)
             return;
@@ -321,6 +331,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
     private void OnEmpPulse(EntityUid uid, SuitSensorComponent component, ref EmpPulseEvent args)
     {
+        // WOLFGATE(SuitSensors): disabling this entity would switch the whole cyborg's radio off, not just its sensors
+        if (component.WGBuiltIn)
+            return;
+
         args.Affected = true;
         args.Disabled = true;
 
@@ -333,6 +347,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
     private void OnEmpFinished(EntityUid uid, SuitSensorComponent component, ref EmpDisabledRemovedEvent args)
     {
+        // WOLFGATE(SuitSensors): a built-in sensor saved nothing in OnEmpPulse
+        if (component.WGBuiltIn)
+            return;
+
         SetSensor((uid, component), component.PreviousMode, null);
         component.ControlsLocked = component.PreviousControlsLocked;
     }
@@ -411,7 +429,7 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
         if (userUid != null)
         {
-            var msg = Loc.GetString("suit-sensor-mode-state", ("mode", GetModeName(mode)));
+            var msg = Loc.GetString(comp.WGBuiltIn ? "wg-suit-sensors-mode-state-cyborg" : "suit-sensor-mode-state", ("mode", GetModeName(mode))); // WOLFGATE(SuitSensors): a cyborg wears no suit
             _popupSystem.PopupEntity(msg, sensors, userUid.Value);
         }
     }
@@ -443,6 +461,14 @@ public sealed partial class SuitSensorSystem : EntitySystem
 
             foreach (var department in card.Comp.JobDepartments)
                 userJobDepartments.Add(Loc.GetString(_proto.Index(department).Name));
+        }
+
+        // WOLFGATE(SuitSensors): a cyborg goes by its own name, whatever card is in its hand
+        if (sensor.WGBuiltIn)
+        {
+            card = default;
+            userJobDepartments.Clear();
+            (userName, userJob, userJobIcon) = WgCyborgIdentity(uid);
         }
 
         // get health mob state

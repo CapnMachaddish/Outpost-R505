@@ -68,8 +68,11 @@
   name: DT-12 Lawbringer
   parent: [BaseWeaponBatterySmall]
   id: WeaponEnergyGunLawbringer
-  description: Sometimes rank is a function of firepower. A versatile energy gun with a myriad of firing modes designed for the Judges. Self-recharges after a 5 second delay.
+  # WOLFGATE(Weapons): a bit more loreful of a description and to denote that it can do both ballistic and energy damage
+  # description: Sometimes rank is a function of firepower. A versatile energy gun with a myriad of firing modes designed for the Judges. Self-recharges after a 5 second delay.
+  description: A versatile hybrid kinetic-energy firearm with a myriad of different fire modes. Capable of fabricating its own ammunition thanks to an esoteric micro-foundry powered by a monolithic crystal sliver. A cache of them has been unearthed by Caelestinus and put into service. Self-charges after a 5-second delay.
   components:
+  - type: WGLawbringerSecurity # WOLFGATE(Weapons): Restrict firing and mode selection to the Bench
   - type: Sprite
     sprite: _WG/Resprites/_WG/Objects/Weapons/Guns/Battery/lawbringer.rsi # WOLFGATE(Resprites): Toriate's Lawbringer sprite
     layers:

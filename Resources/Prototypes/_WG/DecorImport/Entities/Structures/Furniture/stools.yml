@@ -4,7 +4,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_preview_baystation
   - type: Damageable
     damageModifierSet: Metallic
@@ -29,7 +28,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_padded_preview_baystation
   - type: Destructible
     thresholds:
@@ -51,7 +49,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_citadel
   - type: Damageable
     damageModifierSet: Metallic
@@ -75,7 +72,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_coyote
   - type: Damageable
     damageModifierSet: Metallic
@@ -99,7 +95,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_preview_eris
   - type: Damageable
     damageModifierSet: Metallic
@@ -124,7 +119,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_padded_preview_eris
   - type: Destructible
     thresholds:
@@ -146,7 +140,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools_goonstation.rsi
-    noRot: false
     state: stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -170,7 +163,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -268,7 +260,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stoolalien
   - type: Damageable
     damageModifierSet: Metallic
@@ -287,7 +278,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stoolbrass
   - type: Damageable
     damageModifierSet: Metallic
@@ -311,7 +301,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools_goonstation.rsi
-    noRot: false
     state: wstool
   - type: Damageable
     damageModifierSet: Wood
@@ -336,7 +325,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_wood
   - type: Damageable
     damageModifierSet: Wood
@@ -361,7 +349,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_rustic
   - type: Damageable
     damageModifierSet: Metallic
@@ -399,7 +386,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: stool_monke
     snapCardinals: false
   - type: Damageable
@@ -436,7 +422,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: bar_stool_preview_baystation
   - type: Damageable
     damageModifierSet: Metallic
@@ -461,7 +446,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: bar_stool_padded_preview
   - type: Destructible
     thresholds:
@@ -483,7 +467,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: baralien
   - type: Damageable
     damageModifierSet: Metallic
@@ -502,7 +485,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: barbrass
   - type: Damageable
     damageModifierSet: Metallic
@@ -527,7 +509,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: f13stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -588,7 +569,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools_goonstation.rsi
-    noRot: false
     state: bar-stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -607,7 +587,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools_goonstation.rsi
-    noRot: false
     state: neonstool
   - type: Damageable
     damageModifierSet: Metallic
@@ -626,7 +605,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools_goonstation.rsi
-    noRot: false
     state: sleek_stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -645,7 +623,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: bar_stool
   - type: Damageable
     damageModifierSet: Metallic
@@ -670,7 +647,6 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/stools.rsi
-    noRot: false
     state: modern_stool
   - type: Destructible
     thresholds:

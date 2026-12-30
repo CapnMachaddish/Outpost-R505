@@ -27,6 +27,9 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
 - Navmesh on idle grids: `PathfindingSystem.WGIdleGrids` walks only the grids with dirty chunks, and leaves one with no
   awake NPC aboard until `wg.pathfinding.idle_build_seconds` (5; 0 rebuilds as upstream does) have passed with no other
   change. An NPC coming aboard or a path asked for to, from or across it has it rebuilt first.
+- Navmesh build time: `PathfindingSystem.WGBuildTime` stops building once `wg.pathfinding.build_budget_ms` (8; 0 goes by
+  the chunk budgets alone) of a tick are spent, and goes on at another grid the next tick. How many chunks fit is worked
+  out from what they lately cost. Paths wait for the ground they cross, as they do for the chunk budgets.
 - NPC searches: a search passes over a ship with none of the factions it is after aboard (`NpcFactionSystem.WGIndex`),
   and one for food or puddles that found nothing waits `wg.npc.empty_search_far_scale` (4) times longer with no player
   within 18 metres.
@@ -315,9 +318,13 @@ client messages, and 23 were whole-process freezes with no readings at all. Thes
   them again.
 - `WGGridLoadSystem` loads a grid file over several ticks: parsed on a worker, then built, started and map-initialised on
   a paused map of its own, all loads together within `wg.perf.grid_load_budget_ms` (4) a tick. Bought ships go first;
-  encounter ships, bluespace grids and operations in space use it too. The engine's `BeginLoadGrid` and `StepLoad` do the
+  encounter ships, bluespace grids, operations in space and the Coda's sites use it too. With `wholeMap` it takes the one
+  grid out of a whole map's file, as the Echo needs of Central's. The engine's `BeginLoadGrid` and `StepLoad` do the
   building. The hull is map-initialised paused, as in a one-call load, so `MapInitEvent` handlers that look for other
-  things on their grid need `AllEntityQuery` (`AutoLinkSystem` does now). Code that uses `AllEntityQuery` can meet entities of a half-built grid; `EntityQueryEnumerator` skips them.
+  things on their grid need `AllEntityQuery` (`AutoLinkSystem` does now). With `mapInit: false` the grid is left for the
+  map it is placed on to initialise (RoundPrebuild), and `Finish` does the rest of a load at once.
+  `WGGridFileReader.ReadMapAsync` takes a map file of one grid apart, so that its grid can be loaded this way too. Code that uses `AllEntityQuery` can meet entities of a half-built grid; `EntityQueryEnumerator` skips them.
+  A grid given up while it is being built is built to the end and then deleted, since systems trip over half of one.
 - `SharedStorageSystem.WGFreeSpot` marks a storage's stored items on a map of its grid once per search for a free spot.
   Pickup magnets stop at `wg.perf.magnet_budget_ms` (4) a tick and go on 3 ticks later.
 - A dungeon job places a room an entity at a time within its slice, and logs any step of 15 ms or more with the line it
@@ -496,7 +503,11 @@ what they are.
   enters play and its mode kept in the grid's `WGAtmosFixTilesComponent`, which the command reads as well and which a
   piece that breaks off or is put back takes along. Maps being edited keep theirs.
 - Planet edges, 18,000: a rim of rock tiles in place of one wall entity a tile (see the Planets README).
-- World chunks, 39,800: an unloaded chunk with no rocks left goes after 30 seconds, not 10 minutes.
+- World chunks, 39,800: an unloaded chunk with no rocks left goes after 30 seconds, not 10 minutes. Since 29 December a
+  loaded chunk that laid out no rocks is data as well (`WorldControllerSystem.WGEmptyChunks`, `wg.worldgen.empty_chunks_as_data`,
+  on): its entity is made, asked for its rocks and deleted, and the controller remembers who loads it. It gets an entity
+  again, still loaded, when a rock has to belong to it (`GetOrCreateChunk`). Ask whether a chunk is loaded with
+  `WGTryGetLoaders`, which makes nothing: `controller.Chunks` holds only the chunks that have entities.
 - Corruption (`WGCorruptionSystem.Park`): a tile that a ward, scorched ground, a full hull or its Monolith's limit stops
   leaves the spreader and tries again every 10 s. Each of them was looked at every second. A dying tile leaves it for good.
 - Walked less often, each with the time since its last walk: generators every fifth tick, the damage buzz every fifth,
@@ -571,6 +582,19 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   or more now says how many looked, what they found and took, the time in each, and which was slowest. `Retired <hull>`
   gives the steps of a copy that can't be split, and each cleanup pass says how long its walk of the world took.
 
+### Walks of everything for the few that are busy (2026-12-29)
+
+From rounds 565 and 566, at 27 ms a tick with 150 to 175 players. These systems walked every mob or machine each tick to
+find the handful with something to do.
+
+- `ClimbSystem.WGClimbing` keeps the bodies being moved onto something in a list. Clients still walk the few they know.
+- Melee combat visits busy fighters each tick and everyone every third (see `WGMeleeCombatSystem.Update`).
+- Disposal units and welders are walked every third tick, a welder with the time since the last walk.
+- NPC steering runs in a plain loop over a kept list. It was a `Parallel.For` held to one thread, with a new array a tick.
+- A shadekin's speed and state are refreshed only when the light on it changes.
+
+Well bodies far from players rest as well (see the Dormancy README).
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -591,6 +615,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/_WG/Performance/BluespaceErrorRule.WGLoadGrids.cs`](BluespaceErrorRule.WGLoadGrids.cs)
 - [`Content.Server/_WG/Performance/CEZLevelsSystem.WGGroundSample.cs`](CEZLevelsSystem.WGGroundSample.cs)
 - [`Content.Server/_WG/Performance/CrewManifestSystem.WGTickCache.cs`](CrewManifestSystem.WGTickCache.cs)
+- [`Content.Server/_WG/Performance/DebrisFeaturePlacerSystem.WGEmptyChunks.cs`](DebrisFeaturePlacerSystem.WGEmptyChunks.cs)
 - [`Content.Server/_WG/Performance/DockingSystem.WGPlacement.cs`](DockingSystem.WGPlacement.cs)
 - [`Content.Server/_WG/Performance/DrainSystem.WGPuddleMap.cs`](DrainSystem.WGPuddleMap.cs)
 - [`Content.Server/_WG/Performance/EntityRadiusHeaterSystem.WGSpread.cs`](EntityRadiusHeaterSystem.WGSpread.cs)
@@ -613,6 +638,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/_WG/Performance/NPCSteeringSystem.WGNearby.cs`](NPCSteeringSystem.WGNearby.cs)
 - [`Content.Server/_WG/Performance/NPCUtilitySystem.WGEmptySearch.cs`](NPCUtilitySystem.WGEmptySearch.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGBuild.cs`](PathfindingSystem.WGBuild.cs)
+- [`Content.Server/_WG/Performance/PathfindingSystem.WGBuildTime.cs`](PathfindingSystem.WGBuildTime.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGIdleGrids.cs`](PathfindingSystem.WGIdleGrids.cs)
 - [`Content.Server/_WG/Performance/PathfindingSystem.WGSlice.cs`](PathfindingSystem.WGSlice.cs)
 - [`Content.Server/_WG/Performance/PowerMonitoringConsoleSystem.WGSplit.cs`](PowerMonitoringConsoleSystem.WGSplit.cs)
@@ -659,6 +685,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/_WG/Performance/WGQuietLogSystem.cs`](WGQuietLogSystem.cs)
 - [`Content.Server/_WG/Performance/WGRequestCap.cs`](WGRequestCap.cs)
 - [`Content.Server/_WG/Performance/WGSerializerWarmupSystem.cs`](WGSerializerWarmupSystem.cs)
+- [`Content.Server/_WG/Performance/WorldControllerSystem.WGEmptyChunks.cs`](WorldControllerSystem.WGEmptyChunks.cs)
 - [`Content.Server/_WG/Performance/WorldControllerSystem.WGFreeChunks.cs`](WorldControllerSystem.WGFreeChunks.cs)
 - [`Content.Server/_WG/Performance/WorldControllerSystem.WGIdleHelms.cs`](WorldControllerSystem.WGIdleHelms.cs)
 - [`Content.Server/_WG/Performance/WorldControllerSystem.WGLoadSpread.cs`](WorldControllerSystem.WGLoadSpread.cs)
@@ -671,6 +698,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs)
 - [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs)
 - [`Content.Shared/_WG/Performance/ChemicalReactionSystem.WGPossible.cs`](../../../Content.Shared/_WG/Performance/ChemicalReactionSystem.WGPossible.cs)
+- [`Content.Shared/_WG/Performance/ClimbSystem.WGClimbing.cs`](../../../Content.Shared/_WG/Performance/ClimbSystem.WGClimbing.cs)
 - [`Content.Shared/_WG/Performance/FixtureDamageDealerSystem.WGPassSpread.cs`](../../../Content.Shared/_WG/Performance/FixtureDamageDealerSystem.WGPassSpread.cs)
 - [`Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs`](../../../Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs)
 - [`Content.Shared/_WG/Performance/NpcFactionMemberComponent.WGIndex.cs`](../../../Content.Shared/_WG/Performance/NpcFactionMemberComponent.WGIndex.cs)
@@ -733,6 +761,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGChunkLoadSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGChunkLoadSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGEmptyChunkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGEmptyChunkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGFarItemSleepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGFarItemSleepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGravityRefreshTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGravityRefreshTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs)
@@ -839,6 +868,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - test grids have nobody near and expect full-speed atmos
   - purchase tests check the ship the moment they buy it
   - tests read a navmesh with no NPC near it soon after changing it
+  - how much a slow test machine builds in a tick shouldn't decide a test; the navmesh test turns it on
   - tests check a removed hull is gone the tick it goes; spread deletion has its own tests
 - [`Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs`](../../../Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs)
   - weightlessness now refreshes half a second after gravity changes
@@ -961,6 +991,8 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the lookup walked every wall, cable and pocket within 10 m for its lights
   - was lightQuery
   - cheap tests first, and no occlusion ray to a light whose radius can't reach
+  - it was sent to everyone near each second, changed or not
+  - High and Extreme slow by the base speeds, which can change with no word of it
 - [`Content.Server/Administration/Logs/AdminLogManager.Cache.cs`](../../Administration/Logs/AdminLogManager.Cache.cs)
   - forget dropped rounds that left the cache queue
   - a round past the cache cap is searched in the database
@@ -1141,6 +1173,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - a single chunk, the usual case, is built in place
   - a single chunk is cleared in place
   - a single chunk is linked in place
+  - what a chunk costs, for the next tick's share
   - every item picked up, bullet and casing raised this and rebuilt the chunk it was in
   - a new body has no old layer, so what it blocks now is all there is to ask
   - anchoring something nobody bumps into changes no path
@@ -1172,6 +1205,8 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the list is reused by the next NPC
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.cs`](../../NPC/Systems/NPCSteeringSystem.cs)
   - how long a walking NPC keeps the bodies near it
+  - kept between ticks; it was a new array each tick
+  - a plain loop; Parallel.For held to one thread only added its own setup and garbage
   - steering keeps the bodies near
 - [`Content.Server/NPC/Systems/NPCSystem.cs`](../../NPC/Systems/NPCSystem.cs)
   - replaced by a snapshot pass spread over ~60 ticks
@@ -1290,6 +1325,10 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - each entity takes its interval's damage on its own tick
   - WGTakeDamageDue clears the ones it hands out
   - was ShouldUpdateDamage.Add(temperature)
+- [`Content.Server/Tools/ToolSystem.cs`](../../Tools/ToolSystem.cs)
+  - the time and ticks since the welders were last walked
+  - every third tick, with the time since the last, as nearly every welder is off
+  - only what leaves the timer below, or the rest is charged again next time
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
   - time since the last walk, see Update
   - every third tick, with the time since the last
@@ -1309,11 +1348,13 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
 - [`Content.Server/Worldgen/Systems/LocalityLoaderSystem.cs`](../../Worldgen/Systems/LocalityLoaderSystem.cs)
   - each loader checks twice a second on its own tick; a player can't outrun that
   - see above
+  - looked up, where it used to make each chunk round the debris, which nothing freed
   - restrictions come from a per-tick index, and the player scans run only if the grid holds one
 - [`Content.Server/Worldgen/Systems/WorldControllerSystem.cs`](../../Worldgen/Systems/WorldControllerSystem.cs)
   - chunk unload grace
   - idle helms load nothing
   - unloaded chunks are deleted after a while
+  - loaded chunks with nothing in them are data
   - drop a deleted chunk's unload grace timer
   - no longer a candidate for freeing
   - freed once it has been unloaded long enough
@@ -1323,11 +1364,14 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - parked, empty helms don't load worldgen
   - the next part, run by WGContinueSweep a tick later
   - wait out the unload grace, so passing ships don't unload and respawn debris
+  - forget empty chunks past the unload grace
   - delete chunks unloaded long ago
   - loaded-chunk counter
   - the map can be deleted between the sweep's parts
+  - loaded already, and with nothing in it
   - new chunks load over the next few ticks
   - the nearest ones load now
+  - an empty chunk kept as data gets its entity back, still loaded
 - [`Content.Shared/_CE/ZLevels/Core/Components/CEZPhysicsComponent.cs`](../../../Content.Shared/_CE/ZLevels/Core/Components/CEZPhysicsComponent.cs): raises AfterAutoHandleState so the client notes a height from the server
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Activation.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Activation.cs)
   - a deleted entity leaves the sprite passes
@@ -1420,6 +1464,12 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - filled and never read
   - only the reactions whose reactants are all there; most solutions have none
   - an effect may have added the reactant one was missing
+- [`Content.Shared/Climbing/Systems/ClimbSystem.cs`](../../../Content.Shared/Climbing/Systems/ClimbSystem.cs)
+  - the server visits only bodies on their way up
+  - every mob can climb, so the server keeps a list of those that are
+  - the rest of the step is below, for both walks
+  - one body's step, as it was in the loop above
+  - the server's list of bodies on their way up
 - [`Content.Shared/Damage/DamageSpecifier.cs`](../../../Content.Shared/Damage/DamageSpecifier.cs): size once
 - [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../../Content.Shared/Damage/Systems/DamageableSystem.cs)
   - size the dictionary once instead of growing it from empty on every spawn
@@ -1432,6 +1482,7 @@ From two days of slow-tick lines to 22 Dec and a live trace of round 536 at 157 
   - the other components are looked up only once a second's turn comes
   - most bodies' passive damage is emptied by Wolfmed and does nothing
   - healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
+- [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../../Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs): every third tick, as nearly every unit is idle and the timers run in seconds; a client still predicts its own each tick
 - [`Content.Shared/Doors/Systems/SharedDoorSystem.cs`](../../../Content.Shared/Doors/Systems/SharedDoorSystem.cs)
   - doors make no sound entity
   - was Audio.PlayPredicted

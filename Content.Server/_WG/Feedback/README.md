@@ -7,8 +7,9 @@ Checked has a Withdraw button there, with an optional reason: the report is kept
 notice in game: at once if they are online, otherwise when they next log in, and again each login until they close it.
 
 The end of shift survey asks how much the player enjoyed the shift (1 to 5), whether they hit any issues and what
-frustrated them. A small chip offers it when they go into cryo (sent by the server) and when they press Disconnect
-or Quit in the game menu (leaving waits until they send it or turn it down). The chip has Give feedback, Not now (or
+frustrated them. A small chip offers it when they go into cryo, or leave the round with their ship's sold AI core
+(sent by the server), and when they press Disconnect or Quit in the game menu (leaving waits until they send it or
+turn it down). The chip has Give feedback, Not now (or
 Leave now) and Never show again (`wg.feedback.survey_never`, client side). One survey a round; it is stored, listed,
 answered and noticed like any report.
 

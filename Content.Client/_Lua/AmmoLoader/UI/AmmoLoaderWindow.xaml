@@ -13,7 +13,12 @@
                     <gfx:StyleBoxFlat BackgroundColor="#111820" BorderColor="#334252" BorderThickness="2"/>
                 </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Vertical" Margin="8" VerticalExpand="True">
-                    <Label Text="{Loc ammo-loader-window-storage}" StyleClasses="LabelHeading" FontColorOverride="#c6e7ff" Margin="0 0 0 6"/>
+                    <!-- WOLFGATE(AmmoLoader) START: the heading shares its line with the sort order -->
+                    <BoxContainer Orientation="Horizontal" Margin="0 0 0 6">
+                        <Label Text="{Loc ammo-loader-window-storage}" StyleClasses="LabelHeading" FontColorOverride="#c6e7ff" HorizontalExpand="True"/>
+                        <OptionButton Name="StorageSort" ToolTip="{Loc wg-ammo-loader-sort-tooltip}" VerticalAlignment="Center"/>
+                    </BoxContainer>
+                    <!-- WOLFGATE END -->
                     <ScrollContainer VerticalExpand="True" HorizontalExpand="True" VScrollEnabled="True" HScrollEnabled="False">
                         <GridContainer Name="AmmoGrid"
                                        Columns="5"

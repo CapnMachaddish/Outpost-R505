@@ -85,7 +85,8 @@ public sealed partial class WGPlanetPreloadSystem : EntitySystem
                 preload.Phase = PreloadPhase.Holds;
                 var starting = new WGPlanetPreloadStartingEvent(preload.Ground, bounds.Centre, bounds.Radius, preload.Holds);
                 GenerationSpent();
-                RaiseLocalEvent(ref starting);
+                using (Time($"the start of {ToPrettyString(preload.Ground)}'s preload"))
+                    RaiseLocalEvent(ref starting);
                 preload.Started = Stopwatch.GetTimestamp();
             }
 
@@ -95,9 +96,11 @@ public sealed partial class WGPlanetPreloadSystem : EntitySystem
 
             if (preload.Phase == PreloadPhase.Holds)
                 preload.Phase = PreloadPhase.Terrain;
-            preload.Chunks ??= _biome.WgChunksInBounds(bounds);
-
-            Load(preload, (preload.Ground, biome, grid));
+            using (Time($"chunks of {ToPrettyString(preload.Ground)}"))
+            {
+                preload.Chunks ??= _biome.WgChunksInBounds(bounds);
+                Load(preload, (preload.Ground, biome, grid));
+            }
 
             if (preload.Next < preload.Chunks.Count)
                 return;
@@ -188,7 +191,8 @@ public sealed partial class WGPlanetPreloadSystem : EntitySystem
 
         var work = new List<Task>();
         var ev = new WGPlanetPreloadedEvent(ground, work);
-        RaiseLocalEvent(ref ev);
+        using (Time($"starting the wildlife of {ToPrettyString(ground)}"))
+            RaiseLocalEvent(ref ev);
         preload.Work = work.Count;
         foreach (var task in work)
         {

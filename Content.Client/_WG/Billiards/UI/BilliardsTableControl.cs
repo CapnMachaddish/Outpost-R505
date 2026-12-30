@@ -24,6 +24,10 @@ public sealed partial class BilliardsTableControl : Control
     private const float TubeX = 2.40625f;
     private const float TubeTop = 1f - BilliardsSimulation.BallRadius;
     private const float FallAcceleration = 5f;
+
+    /// <summary>A ball further left than this is pocketed, and the shader doesn't draw it.</summary>
+    private const float OffTable = -0.5f;
+
     private const float FineAimDegrees = 0.5f;
 
     /// <summary>How much one step of the wheel changes the power while the wheel sets it.</summary>
@@ -70,7 +74,10 @@ public sealed partial class BilliardsTableControl : Control
     private bool _aiming;
     private bool _returnFilled;
 
-    /// <summary>The table is seen upside down in the world, so the felt here is drawn and read half a turn round.</summary>
+    /// <summary>
+    /// The table is seen upside down in the world, so the balls and cue are drawn and read half a turn round. The
+    /// power meter, the tube and the table art stay upright.
+    /// </summary>
     private bool _upsideDown;
 
     public BilliardsTableControl()
@@ -170,26 +177,6 @@ public sealed partial class BilliardsTableControl : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        if (!_upsideDown)
-        {
-            DrawTable(handle);
-            return;
-        }
-
-        var transform = handle.GetTransform();
-        handle.SetTransform(Matrix3x2.CreateRotation(MathF.PI, new Vector2(PixelSize.X, PixelSize.Y) / 2f) * transform);
-        try
-        {
-            DrawTable(handle);
-        }
-        finally
-        {
-            handle.SetTransform(transform);
-        }
-    }
-
-    private void DrawTable(DrawingHandleScreen handle)
-    {
         if (Table is not { } uid
             || !_billiards.TryGetBalls(uid, out var balls)
             || !_entity.TryGetComponent(uid, out WGBilliardsTableComponent? table))
@@ -230,12 +217,23 @@ public sealed partial class BilliardsTableControl : Control
         if (_canAim && _placing && _placeAt is { } placing)
             _drawn[BilliardsSimulation.CueBall] = placing;
 
+        if (_upsideDown)
+        {
+            direction = -direction;
+            struck = -struck;
+            for (var ball = 0; ball < _drawn.Length; ball++)
+            {
+                if (_drawn[ball].X > OffTable)
+                    _drawn[ball] = HalfTurn(_drawn[ball]);
+            }
+        }
+
         foreach (var ball in _returned)
         {
             _drawn[ball] = new Vector2(TubeX, _returnHeight[ball]);
         }
 
-        if (!_billiards.TryApplyShader(uid, _shader, _drawn, direction, pull, guide))
+        if (!_billiards.TryApplyShader(uid, _shader, _drawn, direction, pull, guide, _upsideDown))
             return;
 
         var meter = _progressColor.GetProgressColor(1f - power);
@@ -428,11 +426,15 @@ public sealed partial class BilliardsTableControl : Control
 
     private Vector2 ToTable(Vector2 pixelPosition)
     {
-        if (_upsideDown)
-            pixelPosition = new Vector2(PixelSize.X, PixelSize.Y) - pixelPosition;
-
         var uv = new Vector2(pixelPosition.X / PixelWidth, 1f - pixelPosition.Y / PixelHeight);
-        return Origin + uv * Extent;
+        var position = Origin + uv * Extent;
+        return _upsideDown ? HalfTurn(position) : position;
+    }
+
+    /// <summary>A position on the table turned half round the middle of the felt.</summary>
+    private static Vector2 HalfTurn(Vector2 position)
+    {
+        return new Vector2(BilliardsSimulation.Length, BilliardsSimulation.Width) - position;
     }
 
     private void BeginPlacing()

@@ -5,6 +5,7 @@
   description: Useful for security. # Frontier - description change
   suffix: Chameleon
   components:
+    - type: WGSunglasses # WOLFGATE(Species): helps light sensitivity
     - type: Tag
       tags: [] # ignore "WhitelistChameleon" tag
     - type: Sprite

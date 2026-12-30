@@ -1,7 +1,7 @@
 # Prototypes
 
-Keeps saved data loading after a Wolfgate prototype is renamed. `WGLegacyPrototypeIds` maps old ids to current ones,
-one table per kind (consent toggles, genital shapes, HUD themes, languages, lathe recipes, loadouts, ship alert codes, species, technologies), and resolves
+Keeps saved data loading after a Wolfgate prototype is renamed or replaced. `WGLegacyPrototypeIds` maps old ids to current ones,
+one table per kind (consent toggles, genital shapes, HUD themes, languages, lathe recipes, loadouts, ship alert codes, species, technologies, vessels), and resolves
 profiles and character exports. `WGLegacyDbRows` rewrites a loaded profile or consent row, so the load that finds an
 old id also saves the new one. `WGLegacyResearchSystem` does the same for research servers, lathes and technology disks
 on a loaded ship, whose consoles break on a technology that no longer exists.

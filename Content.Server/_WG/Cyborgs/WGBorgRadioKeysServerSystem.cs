@@ -5,6 +5,7 @@ using Content.Shared._CorvaxNext.Silicons.Borgs;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
 using Content.Shared._WG.BorgSkins;
 using Content.Shared._WG.Cyborgs;
+using Content.Shared.Mind.Components;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Prototypes;
@@ -12,7 +13,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.Cyborgs;
 
 /// <summary>
-/// Gives a cyborg its built-in channels plus its keys' channels, where the stock key path leaves only the keys'.
+/// Gives a cyborg its built-in channels plus its keys' channels, where the stock key path leaves only the keys'. A driving
+/// AI brings its own channels in place of the built-in ones, and has the keys' too.
 /// </summary>
 public sealed class WGBorgRadioKeysServerSystem : EntitySystem
 {
@@ -23,6 +25,7 @@ public sealed class WGBorgRadioKeysServerSystem : EntitySystem
         SubscribeLocalEvent<WGBorgRadioKeysComponent, EncryptionChannelsChangedEvent>(OnKeysChanged,
             after: new[] { typeof(IntrinsicRadioKeySystem) });
         SubscribeLocalEvent<WGBorgRadioKeysComponent, WGBorgSubtypeSelectedEvent>(OnTypeSelected);
+        SubscribeLocalEvent<WGBorgRadioKeysComponent, MindAddedMessage>(OnAiMovedIn);
         SubscribeLocalEvent<WGBorgRadioKeysComponent, ReturnMindIntoAiEvent>(OnAiReturned,
             after: new[] { typeof(AiRemoteControlSystem) });
     }
@@ -45,6 +48,19 @@ public sealed class WGBorgRadioKeysServerSystem : EntitySystem
 
         if (TryComp<EncryptionKeyHolderComponent>(uid, out var keys))
             Apply((uid, comp), keys);
+    }
+
+    // Taking control has just put the AI's channels over the cyborg's, keys and all.
+    private void OnAiMovedIn(Entity<WGBorgRadioKeysComponent> ent, ref MindAddedMessage args)
+    {
+        if (DrivingAi(ent) == null || !TryComp<EncryptionKeyHolderComponent>(ent, out var keys))
+            return;
+
+        if (TryComp<IntrinsicRadioTransmitterComponent>(ent, out var transmitter))
+            transmitter.Channels = Merge(transmitter.Channels, keys.Channels);
+
+        if (TryComp<ActiveRadioComponent>(ent, out var receiver))
+            receiver.Channels = Merge(receiver.Channels, keys.Channels);
     }
 
     // The back-to-AI action moves the mind out but restores no channels; only removing the controller does.
@@ -92,12 +108,12 @@ public sealed class WGBorgRadioKeysServerSystem : EntitySystem
             var own = Merge(ent.Comp.BaseTransmit, keys.Channels);
             transmitter.Channels = own;
 
-            // A driving AI keeps its own channels, and the cyborg's come back when it leaves.
+            // A driving AI keeps its own channels beside the keys', and the cyborg's come back when it leaves.
             if (ai != null)
             {
                 ai.PreviouslyTransmitterChannels = own.Select(c => c.Id).ToArray();
                 if (TryComp<IntrinsicRadioTransmitterComponent>(ai.AiHolder, out var aiTransmitter))
-                    transmitter.Channels = new(aiTransmitter.Channels);
+                    transmitter.Channels = Merge(aiTransmitter.Channels, keys.Channels);
             }
         }
 
@@ -110,7 +126,7 @@ public sealed class WGBorgRadioKeysServerSystem : EntitySystem
             {
                 ai.PreviouslyActiveRadioChannels = own.Select(c => c.Id).ToArray();
                 if (TryComp<ActiveRadioComponent>(ai.AiHolder, out var aiReceiver))
-                    receiver.Channels = new(aiReceiver.Channels);
+                    receiver.Channels = Merge(aiReceiver.Channels, keys.Channels);
             }
         }
     }

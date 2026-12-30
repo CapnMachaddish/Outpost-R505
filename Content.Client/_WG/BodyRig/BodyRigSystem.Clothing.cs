@@ -37,11 +37,18 @@ public sealed partial class BodyRigSystem
 
     /// <summary>
     /// Whether an item in a slot is refitted to the custom body its wearer has. It is drawn as for a human then, which
-    /// is what the body's maps are made for, rather than as for the wearer's species.
+    /// is what the body's maps are made for, rather than as for the wearer's species. Eyewear moved by the body's own
+    /// anchor is too: the anchor moves it from where a human wears it, and the species' art is moved already.
     /// </summary>
     public bool Refits(EntityUid wearer, EntityUid item, string slot)
     {
-        return IsWorn(wearer) && BodyRigRules.WarpedIndex(_neckSuit.GetVisualSlot(item, slot)) >= 0;
+        if (!_worn.TryGetValue(wearer, out var worn))
+            return false;
+
+        var visualSlot = _neckSuit.GetVisualSlot(item, slot);
+        return BodyRigRules.WarpedIndex(visualSlot) >= 0
+               || BodyRigRules.AnchorFor(visualSlot) == BodyRigAnchorSlot.Eyes
+               && worn.Variant.Rig.GetAnchor(BodyRigAnchorSlot.Eyes) is { IsEmpty: false };
     }
 
     /// <summary>The displacement map a slot uses on this wearer, given the one it would use otherwise.</summary>

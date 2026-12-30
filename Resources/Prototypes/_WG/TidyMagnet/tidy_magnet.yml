@@ -17,9 +17,9 @@
   - type: WGTidyMagnet
     staffOnly: true
     laserSound: &laserSound
-      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+      path: /Audio/_WG/TidyMagnet/levy_laser.ogg
       params:
-        volume: -4
+        volume: 0
         variation: 0.08
         maxDistance: 8
     laserMuzzle: &laserMuzzle

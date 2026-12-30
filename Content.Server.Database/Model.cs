@@ -1012,6 +1012,9 @@ namespace Content.Server.Database
         // WOLFGATE(ChatFont): the wgChatFont prototype id, empty for the default.
         [Column("chat_font")] public string ChatFont { get; set; } = "";
 
+        // WOLFGATE(WalkingSound): the wgWalkingSound prototype id, empty for the default.
+        [Column("walking_sound")] public string WalkingSound { get; set; } = "";
+
         // WOLFGATE(ChatFormatting): the colours of the character's speech, hex with commas between, empty for none.
         [Column("voice_color")] public string VoiceColor { get; set; } = "";
 

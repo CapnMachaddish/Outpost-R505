@@ -1,5 +1,7 @@
 # Howitzer
 
+A 90 mm howitzer for ships, bought as a flatpack from the travelling armourer.
+
 The travelling armourer can sell a 90 mm howitzer flatpack. Fit it to a medium ballistic hardpoint
 and aim it from the gunnery console. The gun loads its own shells every 2.5 seconds.
 

@@ -1,12 +1,9 @@
 using System.Numerics;
-using Content.Server.Atmos.Monitor.Components;
 using Content.Server.Chat.Systems;
-using Content.Server.Power.Components;
 using Content.Shared._WG.HelmLink;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared._WG.ShipPa;
 using Content.Shared.Administration;
-using Content.Shared.APC;
 using Content.Shared.Chat;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Database;
@@ -37,14 +34,7 @@ public sealed partial class WGHelmLinkSystem
         SubscribeLocalEvent<WGHelmLinkComponent, GetVerbsEvent<InnateVerb>>(OnGetWorkVerbs);
         SubscribeLocalEvent<WGHelmLinkComponent, EntitySpokeEvent>(OnSpoke);
         SubscribeLocalEvent<WGHelmLinkComponent, ElectrocutionAttemptEvent>(OnShock);
-        SubscribeLocalEvent<BoundUserInterfaceMessageAttempt>(OnWindowMessage);
-    }
-
-    /// <summary>Doors, air alarms and APCs, and no other machine: no helm, gunnery, turret control or console of any kind.</summary>
-    protected override bool MayTouch(EntityUid pilot, EntityUid target)
-    {
-        return (HasComp<DoorComponent>(target) || HasComp<AirAlarmComponent>(target) || HasComp<ApcComponent>(target))
-               && !(TryComp<StationAiWhitelistComponent>(target, out var wire) && !wire.Enabled);
+        SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnHologramSpoke);
     }
 
     /// <summary>A live door across the ship can't shock a body that isn't touching it.</summary>
@@ -63,27 +53,13 @@ public sealed partial class WGHelmLinkSystem
                && _interaction.InRangeUnobstructed(pilot, target);
     }
 
-    /// <summary>
-    /// The windows it opens are an air alarm's, which checks its card itself, and an APC's, which it can only read. Opening a window is a
-    /// message too, so an APC takes that one for its power window and no other. Closing one is never asked about.
-    /// </summary>
-    private void OnWindowMessage(ref BoundUserInterfaceMessageAttempt args)
-    {
-        if (!HasComp<WGHelmLinkComponent>(args.Actor))
-            return;
-
-        var reading = args.Message is OpenBoundInterfaceMessage && args.UiKey is ApcUiKey;
-        if (!MayTouch(args.Actor, args.Target) || HasComp<ApcComponent>(args.Target) && !reading)
-            args.Cancel();
-    }
-
     private void OnGetWorkVerbs(Entity<WGHelmLinkComponent> ent, ref GetVerbsEvent<InnateVerb> args)
     {
         if (!CanWork(ent))
             return;
 
         var target = args.Target;
-        if (TryComp<DoorBoltComponent>(target, out var bolt) && MayTouch(ent, target) && InView(ent, target))
+        if (TryComp<DoorBoltComponent>(target, out var bolt) && MayTouch(target) && InView(ent, target))
         {
             var down = !bolt.BoltsDown;
             args.Verbs.Add(new InnateVerb
@@ -109,7 +85,7 @@ public sealed partial class WGHelmLinkSystem
     /// <summary>Works a door's bolts, for someone whose own card opens that door. One the owner has sealed stays as it is.</summary>
     public bool TryBolt(Entity<WGHelmLinkComponent> pilot, EntityUid door, bool down)
     {
-        if (!CanWork(pilot) || !MayTouch(pilot, door) || !InView(pilot, door) || !TryComp<DoorBoltComponent>(door, out var bolt))
+        if (!CanWork(pilot) || !MayTouch(door) || !InView(pilot, door) || !TryComp<DoorBoltComponent>(door, out var bolt))
             return false;
 
         if (_access.GetRule(door) == WGDoorAccessRule.Sealed || !_reader.IsAllowed(pilot, door))
@@ -151,12 +127,16 @@ public sealed partial class WGHelmLinkSystem
     }
 
     /// <summary>
-    /// What they say aloud also comes from the loudspeaker nearest to where they look. A whisper stays at the body, and
-    /// what goes out on the radio goes only there.
+    /// What they say aloud also goes into the holopads they use and comes from the loudspeaker nearest to where they look. A
+    /// whisper stays at the body, and what goes out on the radio goes only there.
     /// </summary>
     private void OnSpoke(Entity<WGHelmLinkComponent> ent, ref EntitySpokeEvent args)
     {
-        if (args.IsWhisper || args.Channel != null || NearestSpeaker(ent) is not { } speaker)
+        if (args.IsWhisper || args.Channel != null)
+            return;
+
+        TellHolopads(ent, args.Message, args.Language);
+        if (NearestSpeaker(ent) is not { } speaker)
             return;
 
         var voice = new TransformSpeakerNameEvent(ent, Name(ent));

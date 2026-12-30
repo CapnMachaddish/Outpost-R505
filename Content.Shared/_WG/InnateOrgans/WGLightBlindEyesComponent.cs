@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._WG.InnateOrgans;
 
 /// <summary>
-/// Eyes that see worse the brighter it is. Something worn that stops flashes stops that, and their night vision with it.
+/// Eyes that see worse the brighter it is while their night vision is on. Something worn that stops flashes stops that, and their night vision with it.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WGLightBlindEyesComponent : Component
@@ -16,7 +16,7 @@ public sealed partial class WGLightBlindEyesComponent : Component
     [DataField]
     public float FullLight = 3f;
 
-    /// <summary>Glare on top of that while night vision is on.</summary>
+    /// <summary>Glare added to any light past the threshold.</summary>
     [DataField]
     public float NightVisionGlare = 0.25f;
 

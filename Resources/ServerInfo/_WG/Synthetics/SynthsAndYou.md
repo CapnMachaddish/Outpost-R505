@@ -89,6 +89,8 @@ While the bay is open the synth is slower, and every hit on its torso reaches th
 
 Chassis limbs come off more readily than flesh does, and they keep: a limb that is off is just a part until somebody puts it back.
 
+Examine a loose limb to see how damaged it is. A **welder**, a **wrench** or a **nanite applicator** repairs it in your other hand, on a table or on the floor, just as it would on the synth.
+
 To reattach one, click it on the body. Four seconds, or eight on yourself. It clicks in **loose**: the limb works, but slowly and clumsily, and the analyzer reads **loose coupling**. Use a **cable coil** on it, aimed at that limb, to recouple it: it takes about fourteen passes of cable, and each pass says how many are left. Then it is as good as new.
 
 A hand comes off with its arm and goes back on the arm separately, so put the arm on first. A missing foot or leg slows the synth just as a disabled one would.

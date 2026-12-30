@@ -1,7 +1,23 @@
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._WG.CustomItems;
+
+/// <summary>What a player wrote on an item that comes inside their loadout pick. Every copy of the item in there carries it.</summary>
+[Serializable, NetSerializable, DataDefinition]
+public sealed partial class WGNestedItemText
+{
+    /// <summary>The item inside, by its prototype.</summary>
+    [DataField]
+    public EntProtoId Item;
+
+    [DataField]
+    public string? Name;
+
+    [DataField]
+    public string? Description;
+}
 
 /// <summary>What a player wrote on one item, with what the item really is, as shown to whoever examines it.</summary>
 [Serializable, NetSerializable]

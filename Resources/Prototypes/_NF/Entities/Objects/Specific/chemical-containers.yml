@@ -236,6 +236,11 @@
   - type: Stack
     stackType: FuelPlasma
     count: 25 # mono
+  # WOLFGATE(Cyborgs) START: a cyborg's loose gripper hands take fuel rods
+  - type: Tag
+    tags:
+    - WGFuelRod
+  # WOLFGATE END
 
 - type: entity
   parent: FuelPlasma
@@ -270,6 +275,11 @@
   - type: Stack
     stackType: FuelUranium
     count: 25 # mono
+  # WOLFGATE(Cyborgs) START: a cyborg's loose gripper hands take fuel rods
+  - type: Tag
+    tags:
+    - WGFuelRod
+  # WOLFGATE END
 
 - type: entity
   parent: FuelUranium
@@ -304,6 +314,11 @@
   - type: Stack
     stackType: FuelBananium
     count: 25 # mono
+  # WOLFGATE(Cyborgs) START: a cyborg's loose gripper hands take fuel rods
+  - type: Tag
+    tags:
+    - WGFuelRod
+  # WOLFGATE END
 
 - type: entity
   parent: FuelBananium

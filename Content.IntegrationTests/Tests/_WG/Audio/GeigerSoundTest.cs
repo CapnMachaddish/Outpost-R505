@@ -1,13 +1,20 @@
 #nullable enable
+using Content.Client._WG.Audio;
+using Content.Client._WG.Options.UI.Tabs;
+using Content.Client.Options.UI;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.EngineCompat;
+using Content.IntegrationTests.Tests._WG.Options;
 using Content.Server._NF.CryoSleep;
 using Content.Server.Mind;
 using Content.Server.Radiation.Systems;
+using Content.Shared._WG.CCVar;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Radiation.Components;
 using Robust.Shared.Audio.Components;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.Audio;
@@ -73,6 +80,57 @@ public sealed class GeigerSoundTest
         await AssertClicks(pair, false, "The clicks outlived the counter.");
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The player's own volume setting turns the clicks down, or off (suggestion 2777).</summary>
+    [Test]
+    public async Task VolumeSettingScalesTheClicks()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { DummyTicker = false, Connected = true, Dirty = true });
+        var client = pair.Client;
+        await Irradiate(pair);
+
+        await client.WaitAssertion(() =>
+        {
+            var original = client.CfgMan.GetCVar(GeigerCVars.Volume);
+            var menu = new OptionsMenu();
+            try
+            {
+                foreach (var volume in new[] { 0.5f, 0f })
+                {
+                    client.CfgMan.SetCVar(GeigerCVars.Volume, volume);
+                    var audio = Click(client.EntMan);
+                    var full = SharedAudioSystem.VolumeToGain(audio.Params.Volume);
+                    audio.Gain = full;
+                    client.EntMan.System<WGGeigerVolumeSystem>().FrameUpdate(0f);
+                    client.EntMan.System<WGGeigerVolumeSystem>().FrameUpdate(0f);
+                    Assert.That(audio.Gain, Is.EqualTo(full * volume).Within(0.0001f), $"Setting {volume}");
+                }
+
+                var tab = OptionsTabTestHelper.Find<WGAudioTab>(menu);
+                Assert.That(tab.FindControl<OptionSlider>("GeigerVolumeSlider").Title, Is.Not.Empty);
+            }
+            finally
+            {
+                client.CfgMan.SetCVar(GeigerCVars.Volume, original);
+                menu.Teardown();
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static AudioComponent Click(IEntityManager entMan)
+    {
+        var query = entMan.AllEntityQueryEnumerator<AudioComponent>();
+        while (query.MoveNext(out _, out var audio))
+        {
+            string file = audio.FileName;
+            if (file.StartsWith("/Audio/Items/Geiger/"))
+                return audio;
+        }
+
+        throw new AssertionException("No Geiger counter clicks.");
     }
 
     /// <summary>Puts the player in a body that has a clicking Geiger counter in a pocket.</summary>

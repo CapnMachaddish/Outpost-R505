@@ -81,7 +81,7 @@ public sealed class AugmentPersistenceTest
 
             // Nothing picked it, so it wears the trait limbs' style.
             var unpicked = augments.ReadBody(mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>(), new Dictionary<WGAugmentPlace, WGAugmentChoice>());
-            Assert.That(unpicked[WGAugmentSlot.RightArm].Style, Is.EqualTo(WGAugmentSystem.TraitLimbStyle));
+            Assert.That(unpicked[WGAugmentSlot.RightArm].Style, Is.EqualTo(WGAugmentRules.TraitLimbStyle));
 
             // A heart cut out in the round is no longer carried.
             var heart = body.GetBodyOrgans(mob).First(o => o.Component.SlotId == "heart").Id;

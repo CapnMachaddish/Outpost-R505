@@ -99,6 +99,7 @@ public sealed partial class ShipShieldsSystem
         if (_wgHullAccumulator < 0.5f)
             return;
         _wgHullAccumulator = 0f;
+        UpdateWolfgateUnarmedShields();
         foreach (var grid in _wgChangedShieldHulls)
         {
             if (TryComp<ShipShieldedComponent>(grid, out var shielded) &&

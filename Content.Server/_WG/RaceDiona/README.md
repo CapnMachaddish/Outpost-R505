@@ -4,6 +4,9 @@ What Dionae can do that other races can't. Each part is a component on `MobDiona
 them too. `WGDionaBodySystem` holds what they share: whether the body is free to act, and whether it stands in bright light,
 which is the light that makes sap come back faster.
 
+A nymph that leaves a Diona by any of these ways has the colour of its skin (`WGNymphColourComponent`, set by `WGDionaBodySystem.Colour`), as
+it was at that moment. The nymph's picture is drawn in the default skin, so that is what the client divides by. A wild nymph stays brown.
+
 ## The council
 
 A Diona opens a seat for its stomach and one for its lungs, and ghosts take them from the ghost role list (`WGCouncilSystem`).
@@ -77,7 +80,8 @@ ten seconds it is on their stump.
 ## Four seasons
 
 A Diona turns its body to spring, summer, autumn or winter from its own right-click menu: 30 seconds of standing still, and
-then the season is kept for ten minutes. One that never turns stays as it was made.
+then the season is kept for ten minutes. One that never turns stays as it was made, and Default in the same menu turns a body back
+to that, with the same wait before and after.
 
 - `WGSeasonsComponent` holds the season and nothing worked out from it. Armour (`armour`, two damage modifier sets), pace and the
   rest are looked up from the season each time, and the body's own colours are kept beside the season's. A clone copies all of it.
@@ -323,6 +327,7 @@ costs 66 hunger and 120 thirst, spread over the time, and stops growing rather t
 - [`Content.Shared/_WG/RaceDiona/WGHangingFruitComponent.cs`](../../../Content.Shared/_WG/RaceDiona/WGHangingFruitComponent.cs)
 - [`Content.Shared/_WG/RaceDiona/WGLentArmEvents.cs`](../../../Content.Shared/_WG/RaceDiona/WGLentArmEvents.cs)
 - [`Content.Shared/_WG/RaceDiona/WGNymphCoatEvents.cs`](../../../Content.Shared/_WG/RaceDiona/WGNymphCoatEvents.cs)
+- [`Content.Shared/_WG/RaceDiona/WGNymphColourComponent.cs`](../../../Content.Shared/_WG/RaceDiona/WGNymphColourComponent.cs)
 - [`Content.Shared/_WG/RaceDiona/WGNymphMachineEvents.cs`](../../../Content.Shared/_WG/RaceDiona/WGNymphMachineEvents.cs)
 - [`Content.Shared/_WG/RaceDiona/WGOperationAttemptEvent.cs`](../../../Content.Shared/_WG/RaceDiona/WGOperationAttemptEvent.cs)
 - [`Content.Shared/_WG/RaceDiona/WGPickFruitDoAfterEvent.cs`](../../../Content.Shared/_WG/RaceDiona/WGPickFruitDoAfterEvent.cs)
@@ -344,6 +349,7 @@ costs 66 hunger and 120 thirst, spread over the time, and stops growing rather t
 - [`Content.Client/_WG/RaceDiona/WGCouncilBoundUserInterface.cs`](../../../Content.Client/_WG/RaceDiona/WGCouncilBoundUserInterface.cs)
 - [`Content.Client/_WG/RaceDiona/WGCouncilWindow.cs`](../../../Content.Client/_WG/RaceDiona/WGCouncilWindow.cs)
 - [`Content.Client/_WG/RaceDiona/WGHangingFruitVisualsSystem.cs`](../../../Content.Client/_WG/RaceDiona/WGHangingFruitVisualsSystem.cs)
+- [`Content.Client/_WG/RaceDiona/WGNymphColourSystem.cs`](../../../Content.Client/_WG/RaceDiona/WGNymphColourSystem.cs)
 - [`Content.Client/_WG/RaceDiona/WGNymphLoadVisualsSystem.cs`](../../../Content.Client/_WG/RaceDiona/WGNymphLoadVisualsSystem.cs)
 
 ### Integration tests
@@ -358,6 +364,7 @@ costs 66 hunger and 120 thirst, spread over the time, and stops growing rather t
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/HeartRootTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/HeartRootTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/LendArmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/LendArmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/NymphCoatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/NymphCoatTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RaceDiona/NymphColourTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/NymphColourTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/NymphMachineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/NymphMachineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/RootRoadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/RootRoadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceDiona/SeasonsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceDiona/SeasonsTest.cs)

@@ -8,8 +8,8 @@ sets its delay range, announcement, sender and colour. `WGPoiArrivalSystem.Defer
 round-start sort with the sector map and holds such a POI back instead of spawning it. When its time comes, `BeginArrival`
 sets it up as its station on a holding map (the same setup as a round-start POI, at a spot clear of the stations
 already placed), takes the holding map off the FTL destination list, then FTLs the grid to a clear spot beside that
-point. The file is parsed on a worker, and the load, the station set-up and the start of the jump take a tick each,
-since all of it at once stalled the server for about 160 ms; the log says how long each took. `WarpIn` does the same
+point. The grid is built a little a tick (`WGGridLoadSystem`), and the station set-up and the start of the jump take a
+tick each, since all of it at once stalled the server for about 160 ms; the log says how long each took. `WarpIn` does the same
 on one tick. On arrival it deletes the holding map, gives a station with dead
 drops its own roll of them (the sector's were shared out at round start) and announces the range and bearing from the
 sector core. A grid that can't jump is set down in place and announced at once. Nothing arrives or is announced once

@@ -186,6 +186,9 @@ public abstract partial class SharedStationAiSystem : EntitySystem
             return;
         // WOLFGATE END
 
+        if (WGStationRefuses(args.Actor.Owner, args.Target)) // WOLFGATE(AiStations): another side's station keeps no window open
+            return;
+
         // Similar to the inrange check but more optimised so server doesn't die.
         var targetXform = Transform(args.Target);
 
@@ -194,6 +197,14 @@ public abstract partial class SharedStationAiSystem : EntitySystem
         {
             return;
         }
+
+        // WOLFGATE(AiSight) START: the window of a machine that reports to its AI stays open without a camera
+        if (WGReportsIn(args.Actor, args.Target))
+        {
+            args.Result = BoundUserInterfaceRangeResult.Pass;
+            return;
+        }
+        // WOLFGATE END
 
         if (!_broadphaseQuery.TryComp(targetXform.GridUid, out var broadphase) || !_gridQuery.TryComp(targetXform.GridUid, out var grid))
         {
@@ -223,12 +234,20 @@ public abstract partial class SharedStationAiSystem : EntitySystem
         }
         // WOLFGATE END
 
+        // WOLFGATE(AiStations) START: another side's station keeps its machines out of the AI's reach
+        if (WGStationRefuses(args.User, args.Target))
+        {
+            args.InRange = false;
+            return;
+        }
+        // WOLFGATE END
+
         var targetXform = Transform(args.Target);
 
         // WOLFGATE(Cyborgs) START: an AI looking out of its core sees a few tiles round it, on a ship or off
         if (WGLooksFromCore(ent))
         {
-            args.InRange = _xforms.InRange(ent.Owner, args.Target, WGNearSight);
+            args.InRange = !WGSleeps(ent) && _xforms.InRange(ent.Owner, args.Target, WGNearSight); // WOLFGATE(AiSight): one that sleeps sees nothing
             return;
         }
         // WOLFGATE END
@@ -248,8 +267,9 @@ public abstract partial class SharedStationAiSystem : EntitySystem
 
         var targetTile = Maps.LocalToTile(targetXform.GridUid.Value, grid, targetXform.Coordinates);
 
+        // WOLFGATE(AiSight): a machine that reports to its AI needs no camera, and asking it costs far less than a look
         // WOLFGATE(Cyborgs): a hologram clicks as far as it sees; WGSees also holds the lock on the vision's one set of buffers
-        args.InRange = WGSees(ent, (targetXform.GridUid.Value, broadphase, grid), targetTile);
+        args.InRange = WGReportsIn(ent, args.Target) || WGSees(ent, (targetXform.GridUid.Value, broadphase, grid), targetTile);
     }
 
 
@@ -540,6 +560,9 @@ public abstract partial class SharedStationAiSystem : EntitySystem
 
     private void OnAiRemove(Entity<StationAiCoreComponent> ent, ref EntRemovedFromContainerMessage args)
     {
+        if (args.Container.ID != StationAiCoreComponent.Container) // WOLFGATE(AiCoreCell): a cell or a deed card taken out is not the AI leaving
+            return;
+
         if (_timing.ApplyingState)
             return;
 

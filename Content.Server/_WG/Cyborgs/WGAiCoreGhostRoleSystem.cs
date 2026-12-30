@@ -1,3 +1,4 @@
+using Content.Server._WG.CoreUpload;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.ShipAi;
 using Content.Server.Ghost.Roles.Components;
@@ -46,6 +47,10 @@ public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
 
     private void OnMindAdded(EntityUid uid, StationAiHeldComponent component, MindAddedMessage args)
     {
+        // A machine person visiting the core keeps their own character name (WGAiNameSystem).
+        if (TryComp<WGCoreMindComponent>(uid, out var visit) && visit.Mind == args.Mind.Owner)
+            return;
+
         // A ship's own AI was named as it woke, before its player's mind came to it.
         if (HasComp<WGShipAiBrainComponent>(uid))
         {

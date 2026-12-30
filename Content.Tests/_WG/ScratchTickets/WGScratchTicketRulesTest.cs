@@ -65,4 +65,21 @@ public sealed class WGScratchTicketRulesTest
             Assert.That(wins.Skip(2).Sum(), Is.Zero, "A symbol with no weight won.");
         });
     }
+
+    /// <summary>A pairs card shows no symbol twice but in its winning game, so a loser never looks like a winner.</summary>
+    [Test]
+    public void PairsCardsRepeatNoSymbolOutsideTheWin()
+    {
+        var symbols = Symbols();
+        var random = new Random(7);
+        var cells = new List<int>();
+
+        for (var i = 0; i < 2000; i++)
+        {
+            var winner = WGScratchTicketRules.Roll(WGScratchFormat.Pairs, symbols, LoseWeight, random, cells);
+
+            Assert.That(cells.Distinct().Count(), Is.EqualTo(winner < 0 ? cells.Count : cells.Count - 1),
+                $"Cells {string.Join(", ", cells)} repeat a symbol outside the winning game.");
+        }
+    }
 }

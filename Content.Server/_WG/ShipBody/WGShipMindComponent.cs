@@ -73,9 +73,16 @@ public sealed partial class WGShipMindComponent : Component
     /// <summary>What was sent and may still be playing, so that a shush can end it.</summary>
     public readonly List<WGRunningGesture> Playing = new();
 
-    /// <summary>A lamp that was lit when last looked, and when to look for another after none was.</summary>
+    /// <summary>
+    /// A lamp that was lit when last looked. After none was: whether a door has light and which consoles do, and when to look again.
+    /// </summary>
     [ViewVariables]
     public EntityUid? LitLamp;
+
+    [ViewVariables]
+    public bool DarkStrips;
+
+    public List<NetEntity> DarkScreens = new();
 
     [ViewVariables]
     public TimeSpan NextLampLook;

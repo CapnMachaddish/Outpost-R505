@@ -619,6 +619,7 @@
   steps:
   - text: wolfmed-treatment-step-wolfmed-chemical-burn-wound-1
     tool: SprayBottleWater
+    done: [ ResidueWashed ]
   - text: wolfmed-treatment-step-wolfmed-chemical-burn-wound-2
     tool: Ointment
     done: [ SubjectGone ]

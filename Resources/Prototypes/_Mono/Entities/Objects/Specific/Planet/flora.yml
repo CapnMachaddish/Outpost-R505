@@ -408,7 +408,7 @@
 
 - type: entity
   name: crocus boulder
-  parent: BaseRock
+  parent: WGBaseBoulder # WOLFGATE(RaceDwarf): breaks into rocks for a forge
   id: FloraBoulderCrocus
   components:
   - type: WGPerchSpot # WOLFGATE(RaceHarpy): a boulder a bird can land on

@@ -42,6 +42,8 @@
 
   ## Working the Forge
 
+  A forge takes ten wooden planks and three rocks. For the rocks, swing a pickaxe with both hands at a boulder on a planet or in a cave: each one breaks into two to five.
+
   At a forge, with a hammer in one hand and the metal in the other, right-click it and open **Work the Forge**. You can make steel and silver tankards, nameplates, door knockers, wrenches, screwdrivers and wirecutters, from two or four sheets each.
 
   The metal on the forge heats up and cools, ten times in about 45 seconds. Use the hammer on the forge when it glows brightest. Only your first blow for each glow counts. Five good blows make the piece, and nine make fine work, which anyone can see. Fewer than five, or walking off, letting go of the hammer or going down, ruins it and half the metal.

@@ -67,10 +67,10 @@ energy shield module is gone (`ModsuitModuleEnergyShield` migrates to nothing).
 
 Every field, worn or built in, uses Meridian Rift's shield sounds (`Resources/Audio/_WG/EnergyShield`): the
 recharge hum on spin-up, the mech shield drop on switch-off and, louder, when the field breaks. A blow that passes
-plays their hit tap slowed and muffled; `Tools/_WG/EnergyShield/adapt_meridian_sounds.py` rebuilds these from a
-Meridian Rift checkout. A stopped hit is Wolfgate's own impact: a short crack over two deep tones a fifth apart
+plays their hit tap slowed and muffled; these were adapted from a
+Meridian Rift checkout by a script that is not in the repository. A stopped hit is Wolfgate's own impact: a short crack over two deep tones a fifth apart
 (48 and 72 Hz) that throb at about 24 Hz and die away within half a second, made by
-`Tools/_WG/EnergyShield/synthesize_impact.py`.
+a script that is not in the repository either.
 
 ## Credits
 

@@ -206,7 +206,7 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
 
     /// <summary>
     /// Uses body fixtures and line of sight without allowing remote range overrides. An AI reaches what its ship's
-    /// cameras cover, as it does for the consoles' own windows.
+    /// cameras cover and what reports to it, as it does for the consoles' own windows.
     /// </summary>
     private bool InReach(EntityUid actor, EntityUid target, bool remembered)
     {
@@ -214,8 +214,9 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
         if (HasComp<StationAiHeldComponent>(actor))
         {
             return transform.GridUid is { } ship && ship == Transform(actor).GridUid &&
-                TryComp<BroadphaseComponent>(ship, out var broadphase) && TryComp<MapGridComponent>(ship, out var grid) &&
-                _stationAi.WGSees(actor, (ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true);
+                (_stationAi.WGReportsIn(actor, target) ||
+                 TryComp<BroadphaseComponent>(ship, out var broadphase) && TryComp<MapGridComponent>(ship, out var grid) &&
+                 _stationAi.WGSees(actor, (ship, broadphase, grid), _map.LocalToTile(ship, grid, transform.Coordinates), fastPath: true));
         }
 
         // The pilot sits still at a console that doesn't move, so for the window's state the ray between them is cast

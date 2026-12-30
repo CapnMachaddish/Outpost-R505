@@ -19,6 +19,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     public override void Initialize()
     {
         SubscribeLocalEvent<DrowsinessComponent, ComponentStartup>(OnInit);
+        InitializeNaps(); // WOLFGATE(WolfChem): drowsy naps end by themselves
     }
 
     private void OnInit(EntityUid uid, DrowsinessComponent component, ComponentStartup args)
@@ -28,6 +29,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        EndNaps(); // WOLFGATE(WolfChem)
 
         var query = EntityQueryEnumerator<DrowsinessComponent>();
         while (query.MoveNext(out var uid, out var component))
@@ -44,7 +46,8 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
             // Make sure the sleep time doesn't cut into the time to next incident.
             component.NextIncidentTime += duration;
 
-            _statusEffects.TryAddStatusEffect<ForcedSleepingComponent>(uid, SleepKey, duration, false);
+            // WOLFGATE(WolfChem): adds the ForcedSleep status as before, and remembers who it put to sleep
+            Nap(uid, duration);
         }
     }
 }

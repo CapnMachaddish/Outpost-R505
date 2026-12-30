@@ -1,3 +1,4 @@
+using Content.Server._WG.CoreUpload;
 using Content.Server.StationRecords;
 using Content.Server.StationRecords.Systems;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
@@ -11,7 +12,8 @@ namespace Content.Server._WG.Cyborgs;
 
 /// <summary>
 /// Keeps an AI to one name. Renaming its core, its brain or the cyborg it is out in renames all three, with its eye or
-/// hologram, its mind, and the deed card and crew record in its core.
+/// hologram, its mind, and the deed card and crew record in its core. A machine person visiting the core keeps the
+/// character name on their mind.
 /// </summary>
 public sealed partial class WGAiNameSystem : EntitySystem
 {
@@ -69,7 +71,9 @@ public sealed partial class WGAiNameSystem : EntitySystem
 
         var body = _stationAi.WGBodyOf(ai);
         _metaData.SetEntityName(body, name);
-        if (_mind.TryGetMind(body, out var mindId, out var mind))
+        // A visitor's contracts, standing and ship go by their character name, not by what the core is called.
+        if (_mind.TryGetMind(body, out var mindId, out var mind)
+            && !(TryComp<WGCoreMindComponent>(ai, out var visit) && visit.Mind == mindId))
         {
             mind.CharacterName = name;
             Dirty(mindId, mind);

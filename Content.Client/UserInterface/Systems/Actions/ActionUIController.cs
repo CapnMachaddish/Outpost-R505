@@ -381,7 +381,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         // WOLFGATE(Vehicles): Keep panel-only vehicle controls out of the action hotbar.
-        if (!action.AutoPopulate)
+        // WOLFGATE(Emotes): Scream goes on the bar of a player who asked for it
+        if (!action.AutoPopulate && !WgPutsOnBar(action))
             return;
 
         // if the action is toggled when we add it, start targeting
@@ -912,6 +913,8 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             if (!_actions.Contains(action))
                 _actions.Add(action);
         }
+
+        WgAddAskedFor(); // WOLFGATE(Emotes): Scream, for a player who asked for it
     }
 
     /// <summary>

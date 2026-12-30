@@ -40,6 +40,7 @@ public sealed partial class PathfindingSystem
     private void WgBeginSlices()
     {
         _wgGridLeft = _wgGridBudget;
+        _wgBuiltAny = false;
         foreach (var grid in _wgSliced.Keys)
         {
             if (!TryComp<GridPathfindingComponent>(grid, out var comp) || comp.DirtyChunks.Count == 0)
@@ -51,8 +52,9 @@ public sealed partial class PathfindingSystem
     private void WgSliceGrid(EntityUid grid, GridPathfindingComponent comp)
     {
         var dirty = comp.DirtyChunks.Count;
+        var left = WgChunksInTime(_wgGridLeft);
         var everyday = dirty <= WgAtOnce && comp.Chunks.Count > 0 && !_wgSliced.ContainsKey(grid);
-        if (_wgGridBudget <= 0 || everyday || dirty <= _wgGridLeft)
+        if (_wgGridBudget <= 0 || everyday || dirty <= left)
         {
             _wgGridLeft = Math.Max(0, _wgGridLeft - dirty);
             _wgBuild.AddRange(comp.DirtyChunks);
@@ -73,14 +75,14 @@ public sealed partial class PathfindingSystem
             WgNearDirty(comp);
 
         _wgNear.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
-        for (var i = 0; i < _wgNear.Count && _wgBuild.Count < _wgGridLeft; i++)
+        for (var i = 0; i < _wgNear.Count && _wgBuild.Count < left; i++)
         {
             _wgBuild.Add(_wgNear[i].Origin);
         }
 
         foreach (var origin in comp.DirtyChunks)
         {
-            if (_wgBuild.Count >= _wgGridLeft)
+            if (_wgBuild.Count >= left)
                 break;
 
             if (!_wgPicked.Contains(origin))

@@ -293,6 +293,8 @@ public sealed partial class WGShipShieldShuntSystem : EntitySystem
             var estimate = ShipShieldsSystem.EstimateWolfgateShieldRecovery(emitter,
                 hasReceiver && receiver!.Powered, enabled, disabled, HasComp<WGShipShieldCostComponent>(uid),
                 _shields.IsWolfgateShipVenting(grid), _shields.WolfgateGeneratorShare(uid, emitter), _shields.WolfgateHullCooling(uid));
+            if (estimate.Status is not WGShipShieldRecoveryStatus.Lowered && _shields.IsWolfgateHeldByGuns(uid, grid))
+                estimate = (WGShipShieldRecoveryStatus.Armed, -1);
             if (selected != null && (estimate.Seconds < 0 || seconds >= 0 && estimate.Seconds >= seconds))
                 continue;
             selected = uid;

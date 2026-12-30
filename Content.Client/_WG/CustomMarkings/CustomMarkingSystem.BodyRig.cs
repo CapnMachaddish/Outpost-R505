@@ -168,6 +168,25 @@ public sealed partial class CustomMarkingSystem
         return order;
     }
 
+    /// <summary>A custom body's parts in each facing, as <see cref="RigOrder"/> has them.</summary>
+    private static int[][] RigOrders(BodyRigData rig)
+    {
+        var orders = new int[CustomMarkingRules.Facings][];
+        for (var facing = 0; facing < orders.Length; facing++)
+        {
+            orders[facing] = RigOrder(rig, facing);
+        }
+
+        return orders;
+    }
+
+    /// <summary>Whether the owner of a pixel, by its number in a facing's draw order, is a leg or a foot.</summary>
+    private static bool OnRigLeg(BodyRigData rig, int[][] orders, int facing, byte owner)
+    {
+        return owner != CustomMarkingSections.None && owner <= rig.Parts.Count
+               && rig.Parts[orders[facing][owner - 1]].Kind is BodyRigKind.Leg or BodyRigKind.Foot;
+    }
+
     /// <summary>
     /// The hair and facial hair a custom body shows, at its hair anchor: the only species sprites it keeps that art
     /// can lie on.
@@ -186,8 +205,15 @@ public sealed partial class CustomMarkingSystem
     /// What owns each pixel of a marking on a custom body, in the form <see cref="CustomMarkingSections"/> builds:
     /// the body's parts, numbered in each facing's draw order, then its hair. Sized by the marking's canvas.
     /// </summary>
+    /// <param name="trim">Whether only what lies on the body's parts is in reach, as for underwear.</param>
     /// <param name="body">A name for the body as far as the map goes, for keying what is made from it.</param>
-    private byte[] RigSectionsFor(BodyRigVariant rig, List<Part> extras, int canvas, CustomMarkingPlacement placement, out string body)
+    private byte[] RigSectionsFor(
+        BodyRigVariant rig,
+        List<Part> extras,
+        int canvas,
+        CustomMarkingPlacement placement,
+        bool trim,
+        out string body)
     {
         var data = rig.Rig;
         var under = RigDepthUnder(placement);
@@ -197,7 +223,7 @@ public sealed partial class CustomMarkingSystem
         var anchored = IsHairAnchored(placement, canvas) && hairAnchor != null;
 
         var key = new StringBuilder("rig:").Append(rig.Key).Append(':').Append(canvas).Append(':').Append(under)
-            .Append(anchored ? ":hair" : string.Empty).Append('#');
+            .Append(anchored ? ":hair" : string.Empty).Append(trim ? ":trim" : string.Empty).Append('#');
         foreach (var extra in extras)
         {
             key.Append(extra.Rsi.Path.ToString()).Append(':').Append(extra.State.Name).Append('|');
@@ -210,11 +236,10 @@ public sealed partial class CustomMarkingSystem
         if (_sections.Count >= MaxSections)
             _sections.Clear();
 
-        var orders = new int[CustomMarkingRules.Facings][];
+        var orders = RigOrders(data);
         var counts = new int[CustomMarkingRules.Facings];
         for (var facing = 0; facing < orders.Length; facing++)
         {
-            orders[facing] = RigOrder(data, facing);
             foreach (var part in orders[facing])
             {
                 if ((int) data.Parts[part].Depth[facing] < under)
@@ -223,7 +248,13 @@ public sealed partial class CustomMarkingSystem
         }
 
         var limbs = data.Parts.Count;
-        return _sections[body] = CustomMarkingSections.Build(limbs, facing => counts[facing], extras.Count, (part, facing, x, y) =>
+        var map = CustomMarkingSections.Build(limbs, facing => counts[facing], extras.Count, Opaque, canvas);
+        if (trim)
+            CustomMarkingSections.Trim(map, (part, facing, x, y) => part < limbs && Opaque(part, facing, x, y), canvas);
+
+        return _sections[body] = map;
+
+        bool Opaque(int part, int facing, int x, int y)
         {
             var at = anchored ? OnHair(x, y, facing, true) : new Vector2i(x, y);
             var atX = at.X + corner.X;
@@ -237,7 +268,7 @@ public sealed partial class CustomMarkingSystem
             // Hair is drawn in the human frame, as the hair anchor has it.
             var hair = anchored ? new Vector2i(x, y) : OnHair(atX - data.FrameX, atY - data.FrameY, facing, false);
             return extras[part - limbs].IsOpaque(_clickMap, facing, hair.X, hair.Y);
-        }, canvas);
+        }
 
         // Where the hair anchor takes a pixel of the human frame, or which one it takes there.
         Vector2i OnHair(int x, int y, int facing, bool there)
@@ -264,6 +295,7 @@ public sealed partial class CustomMarkingSystem
     /// <param name="step">The step of that part's loops, which moves the art along with what it lies on.</param>
     /// <param name="posed">The frame the body is in, which does so too.</param>
     /// <param name="facings">The facings drawn, a bit each; the others are left blank.</param>
+    /// <param name="share">Which part of the drawing is wanted.</param>
     private Shown? ArtForRig(
         Entity<SpriteComponent?> sprite,
         CustomMarking marking,
@@ -273,10 +305,12 @@ public sealed partial class CustomMarkingSystem
         int piece = WholeBody,
         int step = 0,
         BodyRigPosed? posed = null,
-        int facings = CustomMarkingSides.All)
+        int facings = CustomMarkingSides.All,
+        Share share = Share.All)
     {
         var extras = FindRigExtras(sprite);
-        var sections = RigSectionsFor(rig, extras, canvas, marking.Placement, out var body);
+        var trim = IsTrimmed(sprite.Owner, marking.Placement);
+        var sections = RigSectionsFor(rig, extras, canvas, marking.Placement, trim, out var body);
         var showing = BodyRigRules.Showing(rig.Rig, rig.Present);
         var key = new StringBuilder(marking.Hash).Append('|').Append(body).Append('|');
         foreach (var shows in showing)
@@ -299,6 +333,9 @@ public sealed partial class CustomMarkingSystem
         if (facings != CustomMarkingSides.All)
             key.Append("|facings").Append(facings);
 
+        if (share != Share.All)
+            key.Append('|').Append(share);
+
         if (posed != null)
             key.Append('|').Append(posed.Trigger).Append('|').Append(posed.Number).Append('|').Append(posed.Index);
 
@@ -310,12 +347,7 @@ public sealed partial class CustomMarkingSystem
             _cut.Clear();
 
         var reach = BodyReach;
-        var orders = new int[CustomMarkingRules.Facings][];
-        for (var facing = 0; facing < orders.Length; facing++)
-        {
-            orders[facing] = RigOrder(rig.Rig, facing);
-        }
-
+        var orders = RigOrders(rig.Rig);
         var limbs = rig.Rig.Parts.Count;
         var torso = BodyRigPose.Carrier(rig.Rig, BodyRigAnchorSlot.Back, -1);
         var head = BodyRigPose.Carrier(rig.Rig, BodyRigAnchorSlot.Hair, -1);
@@ -345,8 +377,11 @@ public sealed partial class CustomMarkingSystem
             if (PieceOf(facing, owner) != piece)
                 return true;
 
+            if (share != Share.All && (share == Share.Legs) != OnRigLeg(rig.Rig, orders, facing, owner))
+                return true;
+
             if (owner == CustomMarkingSections.None)
-                return reach;
+                return reach || trim;
 
             return owner <= limbs ? !showing[orders[facing][owner - 1]] : extras[owner - 1 - limbs].Hidden;
         }
@@ -377,7 +412,8 @@ public sealed partial class CustomMarkingSystem
         BodyRigVariant rig,
         int canvas,
         int piece,
-        int facings)
+        int facings,
+        Share share)
     {
         var made = new Dictionary<(int, BodyRigPosed?), Shown?>();
         var evictions = _evictions;
@@ -391,7 +427,7 @@ public sealed partial class CustomMarkingSystem
 
             return made.TryGetValue((step, posed), out var known)
                 ? known
-                : made[(step, posed)] = ArtForRig(sprite, marking, whole, rig, canvas, piece, step, posed, facings);
+                : made[(step, posed)] = ArtForRig(sprite, marking, whole, rig, canvas, piece, step, posed, facings, share);
         };
     }
 

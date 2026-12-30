@@ -35,6 +35,8 @@
   recipes:
   - JugBluespace
   - ReinforcedJug
+  - WGReinforcedVial # WOLFGATE(WolfChem): prints beside the reinforced jug
+  - WGReinforcedBottle # WOLFGATE(WolfChem): prints beside the reinforced jug
   - VialBluespace
   - ClothingOuterHardsuitMedical
 

@@ -30,6 +30,9 @@ public sealed partial class WGRoundSetupSystem
     [Dependency] private StationJobsSystem _jobs = default!;
     [Dependency] private StationSpawningSystem _spawning = default!;
 
+    /// <summary>How long a crew whose ship found no room waits before the same ship and start are tried again.</summary>
+    private static readonly TimeSpan PlacementRetryDelay = TimeSpan.FromSeconds(5);
+
     private readonly Dictionary<NetUserId, (EntityUid Station, EntityCoordinates? Coordinates)> _pendingSpawns = new();
 
     /// <summary>Reserves scenario players before ordinary allocation and chooses their spawn coordinates.</summary>
@@ -64,8 +67,7 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>Private scenario stations never enter the ordinary station picker.</summary>
     private bool IsScenarioStation(EntityUid station) =>
-        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station) ||
-        HasComp<WGDoomedScenarioStationComponent>(station);
+        HasComp<WGCrashScenarioStationComponent>(station) || HasComp<WGShipScenarioStationComponent>(station);
 
     /// <summary>Rechecks role bans and character requirements before offering or spawning a job.</summary>
     private bool IsJobAllowed(ICommonSession session, string job, Dictionary<string, bool>? eligibility = null)
@@ -300,17 +302,6 @@ public sealed partial class WGRoundSetupSystem
             }
             coordinates = spawn;
         }
-        else if (lobby.Scenario == WGRoundScenario.Doomed)
-        {
-            if (!_doomed.TryPrepare(lobby.Id, out station, out error))
-                return false;
-            if (!_doomed.TryGetSpawn(lobby.Id, out var spawn))
-            {
-                error = "wg-round-setup-doomed-gone";
-                return false;
-            }
-            coordinates = spawn;
-        }
         else if (WGRoundSetupPolicy.IsShip(lobby.Scenario))
         {
             if (!lobby.Started && (lobby.Host != session.UserId || !AllPaymentsApproved(lobby)))
@@ -326,9 +317,24 @@ public sealed partial class WGRoundSetupSystem
             // Recheck every share before loading a hull, then check again immediately before payment.
             if (!lobby.Started && !CanAffordCrew(lobby, out error))
                 return false;
+            // Each try loads the hull and deletes it again when there is nowhere to put it, a quarter of a second of the
+            // whole server's time for one press of a button.
+            if (!lobby.Started && lobby.PlacementError is { } refused && _timing.CurTime < lobby.PlacementRetry)
+            {
+                error = refused;
+                return false;
+            }
+            lobby.PlacementError = null;
             if (!_ships.TryPrepare(lobby.Id, lobby.Vessel, out station, out error, lobby.ShipStart, lobby.Faction, lobby.Members[lobby.Host].Job,
                     lobby.HangarLicence != null))
+            {
+                if (error is "wg-round-setup-ship-no-station-space" or "wg-round-setup-ship-load-failed")
+                {
+                    lobby.PlacementError = error;
+                    lobby.PlacementRetry = _timing.CurTime + PlacementRetryDelay;
+                }
                 return false;
+            }
             if (!_ships.TryGetSpawn(lobby.Id, out var spawn))
             {
                 error = "wg-round-setup-ship-gone";
@@ -387,8 +393,6 @@ public sealed partial class WGRoundSetupSystem
                     _crash.GiveEmergencyEquipment(survivor);
                 _crash.NotifyArrival(lobby.Id, session);
             }
-            else if (lobby.Scenario == WGRoundScenario.Doomed && !_ships.HasAssignedShip(lobby.Id))
-                _doomed.NotifyArrival(lobby.Id, session);
             else if (WGRoundSetupPolicy.IsShip(lobby.Scenario) || _ships.HasAssignedShip(lobby.Id))
                 _ships.NotifyArrival(lobby.Id, session);
             SyncCrewShips();

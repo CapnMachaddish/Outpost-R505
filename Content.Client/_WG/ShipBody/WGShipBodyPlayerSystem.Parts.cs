@@ -164,7 +164,7 @@ public sealed partial class WGShipBodyPlayerSystem
             var level = 1f;
             var color = held.TrueColor;
             var lean = 0f;
-            var slow = _still;
+            var slow = Calm;
             var wanted = false;
             if (_lampsUnder.TryGetValue(uid, out var under))
             {
@@ -278,7 +278,7 @@ public sealed partial class WGShipBodyPlayerSystem
                 continue;
             }
 
-            var slow = _still;
+            var slow = Calm;
             var level = 0f;
             if (_glowWants.TryGetValue(uid, out var want))
             {
@@ -443,13 +443,13 @@ public sealed partial class WGShipBodyPlayerSystem
                     return;
 
                 _nextLook = _clock + PartsAge;
-                Sort<PoweredLightComponent>(parts => parts.Lamps, MostLamps);
+                Sort<PoweredLightComponent>(parts => parts.Lamps, WGGestureScore.MostLamps);
                 break;
             case 1:
-                Sort<DoorComponent>(parts => parts.Doors, MostDoors);
+                Sort<DoorComponent>(parts => parts.Doors, WGGestureScore.MostDoors);
                 break;
             default:
-                Sort<ThrusterComponent>(parts => parts.Thrusters, MostDoors);
+                Sort<ThrusterComponent>(parts => parts.Thrusters, WGGestureScore.MostDoors);
                 break;
         }
 

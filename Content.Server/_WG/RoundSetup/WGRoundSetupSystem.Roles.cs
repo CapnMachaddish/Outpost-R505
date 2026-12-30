@@ -84,7 +84,9 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>Updates a member's own reservation without changing anybody else's selected role.</summary>
     private bool SelectRole(Lobby lobby, ICommonSession session, int? roleId)
     {
-        if (LockedRank(lobby, session) != null)
+        var ranked = LockedRank(lobby, session) != null;
+        // The ship's AI is the only opening a company member can take in place of their rank.
+        if (ranked && (roleId is not { } opening || !lobby.Roles.TryGetValue(opening, out var wanted) || wanted.Job != WGShipAiRules.Job))
             return false;
         if (roleId == null && lobby.Host == session.UserId && lobby.Members.TryGetValue(session.UserId, out var host) && !host.Spawned)
         {
@@ -101,6 +103,8 @@ public sealed partial class WGRoundSetupSystem
         member.RoleId = role.Id;
         member.Job = role.Job;
         member.Station = role.Station;
+        if (ranked)
+            member.Title = string.Empty;
         UnreadyMember(session.UserId, member);
         ReconcileFactionRoles(lobby);
         return true;
@@ -109,8 +113,20 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>Validates personal host choices while keeping crew selections within advertised openings.</summary>
     private bool SelectRoleByJob(Lobby lobby, ICommonSession session, string? job, NetEntity? station)
     {
-        if (!lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned || !CanEnter(session) || LockedRank(lobby, session) != null ||
+        if (!lobby.Members.TryGetValue(session.UserId, out var member) || member.Spawned || !CanEnter(session) ||
             job == WGShipAiRules.Job && lobby.Host != session.UserId)
+            return false;
+        // In their company's crew, a member swaps only between their rank, asked for with no job, and the ship's AI.
+        var rank = LockedRank(lobby, session);
+        if (rank is { } own && job != WGShipAiRules.Job)
+        {
+            if (job != null)
+                return false;
+            PlayRank(session.UserId, member, own);
+            return true;
+        }
+        // A hangar ship is fixed, so one without a core can't have an AI.
+        if (rank != null && lobby.HangarLicence != null && !HasFreeCore(lobby, out _))
             return false;
         if (lobby.Host == session.UserId || member.RoleId == null)
         {
@@ -120,6 +136,8 @@ public sealed partial class WGRoundSetupSystem
             member.RoleId = null;
             member.Job = job;
             member.Station = station;
+            if (rank != null)
+                member.Title = string.Empty;
             UnreadyMember(session.UserId, member);
             ReconcileFactionRoles(lobby);
             return true;

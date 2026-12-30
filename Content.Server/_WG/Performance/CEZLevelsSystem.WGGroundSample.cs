@@ -41,7 +41,7 @@ public sealed partial class CEZLevelsSystem
             return (entry.Grip, entry.Contact);
         }
 
-        var sample = ComputeGroundSample(grid);
+        var sample = WgFloatingSample(grid);
         _wgGroundSamples[grid] = new WgGroundSampleEntry(xform.ParentUid, xform.LocalPosition, xform.LocalRotation, now,
             sample.Grip, sample.Contact);
         return sample;

@@ -37,6 +37,7 @@
     WGWolfmedVentilatorFlatpack: 2 # WOLFGATE(Wolfmed): the ventilator, for a patient whose lungs are gone.
     WGMedkitSyntheticFilled: 2 # WOLFGATE(Wolfmed): ITEMS: a first aid kit for synthetic crew.
     PillCanisterTricordrazine: 3 # Mono
+    PillCanisterDylovene: 3 # WOLFGATE(Wolfmed): the antitoxin the downed screen asks for.
     Syringe: 5
     BoxBottle: 3
     ClothingEyesHudMedical: 2

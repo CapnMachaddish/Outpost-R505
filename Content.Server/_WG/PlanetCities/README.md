@@ -66,7 +66,7 @@ the planet's two flight layers above the ground and the basement on the cavern l
 
 ## Sewers
 
-Sewer pieces are 8x8 cells (16x16 for a chamber) in `Resources/Maps/_WG/PlanetCities/Sewers/`, laid under the
+Sewer pieces are 8x8 cells (16x16 for a chamber) in `Resources/Maps/_WG/PlanetCities/Templates/Sewers/`, laid under the
 streets and rotated to fit. A 6-wide tunnel with a two-tile channel of moving water (`CEWaterMoving`, half speed to
 wade) and catwalks where it turns.
 

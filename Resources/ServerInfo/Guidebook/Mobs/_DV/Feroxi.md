@@ -47,7 +47,9 @@
   Your teeth fall out and grow back. **Shed a Tooth** works one loose in 5 seconds. Your bite does 4 damage instead of 7 for the next 10 minutes, and the next tooth is loose after 20.
 
   - Right-click your own tooth while you hold it to scratch your name in. Without that, it names nobody.
+  - You can stab with it, for 5 damage, the same as a punch. It also butchers animals, slices food and works as a slicing tool.
   - Use cloth or cable on it to string it on a cord, and wear it around the neck.
+  - A loose one fits in a boot, where a knife would go.
   - Use it on a fishing rod as a lure. Fish bite 20% sooner for 10 casts, and then it is gone.
 
   ## Hold My Fin

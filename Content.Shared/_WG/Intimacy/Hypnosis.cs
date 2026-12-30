@@ -31,7 +31,7 @@ public sealed partial class WGHypnoticEyesComponent : Component
 
     /// <summary>How near they have to be for that.</summary>
     [DataField]
-    public float Range = 2f;
+    public float Range = 3f;
 
     /// <summary>How long somebody who snapped out is left alone by these eyes.</summary>
     [DataField]
@@ -81,11 +81,11 @@ public sealed partial class WGEntrancedComponent : Component
 
     /// <summary>How far they can get from the eyes and still be held.</summary>
     [DataField]
-    public float Leash = 7f;
+    public float Leash = 10f;
 
     /// <summary>How long they can be out of sight before it breaks.</summary>
     [DataField]
-    public TimeSpan Grace = TimeSpan.FromSeconds(20);
+    public TimeSpan Grace = TimeSpan.FromSeconds(60);
 
     /// <summary>Arousal it adds at each interval.</summary>
     [DataField]

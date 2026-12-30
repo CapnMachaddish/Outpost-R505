@@ -609,6 +609,10 @@ public abstract partial class SharedMoverController : VirtualController
             return sound != null;
         }
 
+        // WOLFGATE(WalkingSound): without shoes or a loud suit, the character's picked walking sound is heard on any floor
+        if (shoes == null && !WearsLoudSuit(uid) && _wgWalkingSounds.TryGetWalkingSound(uid, out sound))
+            return true;
+
         return TryGetFootstepSound(uid, xform, shoes != null, out sound, tileDef: tileDef);
     }
 

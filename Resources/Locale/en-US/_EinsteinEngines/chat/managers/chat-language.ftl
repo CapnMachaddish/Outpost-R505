@@ -30,7 +30,8 @@ chat-language-NewKinPidgin-name = Ka'rakk
 
 chat-language-NalRasan-name = Nal'rasan
 chat-language-SiikTajr-name = Siik'tajr
-chat-language-SiikMaas-name = Siik'maas
+# WOLFGATE(Species): replaces the retired Siik'maas chat label
+chat-language-SiikQara-name = Siik'qara
 chat-language-YaSsa-name = Ya'ssa
 chat-language-Delvahii-name = Delvahii
 chat-language-Shadowmind-name = Shadowmind

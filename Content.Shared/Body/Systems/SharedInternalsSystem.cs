@@ -191,7 +191,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
     public void DisconnectTank(Entity<InternalsComponent> ent, bool forced = false)
     {
         if (TryComp(ent.Comp.GasTankEntity, out GasTankComponent? tank))
-            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: forced);
+            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: true); // WOLFGATE(SuitTank): the body lets go either way, so the tank's use delay can't keep it
 
         ent.Comp.GasTankEntity = null;
         Dirty(ent);
@@ -204,7 +204,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
             return false;
 
         if (TryComp(ent.Comp.GasTankEntity, out GasTankComponent? tank))
-            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank));
+            _gasTank.DisconnectFromInternals((ent.Comp.GasTankEntity.Value, tank), forced: true); // WOLFGATE(SuitTank): the old tank lets go even inside its use delay
 
         ent.Comp.GasTankEntity = tankEntity;
         Dirty(ent);

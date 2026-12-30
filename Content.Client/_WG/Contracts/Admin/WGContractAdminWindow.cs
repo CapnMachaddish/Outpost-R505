@@ -34,7 +34,8 @@ public sealed partial class WGContractAdminWindow : DefaultWindow
     private readonly LineEdit _favours = new() { MinWidth = 50, PlaceHolder = "0" };
     private readonly OptionButton _story = new() { HorizontalExpand = true, MinWidth = 220 };
     private readonly LineEdit _chapters = new() { MinWidth = 50, PlaceHolder = "0" };
-    private readonly GridContainer _standingTable = new() { Columns = 5, HSeparationOverride = 16, VSeparationOverride = 2 };
+    // Both separations alike: the engine's grid swaps unequal ones when it lays out. Cells space the columns.
+    private readonly GridContainer _standingTable = new() { Columns = 5, HSeparationOverride = 2, VSeparationOverride = 2 };
     private readonly BoxContainer _storyTable = Column(2);
     private readonly List<string> _contractorIds = new();
     private readonly List<string> _storyIds = new();
@@ -341,20 +342,20 @@ public sealed partial class WGContractAdminWindow : DefaultWindow
 
         foreach (var key in new[] { "col-contractor", "col-points", "col-rank", "col-favours", "col-streak" })
         {
-            _standingTable.AddChild(new Label { Text = Text(key), FontColorOverride = Color.FromHex("#a0a8b8") });
+            StandingCell(Text(key), Color.FromHex("#a0a8b8"));
         }
 
         if (character.Standing.Count == 0)
-            _standingTable.AddChild(new Label { Text = Text("standing-none") });
+            StandingCell(Text("standing-none"));
 
         foreach (var standing in character.Standing.OrderByDescending(s => s.Points))
         {
             var contractor = _contractors.GetValueOrDefault(standing.Contractor);
-            _standingTable.AddChild(new Label { Text = contractor?.Name ?? standing.Contractor, FontColorOverride = contractor?.Color });
-            _standingTable.AddChild(new Label { Text = standing.Points.ToString() });
-            _standingTable.AddChild(new Label { Text = standing.Rank });
-            _standingTable.AddChild(new Label { Text = standing.Favours.ToString() });
-            _standingTable.AddChild(new Label { Text = standing.Streak.ToString() });
+            StandingCell(contractor?.Name ?? standing.Contractor, contractor?.Color);
+            StandingCell(standing.Points.ToString());
+            StandingCell(standing.Rank);
+            StandingCell(standing.Favours.ToString());
+            StandingCell(standing.Streak.ToString());
         }
 
         if (character.Stories.Count == 0)
@@ -368,6 +369,11 @@ public sealed partial class WGContractAdminWindow : DefaultWindow
                 Text = Text("story-entry", ("name", story?.Name ?? id), ("done", done), ("count", story?.Chapters ?? 0)),
             });
         }
+    }
+
+    private void StandingCell(string text, Color? colour = null)
+    {
+        _standingTable.AddChild(new Label { Text = text, FontColorOverride = colour, Margin = new Thickness(0, 0, 14, 0) });
     }
 
     private void RedrawTemplates()

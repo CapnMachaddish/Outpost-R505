@@ -117,6 +117,38 @@ public sealed class ExamineCardTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>What somebody holds comes before what they wear, on the server's card and the client's instant one.</summary>
+    [Test]
+    public async Task HeldItemsComeFirstTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var entMan = server.EntMan;
+            var cards = entMan.System<Server._WG.ExamineCard.ExamineCardSystem>();
+            var viewer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingUniformJumpsuitColorBlack", map.GridCoords);
+            var shoes = entMan.SpawnAttachedTo("ClothingShoesColorBlack", map.GridCoords);
+            var wrench = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
+            Assert.That(entMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", silent: true, force: true));
+            Assert.That(entMan.System<InventorySystem>().TryEquip(mob, shoes, "shoes", silent: true, force: true));
+            Assert.That(entMan.System<Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(mob, wrench));
+
+            foreach (var predicted in new[] { false, true })
+            {
+                var worn = cards.BuildCard(mob, viewer, predicted: predicted).Worn;
+                Assert.That(worn.Select(w => w.Item), Is.EqualTo(new[] { wrench, suit, shoes }.Select(item => entMan.GetNetEntity(item))));
+                Assert.That(worn[0].Slot, Does.StartWith("hand-"));
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>The "right now" line is plain text, capped, cleared by an empty one and gone from the dead.</summary>
     [Test]
     public async Task RightNowTest()

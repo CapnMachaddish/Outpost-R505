@@ -42,6 +42,8 @@
           WGAsfEnforcer: [-1, -1]
           WGAsfFieldResearcher: [-1, -1]
           WGAsfColonist: [-1, -1]
+        tags: # only the Envoy opens and closes slots at the records console
+        - WGAsfCommand
       - type: StationDeadDropHintExempt
       - type: StationCargoBountyDatabase
         availableBounties:

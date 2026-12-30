@@ -11,8 +11,9 @@
     - chat-speech-verb-marish
   obfuscation:
     !type:SyllableObfuscation
-    minSyllables: 2
-    maxSyllables: 5
+    # WOLFGATE(RaceShadekin): one or two sounds a word, as they are long ones and filled the chat
+    minSyllables: 1
+    maxSyllables: 2
     replacement:
     - mar
     - mwrrr

@@ -235,6 +235,56 @@ public sealed class WGNavmeshBuildTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>With next to no time a tick, two grids are still built, a few chunks a tick, into the mesh one build makes.</summary>
+    [Test]
+    public async Task TimeBudgetMakesTheSameMesh()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var maps = server.System<SharedMapSystem>();
+        var pathfinding = server.System<PathfindingSystem>();
+        var map = await pair.CreateTestMap();
+        var rooms = new List<(EntityUid Grid, GridPathfindingComponent Comp)>();
+
+        await server.WaitPost(() =>
+        {
+            BuildRoom(server.EntMan, maps, map.Grid, map.Tile.Tile);
+            var second = maps.CreateGridEntity(map.MapId);
+            server.System<SharedTransformSystem>().SetLocalPosition(second, new System.Numerics.Vector2(200f, 0f));
+            BuildRoom(server.EntMan, maps, second, map.Tile.Tile);
+            foreach (var grid in new[] { map.Grid.Owner, second.Owner })
+            {
+                rooms.Add((grid, server.EntMan.GetComponent<GridPathfindingComponent>(grid)));
+            }
+        });
+        await pair.RunTicksSync(60);
+
+        var whole = new List<List<string>>();
+        await server.WaitPost(() =>
+        {
+            whole = rooms.Select(room => Snapshot(room.Comp)).ToList();
+            server.CfgMan.SetCVar(WGPathfindingBuildTimeCVars.BuildBudgetMs, 0.0001f);
+            foreach (var (grid, comp) in rooms)
+            {
+                Rebuild(pathfinding, grid, comp);
+            }
+        });
+        var left = rooms.Sum(room => room.Comp.DirtyChunks.Count);
+        await pair.RunTicksSync(1);
+        var after = rooms.Sum(room => room.Comp.DirtyChunks.Count);
+        Assert.That(after, Is.LessThan(left).And.GreaterThan(0), "A tick with no time left builds nothing, or everything.");
+
+        await pair.RunTicksSync(left + 5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(rooms.Sum(room => room.Comp.DirtyChunks.Count), Is.Zero, "The build stopped part of the way.");
+            Assert.That(rooms.Select(room => Snapshot(room.Comp)).ToList(), Is.EqualTo(whole));
+            server.CfgMan.SetCVar(WGPathfindingBuildTimeCVars.BuildBudgetMs, 0f);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// While a grid is built over several ticks, a path that crosses it from one docked grid to another waits for it, and
     /// a queue of paths on it holds up neither one on another grid nor one between two grids docked elsewhere.

@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._WG.Companies;
 using Content.Shared._WG.Companies;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -60,6 +61,22 @@ public sealed partial class WGRoundSetupSystem
     private (string Title, string Job)? LockedRank(Lobby lobby, ICommonSession session) =>
         lobby.Scenario != WGRoundScenario.FactionShip && InCrewCompany(lobby, session) && JoinsAsRank(lobby, session) ? _companies.RankFor(session) : null;
 
+    /// <summary>Whether an unspawned member is the ship's AI, as the leader or in its opening: the one job a rank gives way to.</summary>
+    private static bool HoldsAi(Lobby lobby, NetUserId user, Member member) =>
+        member.Job == WGShipAiRules.Job && (member.RoleId != null || lobby.Host == user);
+
+    /// <summary>Makes a company member play their rank in their company's crew.</summary>
+    private void PlayRank(NetUserId user, Member member, (string Title, string Job) rank)
+    {
+        if (member.Job != rank.Job)
+            UnreadyMember(user, member);
+        member.RankLocked = true;
+        member.RoleId = null;
+        member.Job = rank.Job;
+        member.Station = null;
+        member.Title = rank.Title;
+    }
+
     /// <summary>The member's rank in the crew's company, for the icon that stands in for their job's.</summary>
     private int CrewRankId(Lobby lobby, NetUserId user, Member member)
     {
@@ -69,7 +86,7 @@ public sealed partial class WGRoundSetupSystem
     }
 
     /// <summary>Keeps unspawned crews in step with their company: a host who can't field it drops it, members in it play
-    /// their ranks, and anyone no longer in it goes back to choosing a job. True when anything changed.</summary>
+    /// their ranks or the ship's AI, and anyone no longer in it goes back to choosing a job. True when anything changed.</summary>
     private bool SyncCompanyLocks()
     {
         var changed = false;
@@ -88,25 +105,27 @@ public sealed partial class WGRoundSetupSystem
                     continue;
                 if (LockedRank(lobby, session) is { } rank)
                 {
+                    if (HoldsAi(lobby, user, member))
+                    {
+                        changed |= !member.RankLocked;
+                        member.RankLocked = true;
+                        continue;
+                    }
                     if (member.RankLocked && member.Job == rank.Job && member.Title == rank.Title && member.RoleId == null)
                         continue;
-                    if (member.Job != rank.Job)
-                        UnreadyMember(user, member);
-                    member.RankLocked = true;
-                    member.RoleId = null;
-                    member.Job = rank.Job;
-                    member.Station = null;
-                    member.Title = rank.Title;
+                    PlayRank(user, member, rank);
                     changed = true;
                 }
                 else if (member.RankLocked)
                 {
                     UnreadyMember(user, member);
                     member.RankLocked = false;
+                    changed = true;
+                    if (HoldsAi(lobby, user, member))
+                        continue;
                     member.Job = null;
                     member.Station = null;
                     member.Title = string.Empty;
-                    changed = true;
                 }
             }
         }

@@ -2,7 +2,7 @@
 
 Examining a character up close (shift-click within details range) turns the whole tooltip into an identity record
 styled like a border-check ID card: a photo (their headshot if they have one, else their sprite), name, appearance,
-species, the name and job on their ID with its job icon, a stamp, status chips, and a grid of worn and held items with
+species, the name and job on their ID with its job icon, a stamp, status chips, and a grid of held and worn items, held ones first, with
 icons. The examine verb buttons sit in the card's footer. Nothing goes to chat, and the health and ID verbs need no
 click: wounds show on the card as an icon strip per body part (sentence on hover), DETAILS opens the full wound rows
 in a panel beside the card (and stays open for later examines), and any leftover text is printed as remarks. The

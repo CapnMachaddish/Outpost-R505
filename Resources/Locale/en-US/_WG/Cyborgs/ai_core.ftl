@@ -16,3 +16,6 @@ wg-ai-core-open-verb = Open Core to Ghosts
 wg-ai-core-open-verb-message = A ghost can take this core and join the ship as its AI.
 wg-ai-core-closed = The core is closed to ghosts.
 wg-ai-core-opened = The core is open to ghosts.
+
+wg-ai-shell-died = Your cyborg died. You are back in your core.
+wg-ai-shell-dead = That cyborg is dead. It has to be repaired before you can control it.

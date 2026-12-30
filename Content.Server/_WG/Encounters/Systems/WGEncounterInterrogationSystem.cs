@@ -62,6 +62,18 @@ public sealed partial class WGEncounterInterrogationSystem : EntitySystem
 
         /// <summary>When the channel is closed, once the answer is in.</summary>
         public TimeSpan? CloseAt;
+
+        /// <summary>The registered scan rule whose result is waiting to be sent.</summary>
+        public string? ScanRule;
+
+        /// <summary>The localized result line waiting to be sent.</summary>
+        public string? ScanResultLine;
+
+        /// <summary>When the scan result is ready.</summary>
+        public TimeSpan? ScanResultAt;
+
+        /// <summary>How long the target is left before the ADS engages it.</summary>
+        public TimeSpan ThreatGrace;
     }
 
     public override void Initialize()
@@ -115,7 +127,7 @@ public sealed partial class WGEncounterInterrogationSystem : EntitySystem
         var best = float.MaxValue;
         foreach (var stranger in ship.Strangers)
         {
-            if (TerminatingOrDeleted(stranger) || ship.Declared.Contains(stranger) || _zones.IsThreat(ship, stranger)
+            if (TerminatingOrDeleted(stranger) || ship.Declared.Contains(stranger) || _zones.IsThreat(uid, encounter, ship, stranger)
                 || encounter.Interrogated.ContainsKey(stranger)
                 || _calls.Values.Any(call => call.Encounter == uid && call.Target == stranger))
                 continue;
@@ -157,6 +169,30 @@ public sealed partial class WGEncounterInterrogationSystem : EntitySystem
             {
                 _done.Add(console);
                 continue;
+            }
+
+            if (call.ScanResultAt is { } scanAt && now >= scanAt)
+            {
+                call.ScanResultAt = null;
+                if (call.ScanResultLine is { } resultLine)
+                {
+                    _hailing.Say(console, call.Operator, Loc.GetString(resultLine));
+                    foreach (var ship in encounter.Ships.Values)
+                    {
+                        ship.Declared.Add(call.Target);
+                        ship.DeclaredGraceUntil[call.Target] = now + call.ThreatGrace;
+                    }
+
+                    encounter.Interrogated.Remove(call.Target);
+                    Log.Info($"ADS response '{call.ScanRule}' declared {ToPrettyString(call.Target)} a threat aboard.");
+                    call.ScanRule = null;
+                    call.ScanResultLine = null;
+                    call.CloseAt = now + CloseDelay;
+                }
+                else
+                {
+                    AskQuestion(console, call, now);
+                }
             }
 
             if (call.CloseAt is { } close)
@@ -202,21 +238,29 @@ public sealed partial class WGEncounterInterrogationSystem : EntitySystem
         }
     }
 
-    /// <summary>The hail was answered: the question is put and YES and NO offered.</summary>
+    /// <summary>The hail was answered: ADS scans first, while other encounters put the question and offer YES and NO.</summary>
     private void OnAnswered(ref HailAnsweredEvent args)
     {
-        if (!_calls.TryGetValue(args.Console, out var call) || call.Asked != null)
+        if (!_calls.TryGetValue(args.Console, out var call) || call.Asked != null || call.ScanResultAt != null)
             return;
 
+        if (OnAdsAnswered(call, args.Console))
+            return;
+
+        AskQuestion(args.Console, call, _timing.CurTime);
+    }
+
+    private void AskQuestion(EntityUid console, Call call, TimeSpan now)
+    {
         var lines = call.Ship.ZoneLines;
-        call.Asked = _timing.CurTime;
-        _hailing.Say(args.Console, call.Operator, Loc.GetString($"{lines}-hail-question"));
-        if (!_hailing.Offer(args.Console, call.Operator, new List<HailOption>
+        call.Asked = now;
+        _hailing.Say(console, call.Operator, Loc.GetString($"{lines}-hail-question"));
+        if (!_hailing.Offer(console, call.Operator, new List<HailOption>
             {
                 new(Yes, Loc.GetString($"{lines}-hail-yes")),
                 new(No, Loc.GetString($"{lines}-hail-no")),
             }))
-            Log.Warning($"Interrogating console {ToPrettyString(args.Console)} could not offer its answers.");
+            Log.Warning($"Interrogating console {ToPrettyString(console)} could not offer its answers.");
 
         Log.Info($"{ToPrettyString(call.Target)} answered the hail of encounter ship {ToPrettyString(call.Ship.Grid)}.");
     }

@@ -146,6 +146,9 @@ public sealed partial class WGAutoDockSystem : EntitySystem
     /// </summary>
     public bool TryStart(Entity<ShuttleConsoleComponent> console, EntityUid grid, EntityUid? dock, EntityUid? pilot)
     {
+        if (RefusesPilot(console, pilot))
+            return false;
+
         if (!TryGetShip(console, grid, out var ship))
         {
             Tell(console, pilot, "wg-radar-menu-dock-out-of-reach");
@@ -470,6 +473,16 @@ public sealed partial class WGAutoDockSystem : EntitySystem
             return false;
 
         ship = own;
+        return true;
+    }
+
+    /// <summary>Whether the helm's ship is one nobody may pilot, such as the bus; the pilot is told.</summary>
+    private bool RefusesPilot(EntityUid console, EntityUid? pilot)
+    {
+        if (!HasComp<PreventPilotComponent>(Transform(console).GridUid))
+            return false;
+
+        Tell(console, pilot, "shuttle-console-prevent");
         return true;
     }
 

@@ -1171,6 +1171,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("voice_color");
 
+                    b.Property<string>("WalkingSound")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("walking_sound");
+
                     b.Property<float>("Width")
                         .HasColumnType("real")
                         .HasColumnName("width");

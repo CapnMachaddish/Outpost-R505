@@ -110,8 +110,10 @@ public sealed partial class WGContractSystem
         if (premium <= 0)
             return;
 
-        Pay(holder, premium, Loc.GetString(by.Name));
-        Tell(holder, Loc.GetString("wg-contract-buy-back", ("contractor", Loc.GetString(by.Name)), ("pay", premium), ("percent", Percent(share))));
+        // Apart from the console's cash, so the message says where it went.
+        var paid = Pay(holder, premium, Loc.GetString(by.Name));
+        Tell(holder, Loc.GetString(paid ? "wg-contract-buy-back" : "wg-contract-buy-back-owed",
+            ("contractor", Loc.GetString(by.Name)), ("pay", premium), ("percent", Percent(share))));
     }
 
     /// <summary>Makes a contractor the one short of hands this round, for admins and tests as well, and says so.</summary>

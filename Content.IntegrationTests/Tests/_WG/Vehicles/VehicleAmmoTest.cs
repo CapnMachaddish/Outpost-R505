@@ -387,6 +387,20 @@ public sealed class VehicleAmmoTest : InteractionTest
 
     private BulletBoxComponent BoxOf(EntityUid box) => SEntMan.GetComponent<BulletBoxComponent>(box);
 
+    /// <summary>The rounds in each box of the gun's type that exists.</summary>
+    private List<int> TestBoxRounds()
+    {
+        var rounds = new List<int>();
+        var query = SEntMan.EntityQueryEnumerator<BulletBoxComponent, MetaDataComponent>();
+        while (query.MoveNext(out var box, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == Box)
+                rounds.Add(box.Amount);
+        }
+
+        return rounds;
+    }
+
     private VehicleHardpointAmmoComponent AmmoOf(Rig rig) => SEntMan.GetComponent<VehicleHardpointAmmoComponent>(rig.Gun);
 
     private int ReadyRounds(Rig rig) => SEntMan.GetComponent<BallisticAmmoProviderComponent>(rig.Gun).Count;
@@ -470,7 +484,7 @@ public sealed class VehicleAmmoTest : InteractionTest
     }
 
     /// <summary>
-    /// A box held to the loader fills the gun's reserve slot by slot through the window, an emptied box is dropped, and
+    /// A box held to the loader fills the gun's reserve slot by slot through the window, an emptied box is used up, and
     /// the same window takes the rounds back out, even the gun's ready magazine, into new boxes in the user's hands.
     /// </summary>
     [Test]
@@ -525,13 +539,9 @@ public sealed class VehicleAmmoTest : InteractionTest
             {
                 Assert.That(ammo.StoredRoundSlots, Is.EqualTo(new[] { 5, 5 }));
                 Assert.That(ammo.StoredRounds, Is.EqualTo(10));
-                Assert.That(BoxOf(box).Amount, Is.EqualTo(0), "The box should be empty.");
-                Assert.That(SEntMan.System<SharedHandsSystem>().IsHolding(SPlayer, box), Is.False, "An emptied box stays in the hand.");
-
-                var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-                Assert.That(Transform.GetParentUid(box), Is.EqualTo(grid), "The emptied box was not dropped inside the vehicle.");
-                Assert.That(Vector2.Distance(Transform.GetWorldPosition(box), Transform.GetWorldPosition(loader)), Is.LessThan(0.1f),
-                    "The emptied box was not dropped at the loader.");
+                Assert.That(SEntMan.Deleted(box), Is.True, "The emptied box should be used up.");
+                Assert.That(SEntMan.System<SharedHandsSystem>().EnumerateHeld(SPlayer), Is.Empty, "The user's hand should be free again.");
+                Assert.That(SEntMan.GetComponent<VehicleAmmoLoaderComponent>(loader).Ui.AmmoMax, Is.EqualTo(0), "The window still shows the used up box.");
             }
         });
 
@@ -579,6 +589,42 @@ public sealed class VehicleAmmoTest : InteractionTest
                 Assert.That(ReadyRounds(rig), Is.EqualTo(5), "Only the reserve should have been emptied.");
             }
         });
+    }
+
+    /// <summary>Taking a magazine out and putting it back leaves no extra box behind, however often it is done.</summary>
+    [Test]
+    public async Task UnloadingAndReloadingLeavesNoExtraBox()
+    {
+        var rig = await BuildRig();
+        await Enter(rig, SPlayer, 0);
+        var loader = await SpawnInside(rig, Loader, new Vector2(1.5f, 2.5f));
+        var box = await BoxInHands(SPlayer, Box, MagazineSize);
+        await OpenLoader(SPlayer, loader, box);
+
+        await SendSelect(loader, 1, VehicleAmmoLoaderSlotAction.Load);
+        for (var trip = 1; trip <= 3; trip++)
+        {
+            var round = trip;
+            await SendSelect(loader, 1, VehicleAmmoLoaderSlotAction.Unload);
+            await Server.WaitAssertion(() =>
+            {
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(AmmoOf(rig).StoredRounds, Is.EqualTo(0), $"Unload {round} left rounds in the reserve.");
+                    Assert.That(TestBoxRounds(), Is.EqualTo(new[] { MagazineSize }), $"Unload {round} should leave one box with the rounds in it.");
+                }
+            });
+
+            await SendSelect(loader, 1, VehicleAmmoLoaderSlotAction.Load);
+            await Server.WaitAssertion(() =>
+            {
+                using (Assert.EnterMultipleScope())
+                {
+                    Assert.That(AmmoOf(rig).StoredRounds, Is.EqualTo(MagazineSize), $"Load {round} did not reach the reserve.");
+                    Assert.That(TestBoxRounds(), Is.Empty, $"Load {round} left an empty box behind.");
+                }
+            });
+        }
     }
 
     /// <summary>A box of another type is not offered a slot and is refused if sent anyway; a full slot is refused too.</summary>

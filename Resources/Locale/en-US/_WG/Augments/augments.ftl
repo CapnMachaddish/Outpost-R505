@@ -134,7 +134,7 @@ wg-reflex-booster-dodge = { CAPITALIZE(THE($target)) } twists out of the way!
 wg-augment-head-shell = robotic head shell
 wg-augment-head-shell-desc = A robotic casing over your head, in a style of your choice. Only your looks change: your brain, eyes and implants stay as they are.
 wg-augment-cyber-chest = PD-VI KS-2 "Kiras" chest chassis
-wg-augment-cyber-chest-desc = Your chest rebuilt around a Vanguard combat frame, in a style of your choice. Room for three implants instead of two, but implants that need living tissue won't fit.
+wg-augment-cyber-chest-desc = Your chest rebuilt around a Vanguard combat frame, in a style of your choice. Room for three implants instead of two, but implants that need living tissue won't fit. Patches up with a welder and some cable. Doesn't like EMPs.
 
 wg-augment-holo-projector = MMC KG-7 "Kagemusha" holo projector
 wg-augment-holo-projector-desc = Mieyo executive protection. Emitters under the skin cast two copies of you around the room, and you swap places with one of them. The copies wander for twenty seconds, give off no heat and vanish when hit. Won't cast in a doorway or a tight spot, and never past a wall or door. Recharges in ninety seconds.

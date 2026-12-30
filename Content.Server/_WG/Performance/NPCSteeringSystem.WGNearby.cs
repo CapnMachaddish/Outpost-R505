@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.NPC.Components;
+using Content.Shared.Movement.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -28,6 +29,9 @@ public sealed partial class NPCSteeringSystem
     private const float WgLookupSlack = 0.5f;
 
     private readonly List<EntityUid> _wgNearby = new();
+
+    /// <summary>The NPCs steering this tick.</summary>
+    private readonly List<(EntityUid Uid, NPCSteeringComponent Steering, InputMoverComponent Mover, TransformComponent Xform)> _wgSteering = new();
     private int _wgLookupTicks;
 
     private void WgInitializeNearby()

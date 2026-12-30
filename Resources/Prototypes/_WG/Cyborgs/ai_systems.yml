@@ -23,6 +23,6 @@
     checkConsciousness: false
     priority: -4
     itemIconStyle: BigAction
-    icon: _WG/FontAwesome/Solid/magnifying-glass.svg.192dpi.png
+    icon: _WG/FontAwesome/Solid/triangle-exclamation.svg.192dpi.png
     iconColor: "#3f9c98" # a white glyph hides the hotkey label
     event: !type:WGAiViewAlarmActionEvent

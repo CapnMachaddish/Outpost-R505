@@ -111,6 +111,9 @@ public sealed partial class ProjectileSystem
         SweepProjectiles(frameTime);
     }
 
+    /// <summary>How many rounds the last sweep looked at, for tests. With none, no ship's shield is measured.</summary>
+    public int WgLastSwept { get; private set; }
+
     /// <summary>Sweeps every round in flight over one tick of travel.</summary>
     public void SweepProjectiles(float frameTime)
     {
@@ -119,8 +122,14 @@ public sealed partial class ProjectileSystem
         var query = EntityQueryEnumerator<ProjectileComponent, PhysicsComponent>();
         while (query.MoveNext(out var uid, out var projectile, out var body))
         {
+            // An arrow or a plunger lying about is a projectile too, and there are always some. One with a hold on it still goes in, to be let go.
+            if (projectile is { Weapon: null, OnlyCollideWhenShot: true, RaycastResetVelocity: null })
+                continue;
+
             _wgRounds.Add((uid, projectile, body));
         }
+
+        WgLastSwept = _wgRounds.Count;
 
         if (_wgRounds.Count > 0)
         {

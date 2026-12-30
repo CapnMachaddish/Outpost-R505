@@ -145,6 +145,12 @@ public sealed partial class WGClientMentorObserveSystem : EntitySystem
         RaiseNetworkEvent(new WGMentorVisitEndEvent { TakeOutOnly = takeOutOnly });
     }
 
+    /// <summary>As the mentor: opens a health scan of the player being visited, who is told.</summary>
+    public void Scan()
+    {
+        RaiseNetworkEvent(new WGMentorVisitScanEvent());
+    }
+
     /// <summary>As the mentor: go back to the body, or stop following.</summary>
     public void Return()
     {

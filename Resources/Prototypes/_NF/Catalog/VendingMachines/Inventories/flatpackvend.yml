@@ -38,6 +38,7 @@
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
     SpaceHeaterFlatpack: 4294967295 # WOLFGATE(Feedback): heating for ships with cold-blooded crew
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    WGFlatpackShieldUnarmed: 4294967295 # WOLFGATE(ShipShields): the Rampart, a shield for ships without guns
     # WOLFGATE(DockingTube) START: the docking umbilicals are off-the-shelf fittings
     WGFlatpackDockingTube: 4294967295
     WGFlatpackDockingTubeLong: 4294967295

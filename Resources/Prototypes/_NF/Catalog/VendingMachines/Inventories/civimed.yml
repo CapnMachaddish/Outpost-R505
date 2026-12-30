@@ -30,6 +30,7 @@
     WGWolfmedVentilatorFlatpack: 4294967295 # WOLFGATE(Wolfmed): Infinite, the ventilator.
     WGMedkitSyntheticFilled: 4294967295 # WOLFGATE(Wolfmed): ITEMS: Infinite, a first aid kit for synthetic crew.
     PillCanisterTricordrazine: 4294967295 # Infinite - Mono
+    PillCanisterDylovene: 4294967295 # WOLFGATE(Wolfmed): Infinite, the antitoxin the downed screen asks for.
     HypoMini: 4294967295 # Infinite - Mono
     HypoMiniLimitedEdition: 10 # Limited because its a direct upgrade, and can be found on expeds 
     Hypospray: 1 # only one in stock. its supposed to be really rare to use these, but still findable. - Mono end

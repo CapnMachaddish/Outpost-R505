@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Systems;
@@ -26,15 +25,17 @@ public sealed class WGChunkLoadSpreadTest
 ";
 
     [Test]
-    public async Task NewChunksLoadNearestFirst()
+    public async Task NewChunksLoadNearestFirst([Values] bool emptyAsData)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.EntMan;
+        var world = server.System<WorldControllerSystem>();
 
         EntityUid map = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGEmptyChunkCVars.EmptyChunksAsData, emptyAsData);
             map = server.System<SharedMapSystem>().CreateMap(out var mapId);
             entMan.EnsureComponent<WorldControllerComponent>(map);
             entMan.Spawn("WGTestFarWorldLoader", new MapCoordinates(new Vector2(64f, 64f), mapId));
@@ -60,8 +61,7 @@ public sealed class WGChunkLoadSpreadTest
 
             await server.WaitAssertion(() =>
             {
-                var chunks = entMan.GetComponent<WorldControllerComponent>(map).Chunks;
-                Assert.That(chunks.TryGetValue(Vector2i.Zero, out var own) && entMan.HasComponent<LoadedChunkComponent>(own),
+                Assert.That(world.WGTryGetLoaders(map, Vector2i.Zero, entMan.GetComponent<WorldControllerComponent>(map), out _),
                     "The loader's own chunk was not among the first.");
                 Assert.That(Loaded(), Is.LessThan(wanted / 4), "The chunks all loaded on one tick.");
             });
@@ -79,8 +79,8 @@ public sealed class WGChunkLoadSpreadTest
 
         int Loaded()
         {
-            var chunks = entMan.GetComponent<WorldControllerComponent>(map).Chunks;
-            return chunks.Values.Count(uid => entMan.HasComponent<LoadedChunkComponent>(uid));
+            var (entities, data) = world.WGCountLoaded(map);
+            return entities + data;
         }
     }
 }

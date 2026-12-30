@@ -59,8 +59,10 @@ public sealed partial class WGShipBodySystem
     /// <summary>What each person who touched something did last.</summary>
     private readonly Dictionary<EntityUid, Hand> _hands = new();
 
-    /// <summary>Who keeps a hand on which ship, where, and the gesture that answers it.</summary>
-    private readonly Dictionary<EntityUid, (EntityUid Ship, Vector2 Place, int? Answer)> _holds = new();
+    /// <summary>Who keeps a hand on which ship, where, the gesture that answers it and the number the ship knows the hand by.</summary>
+    private readonly Dictionary<EntityUid, (EntityUid Ship, Vector2 Place, int? Answer, int Id)> _holds = new();
+    private readonly List<EntityUid> _lettingGo = new();
+    private int _holdId;
 
     private sealed class Hand
     {
@@ -149,7 +151,7 @@ public sealed partial class WGShipBodySystem
         if (mind?.Being == null)
             mind = null;
 
-        var place = Transform(target).LocalPosition;
+        var place = PlaceOf(ship, target);
         if (touch == WGShipTouch.Knock)
         {
             var first = now > hand.LastKnock + RhythmGap;
@@ -213,8 +215,8 @@ public sealed partial class WGShipBodySystem
     /// </summary>
     private void KnockBothSides(Entity<MapGridComponent> ship, EntityUid user, EntityUid target, bool first)
     {
-        var tile = Tile(ship, Transform(target).LocalPosition);
-        var from = Vector2.Transform(_transform.GetWorldPosition(user), _transform.GetInvWorldMatrix(ship.Owner));
+        var tile = TileOf(ship, target);
+        var from = PlaceOf(ship, user);
         var way = _map.GridTileToLocal(ship, ship.Comp, tile).Position - from;
         var step = MathF.Abs(way.X) >= MathF.Abs(way.Y) ? new Vector2i(way.X < 0f ? -1 : 1, 0) : new Vector2i(0, way.Y < 0f ? -1 : 1);
 
@@ -291,25 +293,48 @@ public sealed partial class WGShipBodySystem
         if (_holds.ContainsKey(user) || !_doAfter.TryStartDoAfter(args))
             return false;
 
-        _holds[user] = (ship.Owner, place, mind.Linked ? null : Reflex(ship, LeanIn, place));
-        Feel(ship, mind, user, touch, place, (float) HoldTime.TotalSeconds);
+        var id = ++_holdId;
+        _holds[user] = (ship.Owner, place, mind.Linked ? null : Reflex(ship, LeanIn, place), id);
+        Feel(ship, mind, user, touch, place, (float) HoldTime.TotalSeconds, id);
         return true;
     }
 
-    private void OnLetGo(Entity<HandsComponent> ent, ref WGShipHoldDoAfterEvent args)
+    private void OnLetGo(Entity<HandsComponent> ent, ref WGShipHoldDoAfterEvent args) => LetGo(ent);
+
+    /// <summary>Lets go for everybody who was deleted or lost their hands, as nothing tells of a hold that ends like that.</summary>
+    private void ReleaseGone()
     {
-        if (!_holds.Remove(ent, out var hold) || !TryComp<MapGridComponent>(hold.Ship, out var grid))
+        if (_holds.Count == 0)
+            return;
+
+        _lettingGo.Clear();
+        foreach (var user in _holds.Keys)
+        {
+            if (TerminatingOrDeleted(user) || !HasComp<HandsComponent>(user))
+                _lettingGo.Add(user);
+        }
+
+        foreach (var user in _lettingGo)
+        {
+            LetGo(user);
+        }
+    }
+
+    /// <summary>Ends a hold and what answered it. The one who held may no longer exist.</summary>
+    private void LetGo(EntityUid user)
+    {
+        if (!_holds.Remove(user, out var hold) || !TryComp<MapGridComponent>(hold.Ship, out var grid))
             return;
 
         if (hold.Answer is { } answer)
             RaiseNetworkEvent(new WGShipGestureStopEvent { Id = answer }, _audience.Aboard(hold.Ship));
 
         if (TryComp<WGShipMindComponent>(hold.Ship, out var mind) && mind.Being != null)
-            Feel((hold.Ship, grid), mind, ent, WGShipTouch.LetGo, hold.Place, 0f);
+            Feel((hold.Ship, grid), mind, null, WGShipTouch.LetGo, hold.Place, 0f, hold.Id);
     }
 
     /// <summary>Tells a ship's mind of a hand on it: where, and whether it is small or large, cold or hot. Never whose.</summary>
-    private void Feel(Entity<MapGridComponent> ship, WGShipMindComponent mind, EntityUid user, WGShipTouch touch, Vector2 place, float length)
+    private void Feel(Entity<MapGridComponent> ship, WGShipMindComponent mind, EntityUid? user, WGShipTouch touch, Vector2 place, float length, int hold = 0)
     {
         // An AI out in a cyborg has no feeling in its hull.
         if (!TryComp<ActorComponent>(mind.Being, out var actor))
@@ -321,7 +346,8 @@ public sealed partial class WGShipBodySystem
             Ship = GetNetEntity(ship),
             Place = place,
             Length = length,
-            Words = DescribeHand(user),
+            Hold = hold,
+            Words = user is { } hand ? DescribeHand(hand) : string.Empty,
         }, actor.PlayerSession);
     }
 
@@ -338,7 +364,7 @@ public sealed partial class WGShipBodySystem
     /// <summary>The tile whose room somebody aboard shushes: the one they stand on.</summary>
     private Vector2i ShushTile(Entity<MapGridComponent> ship, EntityUid user)
     {
-        return Tile(ship, Vector2.Transform(_transform.GetWorldPosition(user), _transform.GetInvWorldMatrix(ship.Owner)));
+        return TileOf(ship, user);
     }
 
     /// <summary>Keeps a room quiet for some minutes, or the whole ship when asked at a helm. Warnings still play.</summary>
@@ -355,12 +381,12 @@ public sealed partial class WGShipBodySystem
         {
             var tile = ShushTile(ship, user);
             var room = Read(ship, tile, 0, RoomTiles);
-            var place = Transform(target).LocalPosition;
+            var place = PlaceOf(ship, target);
             var parts = room.Lamps.Concat(room.DarkLamps).Concat(room.Doors).ToList();
 
             // Asked again, the room stays quiet for longer.
             mind.Shushed.RemoveAll(before => before.Tiles.Contains(tile));
-            mind.Shushed.Add(new WGShushedRoom(room.Reached.Keys.ToHashSet(), Nearest(parts, place, MostQuiet), until));
+            mind.Shushed.Add(new WGShushedRoom(room.Reached.Keys.ToHashSet(), Nearest(ship, parts, place, MostQuiet), until));
         }
 
         if (TryComp<WGShipBodyComponent>(ship, out var body))

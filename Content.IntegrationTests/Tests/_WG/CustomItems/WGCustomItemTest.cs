@@ -14,6 +14,7 @@ using Content.Shared.Roles;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
@@ -68,6 +69,34 @@ public sealed class WGCustomItemTest
     back:
     - SheetSteel1
 
+- type: entity
+  id: WGCustomItemTestCaseEntity
+  parent: BriefcaseBrown
+  components:
+  - type: StorageFill
+    contents:
+    - id: Pen
+      amount: 2
+    - id: WGCustomItemTestBoxEntity
+    - id: SheetSteel1
+
+- type: entity
+  id: WGCustomItemTestBoxEntity
+  parent: BoxCardboard
+  components:
+  - type: Item
+    size: Tiny
+  - type: Storage
+    maxItemSize: Tiny # nothing holds more than its own size
+  - type: StorageFill
+    contents:
+    - id: CheapLighter
+
+- type: loadout
+  id: WGCustomItemTestCase
+  inhand:
+  - WGCustomItemTestCaseEntity
+
 - type: loadoutGroup
   id: WGCustomItemTestSuits
   name: generic-unknown
@@ -85,6 +114,7 @@ public sealed class WGCustomItemTest
   - WGCustomItemTestPen
   - WGCustomItemTestPda
   - WGCustomItemTestStack
+  - WGCustomItemTestCase
 
 - type: roleLoadout
   id: JobWGCustomItemTester
@@ -159,6 +189,80 @@ public sealed class WGCustomItemTest
             "a row without text loads without any");
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A case and what is inside it are named separately: only items that come in it take text, the text survives the
+    /// database, and it lands on every copy of the item it was written for.
+    /// </summary>
+    [Test]
+    public async Task NestedItemsTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var db = GetDb(server);
+        var user = new NetUserId(Guid.NewGuid());
+
+        HumanoidCharacterProfile valid = default!;
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(
+                WGCustomItemRules.NestedOf(server.ProtoMan.Index<LoadoutPrototype>("WGCustomItemTestCase"), server.ProtoMan, entMan.ComponentFactory)
+                    .Select(i => i.Id),
+                Is.EqualTo(new[] { "Pen", "WGCustomItemTestBoxEntity", "CheapLighter" }),
+                "the steel is a stack, the lighter lies one box deeper");
+
+            var pick = Pick("WGCustomItemTestCase", "The case");
+            pick.WGNestedText = new List<WGNestedItemText>
+            {
+                new() { Item = "Pen", Name = new string('a', 5000) },
+                new() { Item = "Crowbar", Name = "Not in there" },
+                new() { Item = "SheetSteel1", Name = "Gold" },
+                new() { Item = "CheapLighter", Name = "Sparky", Description = "Never lit, twice." },
+            };
+            valid = (HumanoidCharacterProfile) Character(pick).Validated(pair.Player!, IoCManager.Instance!);
+        });
+
+        await db.InitPrefsAsync(user, valid);
+        var loaded = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(user))!.Characters.Single().Value;
+        var penName = new string('a', WGCustomItemRules.MaxNameLength);
+        foreach (var profile in new[] { valid, loaded })
+        {
+            var pick = profile.Loadouts[Role].SelectedLoadouts["WGCustomItemTestThings"].Single();
+            Assert.That(pick.WGCustomName, Is.EqualTo("The case"));
+            Assert.That(pick.WGNestedText?.Select(t => (t.Item.Id, t.Name, t.Description)), Is.EqualTo(new[]
+            {
+                ("Pen", (string?) penName, (string?) null),
+                ("CheapLighter", "Sparky", "Never lit, twice."),
+            }));
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var mob = entMan.System<StationSpawningSystem>()
+                .SpawnPlayerMob(map.GridCoords, new ProtoId<JobPrototype>(Job), loaded, station: null);
+            var briefcase = entMan.System<SharedHandsSystem>().EnumerateHeld(mob).Single();
+            Assert.That(NameOf(briefcase), Is.EqualTo("The case"));
+
+            var inside = Inside(briefcase).ToLookup(i => entMan.GetComponent<MetaDataComponent>(i).EntityPrototype!.ID);
+            Assert.Multiple(() =>
+            {
+                Assert.That(inside["Pen"].Select(NameOf), Is.EqualTo(new[] { penName, penName }), "both pens carry the pen's name");
+                Assert.That(inside["SheetSteel1"].Select(NameOf), Is.EqualTo(new string?[] { null }));
+                Assert.That(inside["WGCustomItemTestBoxEntity"].Select(NameOf), Is.EqualTo(new string?[] { null }), "the box was given no name");
+                Assert.That(inside["WGCustomItemTestBoxEntity"].SelectMany(Inside).Select(NameOf), Is.EqualTo(new[] { "Sparky" }));
+            });
+            entMan.DeleteEntity(mob);
+        });
+
+        await pair.CleanReturnAsync();
+
+        string? NameOf(EntityUid item) => entMan.TryGetComponent(item, out WGCustomItemComponent? custom) ? custom.CustomName : null;
+
+        List<EntityUid> Inside(EntityUid item) =>
+            entMan.System<SharedContainerSystem>().GetAllContainers(item).SelectMany(c => c.ContainedEntities).ToList();
     }
 
     /// <summary>The text shows on the wearer with nothing over the item and their face showing, and never replaces the real name.</summary>
@@ -299,6 +403,13 @@ public sealed class WGCustomItemTest
                 custom.Apply(mob, pen, name, null);
                 Assert.That(entMan.HasComponent<WGCustomItemComponent>(pen), Is.EqualTo(kept), name);
             }
+
+            var owner = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var briefcase = entMan.SpawnAttachedTo("WGCustomItemTestCaseEntity", map.GridCoords);
+            custom.ApplyNested(owner, new[] { briefcase }, new[] { new WGNestedItemText { Item = "Pen", Name = "scoundrel" } });
+            Assert.That(entMan.GetComponent<WGCustomItemOwnerComponent>(owner).Pending, Has.Count.EqualTo(1),
+                "a word refused on two pens of a kind is told once");
+            Assert.That(entMan.GetComponent<WGCustomItemOwnerComponent>(owner).Pending[0].Refused);
 
             cfg.SetCVar(WGCustomItemCVars.BlockedWords, WGCustomItemCVars.BlockedWords.DefaultValue);
         });

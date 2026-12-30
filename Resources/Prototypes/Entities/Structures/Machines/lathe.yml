@@ -251,6 +251,7 @@
     - ChemistryStatic
     - SurgeryStatic
     - PartsStatic
+    - WGResearchDisksStatic # WOLFGATE(ResearchDisks): the research disk case
     dynamicPacks:
     - AdvancedTools
     - ScienceEquipment

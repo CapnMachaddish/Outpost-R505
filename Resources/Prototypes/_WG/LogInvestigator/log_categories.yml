@@ -176,6 +176,7 @@
   - AdminMessage
   - WGPlayerPanel
   - WGGhostHide
+  - WGShipAi
   - AdminCommands
   - WGFactionLock
   - WGMentor

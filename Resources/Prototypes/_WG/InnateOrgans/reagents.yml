@@ -59,7 +59,8 @@
       - !type:TakeStaminaDamage
         amount: 1.5
 
-# 50 seconds for each strike.
+# 100 seconds for each strike, 50 of them in the blood. The screen effect only shows while the status spans more than 10
+# seconds and grows with it, so the time is held at 20 seconds for each unit left.
 - type: reagent
   id: WGVenomDream
   name: wg-reagent-venom-dream
@@ -76,8 +77,9 @@
         key: SeeingRainbows
         component: SeeingRainbows
         type: Add
-        time: 6
+        time: 20
         refresh: true
+        perUnitInBlood: 1
 
 # 15 seconds for each strike.
 - type: reagent

@@ -2,6 +2,7 @@ using Content.Client.Audio;
 using Content.Client.Options.UI;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.NanoChat;
 using Content.Shared._WG.ShipBody;
 using Content.Shared._WG.ShipPa;
 using Content.Shared._WG.Voice;
@@ -24,6 +25,8 @@ public sealed partial class WGAudioTab : Control
         Control.AddOptionPercentSlider(WGShipBodyCVars.Volume, SliderVolumeShipBody);
         Control.AddOptionPercentSlider(InternetSoundCVars.Volume, InternetSoundVolumeSlider);
         Control.AddOptionPercentSlider(JukeboxVolumeCVars.Volume, JukeboxVolumeSlider);
+        Control.AddOptionPercentSlider(GeigerCVars.Volume, GeigerVolumeSlider);
+        Control.AddOptionPercentSlider(NanoChatCVars.AlertVolume, ColoTalkAlertVolumeSlider);
         Control.AddOptionCheckBox(SpeechVoiceCVars.Enabled, SpeechVoicesCheckBox);
         Control.AddOptionCheckBox(SpeechVoiceCVars.Radio, RadioVoicesCheckBox);
         Control.AddOptionDropDown(GaspCVars.Sound, DropDownGasps, new OptionDropDownCVar<int>.ValueOption[]

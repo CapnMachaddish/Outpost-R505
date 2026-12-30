@@ -99,6 +99,7 @@ when a filter first reveals it.
 
 ## Non-modular edits
 
+- [`Content.Client/_Mono/Radio/ClientRadioNoiseSystem.cs`](../../../Content.Client/_Mono/Radio/ClientRadioNoiseSystem.cs): a speaker the player muted makes no noise
 - [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): collapses the chat window, unbound
 - [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): collapses the chat window
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): a mute button after an automated speaker's line
@@ -110,10 +111,14 @@ when a filter first reveals it.
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs)
   - a collapsed box can't be resized either
   - the input line left behind by a popped-out or collapsed log can't be resized
+- [`Content.Server/_Mono/CorticalBorer/CorticalBorerInfestedSystem.cs`](../../../Content.Server/_Mono/CorticalBorer/CorticalBorerInfestedSystem.cs): names an automated speaker, for muting
 - [`Content.Server/Chat/Managers/ChatManager.cs`](../../../Content.Server/Chat/Managers/ChatManager.cs): a channel of its own, so players can hide it
+- [`Content.Server/Radio/EntitySystems/HeadsetSystem.cs`](../../../Content.Server/Radio/EntitySystems/HeadsetSystem.cs): names an automated speaker, for muting
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../../Content.Server/Radio/EntitySystems/RadioSystem.cs)
+  - names an automated speaker, for muting
   - the channel, for tabs that show only some, and automated speakers, for muting
   - as above
+- [`Content.Shared/_Mono/Radio/RadioNoiseEvent.cs`](../../_Mono/Radio/RadioNoiseEvent.cs): a speaker the player muted makes no noise
 - [`Content.Shared/Chat/ChatChannel.cs`](../../Chat/ChatChannel.cs): OOC relayed from Discord, filtered apart from the server's own
 - [`Content.Shared/Chat/ChatChannelExtensions.cs`](../../Chat/ChatChannelExtensions.cs)
 - [`Content.Shared/Chat/MsgChatMessage.cs`](../../Chat/MsgChatMessage.cs): what the chat tabs and the muted speakers go by

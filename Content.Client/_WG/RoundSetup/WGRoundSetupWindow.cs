@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared.Roles;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
@@ -203,6 +204,12 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
             (lobby.Access != WGLobbyAccess.CompanyOnly || companyMember))
         {
             var asRank = new Button { Text = Text("join-as-rank", ("rank", state.CompanyRank)), MinHeight = 40, HorizontalExpand = true, StyleClasses = { "ButtonAccept" } };
+            // A full crew or a closed late join refuses a rank as it does anyone else.
+            if (lobby.MemberCount >= WGRoundSetupPolicy.MaximumMembers || lobby.Started && !lobby.AllowLateJoin)
+            {
+                asRank.Disabled = true;
+                asRank.ToolTip = Text(disabledReason);
+            }
             asRank.OnPressed += _ => SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.Join)
                 { LobbyId = lobby.Id, AsRank = true, Code = _enteredCodes.GetValueOrDefault(lobby.Id) });
             content.AddChild(asRank);
@@ -372,11 +379,13 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
 
         if (member.RankLocked)
         {
-            // Their job is their company rank; a half-typed personal title no longer applies.
-            _personalTitleDirty = false;
-            _body.AddChild(Heading("personal-job"));
-            _body.AddChild(Row(WGRoundSetupCrewRow.JobIcon(member.Job, member.RankId), PlainDescription(Text("company-rank-locked", ("rank", member.Title), ("job", JobName(member.Job))))));
+            BuildRankJob(state, lobby, member);
             BuildJobLoadout(lobby, member);
+            // A rank is its own title, so a half-typed personal one no longer applies.
+            if (lobby.Host == member.UserId && member.Job == WGShipAiRules.Job)
+                BuildPersonalTitle(lobby, member);
+            else
+                _personalTitleDirty = false;
             return;
         }
         if (lobby.Host == member.UserId || member.RoleId == null)
@@ -395,7 +404,7 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
                first.InRound == second.InRound && first.CanJoin == second.CanJoin && first.CanJoinLive == second.CanJoinLive && first.OwnLobby == second.OwnLobby &&
                first.OwnCompany == second.OwnCompany &&
                first.FieldCompanies.SequenceEqual(second.FieldCompanies) && first.CompanyRank == second.CompanyRank &&
-               first.CrashlandedAvailable == second.CrashlandedAvailable && first.DoomedAvailable == second.DoomedAvailable && first.Factions.SequenceEqual(second.Factions) && first.HostBalance == second.HostBalance &&
+               first.CrashlandedAvailable == second.CrashlandedAvailable && first.Factions.SequenceEqual(second.Factions) && first.HostBalance == second.HostBalance &&
                SameSavedSetups(first.SavedSetups, second.SavedSetups) && first.Vessels.SequenceEqual(second.Vessels) &&
                first.Jobs.SequenceEqual(second.Jobs) && first.RoleJobs.SequenceEqual(second.RoleJobs) && first.InviteTargets.SequenceEqual(second.InviteTargets) &&
                first.Lobbies.Length == second.Lobbies.Length && first.Invitations.Length == second.Invitations.Length &&
@@ -450,7 +459,6 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
         WGRoundScenario.Crashlanded => "scenario-crash",
         WGRoundScenario.Ship => "scenario-ship",
         WGRoundScenario.FactionShip => "scenario-faction",
-        WGRoundScenario.Doomed => "scenario-doomed",
         WGRoundScenario.Formed => "scenario-formed",
         _ => "scenario-normal",
     });
@@ -460,7 +468,6 @@ public sealed partial class WGRoundSetupWindow : DefaultWindow
         WGRoundScenario.Crashlanded => "crash-description",
         WGRoundScenario.Ship => "ship-description",
         WGRoundScenario.FactionShip => "faction-description",
-        WGRoundScenario.Doomed => "doomed-description",
         WGRoundScenario.Formed => "formed-description",
         _ => "normal-description",
     };

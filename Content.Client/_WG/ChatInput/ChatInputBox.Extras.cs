@@ -20,6 +20,9 @@ public partial class ChatInputBox
     /// <summary>The room between an icon and the edge of its button, to each side.</summary>
     private const float WgIconMargin = 5;
 
+    /// <summary>A row narrower than this drops the composer and help buttons, so the text keeps some room.</summary>
+    private const float WgNarrowRow = 220;
+
     /// <summary>What the whole row is tinted towards when a message is refused.</summary>
     private static readonly Color WgRefusedTint = Color.FromHex("#ff5a5a");
 
@@ -172,6 +175,12 @@ public partial class ChatInputBox
         var size = base.MeasureOverride(availableSize);
         WgEvenRow();
         return size;
+    }
+
+    protected override void Resized()
+    {
+        base.Resized();
+        WgComposeButton.Visible = WgHelpButton.Visible = Width >= WgNarrowRow;
     }
 
     protected override void StylePropertiesChanged()

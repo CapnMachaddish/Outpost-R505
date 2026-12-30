@@ -14,6 +14,10 @@ Client controls other Wolfgate UI is built from.
   `MinSize`, which is what keeps all of it on the screen.
 - `WolfgateNestedScrollContainer`: a vertical scroll box for use inside a scrolling page. It hands the wheel back to
   the page when it is at its top or bottom, so the page never gets stuck behind it (the marking pickers use it).
+- `WGStableScrollContainer`: a scroll box for long lists, used by the changelog. Use it when a long list in a tab lags.
+  The engine's `ScrollContainer` can get stuck wrapping all of its text again every frame at UI scales such as 90%,
+  because the width it is first offered and the width it ends up with differ by a fraction of a pixel. This one waits
+  for the final width and wraps the text once.
 - Window pop-out: `WindowPopoutUIController` puts a button next to the close button of every in-game window, and
   `WolfgatePopoutButton` moves the window into a `WolfgatePopoutWindow`, its own OS window, so players can put it on
   another monitor. No window has to opt in; `wg.ui_window_popout` switches it off. A window with a title bar of its own can put
@@ -54,6 +58,7 @@ Client controls other Wolfgate UI is built from.
 
 - [`Content.Client/_WG/UserInterface/Alerts/DefaultGameScreen.Alerts.cs`](Alerts/DefaultGameScreen.Alerts.cs)
 - [`Content.Client/_WG/UserInterface/Alerts/WGAlertsWrapUIController.cs`](Alerts/WGAlertsWrapUIController.cs)
+- [`Content.Client/_WG/UserInterface/Controls/WGStableScrollContainer.cs`](Controls/WGStableScrollContainer.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WGWarnButton.cs`](Controls/WGWarnButton.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateColorPicker.cs`](Controls/WolfgateColorPicker.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateColorPopup.cs`](Controls/WolfgateColorPopup.cs)
@@ -72,6 +77,7 @@ Client controls other Wolfgate UI is built from.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/UserInterface/WGStableScrollContainerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGStableScrollContainerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGWheelPlacementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGWheelPlacementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateColorPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateColorPopupTest.cs)
@@ -92,6 +98,7 @@ Client controls other Wolfgate UI is built from.
 
 ## Non-modular edits
 
+- [`Content.Client/Changelog/ChangelogTab.xaml`](../../Changelog/ChangelogTab.xaml): a scroll box that doesn't rewrap the changelog every frame at a fractional UI scale (xmlns:wg above)
 - [`Content.Client/Humanoid/EyeColorPicker.cs`](../../Humanoid/EyeColorPicker.cs): swatches + sliders
 - [`Content.Client/Humanoid/MarkingPicker.xaml.cs`](../../Humanoid/MarkingPicker.xaml.cs): swatches + sliders
 - [`Content.Client/Humanoid/SingleMarkingPicker.xaml.cs`](../../Humanoid/SingleMarkingPicker.xaml.cs): swatches + sliders

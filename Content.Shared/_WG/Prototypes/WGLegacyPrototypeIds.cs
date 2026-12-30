@@ -138,6 +138,12 @@ public static class WGLegacyPrototypeIds
         ["ProtoVulp"] = "Protogen",
     };
 
+    /// <summary>vessel ids stored in company licence rows and saved crew setups.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Vessels = new Dictionary<string, string>
+    {
+        ["WGReach"] = "WGEspial",
+    };
+
     /// <summary>technology ids stored in research servers and their clients on saved grids.</summary>
     public static readonly IReadOnlyDictionary<string, string> Technologies = new Dictionary<string, string>
     {

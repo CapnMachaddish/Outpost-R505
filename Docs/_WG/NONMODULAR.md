@@ -818,6 +818,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - PDV pack, TSF pod report 2 min later
   - PDV pack, tighter PDV pod coordinates
 - [`Resources/Prototypes/_NF/Stacks/Materials/crystals.yml`](../../Resources/Prototypes/_NF/Stacks/Materials/crystals.yml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
+- [`Resources/Prototypes/_Shitmed/Body/Organs/Animal/space.yml`](../../Resources/Prototypes/_Shitmed/Body/Organs/Animal/space.yml): the gland's glow isn't light falling on its owner, so Light Sensitivity ignores it
 - [`Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml`](../../Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml): priced as a printed part, not the 4500 harvested organ it inherits
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml): OwO accent removed
 - [`Resources/Prototypes/Actions/types.yml`](../../Resources/Prototypes/Actions/types.yml): no falling asleep while critical or dead
@@ -863,6 +864,8 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - was 0.4; three people couldn't keep up with it
   - was 0.3; still slower than ordinary kudzu
 - [`Resources/Prototypes/Entities/Objects/Misc/paper.yml`](../../Resources/Prototypes/Entities/Objects/Misc/paper.yml): leave the use for the paper's own window to open
+- [`Resources/Prototypes/Entities/Objects/Specific/Medical/handheld_crew_monitor.yml`](../../Resources/Prototypes/Entities/Objects/Specific/Medical/handheld_crew_monitor.yml): only its open screen switches it on, as with the mass scanner
+- [`Resources/Prototypes/Entities/Objects/Tools/handheld_mass_scanner.yml`](../../Resources/Prototypes/Entities/Objects/Tools/handheld_mass_scanner.yml): only its open screen switches it on, so it draws no power out of use
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml`](../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml)
   - parented to BaseWeaponTurret instead of BaseWeaponBallisticTurret so it has one ammo provider.
   - ammo container copied from BaseWeaponBallisticTurret.

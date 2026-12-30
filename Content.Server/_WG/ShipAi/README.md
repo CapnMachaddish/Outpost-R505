@@ -43,7 +43,7 @@ role does, and a job ban on the station AI bars it too.
   shipyard that would refuse something aboard makes no offer. The sale is the console's own, run on a hidden stand-in
   (`WGShipAiSaleHost`) through `ShipyardSystem.TryHostedSell` with the console's listing or the one the salesman buys
   under, so its price, tax, refusals and radio notice are the same. A refusal puts the card back in the core. A sale uses the card up, pays once into the character's account and
-  ends the AI's round as cryo would. However it is sold, a ship gets back the brain its core is made with if the core is
+  ends the AI's round as cryo would, end of shift survey (module Feedback) and all. However it is sold, a ship gets back the brain its core is made with if the core is
   empty or its AI was a player's own, so the used lot doesn't resell a core nobody can play. A player gets one quote and one
   attempt every two seconds; the window shows the last answer meanwhile, and one that said no asks again by itself. While
   the bank takes no deposits (`mono.deposit.enabled`), an AI's sale is refused and it keeps the ship.
@@ -71,6 +71,7 @@ Entry points: `WGShipAiRules` (the job and the tag), `WGAiDeedSystem` and `WGAiD
 - [`Content.Server/_WG/ShipAi/WGAiCoreReservedComponent.cs`](WGAiCoreReservedComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedCoreComponent.cs`](WGAiDeedCoreComponent.cs)
 - [`Content.Server/_WG/ShipAi/WGAiDeedServerSystem.cs`](WGAiDeedServerSystem.cs)
+- [`Content.Server/_WG/ShipAi/WGAiOwnedShipSystem.cs`](WGAiOwnedShipSystem.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpEui.cs`](WGAiSellUpEui.cs)
 - [`Content.Server/_WG/ShipAi/WGAiSellUpSystem.cs`](WGAiSellUpSystem.cs)
 - [`Content.Server/_WG/ShipAi/WGAiShipNameSystem.cs`](WGAiShipNameSystem.cs)
@@ -79,6 +80,7 @@ Entry points: `WGShipAiRules` (the job and the tag), `WGAiDeedSystem` and `WGAiD
 
 - [`Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedCardComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs`](../../../Content.Shared/_WG/ShipAi/WGAiDeedSystem.cs)
+- [`Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGAiOwnedShipComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs`](../../../Content.Shared/_WG/ShipAi/WGAiSellUpEuiState.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiBrainComponent.cs)
 - [`Content.Shared/_WG/ShipAi/WGShipAiRules.cs`](../../../Content.Shared/_WG/ShipAi/WGShipAiRules.cs)

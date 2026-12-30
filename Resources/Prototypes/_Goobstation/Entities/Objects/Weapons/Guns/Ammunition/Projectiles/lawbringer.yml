@@ -1,6 +1,6 @@
 - type: entity
   id: BulletPulse
-  name: pulse
+  name: Baton # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -13,9 +13,14 @@
       params:
         volume: 5
   - type: Sprite
-    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    # WOLFGATE(Weapons) START: Use a tinted projectile sprite.
+    # sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
     layers:
-    - state: omnilaser-blue
+    # - state: omnilaser-blue
+    - state: omnilaser_greyscale
+      color: "#1A5FB4"
+    # WOLFGATE END
       shader: unshaded
   - type: Projectile
     damage:
@@ -29,7 +34,7 @@
 
 - type: entity
   id: BulletDetain
-  name: detain
+  name: Disable # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -41,21 +46,51 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+  #   layers:
+  #   - state: omnilaser
+  #     shader: unshaded
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: omnilaser
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#42DCFF99"
       shader: unshaded
+    - state: piercing
+      scale: 2, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.28, 0.25
+      offset: 0, -0.07
+      color: "#42DCFF"
+      shader: unshaded
+  - type: PointLight
+    color: "#42DCFF"
+    radius: 1.6
+    energy: 3.5
+  - type: Tracer
+    color: "#42DCFFFF"
+    length: 3.5
+  # WOLFGATE END
   - type: Projectile
     damage:
       types:
-        Heat: 2
+        # WOLFGATE(Weapons) START: it's probably fine, right? heat -> shock
+        # Heat: 2
+        Shock: 1
+        # WOLFGATE END
   - type: StaminaDamageOnCollide
     damage: 40
 
 - type: entity
   id: BulletExecute
-  name: execute
+  name: Execute # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -67,20 +102,52 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+  #   layers:
+  #   - state: omnilaser-green
+  #     shader: unshaded
   - type: Sprite
-    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: omnilaser-green
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#69FF8099"
       shader: unshaded
+    - state: piercing
+      scale: 2.5, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.34, 0.25
+      offset: 0, -0.07
+      color: "#69FF80"
+      shader: unshaded
+  - type: PointLight
+    color: "#69FF80"
+    radius: 1.8
+    energy: 3.5
+  - type: Tracer
+    color: "#69FF80FF"
+    length: 4
+  # WOLFGATE END
   - type: Projectile
+    # WOLFGATE(Weapons) START: what if Execute was like a hybrid damage thing but actually good
+    armorPenetration: 0.05
     damage:
       types:
-        Heat: 20 #fuck parity. Mono 15 -> 20
-        Radiation: 5 # Mono
+        # Heat: 20 #fuck parity. Mono 15 -> 20
+        # Radiation: 5 # Mono
+        Piercing: 22
+        Heat: 6
+    # WOLFGATE END
 
 - type: entity
   id: BulletHotshot
-  name: hotshot
+  name: Hotshot # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -92,21 +159,52 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+  #   layers:
+  #   - state: heavylaser
+  #     shader: unshaded
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: heavylaser
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#FF482499"
       shader: unshaded
+    - state: piercing
+      scale: 2.5, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.36, 0.25
+      offset: 0, -0.07
+      color: "#FF4824"
+      shader: unshaded
+  - type: PointLight
+    color: "#FF4824"
+    radius: 2
+    energy: 3.5
+  - type: Tracer
+    color: "#FF4824FF"
+    length: 4.5
+  # WOLFGATE END
   - type: Projectile
     damage:
       types:
-        Heat: 15 # Mono 2 - 15
+       # WOLFGATE(Weapons) START: it's a bit anemic isn't it, increasing the fire, adding a token piercing damage point to reflect that it's uhh, a little flechette you're firing
+        Heat: 11
+        Piercing: 3
   - type: IgniteOnCollide
-    fireStacks: 1.5
+    # fireStacks: 1.5
+    fireStacks: 2
+    # WOLFGATE END
 
 - type: entity
   id: BulletSleepshot
-  name: sleepshot
+  name: Sleepy Shot # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -118,11 +216,38 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+  #   layers:
+  #   - state: omnilaser-pink
+  #     shader: unshaded
   - type: Sprite
-    sprite: _Goobstation/Objects/Weapons/Guns/Projectiles/selectable_ammo.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: omnilaser-pink
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#FF89D999"
       shader: unshaded
+    - state: piercing
+      scale: 1.75, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.24, 0.25
+      offset: 0, -0.07
+      color: "#FF89D9"
+      shader: unshaded
+  - type: PointLight
+    color: "#FF89D9"
+    radius: 1.4
+    energy: 3.5
+  - type: Tracer
+    color: "#FF89D9FF"
+    length: 3
+  # WOLFGATE END
   - type: Projectile
     damage:
       types:
@@ -145,7 +270,7 @@
 
 - type: entity
   id: BulletBigshot
-  name: bigshot
+  name: Bulldoze # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -157,11 +282,38 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+  #   layers:
+  #   - state: omnilaser_greyscale
+  #     shader: unshaded
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: omnilaser_greyscale
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#E8F3FF99"
       shader: unshaded
+    - state: piercing
+      scale: 3.5, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.46, 0.25
+      offset: 0, -0.07
+      color: "#E8F3FF"
+      shader: unshaded
+  - type: PointLight
+    color: "#E8F3FF"
+    radius: 2
+    energy: 3.5
+  - type: Tracer
+    color: "#E8F3FFFF"
+    length: 4
+  # WOLFGATE END
   - type: Projectile
     damage:
       types:
@@ -171,7 +323,7 @@
 
 - type: entity
   id: BulletExplode
-  name: explode
+  name: Grenade # WOLFGATE(Weapons): Match mode names to voice lines.
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
@@ -183,15 +335,43 @@
       collection: EnergyMiss
       params:
         volume: 5
+  # WOLFGATE(Weapons) START: Add colored projectile tracers.
+  # - type: Sprite
+  #   sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+  #   layers:
+  #   - state: heavylaser
+  #     shader: unshaded
   - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: heavylaser
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.38, 1.15
+      offset: 0, 0.48
+      color: "#FFA33099"
       shader: unshaded
+    - state: piercing
+      scale: 3, 1
+      shader: unshaded
+    - sprite: Objects/Weapons/Guns/Projectiles/projectiles_tg.rsi
+      state: omnilaser_greyscale
+      scale: 0.4, 0.25
+      offset: 0, -0.07
+      color: "#FFA330"
+      shader: unshaded
+  - type: PointLight
+    color: "#FFA330"
+    radius: 1.9
+    energy: 3.5
+  - type: Tracer
+    color: "#FFA330FF"
+    length: 3.75
+  # WOLFGATE END
   - type: Projectile
     damage:
       types:
         Heat: 5
+        Blunt: 2 # WOLFGATE(Weapons): we're doing physical projectiles now that hit people, physically
   - type: ExplodeOnTrigger
   - type: TriggerOnCollide
     fixtureID: projectile

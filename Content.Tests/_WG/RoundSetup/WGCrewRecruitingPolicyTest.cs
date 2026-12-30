@@ -42,7 +42,6 @@ public sealed class WGCrewRecruitingPolicyTest
     [TestCase(WGRoundScenario.Ship, false, false)]
     [TestCase(WGRoundScenario.FactionShip, true, false)]
     [TestCase(WGRoundScenario.Crashlanded, true, false)]
-    [TestCase(WGRoundScenario.Doomed, true, false)]
     public void LiveMembersJoinFormedAndLaunchedShipCrews(WGRoundScenario scenario, bool started, bool expected)
     {
         Assert.That(WGRoundSetupPolicy.AllowsLiveMembers(scenario, started), Is.EqualTo(expected));

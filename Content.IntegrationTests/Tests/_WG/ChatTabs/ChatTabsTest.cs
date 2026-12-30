@@ -11,6 +11,7 @@ using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Radio.EntitySystems;
+using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.ChatTabs;
 using Content.Shared.Chat;
@@ -18,10 +19,12 @@ using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -786,6 +789,102 @@ public sealed class ChatTabsTest : InteractionTest
             Assert.That(_log.EntryCount, Is.EqualTo(4), "Unmuted, the old line is back.");
             Assert.That(_cfg.GetCVar(WGChatTabsCVars.MutedSpeakers), Is.Empty);
         });
+    }
+
+    /// <summary>
+    /// A muted speaker's radio line makes no radio noise, on a radio in the listener's body or on their headset. Anyone
+    /// else on the channel is still heard, and so is the speaker once unmuted.
+    /// </summary>
+    [Test]
+    public async Task MutedSpeakersMakeNoRadioNoise([Values] bool headset)
+    {
+        const string name = "Test \"Watch\"";
+        await Prepare();
+        var noise = true;
+        await Client.WaitPost(() =>
+        {
+            noise = _cfg.GetCVar(MonoCVars.RadioNoiseEnabled);
+            _cfg.SetCVar(MonoCVars.RadioNoiseEnabled, true);
+            _cfg.SetCVar(WGChatTabsCVars.MutedSpeakers, string.Empty);
+            _tabs.Unmute(name);
+        });
+
+        EntityUid watch = default;
+        await Server.WaitPost(() =>
+        {
+            var radio = SPlayer;
+            if (headset)
+            {
+                radio = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(SPlayer, default));
+                SEntMan.EnsureComponent<HeadsetComponent>(radio);
+            }
+            else
+            {
+                SEntMan.EnsureComponent<IntrinsicRadioReceiverComponent>(SPlayer);
+            }
+
+            SEntMan.EnsureComponent<ActiveRadioComponent>(radio).Channels.Add(Common);
+            SEntMan.EnsureComponent<TelecomExemptComponent>(SPlayer);
+
+            watch = SEntMan.SpawnAttachedTo(null, SEntMan.GetCoordinates(PlayerCoords));
+            Server.System<MetaDataSystem>().SetEntityName(watch, name);
+            SEntMan.EnsureComponent<TelecomExemptComponent>(watch);
+        });
+        await RunTicks(10);
+
+        async Task<int> NoisesFrom(EntityUid speaker, string text)
+        {
+            await Client.WaitPost(() =>
+            {
+                foreach (var old in Noises())
+                {
+                    CEntMan.DeleteEntity(old);
+                }
+            });
+            await Server.WaitPost(() => Server.System<RadioSystem>().SendRadioMessage(speaker, text, Common, speaker));
+            await RunTicks(10);
+            var count = 0;
+            await Client.WaitPost(() =>
+            {
+                Assert.That(_chat.History.Any(h => h.Msg.Channel == ChatChannel.Radio && h.Msg.Message.Contains(text)), Is.True, $"\"{text}\" never arrived.");
+                count = Noises().Count;
+            });
+            return count;
+        }
+
+        try
+        {
+            Assert.That(await NoisesFrom(watch, "storm ahead"), Is.EqualTo(1), "An automated line makes the noise.");
+
+            await Client.WaitPost(() => _tabs.Mute(name));
+            Assert.That(await NoisesFrom(watch, "storm closer"), Is.Zero, "The muted speaker still made the noise.");
+            Assert.That(await NoisesFrom(SPlayer, "copy that"), Is.EqualTo(1), "Muting one speaker silenced another.");
+
+            await Client.WaitPost(() => _tabs.Unmute(name));
+            Assert.That(await NoisesFrom(watch, "storm passed"), Is.EqualTo(1), "Unmuted, the speaker is still silent.");
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                _tabs.Unmute(name);
+                _cfg.SetCVar(MonoCVars.RadioNoiseEnabled, noise);
+            });
+        }
+    }
+
+    /// <summary>The Common channel's radio noises playing on the client.</summary>
+    private List<EntityUid> Noises()
+    {
+        var found = new List<EntityUid>();
+        var query = CEntMan.AllEntityQueryEnumerator<AudioComponent>();
+        while (query.MoveNext(out var uid, out var audio))
+        {
+            if (audio.FileName == "/Audio/_Crescent/Radio/radio_broadband.ogg")
+                found.Add(uid);
+        }
+
+        return found;
     }
 
     /// <summary>

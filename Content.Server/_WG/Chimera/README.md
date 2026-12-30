@@ -17,6 +17,9 @@ A medical bounty patient (`MedicalBounty`) can't be turned at all: `ChimeraTurnR
 poisons it. Every fleshbeast it became dropped the same patient back out, which made a pod patient an endless source of
 fleshbeasts and their organs (report 1921).
 
+A fleshbeast can't use Execute on itself, with a tool or a gun (`WGChimeraExecutionSystem`): dying that way gave the
+player their old body back whenever they liked. Others can still execute a helpless one.
+
 The body also keeps its gear: the Letoferol polymorphs no longer drop the victim's items at conversion, so they stay on
 the stored body and come back with it. Because of that a cure (Mesotaxinide reverting a living fleshbeast) would delete
 whatever the fleshbeast carried, so its slots, hands and internal storage are dropped to the floor first.
@@ -35,7 +38,16 @@ with a default mind a key letter counts only before a space, so `+run` and `+loo
 
 Additions to Monolith's Chimera flesh faction. Flesh trees grow pustules that can be harvested and thrown or planted
 on Chimera biomass; a pustule bursts into flesh ticks that leap onto, latch to and feed on nearby mobs. Chimera get a
-plant-pustule action.
+plant-pustule action. A latched tick sits on its host's body (`latchedDistance` on `WGFleshTick`). It comes off by hand
+after 1.5 seconds (`pullOffDelay`) and is put down beside the host, who can pull it or have anyone beside them do it: click
+it with an empty hand, or alt-click it with any hand free, which also works in combat mode. A tick injects half as much
+once its host carries 5 units of letoferol of either kind (`saturatedAt`, `saturatedInjection`).
+
+The selected ability's button is framed (any targeted action's is), and a plant action's icon follows the cursor. Plant
+Biomass and Plant Flesh Wall start their cooldown when the growth appears. `WGChimeraPlantSystem` refuses a tile with
+no floor, one that is blocked, planet ground and a full hull with a message, before the do-after and again after it.
+`WGActionRecharge` on Bone Spike's action shows the spike gun's 5 second recharge on the button without blocking a shot
+that is left.
 
 Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTreeSystem` (harvest from trees) and
 `WGFleshTickSystem` (tick behaviour). Prototypes are in `Resources/Prototypes/_WG/Chimera`.
@@ -57,6 +69,8 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 - [`Content.Server/_WG/Chimera/FleshPustuleTreeSystem.cs`](FleshPustuleTreeSystem.cs)
 - [`Content.Server/_WG/Chimera/MindGreetingComponent.cs`](MindGreetingComponent.cs)
 - [`Content.Server/_WG/Chimera/MindGreetingSystem.cs`](MindGreetingSystem.cs)
+- [`Content.Server/_WG/Chimera/WGActionRechargeSystem.cs`](WGActionRechargeSystem.cs)
+- [`Content.Server/_WG/Chimera/WGChimeraPlantSystem.cs`](WGChimeraPlantSystem.cs)
 - [`Content.Server/_WG/Chimera/WGFleshTickComponent.cs`](WGFleshTickComponent.cs)
 - [`Content.Server/_WG/Chimera/WGFleshTickSystem.cs`](WGFleshTickSystem.cs)
 
@@ -64,12 +78,17 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 
 - [`Content.Shared/_WG/Chimera/FleshPustuleActionEvent.cs`](../../../Content.Shared/_WG/Chimera/FleshPustuleActionEvent.cs)
 - [`Content.Shared/_WG/Chimera/FleshTreeVisuals.cs`](../../../Content.Shared/_WG/Chimera/FleshTreeVisuals.cs)
+- [`Content.Shared/_WG/Chimera/WGActionRechargeComponent.cs`](../../../Content.Shared/_WG/Chimera/WGActionRechargeComponent.cs)
+- [`Content.Shared/_WG/Chimera/WGChimeraExecutionSystem.cs`](../../../Content.Shared/_WG/Chimera/WGChimeraExecutionSystem.cs)
+- [`Content.Shared/_WG/Chimera/WGFleshTickPullOffDoAfterEvent.cs`](../../../Content.Shared/_WG/Chimera/WGFleshTickPullOffDoAfterEvent.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraAbilityFeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraAbilityFeedbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraConversionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraConversionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraHivemindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraHivemindTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraMedicalBountyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraMedicalBountyTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraSelfExecutionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraSelfExecutionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/DropOriginalBodyOnDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/DropOriginalBodyOnDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleMovementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleMovementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleTest.cs)
@@ -112,12 +131,35 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 
 ## Non-modular edits
 
+- [`Content.Client/UserInterface/Systems/Actions/Controls/ActionButton.cs`](../../../Content.Client/UserInterface/Systems/Actions/Controls/ActionButton.cs)
+  - the frame stays on while the action is selected
+  - frame the button of the action being aimed, not only a hovered one
+  - an action with no cooldown of its own can show its gun's recharge
+  - was _action.Cooldown
+  - was shown on hover only
+  - was always hidden here
+- [`Content.Server/_DV/Execution/ExecutionSystem.cs`](../../_DV/Execution/ExecutionSystem.cs)
+  - fleshbeasts can't execute themselves
+  - a fleshbeast can't execute itself to get its old body back
+- [`Content.Server/_White/Actions/ActionsSystem.cs`](../../_White/Actions/ActionsSystem.cs)
+  - partial, for the added dependencies
+  - starts the use delay of a delayed placement
+  - says why a tile is refused
+  - refuse a bad tile with a message before the do-after, not after it
+  - its use delay starts once this is placed
+  - the tile may have been taken meanwhile; say so and play no sound
+  - a delayed placement never handled the action, so its use delay never started
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
   - hivemind text from the channel selector has no + prefix, so it goes to the default mind
   - members hear a mind before they've spoken
+- [`Content.Shared/_White/Actions/Events/SpawnActionEvent.cs`](../../../Content.Shared/_White/Actions/Events/SpawnActionEvent.cs): the action whose use delay starts once this is placed
 - [`Content.Shared/Chat/SharedChatSystem.cs`](../../../Content.Shared/Chat/SharedChatSystem.cs): with a default mind a key needs a space after it, so "+look" isn't sent as "ook"
+- [`Content.Shared/Execution/SharedExecutionSystem.cs`](../../../Content.Shared/Execution/SharedExecutionSystem.cs)
+  - fleshbeasts can't execute themselves
+  - a fleshbeast can't execute itself to get its old body back
 - [`Resources/Locale/en-US/_Mono/radio.ftl`](../../../Resources/Locale/en-US/_Mono/radio.ftl): the radio channel is gone; chimeras talk on the Letoferol collective mind
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): every other playable species has it; Letoferol only turns Humanoid-tagged mobs
+- [`Resources/Prototypes/_Mono/Actions/chimera.yml`](../../../Resources/Prototypes/_Mono/Actions/chimera.yml): the cursor shows the icon while it is selected
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml)
   - 20% more health and slowdown points to match (Mono: 500 crit, 600 dead, slow at 250/325/400)
   - one-shot flesh tick nest, validated server-side against ChimeraFleshKudzu.
@@ -131,6 +173,7 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
   - was 20, which with the 1.4 Heat weakness killed a 200 HP fleshbeast in under a second
   - a converted fleshbeast drops the body it was made from when it dies
   - whoever takes a fleshbeast is told how to talk to the hivemind
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_weapons.yml): the button shows the spike gun's recharge
 - [`Resources/Prototypes/_Mono/Polymorphs/polymorph.yml`](../../../Resources/Prototypes/_Mono/Polymorphs/polymorph.yml): the victim's gear stays on the stored body instead of dropping at conversion
 - [`Resources/Prototypes/_Mono/radio_channels.yml`](../../../Resources/Prototypes/_Mono/radio_channels.yml): nothing carries this channel; chimeras talk on the Letoferol collective mind
 - [`Resources/Prototypes/_Mono/Reagents/letoferol.yml`](../../../Resources/Prototypes/_Mono/Reagents/letoferol.yml): a body that just fell out of a dead fleshbeast can't be turned straight back

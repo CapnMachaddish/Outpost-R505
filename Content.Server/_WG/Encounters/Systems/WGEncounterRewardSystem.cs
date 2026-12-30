@@ -254,16 +254,17 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
         var now = _timing.CurTime;
         var key = (attacker, ship.Side);
         if (!encounter.Fire.TryGetValue(key, out var fire))
-            encounter.Fire[key] = fire = new List<TimeSpan>();
-        fire.RemoveAll(hit => now - hit > FireWindow);
-        fire.Add(now);
+            encounter.Fire[key] = fire = new List<(TimeSpan At, string Company)>();
+        fire.RemoveAll(hit => now - hit.At > FireWindow);
+        fire.Add((now, CompOrNull<CompanyComponent>(victim)?.CompanyName.Id ?? string.Empty));
     }
 
     /// <summary>
     /// Vouches for a vessel to a ship's crew: it is their friend while, over the last half minute, it has hit their
-    /// side's enemies at least twice as often as it has hit them, this hit included. In a melee the odd round goes
-    /// astray; a vessel plainly fighting their fight is not an enemy for it. Conduct alone decides, an alliance
-    /// notwithstanding: an ally that turns its guns on the side loses the excuse, and with it the alliance.
+    /// side's enemies, or ships at war with them elsewhere, at least twice as often as it has hit them, this hit
+    /// included. In a melee the odd round goes astray; a vessel plainly fighting their fight is not an enemy for it.
+    /// Conduct alone decides, an alliance notwithstanding: an ally that turns its guns on the side loses the excuse, and
+    /// with it the alliance.
     /// </summary>
     private void OnFriendlyFireQuery(ref WGCrewFriendlyFireQueryEvent args)
     {
@@ -279,13 +280,14 @@ public sealed partial class WGEncounterRewardSystem : EntitySystem
         {
             if (attacker != args.Attacker)
                 continue;
-            var recent = fire.Count(hit => now - hit <= FireWindow);
+            var recent = fire.Count(hit => now - hit.At <= FireWindow);
             if (side == ship.Side)
                 onUs += recent;
             else
                 onEnemies += recent;
         }
 
+        onEnemies += HitsOnFoesElsewhere(args.Grid, marker.Encounter, args.Attacker, now);
         args.Friendly = onEnemies >= FriendlyFireRatio * (onUs + 1);
     }
 

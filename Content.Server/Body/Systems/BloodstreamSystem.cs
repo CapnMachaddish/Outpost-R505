@@ -10,7 +10,6 @@ using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
-using Content.Shared.Drunk;
 using Content.Shared.FixedPoint;
 using Content.Shared.Forensics;
 using Content.Shared.Forensics.Components;
@@ -32,6 +31,10 @@ namespace Content.Server.Body.Systems;
 
 public sealed partial class BloodstreamSystem : EntitySystem
 {
+    // WOLFGATE(WolfChem): low blood holds a mild drunkenness
+    /// <summary>The drunk timer low blood holds, in seconds: under the time at which a drunk walks crooked.</summary>
+    private const float LowBloodDrunkSeconds = 30f;
+
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _wgDormancy = default!; // WOLFGATE(Dormancy): skips NPC bodies nobody is near
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -42,7 +45,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
     [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private SharedDrunkSystem _drunkSystem = default!;
+    [Dependency] private Content.Server._WG.WolfChem.Narcotics.WGAlcoholSystem _wgAlcohol = default!; // WOLFGATE(WolfChem): low blood's mild drunkenness
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
     [Dependency] private AlertsSystem _alertsSystem = default!;
@@ -190,15 +193,13 @@ public sealed partial class BloodstreamSystem : EntitySystem
                     ignoreResistances: false, interruptsDoAfters: false);
 
                 // Apply dizziness as a symptom of bloodloss.
-                // The effect is applied in a way that it will never be cleared without being healthy.
-                // Multiplying by 2 is arbitrary but works for this case, it just prevents the time from running out
-                _drunkSystem.TryApplyDrunkenness(
-                    uid,
-                    (float) bloodstream.UpdateInterval.TotalSeconds * 2,
-                    applySlur: false);
+                // WOLFGATE(WolfChem) START: held at a mild level that never builds up and wears off once the blood is back.
+                // A lightweight gets no more of it than anybody else.
+                _wgAlcohol.HoldDrunkenness(uid, LowBloodDrunkSeconds, slur: false, lightweight: false);
+                // WOLFGATE END
                 _stutteringSystem.DoStutter(uid, bloodstream.UpdateInterval * 2, refresh: false);
 
-                // storing the drunk and stutter time so we can remove it independently from other effects additions
+                // storing the stutter time so we can remove it independently from other effects additions
                 bloodstream.StatusTime += bloodstream.UpdateInterval * 2;
             }
             else if (!_mobStateSystem.IsDead(uid))
@@ -216,10 +217,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
                 if (bloodstream.StatusTime > TimeSpan.Zero)
                 {
                 // WOLFGATE END
-                // Remove the drunk effect when healthy. Should only remove the amount of drunk and stutter added by low blood level
-                _drunkSystem.TryRemoveDrunkenessTime(uid, bloodstream.StatusTime.TotalSeconds);
+                // Should only remove the amount of stutter added by low blood level. WOLFGATE(WolfChem): the drunkenness
+                // is left to wear off by itself.
                 _stutteringSystem.DoRemoveStutterTime(uid, bloodstream.StatusTime.TotalSeconds);
-                // Reset the drunk and stutter time to zero
+                // Reset the stutter time to zero
                 bloodstream.StatusTime = TimeSpan.Zero;
                 } // WOLFGATE(Wolfmed)
             }

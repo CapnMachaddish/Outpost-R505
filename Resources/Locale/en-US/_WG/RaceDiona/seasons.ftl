@@ -1,15 +1,18 @@
 # Four seasons (WGSeasonSystem).
 wg-diona-season-verbs = Turn the Season
+wg-diona-season-verb-none = Default
 wg-diona-season-verb-spring = Spring
 wg-diona-season-verb-summer = Summer
 wg-diona-season-verb-autumn = Autumn
 wg-diona-season-verb-winter = Winter
+wg-diona-season-message-none = Your own colours come back, and no season helps or hurts you.
 wg-diona-season-message-spring = Others can tap your sap, if you let them. Pressed on a wound, it stops it bleeding.
 wg-diona-season-message-summer = In bright light you need no food or water and walk a tenth faster. Two or more extra nymphs still make you hungry. Heat hurts you more.
 wg-diona-season-message-autumn = You drop a heap of leaves every 5 minutes, for crops or a campfire, and crops near you grow faster. You catch fire twice as strongly.
 wg-diona-season-message-winter = Cold does nothing to you and heat hurts you less. You are a fifth slower and bear no fruit. Nothing mends by itself, not even your sap: only medicine and treatment help.
 
-wg-diona-season-wait = You turned not long ago. You have to keep this season for { $minutes } more min.
+wg-diona-season-wait = You turned not long ago. You can turn again in { $minutes } min.
+wg-diona-season-start-none = Your own colours begin to come back. Stand still for 30 seconds.
 wg-diona-season-start-spring = Your sap begins to rise. Stand still for 30 seconds.
 wg-diona-season-start-summer = Your leaves turn to the light. Stand still for 30 seconds.
 wg-diona-season-start-autumn = Your leaves begin to dry. Stand still for 30 seconds.

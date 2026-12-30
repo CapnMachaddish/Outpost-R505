@@ -1,0 +1,35 @@
+# Claws of medium length and up held out as a knife. The tool side is BaseKnife's. It has no melee weapon: WGClawBladeMeleeSystem
+# has the body hit with its own claws.
+- type: entity
+  parent: BaseItem
+  id: WGClawBlade
+  name: claws
+  description: Long and sharp enough to cut cloth, meat and skin.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - Knife
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Sojourn/render_claw.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: Unremoveable
+  - type: WGClawBlade
+  - type: Sharp
+  - type: Utensil
+    types:
+    - Knife
+  - type: Tool
+    qualities:
+    - Slicing
+    useSound:
+      path: /Audio/Items/Culinary/chop.ogg
+  - type: Scalpel
+    speed: 0.65
+  - type: SurgeryTool
+    startSound:
+      path: /Audio/_Shitmed/Medical/Surgery/scalpel1.ogg
+    endSound:
+      path: /Audio/_Shitmed/Medical/Surgery/scalpel2.ogg

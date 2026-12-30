@@ -95,6 +95,58 @@ public sealed class BioAugmentEditorTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The Cyberware and Bioaugments buttons keep room for their text and stay apart, down to a window 1280 wide.</summary>
+    [Test]
+    public async Task ViewButtonsStayApart()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        var client = pair.Client;
+        var states = client.ResolveDependency<IStateManager>();
+        await pair.RunTicksSync(1);
+        await PoolManager.WaitUntil(client, () => states.CurrentState is LobbyState, 600);
+
+        Control profile = default!;
+        WGAugmentEditor editor = default!;
+        await client.WaitPost(() =>
+        {
+            var lobby = ((LobbyState) states.CurrentState).Lobby!;
+            lobby.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
+            var found = Children(lobby).OfType<HumanoidProfileEditor>().Single();
+            found.FindControl<TabContainer>("TabContainer").CurrentTab =
+                found.FindControl<BoxContainer>("AugmentsTab").GetPositionInParent();
+            editor = found.FindControl<WGAugmentEditor>("AugmentEditor");
+            profile = found;
+        });
+
+        // As the lobby lays it out, wide enough for three columns, then narrower. A window 1280 wide leaves the editor 888.
+        foreach (var width in new[] { float.NaN, 1700f, 950f, 888f })
+        {
+            await client.WaitPost(() => profile.SetWidth = width);
+            await pair.RunTicksSync(5);
+            await client.WaitAssertion(() =>
+            {
+                var buttons = new[] { "wg-augments-cyberware", "wg-bio-tab" }
+                    .Select(key => Children(editor).OfType<Button>().Single(button => button.Text == Loc.GetString(key)))
+                    .ToList();
+                var where = $"editor {profile.Width} wide";
+                foreach (var button in buttons)
+                {
+                    var alone = new Button { Text = button.Text };
+                    editor.AddChild(alone);
+                    alone.Measure(Vector2Helpers.Infinity);
+                    var needed = alone.DesiredSize.X;
+                    alone.Orphan();
+                    Assert.That(button.Width, Is.GreaterThanOrEqualTo(needed - 1), $"{button.Text} has no room for its text, {where}.");
+                }
+
+                var boxes = buttons.Select(button => UIBox2.FromDimensions(button.GlobalPosition, button.Size)).ToList();
+                Assert.That(boxes[0].Right <= boxes[1].Left + 0.5f || boxes[0].Bottom <= boxes[1].Top + 0.5f, Is.True, $"The buttons overlap, {where}.");
+            });
+        }
+
+        await client.WaitPost(() => profile.SetWidth = float.NaN);
+        await pair.CleanReturnAsync();
+    }
     [TestCase(0, "0")]
     [TestCase(1, "0.01")]
     [TestCase(13740 * WGBioReserve.Hundredth, "137.4")]

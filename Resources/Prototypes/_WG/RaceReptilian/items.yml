@@ -27,6 +27,23 @@
     size: Normal
   - type: StaticPrice
     price: 0
+  # Eaten raw, with what a piece of raw lizard meat holds. The tag lets stomachs that only take meat have it.
+  - type: Tag
+    tags:
+    - Meat
+  - type: FlavorProfile
+    flavors:
+    - meaty
+  - type: Food
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 9
+        - ReagentId: Fat
+          Quantity: 9
 
 - type: entity
   parent: BaseItem

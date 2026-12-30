@@ -61,6 +61,7 @@ public sealed partial class AmmoSelectorMenu : RadialMenu
                 VerticalAlignment = VAlignment.Center,
                 HorizontalAlignment = HAlignment.Center,
                 Texture = _sprites.Frame0(prototype.Icon),
+                Modulate = prototype.IconColor ?? Robust.Shared.Maths.Color.White, // WOLFGATE(Weapons): Apply the mode's optional icon tint
                 TextureScale = new Vector2(2f, 2f)
             };
 

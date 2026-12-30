@@ -93,7 +93,7 @@ public sealed partial class RadioSystem : EntitySystem
             // Einstein Engines - Languages end
 
             // Send radio noise event to client for IPCs
-            var radioNoiseEvent = new RadioNoiseEvent(GetNetEntity(uid), args.Channel.ID);
+            var radioNoiseEvent = new RadioNoiseEvent(GetNetEntity(uid), args.Channel.ID, args.OriginalChatMsg.WgAnnouncer); // WOLFGATE(ChatTabs): names an automated speaker, for muting
             RaiseNetworkEvent(radioNoiseEvent, actor.PlayerSession);
         }
     }

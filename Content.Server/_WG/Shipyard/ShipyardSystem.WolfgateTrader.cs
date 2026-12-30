@@ -252,6 +252,7 @@ public sealed partial class ShipyardSystem
             state.SellRate)
         {
             PriceMultiplier = state.PriceMultiplier,
+            WGTargetIdName = state.WGTargetIdName,
         });
     }
 

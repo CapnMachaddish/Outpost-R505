@@ -6,7 +6,7 @@ wg-trait-group-allergy-medicine = Medicine
 trait-wg-allergy-mild-name = Mild Allergies
 trait-wg-allergy-mild-desc = Your allergies stop at itching, hives and sneezing. Moderate ones would make you vomit as well.
 trait-wg-allergy-severe-name = Severe Allergies
-trait-wg-allergy-severe-desc = Your allergies make you itch, sneeze, break out in hives and vomit, and they can kill you. After about 45 seconds with an allergen in your blood your throat swells shut and you suffocate. Epinephrine, as in the emergency medipen, opens it, and diphenhydramine ends the reaction.
+trait-wg-allergy-severe-desc = Your allergies make you itch, sneeze, break out in hives and vomit, and they can kill you. After about 20 seconds with an allergen in your blood your throat swells shut and you suffocate, or after 10 if you took 20 u or more. It stays shut for 3 minutes. Epinephrine, as in the emergency medipen, holds it open, and diphenhydramine ends the reaction.
 
 trait-wg-allergy-dairy-name = Dairy
 trait-wg-allergy-dairy-desc = Milk, cream and butter set off a reaction.
@@ -44,6 +44,8 @@ trait-wg-allergy-painkiller-name = Analgesic
 trait-wg-allergy-painkiller-desc = The mildest of the medical painkillers sets off a reaction.
 trait-wg-allergy-opiate-name = Opiate
 trait-wg-allergy-opiate-desc = The strong medical painkiller sets off a reaction.
+trait-wg-allergy-omnizine-name = Omnizine
+trait-wg-allergy-omnizine-desc = The rare cure-all sets off a reaction, and so does a warm donk-pocket, which has some in it.
 
 trait-wg-theobromine-tolerance-name = Theobromine Tolerance
 trait-wg-theobromine-tolerance-desc = Chocolate, coffee and tea don't poison you or make you sick, whatever they do to the rest of your species. It changes nothing for a species that can already have them.
@@ -66,6 +68,6 @@ wg-analyzer-allergy-title = Allergic Reaction
 wg-analyzer-allergy-hives = Hives: something in the blood is an allergen.
 wg-analyzer-allergy-sick = Hives and vomiting: something in the blood is an allergen.
 wg-analyzer-allergy-airway = AIRWAY SWELLING: the patient will suffocate. Give epinephrine to open the airway.
-wg-analyzer-allergy-hint = Diphenhydramine ends the reaction, and so does getting the allergen out of the blood.
+wg-analyzer-allergy-hint = Diphenhydramine ends the reaction. So does getting the allergen out of the blood, but a shut airway stays shut for 3 minutes.
 
 wg-reagent-effect-condition-guidebook-not-tolerated = the target has no tolerance for { $name }

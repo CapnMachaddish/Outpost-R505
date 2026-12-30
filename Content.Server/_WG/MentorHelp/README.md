@@ -13,8 +13,10 @@ questions (`WGMentorHelpPlayerStateEvent.History`, the latest 20). A reconnect, 
 sends the player all of this again. Responders are on-duty mentors (from `WGMentorSystem` in the `Mentors`
 module) and staff with Adminhelp or Event. A ticket marked as about a secret role reaches only mentors out of the
 round (no body, or a ghost whose character is dead), and staff; mentors see it under "Someone (secret role)", never
-the character's name. Names follow decision D6: the asker sees responders only as "Mentor" (staff too), responders see
-the asker only by character name (the one played, or the one selected in the lobby), and staff see both. A
+the character's name. Names follow decision D6: the asker sees responders only as "Mentor 1", "Mentor 2" and so on,
+numbered by first reply for the life of the question. Staff show as "Staff 3" instead if they ticked Show Me as Staff
+to Askers (`wg.mentor.show_staff`, taken when a line is sent, never in stealth). Responders see the asker only by
+character name (the one played, or the one selected in the lobby), and staff see both. A
 responder's first post claims an unclaimed ticket. Only staff resolve a ticket nobody answered. The fallback puts the
 player's question, tagged `(MENTOR #n)`, into their ahelp as a Gameplay issue through
 `BwoinkSystem.SendFromMentorHelp` (a partial here). Players can also use `mhelp <question>`.
@@ -32,8 +34,8 @@ responder who already has a ticket gets a new line on its own (`WGMentorHelpTick
 On the client, `WGClientMentorHelpSystem` holds what the server sends, and `MentorHelpUIController` opens
 `MentorHelpWindow` from the menu bar button, the lobby menu and Shift+F1 (`WGMentorHelpKeys`). Its tabs: the player's
 own question (ask with a topic and the secret-role box, reply, end, rate, reopen); for responders, the queue; for
-mentors and staff, History (below) and Settings (duty, starting off duty, the crown, the sound). Beside a closed
-question, Ask Something Else in the right column shows the new-question form alone, with Back to return to the last question until the new
+mentors and staff, History (below) and Settings (duty, starting off duty, the crown, the sound, showing as Staff).
+Beside a closed question, Ask Something Else in the right column shows the new-question form alone, with Back to return to the last question until the new
 one is sent. Under the question or the form, Earlier Questions lists the player's other questions this round, each a
 row that opens to its conversation (`MentorHelpWindow.Earlier.cs`). In the queue, mentors claim, unclaim,
 take over with a note, hand a question to another responder picked from those who can answer it (Staff in stealth are listed to Staff only), mark it answered,
@@ -200,10 +202,13 @@ tinted with the other buttons.
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorAHelpHandoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorAHelpHandoffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorGuideSuggestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorGuideSuggestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpCloseStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHeaderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHeaderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpNumbersTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpNumbersTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs)

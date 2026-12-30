@@ -94,15 +94,15 @@ public sealed partial class WGCompanySystem
     private int ShipyardPrice(string vessel) => _prototypes.TryIndex<VesselPrototype>(vessel, out var prototype) ? prototype.Price : 0;
 
     /// <summary>
-    /// A stored licence's vessel id, moved off the old WF prefix when only the renamed vessel exists, so a licence
-    /// bought before the rename still launches. A vessel that kept its WF id is left alone.
+    /// A stored licence's vessel id, moved to the vessel that replaced it or off the old WF prefix when the stored one no
+    /// longer exists, so a licence bought before still launches. A vessel that kept its WF id is left alone.
     /// </summary>
     private string CurrentVesselId(string vessel)
     {
         if (_prototypes.HasIndex<VesselPrototype>(vessel))
             return vessel;
 
-        var renamed = WGLegacyPrototypeIds.Prefix(vessel);
+        var renamed = WGLegacyPrototypeIds.Resolve(WGLegacyPrototypeIds.Vessels, WGLegacyPrototypeIds.Prefix(vessel));
         return _prototypes.HasIndex<VesselPrototype>(renamed) ? renamed : vessel;
     }
 

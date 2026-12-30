@@ -33,7 +33,9 @@ public readonly record struct HealthAnalyzerWoundDiagnostic(
     // window can tell a patient whose organs are back in from one still waiting for them.
     ushort MissingOrgans = 0,
     // WOLFGATE(Wolfmed): INFECTION: the part's own infection, which travels towards the torso with no wound on it.
-    WolfmedInfectionStage PartInfection = WolfmedInfectionStage.None)
+    WolfmedInfectionStage PartInfection = WolfmedInfectionStage.None,
+    // WOLFGATE(Wolfmed): acid is still on the skin here, so the chemical burn's rinse step is not done.
+    bool Residue = false)
 {
     // WOLFGATE(Wolfmed) START: the W1, W5, W6 and INFECTION findings count as findings too.
     // public bool HasFindings =>

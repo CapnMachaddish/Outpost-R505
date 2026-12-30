@@ -5,6 +5,7 @@ using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.MappingMode;
 using Content.Shared._WG.RoundSetup;
+using Content.Shared._WG.ShipAi;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.GameTicking;
 using Robust.Server.Player;
@@ -25,7 +26,6 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     [Dependency] private UserDbDataManager _userDb = default!;
     [Dependency] private IServerPreferencesManager _preferences = default!;
     [Dependency] private WGCrashScenarioSystem _crash = default!;
-    [Dependency] private WGDoomedScenarioSystem _doomed = default!;
     [Dependency] private WGShipScenarioSystem _ships = default!;
 
     private readonly Dictionary<int, Lobby> _lobbies = new();
@@ -92,6 +92,9 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
         public int? CompanyId;
         /// <summary>The company hangar licence this crew launches, when it is one.</summary>
         public int? HangarLicence;
+        /// <summary>Why the ship last couldn't be put down, and until when asking again gets the same answer.</summary>
+        public string? PlacementError;
+        public TimeSpan PlacementRetry;
         public readonly Dictionary<int, LobbyRole> Roles = new();
         public readonly Dictionary<NetUserId, Member> Members = new();
         public readonly Dictionary<NetUserId, int> Requests = new();
@@ -146,6 +149,8 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 break;
             case 2:
                 SyncCrewShips();
+                _ships.UpdatePrepared(_lobbies.Values.Where(lobby => !lobby.Started && WGRoundSetupPolicy.IsShip(lobby.Scenario) && lobby.Vessel != null)
+                    .Select(lobby => lobby.Vessel!));
                 break;
             case 3:
                 _checkChanged |= SyncCompanyLocks();
@@ -525,7 +530,6 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 if (lobby.Scenario == msg.Scenario && lobby.Faction == faction)
                     return true;
                 _crash.RemoveScenario(lobby.Id);
-                _doomed.RemoveScenario(lobby.Id);
                 _ships.RemoveScenario(lobby.Id);
                 lobby.Scenario = msg.Scenario;
                 lobby.Faction = faction;
@@ -568,6 +572,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                     return true;
                 _ships.RemoveScenario(lobby.Id);
                 lobby.ShipStart = msg.ShipStart;
+                lobby.PlacementError = null;
                 UnreadyMembers(lobby);
                 return true;
             case WGRoundSetupAction.SetContribution:
@@ -582,6 +587,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                     return true;
                 }
                 lobby.Vessel = msg.Vessel;
+                lobby.PlacementError = null;
                 ResetContributions(lobby);
                 _ships.PrepareHull(msg.Vessel);
                 return true;
@@ -675,7 +681,6 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 _companies.ReleaseLicence(licence);
             _lobbies.Remove(lobby.Id);
             _crash.RemoveScenario(lobby.Id);
-            _doomed.RemoveScenario(lobby.Id);
             _ships.RemoveScenario(lobby.Id);
         }
         else if (lobby.Host == user)
@@ -715,7 +720,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
             lobby.Scenario == WGRoundScenario.FactionShip && title.Length != 0)
             return false;
         var member = lobby.Members[user];
-        if (member.Title == title || member.RankLocked)
+        if (member.Title == title || member.RankLocked && member.Job != WGShipAiRules.Job)
             return true;
         member.Title = title;
         UnreadyMember(user, member);
@@ -811,7 +816,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
             CanJoin = canEnter, CanJoinLive = canJoinLive,
             OwnCompany = _companies.CompanyIdOf(session),
             CompanyRank = _companies.RankFor(session)?.Title,
-            FieldCompanies = own == null || own.Host == session.UserId ? FieldCompanies(session) : Array.Empty<WGRoundSetupCompany>(), CrashlandedAvailable = _crash.IsAvailable, DoomedAvailable = _doomed.IsAvailable, OwnLobby = own?.Id,
+            FieldCompanies = own == null || own.Host == session.UserId ? FieldCompanies(session) : Array.Empty<WGRoundSetupCompany>(), CrashlandedAvailable = _crash.IsAvailable, OwnLobby = own?.Id,
             // A launched crew whose members are all dead, gone or in cryosleep drops off everyone else's list.
             Lobbies = _lobbies.Values.Where(lobby => lobby == own || !lobby.Started || HasActiveMembers(lobby)).Select(ForRecipient).ToArray(),
             Invitations = _lobbies.Values.Where(l => l.Invitations.Contains(session.UserId))

@@ -141,7 +141,7 @@ public sealed partial class AutodocSystem
 
         // Pre-merge review: at the safe line the dose waits for the liver with the course still running. Treating a
         // refused push as an empty reservoir re-armed the course every tick, with its line in chat each time.
-        if (!HasAntibioticHeadroom(ent, patient))
+        if (HasReservoirAntibiotic(ent) && !HasAntibioticHeadroom(ent, patient))
         {
             course.NextDose = _timing.CurTime + TimeSpan.FromSeconds(_antibioticInterval);
             return;
@@ -162,7 +162,7 @@ public sealed partial class AutodocSystem
         UpdateUi(ent);
     }
 
-    /// <summary>Whether the patient's blood still has room under the safe line for any antibiotic on the pod's list.</summary>
+    /// <summary>Whether the patient's blood still has room under the safe line for any antibiotic that is loaded.</summary>
     private bool HasAntibioticHeadroom(Entity<AutodocComponent> ent, EntityUid patient)
     {
         if (!_protos.TryIndex(ent.Comp.Reagents, out var list))
@@ -171,7 +171,7 @@ public sealed partial class AutodocSystem
         _solutions.TryGetSolution(patient, BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var chemicals);
         foreach (var entry in list.Reagents)
         {
-            if (!entry.AutodocAdministrable || entry.Role != AutodocReagentRole.Antibiotic)
+            if (!entry.AutodocAdministrable || entry.Role != AutodocReagentRole.Antibiotic || !IsLoaded(ent, entry.Reagent.Id))
                 continue;
 
             if (entry.SafeUnits <= 0f)
@@ -179,6 +179,20 @@ public sealed partial class AutodocSystem
 
             var inBlood = chemicals?.GetTotalPrototypeQuantity(entry.Reagent.Id) ?? FixedPoint2.Zero;
             if (FixedPoint2.New(entry.SafeUnits) - inBlood > FixedPoint2.Zero)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a beaker slot holds this reagent.</summary>
+    private bool IsLoaded(Entity<AutodocComponent> ent, string reagent)
+    {
+        foreach (var slot in AutodocComponent.ReservoirSlotIds)
+        {
+            if (_slots.GetItemOrNull(ent.Owner, slot) is { } beaker &&
+                TryGetReservoirSolution(beaker, out _, out var solution) &&
+                solution.ContainsPrototype(reagent))
                 return true;
         }
 

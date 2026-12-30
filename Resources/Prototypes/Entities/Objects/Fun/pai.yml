@@ -89,7 +89,8 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
     - Machine
     - DroneTalk
     - Marish
@@ -107,7 +108,8 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
     - Machine
     - DroneTalk
     - Marish
@@ -163,7 +165,8 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
     - Machine
     - DroneTalk
     - Marish
@@ -182,7 +185,8 @@
     - Moffic
     - ValyrianStandard
     - Chittin
-    - SiikMaas
+    - SiikQara # WOLFGATE(Species): uses the active Siik'qara language id
+    - SiikTajr # WOLFGATE(Species): gives PAIs Siik'tajr as well
     - Machine
     - DroneTalk
     - Marish

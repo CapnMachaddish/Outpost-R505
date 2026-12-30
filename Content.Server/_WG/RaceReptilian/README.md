@@ -18,13 +18,16 @@ prototype `WGReptilianBody`, which `BaseMobReptilian` inherits.
   One use every 30 minutes. Refused in cuffs, while stunned, without a tail marking or when the tail is a naga's lower body.
   The tail stays in the marking set and only its layers are hidden (`WGTailGoneComponent`), so the character is never
   changed. `WGDroppedTail` stays on the floor in the tail's colour (`WGSkinTintComponent`) and twitches for 2 minutes.
+  It can be eaten, and holds the same as a piece of raw lizard meat.
 - **Shed skin** (`WGShedSkinSystem`): an hour after arriving or last shedding, the skin goes dull and 20 seconds of keeping still
   takes it off whole, with what was on it (`WGCoatingSystem.WashBody`). The new skin loses heat 25% faster for 5 minutes.
   `WGShedSkin` is a keepsake in the lizard's colour: it hangs on a wall (`WGHungSkinSystem`) or makes one leather on a
   tanning rack. It heals nothing.
 - **Tail talk** (`WGTailTalkSystem`): the action opens a wheel of five patterns on the client (`WGTailTalkWheel`) and the
   server thumps it: the normal Thump emote for everyone near, and the meaning for bodies within 12 tiles that understand
-  Draconic and stand on the same grid, walls or not. Needs a tail and a floor; one every 5 seconds.
+  Draconic and stand on the same grid, walls or not. Needs a floor and a tail, which on a
+  custom body is a tail part; one every 5 seconds. Humanoids of other species get it as Foot Thump for as long as they
+  understand Draconic, by trait, lesson, implant or translator (`WGFootThumpSystem`). It needs a leg or a foot, not a tail.
 - Every ability refuses through `WGReptilianReadySystem` while the lizard is unconscious, asleep, stunned, cuffed, in stasis
   or frozen by an admin. All but Drop tail also refuse while they are badly hurt and on the floor.
 - The examine lines show only while the lizard's identity isn't concealed (`WGReptilianLookSystem`): the cold needs bare
@@ -49,6 +52,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 - [`Content.Server/_WG/RaceReptilian/WGColdBloodedSystem.cs`](WGColdBloodedSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGDropTailComponent.cs`](WGDropTailComponent.cs)
 - [`Content.Server/_WG/RaceReptilian/WGDropTailSystem.cs`](WGDropTailSystem.cs)
+- [`Content.Server/_WG/RaceReptilian/WGFootThumpSystem.cs`](WGFootThumpSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGHungSkinSystem.cs`](WGHungSkinSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGReptilianLookSystem.cs`](WGReptilianLookSystem.cs)
 - [`Content.Server/_WG/RaceReptilian/WGReptilianReadySystem.cs`](WGReptilianReadySystem.cs)
@@ -74,6 +78,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/RaceReptilian/FootThumpTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/FootThumpTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianBaskTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianBaskTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianColdTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianColdTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianShedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RaceReptilian/ReptilianShedTest.cs)
@@ -85,6 +90,7 @@ Tests: `ReptilianColdTest`, `ReptilianBaskTest`, `ReptilianTailTest`, `Reptilian
 
 - [`Resources/Prototypes/_WG/RaceReptilian/actions.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/actions.yml)
 - [`Resources/Prototypes/_WG/RaceReptilian/body.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/body.yml)
+- [`Resources/Prototypes/_WG/RaceReptilian/emotes.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/emotes.yml)
 - [`Resources/Prototypes/_WG/RaceReptilian/items.yml`](../../../Resources/Prototypes/_WG/RaceReptilian/items.yml)
 
 ### Localization

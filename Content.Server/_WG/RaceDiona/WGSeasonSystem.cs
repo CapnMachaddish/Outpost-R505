@@ -43,7 +43,8 @@ public sealed partial class WGSeasonSystem : EntitySystem
     [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private WGDionaBodySystem _body = default!;
 
-    private static readonly WGSeason[] Seasons = [WGSeason.Spring, WGSeason.Summer, WGSeason.Autumn, WGSeason.Winter];
+    /// <summary>What a Diona can turn to. None is the body as it was made.</summary>
+    private static readonly WGSeason[] Seasons = [WGSeason.None, WGSeason.Spring, WGSeason.Summer, WGSeason.Autumn, WGSeason.Winter];
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -111,10 +112,10 @@ public sealed partial class WGSeasonSystem : EntitySystem
         return Loc.GetString($"wg-diona-season-{kind}-{season.ToString().ToLowerInvariant()}");
     }
 
-    /// <summary>Starts turning toward a season, or tells the Diona why it can't.</summary>
+    /// <summary>Starts turning toward a season or back to none, or tells the Diona why it can't.</summary>
     public bool TryTurn(Entity<WGSeasonsComponent> ent, WGSeason season)
     {
-        if (season == WGSeason.None || season == ent.Comp.Season || !_body.CanAct(ent))
+        if (season == ent.Comp.Season || !_body.CanAct(ent))
             return false;
 
         var wait = ent.Comp.CanTurnAt - _timing.CurTime;

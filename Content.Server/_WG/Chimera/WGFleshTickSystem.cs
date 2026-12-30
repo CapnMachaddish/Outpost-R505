@@ -4,11 +4,17 @@ using Content.Shared._CE.ZLevels.Damage;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Chimera;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
+using Content.Shared.FixedPoint;
+using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -17,9 +23,11 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -38,6 +46,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> ChimeraTag = "Chimera";
     private static readonly ProtoId<NpcFactionPrototype> ChimeraFaction = "Chimera";
+    private const string Letoferol = "Letoferol";
+    private const string NaturalLetoferol = "NaturalLetoferol";
     private static readonly SoundSpecifier BiteSound = new SoundCollectionSpecifier("WGFleshTickBite");
     private static readonly SoundSpecifier HuntSound = new SoundCollectionSpecifier("WGFleshTickHunt");
     private static readonly SoundSpecifier DieSound = new SoundCollectionSpecifier("WGFleshTickDie");
@@ -55,6 +65,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
         TargetBodyPart.RightFoot,
     };
 
+    private static readonly Direction[] PutDownSides = { Direction.South, Direction.West, Direction.East, Direction.North };
+
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.2);
     private static readonly TimeSpan LeapLandingGrace = TimeSpan.FromSeconds(0.5);
 
@@ -67,8 +79,12 @@ public sealed partial class WGFleshTickSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private WoundTargetResolver _targets = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedProjectileSystem _projectiles = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tags = default!;
@@ -90,6 +106,8 @@ public sealed partial class WGFleshTickSystem : EntitySystem
         SubscribeLocalEvent<WGFleshTickComponent, LandEvent>(OnLand);
         SubscribeLocalEvent<WGFleshTickComponent, CEZFallingDamageCalculateEvent>(OnFallDamage);
         SubscribeLocalEvent<WGFleshTickComponent, InteractHandEvent>(OnInteractHand);
+        SubscribeLocalEvent<WGFleshTickComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<WGFleshTickComponent, WGFleshTickPullOffDoAfterEvent>(OnPulledOff);
         SubscribeLocalEvent<WGFleshTickComponent, DamageChangedEvent>(OnDamageChanged);
         SubscribeLocalEvent<WGFleshTickComponent, MobStateChangedEvent>(OnMobStateChanged);
     }
@@ -163,14 +181,82 @@ public sealed partial class WGFleshTickSystem : EntitySystem
     private void OnInteractHand(Entity<WGFleshTickComponent> ent, ref InteractHandEvent args)
     {
         ent.Comp.ProtectedFromRetirement = true;
-        if (ent.Comp.Host != args.User)
-            return;
-
-        if (!TryComp<EmbeddableProjectileComponent>(ent, out var embedded) || embedded.EmbeddedIntoUid != args.User)
+        if (args.Handled || ent.Comp.Host == null)
             return;
 
         args.Handled = true;
-        Detach(ent);
+        TryStartPullOff(ent, args.User);
+    }
+
+    // Alt-clicking a verb works in combat mode, where a plain click attacks instead.
+    private void OnGetVerbs(Entity<WGFleshTickComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || ent.Comp.Host == null ||
+            args.User == ent.Owner)
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("wg-flesh-tick-pull-off-verb"),
+            Priority = 10,
+            Act = () => TryStartPullOff(ent, user),
+        });
+    }
+
+    private void OnPulledOff(Entity<WGFleshTickComponent> ent, ref WGFleshTickPullOffDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || ent.Comp.Host is not { } host)
+            return;
+
+        args.Handled = RemoveFromHost(ent, host);
+        if (args.Handled)
+            PutDownBeside(ent, host);
+    }
+
+    /// <summary>Puts a tick just pulled off down where it can be seen to be off, on the first side with room for it.</summary>
+    private void PutDownBeside(Entity<WGFleshTickComponent> tick, EntityUid host)
+    {
+        var origin = _transform.GetMapCoordinates(host);
+        foreach (var side in PutDownSides)
+        {
+            var beside = origin.Offset(side.ToVec() * tick.Comp.PutDownDistance);
+            if (!_interaction.InRangeUnobstructed(host, beside, tick.Comp.PutDownDistance + 0.1f))
+                continue;
+
+            _transform.SetWorldPosition(tick.Owner, beside.Position);
+            return;
+        }
+    }
+
+    /// <summary>Starts pulling a latched tick off its host, who may be the user or somebody else.</summary>
+    public bool TryStartPullOff(Entity<WGFleshTickComponent> tick, EntityUid user)
+    {
+        if (tick.Comp.Host == null)
+            return false;
+
+        var hasHands = TryComp<HandsComponent>(user, out var hands);
+        if (hasHands && !_hands.TryGetEmptyHand(user, out _, hands))
+        {
+            _popup.PopupEntity(Loc.GetString("wg-flesh-tick-pull-off-no-hand"), user, user);
+            return false;
+        }
+
+        // The bite itself must not break the pull, and one pair of hands pulls one tick at a time.
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
+            user,
+            tick.Comp.PullOffDelay,
+            new WGFleshTickPullOffDoAfterEvent(),
+            tick.Owner,
+            target: tick.Owner)
+        {
+            NeedHand = hasHands,
+            BreakOnHandChange = false,
+            BreakOnDropItem = false,
+            DistanceThreshold = 2f,
+            CancelDuplicate = false,
+            DuplicateCondition = DuplicateConditions.SameEvent,
+        });
     }
 
     private void OnDamageChanged(Entity<WGFleshTickComponent> ent, ref DamageChangedEvent args)
@@ -299,10 +385,37 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             return false;
         }
 
+        // A bite lands from up to a tile away, and what is embedded stays where it was.
+        _transform.SetLocalPosition(tick.Owner, FreeSpot(tick, target));
         tick.Comp.ProtectedFromRetirement = true;
         if (playSound)
             _audio.PlayPvs(BiteSound, tick.Owner, AudioParams.Default.WithMaxDistance(12f));
+        _popup.PopupEntity(Loc.GetString("wg-flesh-tick-latched"), target, target, PopupType.MediumCaution);
         return true;
+    }
+
+    /// <summary>A place on the host that no other tick has, so that each can be seen and clicked.</summary>
+    private Vector2 FreeSpot(Entity<WGFleshTickComponent> tick, EntityUid host)
+    {
+        var taken = new List<Vector2>();
+        if (TryComp<EmbeddedContainerComponent>(host, out var container))
+        {
+            foreach (var other in container.EmbeddedObjects)
+            {
+                if (other != tick.Owner && HasComp<WGFleshTickComponent>(other))
+                    taken.Add(Transform(other).LocalPosition);
+            }
+        }
+
+        var spots = Math.Max(1, tick.Comp.MaxTicksPerHost);
+        for (var i = 0; i < spots; i++)
+        {
+            var spot = Angle.FromDegrees(360f * i / spots).RotateVec(new Vector2(0f, tick.Comp.LatchedDistance));
+            if (!taken.Exists(at => at.EqualsApprox(spot, 0.01f)))
+                return spot;
+        }
+
+        return Vector2.Zero;
     }
 
     public bool Pulse(Entity<WGFleshTickComponent> tick)
@@ -317,7 +430,7 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             return false;
         }
 
-        var injection = new Solution("NaturalLetoferol", tick.Comp.InjectionAmount);
+        var injection = new Solution(NaturalLetoferol, InjectionFor(tick.Comp, host));
         if (_bloodstream.TryAddToChemicals(host, injection))
             _reactive.DoEntityReaction(host, injection, ReactionMethod.Injection);
 
@@ -332,6 +445,16 @@ public sealed partial class WGFleshTickSystem : EntitySystem
             partMultiplier: 1f,
             canSever: false);
         return true;
+    }
+
+    /// <summary>What one pulse puts into the host: less once their blood carries a fair amount of letoferol already.</summary>
+    private FixedPoint2 InjectionFor(WGFleshTickComponent tick, EntityUid host)
+    {
+        if (!_solutions.TryGetSolution(host, BloodstreamComponent.DefaultChemicalsSolutionName, out _, out var chemicals))
+            return tick.InjectionAmount;
+
+        var carried = chemicals.GetTotalPrototypeQuantity(Letoferol, NaturalLetoferol);
+        return carried < tick.SaturatedAt ? tick.InjectionAmount : tick.InjectionAmount * tick.SaturatedInjection;
     }
 
     public bool RemoveFromHost(Entity<WGFleshTickComponent> tick, EntityUid host)

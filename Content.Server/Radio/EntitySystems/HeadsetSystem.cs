@@ -149,7 +149,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
                 return;
 
             // Send radio noise event to client
-            var radioNoiseEvent = new RadioNoiseEvent(GetNetEntity(uid), args.Channel.ID);
+            var radioNoiseEvent = new RadioNoiseEvent(GetNetEntity(uid), args.Channel.ID, args.OriginalChatMsg.WgAnnouncer); // WOLFGATE(ChatTabs): names an automated speaker, for muting
             RaiseNetworkEvent(radioNoiseEvent, actor.PlayerSession);
         }
     }

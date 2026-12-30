@@ -31,7 +31,8 @@ every `wg.census.watch_interval` seconds (120) for the next half minute, without
 
 `WGEntityCensusSystem.Flow` holds how many there are of each prototype right now, without a walk: every entity is
 counted in as it is made and out as it goes. It also has what came and went in the last whole minute, and the counts
-of the ten before. An entity made without a prototype joins it at the next census, when it can be named.
+of the ten before. An entity made without a prototype joins it when it can be named: on a following tick, 20 of them a
+tick, or, for one that never raises its initialisation, such as a grid made by hand, when the next count finishes.
 
 ## Physics census
 

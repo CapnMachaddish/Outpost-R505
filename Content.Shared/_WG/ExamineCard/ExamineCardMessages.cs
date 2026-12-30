@@ -124,7 +124,7 @@ public sealed class ExamineCardEvent : EntityEventArgs
 
     public ExamineCardStamp Stamp;
 
-    /// <summary>Worn items, then held items under <c>hand-left</c>, <c>hand-right</c> or <c>hand-middle</c>.</summary>
+    /// <summary>Held items under <c>hand-left</c>, <c>hand-right</c> or <c>hand-middle</c>, then worn items.</summary>
     public List<ExamineCardSlot> Worn = new();
 
     /// <summary>The items in view that their owner named or described; only the server fills it.</summary>

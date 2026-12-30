@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Content.Client.Audio;
 using Content.IntegrationTests.Tests._WG.Numob;
 using Content.Server._WG.Carcinoma;
 using Content.Server._WG.CavernEncounters;
@@ -25,10 +26,12 @@ using Content.Shared.Mech.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
+using Robust.Shared;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using static Content.IntegrationTests.Tests._WG.Caverns.CavernFixture;
@@ -40,6 +43,27 @@ namespace Content.IntegrationTests.Tests._WG.Carcinoma;
 [TestOf(typeof(WGProgenitorHeartSystem))]
 public sealed class ProgenitorHeartTest
 {
+    /// <summary>The heart's description takes a crew from the first touch to the bank.</summary>
+    [Test]
+    public async Task DescriptionExplainsTheHarvest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var description = pair.Server.ProtoMan.Index<EntityPrototype>("WGProgenitorHeart").Description;
+            Assert.Multiple(() =>
+            {
+                Assert.That(description, Does.Contain("grow an ichor bladder"));
+                Assert.That(description, Does.Contain("within five metres"));
+                Assert.That(description, Does.Contain("waves of defenders"));
+                Assert.That(description, Does.Contain("tear the bladder free"));
+                Assert.That(description, Does.Contain("deposit ATM"));
+                Assert.That(description, Does.Contain("Chimera mutations"));
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>The Gut has room for a heart on its real cavern seed.</summary>
     [Test]
     public async Task GutPlacesHeart()
@@ -695,6 +719,49 @@ public sealed class ProgenitorHeartTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A player well outside the chamber is sent the heart and hears its idle beat.</summary>
+    [Test]
+    public async Task BeatCarriesPastChamber()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var previous = pair.Player!.AttachedEntity;
+        EntityUid uid = default;
+        await server.WaitPost(() => server.CfgMan.SetCVar(CVars.NetPVS, true));
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                NumobTestKit.Floor(pair, map, 26, 8, gravity: true);
+                uid = em.SpawnAttachedTo("WGProgenitorHeart", NumobTestKit.Tile(map, 0, 3));
+                var crew = em.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 19, 3));
+                server.PlayerMan.SetAttachedEntity(pair.Player, crew);
+            });
+            await pair.RunSeconds(2f);
+            await client.WaitAssertion(() =>
+            {
+                var heart = client.EntMan.GetEntity(em.GetNetEntity(uid));
+                Assert.That(client.EntMan.TryGetComponent<AmbientSoundComponent>(heart, out var beat),
+                    "The heart never reached the client.");
+                Assert.That(client.System<AmbientSoundSystem>().IsActive((heart, beat!)),
+                    "The heart cannot be heard 19 tiles away.");
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.PlayerMan.SetAttachedEntity(pair.Player, previous);
+                server.CfgMan.SetCVar(CVars.NetPVS, false);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Every harvest seals the vein for exactly an hour. Only the sound returns at halfway.</summary>
     [TestCase(25)]
     [TestCase(500)]
@@ -710,6 +777,7 @@ public sealed class ProgenitorHeartTest
             var at = NumobTestKit.Tile(map, 13, 13);
             var uid = em.SpawnAttachedTo("WGProgenitorHeart", at);
             var heart = em.GetComponent<WGProgenitorHeartComponent>(uid);
+            var fullVolume = em.GetComponent<AmbientSoundComponent>(uid).Volume;
             var crew = em.SpawnAttachedTo("MobHuman", at);
             var previous = pair.Player!.AttachedEntity;
             server.PlayerMan.SetAttachedEntity(pair.Player, crew);
@@ -741,7 +809,7 @@ public sealed class ProgenitorHeartTest
             Assert.That(heart.NextWave, Is.Zero);
             Assert.That(heart.Defenders, Is.Empty);
             Assert.That(heart.PendingOrders, Is.Not.Null);
-            Assert.That(sound.Volume, Is.EqualTo(-4));
+            Assert.That(sound.Volume, Is.EqualTo(fullVolume));
             Touch();
             hearts.Pump((uid, heart));
             Assert.That(heart.NextWave, Is.EqualTo(1));

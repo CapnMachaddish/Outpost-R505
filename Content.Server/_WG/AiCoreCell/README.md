@@ -79,6 +79,7 @@ Tests: `WGAiCoreCellTest`, `WGAiCoreBoltsTest`, and `WGAiCoreMoveTest` in Cyborg
 
 - [`Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreBoltsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreBoltsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreCellTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreCellTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreNameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AiCoreCell/WGAiCoreNameTest.cs)
 
 ### Prototypes
 
@@ -94,6 +95,7 @@ Tests: `WGAiCoreCellTest`, `WGAiCoreBoltsTest`, and `WGAiCoreMoveTest` in Cyborg
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs)
   - an AI that sleeps or whose core is loose still finds its own core, to leave it
   - out of a core without an eye, less was sent
+  - a cell or a deed card taken out is not the AI leaving
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Player/silicon.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Player/silicon.yml): its own people move it
 - [`Resources/Prototypes/Entities/Mobs/Player/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/silicon.yml)
   - a core can be moved; WGAiCoreCell makes that slow and warns the AI

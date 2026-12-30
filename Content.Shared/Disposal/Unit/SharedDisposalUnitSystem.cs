@@ -27,6 +27,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network; // WOLFGATE(Performance)
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -63,6 +64,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
     [Dependency] private   SharedUserInterfaceSystem _ui = default!;
     [Dependency] private   SharedMapSystem _map = default!;
     [Dependency] private SharedDeviceLinkSystem _device = default!; // Goobstation
+    [Dependency] private INetManager _wgNet = default!; // WOLFGATE(Performance)
     public static readonly ProtoId<SourcePortPrototype> ReadyPort = "DisposalReady"; // Goobstation
 
     protected static TimeSpan ExitAttemptDelay = TimeSpan.FromSeconds(0.5);
@@ -180,6 +182,10 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // WOLFGATE(Performance): every third tick, as nearly every unit is idle and the timers run in seconds; a client still predicts its own each tick
+        if (_wgNet.IsServer && GameTiming.CurTick.Value % 3 != 1)
+            return;
 
         var query = EntityQueryEnumerator<DisposalUnitComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var unit, out var metadata))

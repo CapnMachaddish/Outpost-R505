@@ -42,7 +42,7 @@ wg-custom-marking-scope-character = For this character only.
 
 wg-custom-marking-reason-loading = Loading...
 wg-custom-marking-reason-library-full = Your library is full ({ $limit } markings). Delete a marking first.
-wg-custom-marking-reason-worn-full = This character wears { $max } markings, which is the maximum. Take one off first.
+wg-custom-marking-reason-worn-full = This character wears { $max } markings, which is the maximum. Take one off first. One top, one bottom and one pair of socks don't count towards the limit.
 wg-custom-marking-reason-unsaved-character = Save this character first. You can then keep a marking for this character only.
 
 wg-custom-marking-editor-group-draw = Draw
@@ -103,6 +103,7 @@ wg-custom-marking-editor-frame-time = Seconds
 wg-custom-marking-editor-frame-time-tooltip = The time that this frame shows, in seconds: { $min } to { $max }.
 wg-custom-marking-editor-erase-too-much = You erased too much. A minimum of { $percent }% of the body must stay, or must have a drawing on it.
 wg-custom-marking-editor-reach = You can draw on the body, on its other markings, and a maximum of { $margin } pixels around them. The line shows this limit.
+wg-custom-marking-editor-trim = Only what is on the body shows. The line marks its edge.
 
 wg-custom-marking-layer-drawing = Drawing
 wg-custom-marking-layer-drawing-tooltip = Draw the marking (1).
@@ -163,7 +164,7 @@ wg-custom-marking-placement-skin = On the skin
 wg-custom-marking-placement-skin-hint = The drawing is on the body, below underwear and clothing. The hands and feet cover it. To draw on them, select On the hands and feet.
 wg-custom-marking-placement-skin-short = Under clothing
 wg-custom-marking-placement-hands = On the hands and feet
-wg-custom-marking-placement-hands-hint = The drawing is on the hands and feet, below gloves and shoes. On other parts of the body, it shows on top of the uniform.
+wg-custom-marking-placement-hands-hint = The drawing is on the hands and feet, below gloves and shoes. On other parts of the body, it shows on top of the uniform. If the character wears socks, the drawing on the feet and legs is below the socks.
 wg-custom-marking-placement-hands-short = On the hands and feet
 wg-custom-marking-placement-hair = On the hair
 wg-custom-marking-placement-hair-hint = The drawing is on the head, hair and ears, below hats and masks. Headgear that hides the hair also hides the drawing.

@@ -6,8 +6,9 @@ the game window; anyone at the table can watch. A player with a billiards cue (`
 rack, crafted from three wood planks or bought) in a hand picks a game, joins it and shoots on their turn. To shoot,
 press on the felt and drag the way the ball should go, further for more power, and let go; right click puts the shot
 down. With ball in hand, the player places the cue ball first. Without a cue, the
-game menu says to pick one up. A three-tile or six-piece table seen upside down on screen is shown upside down in the window too, so
-the felt there matches the table in the world; seen sideways, the window stays unturned.
+game menu says to pick one up. A three-tile or six-piece table seen upside down on screen has its balls and cue
+turned half round in the window too, so they match the table in the world, while the power meter and the pocketed-ball
+tube stay upright; seen sideways, the window stays unturned.
 
 Every playable table has a rack of eight cues (`WGBilliardsCueRack`): right-click it to take one or put one back. A
 multi-piece table's pieces all reach the rack of the piece holding the game; of the six-piece table's pieces, only the
@@ -118,6 +119,7 @@ CC-BY-SA-3.0 per their `meta.json`. Omu's own construction hook sat in an AGPL-3
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsDrawOrderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableFlatpackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsTableTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Billiards/BilliardsWindowTurnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Billiards/BilliardsWindowTurnTest.cs)
 
 ### Unit tests
 

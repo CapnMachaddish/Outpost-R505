@@ -74,12 +74,15 @@ public sealed partial class StationAiOverlay : Overlay
             var lookups = _entManager.System<EntityLookupSystem>();
             var xforms = _entManager.System<SharedTransformSystem>();
 
-            if (_accumulator <= 0f)
-            {
-                _accumulator = MathF.Max(0f, _accumulator + _updateRate);
-                _visibleTiles.Clear();
-                _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles);
-            }
+            // WOLFGATE(AiSight) START: the picture is kept until something in it changes
+            // if (_accumulator <= 0f)
+            // {
+            //     _accumulator = MathF.Max(0f, _accumulator + _updateRate);
+            //     _visibleTiles.Clear();
+            //     _entManager.System<StationAiVisionSystem>().GetView((gridUid, broadphase, grid), worldBounds, _visibleTiles);
+            // }
+            WgLook(gridUid, broadphase, grid, worldBounds);
+            // WOLFGATE END
 
             var gridMatrix = xforms.GetWorldMatrix(gridUid);
             var matty =  Matrix3x2.Multiply(gridMatrix, invMatrix);
@@ -94,10 +97,13 @@ public sealed partial class StationAiOverlay : Overlay
                     var aabb = lookups.GetLocalBounds(tile, grid.TileSize);
                     worldHandle.DrawRect(aabb, Color.White);
                 }
+
+                WgClearShapeTiles(worldHandle, gridUid); // WOLFGATE(AiSight): what the ship's machines watch shows too
             },
             Color.Transparent);
 
             // Once this is gucci optimise rendering.
+            if (!WgPlans) // WOLFGATE(AiSight): the ship's plans are drawn instead, straight to the screen
             worldHandle.RenderInRenderTarget(res.StaticTexture!,
             () =>
             {
@@ -111,6 +117,8 @@ public sealed partial class StationAiOverlay : Overlay
         // Not on a grid
         else
         {
+            WgForgetPicture(); // WOLFGATE(AiSight): no camera counts here
+
             // WOLFGATE(Cyborgs) START: off a grid this was a black screen; now it is what is near the core, with static round it
             worldHandle.RenderInRenderTarget(res.StencilTexture!, () =>
             {
@@ -125,6 +133,9 @@ public sealed partial class StationAiOverlay : Overlay
             worldHandle.RenderInRenderTarget(res.StaticTexture!,
             () =>
             {
+                if (WgPlans) // WOLFGATE(AiSight): with the plans on there is no static, only the dark
+                    return;
+
                 worldHandle.SetTransform(invMatrix);
                 worldHandle.UseShader(_proto.Index(CameraStaticShader).Instance());
                 worldHandle.DrawRect(worldBounds, Color.White);
@@ -138,7 +149,18 @@ public sealed partial class StationAiOverlay : Overlay
 
         // Draw the static
         worldHandle.UseShader(_proto.Index(StencilDrawShader).Instance());
+        // WOLFGATE(AiSight) START: the ship's plans in place of the static
+        if (WgPlans && grid != null && broadphase != null)
+            WgDrawPlans(worldHandle, gridUid, worldBounds);
+        else
+        // WOLFGATE END
         worldHandle.DrawTextureRect(res.StaticTexture!.Texture, worldBounds);
+
+        // WOLFGATE(AiSight) START: people machines see, and a camera's last half second
+        worldHandle.UseShader(null);
+        if (grid != null && broadphase != null)
+            WgDrawSight(worldHandle, gridUid);
+        // WOLFGATE END
 
         worldHandle.SetTransform(Matrix3x2.Identity);
         worldHandle.UseShader(null);

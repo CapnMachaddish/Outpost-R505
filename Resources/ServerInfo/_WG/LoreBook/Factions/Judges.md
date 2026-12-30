@@ -24,7 +24,6 @@
 
   ## The Bench's Ships
   - The **Lightning**, an interceptor, carries an ion disruptor that stalls a ship which will not heave to.
-  - The **Roswell**, an arrestor, carries a tractor beam and a WRIT disabler harpoon that cuts a ship's jump drive and holds it fast.
   - The **Hornet** patrols with non-lethal guns, and the **Petra** stands up to anything larger until help comes.
 
   Two judge ships fly a standing patrol around Caelestinus Central, and a lost ship is replaced within the hour.

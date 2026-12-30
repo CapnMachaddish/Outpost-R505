@@ -10,6 +10,7 @@
     WeaponGrapplingGun: 10
     Pickaxe: 10
     OreBag: 6
+    WGResearchDiskCase: 6 # WOLFGATE(ResearchDisks): the research disk case
     Floodlight: 10
     BoxDispenserFlare: 5
     BoxDispenserFlareRed: 5
@@ -31,6 +32,7 @@
     WeaponHeavyMiningLaser: 4294967295
     Pickaxe: 4294967295 # Infinite
     OreBag: 4294967295 # Infinite
+    WGResearchDiskCase: 4294967295 # WOLFGATE(ResearchDisks): the research disk case
     Floodlight: 4294967295 # Infinite
     BoxDispenserFlare: 4294967295 # Infinite
     BoxDispenserFlareRed: 4294967295 # Infinite - Mono

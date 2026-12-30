@@ -28,4 +28,18 @@ public sealed class PerformanceCVars
     /// </summary>
     public static readonly CVarDef<float> MagnetBudgetMs =
         CVarDef.Create("wg.perf.magnet_budget_ms", 4f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether the grids of the coming round's stations are built while the lobby is open, within
+    /// <see cref="GridLoadBudgetMs"/> a tick. Off loads them all in the tick the round starts, as before.
+    /// </summary>
+    public static readonly CVarDef<bool> RoundPrebuild =
+        CVarDef.Create("wg.perf.round_prebuild", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether the ship a crew has picked is built before the crew launches, within <see cref="GridLoadBudgetMs"/> a
+    /// tick. Off builds it in the tick it launches, as before.
+    /// </summary>
+    public static readonly CVarDef<bool> CrewHullPrebuild =
+        CVarDef.Create("wg.perf.crew_hull_prebuild", true, CVar.SERVERONLY);
 }

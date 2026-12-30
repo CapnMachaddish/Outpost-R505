@@ -28,6 +28,7 @@ spawn-time switch, the kill switch for its conversion of spawned mobs (on by def
 - [`Content.Shared/_WG/CCVar/EncountersCVars.cs`](EncountersCVars.cs)
 - [`Content.Shared/_WG/CCVar/FeedbackCVars.cs`](FeedbackCVars.cs)
 - [`Content.Shared/_WG/CCVar/GaspCVars.cs`](GaspCVars.cs)
+- [`Content.Shared/_WG/CCVar/GeigerCVars.cs`](GeigerCVars.cs)
 - [`Content.Shared/_WG/CCVar/HeatHazeCVars.cs`](HeatHazeCVars.cs)
 - [`Content.Shared/_WG/CCVar/InternetSoundCVars.cs`](InternetSoundCVars.cs)
 - [`Content.Shared/_WG/CCVar/JukeboxVolumeCVars.cs`](JukeboxVolumeCVars.cs)

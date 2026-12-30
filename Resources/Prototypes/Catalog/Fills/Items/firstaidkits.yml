@@ -16,7 +16,8 @@
       - id: WGWolfmedSuture
       - id: WGWolfmedAnalgesicPillCanister
       # The kit is full, so the tricordrazine stays where Monolith#4822 put iron and copper (two cells for its one).
-      - id: PillCanisterTricordrazine
+      # Its canister has three dylovene pills in it too, as there is no cell left for a second canister.
+      - id: WGWolfmedFirstAidPillCanister
       # - id: PillCanisterIron # Mono
       # - id: PillCanisterCopper # Mono
       # WOLFGATE END

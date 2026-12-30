@@ -14,6 +14,9 @@ public sealed partial class CharacterStudioWindow
     /// <summary>How near the cursor an anchor's pin has to be to be grabbed, in pixels.</summary>
     private const float GrabRange = 5;
 
+    /// <summary>How strongly the items at the anchors are drawn over the body.</summary>
+    private const float ItemAlpha = 0.85f;
+
     private static readonly Color BoneColour = Color.FromHex("#4FD3FF").WithAlpha(0.45f);
     private static readonly Color BoneHover = Color.FromHex("#FFC53D");
     private static readonly Color JointColour = Color.White.WithAlpha(0.8f);
@@ -88,6 +91,7 @@ public sealed partial class CharacterStudioWindow
         FillPoses();
         _filling = false;
         FillOrgans();
+        FollowGarment();
     }
 
     /// <summary>Why a mode has nothing to work on, or null when it does.</summary>
@@ -115,6 +119,7 @@ public sealed partial class CharacterStudioWindow
     private void UpdateMode()
     {
         CheckMode();
+        _fadeItems.Visible = _mode == StudioMode.Anchors;
         foreach (var (mode, button) in _modeButtons)
         {
             button.Pressed = mode == _mode;
@@ -187,12 +192,13 @@ public sealed partial class CharacterStudioWindow
         if (!_showHair.Pressed)
             _markings.GetHairLayers((doll, sprite), leftOut);
 
+        var shaders = _canvas.ShadersFor(doll, sprite);
         var from = 0;
         for (var depth = 0; depth < StudioStack.Depths; depth++)
         {
             if (sprites.LayerMapTryGet((doll, sprite), StudioStack.LayerKey(depth), out var at, false))
             {
-                CustomMarkingCanvas.DrawBody(handle, sprite, Facing, from, at, _canvas.PixelSize, null, null, leftOut, Art.Size, origin);
+                CustomMarkingCanvas.DrawBody(handle, sprite, Facing, from, at, _canvas.PixelSize, shaders, null, null, leftOut, Art.Size, origin);
                 // The runs over it are drawn with the stack too.
                 from = _bodies.TryGetTop((doll, sprite), StudioStack.LayerKey(depth), out var top) ? top + 1 : at + 1;
             }
@@ -200,7 +206,7 @@ public sealed partial class CharacterStudioWindow
             _stack.DrawDepth(handle, depth, box, art);
         }
 
-        CustomMarkingCanvas.DrawBody(handle, sprite, Facing, from, int.MaxValue, _canvas.PixelSize, null, null, leftOut, Art.Size, origin);
+        CustomMarkingCanvas.DrawBody(handle, sprite, Facing, from, int.MaxValue, _canvas.PixelSize, shaders, null, null, leftOut, Art.Size, origin);
     }
 
     /// <summary>The preview doll in its outfit, as the game draws it, with what was drawn since it was last made on top.</summary>
@@ -362,14 +368,28 @@ public sealed partial class CharacterStudioWindow
         return place;
     }
 
+    /// <summary>The items to draw at the anchors and how strongly, the picked one last so that it is on top.</summary>
+    private List<((BodyRigAnchorSlot Slot, int Part) Anchor, float Alpha)> ShownItems()
+    {
+        var shown = new List<((BodyRigAnchorSlot Slot, int Part) Anchor, float Alpha)>();
+        var others = _fadeItems.Pressed && PickedAnchor != null ? StudioStack.IsolatedAlpha : ItemAlpha;
+        foreach (var anchor in _anchorChoices)
+        {
+            if (anchor != PickedAnchor && !BodyRigRules.IsUnderwear(anchor.Slot))
+                shown.Add((anchor, others));
+        }
+
+        if (PickedAnchor is { } picked)
+            shown.Add((picked, ItemAlpha));
+
+        return shown;
+    }
+
     /// <summary>Every slot's everyday item where its anchor puts it, with a pin in its middle to drag.</summary>
     private void DrawAnchors(DrawingHandleScreen handle, BodyRigData body, float cell)
     {
-        foreach (var (slot, part) in _anchorChoices)
+        foreach (var ((slot, part), alpha) in ShownItems())
         {
-            if (BodyRigRules.IsUnderwear(slot) && (slot, part) != PickedAnchor)
-                continue;
-
             var place = PlaceOf(body, slot, part);
             if (place.Hidden)
                 continue;
@@ -381,7 +401,7 @@ public sealed partial class CharacterStudioWindow
                 var off = place.Put((Vector2) texture.Size / 2 - middle);
                 var size = (Vector2) texture.Size * place.Factor;
                 var box = UIBox2.FromDimensions(FromBody(PinOf(body, slot, part) + off - size / 2) * cell, size * cell);
-                CustomMarkingCanvas.DrawTurned(handle, texture, box, Angle.FromDegrees(place.Turn), color.WithAlpha(0.85f * color.A), place.Flip);
+                CustomMarkingCanvas.DrawTurned(handle, texture, box, Angle.FromDegrees(place.Turn), color.WithAlpha(alpha * color.A), place.Flip);
             }
         }
 

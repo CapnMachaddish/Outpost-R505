@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._WG.BodyRig;
+using Content.Shared.Movement.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -14,6 +15,9 @@ public sealed partial class WGUnstuckSystem
 {
     /// <summary>What a wall, window, door or other structure as tall as one is made of; machines and tables aren't.</summary>
     private const int WallLayers = (int) (CollisionGroup.Impassable | CollisionGroup.HighImpassable);
+
+    /// <summary>The barriers round the map being searched: the middle of each, and how far in from there its line is.</summary>
+    private readonly List<(Vector2 Centre, float Radius)> _barriers = new();
 
     /// <summary>A body as it fits among solid things: the hard fixture that moves it, and how wide it is.</summary>
     private readonly record struct Frame(EntityUid Uid, PhysicsComponent Body, Fixture Fixture, int Mask, int Layer, float Radius);
@@ -71,6 +75,37 @@ public sealed partial class WGUnstuckSystem
         while (anchored.MoveNext(out var uid))
         {
             if (Blocks(frame, uid.Value, WallLayers))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Notes the barriers on a map, such as the one round a planet. Each is one unanchored entity in the middle of its own
+    /// ring, so looking for walls on tiles misses it.
+    /// </summary>
+    private void FindBarriers(MapId mapId)
+    {
+        _barriers.Clear();
+        var query = EntityQueryEnumerator<BoundaryComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.MapID != mapId)
+                continue;
+
+            var centre = _transform.GetWorldPosition(xform);
+            if (_physics.TryGetNearest(uid, new MapCoordinates(centre, mapId), out _, out var radius))
+                _barriers.Add((centre, radius));
+        }
+    }
+
+    /// <summary>Whether a world point is outside any barrier <see cref="FindBarriers"/> noted.</summary>
+    private bool BeyondBarrier(Vector2 world)
+    {
+        foreach (var (centre, radius) in _barriers)
+        {
+            if (Vector2.DistanceSquared(world, centre) > radius * radius)
                 return true;
         }
 

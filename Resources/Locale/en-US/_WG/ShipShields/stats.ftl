@@ -13,4 +13,5 @@ wg-shield-examine-gun-lock = A collapse from overheating locks guns for { $secon
 wg-shield-examine-cooling = Cooling: { $online } heat/s field raised, { $down } heat/s field down, { $offline } heat/s while venting. Absorbed heat is held under a raised field until { $hold } s pass without a hit.
 wg-shield-collapse-heat = On collapse, heat drops to { $share }%.
 wg-shield-examine-one-per-ship = Only one shield generator per ship.
+wg-shield-examine-unarmed = Works only on an unarmed ship: any gun bolted to the hull, mining lasers and turrets included, holds the field down.
 wg-shield-limit-anchor-fail = This ship already has { $generator } installed. Only one shield generator per ship.

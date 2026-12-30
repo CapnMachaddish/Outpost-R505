@@ -1,14 +1,20 @@
 using System.Linq;
 using Content.Client._WG.CustomItems;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Gags;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Stylesheets;
 using Content.Shared._NF.Bank;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Loadouts;
+
+/// <summary>One item of a pick that takes text, and what is written on it.</summary>
+/// <param name="Nested">The item inside the pick's item, or null for the pick's item itself.</param>
+public readonly record struct LoadoutItemText(EntProtoId? Nested, string Item, string? Name, string? Description);
 
 /// <summary>
 /// Column to the right of the tile grid. It lists what the open group holds, one card per pick with its price, a
@@ -37,11 +43,13 @@ public sealed class LoadoutSelectedPanel : PanelContainer
     /// <summary>A pick's colours and its item's defaults, or null when its item isn't recolourable.</summary>
     public Func<LoadoutEntry, (List<Color> Current, List<Color> Defaults)?>? ColorsOf;
 
-    /// <summary>Raised when the name or description of a pick's item changes; null for one left empty.</summary>
-    public event Action<LoadoutEntry, string?, string?>? OnTextChanged;
+    /// <summary>
+    /// Raised when the name or description of a pick's item, or of one inside it, changes; null for one left empty.
+    /// </summary>
+    public event Action<LoadoutEntry, EntProtoId?, string?, string?>? OnTextChanged;
 
-    /// <summary>What a pick's item is and what was written on it, or null when it takes no text.</summary>
-    public Func<LoadoutEntry, (string Item, string? Name, string? Description)?>? TextOf;
+    /// <summary>The items of a pick that take text: its own first, then those inside it. Empty when none does.</summary>
+    public Func<LoadoutEntry, List<LoadoutItemText>>? TextOf;
 
     public LoadoutSelectedPanel(LoadoutIconCache icons)
     {
@@ -196,11 +204,16 @@ public sealed class LoadoutSelectedPanel : PanelContainer
             body.AddChild(row);
         }
 
-        if (TextOf?.Invoke(entry) is { } text)
+        if (TextOf?.Invoke(entry) is { } texts)
         {
-            var fields = new WGCustomItemFields(text.Item, text.Name, text.Description);
-            fields.OnTextChanged += (written, description) => OnTextChanged?.Invoke(entry, written, description);
-            body.AddChild(fields);
+            foreach (var text in texts.Where(t => t.Nested == null))
+            {
+                body.AddChild(Fields(entry, text));
+            }
+
+            var nested = texts.Where(t => t.Nested != null).ToList();
+            if (nested.Count > 0)
+                body.AddChild(NestedFields(entry, nested));
         }
 
         return new PanelContainer
@@ -210,6 +223,57 @@ public sealed class LoadoutSelectedPanel : PanelContainer
             ToolTip = LoadoutTile.Describe(entry),
             StyleClasses = { StyleWolfgate.StyleClassLoadoutPick },
             Children = { body },
+        };
+    }
+
+    private WGCustomItemFields Fields(LoadoutEntry entry, LoadoutItemText text)
+    {
+        var fields = new WGCustomItemFields(text.Item, text.Name, text.Description, text.Nested == null ? null : text.Item);
+        fields.OnTextChanged += (name, description) => OnTextChanged?.Invoke(entry, text.Nested, name, description);
+        return fields;
+    }
+
+    /// <summary>The fields of the items inside a pick, folded behind a button until one of them is used.</summary>
+    private BoxContainer NestedFields(LoadoutEntry entry, List<LoadoutItemText> texts)
+    {
+        var list = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Margin = new Thickness(12, 0, 0, 0),
+            Visible = texts.Any(t => t.Name != null || t.Description != null),
+        };
+        foreach (var text in texts)
+        {
+            list.AddChild(Fields(entry, text));
+        }
+
+        var toggle = new Button
+        {
+            Text = Loc.GetString("wg-custom-item-nested"),
+            ToolTip = Loc.GetString("wg-custom-item-nested-tooltip"),
+            ToggleMode = true,
+            Pressed = list.Visible,
+            HorizontalExpand = true,
+        };
+        toggle.OnToggled += args => list.Visible = args.Pressed;
+
+        var icon = WGFontAwesome.Label("box-open", 10);
+        icon.VerticalAlignment = VAlignment.Center;
+        return new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 4,
+            Children =
+            {
+                new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                    SeparationOverride = 4,
+                    Children = { icon, toggle },
+                },
+                list,
+            },
         };
     }
 

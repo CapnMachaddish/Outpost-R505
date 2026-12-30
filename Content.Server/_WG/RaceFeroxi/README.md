@@ -31,11 +31,13 @@ close catches one from the fish table of that water (`WGFishingSystem.PickTable`
 
 ## A tooth to give (`ShedTooth`)
 
-A tooth every 20 minutes. The bite does 4 damage instead of 7 for 10 minutes after.
+A tooth every 20 minutes. The bite does 4 damage instead of 7 for 10 minutes after. A loose tooth stabs for Piercing 5, as much
+as a bare fist, butchers (`Sharp`), slices food (`Utensil`, as a knife) and works as a slicing tool. It is no surgery tool.
 
 - The tooth names nobody. The one it came from can scratch in their character's real name while they hold it, once. No text can
   be typed. The game forgets whose tooth it was when it is saved, and only a scratched name stays.
 - Cloth or cable strings it on a cord, with its name. As a lure on a rod it is used up (`WGFishingLureComponent` in `Fishing`).
+- A loose one fits in the knife slot of military boots, by a tag of its own (`WGFeroxiTooth`).
 - Both are worth 0.
 
 The necklace borrows the talisman's art from `MeridianClothing`. A sprite of its own can replace it in `teeth.yml`.
@@ -103,5 +105,6 @@ Tests: `BloodTasteTest`, `SnapFishingTest`, `ShedToothTest`, `FinTowTest`, and `
 ## Non-modular edits
 
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml): full gills, tasting the water, snapping at fish, teeth and towing
+- [`Resources/Prototypes/Entities/Clothing/Shoes/base_clothingshoes.yml`](../../../Resources/Prototypes/Entities/Clothing/Shoes/base_clothingshoes.yml): a shed tooth is carried like a boot knife
 
 <!-- WOLFGATE-GENERATED END -->

@@ -391,6 +391,13 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
     }
     private void OnRestart(RoundRestartCleanupEvent args)
     {
+        foreach (var hull in _prepared.Values)
+        {
+            Discard(hull);
+        }
+
+        _prepared.Clear();
+        _givenUp.Clear();
         foreach (var id in _scenarios.Keys.Concat(_assignedShips.Keys).Distinct().ToArray())
             RemoveScenario(id);
     }

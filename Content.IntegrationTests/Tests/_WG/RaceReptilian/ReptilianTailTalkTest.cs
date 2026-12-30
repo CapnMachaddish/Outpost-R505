@@ -1,10 +1,16 @@
 #nullable enable
 using System;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Server._WG.BodyRig;
 using Content.Server._WG.RaceReptilian;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.RaceReptilian;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Gravity;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -73,6 +79,67 @@ public sealed class ReptilianTailTalkTest : WolfmedGameTest
             SEntMan.GetComponent<HumanoidAppearanceComponent>(lizard).MarkingSet.RemoveCategory(MarkingCategories.Tail);
             Assert.That(Talk.TryThump(Ent(lizard), WGTailThump.Help, out _), Is.False, "a lizard without a tail thumped.");
         });
+    }
+
+    /// <summary>A custom body draws no tail marking, so its tail is the part, and only while it is on.</summary>
+    [Test]
+    public async Task ACustomBodyThumpsWithItsTailPart()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            ReptilianTestFloor.Lay(SEntMan, map, 1);
+            var lizard = Lizard(map, Vector2.Zero);
+            var bodies = SEntMan.System<SharedBodySystem>();
+
+            Fit(lizard, Rig(tail: true));
+            var tail = bodies.GetBodyChildrenOfType(lizard, BodyPartType.Tail).Single().Id;
+            Assert.That(Talk.TryThump(Ent(lizard), WGTailThump.Help, out _), Is.True, "a custom body with a tail couldn't thump.");
+
+            var torso = SEntMan.GetComponent<BodyComponent>(lizard).RootContainer.ContainedEntity!.Value;
+            Assert.That(bodies.DetachPart(torso, "tail", tail), Is.True, "Precondition: the tail stayed on.");
+            Ent(lizard).Comp.NextThump = TimeSpan.Zero;
+            Assert.That(Talk.TryThump(Ent(lizard), WGTailThump.Help, out _), Is.False, "a custom body thumped a tail it lost.");
+
+            var tailless = Lizard(map, new Vector2(1f, 0f));
+            Fit(tailless, Rig(tail: false));
+            Assert.That(Talk.TryThump(Ent(tailless), WGTailThump.Help, out _), Is.False,
+                "a custom body without a tail thumped the marking it doesn't show.");
+        });
+    }
+
+    /// <summary>A torso with a head and two legs, and a tail if asked.</summary>
+    private static BodyRigData Rig(bool tail)
+    {
+        var rig = new BodyRigData();
+        rig.Parts.Add(Part(BodyRigKind.Torso, -1));
+        rig.Parts.Add(Part(BodyRigKind.Head, 0));
+        rig.Parts.Add(Part(BodyRigKind.Leg, 0, BodyRigSide.Left));
+        rig.Parts.Add(Part(BodyRigKind.Leg, 0, BodyRigSide.Right));
+        if (tail)
+            rig.Parts.Add(Part(BodyRigKind.Tail, 0));
+
+        return rig;
+    }
+
+    private static BodyRigPart Part(BodyRigKind kind, int parent, BodyRigSide side = default)
+    {
+        return new BodyRigPart
+        {
+            Name = kind.ToString(),
+            Kind = kind,
+            Side = side,
+            Parent = parent,
+            Pixels = new byte[BodyRigRules.SheetBytes(BodyRigRules.FrameSize)],
+        };
+    }
+
+    private void Fit(EntityUid lizard, BodyRigData rig)
+    {
+        var hash = BodyRigSystem.Hash(rig);
+        SEntMan.GetComponent<HumanoidAppearanceComponent>(lizard).BodyRig = hash;
+        SEntMan.System<BodyRigSystem>().FitLimbs(lizard, hash, rig);
     }
 
     private EntityUid Lizard(TestMapData map, Vector2 offset)

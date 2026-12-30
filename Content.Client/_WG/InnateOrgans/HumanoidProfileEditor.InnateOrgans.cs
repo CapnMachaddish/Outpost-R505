@@ -47,6 +47,7 @@ public sealed partial class HumanoidProfileEditor
         UpdateInnateOrgans();
         UpdateBloodChemistry();
         UpdateBodyRigStats();
+        UpdateWalkingSoundPreview();
         SetDirty();
     }
 }

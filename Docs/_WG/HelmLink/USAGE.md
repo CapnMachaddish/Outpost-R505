@@ -1,6 +1,6 @@
 # Being the Ship: a usage guide
 
-A machine person can run a cable from its neck into a ship's helm and work the ship: its doors, bolts, air, lights and loudspeakers,
+A machine person can run a cable from its neck into a ship's helm and work the ship: its doors, bolts, air, lights, holopads and loudspeakers,
 through its cameras. The body stays in the chair and can do nothing meanwhile. This page is for players and staff. How it is built is in the
 [module README](../../../Content.Server/_WG/HelmLink/README.md).
 
@@ -39,11 +39,12 @@ be on the same ship and in sight of a camera or the helm.
 | Bolts | Right-click: Drop the Bolts, Raise the Bolts | The ID card you wear. A door set to Sealed stays as it is |
 | Air alarms | Click for the window | The ID card you wear |
 | APCs | Click for the window | None needed. You can read it and change nothing |
+| Holopads | Click for the window. In a call you hear and are heard there, wherever your body sits | None needed to call. A broadcast needs the ID card you wear |
 | Lights | Right-click: Switch On, Switch Off | None needed |
 | Loudspeakers | Talk aloud. It also comes from the speaker nearest to your view | None needed. Whispers stay at your body |
 
 Your own radio works as usual. The helm, guns, turret controls and every other console and machine don't answer you, so you can't fly, shoot, buy or sell.
-A door or an air alarm whose AI wire is cut doesn't answer either.
+A door, a holopad or an air alarm whose AI wire is cut doesn't answer either.
 
 ## What it costs
 
@@ -71,7 +72,7 @@ You can't see your body, but you are told when someone hurts it. That alone does
 ## For owners
 
 - **Giving leave:** click the alert. It lets that player plug into this ship for the rest of the round, in any body. To say no, leave it alone.
-- **What you allow:** they can work what their own card opens, change the air and the lights, and speak from the loudspeakers. They can't fly, shoot or sell the ship.
+- **What you allow:** they can work what their own card opens, change the air and the lights, call on the holopads, and speak from the loudspeakers. They can't fly, shoot or sell the ship.
 - **Taking it back:** pull the cable yourself. If someone else pulls it, the leave stands. Leave also ends when the ship is sold.
 - **Keeping a door out of it:** set it to Sealed on the ship's access tab, or to a rule their card doesn't meet.
 
@@ -98,7 +99,7 @@ leaves their body, and ghosting ends the link.
 | Air | Air alarms, by your card | Air alarms, and atmospherics machines such as pumps and filters |
 | Lights | Any wall light, one by one | Not wall lights. It has spotlights at its cameras, and works wall switches |
 | Power | Reads APCs | Works APC breakers, SMES units and substations |
-| Speech | From the loudspeaker nearest to your view, and your own radio | From its core and holopads, on eight radio channels, and in announcements |
+| Speech | From the loudspeaker nearest to your view, holopads, and your own radio | From its core and holopads, on eight radio channels, and in announcements |
 | Consoles | None | Any on its ship that has an AI wire, with crew monitoring, records and a radar of its own |
 | Buying and selling | No | Shipyards turn it away. An AI that bought its ship can sell it from the helm |
 | Driving cyborgs | No | Yes, from its remote devices list |

@@ -178,6 +178,36 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
         _alerts.TryGetValue((grid, group), out var alert) && alert.Fired.TryGetValue(ship, out var until)
         && _timing.CurTime < until;
 
+    /// <summary>Whether an active attacker struck after a boarding or seizure boundary.</summary>
+    public bool IsAttackerAfter(EntityUid grid, EntityUid attacker, TimeSpan since)
+    {
+        var now = _timing.CurTime;
+        foreach (var (key, alert) in _alerts)
+        {
+            if (key.Grid == grid && !alert.Zone.Contains(attacker)
+                && alert.Vessels.TryGetValue(attacker, out var until) && now < until
+                && alert.AttackAt.TryGetValue(attacker, out var attackAt) && attackAt >= since)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Stops a crew from pursuing or firing on a vessel released into sanctuary.</summary>
+    public void ReleaseVessel(EntityUid grid, string group, EntityUid vessel)
+    {
+        if (_alerts.TryGetValue((grid, group), out var alert))
+        {
+            alert.Vessels.Remove(vessel);
+            alert.Zone.Remove(vessel);
+            alert.Fired.Remove(vessel);
+            alert.AttackAt.Remove(vessel);
+            alert.DockingVessels.Remove(vessel);
+        }
+
+        _warningShots.Remove((grid, vessel));
+    }
+
     /// <summary>Ship weapons are fire-controlled or mounted on a grid; carried guns are personal.</summary>
     public bool IsShipWeapon(EntityUid? weapon)
     {
@@ -660,6 +690,8 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
             // A vessel known only from a zone report is news again once it really attacks.
             var known = live && (_zoneReport || !alert.Zone.Contains(attacker));
             alert.Vessels[attacker] = now + Decay;
+            if (!_zoneReport)
+                alert.AttackAt[attacker] = now;
             if (gunfire)
                 alert.Fired[attacker] = now + Decay;
             if (!_zoneReport)
@@ -775,6 +807,7 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
                 alert.Vessels.Remove(ship);
                 alert.Zone.Remove(ship);
                 alert.Fired.Remove(ship);
+                alert.AttackAt.Remove(ship);
             }
             alert.DockingVessels.RemoveWhere(ship => TerminatingOrDeleted(ship));
 
@@ -811,6 +844,8 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
         public TimeSpan ExternalUntil;
         /// <summary>Each attacking vessel and when its attack window closes.</summary>
         public readonly Dictionary<EntityUid, TimeSpan> Vessels = new();
+        /// <summary>When each vessel last attacked outside a patrol-zone report.</summary>
+        public readonly Dictionary<EntityUid, TimeSpan> AttackAt = new();
         /// <summary>The attacking vessels known only from a patrol zone report, not from a hit.</summary>
         public readonly HashSet<EntityUid> Zone = new();
         /// <summary>The vessels that fired ship weapons on the ship, and when that fire's window closes.</summary>

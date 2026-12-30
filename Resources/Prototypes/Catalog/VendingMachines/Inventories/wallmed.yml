@@ -22,6 +22,7 @@
     WGWolfmedAnalgesicPillCanister: 2 # WOLFGATE(Wolfmed): ITEMS: the weak rung by the canister.
     WGWolfmedIbuprofenPillCanister: 1 # WOLFGATE(Wolfmed): ITEMS: a mild painkiller that eases bruising.
     WGWolfmedKetorolacPillCanister: 1 # WOLFGATE(Wolfmed): ITEMS: the strongest mild painkiller.
+    PillCanisterDylovene: 2 # WOLFGATE(Wolfmed): the antitoxin the downed screen asks for.
     WGWolfmedOsteogenPillCanister: 2 # WOLFGATE(Wolfmed): ITEMS: knits a simple fracture without surgery.
     WGWolfmedOsteogenChemistryBottle: 1 # WOLFGATE(Wolfmed): ITEMS: osteogen beside the epinephrine bottles.
   contrabandInventory:

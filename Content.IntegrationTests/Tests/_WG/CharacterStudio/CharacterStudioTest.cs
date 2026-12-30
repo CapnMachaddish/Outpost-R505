@@ -1008,6 +1008,97 @@ public sealed class CharacterStudioTest : InteractionTest
         });
     }
 
+    /// <summary>With as many markings on as allowed, each underwear slot still takes a drawing and nothing else does.</summary>
+    [Test]
+    public async Task UnderwearFitsBesideAFullCharacter()
+    {
+        var max = Client.CfgMan.GetCVar(CustomMarkingCVars.MaxWorn);
+        await Client.WaitAssertion(() =>
+        {
+            CloseStudio(_window);
+            _profile = _profile.WithCustomMarkings(Enumerable.Range(0, max)
+                .Select(i => new CustomMarking(i.ToString("x64"), CustomMarkingPlacement.Skin)));
+            _window = Open();
+            Assert.That(Doc.Markings, Has.Count.EqualTo(max));
+
+            _window.OpenGarment(UnderwearSlot.Top);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            Assert.That(Doc.Markings, Has.Count.EqualTo(max + 2));
+            Assert.That(Control<BaseButton>("_addMarking").Disabled, Is.True);
+            Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+            var heading = Loc.GetString("wg-character-studio-markings", ("count", max), ("max", max));
+            Assert.That(Descendants(Control<StudioLayerTree>("_tree")).OfType<Label>().Select(label => label.Text), Does.Contain(heading));
+
+            // Moved to the skin, the last one is one too many.
+            Doc.EditMarking(Doc.Markings[^1].Key, m => m with { Placement = CustomMarkingPlacement.Skin });
+            Invoke("AfterEdit");
+            Assert.That(Control<Button>("_errorButton").Text,
+                Is.EqualTo(Loc.GetString("wg-character-studio-error-worn", ("max", max))));
+        });
+    }
+
+    /// <summary>The underwear box takes underwear off the dolls and the canvas, but not the garment worked on, and saves nothing.</summary>
+    [Test]
+    public async Task UnderwearHides()
+    {
+        await Client.WaitPost(() =>
+        {
+            var designs = Client.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>().EnumeratePrototypes<MarkingPrototype>().Where(design => design.SpeciesRestrictions?.Contains("Human") != false).ToList();
+            _profile = _profile.WithCharacterAppearance(_profile.Appearance.WithMarkings(new List<Marking>
+            {
+                designs.First(design => design.MarkingCategory == MarkingCategories.UndergarmentTop).AsMarking(),
+                designs.First(design => design.MarkingCategory == MarkingCategories.UndergarmentBottom).AsMarking(),
+            }));
+            Invoke("RebuildDolls");
+        });
+        await Click("_customButton");
+        await RunTicks(10);
+        await AssertWorn(true, true);
+
+        await Click("_underwear");
+        await RunTicks(10);
+        await AssertWorn(false, false);
+        Assert.That(_profile.HiddenUnderwear, Is.EqualTo(UnderwearSlot.None), "It changed the character.");
+
+        // Fitting a garment puts it back on, and only it.
+        await Client.WaitPost(() =>
+        {
+            _window.SetMode(StudioMode.Anchors);
+            Invoke("PickAnchor", (BodyRigAnchorSlot.Bottoms, -1));
+        });
+        await RunTicks(10);
+        await AssertWorn(false, true);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await RunTicks(10);
+        await AssertWorn(false, false);
+
+        await Click("_underwear");
+        await RunTicks(10);
+        await AssertWorn(true, true);
+
+        // On a screen of 1280x800 the row still has room for all of its controls.
+        await Client.WaitPost(() => _window.SetSize = new Vector2(1280, 800));
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var last = Control<BaseButton>("_statsButton");
+            Assert.That(last.GlobalPosition.X + last.Width, Is.LessThanOrEqualTo(_window.GlobalPosition.X + 1280), "The row is clipped.");
+        });
+
+        async Task AssertWorn(bool top, bool bottom)
+        {
+            await Client.WaitAssertion(() =>
+            {
+                foreach (var doll in Dolls.Append((EntityUid?) Value("_body")))
+                {
+                    var worn = CEntMan.GetComponent<HumanoidAppearanceComponent>(doll!.Value).MarkingSet.Markings;
+                    Assert.That(worn[MarkingCategories.UndergarmentTop].All(marking => marking.Visible == top), Is.True, "top");
+                    Assert.That(worn[MarkingCategories.UndergarmentBottom].All(marking => marking.Visible == bottom), Is.True, "bottom");
+                }
+            });
+        }
+    }
+
     /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>
     [Test]
     public async Task TypedNumbersStayInBounds()
@@ -1716,6 +1807,37 @@ public sealed class CharacterStudioTest : InteractionTest
             await Client.WaitPost(() => at = (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Back, -1)!);
             return at;
         }
+    }
+
+    /// <summary>#2860: the item picked is drawn over the other samples, which a toggle in Anchors mode fades.</summary>
+    [Test]
+    public async Task PickedItemIsOnTop()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Pick(StudioPick.Body);
+        Assert.That(Control<CheckBox>("_fadeItems").Visible, Is.False);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        Assert.That(Control<CheckBox>("_fadeItems").Visible, Is.True);
+        Assert.That(Control<CheckBox>("_fadeItems").Pressed, Is.False, "Nothing fades until asked to.");
+
+        var slots = new[] { BodyRigAnchorSlot.Eyes, BodyRigAnchorSlot.Mask, BodyRigAnchorSlot.Back };
+        foreach (var slot in slots)
+        {
+            await Call("PickAnchor", (slot, -1));
+            var shown = Shown();
+            Assert.That(shown[^1].Anchor, Is.EqualTo((slot, -1)), "The item picked is drawn last.");
+            Assert.That(shown.Select(item => item.Anchor), Is.Unique.And.SupersetOf(slots.Select(s => (s, -1))));
+            Assert.That(shown.Select(item => item.Alpha).Distinct().Count(), Is.EqualTo(1));
+        }
+
+        await Click("_fadeItems");
+        var faded = Shown();
+        Assert.That(faded[^1].Alpha, Is.EqualTo(0.85f));
+        Assert.That(faded.SkipLast(1).Select(item => item.Alpha), Is.All.EqualTo(0.25f));
+
+        List<((BodyRigAnchorSlot Slot, int Part) Anchor, float Alpha)> Shown() =>
+            (List<((BodyRigAnchorSlot, int), float)>) Invoke("ShownItems")!;
     }
 
     /// <summary>A player places the anatomy their character has, and only with adult content on.</summary>

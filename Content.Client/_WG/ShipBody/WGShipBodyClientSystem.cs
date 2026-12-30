@@ -1,14 +1,18 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client._WG.UserInterface.Wheels;
+using Content.Client.Gameplay;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._WG.HelmLink;
 using Content.Shared._WG.ShipBody;
 using Content.Shared.Chat;
 using Content.Shared.Silicons.StationAi;
 using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
+using Robust.Client.State;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -28,9 +32,11 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IInputManager _input = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IStateManager _state = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private WGShipBodyPlayerSystem _show = default!;
@@ -60,6 +66,9 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
 
     /// <summary>Hands felt on the ship now.</summary>
     public IReadOnlyList<WGShipTouchMark> Marks => _marks;
+
+    /// <summary>What the last wheel opened was about.</summary>
+    public EntityUid? WheelTarget { get; private set; }
 
     public override void Initialize()
     {
@@ -96,7 +105,19 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
     private void OnAction(Entity<StationAiHeldComponent> ent, ref WGShipBodyActionEvent args)
     {
         if (ent.Owner == _player.LocalEntity && _timing.IsFirstTimePredicted)
-            ToggleWheel(null);
+            ToggleWheel(UnderMouse());
+    }
+
+    /// <summary>
+    /// What the mouse is on in the game view, which a hotkey of the action asks about. A click on the action finds nothing,
+    /// as the mouse is then on the bar.
+    /// </summary>
+    private EntityUid? UnderMouse()
+    {
+        if (_ui.CurrentlyHovered is not IViewportControl viewport || _state.CurrentState is not GameplayStateBase game)
+            return null;
+
+        return game.GetClickedEntity(viewport.PixelToMap(_input.MouseScreenPosition.Position));
     }
 
     private bool IsAi => HasComp<StationAiHeldComponent>(_player.LocalEntity);
@@ -108,6 +129,10 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
     {
         if (!IsShip)
             return;
+
+        // It may be gone since the wheel opened.
+        if (Deleted(target))
+            target = null;
 
         _last = gesture;
         RaiseNetworkEvent(new WGShipGestureRequest { Gesture = gesture, Target = GetNetEntity(target) });
@@ -126,6 +151,8 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
 
         if (target is not { Valid: true } about || IsClientSide(about))
             target = null;
+
+        WheelTarget = target;
 
         // A body at the helm has two gestures and needs no groups.
         if (!IsAi)
@@ -241,12 +268,15 @@ public sealed partial class WGShipBodyClientSystem : EntitySystem
             return;
 
         // A hand that stays has one mark, and takes it along when it goes.
-        _marks.RemoveAll(mark => msg.Touch == WGShipTouch.LetGo && mark.Place == msg.Place && mark.Touch is WGShipTouch.Hold or WGShipTouch.Lean);
-        if (msg.Touch != WGShipTouch.LetGo)
+        if (msg.Touch == WGShipTouch.LetGo)
+        {
+            _marks.RemoveAll(mark => mark.Hold == msg.Hold);
+        }
+        else
         {
             if (_marks.Count >= MostMarks)
                 _marks.RemoveAt(0);
-            _marks.Add(new WGShipTouchMark { Touch = msg.Touch, Ship = ship.Value, Place = msg.Place, Length = MathF.Max(0.5f, msg.Length) });
+            _marks.Add(new WGShipTouchMark { Touch = msg.Touch, Ship = ship.Value, Place = msg.Place, Hold = msg.Hold, Length = MathF.Max(0.5f, msg.Length) });
         }
 
         var volume = SharedAudioSystem.GainToVolume(_cfg.GetCVar(WGShipBodyCVars.Volume));
@@ -305,6 +335,9 @@ public sealed class WGShipTouchMark
     public WGShipTouch Touch;
     public EntityUid Ship;
     public Vector2 Place;
+
+    /// <summary>Which hold it shows, or 0 for a touch that is over at once.</summary>
+    public int Hold;
     public float Length;
     public float Age;
 }

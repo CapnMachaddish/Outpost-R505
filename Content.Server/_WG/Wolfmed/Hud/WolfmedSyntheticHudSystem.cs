@@ -100,14 +100,14 @@ public sealed partial class WolfmedSyntheticHudSystem : EntitySystem
 
     /// <summary>
     /// A body whose chassis is a chassis. The torso decides, because that is the part a body cannot be
-    /// without: a human wearing one cybernetic arm is still flesh and still gets the organic view.
+    /// without: a human wearing one cybernetic arm or a plated chest is still flesh and still gets the organic view.
     /// </summary>
     public bool IsMechanicalBody(EntityUid body)
     {
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
             if (bodyPart.PartType == BodyPartType.Torso)
-                return TryComp(part, out WoundableComponent? woundable) && _traits.IsMechanical((part, woundable));
+                return TryComp(part, out WoundableComponent? woundable) && _traits.IsChassis((part, woundable));
         }
 
         return false;

@@ -160,6 +160,17 @@ public static class InnateOrganRules
                || b.Excludes.Contains(a.ID);
     }
 
+    /// <summary>The components an option gives its body: its own, else those of its organ.</summary>
+    public static ComponentRegistry GrantsOf(WGOrganOptionPrototype option, IPrototypeManager proto, IComponentFactory factory)
+    {
+        if (option.Grants.Count > 0
+            || !proto.TryIndex(option.Organ, out var organ)
+            || !organ.TryComp(out WGInnateOrganComponent? innate, factory))
+            return option.Grants;
+
+        return innate.Grants;
+    }
+
     /// <summary>
     /// The picks a body can have and pay for: unknown and doubled ones are dropped, those whose part is gone move to
     /// the first that fits, then the most expensive go until the rest is within the limits.

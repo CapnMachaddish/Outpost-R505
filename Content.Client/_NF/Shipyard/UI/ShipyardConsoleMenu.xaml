@@ -135,6 +135,8 @@
         </GridContainer>
             </PanelContainer>
         </PanelContainer>
+        <!-- WOLFGATE(Shipyard): who gets the deed, shown when the ID in the slot has another name than the buyer's -->
+        <RichTextLabel Name="WgDeedFor" Access="Public" Visible="False" HorizontalExpand="True" Margin="2 2 2 0" />
         <BoxContainer Orientation="Horizontal" Margin="0 2 0 2" Name="RenameContainer" Visible="False">
             <LineEdit Name="RenameLineEdit"
                       PlaceHolder="Name"

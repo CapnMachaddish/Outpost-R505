@@ -45,6 +45,9 @@ public sealed partial class WGAutoDockSystem
     /// </summary>
     public bool TryStartOrbit(Entity<ShuttleConsoleComponent> console, EntityUid planet, bool confirmed, EntityUid? pilot)
     {
+        if (RefusesPilot(console, pilot))
+            return false;
+
         if (!TryComp<WGSectorPlanetComponent>(planet, out var sector) || OrbitRange(sector) is not { } range
             || Transform(console).GridUid is not { } ship || Transform(ship).MapID != Transform(planet).MapID)
         {

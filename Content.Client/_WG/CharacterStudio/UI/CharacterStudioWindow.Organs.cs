@@ -27,6 +27,9 @@ public sealed partial class CharacterStudioWindow
 
     private const int OrganIconSize = 14;
 
+    /// <summary>The room an icon takes in front of a line.</summary>
+    private const int OrganIconWidth = 24;
+
     private static readonly Color OrganEmpty = Color.White.WithAlpha(0.5f);
     private static readonly Color OrganFits = Color.FromHex("#7CD67C");
     private static readonly Color OrganWarning = Color.FromHex("#E5786D");
@@ -248,16 +251,23 @@ public sealed partial class CharacterStudioWindow
                 continue;
 
             if (group == WGOrganGroup.Adult)
-                _organList.AddChild(Text(Loc.GetString("wg-organ-adult-count", ("count", InnateOrganRules.CountAdult(_doc.Organs, _proto)), ("max", OrganLimits.MaxAdult))));
+                AddIndented(Text(Loc.GetString("wg-organ-adult-count", ("count", InnateOrganRules.CountAdult(_doc.Organs, _proto)), ("max", OrganLimits.MaxAdult))));
 
             foreach (var option in options)
             {
-                _organList.AddChild(OrganCard(option, null, body));
+                AddIndented(OrganCard(option, null, body));
             }
         }
 
         if (groups.Count == 0)
             _organList.AddChild(Text(Loc.GetString("wg-organ-search-none")));
+
+        // Under a group, set in as far as the group's name.
+        void AddIndented(Control control)
+        {
+            control.Margin = new Thickness(OrganIconWidth, 0, 0, 0);
+            _organList.AddChild(control);
+        }
     }
 
     /// <summary>Whether an organ's name, description or limit has every word.</summary>
@@ -307,7 +317,7 @@ public sealed partial class CharacterStudioWindow
     private static ContainerButton Line(string name, string icon, Color? color, params Control[] content)
     {
         var glyph = WGFontAwesome.Label(icon, OrganIconSize);
-        glyph.MinWidth = 24;
+        glyph.MinWidth = OrganIconWidth;
         glyph.FontColorOverride = color;
         var row = Row(glyph);
         foreach (var child in content)
@@ -383,10 +393,19 @@ public sealed partial class CharacterStudioWindow
         };
 
         var color = option.Adult ? OrganAdult : (Color?) null;
-        var line = Line($"More{option.ID}", option.Icon, color,
-            new Label { Text = Loc.GetString(option.Name), HorizontalExpand = true, ClipText = true, FontColorOverride = color },
-            new Label { Text = Loc.GetString("wg-organ-cost", ("cost", cost)) });
-        line.ToolTip = Loc.GetString(option.Description);
+        var content = new List<Control> { new Label { Text = Loc.GetString(option.Name), HorizontalExpand = true, ClipText = true, FontColorOverride = color } };
+        var about = Loc.GetString(option.Description);
+        if (option.Limit is { } drawback)
+        {
+            about += "\n\n" + Loc.GetString(drawback);
+            var more = WGFontAwesome.Label("circle-info", OrganIconSize);
+            more.Name = $"Limit{option.ID}";
+            content.Add(more);
+        }
+
+        content.Add(new Label { Text = Loc.GetString("wg-organ-cost", ("cost", cost)) });
+        var line = Line($"More{option.ID}", option.Icon, color, content.ToArray());
+        line.ToolTip = about;
         line.OnPressed += _ =>
         {
             _organOpen = open ? null : option.ID;

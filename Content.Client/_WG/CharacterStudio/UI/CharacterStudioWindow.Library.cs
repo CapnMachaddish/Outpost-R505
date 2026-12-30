@@ -401,7 +401,10 @@ public sealed partial class CharacterStudioWindow
         }
 
         wear &= !_released;
-        if (wear && _doc.Markings.Count(m => !IsEmpty(m)) > MaxWorn)
+        // Without putting everything on, only what the character wears already has to fit: a drawing may have been moved
+        // off an underwear slot, which is free.
+        var willWear = _doc.Markings.Where(m => wear ? !IsEmpty(m) : !_released && m.Worn != null);
+        if (!CustomMarkingRules.Fits(willWear.Select(m => m.Placement), MaxWorn))
         {
             SetStatus(Loc.GetString("wg-character-studio-error-worn", ("max", MaxWorn)), true);
             return;
@@ -724,7 +727,7 @@ public sealed partial class CharacterStudioWindow
         foreach (var marking in character.CustomMarkings)
         {
             var now = _swapped.TryGetValue(marking, out var swapped) ? swapped : marking;
-            if (worn.Contains(now) || worn.Count >= MaxWorn || everything && _opened.Contains(marking))
+            if (worn.Contains(now) || !CustomMarkingRules.HasRoom(worn, now.Placement, MaxWorn) || everything && _opened.Contains(marking))
                 continue;
 
             worn.Add(now);

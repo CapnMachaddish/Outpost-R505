@@ -186,6 +186,8 @@
 - type: wgReactionPurity
   id: WGLibidinozenithine
   optimalTemp: 369
+  tolerance: 30
+  drift: 8
 
 - type: entity
   parent: WGVialNarcoticBase

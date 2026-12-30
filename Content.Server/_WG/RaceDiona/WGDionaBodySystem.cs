@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Server._WG.BloodChemistry;
 using Content.Server.Body.Components;
+using Content.Shared._WG.RaceDiona;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -63,6 +65,18 @@ public sealed partial class WGDionaBodySystem : EntitySystem
         {
             _transform.DropNextTo(item, nymph);
         }
+    }
+
+    /// <summary>Gives a nymph, or what it is in, the colour of the Diona it comes from or of another nymph of theirs.</summary>
+    public void Colour(EntityUid nymph, EntityUid from)
+    {
+        var bark = CompOrNull<WGNymphColourComponent>(from)?.Bark ?? CompOrNull<HumanoidAppearanceComponent>(from)?.SkinColor;
+        if (bark == null)
+            return;
+
+        var comp = EnsureComp<WGNymphColourComponent>(nymph);
+        comp.Bark = bark.Value;
+        Dirty(nymph, comp);
     }
 
     private string? Refusal(EntityUid uid)

@@ -42,8 +42,8 @@ wolfmed-vitals-cause-core = core damage
 wolfmed-vitals-breathing-laboured = Breathing laboured
 wolfmed-vitals-breathing-none-lungsdamaged = Not breathing: lungs damaged
 
-wolfmed-vitals-organ-band-impaired = { $organ } impaired
-wolfmed-vitals-organ-band-failed = { $organ } failed
+wolfmed-vitals-organ-band-impaired = { CAPITALIZE($organ) } impaired
+wolfmed-vitals-organ-band-failed = { CAPITALIZE($organ) } failed
 wolfmed-vitals-organ-brain = Brain
 wolfmed-vitals-organ-eyes = Eyes
 wolfmed-vitals-organ-lungs = Lungs

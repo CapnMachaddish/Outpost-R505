@@ -396,7 +396,7 @@ public sealed partial class WGVigilSystem : EntitySystem
     {
         return HasComp<GhostComponent>(uid)
                || _cloaks.IsCloaked(uid)
-               || (MetaData(uid).VisibilityMask & ~(int) (VisibilityFlags.Normal | VisibilityFlags.Subfloor)) != 0;
+               || (MetaData(uid).VisibilityMask & ~(int) (VisibilityFlags.Normal | VisibilityFlags.Subfloor | VisibilityFlags.WGAiUnseen | VisibilityFlags.WGAiFar)) != 0;
     }
 
     private bool CarriesSound(EntityUid uid) => _atmosphere.GetContainingMixture(uid) is { } air && air.Pressure >= ThinAir;

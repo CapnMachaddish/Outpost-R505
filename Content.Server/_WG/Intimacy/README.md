@@ -1,5 +1,8 @@
 # Intimacy
 
+The private interaction system for consenting adult characters: opt-in on both sides, with boundaries each player
+sets, and either can stop at any time.
+
 Adults who enable Adult content and Private interactions in Consent can right-click themselves or another
 opted-in adult to interact. Both players get the panel directly. Allowed actions, positions, pace changes
 and selected outcomes take effect without a partner prompt. Set incoming limits in Personal interactions
@@ -10,7 +13,7 @@ Closing the panel prevents the other player reopening it for two minutes. Wrap u
 pose and lets either player start another at once. Stop also releases poses and gives the player who stopped two
 minutes to restart first. The other player sees the remaining wait. The interaction verb is disabled while you
 are in a session and hidden on someone who is. A round block follows the accounts across
-body changes and reconnects. Block for the round asks for a second press. End session leaves at once. Admin logs under `WGAnatomy` record paired starts, stops, blocks and ends
+body changes and reconnects. Block for the round asks for a second press. The player who set a block can lift it on the Boundaries page, also from Personal interactions. End session leaves at once. Admin logs under `WGAnatomy` record paired starts, stops, blocks, unblocks and ends
 with player names. They omit action, destination and character settings. Active actions return to the
 catalogue after three minutes. Pausing stops that clock. A pause ends the action after ten minutes.
 An idle panel has no time limit. It closes when either player leaves, moves out of reach or can no longer take part.
@@ -175,7 +178,8 @@ Enable `wg.intimacy_urination_enabled` and the normal physical fluid prerequisit
 Opt into Physical fluids and Bladder simulation. `BladderSystem` counts voluntary sips up to 60 u.
 Right-click a toilet or yourself for the floor option. The verb shows your current volume. No liquid
 enters the world. A puddle is a client-side sprite (`BladderPuddle`), sent only to players with Bladder
-simulation on who come near it, and it fades by itself after four minutes. Only eligible viewers with
+simulation on who come near it, and it fades by itself after four minutes. The right-click menu doesn't list
+it. Over space, water or a pool the floor option uses nothing and says that it needs a dry floor. Only eligible viewers with
 the bladder and nearby preferences receive incidental streams and sounds.
 
 Bladder accidents are separately opt-in. Staying full for 30 seconds after the warning leaves a
@@ -203,7 +207,7 @@ anyone in combat mode or unconscious, and every refusal about the target reads t
 
 ### Hypnotic eyes
 
-An organ from the character studio (`HypnosisSystem`). Its owner holds the gaze of someone within two tiles for four
+An organ from the character studio (`HypnosisSystem`). Its owner holds the gaze of someone within three tiles for four
 seconds. It only works on adults who opted in to Private interactions and Hypnosis, and every refusal reads the same, so it
 tells nobody what a player opted in to.
 
@@ -217,7 +221,7 @@ roots them for 30 seconds, and beg at any depth, don't come from the second dept
 come. All of them end when the entranced player snaps out.
 
 Clicking the alert ends it at once and keeps the same eyes off them for two minutes. Using the gaze on them again lets them
-go. Any damage, combat mode, sleep, dark eyewear, a round block, a withdrawn opt-in or 20 seconds more than seven tiles away
+go. Any damage, combat mode, sleep, dark eyewear, a round block, a withdrawn opt-in or a minute more than ten tiles away
 or out of sight ends it too. Admin logs under `WGAnatomy` record each trance and suggestion.
 
 ### Aphrodisiac drinks
@@ -580,12 +584,14 @@ The [attributions](../../../Resources/Audio/_WG/Intimacy/attributions.yml) link 
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyClimaxTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyClimaxTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyContactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyContactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyHoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyHoldTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyRideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyRideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySceneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySceneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySessionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacySessionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimacyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/IntimateOrganTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/IntimateOrganTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/PregnancyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/PregnancyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Intimacy/PrivateServicesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/PrivateServicesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Intimacy/WGBladderFloorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Intimacy/WGBladderFloorTest.cs)
 
 ### Unit tests
 

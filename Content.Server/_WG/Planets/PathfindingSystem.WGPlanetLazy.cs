@@ -67,7 +67,7 @@ public sealed partial class PathfindingSystem
         }
 
         _wgNear.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
-        var budget = Math.Max(1, _wgChunkBudget);
+        var budget = WgChunksInTime(Math.Max(1, _wgChunkBudget));
         for (var i = 0; i < _wgNear.Count && i < budget; i++)
         {
             _wgBuild.Add(_wgNear[i].Origin);

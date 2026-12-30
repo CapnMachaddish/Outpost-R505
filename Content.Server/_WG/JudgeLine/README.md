@@ -7,7 +7,7 @@ pays `wg.judgeline.fee` (50,000) to call a Caelestinus judge ship to an emergenc
 exemption: a caller on a station, owing the Bench, barred for hoaxes or on cooldown is refused.
 
 `WGJudgeLineSystem` queues calls for up to `wg.judgeline.responders` responders. A dispatched responder
-(`WGEncounterJudgeResponder`: Hornet, Lightning, Petra or Roswell with a pilot, gunner, paramedic and two guards)
+(`WGEncounterJudgeResponder`: Hornet, Lightning or Petra with a pilot, gunner, paramedic and two guards)
 drops out of FTL `arrival_distance` from the caller after `dispatch_delay`, pinned so the encounter system leaves it
 alone. On arrival it checks which emergencies are real: none, then or when the call was made, is a hoax (fee kept, a
 strike, `hoax_cooldown`; three strikes bar the caller for the round). A real emergency other than the one chosen is

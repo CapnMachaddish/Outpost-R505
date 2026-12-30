@@ -24,3 +24,26 @@
           types:
             Poison: 1
 # Topical use goes through the humanoid base's antiseptic touch reaction, beside ethanol and the cleaners.
+
+# The antibiotic for a patient who can't have spaceacillin: half as strong, and made from garlic or onions, so nobody stocks it.
+- type: reagent
+  id: WGPhytoncin
+  name: reagent-name-phytoncin
+  group: Medicine
+  desc: reagent-desc-phytoncin
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#d9d98a"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.2
+      effects:
+      - !type:WolfmedTreatInfection
+        units: 0.5
+      - !type:HealthChange
+        conditions:
+        - !type:ReagentThreshold
+          min: 25
+        damage:
+          types:
+            Poison: 1

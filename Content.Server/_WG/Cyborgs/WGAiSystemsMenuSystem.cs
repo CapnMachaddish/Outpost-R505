@@ -28,6 +28,7 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStationAiSystem _stationAi = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private WGAiAlarmSystem _alarms = default!;
     [Dependency] private WGAiShipNameSystem _shipNames = default!;
@@ -132,19 +133,22 @@ public sealed partial class WGAiSystemsMenuSystem : EntitySystem
         if (Transform(ai).GridUid is not { } ship)
             return found;
 
-        var query = EntityQueryEnumerator<ComputerComponent, StationAiWhitelistComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out _, out var xform))
+        _stationAi.WGAskMany(() =>
         {
-            if (xform.GridUid == ship && CanClick(ai, uid, out _))
-                found.Add(uid);
-        }
+            var query = EntityQueryEnumerator<ComputerComponent, StationAiWhitelistComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out _, out var xform))
+            {
+                if (xform.GridUid == ship && CanClick(ai, uid, out _))
+                    found.Add(uid);
+            }
+        });
 
         return found.OrderBy(uid => Name(uid), StringComparer.CurrentCultureIgnoreCase).ThenBy(uid => uid).ToList();
     }
 
     /// <summary>
-    /// Whether an AI could click a console now: a window to open, power if the window needs it, a whole AI wire and a
-    /// camera that shows it. The camera comes last, as it costs the most.
+    /// Whether an AI could click a console now: a window to open, power if the window needs it, a whole AI wire, and for one
+    /// that doesn't report to it (<c>SharedWGAiSightSystem</c>) a camera that shows it. The camera comes last, as it costs the most.
     /// </summary>
     private bool CanClick(EntityUid ai, EntityUid console, out Enum key)
     {
