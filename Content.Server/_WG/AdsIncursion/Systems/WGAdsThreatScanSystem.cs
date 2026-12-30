@@ -26,7 +26,7 @@ public sealed record WGAdsThreatScanRule(
     TimeSpan ThreatGrace);
 
 /// <summary>Registers ADS threat checks and finds the first matching rule for a scanned vessel.</summary>
-public sealed class WGAdsThreatScanSystem : EntitySystem
+public sealed partial class WGAdsThreatScanSystem : EntitySystem
 {
     private const string TajaranSpecies = "Tajaran";
     private const string AdsSide = "ads";

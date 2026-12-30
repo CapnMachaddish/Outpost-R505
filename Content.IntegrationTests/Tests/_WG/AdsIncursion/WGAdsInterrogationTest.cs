@@ -245,7 +245,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         EntityUid lifeform = default;
         await Server.WaitAssertion(() =>
         {
-            lifeform = SEntMan.SpawnEntity(prototype, new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
+            lifeform = SEntMan.SpawnAtPosition(prototype, new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
         });
 
         var hailing = Server.System<HailingSystem>();
@@ -313,7 +313,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
                          ("MobLetoferolHorror", "HostileLifeform"),
                      })
             {
-                var lifeform = SEntMan.SpawnEntity(prototype,
+                var lifeform = SEntMan.SpawnAtPosition(prototype,
                     new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
                 mobState.ChangeMobState(lifeform, MobState.Critical);
                 Assert.That(scan.Scan(scene.PlayerShip)?.Id, Is.EqualTo(rule),
@@ -335,9 +335,9 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         var scene = await Setup();
         await Server.WaitAssertion(() =>
         {
-            var tajaran = SEntMan.SpawnEntity("MobTajaran",
+            var tajaran = SEntMan.SpawnAtPosition("MobTajaran",
                 new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
-            var locker = SEntMan.SpawnEntity("ClosetMaintenance",
+            var locker = SEntMan.SpawnAtPosition("ClosetMaintenance",
                 new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
             var storage = Server.System<SharedEntityStorageSystem>();
             var scan = Server.System<WGAdsThreatScanSystem>();
